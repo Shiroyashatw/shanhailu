@@ -154,8 +154,9 @@ const path = require('path');
   r = await ev(() => {
     const out = {}; addItem('hoe', 1); T.at(0, 2);
     out.road = fmWildWhy(83, 50); out.town = fmWildWhy(70, 20);
-    const cells = []; for (let y = 22; y < 70 && cells.length < 7; y += 2) for (let x = 30; x < 60 && cells.length < 7; x += 3) if (!fmWildWhy(x, y) && passable(x - 1, y) && !entAt(x - 1, y)) cells.push([x, y]);
-    for (const [x, y] of cells) { P.x = x - 1; P.y = y; P.fx = 1; toolUse(P.inv.findIndex(i => i.id === 'hoe')); }
+    // 每一畦開之前才挑格子：開荒要花時間，路人會走到先挑好的格子上（「那一格站著人」）
+    const cand = []; for (let y = 22; y < 70; y += 2) for (let x = 30; x < 60; x += 3) if (!fmWildWhy(x, y) && passable(x - 1, y)) cand.push([x, y]);
+    const cells = []; for (const [x, y] of cand) { if (cells.length === 7) break; if (entAt(x, y) || entAt(x - 1, y)) continue; cells.push([x, y]); P.x = x - 1; P.y = y; P.fx = 1; toolUse(P.inv.findIndex(i => i.id === 'hoe')); }
     out.n = fmS().plots.filter(p => p.own === 'wild').length; out.log = T.logs(1);
     out.ob = fmS().plots.every(p => OB[K(p.x, p.y)] === O.FARM);
     T.at(0, 30); T.next(); out.after = fmS().plots.filter(p => p.own === 'wild').length;

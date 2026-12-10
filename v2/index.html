@@ -37,9 +37,8 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .card { background: color-mix(in srgb, var(--panel) 92%, transparent); border: 2px solid #070b0e; box-shadow: inset 0 0 0 1px var(--line), 4px 4px 0 rgba(0, 0, 0, .35); }
 
 /* 下方中間:狀態與技能欄一組（V2-SH）。由上到下：提示列（浮在上面）、狀態牌、銀兩｜生命・氣｜善惡、飽食｜技能欄｜疲累。
-   --shs 是整組的縮放，視窗窄時縮小；277 ≈ 整組半寬（技能欄 446＋兩側量表各 50＋間距），354 ≈ 右下動作鈕的寬（jianwen.js 五欄 334）＋留白。
-   中心在畫面正中，放不下就往左挪到貼著動作鈕；#log 的寬度跟著算，到這一組左邊為止 */
-#status { --shc: min(50%, calc(100% - 354px - 277px * var(--shs))); position: absolute; left: var(--shc); bottom: 12px; transform: translateX(-50%) scale(var(--shs)); transform-origin: 50% 100%; display: grid; grid-template-columns: auto auto auto; gap: 4px; align-items: end; pointer-events: none; }
+   位置、縮放與 #log 的寬度由 panel_bar.js shPlace() 量實際大小算（V2-UG）；這裡只給還沒排之前的樣子 */
+#status { position: absolute; left: 50%; bottom: 12px; width: max-content; transform-origin: 0 100%; display: grid; grid-template-columns: auto auto auto; gap: 4px; align-items: end; pointer-events: none; }
 #status [data-tip], #status .sh-m, #skills { pointer-events: auto; } #status .who { display: none; }
 .bar { display: grid; grid-template-columns: 30px 1fr 52px; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
 .bar i { display: block; height: 8px; background: #0a1014; box-shadow: inset 0 0 0 1px #2a3d47; }
@@ -52,12 +51,19 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 /* 生命、氣：並排在技能欄正上方，數字疊在條上 */
 .sh-hq { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
 #status .bar.big { display: block; position: relative; }
-.bar.big i { height: 14px; box-shadow: inset 0 0 0 1px #2a3d47, 0 0 0 2px #070b0e; }
-.bar.big > span:first-child, .bar.big .n { position: absolute; top: 0; z-index: 1; font: 700 10.5px/14px var(--f-ui); color: #fff; text-shadow: 0 1px 0 #000, 1px 0 0 #000, -1px 0 0 #000; pointer-events: none; }
+.bar.big i { height: 17px; box-shadow: inset 0 0 0 1px #2a3d47, 0 0 0 2px #070b0e; }
+.bar.big > span:first-child, .bar.big .n { position: absolute; top: 0; z-index: 1; font: 700 12.5px/17px var(--f-ui); color: #fff; text-shadow: 0 1px 0 #000, 1px 0 0 #000, -1px 0 0 #000; pointer-events: none; }
 .bar.big > span:first-child { left: 5px; opacity: .8; } .bar.big .n { left: 0; right: 0; text-align: center; }
 #b-qi.off i { background: #0c1418; } #b-qi.off .n, #b-qi.off > span:first-child { color: #5d7682; }
 #app.fw-hp #b-hp i { animation: hpLow 1.6s ease-in-out infinite; }   /* 生命三成以下：條邊緩緩閃紅（一成五以下 feel.js 的快閃蓋過） */
 @keyframes hpLow { 50% { box-shadow: inset 0 0 0 1px #ff4a3a, 0 0 0 2px #b5362d; } }
+/* 快見底（V2-UG）：生命、氣、飽食三成以下數字轉橘；一成五以下（飽食是「飢餓」起）整條底色跟數字一起閃紅。門檻在 feel.js feelLv，氣在 refreshHUD 給 lo／vlo */
+#app.fw-hp #b-hp .n, #b-qi.lo .n { color: #ffb347; } #b-qi.lo i { box-shadow: inset 0 0 0 1px #f2b441, 0 0 0 2px #070b0e; }
+#app.fd-hp #b-hp .n, #b-qi.vlo .n { color: #ff7a6a; }
+#app.fd-hp #status #b-hp i, #b-qi.vlo i { animation: barOut .8s steps(2) infinite; }
+#app.fd-food #status #b-sat i, #app.fd-food #status #b-sat .n { animation: barOutSm .8s steps(2) infinite; }
+@keyframes barOut { 50% { background-color: #5a1712; box-shadow: inset 0 0 0 2px #ff4a3a, 0 0 0 2px #070b0e; } }
+@keyframes barOutSm { 50% { background-color: #5a1712; color: #fff; } }
 /* 飽食、疲累：夾著技能欄的小量表，高度跟技能格一樣 */
 #status .bar.sm { width: 50px; height: 40px; padding: 4px 5px 5px; grid-template: 18px 1fr / 18px 1fr; gap: 3px 2px; background: color-mix(in srgb, var(--panel) 94%, transparent); border: 2px solid #070b0e; box-shadow: inset 0 0 0 1px var(--line), 3px 3px 0 rgba(0, 0, 0, .35); }
 .bar.sm img { display: block; width: 16px; height: 16px; image-rendering: pixelated; }
@@ -66,7 +72,7 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 #app.fw-food #b-sat b, #app.fw-fat #b-fat b { background: #f08a3a; } #app.fw-food #b-sat .n, #app.fw-fat #b-fat .n { color: #ffb347; }
 #app.fd-food #b-sat b, #app.fd-fat #b-fat b { background: var(--danger); } #app.fd-food #b-sat .n, #app.fd-fat #b-fat .n { color: var(--danger); }
 /* 銀兩、善惡：生命・氣兩端的小牌 */
-.sh-m { display: flex; align-items: center; justify-content: center; gap: 3px; height: 16px; padding: 0 4px; font: 700 12px/1 var(--f-ui); font-variant-numeric: tabular-nums; color: var(--accent); white-space: nowrap; background: rgba(9, 14, 18, .82); box-shadow: 0 0 0 1px var(--line); cursor: default; }
+.sh-m { display: flex; align-items: center; justify-content: center; gap: 3px; height: 17px; padding: 0 5px; font: 700 12.5px/1 var(--f-ui); font-variant-numeric: tabular-nums; color: var(--accent); white-space: nowrap; background: rgba(9, 14, 18, .82); box-shadow: 0 0 0 1px var(--line); cursor: default; }
 .sh-m img { width: 12px; height: 12px; image-rendering: pixelated; } .sh-m small { font: 500 10px var(--f-ui); color: var(--muted); }
 #tags { grid-column: 1 / -1; width: 0; min-width: 100%; display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; }   /* 不撐寬整組：多了往上換行 */
 .tag { font-size: 11px; font-weight: 700; padding: 1px 7px; border: 1px solid currentColor; letter-spacing: .04em; background: rgba(9, 14, 18, .82); }
@@ -91,7 +97,7 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .bigmap { display: block; margin: 0 auto; max-width: 100%; image-rendering: pixelated; box-shadow: 0 0 0 1px var(--line); }
 
 /* 左下:訊息 */
-#log { position: absolute; left: 12px; bottom: 12px; width: min(470px, calc(min(50%, 100% - 354px - 277px * var(--shs)) - 22px - 277px * var(--shs))); max-height: 172px; padding: 8px 12px; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; font: 15px/1.55 var(--f-story); background: linear-gradient(to top, rgba(9, 14, 18, .82), rgba(9, 14, 18, .5)); border-left: 3px solid var(--accent); cursor: pointer; }
+#log { position: absolute; left: 12px; bottom: 12px; width: min(470px, calc(50% - 300px)); max-height: 172px; padding: 8px 12px; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; font: 15px/1.55 var(--f-story); background: linear-gradient(to top, rgba(9, 14, 18, .82), rgba(9, 14, 18, .5)); border-left: 3px solid var(--accent); cursor: pointer; }
 #log.open { max-height: min(60%, 460px); overflow-y: auto; justify-content: flex-start; background: rgba(9, 14, 18, .94); }
 #log p { margin: 0; text-shadow: 0 1px 0 #000; }
 #log p.old { opacity: .55; }
@@ -129,12 +135,6 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .sk-gap { width: 6px; }
 #sktip { position: absolute; display: none; z-index: 6; pointer-events: none; max-width: 260px; padding: 6px 10px; font: 13px/1.5 var(--f-ui); white-space: pre-line; background: rgba(9, 14, 18, .95); box-shadow: 0 0 0 1px var(--line), 3px 3px 0 rgba(0, 0, 0, .35); }
 #sktip b { font: 700 15px var(--f-story); color: var(--accent); } #sktip small { color: var(--muted); font-size: 12px; }
-#app { --shs: 1; }
-@media (max-width: 1229px) { #app { --shs: .85; } }
-@media (max-width: 1146px) { #app { --shs: .75; } }
-@media (max-width: 1091px) { #app { --shs: .7; } }
-@media (max-width: 1020px) { #app { --shs: .8; } #status { left: 12px; transform: scale(var(--shs)); transform-origin: 0 100%; } #log { bottom: 80px; width: min(470px, calc(100% - 320px)); max-height: 140px; } }
-@media (max-width: 760px) and (min-width: 641px) { #status { bottom: 120px; } #log { bottom: 190px; } }
 
 #hintbar { position: absolute; left: 50%; bottom: calc(100% + 4px); transform: translateX(-50%); pointer-events: none; padding: 2px 10px; font: 13px/1.5 var(--f-ui); color: var(--paper); white-space: nowrap; max-width: 720px; overflow: hidden; text-overflow: ellipsis; background: rgba(9, 14, 18, .78); box-shadow: 0 0 0 1px var(--line); text-shadow: 0 1px 0 #000; }
 #hintbar[hidden] { display: none; }
@@ -311,14 +311,14 @@ button.gc:hover { border-color: var(--accent); background: #16252d; }
   #bar button { height: 40px; font-size: 13px; } #bar button small { display: none; }
   #log { left: 8px; bottom: 56px; width: calc(100% - 170px); max-height: 120px; font-size: 13.5px; padding: 6px 9px; }
   #dpad { right: 10px; bottom: 58px; width: 126px; height: 126px; }
-  #status { left: 8px; right: 8px; bottom: 54px; transform: none; grid-template-columns: auto minmax(0, 1fr) auto; } #skills { gap: 3px; }
+  #status { left: 8px; right: 8px; bottom: 54px; width: auto; transform: none; grid-template-columns: auto minmax(0, 1fr) auto; } #skills { gap: 3px; }
   .sk { flex: 1 1 0; width: auto; height: auto; aspect-ratio: 1; min-width: 0; max-width: 40px; } .sk img { width: 26px; height: 26px; } .sk-gap { width: 3px; }
   #log { bottom: 124px; } #dpad { bottom: 126px; }
   #bar.wanted ~ #dpad { bottom: 172px; } #bar.wanted ~ #log { bottom: 170px; } #bar.wanted ~ #status { bottom: 100px; }
   .cols { grid-template-columns: 1fr; } .opts.two { grid-template-columns: 1fr; }
   .panel .body { padding: 12px; }
 }
-@media (prefers-reduced-motion: reduce) { .tag.wanted, #app.fw-hp #b-hp i { animation: none; } .opt, .bar i b { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .tag.wanted { animation: none; } #status .bar i, #status .bar .n { animation: none !important; } .opt, .bar i b { transition: none; } }
 </style>
 </head>
 <body>

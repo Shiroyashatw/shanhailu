@@ -68,7 +68,11 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     out.leech = leech; ok(leech > 0 && leech < 30, '涉水 600 步引來沼蛭 ' + leech + ' 次');
     for (const e of S.ents) if (e.camp) e.dead = 1;
     // 標竿
-    const pk = OB.indexOf(O.POLE); interactObj(pk % MW, (pk / MW) | 0); ok(S.flags.pole === day() && onmap.textContent.includes('0.9'), '看標竿沒記下或沒說路險'); closePanel(); /* 標竿：說明泡泡（act.js） */
+    // 看標竿要跑 30 分鐘的條（passTime）：人還站在涉水那 600 步的水裡，這半小時每步 1.2% 引來沼蛭，「有危險靠近」就被打斷、標竿沒看成（約五次一次）。
+    // 先上岸站到標竿旁邊、清場再看
+    peace(); const pk = OB.indexOf(O.POLE), px = pk % MW, py = (pk / MW) | 0;
+    const dry = DIRS.map(([dx, dy]) => [px + dx, py + dy]).find(([x, y]) => passable(x, y) && !entAt(x, y) && GR[K(x, y)] !== G.SHALLOW && GR[K(x, y)] !== G.DEEP); ok(dry, '標竿旁邊沒有乾地'); if (dry) go(dry[0], dry[1]);
+    interactObj(pk % MW, (pk / MW) | 0); ok(S.flags.pole === day() && onmap.textContent.includes('0.9'), '看標竿沒記下或沒說路險 ' + JSON.stringify([S.flags.pole, day(), onmap.textContent.slice(0, 120), !!PANEL, !!HEAD, P.x, P.y, pk % MW, (pk / MW) | 0, S.log.slice(-3).map(l => l.t)])); closePanel(); /* 標竿：說明泡泡（act.js） */
 
     // 4. 水寨貨棚：買得到解毒丸，收沼鐵、不收草藥
     at(10, 'clear'); P.gold = 100; const keeper = S.ents.find(e => e.def === 'fz_keeper');

@@ -116,7 +116,8 @@ const SHOT = require('path').resolve(__dirname, '../../shots');
     T.ok(wxCrowd() <= 0.3 + 1e-9, '路人沒少七成 ' + wxCrowd());
     T.ok(lodgeCost(1) === Math.round(l0 * 1.5), '客棧沒 ×1.5 ' + l0 + '→' + lodgeCost(1));
     // 狼
-    S.t = Math.ceil(S.t / 60) * 60; bzWolves(); const ws = S.ents.filter(e => e.bzw && !e.dead);
+    S.t = Math.ceil(S.t / 60) * 60; for (let i = 0; i < 6 && S.ents.filter(e => e.bzw && !e.dead).length < BZ.WOLF; i++) bzWolves();   // 一次只擲 40 個亂數位置，偶爾只放下一隻；遊戲每小時都會再補，這裡多補幾次
+    const ws = S.ents.filter(e => e.bzw && !e.dead);
     T.ok(ws.length === BZ.WOLF && ws.every(w => Math.min(...townHere().gates.map(g => Math.abs(w.x - g[0]) + Math.abs(w.y - g[1]))) <= 9 && !inTown(w.x, w.y)), '鎮門外沒有兩隻狼 ' + JSON.stringify(ws.map(w => [w.x, w.y])));
     T.peace();
     // 露宿：沒遮蔽幾乎一定凍傷，不直接凍死

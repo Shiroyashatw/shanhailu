@@ -22,7 +22,9 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     const maxY = {}, minY = {};
     for (let i = 0; i < 6 * 6; i++) { passTime(10, { safe: 1 }); for (const e of pat()) { maxY[e.def] = Math.max(maxY[e.def] || 0, e.y); minY[e.def] = Math.min(minY[e.def] || 99, e.y); } }
     out.route = { maxY, minY };
-    ok(pat().every(e => maxY[e.def] >= FORK[1] - 2 && minY[e.def] <= TOWN[3] + 5), '白天沒在南門與岔口之間來回 ' + JSON.stringify(out.route));
+    // 巡點是 (83,55) 半徑 2：走到 y 53 就算到了、會轉頭（量過 53 就回頭，舊的門檻 FORK[1]-2＝54 偶爾不過）；門檻照班表的巡點與半徑算
+    const far = (e) => Math.max(...DEF[e.def].sched.map(s => s[2] - s[3]));
+    ok(pat().every(e => maxY[e.def] >= far(e) && far(e) >= FORK[1] - 3 && minY[e.def] <= TOWN[3] + 5), '白天沒在南門與岔口之間來回 ' + JSON.stringify(out.route));
     S.t = 1440 + 20 * 60; for (let i = 0; i < 6; i++) passTime(10, { safe: 1 });
     out.night = pat().map(e => [e.x, e.y]);
     ok(pat().every(e => Math.abs(e.x - GATE_X) <= 3 && e.y - TOWN[3] <= 3), '夜裡沒縮回門口 ' + JSON.stringify(out.night));

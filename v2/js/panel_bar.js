@@ -12,6 +12,25 @@ function icoURL(ic) {   // 舊版 SHL_ICONS 的圖（招式、防禦、待機）
 const skTip = $('sktip');
 for (const im of document.querySelectorAll('#status img[data-ic]')) im.src = icoURL(im.dataset.ic);   // 銀兩、飽食、疲累的小圖示
 
+/* ---------- 下方中間那一組的位置（V2-UG）：量 #status 與 #bar 的實際大小來排，不靠寫死的數字 ----------
+ * 並排：訊息欄（至少 SH_LOG 寬）｜狀態組（畫面正中，擠就往左貼著動作鈕；縮放不小於 SH_MIN）｜動作鈕。
+ * 並排放不下就疊：狀態組照原大小放在訊息欄的位置，訊息欄移到它上面；連這樣也放不下（很窄的視窗）就整組放到動作鈕上面。
+ * 手機寬（≤640）照 CSS 的排法。refreshHUD（renderSkillBar）每次都排，牌子多了往上長、技能格或動作鈕變寬都跟著。 */
+const SH_LOG = 290, SH_MIN = 0.9, SH_GAP = 10, SH_HINT = 26;   // SH_HINT：浮在整組上面的提示列高度
+function shPlace() {
+  const st = $('status'), bar = $('bar'), ss = st.style, ls = logEl.style;
+  if (innerWidth <= 640) { ss.left = ss.bottom = ss.transform = ls.width = ls.bottom = ''; return; }
+  const W = app.clientWidth, w = st.offsetWidth, h = st.offsetHeight, room = bar.offsetLeft - SH_GAP - 12;
+  let s = Math.min(1, (room - SH_LOG - SH_GAP) / w), mode = s >= SH_MIN ? 'side' : room >= w * SH_MIN ? 'stack' : 'up';
+  if (mode === 'stack') s = Math.min(1, room / w); else if (mode === 'up') s = Math.min(1, (W - 24) / w);
+  const lo = mode === 'side' ? 12 + SH_LOG + SH_GAP : 12, hi = mode === 'up' ? W - 12 : 12 + room;
+  const x = clamp(W / 2 - w * s / 2, lo, hi - w * s), y = mode === 'up' ? bar.offsetHeight + 12 + SH_HINT : 12;
+  ss.left = x + 'px'; ss.bottom = y + 'px'; ss.transform = s < 1 ? `scale(${s})` : '';
+  ls.width = Math.min(470, mode === 'side' ? x - SH_GAP - 12 : mode === 'stack' ? room : W - 24) + 'px';
+  ls.bottom = mode === 'side' ? '' : (y + (h + SH_HINT) * s + 4) + 'px';
+}
+addEventListener('resize', () => { if (S) shPlace(); });
+
 /* ---------- 每一格 ---------- */
 function slotView(s) {
   if (s.k === 'spell' || s.k === 'skill') return magicSlotView(s);   // panel_magic.js
@@ -43,7 +62,7 @@ function renderSkillBar() {
   const sl = barSlots(); let h = '';
   for (let i = 0; i < BAR_N; i++) h += cellHTML(sl[i] && slotView(sl[i]), i + 1, i);
   h += '<span class="sk-gap"></span>' + cellHTML(FIXED.z(), 'Z', 'z') + cellHTML(FIXED.x(), 'X', 'x');
-  htmlIf($('skills'), h);
+  htmlIf($('skills'), h); shPlace();
 }
 function tipFor(i) { if (i === 'z' || i === 'x') return FIXED[i]().tip; const s = barSlots()[+i]; return s ? slotView(s).tip : ''; }
 function showSkTip(b) {

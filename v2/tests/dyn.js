@@ -136,7 +136,8 @@ const path = require('path');
 
     // ---- 路上的事六種 ----
     far(); at(day(), 9);
-    const ev = (kind) => { const v = dynEvent(kind); ok(v, `放不出${kind}`); const e = dyEvEnt(v); ok(e && ROAD[K(v.x, v.y)] !== undefined, `${kind}的人不在路上`); P.x = e.x; P.y = e.y + 1; if (!passable(P.x, P.y)) P.y = e.y - 1; return [v, e]; };
+    // 先回鎮裡再放：dynEvent 只挑離你 10 格以外的路格，官道那段（gd）只有十來格，人還站在上一件事旁邊就全被排掉、回 null
+    const ev = (kind) => { far(); const v = dynEvent(kind); ok(v, `放不出${kind}`); if (!v) throw new Error(`放不出${kind}`); const e = dyEvEnt(v); ok(e && ROAD[K(v.x, v.y)] !== undefined, `${kind}的人不在路上`); P.x = e.x; P.y = e.y + 1; if (!passable(P.x, P.y)) P.y = e.y - 1; return [v, e]; };
     const btn = (act) => { HEAD.on[act].call(HEAD); };
     let [v, e] = ev('trader'); UI.interact(e); ok(HEAD && HEAD.e === e && HEAD.rows()[0].some(o => o.act === 'dv_help'), '商隊沒有頭上按鈕');
     for (const f of dyEvFoes(v)) kill(f); dynTick(); ok(v.won, '打跑劫匪沒算數'); UI.interact(e); let g0 = P.gold; btn('dv_thanks'); ok(P.gold === g0 + 20 && !S.dyn.ev.includes(v), '商隊謝禮不對');

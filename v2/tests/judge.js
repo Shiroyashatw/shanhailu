@@ -199,7 +199,8 @@ const path = require('path');
     dyTick(); dyMapSync(); P.x = 20; P.y = 64; MAPS.guandao.tick({});
     const x = S.eb.pit, r = x.roster[0]; pitDrop(r.id);
     ok(x.bodies && x.bodies.list.length === 1 && x.bodies.list[0].n === r.n, '死了的鬥士沒記成屍首');
-    const k = pitBoss(); P.x = k.x - 1; P.y = k.y; unstick(); if (mdist(k, P) > 1) { P.x = k.x; P.y = k.y + 1; }
+    const k = pitBoss(); if (!k) { fail.push('坑主不在 ' + JSON.stringify({ t: S.t, night: nightOf(S.t), rn: dyS().rn, hunt: S.black && S.black.hunt, gm: gmOpen(), eb: S.ents.filter(e => /^eb_/.test(e.def || '')).map(e => e.def + (e.dead ? '†' : '')).join(), log: S.log.slice(-5).map(l => l.t) })); return { fail, out }; }
+    P.x = k.x - 1; P.y = k.y; unstick(); if (mdist(k, P) > 1) { P.x = k.x; P.y = k.y + 1; }
     UI.interact(k); out.btn = HEAD && HEAD.rows().flat().map(o => o.act);
     ok(out.btn && out.btn.includes('pit_bury'), '坑主頭上沒有收屍');
     const t0 = S.t, k0 = P.karma; headDo('pit_bury');

@@ -39,7 +39,7 @@ const SHOT = '/tmp/v2ua'; fs.mkdirSync(SHOT, { recursive: true });
   // 2. 跑條中按移動鍵：放棄，不花時間、不移動、沒拿到東西
   await ev(() => { window.ACT_FAST = false; });
   const r0 = await ev(() => ({ t: S.t, x: P.x, y: P.y, w: countItem('wood') + countItem('wood_wet') }));
-  await key('KeyF'); out.ringOn = await ev(() => !!ACT && ACT.label);
+  await key('KeyF'); out.ringOn = await ev(() => { if (ACT) ACT.dur = 60000; return !!ACT && ACT.label; });   // 跑條真實時間只有 1 秒，機器忙時截圖就跑完了：拉長這一條再按
   await shot('5_ring');
   await key('ArrowDown');
   out.ringCancel = await ev((r) => ({ act: !!ACT, dt: S.t - r.t, moved: P.x !== r.x || P.y !== r.y, dw: countItem('wood') + countItem('wood_wet') - r.w, log: lastLog() }), r0);
@@ -48,13 +48,15 @@ const SHOT = '/tmp/v2ua'; fs.mkdirSync(SHOT, { recursive: true });
   ok(!out.ringCancel.act && out.ringCancel.dt < 60 && out.ringCancel.dt % 2 === 0 && !out.ringCancel.moved && out.ringCancel.dw === 0, '跑條中按移動鍵沒放棄 ' + JSON.stringify(out.ringCancel));
   // 不按就會自己跑完
   const r1 = await ev(() => ({ t: S.t }));
-  await key('KeyF'); await p.waitForTimeout(1300);
+  await key('KeyF'); await p.waitForFunction(() => !ACT, null, { timeout: 15000, polling: 50 }).catch(() => {});   // 跑條 1 秒，等它收而不是等固定毫秒
   out.ringDone = await ev((r) => ({ act: !!ACT, dt: S.t - r.t }), r1); ok(!out.ringDone.act && out.ringDone.dt === 60, '跑條沒有自己跑完 ' + JSON.stringify(out.ringDone));
   await ev(() => { window.ACT_FAST = true; });
 
   // 3. 撞人：頭上一排按鈕；數字鍵有用；走開就收；再走一步換位置
   const d1 = await ev(() => { const e = T.who('np_qian'); e.st = 'n'; const d = T.next(e.x, e.y, [0, -1]); return d; });
   await key(DK[d1.join(',')]);
+  // 圓鈕是一顆顆彈出來的（rgPop，每顆延後 12ms）：機器忙時量到的是還在放大的那一格（量過 19.96），等彈完再量
+  await ev(() => Promise.all(hmEl.getAnimations({ subtree: true }).filter(a => a.effect.getTiming().iterations !== Infinity).map(a => a.finished.catch(() => {}))));
   out.shop = await ev(() => ({ head: !!HEAD && HEAD.e.def, n: hmEl.querySelectorAll('.hb').length, acts: [...hmEl.querySelectorAll('.hb')].map(b => b.dataset.act).join(), panel: !!PANEL, view: T.inView(), h: hmEl.querySelector('.hb').getBoundingClientRect().height }));
   ok(out.shop.head === 'np_qian' && !out.shop.panel && /trade/.test(out.shop.acts) && out.shop.acts.endsWith('crime'), '撞店主沒出頭上按鈕 ' + JSON.stringify(out.shop));
   ok(out.shop.view && out.shop.h >= 28, '頭上按鈕跑出畫面或太小 ' + JSON.stringify(out.shop));

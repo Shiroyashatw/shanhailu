@@ -15,6 +15,13 @@ const SHOT = '/tmp/v2rg'; fs.mkdirSync(SHOT, { recursive: true });
   p.on('pageerror', e => errs.push('PAGEERR ' + e.message));
   await p.goto(url); await p.waitForTimeout(500);
   const ev = (f, a) => p.evaluate(f, a), key = async (k) => { await p.keyboard.press(k); await p.waitForTimeout(80); };
+  // 等畫面停下來（不是等固定毫秒）：圓鈕彈完（rgPop，開了 150ms 內重畫也會再彈）、鏡頭跟上玩家。機器忙時固定的 300–400ms 不夠，量到的是還在彈的鈕（車把式那段的 hitP）
+  const settle = () => ev(async () => {
+    for (let i = 0; i < 300; i++) {
+      const c0 = camx + ',' + camy; await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+      if (!((HEAD && performance.now() - (HEAD._popT || 0) < 200) || hmEl.getAnimations({ subtree: true }).some(a => a.playState === 'running' && a.effect.getTiming().iterations !== Infinity) || camx + ',' + camy !== c0)) return;
+    }
+  });
   const shot = async (n) => { await p.waitForTimeout(150); await p.screenshot({ path: `${SHOT}/${n}.png` }); };
   await ev(() => {
     closePanel(); S.ents = S.ents.filter(e => e.k !== 'mon'); S.t = 10 * 1440 + 10 * 60; SHL_TIME._force({ ev: null });
@@ -45,7 +52,7 @@ const SHOT = '/tmp/v2rg'; fs.mkdirSync(SHOT, { recursive: true });
 
   // 1. 店主：泡泡的抬頭有名字、職位、五顆心；細節小卡（所屬、好感數字與等級、在做什麼）；圓鈕的名字與小字在 DOM 裡、aria-label；危險的在正下方
   await ev(() => T.open('np_qian'));
-  await p.waitForTimeout(400);   // 圓鈕彈出去的動畫
+  await settle();   // 圓鈕彈出去的動畫
   const c1 = await ev(() => ({ cls: hmEl.className, hd: T.txt('.rgh'), nm: T.txt('.rgh b'), hearts: T.txt('.rgh .hearts'), card: T.txt('.rgc'), cardHidden: getComputedStyle(hmEl.querySelector('.rgc')).display === 'none',
     bub: T.txt('.rgt'), trade: T.txt('.hb[data-act="trade"] small'), aria: hmEl.querySelector('.hb[data-act="trade"]').getAttribute('aria-label'), gift: T.txt('.hb[data-act="gift"] small'),
     ident: [T.txt('.hb[data-act="ident"] small'), hmEl.querySelector('.hb[data-act="ident"]').disabled], noPortrait: !hmEl.querySelector('.rgs img'),
@@ -79,7 +86,7 @@ const SHOT = '/tmp/v2rg'; fs.mkdirSync(SHOT, { recursive: true });
   const t0 = await ev(() => { T.who('np_qian').talkDay = 0; return HEAD.line; });
   await key('Digit1');
   ok(await ev(() => T.who('np_qian').talkDay === day() && !!HEAD), '數字鍵 1 沒交談');
-  await p.click('#onmap .hb[data-act="crime"]'); await p.mouse.move(2, 2); await p.waitForTimeout(400);
+  await p.click('#onmap .hb[data-act="crime"]'); await p.mouse.move(2, 2); await settle();
   const c2 = await ev(() => ({ sub: HEAD.sub, red: hmEl.classList.contains('red'), steal: !!hmEl.querySelector('[data-act="steal"] kbd'), act: headActive()[0].act, noTalk: !hmEl.querySelector('[data-act="talk"]'), geo: T.geo() }));
   const bi = c2.geo.acts.indexOf('back');
   ok(c2.sub === 1 && c2.red && c2.steal && c2.act === 'steal' && c2.noTalk && bi >= 0 && Math.abs(c2.geo.ang[bi] - 90) <= 3, '下手沒有換成紅色的一圈、或返回不在原位 ' + JSON.stringify(c2));
@@ -88,7 +95,7 @@ const SHOT = '/tmp/v2rg'; fs.mkdirSync(SHOT, { recursive: true });
   await key('Escape'); ok(await ev(() => HEAD && !HEAD.sub && !!hmEl.querySelector('[data-act="talk"]')), 'Esc 沒先退回上一圈');
   await key('Escape'); ok(await ev(() => !HEAD), 'Esc 沒關輪盤');
   // 人情那一圈：「收手」在原位；展開的那一圈沒有自己的返回（別的檔加的）：輪盤補一顆，按了退回
-  await ev(() => { T.open('np_qian'); headDo('ties'); }); await p.waitForTimeout(400);
+  await ev(() => { T.open('np_qian'); headDo('ties'); }); await settle();
   const tb = await ev(() => T.geo()), ti = tb.acts.indexOf('back');
   ok(ti >= 0 && Math.abs(tb.ang[ti] - 90) <= 3, '人情那一圈的收手不在正下方 ' + JSON.stringify(tb));
   await ev(() => { const r0 = HEAD.rows; HEAD.rows = function () { const r = r0.call(this); r[r.length - 1] = r[r.length - 1].filter(o => o.act !== 'back'); return r; }; headRender(); });
@@ -98,7 +105,7 @@ const SHOT = '/tmp/v2rg'; fs.mkdirSync(SHOT, { recursive: true });
   await ev(() => headClose());
 
   // 3. 打烊：買賣變暗、角上一個叉，滑過看得到幾點開門；數字鍵按不動
-  await ev(() => { S.t = 10 * 1440 + 23 * 60; T.open('np_qian'); }); await p.waitForTimeout(400);
+  await ev(() => { S.t = 10 * 1440 + 23 * 60; T.open('np_qian'); }); await settle();
   const c3 = await ev(() => { const b = hmEl.querySelector('.hb[data-act="trade"]'); return { dis: b.disabled, why: b.querySelector('small').textContent, x: getComputedStyle(b, '::after').content, op: +getComputedStyle(b.querySelector('img')).opacity }; });
   ok(c3.dis && /開門/.test(c3.why) && c3.x !== 'none' && c3.op < 1, '打烊時買賣沒變暗、沒叉或沒寫原因 ' + JSON.stringify(c3));
   await p.keyboard.press('Digit2'); ok(await ev(() => !PANEL), '灰掉的買賣按數字鍵還是開了');
@@ -109,7 +116,7 @@ const SHOT = '/tmp/v2rg'; fs.mkdirSync(SHOT, { recursive: true });
 
   // 4. 按鈕很多的人（再加 12 個）：排第二圈、不縮小、不出畫面；數字標到第 10 顆（0）
   await ev(() => { const e = T.open('np_liu'); const r0 = HEAD.rows; HEAD.rows = function () { const r = r0.call(this); for (let i = 0; i < 12; i++) r[0].splice(2, 0, { act: 'x' + i, label: '多一個' + i, extra: '測試用的選項' }); return r; }; headRender(); });
-  await p.waitForTimeout(500);
+  await settle();
   const c4 = await ev(() => { const g = T.geo(), bs = [...hmEl.querySelectorAll('.hb')]; return { g, kbd: bs.filter(x => x.querySelector('kbd')).map(x => x.querySelector('kbd').textContent).sort().join(''), rings: new Set(g.dist.map(d => Math.round(d / 20))).size }; });
   ok(c4.g.n >= 20 && c4.g.size.every(w => w >= 42) && c4.g.inView && !c4.g.hitE && !c4.g.hitP && c4.rings >= 2 && c4.kbd === '0123456789', '按鈕很多時排不下 ' + JSON.stringify(c4));
   await ev(() => headKey(9));   // 第 10 顆
@@ -146,7 +153,7 @@ const SHOT = '/tmp/v2rg'; fs.mkdirSync(SHOT, { recursive: true });
     for (let y = 2; y < MH - 2 && !best; y++) for (let x = 1; x < 4 && !best; x++) if (passable(x, y) && passable(x + 1, y) && !entAt(x, y) && !entAt(x + 1, y)) best = [x, y];
     e.x = best[0]; e.y = best[1]; e.st = 'n'; P.x = best[0] + 1; P.y = best[1]; interactPanel(e); return best;
   });
-  await p.waitForTimeout(400);
+  await settle();
   const g6 = await ev(() => T.geo());
   ok(g6.inView && !g6.onBar, '人在畫面邊上時輪盤出畫面 ' + JSON.stringify(g6));
   await shot('6_edge');
@@ -154,7 +161,7 @@ const SHOT = '/tmp/v2rg'; fs.mkdirSync(SHOT, { recursive: true });
 
   // 7. 路人泡泡：亂數固定；附近的人說一句、不寫日誌、節流（間隔、同一人、最多兩個）
   await ev(() => { const e = T.who('np_qian'); P.x = e.x + 2; P.y = e.y + 3; while (!passable(P.x, P.y) || entAt(P.x, P.y)) P.y++; });
-  await p.waitForTimeout(300);   // 鏡頭跟上
+  await settle();   // 鏡頭跟上
   const c7 = await ev(() => {
     window.CHAT_OFF = 0; window.CHAT_RNG = () => 0.9 * 0.5; const n0 = S.log.length, now = performance.now(); CH_T = -1e9; CH_STEP = 9;
     const r1 = chatTick(now), bub = [...onmap.querySelectorAll(':scope > .bub.chat')].map(x => x.textContent);
@@ -205,7 +212,7 @@ const SHOT = '/tmp/v2rg'; fs.mkdirSync(SHOT, { recursive: true });
     interactPanel(e); const ic = T.icons();
     return { go: !!hmEl.querySelector('.hb[data-act="xk_go"]'), dup: ic.filter((x, i) => ic.indexOf(x) !== i), hd: T.txt('.rgh') };
   });
-  await p.waitForTimeout(300);
+  await settle();
   const g10 = await ev(() => T.geo());
   ok(tut.go && !tut.dup.length && /車/.test(tut.hd) && g10.inView && !g10.hitE && !g10.hitP, '新手村車把式的輪盤不對 ' + JSON.stringify({ tut, g10 }));
   await shot('10_tut');

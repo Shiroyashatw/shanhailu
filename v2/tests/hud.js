@@ -23,6 +23,20 @@ const assert = require('assert');
       apart: !hit(st, log) && !hit(st, bar), hpWho: statTip('hp').includes(P.name) };
   });
   assert.deepStrictEqual(lay, { mid: true, topLeft: [], qiOn: true, bars: true, gauges: true, apart: true, hpWho: true }, '版面不對 ' + JSON.stringify(lay));
+  // 0b. 位置是量出來的（V2-UG）：1024–1920 寬都不壓訊息欄（塞滿）與動作鈕，條上的數字實際至少 11px；氣快見底會變樣
+  for (const w of [1024, 1100, 1180, 1440, 1920]) {
+    await p.setViewportSize({ width: w, height: 800 });
+    const r = await p.evaluate(() => {
+      for (let i = 0; i < 9; i++) S.log.push({ t: '塞滿訊息欄的一行字，長到會換行的那種，路上有人在說話。', c: '' }); UI.log(); refreshHUD();
+      const R = (el) => el.getBoundingClientRect(), hit = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom, st = R($('status'));
+      const fs = parseFloat(getComputedStyle(document.querySelector('#b-hp .n')).fontSize) * st.width / $('status').offsetWidth;
+      return { apart: !hit(st, R($('log'))) && !hit(st, R($('bar'))) && st.left >= 0 && st.bottom <= innerHeight, big: fs >= 11 || fs };
+    });
+    assert.deepStrictEqual(r, { apart: true, big: true }, w + ' 寬版面不對 ' + JSON.stringify(r));
+  }
+  await p.setViewportSize({ width: 1280, height: 800 });
+  const qlow = await p.evaluate(() => { const sp = P.spells; P.spells = [Object.keys(SP).find(id => SP[id].school === 'zhou')]; P.qi = 1; refreshHUD(); const c = $('b-qi').className; P.spells = sp; refreshHUD(); return c; });
+  assert.ok(/vlo/.test(qlow), '氣見底沒變樣 ' + qlow);
   const qlay = await p.evaluate(() => {
     window.GUIDE_FORCE = 1; for (const q of S.quests.filter(q => q.status === 'open').slice(0, 2)) questTake(q); closePanel(); refreshHUD();
     const R = (el) => el.getBoundingClientRect(), q = R($('qhud')), c = R($('clock')), g = $('gnow'), gr = R(g);

@@ -25,10 +25,11 @@ const URL = 'file://' + require('path').resolve(__dirname, '../index.html');
     await p.mouse.click(640, 400);
     const s = await p.evaluate(() => { closePanel(); sfx('hit'); return SND.state(); });
     ok(s.off && s.ctx === null, '測試預設建了 AudioContext'); ok(!errs.length, '測試預設有錯 ' + errs); await p.close(); }
-  // 只在第一次開頁清掉音量設定；記號放 window.name（重新整理時同步帶著）。之前放 sessionStorage，file:// 下偶爾重開時還沒寫到，又把剛存的音量清掉
+  // 不用清音量設定：b.newPage() 每次是新的瀏覽器環境，localStorage 本來就是空的。之前在 addInitScript 裡清（靠 window.name／sessionStorage 記「第一次開」），
+  // 那個記號重新整理時偶爾沒帶過去，就把剛存的音量清掉——「重開沒讀回音量」就是這樣來的
   // 3. 打開（SND_TEST）：file:// 不抓包；?audio=1 硬抓，讀不到也安靜；sfx 不存在的名字不出錯；音量設定存讀
   for (const q of ['', '?audio=1']) {
-    const { p, errs } = await open(q, () => { window.SND_TEST = true; if (window.name !== 'sndT') { window.name = 'sndT'; localStorage.removeItem('shl-audio'); } }, { deviceScaleFactor: 2 });
+    const { p, errs } = await open(q, () => { window.SND_TEST = true; }, { deviceScaleFactor: 2 });
     await p.mouse.click(640, 400); await p.waitForTimeout(400);
     await p.evaluate(() => closePanel()); await p.waitForTimeout(1200);
     const s = await p.evaluate(() => { sfx('swing'); sfx('coin'); sfx('nope'); sfx(undefined); return Object.assign(SND.state(), { rej: window.__rej || [] }); });
@@ -55,7 +56,7 @@ const URL = 'file://' + require('path').resolve(__dirname, '../index.html');
       if (process.argv[2]) await p.screenshot({ path: process.argv[2] + '/sound_page.png' });
       const v = await p.evaluate(() => JSON.parse(localStorage.getItem('shl-audio')));
       ok(v && v.sfx === 0.62 && v.music === 0.4 && v.muted === true && v.master === 1, '音量沒存 ' + JSON.stringify(v));
-      await p.waitForTimeout(2500); await p.reload(); await p.waitForTimeout(400);   // localStorage 寫入要一點時間才落到瀏覽器那邊（file:// 下 0.5 秒偶爾不夠，約十五次一次讀回預設）
+      await p.reload(); await p.waitForTimeout(400);
       const v2 = await p.evaluate(() => SND.state().vol);
       ok(v2.sfx === 0.62 && v2.music === 0.4 && v2.muted, '重開沒讀回音量 ' + JSON.stringify(v2));
       await p.evaluate(() => localStorage.setItem('shl-audio', '{壞掉'));  await p.reload(); await p.waitForTimeout(300);

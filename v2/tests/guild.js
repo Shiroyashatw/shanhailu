@@ -87,8 +87,8 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
 
     // 8. 山獵盟：獵殺差事只算接下之後殺的；賣皮加價
     addItem('hide', 4); ok(guildJoin('shanlie') === '', '入不了山獵盟');
-    let kj = null; for (let i = 0; i < 30 && !kj; i++) { nextDay(); kj = guildOffers('shanlie').find(j => j.kind === 'kill'); }
-    ok(kj && guildTake('shanlie', kj.id) === '', '接不下獵殺差事');
+    let kj = null; for (let i = 0; i < 30 && !kj; i++) { nextDay(); kj = guildOffers('shanlie').find(j => j.kind === 'kill' && !(j.min > gd('shanlie').rank)); }   // 赤鬃異豬那種要老獵（min 2），剛入會接不了
+    const kjr = kj && guildTake('shanlie', kj.id); ok(kjr === '', '接不下獵殺差事 ' + JSON.stringify(kj) + ' ' + kjr);
     for (let i = 0; i < kj.n; i++) killEnt(spawnFoe(kj.item, P.x + 30, P.y + i), P);
     const g2 = P.gold; ok(guildTurnIn('shanlie', kj.id) === '' && P.gold - g2 === 20, '獵殺差事應得 20 兩 ' + lastLog());
     const pj = npc('np_pijiang'); gd('shanlie').rank = -1; const h0 = sellPrice(pj, { id: 'hide', n: 1 }); gd('shanlie').rank = 0;
