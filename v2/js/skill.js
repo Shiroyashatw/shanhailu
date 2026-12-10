@@ -121,12 +121,13 @@ function skLvUp(prof, lv) {
   return n;
 }
 // 奇遇：碰到一次（find／event 就是那一次）。熟練不夠先記著，熟練到了那一刻領悟（skLvUp）
+// 還沒登記的 id 也照記次數（各熟練的隱藏本事由別的工作項登記，合併前先記著；登記後次數夠、熟練到了就領悟）
 function skLuck(id, n) {
-  const D = SKT[id]; if (!D || !D.luck || hasSk(id)) return false;
+  const D = SKT[id]; if (D && (!D.luck || hasSk(id))) return false;
   const p = P.skp || (P.skp = {}); p[id] = (p[id] || 0) + (n === undefined ? 1 : n);
-  return p[id] >= D.luck.n && profLv(D.prof) >= D.lv ? learnSk(id, 'luck') : false;
+  return !!D && p[id] >= D.luck.n && profLv(D.prof) >= D.lv ? learnSk(id, 'luck') : false;
 }
-function skHeard(id) { if (SKT[id]) (P.skh || (P.skh = {}))[id] = 1; }
+function skHeard(id) { (P.skh || (P.skh = {}))[id] = 1; }
 
 /* ---------- 技能列上的「自帶 run」主動本事（bn:） ---------- */
 const skFightUse = (D) => D.use === 'fight' || (D.use === 'both' && inFight());
