@@ -198,7 +198,7 @@ const SHOT = require('path').resolve(__dirname, '../../shots');
     const b = bzS(), t = b.tr.find(q => q.st === 'dead'), k = K(t.x, t.y), g0 = P.gold;
     bzCorpse(k); T.ok(HEAD && HEAD.opts && HEAD.opts.length === 3, '屍首選單不對');
     // 沒人看見：不記善惡
-    const far = S.ents.filter(e => e.k === 'npc' && !e.dead && mdist(e, P) <= 12); for (const e of far) e.x += 40;
+    const far = S.ents.filter(e => e.k === 'npc' && !e.dead && mdist(e, P) <= 34); for (const e of far) e.x += 60;   // 翻行囊要過 20 回合：12 格外的人走得回來
     T.ok(!witnesses().length, '屍首旁邊還有人'); const k0 = P.karma; HEAD.opts[1].fn();
     T.ok(t.st === 'looted' && P.gold > g0 && OB[k] !== O.BZ_FROZEN, '翻行囊沒成 ' + t.st);
     T.ok(P.karma === k0, '沒人看見翻屍也扣了善惡 ' + (P.karma - k0));
