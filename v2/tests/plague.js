@@ -94,7 +94,7 @@ const SHOT = '/tmp/v2ha';
     T.ok(talkOpts(bz, 0).some(o => o.act === 'yi_rx'), '藥鋪沒有賣抄本');
     const g0 = P.gold; interactPanel(bz); HEAD.on.yi_rx.call(HEAD); T.ok(learned().includes('r_wen') && P.gold === g0 - 30, '買抄本沒學到方子');
     headClose();
-    T.ok(Math.abs(PRICE_MULTS.reduce((m, f) => m * f(bz, 'pill_wen'), 1) / PRICE_MULTS.filter((f, i) => i < PRICE_MULTS.length - 1).reduce((m, f) => m * f(bz, 'pill_wen'), 1) - 1.5) < 1e-6, '初起藥價不是一倍半');
+    T.ok(PRICE_MULTS.some(f => Math.abs(f(bz, 'pill_wen') - 1.5) < 1e-6), '初起藥價不是一倍半');   // 後面的檔還會再掛價錢乘數，不能假設大疫那條排最後
     e.d.urge = 1;
     return T.out();
   });

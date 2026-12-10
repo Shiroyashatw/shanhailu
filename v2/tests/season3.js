@@ -78,7 +78,7 @@ const SHOT = path.resolve(__dirname, '../../shots'); fs.mkdirSync(SHOT, { recurs
     const ks = T.objs(O.S3_CART), men = S.ents.filter(e => e.def === 's3_carter').length, hint = T.hint(ks[0]);
     T.near(ks[0]); const g0 = P.gold; s3Push(s3CartIdx(ks[0]), 1); const pay = P.gold - g0, gone = OB[ks[0]] !== O.S3_CART;
     let rob = 'none'; if (ks[1]) { const n0 = P.inv.reduce((a, i) => a + i.n, 0); T.near(ks[1]); s3Rob(s3CartIdx(ks[1]), 1); rob = [P.inv.reduce((a, i) => a + i.n, 0) - n0, /摸走/.test(T.logs(4))]; }
-    S.arrest = null; const t0 = S.t; P.gold = 100; const c = coachGo('yz', 'dy');   // 前一步摸貨偶爾被當場拿下，車就不讓上 const dt = S.t - t0;
+    S.arrest = null; const t0 = S.t; P.gold = 100; const c = coachGo('yz', 'dy'); const dt = S.t - t0;   // S.arrest：前一步摸貨偶爾被當場拿下，車就不讓上
     T.at(0, 10, 10); T.go('guandao', 80, 40); const later = T.objs(O.S3_CART).length;
     window.S3_FORCE = undefined;
     return { off, p0, p1, n: ks.length, men, hint: hint.act, pay, gone, rob, c, dt, later };
