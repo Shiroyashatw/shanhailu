@@ -26,7 +26,7 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     if (typeof MAPS.zhenxi !== 'object') {
       const h = objHint(K(56, MH - 1)); ok(h && h.st === '路還沒通' && h.off, '鎮西城還沒有，路口卻沒說路還沒通');
       ACT_AT = [56, MH - 1]; exitAsk(56, MH - 1); ACT_AT = null; ok(mapId() === 'xibei', '路還沒通卻走掉了');
-    } else ok(MAPS.xibei.exits.length === 1 && MAPS.xibei.exits[0].to === 'zhenxi', '有鎮西城了，出口卻不通');
+    } else ok(MAPS.xibei.exits.some(e => e.to === 'zhenxi' && e.x === 56 && e.y === MH - 1), '有鎮西城了，出口卻不通');   // 西緣另有往崑崙丘的山徑（map_kunlun.js）
     ok(regionName(76, 62).includes('枯柳村') && regionName(30, 40).includes('鹽井村') && regionName(56, 18).includes('北坡劫道口') && regionName(94, 18).includes('遠征軍舊營') && regionName(56, 6).includes('北口關'), '地名不對');
 
     ok(S.ents.some(e => e.lair !== undefined && e.mon === xbFoe('toad')), '蟾跡沒有瘴蟾');
