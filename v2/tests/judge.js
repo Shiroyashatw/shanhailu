@@ -38,7 +38,7 @@ const path = require('path');
     let C = felony();
     out.wang = { J: C.J, v: C.verdict, h: (C.end - S.t) / 60, jur: C.jur };
     ok(C.stage === 'pend' && C.verdict === 'front' && C.end - S.t === LAW.PEND_H.wang.front * 60 && C.jur === 'wang', '王法的押前線待決期不對');
-    ok(P.x === JAIL_POS[0] && P.y === JAIL_POS[1] && PANEL && !PANEL.locked && panelEl.textContent.includes('判決分數 J'), '判決書沒打開或鎖住了');
+    ok(P.x === JAIL_POS[0] && P.y === JAIL_POS[1] && !PANEL && !document.getElementById('jailbox').hidden && statTip('jail').includes('判決分數 J'), '被抓跳了面板、左上沒有框或「？」沒有判決分數');   // V2-BA
     ok(lockFor(jailDoor().k) === 9 && OB[jailDoor().k] === O.DOOR, '關著時牢門從裡面打得開');
     // 第二次：逃犯 +3 → 判斬，待決 120 小時
     fresh(); const s = lawSt(); s.w = 60; s.felony = true; s.fugitive = true; s.charges = ['kill_innocent']; lawArrest({}); C = s.case;
@@ -70,7 +70,7 @@ const path = require('path');
     return { fail };
   });
   await shot('牢房_獄卒端飯');
-  await p.evaluate(() => UI.jail()); await shot('判決書');
+  await p.evaluate(() => jailDoorMenu()); await shot('牢門');
   // V2-LB 端飯中途存讀檔：獄卒不會留在柵前到下一頓
   await run(() => {
     const fail = [], ok = (c, m) => { if (!c) fail.push(m); };

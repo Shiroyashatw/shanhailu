@@ -1,6 +1,6 @@
 // V2-LF 真按鍵第二輪（暗的一面）：只用鍵盤滑鼠、不開 ACT_FAST，Math.random 固定種子。evaluate 只讀狀態（找人、找路、看面板）。
 // 流程：開場 → 找一個有差役看得到的鎮民，撞他、「下手」「扒竊」、點錢袋、下手（看跑條、看得到你的人頭上的眼睛）→ 被看見（紅「！」、喊人）
-//       → 差役上前盤查接受搜查，或失手被苦主動手、走向差役（被抓）→ 到鎮衙找周里正自首（過堂）→ 判決書 → 牢裡等到出獄（服刑）→ 自己走出牢門
+//       → 差役上前盤查接受搜查，或失手被苦主動手、走向差役（被抓）→ 到鎮衙找周里正自首（過堂）→ 左上的牢房小框（不跳面板）→ 牢裡走動、撞床睡到出獄（服刑）→ 自己走出牢門
 //       → 再找一間沒人的屋子翻箱子偷拿一次（沒人看見：「沒有人注意到」、通緝值不動；扒竊得手率兩成多，不靠運氣）。
 // 截圖到 /tmp/v2lf/keys2_NN_名稱.png（1280×800、deviceScaleFactor 2）。SHOTS=0 不截圖。
 const { mk, nextStep } = require('./keylib');
@@ -96,17 +96,22 @@ async function steal(p, id, name) {
   await T.hb('鎮衙'); ok(/善惡/.test(await T.title()), '按「鎮衙」開官府的面板：' + await T.title()); await T.shot('yamen');
   await T.opt('自首'); if (/自首/.test(await T.title())) { await T.shot('surrender'); await T.opt('自首'); }   // 差役問一句的那一關（有就按）
   const C = await p.evaluate(() => { const C = lawSt().case; return C && { v: C.verdict, d: C.days, stage: C.stage, end: C.end - S.t }; });
-  ok(C && /判決書/.test(await T.title()), `過堂判決：${C && C.v} ${C && C.d} 天（${await T.title()}）`); await T.shot('verdict');
+  const box = await p.evaluate(() => { const b = document.getElementById('jailbox'); return b.hidden ? '' : b.innerText.replace(/\s+/g, ' '); });
+  ok(C && !await T.title() && box.includes(C.v === 'jail' ? `坐牢 ${C.d} 天` : ''), `過堂判決：${C && C.v} ${C && C.d} 天，沒跳面板，左上的框：${box}`);
+  ok(/你向差役自首：罪名「/.test(await T.lastLog()), '日誌寫明為什麼關進來：' + await T.lastLog()); await T.shot('verdict');
 
-  // 5. 服刑：判決書上按「等到下一件事」，直到牢門開了
+  // 5. 服刑（V2-BA）：在牢裡走一走，撞床「睡到出獄」，直到牢門開了
   const d5 = (await T.st()).day;
-  for (let i = 0; i < 40 && await p.evaluate(() => !!lawSt().case); i++) {
-    if (!await T.title()) { const dk = await p.evaluate(() => [jailDoor().x, jailDoor().y]); await T.bumpObj(dk); }   // 判決書關了：撞牢門再打開
-    if (!await T.opt('等到下一件事')) await T.opt('等一小時');
-    await T.idle(); if (i === 1) await T.shot('jail_wait');
+  const cells = await p.evaluate(() => { const s = new Set([K(P.x, P.y)]), q = [[P.x, P.y]], bed = []; while (q.length) { const [x, y] = q.shift(); for (const [dx, dy] of DIRS) { const nx = x + dx, ny = y + dy, k = K(nx, ny); if (s.has(k)) continue; if (OB[k] === O.BED) bed.push([nx, ny]); if (passable(nx, ny) && OB[k] !== O.DOOR) { s.add(k); q.push([nx, ny]); } } } return { n: s.size, far: [...s].map(k => [k % MW, (k / MW) | 0]).sort((a, b) => (b[0] - P.x) ** 2 + (b[1] - P.y) ** 2 - (a[0] - P.x) ** 2 - (a[1] - P.y) ** 2)[0], bed: bed[0] }; });
+  ok(await T.walkTo(cells.far) && await p.evaluate(() => inCell()), `在牢裡用方向鍵走動（牢房 ${cells.n} 格）`);
+  for (let i = 0; i < 6 && await p.evaluate(() => !!lawSt().case); i++) {
+    await T.bumpObj(cells.bed); const l = p.locator('#onmap .om .opt:not([disabled])', { hasText: '睡到出獄' }).first();
+    if (await l.count()) await l.click(); else await T.press('Digit1');
+    await T.idle(); if (i === 0) await T.shot('jail_wait');
   }
   const s5 = await T.st();
-  ok(await p.evaluate(() => !lawSt().case && !S.over), `刑滿出獄（第 ${d5}→${s5.day} 日 ${s5.hh}）：` + await T.lastLog()); await T.shot('released'); await T.esc();
+  ok(await p.evaluate(() => !lawSt().case && !S.over && lawSt().w === 0 && !P.wanted), `刑滿出獄、案子了結（第 ${d5}→${s5.day} 日 ${s5.hh}）：` + await T.lastLog());
+  ok(await p.evaluate(() => getComputedStyle(document.getElementById('a-yield')).display === 'none'), '出獄後沒有「向差役自首」鈕'); await T.shot('released'); await T.esc();
   const out = await p.evaluate(() => { const b = BLD[BIDX[jailOf().b]], d = b.doors.find(x => !x[2].inner); return [d[0], d[1] + 1]; });
   ok(await T.walkTo(out), '自己走出牢門、走出鎮衙'); await T.shot('outside');
 

@@ -1,6 +1,6 @@
 'use strict';
-/* V2-KB 牢房裡看得到的事（規則在 law.js、面板在 panel_law.js）：
- * 牢門畫成鐵柵（關著的時候）、撞牢門打開判決書；獄卒一天兩頓端飯到柵前、碗推進來；
+/* V2-KB 牢房裡看得到的事（規則在 law.js）：
+ * 牢門畫成鐵柵（關著的時候）；V2-BA 不開面板：左上的小框（罪名、判決、還剩多久、下一頓與會客），撞床睡、撞牢門逃獄／買通／贖罪／跟柵外的人說話；獄卒一天兩頓端飯到柵前、碗推進來；
  * 08:00 會客的人站在柵外，走近用頭上按鈕答話（答應＝撈人、不必）；欠鴉衛、黑水的人情怎麼還；
  * 鬥坑收屍（舊版 pit.js bury：一小時，坑主給 2 兩，善惡照 bury_corpse）。
  * 破曉撈人是柵外的破曉訪客（fac.js 舊的判決書按鈕已拿掉）。
@@ -64,7 +64,7 @@ function jailTalk(r) {
   headOpen({ kind: 'ent', e, line: fill(JV_LINE[r], { n }),
     rows() { return [[{ act: 'jv_yes', label: '答應', extra: n ? `${n} 兩` : LAWS.rescue[r], dis: !ok }, { act: 'jv_no', label: '不必', extra: '請回' }]]; },
     on: {
-      jv_yes() { headClose(); if (lawRescue(r)) { UI.float(P.x, P.y, LAWS.rescue[r].split('・')[1] || '撈人', '#e8c45a'); if (lawSt().case) UI.jail(); } },
+      jv_yes() { headClose(); if (lawRescue(r)) UI.float(P.x, P.y, LAWS.rescue[r].split('・')[1] || '撈人', '#e8c45a'); },
       jv_no() { headClose(); C.vis = C.vis.filter(v => v !== r); say(e, '那你自己保重。'); setTimeout(jailVisit, 1200); }
     } });
   UI.refresh();
@@ -72,8 +72,51 @@ function jailTalk(r) {
 // 柵外的人不動，離兩格以內都算能說話（中間隔著鐵柵）
 { const nt0 = npcTurn; npcTurn = function (e) { if (jailx(e)) return; return nt0(e); }; }
 { const ve0 = validEnt; validEnt = function (e) { if (jailx(e)) return !e.dead && mdist(e, P) <= 3 && !S.over; return ve0(e); }; }
-// 撞牢門：打開判決書；關著的時候牢門畫成鐵柵
-{ const lp0 = UI.lockPrompt; UI.lockPrompt = function (kind, k, L) { if (kind === 'door' && inCell() && k === jailDoor().k) return UI.jail(); return lp0(kind, k, L); }; }
+/* ---------- 撞牢門、撞床（V2-BA：原本判決書上的按鈕，規則照 law.js lawJail、jailWait） ---------- */
+// 贖罪缺什麼（law.js paroleOk 的各條）
+const paroleMiss = (C) => [C.stage !== 'pend' && '只有重罪待決的能贖', C.noExit && '沒有退路', !(P.karma > -100) && '兇名在外', C.massacre && '屠過村', !goodEvidence() && '近 30 天一件重善或三件中善'].filter(Boolean).join('、');
+function jailDoorMenu() {
+  const C = lawSt().case, J = LAWS.jail, d = jailDoor(), pend = C.stage === 'pend' && !C.noExit, night = TM.phaseOf(S.t) === 'night';
+  const gb = guardBribeCost(C), pr = paroleCost(C), pOk = paroleOk(C), no = C.noExit ? '沒有退路' : pend ? '' : '輕罪，坐滿就放';
+  const opts = C.vis.map(r => ({ label: `跟${DEF[JV_DEF[r]].n}說話・${LAWS.rescue[r]}`, fn: () => jailTalk(r) }));
+  opts.push({ label: `撬鎖逃獄・${pc(escapeP())}` + (no ? `（${no}）` : !night ? `（${J.escapeNote}）` : C.escWday === wday() ? `（${J.escapeTried}）` : ''), cls: 'crime', dis: !pend || !night || C.escWday === wday(), fn: () => lawJail('escape') });
+  opts.push({ label: `買通獄卒・${gb} 兩・${pc(LAW.BRIBE_GUARD.p)}` + (no ? `（${no}）` : C.bribed ? '（這一案買通過了）' : P.gold < gb ? '（銀兩不夠）' : ''), cls: 'crime', dis: !pend || C.bribed || P.gold < gb, fn: () => lawJail('bribe') });
+  opts.push({ label: pOk ? `贖罪改判・${pr} 兩・改坐牢 ${LAW.JAIL.parole.days} 天${P.gold < pr ? '（銀兩不夠）' : ''}` : `贖罪改判（缺：${paroleMiss(C)}）`, dis: !pOk || P.gold < pr, fn: () => lawJail('parole') });
+  headOpen({ kind: 'obj', at: [d.x, d.y], title: '牢門・鎖著', text: C.noExit ? J.noExitTip : pend ? `${hLeft(C.end - S.t)}後${whatNext(C)}。逃獄要等天黑，每晚一次；買通一案一次。` : `${hLeft(C.end - S.t)}後出獄，案子就了了。`, opts });
+}
+function jailBedMenu(x, y) {
+  const C = lawSt().case, pend = C.stage === 'pend', left = C.end - S.t;
+  headOpen({ kind: 'obj', at: [x, y], title: '草床', text: `躺下就睡，牢飯${pend ? '、訪客、預告' : ''}會把你叫醒。`, opts: [
+    { label: `睡到下一件事（${pend ? '牢飯、訪客、預告' : '牢飯或出獄'}）`, fn: () => jailWait(true) },
+    { label: pend ? `睡到${whatNext(C)}前一小時（還有 ${hLeft(left)}；08:00 有訪客會醒）` : `睡到出獄（還有 ${hLeft(left)}）`, dis: pend && left <= 60, fn: () => jailWait('all') }] });
+}
+const cellObj = (k) => inCell() && ZN[k] === BIDX[jailOf().b];
+{ const lp0 = UI.lockPrompt; UI.lockPrompt = function (kind, k, L) { if (kind === 'door' && inCell() && k === jailDoor().k) return jailDoorMenu(); return lp0(kind, k, L); }; }
+{ const io0 = interactObj; interactObj = function (x, y) {
+  const k = K(x, y), o = OB[k];
+  if (cellObj(k) && o === O.BED) return jailBedMenu(x, y);
+  if (cellObj(k) && o === O.WIN_S) return UI.info('高窗', '窗開在頭頂上，手搆不著，只看得見一小方天。' + (isNight() ? '外頭黑了。' : ''));
+  return io0(x, y);
+}; }
+{ const oh0 = objHint0; objHint0 = function (k) {
+  if (cellObj(k) && k === jailDoor().k) return { how: '撞上去', act: '撬鎖逃獄、買通獄卒、贖罪' + (lawSt().case.vis.length ? '、跟柵外的人說話' : ''), t: '', st: '', off: false };
+  if (cellObj(k) && OB[k] === O.BED) return { how: '撞上去', act: '睡到下一件事或出獄', t: '', st: '', off: false };
+  if (cellObj(k) && OB[k] === O.WIN_S) return { how: '撞上去', act: '看', t: '', st: '', off: false };
+  return oh0(k);
+}; }
+// 便桶（牢裡的木桶，蓋著蓋子；第二版自畫）
+O.JL_PAIL = 1777; ODEF[O.JL_PAIL] = { n: '便桶', b: true, s: false, l: 0, t: '', use() { UI.info('便桶', '蓋著一塊木板，味道還是鑽出來。'); }, hint() { return { how: '撞上去', act: '看', t: '', st: '', off: false }; } };
+{ const bo0 = buildObjSprites; buildObjSprites = function () {
+  bo0();
+  defObj(O.JL_PAIL, 16, 16, 1, 1, (g) => {
+    R(g, 'rgba(20,16,30,.25)', 3, 14, 11, 2);
+    R(g, OUT, 3, 4, 10, 11); R(g, '#6e4a33', 4, 6, 8, 8); R(g, '#8a6145', 4, 6, 2, 8); R(g, '#4a3322', 10, 6, 2, 8);
+    R(g, '#3a3a42', 4, 8, 8, 1); R(g, '#3a3a42', 4, 12, 8, 1);   // 兩道鐵箍
+    R(g, OUT, 2, 3, 12, 3); R(g, '#a87a54', 3, 4, 10, 1);   // 木蓋
+    R(g, '#5a5e4a', 6, 2, 4, 1);
+  });
+}; }
+// 關著的時候牢門畫成鐵柵
 { const dd0 = drawDoor; drawDoor = function (g, sx, sy, open, tx, ty, wall, locked, sign) {
   if (open || !inCell() || K(tx, ty) !== jailDoor().k) return dd0(g, sx, sy, open, tx, ty, wall, locked, sign);
   wallTop(g, WALLPAL[wall] || WALLPAL[O.WALL_H], sx, sy, tx, ty, 8);
@@ -83,6 +126,47 @@ function jailTalk(r) {
 }; }
 // 牢裡碗上的提示
 Object.assign(ODEF[O.FR_BOWL], { use() { UI.info('飯碗', '碗已經空了，碗底還黏著幾粒米。'); }, hint() { return { how: '撞上去', act: '看', t: '', st: '', off: false }; } });
+
+/* ---------- 左上的小框（V2-BA；位置、樣子照教學框 #tutbox，教學中不會被關，兩個不會同時在） ---------- */
+document.head.insertAdjacentHTML('beforeend', `<style>
+#jailbox { position: absolute; left: 12px; top: 12px; width: 232px; padding: 7px 10px 8px; display: grid; gap: 3px; pointer-events: none; }
+#jailbox[hidden] { display: none; }
+#jailbox .th { display: flex; justify-content: space-between; align-items: baseline; font: 700 13px var(--f-ui); color: #ff8a7a; letter-spacing: .1em; }
+#jailbox .th small { color: var(--muted); letter-spacing: 0; font-weight: 500; white-space: nowrap; margin-left: 6px; }
+#jailbox .tg { font: 14px/1.45 var(--f-story); color: var(--paper); }
+#jailbox .tg span { color: var(--muted); font: 12px var(--f-ui); margin-right: 6px; }
+#jailbox .tk { font: 12px/1.45 var(--f-ui); color: #cfe3d0; padding: 3px 6px; background: #0f1a20; border-left: 2px solid #ff8a7a; }
+#jailbox .q { pointer-events: auto; cursor: help; float: right; color: #ffd84a; font-weight: 700; padding: 0 4px; }
+</style>`);
+document.getElementById('app').insertAdjacentHTML('beforeend', '<section id="jailbox" class="card" aria-label="牢房" aria-live="polite" hidden></section>');
+const hh2 = (h) => `${String(h % 24).padStart(2, '0')}:00`;
+function jailDraw() {
+  const box = document.getElementById('jailbox'), C = inCell() && lawSt().case;
+  if (!C) { box.hidden = true; return; }
+  const L = LAW.JAIL, h = hour(), pend = C.stage === 'pend', left = hLeft(C.end - S.t), ml = L.meals.find(m => m > h);
+  const meal = ml === undefined ? '明早 ' + hh2(L.meals[0]) : hh2(ml), vt = h < L.visitHour ? hh2(L.visitHour) : '明早 ' + hh2(L.visitHour);
+  const row = (k, v) => `<div class="tg"><span>${k}</span>${v}</div>`;
+  const next = C.noExit ? '' : C.vis.length ? `柵外有人等你：${C.vis.map(r => DEF[JV_DEF[r]].n).join('、')}（${hh2(L.visitHour + JAIL_VISIT_H)} 前，撞牢門說話）` : `牢飯 ${meal}` + (pend ? `・會客 ${vt}` : '');
+  const after = !pend ? '' : C.verdict === 'death' ? '時候到了就行刑。有人來撈、贖罪或逃出去才有轉機' : `押送前線 ${C.dawn ? LAW.FRONT.daysDawn : LAW.FRONT.days} 天，撐過三波獸潮就放人`;
+  box.innerHTML = `<div class="th"><span>${esc(jailName())}</span><small>${clock()}<b class="q"${tipAt('jail')}>？</b></small></div>`
+    + row('罪名', esc(C.charges.map(c => CHARGE_N[c] || c).join('、') || '—'))
+    + row('判決', `<b data-testid="verdict">${verdictText(C)}</b>`)
+    + row(pend ? '待決' : '刑期', pend ? `${left}後${whatNext(C)}` : `還剩 ${left}`)
+    + (after ? row('之後', after) : '')
+    + (C.noExit ? `<div class="tk">${LAWS.jail.noExitTip}</div>` : `<div class="tk">${next}</div>`);
+  box.hidden = false;
+}
+{ const rh0 = refreshHUD; refreshHUD = function () { const r = rh0.apply(this, arguments); if (S && P) jailDraw(); return r; }; }
+// 「？」的說明卡（stip.js）：規則、判決分數的拆解、怎麼出去
+TIPS.jail = () => {
+  const C = lawSt().case; if (!C) return null; const pend = C.stage === 'pend', L = LAW.JAIL;
+  const jp = C.Jp ? Object.keys(C.Jp).filter(k => C.Jp[k]).map(k => `${J_PART[k] || (C.Jp[k] > 0 ? '沒人保' : '有人保')} ${sgn(C.Jp[k])}`).join('、') : '';
+  return { t: `${LAWS.jail.title}・${verdictText(C)}`,
+    what: pend ? `重罪待決。牢飯一天兩頓（${L.meals.map(hh2).join('、')}），每天 ${hh2(L.visitHour)} 會客，來的人站在柵外。` : `輕罪坐牢。牢飯一天兩頓（${L.meals.map(hh2).join('、')}）；刑期滿了牢門就開，這一案了結、通緝歸零。`,
+    now: C.J !== undefined ? `判決分數 J ${C.J}（${LAW.JUDGE_J_DEATH} 以上判斬）：${jp}` : '',
+    left: `${hLeft(C.end - S.t)}後${whatNext(C)}。`,
+    fix: C.noExit ? LAWS.jail.noExitTip : '方向鍵在牢裡走動，空白鍵等一回合，R 睡一小時。撞床：睡到下一件事或出獄。' + (pend ? '撞牢門：黑夜撬鎖逃獄、買通獄卒、近 30 天有善行的贖罪改判；柵外有人時也是撞牢門跟他說話。' : '') };
+};
 
 /* ---------- 欠的人情：鴉衛（找鴉衛的人做事、聲望漲了就算還了）、黑水（替盟裡辦事、聲望漲了就算還了） ---------- */
 if (typeof facRep === 'function') { const fr0 = facRep; facRep = function (f, n, why) { const r = fr0(f, n, why); const s = P && P.law; if (s && s.crowDebt && f === 'crow' && n > 0) { s.crowDebt = null; log('欠鴉衛的那件事，算是還了。', 'good'); } return r; }; }

@@ -291,7 +291,7 @@ function actPre(now) {
   if (HEAD && (HEAD.px !== P.x || HEAD.py !== P.y || PANEL || S.over || S.arrest || (HEAD.e && !validEnt(HEAD.e)))) headClose();
 }
 // 畫面上的介面框（V2-YE）：泡泡要讓開的矩形（相對 #app 的 CSS px：x, y, 寬, 高）
-const UI_BOX = ['clock', 'gnow', 'qhud', 'tutbox', 'facban', 'log', 'status', 'hintbar', 'bar', 'dpad'];
+const UI_BOX = ['clock', 'gnow', 'qhud', 'tutbox', 'jailbox', 'facban', 'log', 'status', 'hintbar', 'bar', 'dpad'];
 function uiRects() {
   const a = app.getBoundingClientRect(), out = [];
   for (const id of UI_BOX) { const el = document.getElementById(id); if (!el || el.hidden || !el.offsetHeight) continue; const r = el.getBoundingClientRect(); if (r.width && r.height) out.push([r.left - a.left, r.top - a.top, r.width, r.height]); }

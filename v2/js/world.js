@@ -123,7 +123,7 @@ function buildWorld() {
   put(61, 8, O.CRATE); put(61, 15, O.CRATE); put(61, 16, O.CRATE); put(61, 17, O.BANNER); put(61, 18, O.BARREL); put(61, 19, O.CRATE);
   // 鎮衙:差役的桌、牢房、證物箱;門外委託榜
   put(81, 19, O.BOARD);
-  put(78, 9, O.BED);   // 牢房的草床
+  put(78, 9, O.BED); put(81, 9, O.JL_PAIL); put(80, 8, O.WIN_S);   // 牢房的草床、便桶（judge.js）、北牆一扇高窗
   put(85, 11, O.TABLE); put(85, 12, O.CHAIR); put(86, 11, O.TABLE); put(86, 12, O.CHAIR); put(83, 9, O.RACK); put(84, 9, O.RACK); put(89, 17, O.CANDLE);   // 兩張桌併成一張公案
   cont(89, 9, O.CHEST, 3, Z.hy_board, { evid: 1 }); put(89, 12, O.BED); put(78, 15, O.BED); put(78, 17, O.BED); put(89, 16, O.BARREL);
   // 老窯客棧:大堂、櫃台、爐、客房三間(西邊那間可租)

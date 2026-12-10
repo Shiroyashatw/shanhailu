@@ -29,36 +29,11 @@ UI.arrest = (g) => {
     on: { c(a) { closePanel(); lawChoose(a, g); } } });
 };
 
-/* ---------- 牢房：判決書（V2-KB；不鎖，關掉看得到牢房，撞牢門再開）、前線、結局 ---------- */
-const hLeft = (m) => { m = Math.max(0, m); const d = Math.floor(m / 1440), h = Math.ceil((m % 1440) / 60); return [d && d + ' 天', h && h + ' 小時'].filter(Boolean).join(' ') || '馬上'; };
+/* ---------- 前線、結局（牢房的小框在 judge.js） ---------- */
+const hLeft = (m) => { const H = Math.ceil(Math.max(0, m) / 60), d = Math.floor(H / 24), h = H % 24; return [d && d + ' 天', h && h + ' 小時'].filter(Boolean).join(' ') || '馬上'; };
 const J_PART = { Jk: '善惡', Jcrime: '罪行', Jvictim: '苦主', Jsponsor: '', Jself: '自首', Jfight: '會武', Jrenlu: '人路', Jjur: '管轄', Jfug: '逃犯' };
 const sgn = (n) => (n > 0 ? '+' + n : n < 0 ? '−' + -n : '0');
 const clock = () => `${String(hour()).padStart(2, '0')}:${String(S.t % 60).padStart(2, '0')}`;
-function jailPanel() {
-  openPanel({ render() {
-      const s = lawSt(), C = s.case, J = LAWS.jail; if (!C) return { title: '', body: '' };
-      const pend = C.stage === 'pend' && !C.noExit, night = TM.phaseOf(S.t) === 'night', gb = guardBribeCost(C), pr = paroleCost(C);
-      const o = [['hour', J.wait, ''], ['next', J.waitNext, C.stage === 'pend' ? '牢飯、訪客、預告' : '牢飯或出獄']];
-      for (const id of C.vis) o.push(['see:' + id, `見${DEF[JV_DEF[id]].n}`, LAWS.rescue[id], 'gold']);
-      if (pend) {
-        o.push(['escape', J.escape, `${night ? '' : J.escapeNote + '・'}${pc(escapeP())}`, 'crime', !night || C.escWday === wday()]);
-        o.push(['bribe', J.bribe, fill(J.bribeNote, { n: gb }) + '・' + pc(LAW.BRIBE_GUARD.p), 'crime', C.bribed || P.gold < gb]);
-        o.push(['parole', J.parole, paroleOk(C) ? fill(J.paroleNote, { n: pr }) : J.paroleNo, '', !paroleOk(C) || P.gold < pr]);
-      }
-      const jp = C.Jp ? Object.keys(C.Jp).filter(k => C.Jp[k]).map(k => `${J_PART[k] || (C.Jp[k] > 0 ? '沒人保' : '有人保')} ${sgn(C.Jp[k])}`).join('、') : '';
-      const rows = `<div class="stats"><div class="wide"><span>${J.charges}</span><b>${C.charges.map(c => CHARGE_N[c] || c).join('、') || '—'}</b></div>`
-        + `<div><span>${J.verdict}</span><b class="${C.verdict === 'death' ? 'bad' : C.verdict === 'front' ? 'warn' : ''}" data-testid="verdict">${verdictText(C)}</b></div><div><span>管轄</span><b>${LAWS.jur[C.jur]}</b></div>`
-        + (C.J !== undefined ? `<div class="wide"><span>${J.J}</span><b class="${C.J >= LAW.JUDGE_J_DEATH ? 'bad' : ''}">${C.J}（${LAW.JUDGE_J_DEATH} 以上判斬）：${jp}</b></div>` : '')
-        + `<div><span>${whatNext(C)}</span><b class="warn">${hLeft(C.end - S.t)}後</b></div><div><span>飽食</span><b>${Math.round(P.sat)}</b></div>`
-        + `<div><span>銀兩</span><b>${P.gold} 兩</b></div><div><span>生命</span><b>${Math.round(P.hp)}／${maxHp()}</b></div></div>`;
-      const hint = C.noExit ? `<p class="note bad">${J.noExitTip}</p>` : C.stage === 'pend'
-        ? `<p class="note">重罪待決${qHTML(`牢飯一天兩頓（${LAW.JAIL.meals.map(h => h + ':00').join('、')}），每天 ${LAW.JAIL.visitHour}:00 會客；黑夜可以試著逃獄，也能買通獄卒；近 30 天有善行的可以贖罪改判。關上這張紙看得到牢房，撞牢門再打開。`)}</p>`
-        : `<p class="note">刑期滿了就放你出去${qHTML('牢飯一天兩頓。關上這張紙看得到牢房，撞牢門再打開。')}</p>`;   // 長說明收進「？」（V2-LE）
-      const vis = C.vis.length ? `<p class="note good">柵外有人等你回話：${C.vis.map(id => DEF[JV_DEF[id]].n).join('、')}（${LAW.JAIL.visitHour + JAIL_VISIT_H}:00 前）。</p>` : '';
-      return { title: `${J.title}<small>${esc(jailName())}・${clock()}</small>`, cls: 'law', body: `<p class="say me">${esc(lastLog())}</p>${rows}${vis}${hint}${lawOpts(o)}` };
-    },
-    on: { c(a) { if (a.startsWith('see:')) { closePanel(); if (typeof jailTalk === 'function') jailTalk(a.slice(4)); return; } lawJail(a); if (!lawSt().case || S.over) closePanel(); } } });
-}
 function frontPanel() {
   openPanel({ render() {
       const F = lawSt().front, Fs = LAWS.front; if (!F) return { title: '', body: '' };
@@ -73,7 +48,8 @@ function frontPanel() {
     },
     on: { c(a) { if (a === 'enlist' || a === 'home') { closePanel(); frontLeave(a); return; } if (a === 'desert') { closePanel(); frontDesert(); return; } frontWait(a === 'next'); if (!lawSt().front || lawSt().front.on || S.over) closePanel(); } } });
 }
-UI.jail = () => (lawSt().front ? frontPanel() : jailPanel());
+// 牢房不開面板（V2-BA）：人就在牢房裡走動，左上的小框、撞床、撞牢門在 judge.js；押在前線的照舊開前線的面板
+UI.jail = () => { if (lawSt().front) frontPanel(); };
 
 // 結局：伏法（時間到）、死於前線。不能再醒來；墓誌銘照鎮民墓碑的寫法，義莊嫌隙 ≥ 3 不收屍、沒有墳（grave.js GV.NOGRAVE）
 document.head.insertAdjacentHTML('beforeend', `<style>

@@ -79,7 +79,7 @@ const SHOT = process.argv[2];
     ['露宿', () => { fresh(); gotoMap('wild', 50, 40); for (const e of S.ents) if (e.k === 'mon') e.dead = 1; campMenu(); }],
     ['鎮衙', () => { fresh(); lawPanel(who('hy_clerk')); }],
     ['盤查', () => { fresh(); const g = S.ents.find(x => x.def && DEF[x.def].guard); P.x = g.x; P.y = g.y + 1; addItem('bread', 1, 1); lawSt().w = 6; P.wanted = 1; S.arrest = g.id; lawSt().mode = 'check'; UI.arrest(g); }],
-    ['判決書', () => { fresh(); const s = lawSt(); s.w = 40; s.felony = true; s.charges = ['kill_innocent']; P.wanted = 4; lawArrest({}); UI.jail(); }],
+    ['牢門', () => { fresh(); const s = lawSt(); s.w = 40; s.felony = true; s.charges = ['kill_innocent']; P.wanted = 4; lawArrest({}); jailDoorMenu(); return 'head'; }],   // V2-BA 牢房不開面板：撞牢門的小選單
     ['前線', () => { fresh(); const s = lawSt(); s.w = 40; s.felony = true; s.charges = ['kill_innocent']; P.wanted = 4; lawArrest({}); for (let n = 0; n < 20 && mapId() !== 'front'; n++) jailWait(true); closePanel(); frontPanel(); }],
     ['倒下', () => { fresh(); S.over = { day: day(), cause: '野狼' }; UI.death(); }],
     ['行會', () => { fresh(); guildPanel(who(GUILD[Object.keys(GUILD)[0]].who)); }],

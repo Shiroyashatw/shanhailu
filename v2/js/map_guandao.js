@@ -20,7 +20,7 @@ GPACE[G.FORD] = 0.5;   // 淺灘：涉水一步兩倍時間
 
 /* ---------- 渡陰關的建築（BLD 收所有鎮的，帶 map；門一律朝南） ---------- */
 const DY_BLD = [
-  { id: 'dy_camp', n: '守關營房', x: 13, y: 19, w: 11, h: 8, wall: O.WALL_S, floor: G.TAMP, doors: [[18, 26, { night: 2 }], [15, 22, { always: 3, inner: 1 }]], wins: [[15, 26], [21, 26]], iw: [[16, 20, 16, 22], [14, 22, 16, 22]] },
+  { id: 'dy_camp', n: '守關營房', x: 13, y: 19, w: 11, h: 8, wall: O.WALL_S, floor: G.TAMP, doors: [[18, 26, { night: 2 }], [16, 23, { always: 3, inner: 1 }]], wins: [[15, 26], [21, 26], [15, 19]], iw: [[18, 20, 18, 23], [14, 23, 18, 23]] },   // 牢房 4×3（V2-BA 從 2×2 放大）
   { id: 'dy_inn', x: 24, y: 19, w: 10, h: 8, wall: O.WALL_H, floor: G.WOOD, doors: [[28, 26, {}], [31, 22, { always: 2, room: 'r1', inner: 1 }]], wins: [[25, 26], [32, 26]], iw: [[29, 20, 29, 22], [29, 22, 32, 22]] },
   { id: 'dy_tower', x: 8, y: 30, w: 6, h: 7, wall: O.WALL_T, floor: G.STONE, doors: [[11, 36, {}]], wins: [] },
   { id: 'dy_market', x: 16, y: 30, w: 9, h: 7, wall: O.WALL_H, floor: G.WOOD, doors: [[20, 36, { night: 2 }]], wins: [[18, 36], [23, 36]] },
@@ -30,7 +30,7 @@ const DY_BLD = [
 ];
 for (const b of DY_BLD) { b.map = 'guandao'; if (!b.n) b.n = D0[b.id].name; BIDX[b.id] = BLD.length; BLD.push(b); }
 const DY_RECT = [8, 18, 36, 60];   // 渡陰關（含北、南的山壁與東牆）
-const DY_JAIL = [14, 21], DY_ROOM = [31, 21], DY_BED = [32, 20], DY_EVID = K(22, 23);
+const DY_JAIL = [15, 21], DY_ROOM = [31, 21], DY_BED = [32, 20], DY_EVID = K(22, 23);
 
 /* ---------- 店（貨表照舊版 BUILDINGS；賣價照渡陰關行情 PRICES.duyin） ---------- */
 const DY_PRICES = SHL_DATA.PRICES.duyin;
@@ -75,7 +75,7 @@ const GD_NPCS = (function () {
     // 守關兵：東門兩名站崗（作息一筆＝城門）；營房兩名看牢（作息寫兩筆，不算城門）；夜巡兩名帶提燈；關樓一名哨兵
     guard('dy_g1', 'm', 'alert', 0, { pos: [37, 37], sched: [[0, 37, 37, 0]] }),
     guard('dy_g2', 'm', 'hot', 2, { pos: [37, 40], sched: [[0, 37, 40, 0]] }),
-    guard('dy_g3', 'm', 'quiet', 1, { pos: [18, 23], sched: [[0, 18, 23, 1], [12, 18, 23, 1]] }),
+    guard('dy_g3', 'm', 'quiet', 1, { pos: [18, 24], sched: [[0, 18, 24, 1], [12, 18, 24, 1]] }),
     guard('dy_g4', 'f', 'alert', 3, { pos: [20, 24], sched: [[0, 20, 24, 1], [12, 20, 24, 1]] }),
     guard('dy_p1', 'm', 'frank', 1, { pos: [25, 38], bed: [18, 20], sleep: [7, 19], lantern: 1, sched: [[19, 30, 38, 5], [22, 18, 50, 5], [1, 30, 28, 4], [4, 20, 38, 6]] }),
     guard('dy_p2', 'm', 'alert', 2, { pos: [20, 50], bed: [19, 20], sleep: [7, 19], lantern: 1, sched: [[19, 15, 50, 5], [22, 30, 28, 4], [1, 20, 38, 6], [4, 22, 58, 5]] }),
@@ -265,9 +265,9 @@ function buildGuandao() {
     for (const [x, y] of b.wins) put(x, y, b.wall === O.WALL_S ? O.WIN_S : O.WIN_H);
   }
   const Z = BIDX;
-  // 守關營房：牢房（草床）、營床、公案、證物箱、兵器架
-  put(14, 20, O.BED);
-  for (const x of [18, 19, 20, 21, 22]) put(x, 20, O.BED); put(17, 20, O.RACK);
+  // 守關營房：牢房（草床、便桶、北牆高窗）、營床、公案、證物箱、兵器架
+  put(14, 20, O.BED); put(14, 21, O.JL_PAIL);
+  for (const x of [19, 20, 21, 22]) put(x, 20, O.BED);
   put(19, 23, O.TABLE); put(20, 23, O.TABLE); put(22, 25, O.BARREL); put(14, 25, O.RACK); put(14, 24, O.RACK);
   cont(22, 23, O.CHEST, 3, Z.dy_camp, { evid: 1 });
   // 關下酒肆：櫃台、爐、酒罈；客房（西邊那間可租）

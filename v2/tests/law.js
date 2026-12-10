@@ -70,12 +70,12 @@ const path = require('path');
     ok(near(talkP(8, false), 0.268) && near(fleeP(), 0.35), '說服或逃走成功率不對');
     fresh(); P.gold = 200; lawSt().w = 30; P.wanted = 2; payoff(); ok(P.gold === 155 && lawSt().w === 0 && P.wanted === 0, '鎮衙繳罰金沒清案');
     fresh(); lawSt().w = 40; lawSt().felony = true; P.gold = 0; payoff(); ok(lawSt().w === 40, '重罪收了罰金');
-    // 6. 坐牢：非重罪 ceil(W/10) 天，沒收贓物，刑滿通緝設為 5
+    // 6. 坐牢：非重罪 ceil(W/10) 天，沒收贓物；不跳面板，左上的小框（V2-BA）；刑滿這一案了結、通緝歸零
     fresh(); addItem('bread', 1, 1); lawSt().w = 23; lawSt().charges = ['steal']; P.wanted = 2; lawArrest({});
     const C = lawSt().case; ok(C && C.days === 3 && C.stage === 'jail' && P.x === JAIL_POS[0] && P.y === JAIL_POS[1] && !P.inv.some(i => i.st), '坐牢天數或沒收不對');
-    out.jailPanel = panelEl.querySelector('h2').textContent; const t0 = S.t; let n = 0;
+    out.jailBox = document.getElementById('jailbox').innerText.replace(/\s+/g, ' '); ok(!PANEL && /坐牢 3 天/.test(out.jailBox), '被抓跳了面板或左上沒有框'); const t0 = S.t; let n = 0;
     while (lawSt().case && n++ < 20) lawJail('next');
-    out.jailDays = (S.t - t0) / 1440; ok(!lawSt().case && lawSt().w === 5 && P.wanted === 1 && P.hp > 0, '刑滿沒放人');
+    out.jailDays = (S.t - t0) / 1440; ok(!lawSt().case && lawSt().w === 0 && P.wanted === 0 && !lawSt().charges.length && P.hp > 0, '刑滿沒放人或通緝沒歸零');
     // 重罪：待決，買通獄卒與贖罪的價錢
     fresh(); lawSt().w = 40; lawSt().felony = true; lawSt().charges = ['kill_innocent']; lawArrest({});
     const F = lawSt().case; out.felony = { verdict: F.verdict, J: F.J, stage: F.stage, bribe: guardBribeCost(F), parole: paroleCost(F) };

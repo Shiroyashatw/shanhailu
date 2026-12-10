@@ -24,8 +24,10 @@ const HY = { get O() { return typeof twNow === 'function' && S ? twNow().O : SHL
 /* ---------- 狀態（存在 P.law；P.karma＝善惡值 K，P.wanted＝通緝檔 0–4） ---------- */
 function lawSt() {
   if (!P.law) P.law = { w: 0, tierT: 0, felony: false, charges: [], fugitive: false, goodDay: -1, goodToday: 0, good30: [], pend: null, pass: 0, resist: 0, mode: null, gate: 0, case: null, wday: -1 };
-  const C = P.law.case;   // 舊存檔的牢（重罪暫代坐牢 10 天）：照原刑期坐完
+  const C = P.law.case, L = P.law;   // 舊存檔的牢（重罪暫代坐牢 10 天）：照原刑期坐完
   if (C && !C.jur) Object.assign(C, { verdict: 'jail', stage: 'jail', jur: 'wang', t0: S.t, hk: Math.floor(S.t / 60), map: mapId(), noticed: [], vis: [] });
+  // 舊存檔剛刑滿（那時放人把通緝設成 5）：之後沒再記過罪的，照新規矩這一案了結（V2-BA）
+  if (!L.r2) { L.r2 = 1; const i = (S.log || []).map(l => l.t).findLastIndex(t => /刑滿出獄/.test(t)); if (!C && i >= 0 && L.w > 0 && L.w <= LAW.JAIL.releaseW && !S.log.slice(i).some(l => /記下|報了官/.test(l.t))) clearW(0); }
   return P.law;
 }
 const wday = () => TM.wdayOf(S.t);
@@ -328,7 +330,10 @@ function jailDoor() {
 const inCell = () => { const C = lawSt().case; return !!C && C.stage !== 'front' && C.map === mapId(); };
 // 關著的時候牢門從裡面也打不開（內門本來只鎖外面）；撞牢門開判決書（judge.js）
 { const lf0 = lockFor; lockFor = function (k) { return inCell() && k === jailDoor().k ? 9 : lf0(k); }; }
-{ const tc0 = trespassCheck; trespassCheck = function () { if (!lawSt().case) tc0(); }; }   // 關在衙門裡不算擅闖
+// 關在衙門裡、刑滿從牢裡走出那一棟之前，都不算擅闖（渡陰關的營房夜裡鎖門、守關兵睡在裡頭：放出來不會又被當成擅闖）
+{ const tc0 = trespassCheck; trespassCheck = function () {
+  const s = lawSt(); if (s.case) return; if (s.freed !== undefined && s.freed !== null) { if (ZN[K(P.x, P.y)] === s.freed) return; s.freed = null; } tc0();
+}; }
 
 // 判決值 J 的各項（舊版 judge，純函式）。p = { tier, nKill, blood, massacre, traffick, noble, sponsors, surrender, fight, renluTier, captives, trafficN, fugitive }
 function lawJudge(p) {
@@ -375,18 +380,24 @@ function lawArrest(o) {
     C.noExit = C.verdict === 'death' && kTier(P.karma) === 'xiong' && C.massacre && !sp;
     C.end = S.t + LAW.PEND_H[C.jur][C.verdict === 'death' ? 'death' : 'front'] * 60;
   }
+  // 為什麼被抓：誰來拿人、哪幾條罪（o.by 給了就照它說；自首；否則是身邊的差役）
+  const g = nearestGuard(P.x, P.y), by = o.by || (o.surrender ? '你向差役自首' : g && mdist(g, P) <= 3 ? `${eName(g)}把你拿下` : '差役把你拿下');
+  log(`${by}：罪名「${C.charges.map(c => CHARGE_N[c] || c).join('、') || '—'}」。`, 'bad');
   confiscate(); calmTown(); if (typeof jailGone === 'function') jailGone();
-  P.x = jailOf().pos[0]; P.y = jailOf().pos[1]; unstick(); P.stance = 0;
+  P.x = jailOf().pos[0]; P.y = jailOf().pos[1]; unstick(); P.stance = 0; s.freed = null;
   const dk = jailDoor().k; if (S.doors[dk]) S.doors[dk].o = 0;
   const h = Math.round((C.end - S.t) / 60);
-  log(fill(LAWS.jail.jailIn, { jail: jailName() }) + LAWS.jail.verdict + '：' + verdictText(C) + (C.stage === 'pend' ? `（待決 ${h} 小時，之後${whatNext(C)}）` : '') + '。', 'bad');
-  save(); UI.refresh(); UI.jail();
+  log(fill(LAWS.jail.jailIn, { jail: jailName() }) + LAWS.jail.verdict + '：' + verdictText(C) + (C.stage === 'pend' ? `（待決 ${h} 小時，之後${whatNext(C)}）` : '，刑滿就放人') + '。', 'bad');
+  if (typeof facBanner === 'function') facBanner(`${jailName()}・${verdictText(C)}`, 'bad');
+  UI.stopAuto(); save(); UI.refresh();
 }
 const whatNext = (C) => (C.stage === 'jail' ? LAWS.jail.release : C.verdict === 'death' ? LAWS.jail.exec : LAWS.jail.toFront);
 const jailOpen = () => { const C = lawSt().case; if (!C || C.map !== mapId()) return; const dk = jailDoor().k; S.doors[dk] = Object.assign(S.doors[dk] || {}, { o: 1 }); };   // 放人：牢門開著，自己走出去
+// 刑滿：這一案了結，通緝歸零（舊版設成 5，人一出來就是「嫌疑」，自首鈕還在、差役照樣盤查；V2-BA）
 function lawRelease() {
-  const s = lawSt(); if (typeof jailGone === 'function') jailGone(); jailOpen(); s.case = null; clearW(LAW.JAIL.releaseW);
-  log(fill(LAWS.jail.released, { jur: LAWS.jur.wang, w: LAW.JAIL.releaseW }), 'good');
+  const s = lawSt(); if (typeof jailGone === 'function') jailGone(); jailOpen(); s.case = null; clearW(0); s.insp = 0; s.note = null; s.freed = BIDX[jailOf().b];
+  log('刑滿，案子了了。牢門開了，自己走出去。', 'good');
+  if (typeof facBanner === 'function') facBanner('刑滿・案子了了', 'good');
 }
 // 結案（撈出去）：通緝設為 to，人還在牢裡，門開了自己走出去
 function lawClose(to) { const s = lawSt(); if (typeof jailGone === 'function') jailGone(); jailOpen(); s.case = null; clearW(to); }
@@ -408,7 +419,7 @@ function jailHour(C, h) {
   }
   if (h === L.visitHour + JAIL_VISIT_H && C.vis.length) { C.vis = []; log('會客的時辰過了，柵外的人走了。'); if (typeof jailVisit === 'function') jailVisit(); }
   const left = (C.end - S.t) / 60, due = L.notice.filter(n => left > 0 && left <= n && !C.noticed.includes(n));
-  if (due.length) { C.noticed.push(...due); const n = Math.min(...due), t = fill(J.notice, { what: whatNext(C), h: n }); log(t, 'bad'); s.ping = 1; if (typeof facBanner === 'function') facBanner(t); }
+  if (due.length) { C.noticed.push(...due); const n = Math.min(...due), t = fill(J.notice, { what: whatNext(C), h: n }); log(t, 'bad'); s.ping = 1; if (P._away) s.note = t; else if (typeof facBanner === 'function') facBanner(t); }   // 睡著時不疊橫幅：醒來只出最後一條（jailWait）
 }
 const JAIL_VISIT_H = 3;   // 自訂：訪客 08:00 來、等到 11:00
 function lawDue() {
@@ -426,19 +437,24 @@ function lawExec() {
 }
 // 一段時間走完：該押送前線的這時候才換圖
 { const pt0 = passTime; passTime = function (m, o) { const r = pt0(m, o); const C = lawSt().case; if (C && C.due && !S.over) lawDue(); return r; }; }
-// 坐牢時快轉：一次一小時；整段當作睡著（不累、少餓）。等到下一件事：遇到牢飯、訪客、預告、到期就停
+// 坐牢時快轉：一次一小時；整段當作睡著（不累、少餓）。next true 等到下一件事：遇到牢飯、訪客、預告、到期就停；
+// 'all' 睡到出獄（待決的睡到執行前一小時，08:00 有訪客會醒）
 function jailWait(next) {
   const s = lawSt(); if (!s.case || s.case.stage === 'front') return;
-  P._away = 1; s.ping = 0;
-  for (let i = 0; i < (next ? 24 : 1) && s.case && s.case.stage !== 'front' && !s.case.due && !S.over; i++) {
-    const C = s.case, mins = Math.max(2, Math.min(60 - (S.t % 60), C.end - S.t));
+  P._away = 1; s.ping = 0; const all = next === 'all';
+  for (let i = 0; i < (all ? 24 * 400 : next ? 24 : 1) && s.case && s.case.stage !== 'front' && !s.case.due && !S.over; i++) {
+    const C = s.case; if (all && C.stage === 'pend' && C.end - S.t <= 60) break;
+    const mins = Math.max(2, Math.min(60 - (S.t % 60), C.end - S.t));
     passTime(mins, { sleep: 1, safe: 1 }); if (!S.over) P.hp = Math.max(1, P.hp);
     if (TM.phaseOf(S.t) === 'night') P.fat = Math.max(0, P.fat - LAW.JAIL.sleepRest * mins / 60);
-    if (next && s.ping) break;
+    if (next === true && s.ping) break;
+    if (all && s.case && s.case.vis.length && hour() === LAW.JAIL.visitHour) break;
   }
-  P._away = 0; if (s.case && s.case.due) lawDue();
+  P._away = 0; if (s.note && typeof facBanner === 'function') facBanner(s.note); s.note = null; if (s.case && s.case.due) lawDue();
   if (!S.over) { unstick(); save(); UI.refresh(); }
 }
+// 牢裡按 R（歇息）＝睡一小時
+{ const r0 = rest; rest = function (sit) { if (!inCell()) return r0(sit); log('你靠著牆睡了一個時辰。'); jailWait(false); }; }
 const escapeP = () => { const E = LAW.ESCAPE; return clamp(E.a + E.kShen * (attrVal('shen') - 10) + E.kShan * profLv('shan'), E.lo, E.hi); };
 const guardBribeCost = (C) => Math.max(LAW.BRIBE_GUARD.min, Math.ceil(LAW.BRIBE_GUARD.mult * BOUNTY(C.wcase)));
 const paroleCost = (C) => Math.round(LAW.PAROLE.mult * (BOUNTY(C.wcase) + LAW.PAROLE.add));

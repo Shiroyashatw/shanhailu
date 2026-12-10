@@ -24,7 +24,7 @@ const ZX_HOUSE = (id, x, y, north) => ({ id, n: '民居', x, y, w: 6, h: 5, wall
 const ZX_SHED = (id, x, y, w, north) => ({ id, n: '東郊棚屋', x, y, w, h: 4, wall: O.WALL_H, floor: G.TAMP, doors: [[x + 2, north ? y : y + 3, {}]], wins: [], house: 1 });
 const ZX_BLD = [
   // 軍城
-  { id: 'zx_jail', n: '鎮西大牢', x: 16, y: 6, w: 6, h: 8, wall: O.WALL_S, floor: G.STONE, doors: [[18, 13, { always: 3 }]], wins: [] },
+  { id: 'zx_jail', n: '鎮西大牢', x: 16, y: 6, w: 6, h: 8, wall: O.WALL_S, floor: G.STONE, doors: [[18, 13, { always: 3 }], [18, 10, { always: 3, inner: 1 }]], wins: [[19, 6]] },   // 柵門（V2-BA）
   { id: 'zx_fu', n: '鎮西將軍府', x: 23, y: 6, w: 16, h: 13, wall: O.WALL_S, floor: G.STONE, doors: [[30, 18, { night: 3 }], [30, 12, { always: 2, inner: 1 }]], wins: [[26, 18], [35, 18]], iw: [[24, 12, 37, 12]] },
   { id: 'zx_granary', n: '鎮西糧倉', x: 40, y: 6, w: 7, h: 14, wall: O.WALL_S, floor: G.TAMP, doors: [[43, 19, { night: 2 }]], wins: [] },
   { id: 'zx_bar1', n: '白虎營營房', x: 34, y: 21, w: 13, h: 4, wall: O.WALL_S, floor: G.TAMP, doors: [[40, 24, {}]], wins: [[37, 24], [44, 24]] },
@@ -217,8 +217,8 @@ function buildZhenxi() {
     if (b.locked) put(b.locked[0], b.locked[1], O.ZX_LOCKED, b.locked[2]);
   }
   // —— 軍城 ——
-  // 牢：鐵柵隔出兩間，草床、便桶；證物箱
-  rect(17, 10, 20, 10, (x, y) => put(x, y, x === 18 ? 0 : O.ZX_IRON)); put(17, 7, O.BED); put(20, 7, O.BED); put(19, 7, O.BARREL);
+  // 牢：鐵柵隔出牢房（柵門鎖著）與看守的那一間；草床、便桶、高窗；證物箱
+  rect(17, 10, 20, 10, (x, y) => { if (x !== 18) put(x, y, O.ZX_IRON); }); put(17, 7, O.BED); put(17, 9, O.JL_PAIL);
   cont(20, 12, O.CHEST, 3, Z.zx_jail, { evid: 1 }); put(17, 12, O.TABLE); put(17, 11, O.CHAIR);
   // 將軍府：後堂大案、令旗、兵器架；前堂書辦的桌子、候見的長凳；進門一堵影壁
   wide(29, 9, O.ZX_DESK); put(29, 8, O.CHAIR); put(25, 7, O.BHFLAG); put(35, 7, O.BHFLAG); put(24, 10, O.RACK); put(37, 10, O.RACK); put(24, 8, O.CANDLE); put(37, 8, O.CANDLE);
