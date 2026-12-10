@@ -64,35 +64,21 @@ function chatCtx() {
   if (typeof evtNow === 'function' && evtNow() && evtNow().key === 'plague') c.plague = 1;
   if (typeof mistPhase === 'function' && mistPhase()) c.mist = mistPhase();
   c.stir = S.stir ? S.stir.ev.map(v => v.id).filter(id => CHAT.stir[id]) : [];
-  return c;
+  return Object.assign(c, lnCtx());   // 季節、天氣前後、大事、節的前後、對你（lines.js）
 }
-// 這個人看情境會說的話（對你的態度排最前面：通緝、惡名的時候只說這些）
-function chatLines(e, c) {
-  const d = DEF[e.def], a = e.aff || 0, out = [], add = (arr) => { if (arr) out.push(...arr); };
-  if (P.wanted && !d.guard && !d.fence) return CHAT.wanted.slice();
-  if (P.karma <= -30 && !d.fence) return CHAT.bad.slice();
-  if (P.stance && inTown(P.x, P.y)) add(CHAT.armed);
-  if (typeof sackBack === 'function' && sackBack()) add(CHAT.sack);
-  if (a >= 30) add(CHAT.warm.map(s => chFill(s, { name: P.name }))); else if (a >= 15) add(CHAT.nod);
-  for (const k of ['rain', 'snow', 'fog', 'cold', 'hot', 'night', 'plague']) if (c[k]) add(CHAT[k]);
-  if (c.dusk) add(d.shop ? CHAT.close : CHAT.dusk);
-  if (c.dawn) add(d.shop ? CHAT.open : CHAT.dawn);
-  if (c.tide && typeof STR !== 'undefined') add(STR.talk.tide);
-  if (c.fest && typeof STR !== 'undefined') add((STR.talk[c.fest.F.id] || STR.talk.fest_12 || []).map(s => chFill(s, { name: c.fest.name })));
-  if (c.mist && typeof MIST_TALK !== 'undefined') add(MIST_TALK[c.mist]);
-  for (const id of c.stir) add(CHAT.stir[id]);
-  return out;
-}
+// 這個人看情境會說的話、挑一句（V2-ZE：七層情境、職業、性子、要角、小孩、不重複都在 lines.js；交談 talkLine 用同一套）
+function chatLines(e, c) { return lnLines(e, c).map(x => x.s); }
 function chatLine(e, c) {
-  const d = DEF[e.def], ctx = chatLines(e, c), idle = (e.aff >= 30 && d.warm ? d.warm : []).concat(d.lines || []).filter(s => s.length <= 30);   // 長篇的身世話留給交談
-  const s = ctx.length && (chR() < CH.CTX || !idle.length || P.wanted || P.karma <= -30) ? chPick(ctx) : idle.length ? chPick(idle) : null;
+  const ctx = lnLines(e, c).filter(x => x.s.length <= LN.MAX), idle = lnKid(e) ? [] : lnIdle(e).filter(s => s.length <= 30);   // 長篇的身世話留給交談；小孩只說小孩的話
+  const x = ctx.length && (chR() < CH.CTX || !idle.length || P.wanted || P.karma <= -30) ? lnPickW(ctx, chR) : null, s = x ? x.s : idle.length ? chPick(idle) : null;
+  if (s) lnSaid(e, x || { raw: s });
   return s && chQuote(s);
 }
 
 /* ---------- 誰能說：附近、看得到、在畫面上、不在你正下方（泡泡會蓋住你） ---------- */
 const CH_LAST = new WeakMap();
 function chatOk(e, now) {
-  if (e.k !== 'npc' || e.dead || e.down || e.follow || e.st === 's' || e.st === 'f' || isHostile(e) || isKid(e)) return false;
+  if (e.k !== 'npc' || e.dead || e.down || e.follow || e.st === 's' || e.st === 'f' || isHostile(e) || (isKid(e) && (P.wanted || P.karma <= -30))) return false;   // 小孩有小孩的話（lines.js）；兇名在外時不出聲
   if (now - (CH_LAST.get(e) || -1e9) < CH.ONE || (HEAD && HEAD.e === e)) return false;
   const dx = e.x - P.x, dy = e.y - P.y; if (Math.abs(dx) + Math.abs(dy) > CH.R || (Math.abs(dx) <= 1 && dy > 0 && dy <= 2)) return false;
   const [sx, sy, ts] = scrOf(e.x, e.y); if (sx < 40 || sy < 60 || sx + ts > app.clientWidth - 40 || sy + ts > app.clientHeight - 140) return false;
@@ -106,12 +92,12 @@ function chatTick(now) {
   if (CH_STEP < CH.STEPS && now - CH_T < CH.STILL) return;
   if (chR() > CH.P) return;
   const cand = S.ents.filter(e => chatOk(e, now)); if (!cand.length) return;
-  const c = chatCtx(), a = chPick(cand), b = cand.find(x => x !== a && mdist(x, a) <= 2);
+  const c = chatCtx(), a = chPick(cand), b = !isKid(a) && cand.find(x => x !== a && !isKid(x) && mdist(x, a) <= 2);
   CH_T = now; CH_STEP = 0; CH_LAST.set(a, now);
   if (b && chR() < CH.DUO) {   // 一搭一唱：照情境挑一組，沒有就用一般的
     const ks = Object.keys(c).filter(k => c[k] && (!Array.isArray(c[k]) || c[k].length)).concat(P.wanted ? ['wanted'] : []);
-    const ok = CHAT_DUO.filter(([k]) => ks.includes(k)), [, l1, l2] = chPick(ok.length && chR() < 0.7 ? ok : CHAT_DUO.filter(([k]) => k === 'any'));
-    const v = { fest: c.fest ? c.fest.name : '' };
+    const tr = lnTrade(DEF[a.def]), ok = CHAT_DUO.filter(([k, , , t]) => ks.includes(k) && (!t || t === tr)), [, l1, l2] = chPick(ok.length && chR() < 0.7 ? ok : CHAT_DUO.filter(([k]) => k === 'any'));
+    const v = { fest: (c.fest && c.fest.name) || c.festPre || c.festPost || '' };
     CH_LAST.set(b, now); say(a, chQuote(chFill(l1, v)), { chat: 1 });
     const reply = () => { if (!SAYS.some(s => !s.chat) && !HEAD && !PANEL && !b.dead && mdist(b, P) <= CH.R + 2) say(b, chQuote(chFill(l2, v)), { chat: 1 }); };
     if (window.ACT_FAST) reply(); else setTimeout(reply, CH.REPLY);
