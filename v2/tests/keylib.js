@@ -6,11 +6,11 @@ const URL = 'file://' + require('path').resolve(__dirname, '../index.html');
 const KEY = { '0,-1': 'ArrowUp', '0,1': 'ArrowDown', '-1,0': 'ArrowLeft', '1,0': 'ArrowRight' };
 
 // 下一步往哪走：避開人的 BFS；near：走到相鄰就算到。牆（不能走）就停在旁邊
-const nextStep = ([x, y, near]) => {
+const nextStep = ([x, y, near, thru]) => {   // thru：不把人當牆（給「被鎮民堵住就按住方向鍵換位」用）
   if (PANEL) return { panel: panelEl.querySelector('h2').textContent };
   const d = Math.abs(P.x - x) + Math.abs(P.y - y); if (d === 0 || (near && d <= 1)) return { done: 1 };
   // 先把人和怪都當牆找路；找不到再只把身邊 3 格內的當牆（窯裡一格寬的過道被遠處守點的怪佔著，玩家照樣往前走到牠面前）
-  for (const far of [99, 3]) { const prev = new Int32Array(MW * MH).fill(-2), s = K(P.x, P.y), q = [s]; prev[s] = -1;
+  for (const far of thru ? [-1] : [99, 3]) { const prev = new Int32Array(MW * MH).fill(-2), s = K(P.x, P.y), q = [s]; prev[s] = -1;
   for (let h = 0; h < q.length; h++) { const c = q[h], cx = c % MW, cy = (c / MW) | 0;
     for (const dd of DIRS) { const nx = cx + dd[0], ny = cy + dd[1]; if (!inb(nx, ny)) continue; const nk = K(nx, ny); if (prev[nk] !== -2) continue;
       const first = () => { let k = nk; while (prev[k] !== s) k = prev[k]; return { dx: k % MW - P.x, dy: ((k / MW) | 0) - P.y }; };
@@ -70,7 +70,13 @@ function mk(tag, dir) {
         }
         stuckPanel = 0;
         if (s.nopath) { if (process.env.VERBOSE && !waits) console.log('     （找不到路）' + await page.evaluate((xy) => JSON.stringify({ at: [P.x, P.y], to: xy, map: mapId(), near: S.ents.filter(e => !e.dead && mdist(e, P) <= 8).map(e => [eName(e), e.x, e.y, e.aw ? 'aw' : '', isHostile(e) ? 'H' : '']), log: S.log.slice(-2).map(l => l.t) }), xy));
-          if (++waits > 40) return false; await T.press('Space'); if (each && await each('wait') === 'stop') return false; continue; }
+          if (++waits > 40) return false;
+          // 一格寬的走道被鎮民堵住（他要出來、你要進去，誰也不讓）：玩家會按住方向鍵跟他換位
+          if (waits > 3) { const t = await page.evaluate(nextStep, [xy[0], xy[1], near, 1]);
+            if (t.dx !== undefined && await page.evaluate(([dx, dy]) => { const e = entAt(P.x + dx, P.y + dy); return !!(e && e.k === 'npc' && !isHostile(e)); }, [t.dx, t.dy])) {
+              const k = KEY[t.dx + ',' + t.dy]; for (let j = 0; j < 22; j++) { await page.keyboard.down(k); await page.waitForTimeout(50); } await page.keyboard.up(k); await T.idle();
+              if (await page.evaluate(() => !!HEAD)) await page.keyboard.press('Escape'); continue; } }
+          await T.press('Space'); if (each && await each('wait') === 'stop') return false; continue; }
         if (each) { const r = await each('step'); if (r === 'stop') return false; if (r) continue; }   // each：回 true 表示這一步它處理了（打怪、喝藥），重新找路；回 'stop' 不走了
         waits = 0; await page.keyboard.press(KEY[s.dx + ',' + s.dy]); await T.idle();
       }
