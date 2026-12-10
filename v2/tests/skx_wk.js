@@ -164,8 +164,9 @@ const path = require('path');
 
     // 11. 術的面板：新術看得到、放得上技能列；技能列的格子畫得出來
     fresh(); for (const id of ['zhufa_jingshui', 'zhufa_qiuyu', 'zhufa_anhun', 'zhoufa_fuying', 'zhoufa_zhang']) learnSk(id, 'old');
-    const html = magicTabHTML();
-    ok(['淨水祝', '求雨', '安魂祝', '縛影咒', '瘴咒'].every(n => html.includes(n)) && html.includes('data-arg="sp:zhoufa_zhang"'), '術的頁看不到新術');
+    // 會的術改到熟練頁看（panel_skill.js）：這裡驗登記表裡看得到、技能列鍵對
+    const wkIds = [...skOf('zhufa'), ...skOf('zhoufa')].map(D => D.id), html = '';
+    ok(['zhufa_jingshui', 'zhufa_qiuyu', 'zhufa_anhun', 'zhoufa_fuying', 'zhoufa_zhang'].every(id => wkIds.includes(id) && hasSk(id)) && skBarKey(SKT.zhoufa_zhang) === 'sp:zhoufa_zhang', '熟練頁看不到新術');
     P.bar = []; barToggle('sp:zhufa_anhun'); barToggle('sp:zhufa_qiuyu');
     for (const s of barSlots()) { const v = magicSlotView(s); ok(v.url && v.name && v.tip, '技能列格子畫不出來 ' + s.id); }
 

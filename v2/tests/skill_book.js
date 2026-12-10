@@ -36,10 +36,10 @@ const SHOT = process.env.SHOT || '/tmp/v2wc'; fs.mkdirSync(SHOT, { recursive: tr
     }
     out.map = Object.fromEntries(codes.map(c => [c, (WC_AT[c].shops || []).map(sh => SHOPS[sh].n + (DEF[WC_NEW[sh] && WC_NEW[sh].who] ? '（' + DEF[WC_NEW[sh].who].n + '）' : '')).concat((WC_AT[c].fest || []).map(v => FL_STALL_N[v])).join('、')]));
     ok(DEF.gs_k1.shop === 'wc_guishi' && DEF.fz_mojin.shop === 'wc_faqiu', '鬼市、摸金頭沒有攤子');
-    // 同名的書：只上架第一本；種子《食單》被登記的頂下去，《行旅備要》《本草拾遺》照舊在架上
+    // 同名的書：只上架第一本；三本種子書都有人登記了（家常味、雨裡生火、採不傷根），種子那本退下、架上換成登記的
     ok(shelf('wc_shutan').includes('bk_wct_two1') && !shelf('wc_shutan').includes('bk_wct_two2'), '同名的書上架了兩本');
-    ok(!shelf('hy_inn').includes('bk_wc_shidan') && shelf('hy_inn').includes('bk_wct_shidan') && shelf('hy_inn').includes('bk_wc_xinglv') && shelf('hy_apoth').includes('bk_wc_bencao'), '種子書上下架不對 ' + shelf('hy_inn'));
-    ok(ITEMS.bk_wc_shidan && wcSkOf('bk_wc_shidan')[0] === SKT.wct_shidan, '種子書的物品沒留著、沒改教登記的那條');
+    ok(!shelf('hy_inn').some(x => /^bk_wc_/.test(x)) && shelf('hy_inn').includes('bk_peng_jia') && shelf('hy_inn').includes('bk_ying_yu') && shelf('hy_apoth').includes('bk_cai_gen') && !shelf('hy_apoth').includes('bk_wc_bencao'), '種子書上下架不對 ' + shelf('hy_inn'));
+    ok(ITEMS.bk_wc_shidan && wcSkOf('bk_wc_shidan').includes(SKT.peng_jia), '種子書的物品沒留著、沒改教登記的那條');
     // 讀檔：架上補書
     S.shops.hy_inn = S.shops.hy_inn.filter(x => !/^bk_/.test(x.id)); const sv = serialize(); loadState(sv); ok(shelf('hy_inn').includes('bk_wct_kezhan'), '讀檔後架上沒補書');
 
@@ -78,9 +78,9 @@ const SHOT = process.env.SHOT || '/tmp/v2wc'; fs.mkdirSync(SHOT, { recursive: tr
     delete P.sk.beng; P.skills = (P.skills || []).filter(k => k !== 'beng'); addItem('scroll_beng', 1);
     ok(/教〈崩岩擊〉（斧錘）/.test(itemFx({ id: 'scroll_beng', n: 1 })), '殘卷的卡不對');
     useItem(P.inv.findIndex(x => x.id === 'scroll_beng')); ok(hasSk('beng'), '殘卷讀不了');
-    // 7. 種子書（沒人登記）：讀了只說用不上
-    addItem('bk_wc_xinglv', 1); ok(/用不上/.test(itemFx({ id: 'bk_wc_xinglv', n: 1 })), '種子書的卡不對');
-    useItem(P.inv.findIndex(x => x.id === 'bk_wc_xinglv')); ok(/行旅備要》講的是雨裡生火/.test(logs(1)), '種子書讀了沒說');
+    // 7. 種子書（舊檔留下的那本）：讀了教登記的那條
+    delete P.sk.ying_yu; P.prof.ying = { lv: 35, xp: 0 }; addItem('bk_wc_xinglv', 1); ok(/雨裡生火/.test(itemFx({ id: 'bk_wc_xinglv', n: 1 })), '種子書的卡不對 ' + itemFx({ id: 'bk_wc_xinglv', n: 1 }));
+    useItem(P.inv.findIndex(x => x.id === 'bk_wc_xinglv')); ok(hasSk('ying_yu'), '種子書讀了沒學會');
     // 8. 存檔欄位
     delete P.bkDone; skFix(); ok(P.bkDone && typeof P.bkDone === 'object', '舊檔沒補 P.bkDone');
     out.fail = fail; return out;
