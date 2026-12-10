@@ -87,7 +87,9 @@ const fightNear = (p) => async () => (await p.evaluate(() => S.ents.some(e => !e
 
   // 8. 村長走過來；撞他聽交代
   // 夜裡村長睡了：在客店裡 R 坐著等天亮，他起來就走過來
-  ok(await T.waitFor(() => { const c = S.ents.find(e => e.def === 'xk_chief'); return mdist(c, P) <= 1; }, 20, null, 'KeyR'), '村長走到身邊 ' + (await T.st()).hh);
+  // 他走到兩格內就算到了：玩家坐的位子旁邊有桌椅時他貼不上來、停在斜對角，玩家自己迎上去一步
+  ok(await T.waitFor(() => { const c = S.ents.find(e => e.def === 'xk_chief'); return mdist(c, P) <= 2; }, 20, null, 'KeyR'), '村長走到身邊 ' + (await T.st()).hh);
+  await T.walkTo(await p.evaluate(() => { const c = S.ents.find(e => e.def === 'xk_chief'); return [c.x, c.y]; }), 1);
   const cd = await p.evaluate(() => { const c = S.ents.find(e => e.def === 'xk_chief'); return [c.x - P.x, c.y - P.y]; });
   if (T.KEY[cd.join(',')]) await T.press(T.KEY[cd.join(',')]);   // 撞他（交代是一張面板，不是頭上的按鈕）
   ok(/交代/.test(await T.title()), '村長的交代面板：' + await T.title()); await T.shot('chief');

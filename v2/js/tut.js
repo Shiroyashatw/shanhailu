@@ -231,7 +231,7 @@ Object.assign(ODEF[O.XK_DUMMY], {
 // 教學的人走過來找你（村長）
 { const nt0 = npcTurn; npcTurn = function (e) {
   const st = tutCur();
-  if (st && st.come && S.tut.ph === 'go' && e.def === st.who && e.st === 'n' && !e.down && mdist(e, P) > 1 && !P._away) { stepTo(e, P.x, P.y, 1200); return; }
+  if (st && st.come && S.tut.ph === 'go' && e.def === st.who && e.st === 'n' && !e.down && Math.max(Math.abs(e.x - P.x), Math.abs(e.y - P.y)) > 1 && !P._away) { stepTo(e, P.x, P.y, 1200); return; }   // 到斜對角也算到了：貼不上來（桌椅擋著）時別繞一大圈又走開
   return nt0(e);
 }; }
 // 教學時右邊的「眼下」先收起來（教學框已經寫了要做什麼）
