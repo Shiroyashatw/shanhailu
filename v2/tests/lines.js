@@ -64,7 +64,7 @@ const path = require('path');
     reset(); const q = who('np_qian'), pool = () => set(q, chatCtx());
     S.t = at(0, 15, 10); const base = pool();
     S.t = at(3, 10, 10); window.WX_FORCE = { kind: 'blizzard', event: 'blizzard', phase: 'strike' }; const bliz = pool(); delete window.WX_FORCE;
-    S.t = at(2, 5, 10); const harvest = pool();
+    S.t = at(2, 5, 10); const harvest = set(q, { ssn: 2, sd: 5, hr: 10, stir: [] });   // 只看季節那層（那天碰上大事、節、雨，季節那層會被擠掉，偶爾沒提收成）
     S.t = at(1, 24, 10); const preYu = pool(), cY = chatCtx();
     S.t = at(0, 15, 10); S.tide = { start: day(), end: day() + 1, next: 0 }; const tide = pool(); S.tide = { start: 0, end: 0, next: day() + 9 };
     P.hp = 1; const hurt = pool(); P.hp = maxHp();
@@ -110,7 +110,7 @@ const path = require('path');
     const ctxN = said.filter(s => !d7.lines.includes(s) && !(d7.warm || []).includes(s)).length, idleN = said.filter(s => d7.lines.includes(s)).length;
     ok(ctxN >= 20 && idleN >= 10, '交談的情境話與平常話比例不對 ' + JSON.stringify([ctxN, idleN]));
     // game.js 的 rnd 是載入時抓的 Math.random，換不掉；改查原始碼：情境這一路沒有任何一處抽規則的亂數（pick 只在 game.js 原本那一次）
-    const noRnd = [talkLine, lnLines, lnLayers, lnCtx, lnFests, lnMix, lnTone, lnIdle, lnSaid, lnRank, lnGear, lnDeed].filter(f => /\brnd\(|\bpick\(|Math\.random/.test(f.toString())).map(f => f.name);
+    const noRnd = [talkLine, lnLines, lnLayers, lnCtx, lnFests, lnWant, lnTone, lnIdle, lnSaid, lnRank, lnGear, lnDeed].filter(f => /\brnd\(|\bpick\(|Math\.random/.test(f.toString())).map(f => f.name);
     ok(!noRnd.length, '情境話那一路抽了規則的亂數 ' + noRnd);
     out.talk = [ctxN, idleN];
 
@@ -118,6 +118,82 @@ const path = require('path');
     reset(); const o = JSON.parse(serialize()); delete o.ln; ok(loadState(JSON.stringify(o)), '舊存檔讀不進來');
     ok(lnLines(who('np_qian'), chatCtx()).length && S.ln && S.ln.eq && S.ln.eq.d === -99, '舊存檔讀進來後沒補 S.ln');
     ok(loadState(serialize()), '有 S.ln 的存檔讀不進來');
+
+    // 9. 同時不重句：魚會那天溪邊，附近的人輪流冒 200 句（每句都清掉「一天兩次」的帳，只靠 chBusy 擋），同時在的泡泡、前後兩句都不一樣
+    const T9 = (s, d, h) => (s * D.SEASON_DAYS + d - 1) * 1440 + Math.round(h * 60);
+    reset(); S.t = T9(1, 25, 9); gotoMap('wild', 35, 30); S.t = T9(1, 25, 9); festSync(); npcSync();
+    for (const s of SAYS.slice()) sayDrop(s); CH_SEEN.length = 0;
+    const c9 = chatCtx(), ppl = S.ents.filter(e => e.k === 'npc' && !e.dead && !isKid(e) && !isHostile(e));
+    ok(c9.fz.some(f => f.id === 'yuhui' && f.st === 'on') && ppl.length >= 6, '魚會那天的情境或人不對 ' + JSON.stringify([c9.fz, ppl.length]));
+    const dup = [], seq = []; let nul = 0;
+    for (let i = 0; i < 200; i++) {
+      lnS().said = {}; const e = ppl[i % ppl.length], t = chatLine(e, c9); if (!t) { nul++; continue; }
+      if (seq.slice(-2).includes(t)) dup.push([i, t]);
+      chSay(e, t); seq.push(t); const on = SAYS.filter(s => s.chat); if (on.length > CH.MAX) sayDrop(on[0]);
+      const tx = SAYS.filter(s => s.chat).map(s => s.text); if (new Set(tx).size !== tx.length) dup.push([i, tx]);
+      CH_SEEN.forEach(x => { x[1] -= CH.GAP + 500; });   // 下一句至少隔 CH.GAP
+    }
+    ok(!dup.length && seq.length >= 180, '同時在的泡泡撞句 ' + JSON.stringify([dup.slice(0, 3), seq.length, nul]));
+    out.sameLine = [seq.length, new Set(seq).size];
+
+    // 10. 一搭一唱照情境先後：魚會那天挑魚會的、獸潮那天挑獸潮的（CHAT_RNG 小於 0.7 一律挑最前面的情境）
+    const duoOf = (k) => CHAT_DUO.filter(x => x[0] === k).map(x => chQuote(x[1]));
+    window.CHAT_RNG = () => 0.1; const a10 = ppl.find(e => lnTrade(DEF[e.def]) !== 'fish') || ppl[0], gotYu = [];
+    for (let i = 0; i < 10; i++) { for (const s of SAYS.slice()) sayDrop(s); CH_SEEN.length = 0; window.CHAT_RNG = (() => { let k = i; return () => ((k++ * 0.137) % 0.69); })(); const D2 = chatDuo(a10, c9); gotYu.push(D2 && D2[0]); }
+    ok(gotYu.every(s => duoOf('yuhui').includes(s)), '魚會那天一搭一唱沒聊魚會 ' + JSON.stringify(gotYu));
+    reset(); S.t = at(1, 10, 10); S.tide = { start: day(), end: day() + 1, next: 0 }; const c10 = chatCtx(), a10b = S.ents.find(e => e.def === 'np_zhou'), gotTd = [];
+    for (let i = 0; i < 10; i++) { for (const s of SAYS.slice()) sayDrop(s); CH_SEEN.length = 0; window.CHAT_RNG = (() => { let k = i; return () => ((k++ * 0.137) % 0.69); })(); const D2 = chatDuo(a10b, c10); gotTd.push(D2 && D2[0]); }
+    ok(c10.tide && gotTd.every(s => duoOf('tide').includes(s)), '獸潮那天一搭一唱沒聊獸潮 ' + JSON.stringify(gotTd));
+    delete window.CHAT_RNG; S.tide = { start: 0, end: 0, next: day() + 9 };
+    out.duo = { yu: gotYu.slice(0, 3), tide: gotTd.slice(0, 3) };
+
+    // 11. 同一人連問十次：不會三次連著同一類（見聞、節慶搶話、情境、平常）；五個人、平常日與節日（十二神祭，節慶話會搶）
+    const runs = (A) => A.some((x, i) => i >= 2 && x === A[i - 1] && x === A[i - 2]);
+    const fest12 = (() => { reset(); for (let d = 0; d < 360; d++) { S.t = d * 1440 + 600; if (festOf(S.t) && !chatCtx().mist) return S.t; } return 0; })();
+    const ten = [], bad11 = [];
+    for (const [tag, t0] of [['平常日', at(1, 15, 10)], ['十二神祭', fest12]]) {
+      reset(); S.t = t0; if (tag === '平常日') while (chatCtx().fz.length || chatCtx().mist) S.t += 1440;
+      for (const id of ['np_zhou', 'np_qian', 'np_liu', 'np_shigan', 'np_baizhu']) {
+        const e = who(id); if (!e) { bad11.push('沒有 ' + id); continue; }
+        const cats = [], said = [];
+        for (let i = 0; i < 10; i++) { const has = lnLines(e, chatCtx()).length; said.push(talkLine(e)); cats.push(LN_TK.get(e)[0] + (has ? '' : '（情境話說完了）')); }
+        if (runs(cats.map((c, i) => c.includes('（') ? i : c))) bad11.push([tag, id, cats]);   // 這一天的情境話全鎮都說過兩次了，只剩平常話，不算
+        ten.push(`【${tag}】${eName(e)}（${id}）`); said.forEach((s, i) => ten.push(`  ${i + 1}. [${cats[i]}] ${s}`));
+      }
+    }
+    ok(fest12 && !bad11.length, '同一人連三次同一類 ' + JSON.stringify(bad11.slice(0, 2)));
+    out.ten = ten;
+
+    // 12. 鍛劍、比武的名次：鎮民會提（you.rank），鐵匠說鍛劍的、兵說比武的；提兩次就停
+    reset(); S.t = at(1, 15, 10); tnX().mh.push([day(), 'local', 'forge', 1]);
+    const r12 = chatCtx().rank, sm = S.ents.find(e => e.k === 'npc' && lnTrade(DEF[e.def]) === 'smith' && lnResident(e) && !LN_NP[e.def]);
+    const L12 = sm && lnLines(sm, chatCtx());
+    ok(r12 && r12.t === 'forge' && r12.n === '鍛劍大會' && L12 && L12.some(x => LN_JOB.smith['you.rank.forge'].includes(x.raw)), '鍛劍名次沒被提 ' + JSON.stringify([r12, sm && sm.def]));
+    const g12 = []; for (const id of ['np_qian', 'np_liu', 'np_zhou', 'np_shigan', 'np_baizhu']) for (let i = 0; i < 6; i++) { const n = lnTold(r12.k), s = talkLine(who(id)); if (lnTold(r12.k) > n) g12.push(id + '：' + s); }
+    ok(g12.length === LN.TOLD && !chatCtx().rank, '交談沒提到鍛劍名次、或提超過兩次 ' + JSON.stringify(g12));
+    tnX().mh.push([day(), 'local', 'duel', 2]); const r12b = chatCtx().rank;
+    ok(r12b && r12b.t === 'duel' && /比武大會/.test(r12b.n), '比武名次沒接上 ' + JSON.stringify(r12b));
+    out.rank = g12;
+
+    // 13. 情境話比例：300 次交談裡情境話 50%–70%，平常話不連三次；泡泡也一樣
+    reset(); S.t = at(1, 15, 10); while (chatCtx().fz.length || chatCtx().mist) S.t += 1440;
+    const e13 = who('np_zhou'), d13 = DEF[e13.def], cat13 = [];
+    for (let i = 0; i < 300; i++) { e13.talkDay = day(); lnS().said = {}; talkLine(e13); cat13.push(LN_TK.get(e13)[0]); }
+    const nc = cat13.filter(x => x === 'ctx').length, share = nc / (nc + cat13.filter(x => x === 'idle').length);   // 見聞、搶話不算
+    out.cat13 = ['ctx', 'idle', 'lore', 'fest'].map(k => k + ' ' + cat13.filter(x => x === k).length).join('、');
+    ok(share >= 0.5 && share <= 0.7 && !runs(cat13), '交談情境話比例不對 ' + share);
+    CH_H = []; const b13 = []; for (let i = 0; i < 300; i++) { lnS().said = {}; LN_LAST.delete(e13); for (const s of SAYS.slice()) sayDrop(s); CH_SEEN.length = 0; const s = chatLine(e13, chatCtx()); b13.push(d13.lines.some(q => chQuote(q) === s) ? 'i' : 'c'); }
+    const bs = b13.filter(x => x === 'c').length / 300;
+    ok(bs >= 0.5 && bs <= 0.7 && !runs(b13), '泡泡情境話比例不對 ' + bs);
+    out.share = [share, bs];
+
+    // 14. 魚會的人跟你說話（yuTalk）也聽得到招牌話：周秤頭、江老七（開竿後）；賽廚那天的胡保正
+    reset(); S.t = T9(1, 25, 9); gotoMap('wild', 35, 30); S.t = T9(1, 25, 9); festSync(); npcSync();
+    const sig = (id, n) => { const e = who(id); if (!e) return 'none'; const all = Object.values(LN_NP[id]).flat(); let k = 0; for (let i = 0; i < n; i++) { lnS().said = {}; if (all.includes(talkLine(e))) k++; } return k; };
+    const s14 = { host: sig('yu_host', 100), f0: sig('yu_f0', 100) };
+    reset(); const scD = flStart(M2.sc) * 1440; S.t = scD + 9 * 60; gotoMap('wild', 80, 27); S.t = scD + 9 * 60; festSync(); npcSync(); s14.sch = sig('m2_sch', 100);
+    ok(Object.values(s14).every(n => n > 0), '魚會、賽廚的主事跟你說話時沒有招牌話 ' + JSON.stringify(s14));
+    out.sig = s14;
     return { fail, out };
   });
   console.log(JSON.stringify(r.out, null, 1));

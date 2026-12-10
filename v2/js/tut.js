@@ -205,7 +205,7 @@ function tutFinish(e) {
   const g = T.re ? 0 : st.gold || 0; P.gold += g;   // 重走不再給錢（開局的盤纏只給一次）
   log(`教學 ${T.i + 1}/${TUT.length} 做完了：${st.t}${g ? `。拿到 ${g} 兩` : ''}。`, 'good');
   T.i++; T.ph = 'go';
-  let line = st.praise || '';
+  let line = (T.re ? st.praise.replace('這幾兩拿著，不白使喚你。', '這回不給工錢了，你也不缺這幾兩。') : st.praise) || '';   // 重走不給錢，話也別說給
   const nx = TUT[T.i], who = nx && tutNpc(nx.who);
   if (nx && nx.lead) line += '\n' + nx.lead;
   if (nx && who && (nx.who === st.who || nx.near) && mdist(who, P) <= 4) { T.ph = 'do'; line += '\n' + nx.ask; tutAsked(nx); if (e !== who) say(who, nx.ask); }
@@ -286,7 +286,7 @@ function tutDraw() {
   if (!st) { box.hidden = true; return; }
   const T = S.tut, n = DEF[st.who].n, who = tutNpc(st.who), sleep = who && who.st === 's';
   const goal = T.ph === 'go' ? (T.i === 0 ? st.go : st.come && !sleep ? `${n}正朝你走過來，等他一下，或迎上去撞他說話。` : `去找${n}說話（${st.where}）。`) : T.ph === 'back' ? `做到了，回去找${n}。` : st.goal();
-  const key = T.ph === 'do' ? st.key : T.i === 0 && T.ph === 'go' ? st.goKey : st.come && T.ph === 'go' ? '空白鍵等一回合；撞上他就是說話' : '跟著黃箭頭走；撞上他就是說話';
+  const key = T.ph === 'do' ? st.key : T.i === 0 && T.ph === 'go' ? st.goKey : st.come && T.ph === 'go' ? '空白鍵等一回合；撞上他就是說話' : trkOn('tut') ? '跟著黃箭頭走；撞上他就是說話' : '撞上他就是說話（右邊「眼下」打勾才有箭頭）';
   box.innerHTML = `<div class="th"><span>教學 ${T.i + 1}/${TUT.length}・${esc(st.t)}</span><small>${esc(n)}</small></div><div class="tg">${hl(goal)}${sleep && T.ph !== 'do' ? '（他睡了，天亮再找他）' : ''}</div><div class="tk">${esc(key)}</div>`;
   box.hidden = false;
 }

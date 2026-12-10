@@ -1,16 +1,16 @@
 'use strict';
 /* V2-ZE 看情況說話（docs/specs/SPEC-V2-LOOK.md 第 8 節）：鎮民的話隨對你的態度、大事、節慶賽事、天氣、季節農時、時辰改變，而且照職業、性子、這個人說。
  * 情境分七層（越前面越優先）：you 對你 → evt 大事 → fest 節慶賽事 → wx 天氣 → ssn 季節農時 → time 時辰 → 平常的固定句（DEF.lines／warm）。
- *   挑句時取「第一個有話的那層」為主（至少佔三分之二）、後面兩層為輔；平常話留三四成（泡泡照 chatter.js CH.CTX；交談照 LN.CTX）。
+ *   挑句時取「第一個有話的那層」為主（至少佔三分之二）、後面兩層為輔；平常話留三四成：先照 lnWant 定這次說情境話還是平常話（同一類不連三次）。
  * 句子從哪來（同一格都收進來，權重：要角 3、行當 2、性子 1、通用 1）：LN_NP 要角的招牌話、LN_JOB 十八種行當、LN_TEMPER 八種性子、LN_GEN 通用，
  *   另把舊有的句庫接進來用：CHAT（天氣、時辰、時疫、鎮上的動靜、對你）、STR.talk（節、獸潮）、FL_STR.talk（各地的節）、M2_STR.talk（射柳、賽廚）、MIST_TALK（紅霧）。
  *   小孩（isKid 或畫成小孩）只說 LN_KID。性子的語氣：通用句與行當句照「人＋句子」的雜湊套開頭或收尾（寡言的只留前半句），不吃亂數。
  * 鍵：情境用「a.b.c」，查的時候一格一條鏈（例如 ['wx.downpour', 'wx.rain']、['plague.on', 'plague', 'evt.on']），每個來源取鏈上第一個有話的鍵。
  * 不重複：同一個人不連說同一句（記在記憶體）；同一句情境話一天全鎮最多 LN.SAID 次；對你的事（換行頭、名次、幫過害過、被認出、久別）每件最多提 LN.TOLD 次。
  * 存檔 S.ln = { d 哪天, said { 句: 今天說過幾次 }, told { 事: [提過幾次, 哪天] }, eq { s 頭身主手的組合, d 換的那天 } }；沒有就補（舊存檔照讀，存檔鍵不變）。
- * 亂數：泡泡用 chatter.js 的 chR；交談（talkLine）不另抽——把情境話與平常話混成一串，暫時換進 DEF.lines／warm，由 game.js 原本那一次 pick 挑，規則的亂數次數不變。
+ * 亂數：說哪一類、替換搶話都用 chatter.js 的 chR；交談（talkLine）把那一類的句子暫時換進 DEF.lines／warm，由 game.js 原本那一次 pick 挑，規則的亂數次數不變。
  * 測試鉤：window.LN_OFF＝交談不套情境話（比對亂數次數用）。 */
-const LN = { CTX: 0.62, SAID: 2, TOLD: 2, BACK: 10, HURT: 0.4, MAX: 30, POST: 5, KEEP: 30 };
+const LN = { CTX: 0.8, SAID: 2, TOLD: 2, BACK: 10, HURT: 0.4, MAX: 30, POST: 5, KEEP: 30 };
 const LN_SSN = ['spring', 'summer', 'autumn', 'winter'], LN_SSN_N = ['春', '夏', '秋', '冬'];
 const lnBook = (o) => { for (const k in o) o[k] = typeof o[k] === 'string' ? o[k].split('|') : lnBook(o[k]); return o; };
 
@@ -135,6 +135,8 @@ const LN_GEN = lnBook({
   'you.sick': '你臉色發青，是病了吧？|病著就別亂跑，回去躺著。|咳成這樣，去藥鋪讓大夫瞧瞧。',
   'you.gear': '喲，換了一身新行頭。|這身穿上，像個樣子了。|新傢伙？亮得晃眼。',
   'you.rank': '聽說你在{meet}拿了名次，了不得。|{meet}上那個外鄉人，就是你吧？',
+  'you.rank.forge': '{meet}上那把劍是你鍛的？了不得。',
+  'you.rank.duel': '{meet}圈裡那個是你吧？好身手。',
   'you.help': '你就是那個{why}的？謝了。|（朝你點頭）{why}的事，鎮上都記著。',
   'you.harm': '（往後退了半步）就是你，{why}的那個。|鎮上都在說你{why}，我可看著你呢。',
   'you.thief': '那天{who}遭了賊，有人說看見個外鄉人。|（捂緊了錢袋，上下打量你）',
@@ -185,7 +187,7 @@ const LN_JOB = lnBook({
     flood: '水漲成這樣，撐篙都撐不到底。',
     dawn: '天剛亮的時候，魚最饞。',
     night: '夜裡下的網，天亮收。',
-    'you.rank': '魚會那個外鄉人是你？手真穩。'
+    'you.rank.yuhui': '魚會那個外鄉人是你？手真穩。'
   },
   hunt: {   // 獵：獵戶、皮匠、屠戶、合獸門
     spring: '出蟄的獸剛醒，又餓又兇，別落單。|開春的皮子厚，能多賣幾個錢。',
@@ -305,6 +307,7 @@ const LN_JOB = lnBook({
     'you.sick': '病著還在外頭跑？藥抓了沒有？'
   },
   smith: {   // 鐵匠、匠人、軍械匠
+    'you.rank.forge': '鍛劍拿了名次？哪天讓我看看那把劍。',
     spring: '開春了，犁頭鋤頭排著隊等修。',
     summer: '夏天打鐵，汗滴在鐵上滋滋響。',
     autumn: '秋收前鐮刀全拿來磨，一天磨五十把。',
@@ -343,6 +346,7 @@ const LN_JOB = lnBook({
     'you.hurt': '掛彩了？先喝碗熱湯。'
   },
   sol: {   // 兵、守關、哨、教頭、嘍囉
+    'you.rank.duel': '比武拿了名次的就是你？哪天跟我過兩招。',
     spring: '開春了，營裡要祭旗。|化凍的泥路，行軍走不快。',
     summer: '夏天穿甲站哨，跟蒸籠一樣。',
     autumn: '秋天要換防，聽說新來的將軍兇。|秋天獸潮來得勤，弓弦別鬆。',
@@ -561,7 +565,7 @@ const LN_NP = lnBook({
   np_yan: { 'wx.rain': '雨天刃口返潮，買了自己擦！', 'beast.pre': '獸潮要來，修傢伙的排到門外，等著！', 'redtide.on': '霧過關，城牆上要刀要槍，別煩我。',
     'you.gear': '那身甲誰給你配的？扣子歪了。', winter: '冬天鐵脆，砍骨頭別硬砍。', 'fest.on': '過節也打鐵，兵器不過節。' },
   np_han: { 'fest.jiqi.on': '祭旗了，站直！今天誰歪誰挨板子。', 'redtide.on': '霧過關，能拿刀的都上牆！', winter: '冷？破曉軍團不收怕冷的。',
-    'feud.on': '斷路幫火併？報官剿匪找我，給你三個兵。', 'you.rank': '射柳拿了名次？明年站遠線。', 'wx.rain': '下雨也操練。打仗不挑天。' },
+    'feud.on': '斷路幫火併？報官剿匪找我，給你三個兵。', 'you.rank.sl': '射柳拿了名次？明年站遠線。', 'wx.rain': '下雨也操練。打仗不挑天。' },
   np_refugee: { winter: '冬天了……他走的時候只穿了單衣。', 'redtide.pre': '西門開了，我、我去門口看看有沒有他。', 'wx.rain': '下雨了，不知道他有沒有地方躲。',
     'fest.fest_fangdeng.on': '放燈……我不放，他還活著。', 'you.back': '你回來了……有他的消息嗎？', 'fest.on': '過節人多，我多問幾個。' },
   np_recruit: { winter: '冬天站哨，腳趾頭都沒知覺了。', night: '夜哨輪到我了……誰、誰在那兒？', 'redtide.on': '霧、霧過來了，我要上牆了嗎？',
@@ -649,6 +653,8 @@ CHAT_DUO.push(
   ['winter', '年關的帳還清了沒？', '還差一半，躲兩天再說。'],
   ['fest', '今天的席面你坐哪？', '坐最後一桌，菜最多。'], ['fest', '上香了沒？', '上了，求今年別再出事。'],
   ['fest', '{fest}你看了沒？', '看了，人擠得腳都沒地放。'],
+  ['yuhui', '你看好誰拿頭名？', '江老七，年年都是他。'], ['yuhui', '江老七上魚了沒？', '還沒，他那竿半天不動。'],
+  ['yuhui', '魚會比多還是比大？', '比最大的一尾，總斤兩另有賞。'], ['binghui', '冰洞鑿好了沒？', '鑿好了，先到先坐。'],
   ['festPre', '{fest}你備了什麼？', '兩炷香，一塊臘肉。'], ['festPre', '{fest}那天鋪子開不開？', '開半天，下午關門。', 'shop'],
   ['festPre', '線香又漲了。', '祭前兩天都這樣，忍著吧。'],
   ['festPost', '昨天喝了多少？', '不記得了，醒來在窯口邊。'], ['festPost', '{fest}剩的糖還有沒有？', '早讓孩子搶光了。'],
@@ -706,13 +712,15 @@ function lnFests() {
   }
   return out;
 }
-function lnRank() {   // 你剛在賽事拿了名次（前三名、六天內）
-  const y = flYear(S.t), Y = SHL_DATA.TIME.YEAR_DAYS, near = (F) => (flDoy(S.t) - flStart(F) + Y) % Y <= 6;
+function lnRank() {   // 你剛在賽事拿了名次（前三名、六天內）：魚會冰釣會、射柳賽廚、鍛劍比武；挑還沒提夠的那一件
+  const y = flYear(S.t), Y = SHL_DATA.TIME.YEAR_DAYS, near = (F) => (flDoy(S.t) - flStart(F) + Y) % Y <= 6, out = [];
   const h = S.yu && S.yu.hist && S.yu.hist[S.yu.hist.length - 1];
-  if (h && h.y === y && h.rank <= 3) { const id = h.key.split(':')[0]; if (FLX[id] && near(FLX[id])) return { k: 'rk:' + h.key, n: h.n }; }
+  if (h && h.y === y && h.rank <= 3) { const id = h.key.split(':')[0]; if (FLX[id] && near(FLX[id])) out.push({ k: 'rk:' + h.key, n: h.n, t: id }); }
   const m = S.m2 && S.m2.hist && S.m2.hist[S.m2.hist.length - 1];
-  if (m && m[0] === y && m[2] <= 3 && M2[m[1]] && near(M2[m[1]])) return { k: 'rk:' + m[1] + y, n: M2[m[1]].n };
-  return null;
+  if (m && m[0] === y && m[2] <= 3 && M2[m[1]] && near(M2[m[1]])) out.push({ k: 'rk:' + m[1] + y, n: M2[m[1]].n, t: m[1] });
+  const t = S.tourn && S.tourn.mh && S.tourn.mh[S.tourn.mh.length - 1];   // evt_fest.js tnAward：[哪天, 哪一級, forge／duel, 名次（比武記 1、2、4…）]
+  if (t && day() - t[0] <= 6 && t[3] <= (t[2] === 'forge' ? 3 : 4)) out.push({ k: 'rk:' + t.join(':'), n: (t[1] === 'local' ? '' : TN_TIERS[t[1]].name) + (t[2] === 'forge' ? '鍛劍大會' : '比武大會'), t: t[2] });
+  return out.find(r => lnTold(r.k) < LN.TOLD) || null;
 }
 function lnGear() {   // 你剛換了一身行頭（頭、身、主手換了，一天內）；舊存檔第一次讀不算換
   const x = lnS(), s = [P.eq.head, P.eq.chest, P.eq.main].join('|');
@@ -765,7 +773,7 @@ function lnLayers(e, c) {
   if (typeof sackBack === 'function' && sackBack()) you.push(lnSlot(['you.sack']));
   if (c.hurt) you.push(lnSlot(['you.hurt'])); if (c.sick) you.push(lnSlot(['you.sick']));
   if (c.gear && lnTold(c.gear) < LN.TOLD) you.push(lnSlot(['you.gear'], null, c.gear));
-  if (c.rank && lnTold(c.rank.k) < LN.TOLD) you.push(lnSlot(['you.rank'], { meet: c.rank.n }, c.rank.k));
+  if (c.rank && lnTold(c.rank.k) < LN.TOLD) you.push(lnSlot(['you.rank.' + c.rank.t, 'you.rank'], { meet: c.rank.n }, c.rank.k));
   if (c.ssn !== undefined) {   // 測試手寫的情境沒有這些
     const D = lnDeed();
     if (D.fame && lnTold(D.fame.k) < LN.TOLD) you.push(lnSlot([D.fame.good ? 'you.help' : 'you.harm'], { why: D.fame.why }, D.fame.k));
@@ -884,23 +892,37 @@ function lnSaid(e, x) {
   if (x.k) { const t = S0.told[x.k] || (S0.told[x.k] = [0, day()]); t[0]++; t[1] = day(); }
 }
 
-/* ---------- 撞人交談：情境話與平常話混成一串，換進 DEF.lines／warm，讓 game.js 原本那一次 pick 去挑 ---------- */
-// 名人還有見聞沒講過時先講自己的（jianwen.js：講到那句才記進見聞錄）
-const lnLore = (d) => typeof JW_TALK !== 'undefined' && (d.lines || []).some(s => JW_TALK.some(([line, c]) => s.includes(line) && !(S.codex || []).includes(c)));
-function lnMix(ctx, idle) {
-  if (!idle.length) return lnExpand(ctx);
-  const tw = ctx.reduce((s, x) => s + x.w, 0), r = LN.CTX / (1 - LN.CTX) * idle.length / tw, a = r >= 1 ? Math.round(r) : 1, b = r >= 1 ? 1 : Math.round(1 / r);   // 情境話：平常話 ≈ 62：38
-  return ctx.flatMap(x => Array(x.w * a).fill(x.s)).concat(idle.flatMap(s => Array(b).fill(s)));
+/* ---------- 這次說情境話還是平常話 ---------- */
+// h：最近兩次各是哪一類。同一類不連三次；其餘照 LN.CTX 抽——連兩次就換，(1+p)/3 ≈ 六成是情境話
+function lnWant(h, nc, ni, r) {
+  if (!nc || !ni) return nc ? 'ctx' : ni ? 'idle' : '';
+  if (h[0] && h[0] === h[1] && (h[0] === 'ctx' || h[0] === 'idle')) return h[0] === 'ctx' ? 'idle' : 'ctx';
+  return r() < LN.CTX ? 'ctx' : 'idle';
 }
+
+/* ---------- 撞人交談：這次該說的那一類換進 DEF.lines／warm，讓 game.js 原本那一次 pick 去挑 ---------- */
+// 名人還有見聞沒講過時先講自己的（jianwen.js：講到那句才記進見聞錄）；但不連著講，講過一句見聞，下一次換別的
+const lnLoreS = (s) => typeof JW_TALK !== 'undefined' && JW_TALK.some(([line, c]) => s.includes(line) && !(S.codex || []).includes(c));
+const lnLore = (d) => (d.lines || []).some(lnLoreS);
+const LN_TK = new WeakMap();   // 這個人最近兩次交談各是哪一類：lore 見聞、fest 節慶霧話這類搶話、ctx 情境話、idle 平常話（不存檔）
 { const T0 = talkLine; talkLine = function (e) {
   const d = e && e.k === 'npc' && DEF[e.def];
-  if (window.LN_OFF || !d || !(lnResident(e) || lnKid(e)) || P.wanted || P.karma <= -30 || lnLore(d)) return T0(e);
+  if (window.LN_OFF || !d || !(lnResident(e) || lnKid(e)) || P.wanted || P.karma <= -30) return T0(e);
+  const H = LN_TK.get(e) || [], L0 = d.lines, W0 = d.warm, F = d.yu === 'foe' && YU_FOES[d.yuI], F0 = F && F.lines, n0 = (S.codex || []).length;
   e._lnTalkDay = e.talkDay;   // game.js 會把 talkDay 改成今天；久別重逢要看改之前的
   const ctx = lnLines(e, chatCtx()); delete e._lnTalkDay;
-  if (!ctx.length) return T0(e);
-  const by = new Map(ctx.map(x => [x.s, x])), L0 = d.lines, W0 = d.warm;
-  d.lines = lnMix(ctx, lnIdle(e).filter(s => (L0 || []).includes(s))); if (W0) d.warm = lnMix(ctx, W0.filter(s => s !== LN_LAST.get(e)));
-  let s; try { s = T0(e); } finally { d.lines = L0; d.warm = W0; }
-  if (typeof s === 'string') lnSaid(e, by.get(s) || { raw: s });
+  const idle = lnIdle(e).filter(s => (L0 || []).includes(s) && !(H[0] === 'lore' && lnLoreS(s)));
+  const lore = lnLore(d) && H[0] !== 'lore', want = lnWant(H, ctx.length, idle.length, chR), cs = lnExpand(ctx).map(x => x.s), by = new Map(ctx.map(x => [x.s, x]));
+  if (!lore && want) {
+    d.lines = want === 'ctx' ? cs : idle; if (W0) d.warm = want === 'ctx' ? cs : W0.filter(s => s !== LN_LAST.get(e));
+    if (F) F.lines = d.lines;   // 魚會的對手開賽後照 YU_FOES 的話挑（fishmeet.js yuTalk），一併換
+  }
+  let s; try { s = T0(e); } finally { d.lines = L0; d.warm = W0; if (F) F.lines = F0; }
+  if (typeof s !== 'string') return s;
+  let cat = (S.codex || []).length > n0 ? 'lore' : by.has(s) ? 'ctx' : (L0 || []).concat(W0 || []).includes(s) ? 'idle' : 'fest';
+  // 節慶、霧話、傳聞這類搶話不連著說，情境話、平常話不連三次：換成這次該說的那一類（見聞、魚會對手報斤兩不換）
+  if (want && !d.yu && ((cat === 'fest' && H[0] === 'fest') || (cat !== 'lore' && cat === H[0] && cat === H[1]))) { cat = want; s = want === 'ctx' ? lnPickW(ctx, chR).s : chPick(idle); }
+  LN_TK.set(e, [cat, H[0]]);
+  lnSaid(e, by.get(s) || { raw: s });
   return s;
 }; }

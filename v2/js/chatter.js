@@ -3,8 +3,9 @@
  * 句子：他們原本的閒談（DEF.lines／warm），再加看情境的——天氣、時辰、節慶與獸潮、紅霧、時疫、鎮上的動靜（stir.js）、對你的態度（好感、通緝、惡名、拿著兵器、背著麻布袋）。
  * 只冒泡泡（act.js say 的 chat），不寫日誌；上門、事件、戰鬥喊話的 say() 一出來，閒聊的泡泡全收掉讓路（act.js say）。
  * 節流：同時最多 CH.MAX 個；兩句之間至少 CH.GAP 毫秒，而且要走過 CH.STEPS 步或站著不動 CH.STILL 毫秒；同一個人說完隔 CH.ONE 毫秒。
+ * 同一句不撞：畫面上還在的泡泡、CH.SAME 毫秒內冒過的，別人不再說（chBusy）。
  * 亂數用自己的一條（不動規則的亂數，固定種子的測試照舊）；測試可以設 window.CHAT_RNG、window.CHAT_OFF。 */
-const CH = { R: 6, MAX: 2, GAP: 3500, STEPS: 3, STILL: 8000, ONE: 40000, P: 0.5, CTX: 0.6, DUO: 0.3, REPLY: 1700 };
+const CH = { R: 6, MAX: 2, GAP: 3500, STEPS: 3, STILL: 8000, ONE: 40000, P: 0.5, DUO: 0.3, REPLY: 1700, SAME: 10000 };
 let chSeed = (Date.now() % 2147483646) + 1;
 const chR = () => (window.CHAT_RNG ? window.CHAT_RNG() : (chSeed = (chSeed * 48271) % 2147483647) / 2147483647);
 const chPick = (a) => a[Math.floor(chR() * a.length)];
@@ -68,11 +69,29 @@ function chatCtx() {
 }
 // 這個人看情境會說的話、挑一句（V2-ZE：七層情境、職業、性子、要角、小孩、不重複都在 lines.js；交談 talkLine 用同一套）
 function chatLines(e, c) { return lnLines(e, c).map(x => x.s); }
+const CH_SEEN = [];   // [泡泡的字, 何時]
+const chBusy = (q) => SAYS.some(x => x.text === q) || CH_SEEN.some(([s, t]) => s === q && performance.now() - t < CH.SAME);
+function chSay(e, q) { CH_SEEN.push([q, performance.now()]); if (CH_SEEN.length > 20) CH_SEEN.shift(); say(e, q, { chat: 1 }); }
+let CH_H = [];   // 最近兩句泡泡各是情境話還是平常話（全鎮一條，lines.js lnWant）
 function chatLine(e, c) {
-  const ctx = lnLines(e, c).filter(x => x.s.length <= LN.MAX), idle = lnKid(e) ? [] : lnIdle(e).filter(s => s.length <= 30);   // 長篇的身世話留給交談；小孩只說小孩的話
-  const x = ctx.length && (chR() < CH.CTX || !idle.length || P.wanted || P.karma <= -30) ? lnPickW(ctx, chR) : null, s = x ? x.s : idle.length ? chPick(idle) : null;
-  if (s) lnSaid(e, x || { raw: s });
+  const free = (s) => !chBusy(chQuote(s));
+  const ctx = lnLines(e, c).filter(x => x.s.length <= LN.MAX && free(x.s)), idle = lnKid(e) ? [] : lnIdle(e).filter(s => s.length <= 30 && free(s));   // 長篇的身世話留給交談；小孩只說小孩的話
+  const w = ctx.length && (P.wanted || P.karma <= -30) ? 'ctx' : lnWant(CH_H, ctx.length, idle.length, chR);
+  const x = w === 'ctx' ? lnPickW(ctx, chR) : null, s = x ? x.s : w === 'idle' ? chPick(idle) : null;
+  if (s) { lnSaid(e, x || { raw: s }); CH_H = [w, CH_H[0]]; }
   return s && chQuote(s);
+}
+
+// 一搭一唱：照情境的先後（對你 → 大事 → 節慶賽事 → 天氣 → 季節 → 時辰，同 lines.js），挑最前面那個有對子的情境；三成用一般的
+const CH_DUO_ORD = ['wanted', 'hurt', 'sick', 'gear', 'rank', 'tide', 'tidePre', 'plague', 'mist', 'ev_', 'fz', 'fest', 'festPre', 'festPost',
+  'rain', 'snow', 'fog', 'wind', 'cold', 'hot', 'spring', 'summer', 'autumn', 'winter', 'dawn', 'night'];
+function chatDuo(a, c) {
+  const on = (c.fz || []).filter(f => f.st === 'on'), v = { fest: (c.fest && c.fest.name) || (on[0] && on[0].n) || c.festPre || c.festPost || '' };
+  const has = (k) => (k === 'wanted' ? P.wanted : k === 'fest' ? c.fest || on.length : c[k] && (!Array.isArray(c[k]) || c[k].length));
+  const ks = CH_DUO_ORD.flatMap(k => (k === 'fz' ? on.map(f => f.id) : k === 'ev_' ? (c.evt ? ['ev_' + c.evt[0]] : []) : has(k) ? [k] : []));
+  const tr = lnTrade(DEF[a.def]), fit = (k) => CHAT_DUO.filter(([q, , , t]) => q === k && (!t || t === tr)).map(([, l1, l2]) => [chQuote(chFill(l1, v)), chQuote(chFill(l2, v))]).filter(D => !chBusy(D[0]) && !chBusy(D[1]));
+  const top = ks.map(fit).find(L => L.length), L = top && chR() < 0.7 ? top : fit('any');
+  return L.length ? chPick(L) : null;
 }
 
 /* ---------- 誰能說：附近、看得到、在畫面上、不在你正下方（泡泡會蓋住你） ---------- */
@@ -94,16 +113,15 @@ function chatTick(now) {
   const cand = S.ents.filter(e => chatOk(e, now)); if (!cand.length) return;
   const c = chatCtx(), a = chPick(cand), b = !isKid(a) && cand.find(x => x !== a && !isKid(x) && mdist(x, a) <= 2);
   CH_T = now; CH_STEP = 0; CH_LAST.set(a, now);
-  if (b && chR() < CH.DUO) {   // 一搭一唱：照情境挑一組，沒有就用一般的
-    const ks = Object.keys(c).filter(k => c[k] && (!Array.isArray(c[k]) || c[k].length)).concat(P.wanted ? ['wanted'] : []);
-    const tr = lnTrade(DEF[a.def]), ok = CHAT_DUO.filter(([k, , , t]) => ks.includes(k) && (!t || t === tr)), [, l1, l2] = chPick(ok.length && chR() < 0.7 ? ok : CHAT_DUO.filter(([k]) => k === 'any'));
-    const v = { fest: (c.fest && c.fest.name) || c.festPre || c.festPost || '' };
-    CH_LAST.set(b, now); say(a, chQuote(chFill(l1, v)), { chat: 1 });
-    const reply = () => { if (!SAYS.some(s => !s.chat) && !HEAD && !PANEL && !b.dead && mdist(b, P) <= CH.R + 2) say(b, chQuote(chFill(l2, v)), { chat: 1 }); };
+  const D = b && chR() < CH.DUO && chatDuo(a, c);
+  if (D) {   // 一搭一唱
+    const [l1, l2] = D;
+    CH_LAST.set(b, now); chSay(a, l1);
+    const reply = () => { if (!SAYS.some(s => !s.chat) && !HEAD && !PANEL && !b.dead && mdist(b, P) <= CH.R + 2) chSay(b, l2); };
     if (window.ACT_FAST) reply(); else setTimeout(reply, CH.REPLY);
     return [a, b];
   }
-  const t = chatLine(a, c); if (t) say(a, t, { chat: 1 });
+  const t = chatLine(a, c); if (t) chSay(a, t);
   return [a];
 }
 // 每一步記一步；真實時間每秒看一次（站著不動時也會有人說話）

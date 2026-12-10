@@ -83,7 +83,7 @@ const SHOT = '/tmp/v2rg'; fs.mkdirSync(SHOT, { recursive: true });
   await shot('1_shop');
 
   // 2. 數字鍵：1 交談；下手（正下方那顆）換成紅色那一圈，原位是「返回」；數字鍵改按那一圈；Esc 先退回再關
-  const t0 = await ev(() => { T.who('np_qian').talkDay = 0; return HEAD.line; });
+  const t0 = await ev(() => { T.who('np_qian').talkDay = 0; S.npc.cday = day(); return HEAD.line; });   // 今天的傳聞算聽過了：一成機率的閒聊傳聞不走 talkLine，talkDay 不會記
   await key('Digit1');
   ok(await ev(() => T.who('np_qian').talkDay === day() && !!HEAD), '數字鍵 1 沒交談');
   await p.click('#onmap .hb[data-act="crime"]'); await p.mouse.move(2, 2); await settle();
