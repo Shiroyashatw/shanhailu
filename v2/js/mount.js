@@ -2,7 +2,7 @@
 /* V2-MB 馬與驛站（第二版自訂，舊版沒有坐騎；數值是這一項定的）。
  * 驛站：灰窯南門外、官道驛站、渡陰關東門外、鎮西東口關外各一座（乘黃車四站互通在 map_guandao.js；這裡把院子、馬廄、拴馬樁、草料、水槽、驛旗蓋上去，包 coachPlace）。
  * 馬：在驛丞那裡買（同時一匹）；地圖上是一個物件 O.MT_HORSE（不是人，不進 S.ents），S.mount 記牠在哪張圖哪一格。
- *   上馬（跑條）、下馬（動作列、V 鍵；騎著動手、拔武器、做要跑條的事先自動下馬）；騎著每步的時間減半（stepMins 一步 0 分鐘時走 mountBeat：
+ *   上馬（跑條）、下馬（動作列、V 鍵；騎著動手、拔武器、做要跑條的事先自動下馬）；騎著每步的時間減半（走路一步 1 分、騎著 0.5 分；stepMins 一步 0 分鐘時走半步 halfStep：
  *   不過時間、不算飢餓疲累，野獸照速度比照樣跑行動條，鎮民不動）；野獸算你的腳程 ×MOUNT.spd（追不追得上照 playerSpeed 比）。
  *   城裡、屋裡、地城、棧道、沼水騎不進去（城門前停下，泡泡）；被打到有機率摔下來；拴在驛站或拴馬樁上安全，丟在野外過一夜，
  *   06:00 自己走回最近的驛站（付草料錢牽回）；換圖騎著的跟著、沒騎的留著；口哨把同一張圖、不太遠的馬叫過來；騎著負重 +MOUNT.cap；搭車馬一起運。
@@ -157,15 +157,8 @@ function mountFall() {
   const n = SM0(); if (!mountRiding()) return n;
   const M = S.mount; M.acc = (M.acc || 0) + n * MOUNT.time; let out = 0; while (M.acc >= 2) { M.acc -= 2; out += 2; } return out;
 }; }
-// 不花時間的那一步：野獸照刻數跑行動條（刻數＝這一手的後搖 ÷ 騎著的腳程），同伴跟上，其他人與時間不動
-function mountBeat(o) {
-  const tk = (o.w || actW('attack')) / vOf(playerSpeed());
-  handStart(o, 1);
-  const es = S.ents; for (let j = 0; j < es.length; j++) { const e = es[j]; if (!e.dead) { if (e.k === 'mon') foeTicks(e, tk); else if (e.follow) npcTurn(e); } if (es[j] !== e) j--; if (S.over) break; }
-  if (!S.over) beatTicks(tk);
-  UI.refresh(); return !S.over && !S.arrest;
-}
-{ const PT0 = passTime; passTime = function (mins, o) { if (mins === 0 && mountRiding()) return mountBeat(o || {}); return PT0(mins, o); }; }
+// 不花時間的那一步＝走路的半步（game.js halfStep）：野獸照刻數跑行動條，同伴跟上，其他人與時間不動
+const mountBeat = (o) => halfStep(o || {});
 { const PS0 = playerSpeed; playerSpeed = function () { const v = PS0(); return mountRiding() ? Math.round(v * MOUNT.spd * 10) / 10 : v; }; }
 { const CC0 = carryCap; carryCap = function () { return CC0() + (mountRiding() ? MOUNT.cap : 0); }; }   // 馬鞍袋
 { const AN0 = UI.anim; UI.anim = (e, fx, fy) => { AN0(e, fx, fy); if (e === P && mountRiding()) { const a = ANIM.get(P.id); if (a) a.dur = MOUNT.anim; } }; }

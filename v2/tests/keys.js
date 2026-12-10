@@ -25,7 +25,8 @@ const state = (p) => p.evaluate(() => ({ x: P.x, y: P.y, t: S.t, day: day(), hh:
 const title = (p) => p.evaluate(() => PANEL ? panelEl.querySelector('h2').textContent : '');
 const count = (p, id) => p.evaluate((id) => P.inv.filter(i => i.id === id).reduce((a, i) => a + i.n, 0), id);
 const opt = (p, txt) => p.locator('#panel .opt', { hasText: txt }).first().click();
-const hb = (p, txt) => p.locator('#onmap .hb', { hasText: txt }).first().click();   // 人頭上的按鈕
+const hb = async (p, txt) => { for (let i = 0; i < 12 && await p.evaluate(() => headWait()); i++) await p.keyboard.press('Space');   // 話還沒講完：圓鈕藏著，先按到最後一句
+  await p.locator('#onmap .hb', { hasText: txt }).first().click(); };   // 人頭上的按鈕
 const idle = async (p) => { for (let i = 0; i < 60 && await p.evaluate(() => !!ACT || playerBusy(performance.now())); i++) await p.waitForTimeout(100); await p.waitForTimeout(120); };   // 等跑條、走路動畫跑完
 async function shot(p, name) { shotN++; if (!SHOTS) return; await p.waitForTimeout(250); await p.screenshot({ path: `${DIR}/keys_${String(shotN).padStart(2, '0')}_${name}.png` }); }
 // 倒下（S.over）：印失敗、立刻結束（V2-LF：原本會在「路上開了面板：你倒下了」裡打轉）
@@ -208,6 +209,8 @@ async function useItem(p, name, verb) {
     const s2 = await state(p); if (s2.x === w.e[0] && s2.y === w.e[1]) { swapped = true; await shot(p, 'swap'); } else { console.log('     換位沒成：' + JSON.stringify(w) + ' 人在 ' + s2.x + ',' + s2.y + ' ' + await p.evaluate(() => (HEAD ? '開了頭上鈕 ' : '') + (PANEL ? '開了面板 ' : '') + S.log.slice(-2).map(l => l.t).join('｜'))); if (await p.evaluate(() => !!HEAD)) await p.keyboard.press('Escape'); }
   }
   ok(swapped, '按住方向鍵跟擋路的鎮民換位');
+  // 一步一分鐘之後，露宿睡醒常常還是半夜：鎮衙沒開門不能交差，在街上坐著歇到開門（R 一次一個時辰）
+  for (let i = 0; i < 12 && !await p.evaluate(() => boardOpen()); i++) { await p.keyboard.press('KeyR'); await p.waitForTimeout(120); await idle(p); if (await title(p)) await p.keyboard.press('Escape'); }
   const g7 = (await state(p)).gold;
   await bumpObj(p, bd); ok(/委託榜/.test(await title(p)), '回鎮撞委託榜');
   const qa = await p.evaluate(() => { const r = Array.from(panelEl.querySelectorAll('.it[data-act="sel"]')).find(b => /山豬/.test(b.textContent)); return r ? r.dataset.arg : null; });

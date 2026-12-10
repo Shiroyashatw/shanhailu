@@ -115,7 +115,8 @@ const hostileNear = (r) => (p) => p.evaluate((r) => S.ents.some(e => !e.dead && 
   // 察覺了的陷阱擋在一格寬的過道上：走到它面前撞它、選「拆」（拆成拆不成它都不在了）
   const trapAhead = () => p.evaluate(() => { let b = null; for (let k = 0; k < MW * MH; k++) if ([O.TRAP_ROCK, O.TRAP_SPIKE, O.TRAP_TRIP].includes(OB[k])) { const x = k % MW, y = (k / MW) | 0, d = Math.abs(x - P.x) + Math.abs(y - P.y); if (d <= 6 && (!b || d < b[2])) b = [x, y, d]; } return b; });
   const fightCb = async (why) => { if (await eliteNear()) return 'stop';
-    if (why === 'wait') { const tr = await trapAhead(); if (tr && await T.bumpObj(tr) && (await choice(p, '拆') || await T.opt('拆'))) { await T.idle(); return true; } }
+    if (why === 'wait' && !await hostileNear(3)(p)) { const tr = await trapAhead();   // 怪貼身時先打（拆陷阱是跑條，一挨打就斷）
+      if (tr && await T.bumpObj(tr) && (await choice(p, '拆') || await T.opt('拆'))) { await T.idle(); return true; } }
      if (why === 'wait' && await p.evaluate(() => S.ents.some(e => !e.dead && isHostile(e) && mdist(e, P) <= 8))) { const n = await T.fight(8, 120, true, true); if (n > 0) return true; }   // 路被沒發現你的怪堵住：上前打
     if (await hostileNear(4)(p)) { const k0 = await p.evaluate(() => S.ents.filter(e => e.k === 'mon' && e.dead).length); const n = await T.fight(6, 120, false, true); kills += await p.evaluate((k0) => S.ents.filter(e => e.k === 'mon' && e.dead).length - k0, k0); if (n > 0) return true; } return (await lowHp()) ? 'stop' : false; };
   for (let leg = 0; leg < 6 && !boss && !retreat; leg++) {

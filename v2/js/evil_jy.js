@@ -321,7 +321,7 @@ function jyPatTurn(e) {   // 巡夜的兵：走到你面前看一眼，再走開
   if (e && e.jyEsc) { e.x = P.x; e.y = P.y; e._path = null; UI.anim(e, P.x + dx, P.y + dy); }
   return TM0(dx, dy, atk);
 }; }
-{ const sm0 = stepMins; stepMins = function () { if (jyLead()) P.pace = (P.pace || 0) + 2 / JY.LEAD_PACE - 2; return sm0(); }; }
+{ const sm0 = stepMins; stepMins = function () { if (jyLead()) P.pace = (P.pace || 0) + 1 / JY.LEAD_PACE - 1; return sm0(); }; }
 { const eg0 = exitGo; exitGo = function (e) { if (jyLead()) { log('押著一串人走不了遠路。先交接，或者放人。', 'bad'); return; } return eg0(e); }; }
 // 馬與乘黃車（mount.js、map_guandao.js）：押著人不能上馬、不能搭車
 { const mo0 = mountOn; mountOn = function () { if (jyLead()) { log('押著一串人，騎不了馬。', 'bad'); return false; } return mo0.apply(this, arguments); }; }

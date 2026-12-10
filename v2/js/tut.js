@@ -101,7 +101,7 @@ const TUT = [
   { id: 'wait', map: 'xikou', who: 'xk_innwife', where: '溪口客店', t: '等一會兒', near: 1,
     ask: '「坐，湯還在鍋上。按空白鍵等一會兒就好。」',
     goal: () => `按空白鍵等一會兒（${Math.min(3, tutD().wait || 0)}/3）`, key: '空白鍵＝原地等一下，什麼都不做',
-    need: () => (tutD().wait || 0) >= 3, tgt: () => [], fin() { P.sat = Math.min(100, P.sat + 15); log('大娘端來一碗熱湯。', 'good'); }, praise: '「湯好了，趁熱喝。」' },
+    need: () => (tutD().wait || 0) >= 3, tgt: () => [], fin() { P.sat = Math.min(100, P.sat + 30); log('大娘端來一大碗熱湯，還多夾了兩塊肉。', 'good'); }, praise: '「湯好了，趁熱喝。」' },
   { id: 'rest', map: 'xikou', who: 'xk_innwife', where: '溪口客店', t: '歇腳',
     ask: '「累了就在屋裡按 R 坐一會兒，歇一個時辰力氣就回來。」',
     goal: () => '在客店裡按 R 坐下歇一會兒', key: 'R 休息。你走到哪都自動記著進度，不用另外存檔',
@@ -214,7 +214,7 @@ function tutRide() {
   coachScene();
   let mins = 120; const h = (t) => Math.floor((t % 1440) / 60);
   if (h(S.t + mins) < 7 || h(S.t + mins) >= 18) { let t = S.t + mins; while (h(t) !== 8) t += 60 - (t % 60); mins = t - S.t; }   // 夜裡不趕路：車在路邊歇一夜，早上到
-  P._away = 1; passTime(mins, { safe: 1, fat: 0 }); P._away = 0;
+  P._away = 1; passTime(mins, { safe: 1, fat: 0, sleep: mins > 180 ? 1 : 0 }); P._away = 0;   // 歇一夜：在車上打盹，照睡著算飽食
   return mins;
 }
 // 一段話的面板（村長的交代、到站）：一段一個 <p>

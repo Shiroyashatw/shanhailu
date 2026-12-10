@@ -74,17 +74,17 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     ok(!$('a-mount').hidden && $('a-mount').dataset.n === '下馬' && /下馬/.test(statTip('btn:mount')), '動作列沒有下馬');
     ok(stepGap() < 118 / 1.5, '騎馬連走的間隔不夠快');
 
-    // 5. 騎著每步的時間減半（野外空地走 10 步）；動畫明顯快
+    // 5. 騎著每步的時間減半（野外空地走 10 步；V2-PH 起走路一步 1 分、騎著半分）；動畫明顯快
     P.face = [1, 0];
     const field = (() => { for (let y = 20; y < 75; y++) for (let x = 60; x < 95; x++) { let okk = true; for (let i = 0; i <= 10; i++) if (!passable(x + i, y) || rideBlock(x + i, y) || entAt(x + i, y)) okk = false; if (okk) return [x, y]; } return null; })();
     ok(field, '找不到空地');
     go('wild', field[0], field[1]); P.pace = 0; M().acc = 0; t0 = S.t; for (let i = 0; i < 10; i++) tryMove(1, 0);
-    const rideT = S.t - t0; ok(P.x === field[0] + 10 && rideT === 10, '騎著 10 步不是 10 分鐘 ' + rideT);
+    const rideT = S.t - t0; ok(P.x === field[0] + 10 && rideT >= 4 && rideT <= 6, '騎著 10 步不是 5 分鐘上下（V2-PH：走路一步 1 分，騎著半分）' + rideT);
     ok(ANIM.get('player') && ANIM.get('player').dur === MOUNT.anim, '騎馬的動畫沒變快');
     out.rideT = rideT;
     // 走路對照
     mountOff(); P.x = field[0]; P.pace = 0; headClose(); t0 = S.t; for (let i = 0; i < 4; i++) tryMove(1, 0);
-    ok(S.t - t0 === 8, '走路 4 步不是 8 分鐘 ' + (S.t - t0)); out.walkT = S.t - t0;
+    ok(S.t - t0 === 4, '走路 4 步不是 4 分鐘 ' + (S.t - t0)); out.walkT = S.t - t0;
 
     // 6. 口哨：同一張圖、不太遠就過來；太遠叫不動
     M().x = field[0] + 8; M().y = field[1]; mountSync(); P.x = field[0]; P.y = field[1];

@@ -191,7 +191,7 @@ function xzSnowF() {
 }; }
 // 一步的分鐘：腿不軟（疲累 80 的懲罰拿掉）、扛人（背人慢的那一半先扣回去）、快過一倍的部分攢著，滿兩分鐘就有一步不花時間
 { const SM0 = stepMins; stepMins = function () {
-  if (typeof sackBack === 'function' && hasSk('fuz_kang')) { const m = sackBack() ? SACK.BACK.pace : S.sack && S.sack.cart && S.sack.cart.pull ? SACK.CART.pace : 1; if (m < 1) P.pace = (P.pace || 0) - (2 / m - 2) / 2; }
+  if (typeof sackBack === 'function' && hasSk('fuz_kang')) { const m = sackBack() ? SACK.BACK.pace : S.sack && S.sack.cart && S.sack.cart.pull ? SACK.CART.pace : 1; if (m < 1) P.pace = (P.pace || 0) - (1 / m - 1) / 2; }
   let n; if (P.fat >= 80 && hasSk('jiao_tui')) { const f = P.fat; P.fat = 79; try { n = SM0(); } finally { P.fat = f; } } else n = SM0();
   const s = xzSpeed(); if (s <= 1 || n <= 0) return n;
   const x = xzS(); x.acc = (x.acc || 0) + n * (1 - 1 / s);

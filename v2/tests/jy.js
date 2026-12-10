@@ -146,7 +146,7 @@ const SHOT = '/tmp/v2na';
     npcTurn = ntB; T.ok(!by || (by.x === 31 && by.y === 58), '擋路的人走開了');
     T.ok(T.lead().every(e => !inYH(e.x, e.y) && mdist(e, P) <= 4), '人沒跟出牙行 ' + T.lead().map(e => [e.x, e.y]));
     const g0 = S.t; exitGo(MAPS.guandao.exits[0]); T.ok(mapId() === 'guandao' && /走不了遠路/.test(lastLog()), '押著人還能出遠門');
-    P.pace = 0; let m = 0; for (let i = 0; i < 10; i++) m += stepMins(); T.ok(m > 20, '押著人腳程沒變慢 ' + m);
+    P.pace = 0; let m = 0; for (let i = 0; i < 10; i++) m += stepMins(); T.ok(m > 10, '押著人腳程沒變慢（V2-PH：空手 10 步 10 分）' + m);
     T.ok(sackVisible() && sackShowing().lead, '押著人旁人看不到');
     // 撞到身後的人：換位，不開選單
     const e0 = T.lead()[0], dx = Math.sign(e0.x - P.x), dy = dx ? 0 : Math.sign(e0.y - P.y); if (mdist(e0, P) === 1) { const px = P.x, py = P.y; tryMove(dx, dy, false); T.ok(P.x === e0.x - 0 || (e0.x === px && e0.y === py), '撞身後的人沒換位'); }

@@ -24,7 +24,7 @@ const path = require('path');
     // 挨打：閃躲會升
     for (let i = 0; i < 20; i++) { P.hp = 80; attack(wolf, P); }
     out.shan = profLv('shan'); ok(out.shan > 0, '挨打後閃躲沒升');
-    // 負重：沉重、蹣跚時每步時間變長
+    // 負重：沉重、蹣跚時每步時間變長（V2-PH：空手一步 1 分鐘，30 步 30 分）
     let x = 0, y = 0;
     for (let k = 0; k < MW * MH && !x; k++) { const a = k % MW, c = (k / MW) | 0; if (inTown(a, c) && passable(a, c) && passable(a + 1, c) && !OB[K(a, c)] && !OB[K(a + 1, c)] && !entAt(a, c) && !entAt(a + 1, c)) { x = a; y = c; } }
     const walk = () => { S.ents.forEach(e => { if (Math.abs(e.x - x) < 3 && Math.abs(e.y - y) < 2) e.dead = 1; }); P.x = x; P.y = y; P.pace = 0; const t0 = S.t; for (let i = 0; i < 30; i++) tryMove(i % 2 ? -1 : 1, 0); return S.t - t0; };
@@ -34,7 +34,7 @@ const path = require('path');
     addItem('mail', 4); out.tiers.push(loadTier()); const over = walk();
     out.steps = [base, heavy, over];
     ok(out.tiers[0] === 0 && out.heavy === '沉重' && out.tiers[2] === 3, '負重階段不對 ' + out.tiers);
-    ok(base === 60 && heavy > base && over > heavy, '每步時間沒變長 ' + out.steps);
+    ok(base === 30 && heavy > base && over > heavy, '每步時間沒變長 ' + out.steps);
     takeItems('mail', countItem('mail'));
     // 餓到 0 扣生命（3／時）；飽食 ≥30 時回生命
     P.hp = 50; P.sat = 0; P.fat = 0; passTime(60, { safe: 1 }); out.starve = +(50 - P.hp).toFixed(2);

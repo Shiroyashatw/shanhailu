@@ -89,7 +89,7 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     P.x = 96; P.y = 17; passTime(120, {}); out.coldIn2h = +P.cold.toFixed(1); ok(Math.abs(P.cold - 33) < 0.01, '屋裡 2 小時應退 12，剩 ' + P.cold);
     P.x = 83; P.y = 30; passTime(60, {}); ok(Math.abs(P.cold - 30) < 0.01, '鎮上 1 小時應退 3');
     P.x = 30; P.y = 60; while (!passable(P.x, P.y)) P.x++; P.pace = 0; const st = []; for (let i = 0; i < 20; i++) st.push(stepMins()); out.snowStep = st.reduce((a, b) => a + b) / 20;
-    SHL_TIME._force({ wx: 'clear' }); P.pace = 0; ok(stepMins() === 2 && Math.abs(out.snowStep - 2 / 0.85) < 0.25, '下雪野外每步應約 2.35 分，算出 ' + out.snowStep);
+    SHL_TIME._force({ wx: 'clear' }); P.pace = 0; ok(stepMins() + stepMins() === 2 && Math.abs(out.snowStep - 1 / 0.85) < 0.15, '下雪野外每步應約 1.18 分（V2-PH：晴天一步 1 分），算出 ' + out.snowStep);
     // 凍僵扣血、不回血；疲累 ×1.2
     P.cold = 95; P.hp = 50; P.fat = 0; at(3, 23, 'blizzard'); passTime(60, {}); out.numb = { hp: +P.hp.toFixed(2), fat: +P.fat.toFixed(2) };
     ok(P.hp < 50, '凍僵沒扣血');

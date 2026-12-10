@@ -88,13 +88,15 @@ function loadTier() { const r = carryNow() / carryCap(); return r <= 0.4 ? 0 : r
 const LOAD_NAME = SHL_DATA.TIME.PACE_NAMES;
 function loadMult(t) { return [1, perk('fuz', 25) ? 0.91 : 0.82, perk('fuz', 50) ? 0.7 : 0.6, 0.4][t]; }
 const LOAD_FAT = [1, 1.2, 1.5, 2];
-// 每走一步花的分鐘：基本 2 分，腳程倍率小於 1 時多出來的時間先記著，滿 2 分鐘就多算一步
+// 每走一步花的分鐘（V2-PH）：基本 1 分，腳程倍率小於 1 時多花；累在 P.pace，滿 2 分鐘（一刻）才回 2、4…，不滿回 0（半步：game.js halfStep）
 function stepMins() {
   const m = loadMult(loadTier()) * (P.fat >= 80 ? 0.85 : 1) * wxPace() * sickFx().pace;
-  P.pace = (P.pace || 0) + 2 / m - 2; let n = 2;
+  P.pace = (P.pace || 0) + 1 / m; let n = 0;
   while (P.pace >= 2) { P.pace -= 2; n += 2; }
   return n;
 }
+// 畫面上的時鐘：S.t 加上走了還沒滿一刻的那一分鐘（只給顯示用，邏輯一律看 S.t）
+const clockT = () => S.t + ((mountRiding() ? S.mount.acc : P.pace) >= 1 ? 1 : 0);
 
 /* ---------- 飽食與疲累（舊版 settle、SURVIVAL_STAGES） ---------- */
 function stageOf(stat, v) {

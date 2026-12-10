@@ -100,9 +100,11 @@ const fightNear = (p) => async () => (await p.evaluate(() => S.ents.some(e => !e
   await T.press('KeyR'); s = await tut(p); ok(s.id === 'chief' && !await T.title(), '客店裡按 R 坐下歇了一個時辰：' + s.box);
   // 村長走過來；夜裡他睡了就坐著等天亮
   ok(await T.waitFor(() => { const c = S.ents.find(e => e.def === 'xk_chief'); return mdist(c, P) <= 2; }, 20, null, 'KeyR'), '村長走到身邊 ' + (await T.st()).hh);
-  await T.walkTo(await p.evaluate(() => { const c = S.ents.find(e => e.def === 'xk_chief'); return [c.x, c.y]; }), 1);
-  const cd = await p.evaluate(() => { const c = S.ents.find(e => e.def === 'xk_chief'); return [c.x - P.x, c.y - P.y]; });
-  if (T.KEY[cd.join(',')]) await T.press(T.KEY[cd.join(',')]);
+  for (let i = 0; i < 4 && !/交代/.test(await T.title()); i++) {   // 夜裡回房的人會跟村長換位，把他擠開一格：再走過去撞
+    await T.walkTo(await p.evaluate(() => { const c = S.ents.find(e => e.def === 'xk_chief'); return [c.x, c.y]; }), 1);
+    const cd = await p.evaluate(() => { const c = S.ents.find(e => e.def === 'xk_chief'); return [c.x - P.x, c.y - P.y]; });
+    if (T.KEY[cd.join(',')]) await T.press(T.KEY[cd.join(',')]);
+  }
   ok(/交代/.test(await T.title()), '村長的交代面板：' + await T.title()); await T.shot('chief');
   await T.opt('記住了'); s = await tut(p); ok(s.id === 'board', '下一步上車：' + s.box);
   ok(await T.bumpEnt(await near('xk_driver')(p)), '撞車把式'); ok(await T.hb('上車'), '按「上車」'); await T.idle();

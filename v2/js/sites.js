@@ -428,7 +428,7 @@ function ksLook(kind, go, x, y) {
   if (kind === 'ways') {
     const here = [x || P.x, y || P.y], a0 = areaAt(...here);
     const c = AREAS.filter((a) => a !== a0).map((a) => [a[0], a[1], a[2]]).concat((MAPS[mapId()].exits || []).map((e) => [MAPS[e.to].name, e.x, e.y, e.hours]));
-    const near = c.map(([n, ax, ay, eh]) => ({ n, d: ksDirName(ax - here[0], ay - here[1]), h: Math.max(0.5, Math.round((Math.abs(ax - here[0]) + Math.abs(ay - here[1])) * 2 / 30) / 2) + (eh || 0) })).sort((p, q) => p.h - q.h).slice(0, 3);
+    const near = c.map(([n, ax, ay, eh]) => ({ n, d: ksDirName(ax - here[0], ay - here[1]), h: Math.max(0.5, Math.round((Math.abs(ax - here[0]) + Math.abs(ay - here[1])) / 30) / 2) + (eh || 0) })).sort((p, q) => p.h - q.h).slice(0, 3);
     t = '石頭上刻的箭頭：' + near.map((o) => `${o.d}・${o.n} 約 ${o.h} 小時`).join('；') + '。';
   } else if (kind === 'read') { t = '碑面被人刮過，里數看不清。碑腳壓著一張發黃的告示。'; loreAdd('c_warlord', '看碑'); }
   else if (kind === 'tracks') {

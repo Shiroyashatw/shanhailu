@@ -137,12 +137,12 @@ function trackPrompt(x, y) {
   if (countItem('trap')) o.push([`先在獸跡旁下捕獸夾（身上 ${countItem('trap')} 個）`, () => trapLay(P.inv.findIndex(it => it.id === 'trap'), [x, y])]);   // 舊版追蹤時先下夾子
   UI.choice(l.label, `地上有${FOE[l.m].name}的爪印和刨過的土，往四下散開。${rd}`, o.concat([['離開']]));
 }
-// 追蹤 25 辨痕：看一眼就知道往哪邊去、留下多久了（最近那一隻；走一步兩分鐘，換算成時辰）
+// 追蹤 25 辨痕：看一眼就知道往哪邊去、留下多久了（最近那一隻；走一步一分鐘，換算成時辰）
 function trackRead(i) {
   if (!hasSk('zong_trace')) return '';
   const e = S.ents.filter(x => !x.dead && x.lair === i).sort((a, b) => mdist(a, P) - mdist(b, P))[0];
   if (!e) return '\n（辨痕：痕跡是昨天的，這一帶今天沒有牠們。）';
-  const d = mdist(e, P), h = Math.max(1, Math.round(d * 2 / 60)), dir = COMPASS[(Math.round(Math.atan2(e.y - P.y, e.x - P.x) / (Math.PI / 4)) + 8) % 8];
+  const d = mdist(e, P), h = Math.max(1, Math.round(d / 60)), dir = COMPASS[(Math.round(Math.atan2(e.y - P.y, e.x - P.x) / (Math.PI / 4)) + 8) % 8];
   return `\n（辨痕：往${dir}邊去的，${d <= 8 ? '還是新的，牠就在附近' : `留下約 ${h} 個時辰`}。）`;
 }
 function trackLair(i, go) {

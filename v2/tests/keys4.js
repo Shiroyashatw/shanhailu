@@ -68,9 +68,9 @@ async function shopBuy(p, def, list) {
     ok(!!fire, '營火燒起來了 ' + fire);
     ok(await T.bumpObj(fire), '撞營火'); ok(await choice(p, '烹食'), '營火選單「烹食」');
     ok(/烹食/.test(await T.title()), '開烹食面板：' + await T.title());
-    await p.locator('#panel [data-act="rec"]', { hasText: '烤肉乾糧' }).first().click();
+    await p.locator('#panel [data-act="rec"][data-arg="r_ra"]').first().click();
     await T.shot('cook_panel');
-    const r0 = await T.count('ration'); await p.keyboard.press('Enter'); await T.idle();
+    const r0 = await T.count('ration'); await p.keyboard.press('Enter'); await p.keyboard.press('Space'); await p.waitForFunction(() => !MGAME); await T.idle();   // 烹食的小遊戲：空白鍵按一下就算
     ok(await T.count('ration') > r0, '烤成烤肉乾糧：' + await T.lastLog()); await T.esc();
     const s0 = (await T.st()).sat; ok(await T.useItem('烤肉乾糧', '吃'), '背包裡吃烤肉乾糧');
     ok((await T.st()).sat > s0, `飽食 ${s0}→${(await T.st()).sat}`); await T.shot('ate');

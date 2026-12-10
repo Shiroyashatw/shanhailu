@@ -18,7 +18,7 @@ const DIR = process.argv[2];
     window.hitB = (a, c) => a.left < c.right && c.left < a.right && a.top < c.bottom && c.top < a.bottom;
     window.atB = (s, d, h) => (s * 30 + d - 1) * 1440 + Math.round(h * 60);
     window.goB = (m, x, y) => { if (mapId() !== m) gotoMap(m, x, y); P.x = x; P.y = y; draw(performance.now()); };
-    window.segs = () => [...document.querySelectorAll('#info .seg')].map(s => s.className.replace('seg ', '') + (s.querySelector('.hi') ? '' : '!noicon'));
+    window.segs = () => [...document.querySelectorAll('#info .seg')].map(s => s.className.replace('seg ', '') + (s.querySelector('.hi') || (s.classList.contains('w') && wxNow() === 'clear') ? '' : '!noicon'));
   });
 
   // 1. 平常日：左上一條、一列；時刻・天氣・風・日期四段都有圖示；右上只剩地名與小地圖

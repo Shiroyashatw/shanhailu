@@ -444,11 +444,12 @@ function tryMove(dx, dy, atk) {
     objBump(nx, ny); return false;   // act.js：設好小選單的位置、沒做成的原因冒在物件上
   }
   moveEnt(P, nx, ny);
-  const lt = loadTier(); if (lt) gainProf('fuz', (lt === 1 ? 4 : 6) * STEP_H);   // 舊版：背重趕路每小時 4／6
+  const lt = loadTier(); if (lt) gainProf('fuz', (lt === 1 ? 4 : 6) * STEP_H / 2);   // 舊版：背重趕路每小時 4／6（一步 1 分鐘）
   jiaoStep();
   const here = S.gitems.filter(g => g.x === nx && g.y === ny);
   if (here.length) log(`地上有${here.map(g => g.id === 'gold' ? `銀子 ${g.n} 兩` : itemName(g)).join('、')}${here.some(g => g.z >= 0) ? '（別人的東西）' : ''}。`);
-  passTime(stepMins(), { w: actW('attack') }); mapStepped(); return true;   // 窯口、樓梯（dun.js）
+  const sm = stepMins(); NPC_HOLD = sm > 2 && !dangerNear() ? sm / 2 - 1 : 0;   // 腳程慢多花的那幾刻：附近沒危險時鎮民不跟著多走（V2-PH）
+  passTime(sm, { w: actW('attack'), half: 1 }); NPC_HOLD = 0; mapStepped(); return true;   // 窯口、樓梯（dun.js）
 }
 // 腳力：野外趕路每走滿 40 步長一次；泥、雪、涉水、大風雨（腳程變慢的地方）與夜路各算兩步（SPEC-V2-SKILL 4.3）
 const JIAO_STEPS = 40, JIAO_XP = 4;
@@ -472,8 +473,10 @@ let PT_LAST = false;   // passTime 正在跑最後一步：跑完緊接著 UI.re
 // 世界那一半（人走、敵人、鎮上的事、換日、整點）跑條時一步步先走；玩家這一半（tickPlayer：飽食、疲累、病、氣…）要看動作給的 o，
 // 等動作完成時 passTime 拿到真正的 o 再一步步補（時鐘撥回那一步），所以步數、每步的結算、整點與換日的次數都跟一次算完一樣
 let PT_PRE = null;
+let NPC_HOLD = 0;   // 接下來幾刻鎮民、差役、牲畜不動（tryMove 設；同伴照跟）
 function worldStep(tk) {
-  const es = S.ents; for (let j = 0; j < es.length; j++) { const e = es[j]; if (!e.dead) { if (e.k === 'mon') foeTicks(e, tk); else npcTurn(e); } if (es[j] !== e) j--; if (S.over) break; }   // 這一手把自己（或前面的人）從 S.ents 拿掉：退一格，下一個人才不會被跳過
+  const hold = NPC_HOLD > 0 && NPC_HOLD--;
+  const es = S.ents; for (let j = 0; j < es.length; j++) { const e = es[j]; if (!e.dead) { if (e.k === 'mon') foeTicks(e, tk); else if (!hold || e.follow) npcTurn(e); } if (es[j] !== e) j--; if (S.over) break; }   // 這一手把自己（或前面的人）從 S.ents 拿掉：退一格，下一個人才不會被跳過
   beatTicks(tk);
   folkTick(); lawTick(); blackTick(); stirTick();   // 記號淡掉、城門查驗、路上的行商、貨郎（black.js）
   if (S.t % 1440 === 360) dawn();
@@ -481,8 +484,19 @@ function worldStep(tk) {
 }
 function ptAhead() { S.t += 2; PT_PRE.n++; PT_LAST = false; worldStep(ATB.BEAT); }   // 跑條先演一步（act.js）
 function ptFlush(o) { if (PT_PRE && PT_PRE.i < PT_PRE.n) passTime((PT_PRE.n - PT_PRE.i) * 2, o || {}); PT_PRE = null; }   // 先演掉、還沒補玩家那一半的步數補完（放棄、被打斷、動作沒叫 passTime）
+// 半步（走路一步 1 分鐘、騎馬 0.5 分鐘，沒滿一刻的那一步）：時鐘與玩家的消耗不動、鎮民不動；
+// 野獸照刻數跑行動條（刻數＝這一手的後搖 ÷ 腳程），同伴跟上；每步該做的（地城視野、擅闖、存檔、畫面＝教學判斷）照做
+function halfStep(o) {
+  const tk = (o.w || actW('attack')) * (P._first ? (P._first = 0, FIRST_W) : 1) / vOf(playerSpeed());
+  handStart(o, 1);
+  const es = S.ents; for (let j = 0; j < es.length; j++) { const e = es[j]; if (!e.dead) { if (e.k === 'mon') foeTicks(e, tk); else if (e.follow) npcTurn(e); } if (es[j] !== e) j--; if (S.over) break; }
+  if (!S.over) { beatTicks(tk); if (!outdoors()) dunSee(); trespassCheck(); }
+  S.turn = (S.turn || 0) + 1; if (S.turn % 20 === 0) save();
+  UI.refresh(); return !S.over && !S.arrest;
+}
 function passTime(mins, o) {
-  o = o || {}; const steps = Math.max(1, Math.round(mins / 2)); let ok = true;
+  o = o || {}; if (mins === 0 && o.half) return halfStep(o);
+  const steps = Math.max(1, Math.round(mins / 2)); let ok = true;
   const tk = o.w ? o.w * (P._first ? (P._first = 0, FIRST_W) : 1) / vOf(playerSpeed()) / steps : ATB.BEAT;   // 長兵 25 先制：開打後第一手後搖 ×0.7（combat.js fightOpen）
   handStart(o, steps);
   for (let i = 0; i < steps; i++) {

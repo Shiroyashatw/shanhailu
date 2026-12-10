@@ -161,7 +161,7 @@ function sackBag(e, go) {
 /* ---------- 背著：變慢、累得快、不能拔武器 ---------- */
 { const sm0 = stepMins; stepMins = function () {
   const m = sackBack() ? SACK.BACK.pace : S.sack && S.sack.cart && S.sack.cart.pull ? SACK.CART.pace : 1;
-  if (m < 1) P.pace = (P.pace || 0) + 2 / m - 2;
+  if (m < 1) P.pace = (P.pace || 0) + 1 / m - 1;
   return sm0();
 }; }
 { const tb0 = tickBody; tickBody = function (o) { if (sackBack() && !o.sleep) o = Object.assign({}, o, { fat: (o.fat !== undefined ? o.fat : 2) * SACK.BACK.fat }); return tb0(o); }; }

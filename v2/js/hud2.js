@@ -49,9 +49,9 @@ const HU_ROT = { E: 0, S: 1, W: 2, N: 3 };   // 風從哪邊吹來，箭頭指�
 const huSeg = (cls, ic, tx, tip) => `<span class="seg ${cls}"${tip ? tipAt(tip) : ''}>${ic}<span class="tx">${tx}</span></span>`;
 function infoTime() {
   const TS = SHL_DATA.TIME_STR, t = S.t, ph = TM.phaseOf(t), wx = wxNow(), w = SHL_TIME.windAt(t);
-  const hm = `${String(hour()).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`;
+  const hm = `${String(hour()).padStart(2, '0')}:${String(clockT() % 60).padStart(2, '0')}`;
   $('c-time').innerHTML = huSeg('t', huImg(HU_PH[ph]), `${TS.phase[ph]} <span>${hm}</span>`)
-    + huSeg('w', huImg(HU_WX[wx] || (ph === 'night' ? 'moon' : 'sun')), TS.weather[wx])
+    + huSeg('w', HU_WX[wx] ? huImg(HU_WX[wx]) : '', TS.weather[wx])   // 晴天不再畫第二顆太陽／月亮（時段那一格已經有了）
     + huSeg('wxw l' + w.level, w.level ? huImg('arrow', (HU_ROT[w.dir] + 2) % 4) : huImg('calm'), WXW.NAMES[w.level] + (w.level ? WXW.DIR_NAMES[w.dir] : ''), 'wind');
 }
 // #c-date：開頭的字是日期，後面每個 .fest／.wxe 是一件事；包成一段一段（已經包過的不再包）
@@ -100,7 +100,7 @@ TIPS.btn = (a) => { const B = BTN[a]; if (!B) return null; const b = document.qu
 function btnDress(b) {
   const a = b.dataset.a, B = BTN[a]; if (!B) return;
   const url = /^[a-z]+$/.test(B[0]) && HU_ART[B[0]] ? huIco(B[0]) : icoURL(B[0]);
-  b.innerHTML = `<img src="${url}" alt=""><kbd>${BTN_KEY[a]}</kbd>`; b.dataset.tip = 'btn:' + a; b.setAttribute('aria-label', (B[1] || b.dataset.n || '') + (BTN_KEY[a] ? `（${BTN_KEY[a]}）` : ''));
+  b.innerHTML = `<img src="${url}" alt=""><kbd>${BTN_KEY[a] === '空白' ? '空' : BTN_KEY[a]}</kbd>`; b.dataset.tip = 'btn:' + a; b.setAttribute('aria-label', (B[1] || b.dataset.n || '') + (BTN_KEY[a] ? `（${BTN_KEY[a]}）` : ''));
   if (a === 'yield' || a === 'mount') b.classList.add('ctx');
 }
 { const bar = $('bar'); for (const a of ['mount', 'yield']) { const b = bar.querySelector(`[data-a="${a}"]`); if (b) bar.prepend(b); }

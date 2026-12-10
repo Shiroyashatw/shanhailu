@@ -155,7 +155,7 @@ const SHOT = '/tmp/v2ma';
   await ev(() => {
     const hs = Object.assign(mkNpc(DEF.hs_old), { x: P.x + 1, y: P.y }); T.ok(talkOpts(hs, 0).some(o => o.act === 'sk_cart'), '鹽驢棚的老人不賣板車');
     const g0 = P.gold; sackCartGet(); T.ok(S.sack.cart && S.sack.cart.pull && P.gold === g0 - SACK.CART_BUY, '買板車不對');
-    const ten = () => { P.pace = 0; let n = 0; for (let i = 0; i < 10; i++) n += stepMins(); P.pace = 0; return n; };
+    const ten = () => { P.pace = 0; let n = 0; for (let i = 0; i < 20; i++) n += stepMins(); P.pace = 0; return n; };   // V2-PH：一步 1 分、滿一刻才算，10 步看不出 ×0.85
     const hold = S.sack.bags; S.sack.bags = []; const m1 = ten(); S.sack.cart.pull = 0; const m0 = ten(); S.sack.cart.pull = 1; S.sack.bags = hold;
     T.ok(m1 > m0, `拉車沒變慢 ${m1} vs ${m0}`);
     T.quiet(); return T.out();

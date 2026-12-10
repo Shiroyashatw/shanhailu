@@ -7,7 +7,7 @@ const htmlIf = (el, h) => { if (el._h !== h) { el._h = h; el.innerHTML = h; } };
 // 時鐘與日期（跑條一步步走時只更新這兩行，act.js）
 function hudClock() {
   const D = SHL_DATA, TS = D.TIME_STR, t = S.t, y = TM.yearOf(t);
-  $('c-time').innerHTML = `${TS.phase[TM.phaseOf(t)]} <span>${String(hour()).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}</span> ${TS.weather[wxNow()]}`;
+  $('c-time').innerHTML = `${TS.phase[TM.phaseOf(t)]} <span>${String(hour()).padStart(2, '0')}:${String(clockT() % 60).padStart(2, '0')}</span> ${TS.weather[wxNow()]}`;
   $('c-date').innerHTML = `${D.YEAR_NAMES[y] || y + 1}年${D.SEASONS[TM.seasonOf(t)]}・第 ${TM.dayOfSeason(t)} 日${festLabel()}`;   // 節名、獸潮（fest.js）
 }
 function refreshHUD() {
@@ -171,7 +171,7 @@ function helpPages() {
   const nm = (id) => BLD[BIDX[id]].n, who = (d) => DEF[d].n, inn = NPCS.find(d => d.inn).n, hh = (m) => hhmm(m);
   return [
     ['基本操作', helpKeys([
-      ['走路', [['W A S D', '走一格；撞上人或東西就是打交道'], ['↑ ↓ ← →', '方向鍵也一樣'], ['左鍵', '點地面走過去，點自己撿東西'], ['空白', '等一回合（2 分鐘）'],
+      ['走路', [['W A S D', '走一格（1 分鐘）；撞上人或東西就是打交道'], ['↑ ↓ ← →', '方向鍵也一樣'], ['左鍵', '點地面走過去，點自己撿東西'], ['空白', '等一回合（2 分鐘）'],
         ['R', '鎮上歇一小時；鎮外露宿'], ['V', '上馬・下馬'], ['滾輪 / ＋ －', '縮放畫面']]],
       ['互動', [['F', '對面前的人或東西；沒有就撿腳下'], ['G', '只撿腳下的東西、作物'], ['E', '野外探查（1 小時）'],
         ['1 … 0', '撞人後選他頭上的按鈕'], ['Alt', '按住：看所有人的名牌'], ['Esc', '收選單、關面板；放棄做到一半的事']]],
