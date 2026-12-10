@@ -14,15 +14,21 @@
  * 結局：關在人還（守住、四個人都撤回）、關在人散（守住但有人沒回來：渡陰關冷清兩天）、
  *   霧進了關（破兩波以上：渡陰關受創六天、西邊地點的侵蝕底數偏高到年底、遺跡多開兩處）。名字與一句記事進世間誌。
  * 存檔：S.evt.cur.d；S.evt.x.td = { yr 哪一年發過, cor 侵蝕偏高的那一年, ruin 遺跡開到哪天, ruinN 開幾處, left 碎片與屍首留到哪天, got [撿過的], rgot [探過的遺跡] }；
- *   P.tdAcc 霧裡累積的分鐘。物件 1330–1337，物品 td_ward（避霧散）。
+ *   P.tdAcc 霧裡累積的分鐘、P.tdBone 帶著霧浸神骨累積的分鐘。物件 1330–1337，物品 td_ward（避霧散）、td_bone（霧浸神骨）。
  * 對外：tdEv()、tdOn(階段)、tdWallX()、tdHigh()、tdTry(d)、TD、TD_AT。 */
+// 霧浸神骨（V2-UF）：大潮的神骨另成一樣，比一般神骨值錢；帶在身上慢慢長侵蝕（TD.BONE_COR 分鐘一點，塊數越多越快、最多算五塊）。
+//   黑攤與暗買主收、賣給祭窟的巫祝（撞供桌，通匪記一筆、價高）、交給懸壺社淨化（白朮、苦參頭上，善行）、打造與畫符當材料（靈、煞重）
+ITEMS.td_bone = { n: '霧浸神骨', t: 'material', v: 80, w: 2, ic: 'bone_relic', desc: '大潮從裂口底下沖上來的神骨，泡過紅霧，金裡透紅、摸著發燙。比一般神骨值錢；帶在身上，紅霧會順著它慢慢爬上手。黑市、拜裂教都收；懸壺社肯替人淨化。' };
+Object.assign(CK.duan.mats, { td_bone: [['ling', 3], ['sha', 3]] });
+if (CK.fu) Object.assign(CK.fu.mats, { td_bone: [['gui', 3], ['ming', 2], ['sha', 2]] });
 ITEMS.td_ward = { n: '避霧散', t: 'potion', v: 8, w: 1, corrupt: -2, ic: 'pot_ft', desc: '懸壺社配的藥粉，含在舌下，紅霧沾身時沒那麼兇。侵蝕 −2。' };
 const TD = {
   ST: [['red', '天發紅', 2], ['pass', '霧過關', 3], ['ebb', '退霧', 1]],
   P: 0.35, NEED: 3, WALL_MAX: 3, DEF_CUT: 0.3, LEAD_CUT: 0.1, BREACH: 2, SEEN: 0.5,
   PAY: { wall: 6, save: 10, lead: 40 }, MEDS: 4, MED_TAKE: 4, MED_MAX: 8,
   COR_OUT: 120, COR_IN: 240, COR_HIGH: 480, BONE: [3, 2, 3], FOES: 3,
-  RUIN_DAYS: 30, LEFT_DAYS: 3, HURT: [2, 6], RUINS: [2, 4]
+  RUIN_DAYS: 30, LEFT_DAYS: 3, HURT: [2, 6], RUINS: [2, 4], LOSE: 12,
+  BONE_COR: 600, BONE_CAP: 5, BONE_CULT: 1.4, BONE_REP: 0.5
 };
 // 官道西段（渡陰關）的格子；遺跡、碎片的錨點，實際位置在第一次到那張圖時找附近的空地
 const TD_AT = {
@@ -174,7 +180,12 @@ function tdTick() {
   P.tdAcc = (P.tdAcc || 0) + 2;
   if (P.tdAcc >= per) { P.tdAcc -= per; corruptAdd(1, why); }
 }
-{ const MT0 = mistTick; mistTick = function (o) { MT0(o); tdTick(); }; }
+// 霧浸神骨帶在身上：慢慢長侵蝕（不管有沒有大潮）
+function tdBoneTick() {
+  if (!S || S.over || P._away) return; const n = Math.min(countItem('td_bone'), TD.BONE_CAP); if (!n) return;
+  P.tdBone = (P.tdBone || 0) + 2 * n; if (P.tdBone >= TD.BONE_COR) { P.tdBone -= TD.BONE_COR; corruptAdd(1, '包袱裡的霧浸神骨'); }
+}
+{ const MT0 = mistTick; mistTick = function (o) { MT0(o); tdTick(); tdBoneTick(); }; }
 
 /* ---------- 不管的後果、休市、停駛 ---------- */
 { const fs0 = festShut; festShut = function (sh, t) { return fs0(sh, t) || (sh === 'dy_market' && tdOn('pass') ? '紅霧' : ''); }; }
@@ -252,19 +263,33 @@ const TD_LOOK = {
 TD_AT.queue.forEach((p, i) => ev2Def('td_q' + i, '排隊進關的難民', '關外逃進來的', i % 2 ? SLOOK.ref2 : SLOOK.ref, ['咳……這霧嗆得人喘不過氣。', '關上有藥嗎？', '後面還有人沒進來……'], { lvl: 1 }));
 ev2Def('td_gk', '守西門的兵', '破曉營', TD_LOOK.gk, ['西門開著，霧裡的人能帶一個是一個。', '霧要是過了牆，大家都上去。', '別在門口擋著。'], { lvl: 8, brave: 1 });
 [0, 1].forEach(i => ev2Def('td_cult' + i, '縮在難民棚裡的人', '難民？', TD_LOOK.cult, ['……霧在叫。', '（他把手縮進袖子裡，袖口有一道燒焦的印子。）'], { lvl: 2 }));
+// 跟著你的人（撤回的、帶路的）：照 maps.js gotoMap 帶同伴的那套跟你過圖（這裡把他們登記進每張圖的「臨時的人」，ev2Sync 才不收掉）；
+//   離你超過 TD.LOSE 格就跟丟了（回原處等），被打倒算沒了
+const tdFolKey = (k, i) => (k === 'out' ? 'td_o' : 'td_c') + i;
+function tdFolCheck(x) {
+  for (const k of ['out', 'cult']) x[k].forEach((s, i) => {
+    if (s !== 'fol') return; const e = S.ents.find(o => o.ev2 === tdFolKey(k, i));
+    if (e && e.dead) { x[k][i] = k === 'out' ? 'lost' : 'gone'; evtLog(`你帶著的${DEF[e.def].n.replace('困在關外的', '')}倒在了路上。`, 'bad'); }
+    else if (!e || !e.follow) { x[k][i] = k === 'out' ? 'trap' : 'hide'; if (e) { e.follow = 0; e._path = null; } log(`${e ? DEF[e.def].n.replace('困在關外的', '') : '跟著你的人'}跟丟了，回原處等著。`, 'bad'); }
+  });
+}
 EV2_ENT.push(() => {
-  const ev = S.evt && tdEv(), w = {}; if (!ev || mapId() !== 'guandao' || tdSt(ev) === 'ebb') return w;
-  const A = tdPos('guandao'), x = ev.d;
+  const ev = S.evt && tdEv(), w = {}; if (!ev) return w;
+  const x = ev.d; tdFolCheck(x);
+  for (const k of ['out', 'cult']) x[k].forEach((s, i) => { if (s !== 'fol') return; const e = S.ents.find(o => o.ev2 === tdFolKey(k, i) && !o.dead); if (e) w[tdFolKey(k, i)] = { def: e.def, at: [e.x, e.y] }; });
+  if (mapId() !== 'guandao' || tdSt(ev) === 'ebb') return w;
+  const A = tdPos('guandao');
   TD_AT.queue.forEach((at, i) => (w['td_q' + i] = { def: 'td_q' + i, at }));
   w.td_gk = { def: 'td_gk', at: TD_AT.gk };
-  x.out.forEach((s, i) => { if (s === 'trap' || s === 'fol') w['td_o' + i] = { def: TD_OUT[i], at: A.out4[i], yr: 'wave' }; });
-  x.cult.forEach((s, i) => { if (s !== 'led') w['td_c' + i] = { def: 'td_cult' + i, at: A.cult[i] }; });
+  x.out.forEach((s, i) => { if (s === 'trap' || s === 'fol') w['td_o' + i] = w['td_o' + i] || { def: TD_OUT[i], at: A.out4[i], yr: 'wave' }; });
+  x.cult.forEach((s, i) => { if (s === 'hide' || s === 'fol') w['td_c' + i] = w['td_c' + i] || { def: 'td_cult' + i, at: A.cult[i] }; });
   return w;
 });
-// 跟著你的人：走在你後面（不打架）；換了圖他就留在原地等
+// 跟著你的人：走在你後面（不打架）
 { const NT0 = npcTurn; npcTurn = function (e) {
   if (!e.follow || !e.ev2 || !/^td_/.test(e.ev2) || e.dead) return NT0(e);
   if (P._away) return;
+  if (mdist(e, P) > TD.LOSE) { e.follow = 0; return; }   // 跟丟：下一次 ev2 同步時記回「困著」
   if (mdist(e, P) > 1) stepTo(e, P.x, P.y); else if (rnd() < .03) UI.emote(e, pick(DEF[e.def].lines));
 }; }
 // 光影之後：天光、霧牆、光（mist.js 的紅霧畫完再畫）
@@ -343,15 +368,15 @@ ODEF[O.TD_RBONE].hint = () => ev2H('撿神骨', '半小時', `兩塊・侵蝕 +$
 ODEF[O.TD_RBONE].go = (a, b) => {
   const ev = tdEv(), m = mapId(); if (!ev) return; const i = tdRiftSpots(m).findIndex(([p, q]) => p === a && q === b); if (i < 0) return;
   ev2Work(30, '撿神骨', () => {
-    (ev.d.rb[m] || (ev.d.rb[m] = [])).push(i); ev.d.bones++; addItem('bone_relic', TD.BONE[1]);
-    log(`你從霧裡扒出一截燙手的神骨，敲成 ${TD.BONE[1]} 塊。`, 'good'); corruptAdd(TD.BONE[2], '大潮的紅霧順著神骨爬上手臂');
+    (ev.d.rb[m] || (ev.d.rb[m] = [])).push(i); ev.d.bones++; addItem('td_bone', TD.BONE[1]);
+    log(`你從霧裡扒出一截燙手的神骨，敲成 ${TD.BONE[1]} 塊霧浸神骨。`, 'good'); corruptAdd(TD.BONE[2], '大潮的紅霧順著神骨爬上手臂');
   });
 };
 const tdPick = (kind) => (a, b) => {
   const X = tdX(), key = tdKey(mapId(), a, b); if (X.got.includes(key)) return;
   ev2Work(kind === 'shard' ? 10 : 20, kind === 'shard' ? '撿碎片' : '翻屍首', () => {
     X.got.push(key);
-    if (kind === 'shard') { addItem('bone_relic', 1); log('你把地上那截發光的骨片撿了起來：神骨碎片。', 'good'); }
+    if (kind === 'shard') { addItem('td_bone', 1); log('你把地上那截發光的骨片撿了起來：霧浸神骨，摸著發燙。', 'good'); }
     else { const n = ri(3, 12); P.gold += n; addItem('dogtag', 1); log(`屍首身上還有 ${n} 兩碎銀和一塊軍牌。`); corruptAdd(1, '屍首上還沾著紅霧'); }
   });
 };
@@ -363,7 +388,7 @@ ODEF[O.TD_RUIN].hint = () => ev2H('探遺跡', '1 小時', `侵蝕 +1・裡頭�
 ODEF[O.TD_RUIN].go = (a, b) => {
   const X = tdX(), key = tdKey(mapId(), a, b); if (X.rgot.includes(key)) return;
   ev2Work(60, '探遺跡', () => {
-    X.rgot.push(key); const n = ri(15, 40), it = pick(['bone_relic', 'blood_moss', 'dogtag']); P.gold += n; addItem(it, 1);
+    X.rgot.push(key); const n = ri(15, 40), it = pick(['td_bone', 'blood_moss', 'dogtag']); P.gold += n; addItem(it, 1);
     log(`你摸進塌開的石砌通道，在一具披甲的遺骸旁找到 ${n} 兩和一份${ITEMS[it].n}。通道再往裡就塌死了。`, 'good'); corruptAdd(1, '遺跡裡的紅霧');
     if ((window.EVT_ROLL ?? rnd()) < 0.35) { const q = ev2Free(a, b + 1, 3); if (q) { spawnFoe('wraith', q[0], q[1]); log('霧裡跟著你爬出來一隻紅霧妖！', 'bad'); } }
   });
@@ -390,13 +415,32 @@ TD_AT.queue.forEach((p, i) => { DEF['td_q' + i].head = (e) => {
     td_ask() { this.line = '「淵在叫。大潮一年才一回，霧進得越深，淵就醒得越多。」他袖口那道火印一閃就收了回去。'; headRender(); },
     ev2_bye() { headClose(); } } }); });
 
+/* ---------- 霧浸神骨的去處：黑市收、賣給巫祝、懸壺社淨化 ---------- */
+{ const B0 = stallBuys; stallBuys = function (it, sh) { return it.id === 'td_bone' && !SHOPS[sh].ped ? 1 : B0(it, sh); }; }   // 黑攤、後巷暗買主照價收（貨郎不收）
+const tdBoneCult = () => Math.round(ITEMS.td_bone.v * TD.BONE_CULT);
+CULT.GIFTS.push(['td_bone', 1]);   // 入了教的也能拿來供奉
+{ const U0 = ODEF[O.JK_TABLE].use; ODEF[O.JK_TABLE].use = (x, y, k) => {
+  const n = countItem('td_bone'); if (!n) return U0(x, y, k);
+  UI.choice('供桌', `添炭的巫祝盯著你包袱裡透出的紅光：「霧浸的骨頭……淵下要。一塊 ${tdBoneCult()} 兩。」`, [
+    [`賣給巫祝（${n} 塊・${n * tdBoneCult()} 兩・通匪）`, () => { const m = countItem('td_bone'); if (!m) return; takeItems('td_bone', m); P.gold += m * tdBoneCult(); lawDeed('consort', false); CULT_FLARE = performance.now(); log(`你把 ${m} 塊霧浸神骨擺上供桌，巫祝數了 ${m * tdBoneCult()} 兩給你。炭盆的火竄得老高。`, 'crime'); UI.refresh(); }],
+    ['先不賣，看看供桌', () => U0(x, y, k)]]);
+}; }
+Object.assign(DEED, { td_purify: { cls: 'good_mid', base: 1 } }); DEED_N.td_purify = '淨化神骨';
+HB.td_purify = ['bone_relic', '淨化'];
+WK_TALK.push((e) => (e.def === 'np_baizhu' || e.def === 'np_kushen') && countItem('td_bone') ? [{ act: 'td_purify', label: '交霧浸神骨淨化', extra: `${countItem('td_bone')} 塊・懸壺社聲望 +${TD.BONE_REP} 一塊・不給錢` }] : []);
+WK_ON.td_purify = function () {
+  const n = countItem('td_bone'); if (!n) return; takeItems('td_bone', n);
+  const g = gd('xuanhu'); g.rep = r2(g.rep + TD.BONE_REP * n); lawDeed('td_purify', true);
+  this.line = '「這東西不能留在外頭。社裡用艾火和藥湯慢慢燙，燙到不發紅了，再埋回地裡。」'; log(`你把 ${n} 塊霧浸神骨交給懸壺社淨化。懸壺社聲望 +${r2(TD.BONE_REP * n)}。`, 'good'); headRender(); UI.refresh();
+};
+
 /* ---------- 說明頁：「大事件」那頁接幾列、「紅霧與侵蝕」那頁補一句 ---------- */
 { const HP0 = helpPages; helpPages = function () {
   const p = HP0(), big = p.find(x => x[0] === '大事件'), mist = p.find(x => x[0] === '紅霧與侵蝕'), add = (pg, rows) => { if (pg) pg[1] = pg[1].replace(/<\/div>$/, kv(rows).replace(/^<div class="keys">/, '')); };
   add(big, [
     ['紅霧大潮', `紅霧潮第一天可能變大潮（一年最多一次）：天發紅 2 日 → 霧過關 3 日 → 退霧 1 日。撞渡陰關西門出入，帶關外困著的人回關；霧過關時一天一波，打倒 ${TD.NEED} 隻紅霧妖或撞火盆上牆守；藥箱拿避霧散分給排隊的難民`],
     ['大潮的暗路與結局', `暗路：裂口裡撿霧浸神骨；替拜裂教信徒帶路到關外祭點（重惡，被看見算通邪）。全撤回又守住是「${TD_NAME.held}」，有人沒回是「${TD_NAME.hard}」，破兩波是「${TD_NAME.grim}」（關受創、西邊侵蝕偏高到年底）。退霧後撿神骨碎片、探塌開的遺跡`]]);
-  add(mist, [['紅霧大潮', '一年最多一次的加強版：霧漫過渡陰關的關牆，關裡也長侵蝕（比關外慢）、白天也出紅霧妖（見「大事件」頁）']]);
+  add(mist, [['紅霧大潮', '一年最多一次的加強版：霧漫過渡陰關的關牆，關裡也長侵蝕、白天也出紅霧妖（見「大事件」頁）。撿到的霧浸神骨帶著會長侵蝕：黑市、祭窟巫祝收，懸壺社肯淨化']]);
   return p;
 }; }
 if (HELP_LEAD['大事件']) HELP_LEAD['大事件'] = HELP_LEAD['大事件'].replace('獸王出山：', '獸王出山、紅霧大潮：');

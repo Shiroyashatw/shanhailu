@@ -124,3 +124,27 @@ function buildEv3Sprites() {
     }
   });
 }
+
+/* ---------- 火併的人（V2-UF）：look.fd = { w 兵器, f 背上令旗 0 紅 1 黃, big 1 肩甲／2 富態 }，畫在 charSprite 的人上面 ---------- */
+const FD_SPR = new Map();
+function fdGear(g, F, look) {
+  const ST = ['#8e92a3', '#c3c7d4', '#e8ecf2'], WD = ['#3e2a1a', '#6b4424', '#8a5c34'];
+  if (F.big === 1) for (const x of [1, 12]) { R(g, OUT, x, 9, 3, 3); R(g, ST[0], x + 1, 10, 1, 1); R(g, ST[1], x, 9, 3, 1); R(g, OUT, x, 9, 1, 1); }   // 肩甲
+  if (F.big === 2) { const c = look.cloth || '#888', C = shade(c, .76); for (const [x, o] of [[1, 0], [14, 15]]) { R(g, OUT, o, 12, 1, 4); R(g, x === 1 ? c : C, x, 12, 1, 4); } }   // 富態：袍子兩邊鼓出來
+  if (F.f !== undefined) {   // 背上一面小令旗
+    const C = F.f ? ['#8e6c1c', '#c89a2c', '#ecc85a'] : ['#8e2c22', '#c2402e', '#e0705a'];
+    R(g, OUT, 0, 0, 1, 13); R(g, WD[2], 0, 1, 1, 11);
+    R(g, OUT, 1, 0, 4, 4); R(g, C[1], 1, 0, 3, 3); R(g, C[2], 1, 0, 1, 3); R(g, C[0], 1, 2, 3, 1);
+  }
+  const w = F.w;
+  if (w === 'saber') { R(g, OUT, 13, 1, 3, 11); R(g, ST[0], 14, 2, 2, 9); R(g, ST[2], 15, 2, 1, 8); R(g, '#d9b45a', 12, 11, 4, 1); R(g, OUT, 13, 12, 3, 3); R(g, '#5a1c18', 14, 12, 1, 3); R(g, '#c2402e', 15, 13, 1, 2); }   // 鬼頭大刀
+  if (w === 'dao') { R(g, OUT, 13, 5, 3, 7); R(g, ST[0], 14, 6, 2, 5); R(g, ST[2], 15, 6, 1, 4); R(g, OUT, 13, 12, 3, 1); R(g, WD[1], 14, 13, 1, 2); }   // 大刀
+  if (w === 'knife') { R(g, OUT, 13, 10, 3, 5); R(g, ST[1], 14, 10, 1, 2); R(g, ST[2], 14, 10, 1, 1); R(g, '#d9b45a', 13, 12, 3, 1); R(g, WD[1], 14, 13, 1, 1); }   // 短刀
+  if (w === 'nu') { R(g, OUT, 8, 11, 8, 3); R(g, WD[2], 9, 12, 6, 1); R(g, OUT, 13, 8, 3, 8); R(g, WD[1], 14, 9, 1, 6); R(g, '#e6dfcf', 13, 10, 1, 4); R(g, ST[1], 9, 11, 2, 1); }   // 弩：橫托、弓臂、弦、箭頭
+  if (w === 'abacus') { R(g, OUT, 1, 12, 6, 4); R(g, WD[0], 2, 13, 4, 2); for (const [x, y] of [[2, 13], [4, 13], [3, 14], [5, 14]]) R(g, '#f0c040', x, y, 1, 1); }   // 腰上的金算盤
+}
+{ const CS0 = charSprite; charSprite = function (look, back) {
+  const c0 = CS0(look, back); if (!look || !look.fd) return c0;
+  const key = (back ? 'B' : 'F') + JSON.stringify(look); if (FD_SPR.has(key)) return FD_SPR.get(key);
+  const [c, g] = mkc(16, 16); g.drawImage(c0, 0, 0); c.legs = c0.legs; fdGear(g, look.fd, look); FD_SPR.set(key, c); return c;
+}; }

@@ -184,6 +184,78 @@ const SHOT = process.argv[2] || path.resolve(__dirname, '../../shots');
     return T.out();
   });
 
+  // 3b. 頭目的樣子與打法；一邊被端後剩下那邊掃場；談不成；沒兵了再報官，一網打盡
+  await ev(() => {
+    T.fresh(); Object.assign(feudX(), { last: -999, risk: 0, boss: '', hero: '' }); twS().reg.crew = Math.max(3, twS().reg.crew);
+    const e = evtStart('feud', 'huiyao'), x = e.d, A = feudPos(); T.at('wild', 83, 50);
+    const L = DEF.fe_hu.look.fd, W = DEF.fe_sh.look.fd;
+    T.ok(L && W && L.f === 0 && W.f === 1 && L.big && W.big && DEF.fe_m_hu.look.fd.f === undefined, '頭目沒有令旗、體型，或嘍囉也有');
+    const px = (c) => c.getContext('2d').getImageData(0, 0, 16, 16).data.join(','), lk = DEF.fe_hu.look;
+    T.ok(px(charSprite(lk)) !== px(charSprite(Object.assign({}, lk, { fd: undefined }))), '頭目的圖跟沒加東西的一樣');
+    T.ok(T.ent('fdm_sh_1') && T.ent('fdm_sh_1').def === 'fe_m_nu' && T.ent('fdm_hu_0').def === 'fe_m_hu', '魏九沒有弩手或雷豹的人不拿大刀');
+    T.ok(FOE.fd_hu.hp > FOE.qq_tou.hp && FOE.fd_hu.spd < FOE.bandit.spd && FOE.fd_hu.heavy[0] > FOE.bandit.heavy[0], '雷豹不是血厚慢重');
+    T.ok(FOE.fd_sh.hp < FOE.qq_tou.hp && FOE.fd_sh.pat.includes('poison') && FOE.fd_nu.pat.includes('spell') && FOE.fd_nu.spell, '魏九不撒毒或弩手不會射');
+    // 報官、帶兵端雷豹：雷豹是會狂怒的頭目、手下拿大刀
+    const zhou = S.ents.find(o => o.def === 'np_zhou' && !o.dead); T.near(zhou); T.head(zhou, 'fe_report');
+    T.at('wild', A.hu.flag[0], A.hu.flag[1] + 1); feudSquad().forEach((s, i) => { s.x = P.x - 1 + i; s.y = P.y + 1; }); T.bump(...A.hu.flag); T.pick(0);
+    const F = S.ents.filter(o => o.fdC === 'hu' && !o.dead), lb = F.find(o => o.mon === 'fd_hu');
+    T.ok(lb && lb.boss && F.filter(o => o.mon === 'fd_dao').length === 3, '攻雷豹的營打起來的不是雷豹與刀手 ' + F.map(o => o.mon));
+    if (lb) { lb.hp = Math.floor(lb.mhp / 2) - 1; bossRage(lb); T.ok(lb.rage, '雷豹殘血沒狂怒'); }
+    T.kill(o => o.fdC === 'hu'); T.ok(x.razed.hu && x.sq === 1 && feudSweep() === 'sh', '端了雷豹魏九沒出來掃場');
+    T.kill(o => o.fdSq); T.ok(!feudSquad().length, '兵沒倒');
+    // 清晨：魏九掃場（殘營插黃旗、岔口多一道卡兩個人、勢 +1、劫道多）
+    const pw = x.pw.sh; T.dawn(e.born + 1, 10); T.at('wild', 83, 50);
+    T.ok(x.sweep === 1 && x.pw.sh === pw + 1 && evtS().log.some(r => r.t.includes('插上黃旗')), '掃場沒算');
+    T.ok(OB[K(...A.hu.flag)] === O.FEUD_FLAG && OVAR[K(...A.hu.flag)] === 1 && objHint(K(...A.hu.flag)).off, '雷豹的殘營沒插黃旗或還能攻');
+    T.ok(A.bar2.some(([a, c]) => OB[K(a, c)] === O.CHEVAL) && A.post2.every(([a, c]) => OB[K(a, c)] === O.FEUD_POST) && T.ent('fdm_sh_3') && T.ent('fdm_sh_4'), '岔口沒多設卡 ' + JSON.stringify([A.bar2.map(([a, c]) => OB[K(a, c)]), A.post2.map(([a, c]) => OB[K(a, c)]), !!T.ent('fdm_sh_3'), !!T.ent('fdm_sh_4')]));
+    T.ok(A.bar.concat(A.bar2, A.post, A.post2, [A.sign]).every(([a, c]) => !ROAD[K(a, c)]), '拒馬、哨架、木牌壓在路上');
+    const w1 = (dyEvW('trader') || {}).w; x.truce = 1; const w0 = (dyEvW('trader') || {}).w; x.truce = 0;
+    T.ok(!w0 || Math.abs(w1 / w0 - FEUD.SWEEP_W) < 0.01, `掃場時劫道沒變多 ${w0}→${w1}`);
+    facPanel('evt'); T.ok(document.body.innerHTML.includes('掃場中'), '大事頁沒寫掃場'); closePanel();
+    // 找魏九談：沒談成，一天一次
+    const sh = T.ent('fdl_sh'); T.near(sh); window.EVT_ROLL = 0.99; T.head(sh, 'fe_talk'); delete window.EVT_ROLL;
+    T.ok(!x.truce && x.talkD === day(), '沒談成也算談妥');
+    UI.interact(sh); const tr = HEAD.rows()[0].find(r => r.act === 'fe_talk'); headClose(); T.ok(tr && tr.dis, '一天能談兩次');
+    // 再報官：一網打盡（魏九的人換成短刀手、弩手，岔口卡上的也一起）
+    T.near(zhou); T.ok(WK_TALK.some(f => f(zhou).some(r => r.act === 'fe_report' && r.label === '再報官')), '端了一邊、沒兵了不能再報官');
+    T.head(zhou, 'fe_report'); T.ok(feudSquad().length === 3, '再報官沒撥兵');
+    T.at('wild', A.sh.flag[0], A.sh.flag[1] + 1); T.bump(...A.sh.flag); T.pick(0);
+    const G = S.ents.filter(o => o.fdC === 'sh' && !o.dead).map(o => o.mon);
+    T.ok(G.includes('fd_sh') && G.includes('fd_nu') && G.includes('fd_knife') && G.length === 6, '攻魏九的營打起來的人不對 ' + G);
+    T.kill(o => o.fdC === 'sh');
+    T.ok(!evtNow() && T.hist().name === '一網打盡' && T.hist().res === 'held', '端了兩處不是一網打盡 ' + JSON.stringify(T.hist()));
+    return T.out();
+  });
+
+  // 3c. 魏九：毒粉石灰（中毒、命中下降）、殘血求和——收錢放他走＝收錢放人；剩下的雷豹談妥收手；不收他就跑
+  await ev(() => {
+    T.fresh(); Object.assign(feudX(), { last: -999, risk: 0, boss: '', hero: '' }); twS().reg.crew = Math.max(3, twS().reg.crew);
+    const e = evtStart('feud', 'huiyao'), x = e.d, A = feudPos(); T.at('wild', A.sh.flag[0], A.sh.flag[1] + 1); feudRaid('sh');
+    const w = S.ents.find(o => o.mon === 'fd_sh' && !o.dead); T.near(w);
+    const hc = hitChance(); w.pi = 0; for (let i = 0; i < 40 && !(P.fdLime > S.t); i++) { T.rest(); P.defend = P.evade = 0; w.pi = 0; w.charged = 0; foeAct(w); }
+    T.ok(P.poison > 0 && P.fdLime > S.t && hitChance() < hc - 0.15 && combatTags().includes('迷眼'), `魏九的石灰沒有中毒或迷眼 ${P.poison} ${hitChance()}／${hc}`);
+    P.fdLime = 0; P.poison = 0;
+    w.hp = Math.floor(w.mhp * 0.3); monTurn(w); T.ok(HEAD && HEAD.opts && HEAD.opts.length === 2, '魏九殘血沒求和');
+    const g0 = P.gold; T.pick(0);
+    T.ok(x.let === 'sh' && x.razed.sh && P.gold - g0 === FEUD.BRIBE && !S.ents.some(o => o.fdC === 'sh' && !o.dead) && x.sq === 0, '收錢放人沒算');
+    T.ok(feudSweep() === 'hu', '放走魏九，雷豹沒掃場');
+    T.dawn(e.born + 1, 10); T.at('wild', 83, 50); T.ok(x.sweep === 1 && OVAR[K(...A.sh.flag)] === 0, '雷豹沒插紅旗到魏九的殘營');
+    const hu = T.ent('fdl_hu'); T.near(hu); window.EVT_ROLL = 0; T.head(hu, 'fe_talk'); delete window.EVT_ROLL; npcSync();
+    T.ok(x.truce && !feudSweep() && !A.bar2.some(([a, c]) => OB[K(a, c)] === O.CHEVAL), '談妥了雷豹還在掃場');
+    T.dawn(e.born + 6, 10);
+    T.ok(T.hist().name === '收錢放人' && T.hist().res === 'hard' && feudX().boss === 'hu' && feudX().risk - day() === Math.ceil(FEUD.RISK / 2) - 1, '收錢放人或談妥路險減半不對 ' + JSON.stringify(T.hist()) + ' ' + (feudX().risk - day()));
+    T.ok(T.hist().line.includes('收了魏九的錢') && T.hist().line.includes('收了手'), '結局沒記你做的事 ' + T.hist().line);
+    // 不收：他就跑，跑遠了算他逃了
+    T.fresh(); Object.assign(feudX(), { last: -999, risk: 0, boss: '', hero: '' }); twS().reg.crew = Math.max(3, twS().reg.crew);
+    const e2 = evtStart('feud', 'huiyao'), A2 = feudPos(); T.at('wild', A2.sh.flag[0], A2.sh.flag[1] + 1); feudRaid('sh');
+    const w2 = S.ents.find(o => o.mon === 'fd_sh' && !o.dead); P.x = 70; P.y = 50; w2.x = 71; w2.y = 50; w2.hp = Math.floor(w2.mhp * 0.3); monTurn(w2); T.pick(1);   // 空地上：往哪都跑得開
+    T.ok(w2.fdRun, '不收錢魏九沒想跑');
+    for (let i = 0; i < 30 && !e2.d.fled; i++) monTurn(w2);
+    T.ok(e2.d.fled === 'sh' && e2.d.razed.sh && !e2.d.let, '魏九跑遠了沒算逃了 ' + mdist(w2, P));
+    T.fresh();
+    return T.out();
+  });
+
   // 4. 換防・整裝：冒領餉銀、清點軍需箱、倒賣軍需
   await ev(() => {
     T.fresh(); rotaX().yr = -1; const D = 2 * SHL_DATA.TIME.YEAR_DAYS + 2 * SHL_DATA.TIME.SEASON_DAYS + 3;
@@ -225,6 +297,13 @@ const SHOT = process.argv[2] || path.resolve(__dirname, '../../shots');
     T.ok(g === false && x.smug === 1, '換防那天東口關還查 ' + x.smug);
     // 官道上也有一列
     T.at('guandao', 100, 40); T.ok(S.ents.filter(o => o.rtCol !== undefined).length === ROTA_N, '官道上沒有行軍隊伍');
+    // 行軍隊伍存檔：讀檔後接著走（舊檔沒有 col 從頭排）
+    const g0 = S.ents.find(o => o.rtCol === 0); for (let i = 0; i < 8; i++) npcTurn(g0);
+    const t = e.d.col && e.d.col.guandao, at = [g0.x, g0.y], sv = serialize();
+    ROTA_COL = null; loadState(sv); npcSync(); const g1 = S.ents.find(o => o.rtCol === 0);
+    T.ok(t > ROTA_N - 1 && evtNow().d.col.guandao === t && g1 && g1.x === at[0] && g1.y === at[1] && S.ents.filter(o => o.rtCol !== undefined).length === ROTA_N, `讀檔後行軍隊伍沒接著走 t=${t} ${at} → ${g1 && [g1.x, g1.y]}`);
+    const o = JSON.parse(sv); delete o.evt.cur.d.col; ROTA_COL = null; loadState(o); npcSync(); const g2 = S.ents.find(o => o.rtCol === 0);
+    T.ok(g2 && (g2.x !== at[0] || g2.y !== at[1]), '舊檔（沒有 col）的行軍隊伍沒從頭排');
     return T.out();
   });
   await shot('rota2_guandao');

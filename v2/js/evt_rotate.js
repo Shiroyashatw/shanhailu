@@ -11,14 +11,14 @@
  *   整裝那天找軍需官冒領舊軍的餉（一次，成了 25 兩，被識破當場喊人）。
  * 不管：沒有壞結局，只是錯過；新將領的脾氣擲出來：接下來一年東口關查贓鬆（×0.6）或嚴（×1.5），記在世間誌。
  * 結局：迎新送舊（做過正路）、渾水摸魚（做過暗路）、各取所需（都做過）、照例換防（沒插手）。
- * 存檔：S.evt.cur.d；S.evt.x.rt = { yr 辦過（或不辦）的那一年, lax −1 鬆／1 嚴, until 到哪天 }。 */
+ * 存檔：S.evt.cur.d（col：行軍隊伍在各圖走到第幾格）；S.evt.x.rt = { yr 辦過（或不辦）的那一年, lax −1 鬆／1 嚴, until 到哪天 }。 */
 const ROTA = {
   ST: [['pack', '舊軍整裝', 1], ['march', '新軍進城', 2], ['hand', '交接', 1]], SEASON: 2, DAY: 3,
   TOAST: 3, COUNT: 3, PAY: { count: 6, check: 15, fraud: 25 }, SEEN: 0.15, LAX: [0.6, 1.5], YEAR: 120
 };
 const ROTA_AT = { crowd: [[75, 38], [77, 38], [79, 38], [82, 38], [84, 38], [75, 42], [77, 42], [79, 42], [82, 42], [84, 42]], table: [85, 44],
-  old: [[19, 24], [20, 24], [21, 24], [22, 24], [24, 24], [25, 24], [26, 24], [27, 24]], neu: [[19, 26], [20, 26], [21, 26], [22, 26], [24, 26], [25, 26], [26, 26], [27, 26]],
-  flag: [[23, 24], [23, 26]], roll: [29, 25], tent: [[36, 20], [39, 20], [42, 20], [45, 20]], crate: [[32, 28], [32, 30], [33, 29]],
+  old: [[19, 23], [20, 23], [21, 23], [22, 23], [24, 23], [25, 23], [26, 23], [27, 23]], neu: [[19, 25], [20, 25], [21, 25], [22, 25], [24, 25], [25, 25], [26, 25], [27, 25]],   // 兩排往北一格：新軍那排別壓在草靶上
+  flag: [[23, 23], [23, 25]], roll: [29, 25], tent: [[36, 20], [39, 20], [42, 20], [45, 20]], crate: [[32, 28], [32, 30], [33, 29]],
   col: { guandao: [[108, 39], [47, 2]], zhenxi: [[110, 40], [33, 25]] } };
 const rotaEv = () => ev2Ev('rotate');
 const rotaSt = (e) => ROTA.ST[e.st][0];
@@ -31,7 +31,7 @@ function rotaPos() {
   const used = new Set(), f = (p, r) => {
     for (let n = 0; n <= (r === undefined ? 2 : r); n++) for (let dy = -n; dy <= n; dy++) for (let dx = -n; dx <= n; dx++) {
       if (Math.max(Math.abs(dx), Math.abs(dy)) !== n) continue; const a = p[0] + dx, b = p[1] + dy, k = K(a, b);
-      if (inb(a, b) && !used.has(k) && !OB[k] && passable(a, b) && BIN[k] < 0 && !entAt(a, b)) { used.add(k); return [a, b]; }
+      if (inb(a, b) && !used.has(k) && !OB[k] && passable(a, b) && BIN[k] < 0) { used.add(k); return [a, b]; }   // 不看當下站著的人（鎮民會走開），免得列隊歪掉
     }
     return p;
   };
@@ -100,6 +100,11 @@ ev2Def('ro_old', '舊軍的白虎兵', '換防回去的', ROTA_OLD, ['「守了�
 ev2Def('ro_neu', '新軍的白虎兵', '換防來的', ROTA_NEU, ['「這就是鎮西城？」', '「立正！別東張西望。」'], { lvl: 9, brave: 1 });
 ['a', 'b'].forEach((s, i) => ev2Def('ro_crowd' + s, '看熱鬧的人', '鎮西城的人', i ? { head: 'bun', hair: '#2a2420', skin: 1, body: 'dress', cloth: '#6a5a4a' } : { head: 'short', hair: '#3a3028', skin: 2, body: 'tunic', cloth: '#5a5a48', pants: '#3a3430' },
   ['「來了來了！」', '「瞧那旗！」', '「新將軍騎的是白馬嗎？」'], { lvl: 1 }));
+// 列隊的、夾道的人一多，頭上冒的話疊成一片：站定了就少說話（ev2 的人原本每步 3%）
+{ const NT0 = npcTurn; npcTurn = function (e) {
+  if (!e.ev2 || !/^rt[onc]\d/.test(e.ev2) || e.dead || e.down || e.st === 'h' || e.st === 'f' || e.x !== e.at[0] || e.y !== e.at[1]) return NT0(e);
+  if (rnd() < .004) UI.emote(e, pick(DEF[e.def].lines));
+}; }
 EV2_ENT.push(() => {
   const ev = rotaEv(), w = {}; if (!ev || mapId() !== 'zhenxi') return w;
   const A = rotaPos(), k = rotaSt(ev);
@@ -109,12 +114,13 @@ EV2_ENT.push(() => {
   return w;
 });
 
-/* ---------- 行軍的隊伍：一列兵加一輛輜重車，沿著事先找好的路一格一格往前走（不存檔，讀檔重排） ---------- */
+/* ---------- 行軍的隊伍：一列兵加一輛輜重車，沿著事先找好的路一格一格往前走。走到哪一格記在 ev.d.col[圖]（存檔），讀檔、回到這張圖接著走 ---------- */
 DEF.ro_col = Object.assign({}, DEF.ro_neu, { id: 'ro_col', n: '行軍的白虎兵', role: '換防來的', lines: ['「讓開！行軍！」', '「腳下別停！」'] });
 DEF.ro_cart = Object.assign({}, DEF.ro_neu, { id: 'ro_cart', n: '輜重車', role: '換防的軍需', lines: ['（騾子打了個響鼻。）'] });
 const ROTA_N = 6, ROTA_CART = 3;
 let ROTA_COL = null;
 const rotaColWant = () => { const ev = rotaEv(); return !!ev && rotaSt(ev) === 'march' && !!ROTA_AT.col[mapId()]; };
+const rotaColT = () => { const d = rotaEv().d; return d.col || (d.col = {}); };   // 舊檔沒有 col：從頭排
 function rotaColSync() {
   if (!S || !S.ents) return;
   const want = rotaColWant();
@@ -125,6 +131,7 @@ function rotaColSync() {
   ROTA_COL = { map: mapId(), ob: OB, path: null, retry: S.t + 60, t: ROTA_N - 1, ents: [] };
   if (!p || p.length < ROTA_N + 2) return;   // 城門關著之類走不通：一個時辰後再找
   ROTA_COL.path = [K(s[0], s[1])].concat(p.slice().reverse());
+  const t0 = rotaColT()[mapId()]; if (t0 >= ROTA_N - 1 && t0 < ROTA_COL.path.length) ROTA_COL.t = t0;
   for (let i = 0; i < ROTA_N; i++) {
     const m = i === ROTA_CART ? mkNpc(DEF.ro_cart) : mkNpc(DEF.ro_col), k = ROTA_COL.path[ROTA_COL.t - i];
     Object.assign(m, { id: 'rtcol' + i, rtCol: i, rtCart: i === ROTA_CART ? 1 : 0, x: k % MW, y: (k / MW) | 0 }); ROTA_COL.ents.push(m); S.ents.push(m);
@@ -132,13 +139,14 @@ function rotaColSync() {
 }
 function rotaColStep() {
   const C = ROTA_COL; if (!C || !C.path) return; const L = C.path;
-  if (C.t + 1 >= L.length) { ROTA_COL = null; return; }   // 走到頭：進城（或出了圖），下一列從頭來
+  if (C.t + 1 >= L.length) { ROTA_COL = null; delete rotaColT()[C.map]; return; }   // 走到頭：進城（或出了圖），下一列從頭來
   const nk = L[C.t + 1], nx = nk % MW, ny = (nk / MW) | 0, o = entAt(nx, ny);
   if ((P.x === nx && P.y === ny) || (o && o.rtCol === undefined)) return;   // 有人擋路就等
-  C.t++;
+  C.t++; rotaColT()[C.map] = C.t;
   C.ents.forEach((e, i) => { const k = L[Math.max(0, C.t - i)], x = k % MW, y = (k / MW) | 0; if (x !== e.x || y !== e.y) { e.fx = x < e.x ? -1 : x > e.x ? 1 : e.fx; moveEnt(e, x, y); } });
 }
 { const NS0 = npcSync; npcSync = function () { NS0(); rotaColSync(); }; }
+{ const L0 = loadState; loadState = function (o) { ROTA_COL = null; return L0(o); }; }   // 讀檔：存檔裡的那列收掉，照 ev.d.col 重排
 { const NT0 = npcTurn; npcTurn = function (e) { if (e.rtCol === undefined) return NT0(e); if (e.rtCol === 0) rotaColStep(); }; }
 { const UI0 = UI.interact; UI.interact = (e) => { if (e.rtCol === undefined) return UI0(e); say(e, pick(DEF[e.def].lines)); }; }
 { const de0 = drawEnt; drawEnt = function (e, p, now) {
@@ -209,6 +217,7 @@ FV_STR.why.rotate = '換防時迎新軍';
     ['斷路幫火併', `不定：匪勢 ${FEUD.B} 以上、流寇營多時容易起（一次後 ${FEUD.CD} 日內不再起）。放話 2 日 → 火併 3 日 → 立威 1 日。雷豹（紅旗，岔口西北）與魏九（黃旗，岔口東北）搶當家`],
     ['剿匪與護送', `找灰窯鎮衙的里正或破曉營百夫長「報官剿匪」，三個兵跟著你，撞營前的旗攻營（端一處 ${FEUD.PAY.raid} 兩、破曉 +3）。南門外不敢上路的行商：護送一程 2 小時，打退攔路的 ${FEUD.PAY.esc} 兩`],
     ['幫一邊', `頭目頭上投靠；替他撞對面的旗攻營、撞對面的營棚放火（被看見就打起來）。他贏了你是功臣：分贓 ${FEUD.PAY.loot} 兩、以後過岔口不收買路錢。押錯邊，新當家記仇。兩邊都賣兵器賣價 ×${FEUD.ARMS}，賣過對面的每回 ${Math.round(FEUD.CAUGHT * 100)}% 被認出來翻臉`],
+    ['端了一邊', '剩下那邊掃場到立威（岔口多設卡、劫道多）：再報官一網打盡，或找他談收手。魏九殘血會求和，收錢放他走是「收錢放人」'],
     ['火併不管', `岔口一帶路險加倍 ${FEUD.RISK} 天。雷豹當家：買路錢漲、劫道更多；魏九當家：買路錢一律 4 兩、黑攤多擺貨`],
     ['白虎軍換防', '每年秋第 3–6 日在鎮西城：舊軍整裝 1 日 → 新軍進城 2 日 → 交接 1 日。那天已有別的大事就不辦。佔大事的位子，但不擋下一件'],
     ['換防能做的', `進城時東門內酒食桌獻吃食（白虎 +1.5）；交接時在役白虎軍撞校場名冊桌點驗（白虎 +3、${ROTA.PAY.check} 兩）；替軍需官清點軍需箱（${ROTA.PAY.count} 兩）。暗路：進城、交接時東口關不翻擔子；撬軍需箱倒賣（官物記號）；整裝那天找軍需官冒領舊軍的餉`],

@@ -88,7 +88,7 @@ function foeAct(e) {
   P.hp -= d; UI.float(P.x, P.y, '-' + d, '#ff7a6b'); UI.flash(P); UI.stopAuto();
   chantHurt(d, k === 'heavy');   // 吟唱中挨打可能斷（magic.js）
   if (ac === 'light') gainProf('qing', 2, E.lv); else if (ac === 'heavy') gainProf('zhong', 2, E.lv);
-  const verb = k === 'spell' ? `施〈${E.spell.name}〉` : { heavy: '重擊', bleed: '撕咬', poison: '毒咬', drain: '吸血', corrupt: '紅霧撲面' }[k] || '攻擊';
+  const verb = (E.verbs && E.verbs[k]) || (k === 'spell' ? `施〈${E.spell.name}〉` : { heavy: '重擊', bleed: '撕咬', poison: '毒咬', drain: '吸血', corrupt: '紅霧撲面' }[k] || '攻擊');   // verbs：敵人自己的說法（evt_feud.js 的頭目）
   log(`${n}${verb}，你受到 ${d} 點傷害。`, 'bad');
   if (P.hp <= 0) { playerDie(n + (k === 'spell' ? `的〈${E.spell.name}〉` : k === 'heavy' ? '的重擊' : '')); return true; }
   if (k === 'bleed' && !P.defend && rnd() * 100 >= affixSum('bleedres') + (attrVal('xin') - 10) * 3) { P.bleed = 3; P.bleedBy = n; log('你開始流血（3 息）。', 'bad'); }

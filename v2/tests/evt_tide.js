@@ -118,6 +118,24 @@ const SHOT = process.argv[2] || path.resolve(__dirname, '../../shots');
     T.rest(); T.at('guandao', 8, 39);
     return T.out();
   });
+  // 2c. 跟著的人換圖不走散；離太遠跟丟（回原處等）；被打倒算沒了
+  await ev(() => {
+    const e = evtNow(), x = e.d;
+    T.at('guandao', 3, 39); const o = T.ent('td_o0'); T.ok(o, '關外沒有採藥人');
+    if (o) {
+      T.at('guandao', o.x + 1, o.y); T.head(o, 'td_take'); T.rest();
+      gotoMap('nanhuang', ...NH_OUT); npcSync(); const o1 = T.ent('td_o0');
+      T.ok(o1 && o1.follow && x.out[0] === 'fol' && mdist(o1, P) <= 1, '換到南荒，跟著的採藥人走散了');
+      gotoMap('guandao', 3, 39); npcSync(); const o2 = S.ents.filter(q => q.ev2 === 'td_o0' && !q.dead);
+      T.ok(o2.length === 1 && o2[0].follow && mdist(o2[0], P) <= 1, '回到官道，採藥人沒跟回來或多了一個 ' + o2.length);
+      P.x = 3; P.y = 39 + TD.LOSE + 4; o2[0].x = 3; o2[0].y = 39; npcTurn(o2[0]); npcSync();
+      T.ok(x.out[0] === 'trap' && !o2[0].follow, '離太遠沒跟丟 ' + x.out[0]);
+    }
+    const m = T.ent('td_o3'); T.ok(m, '關外沒有商隊掌櫃');
+    if (m) { T.at('guandao', m.x + 1, m.y); T.head(m, 'td_take'); T.rest(); killEnt(m, null); npcSync(); T.ok(x.out[3] === 'lost' && !T.ent('td_o3'), '跟著的人被打倒沒算沒了 ' + x.out[3]); }
+    T.rest(); T.at('guandao', 8, 39);
+    return T.out();
+  });
   await p.evaluate(() => { const e = evtNow(); S.t = (e.born) * 1440 + 20 * 60; T.at('guandao', 10, 39); });
   await shot('tide2_wall_at_gate');
 
@@ -172,8 +190,8 @@ const SHOT = process.argv[2] || path.resolve(__dirname, '../../shots');
     const e = evtNow(), L = T.obj(O.TD_RBONE);
     if (L.length) {
       const [a, c] = L.sort((u, v) => mdist({ x: u[0], y: u[1] }, P) - mdist({ x: v[0], y: v[1] }, P))[0];
-      const n0 = countItem('bone_relic'); P.corrupt = 0; interactObj(a, c); npcSync();
-      T.ok(countItem('bone_relic') === n0 + TD.BONE[1] && P.corrupt >= TD.BONE[2] && e.d.bones === 1, '撿神骨沒算');
+      const n0 = countItem('td_bone'); P.corrupt = 0; interactObj(a, c); npcSync();
+      T.ok(countItem('td_bone') === n0 + TD.BONE[1] && P.corrupt >= TD.BONE[2] && e.d.bones === 1, '撿霧浸神骨沒算');
       T.ok(T.obj(O.TD_RBONE).length === TD.BONE[0] - 1, '撿過的神骨還在');
     }
     return T.out();
@@ -186,8 +204,8 @@ const SHOT = process.argv[2] || path.resolve(__dirname, '../../shots');
     T.ok(e.d.out.filter(s => s === 'lost').length === 3, '沒撤回的人沒算沒回來');
     T.ok(T.obj(O.TD_SHARD).length >= 5 && T.obj(O.TD_CORPSE).length >= 1, '退霧後地上沒有碎片或屍首');
     T.ok(!T.ent('td_q0') && !T.obj(O.TD_FIRE).length, '退霧了排隊的人、火盆還在');
-    const s = T.obj(O.TD_SHARD).find(([x]) => x >= 8); const n0 = countItem('bone_relic'); T.at('guandao', s[0], s[1] + 1); T.bump(...s);
-    T.ok(countItem('bone_relic') === n0 + 1 && !T.obj(O.TD_SHARD).some(([x, y]) => x === s[0] && y === s[1]), '撿碎片沒算');
+    const s = T.obj(O.TD_SHARD).find(([x]) => x >= 8); const n0 = countItem('td_bone'); T.at('guandao', s[0], s[1] + 1); T.bump(...s);
+    T.ok(countItem('td_bone') === n0 + 1 && !T.obj(O.TD_SHARD).some(([x, y]) => x === s[0] && y === s[1]), '撿碎片沒算');
     gotoMap('nanhuang', ...NH_OUT); npcSync(); const R = T.obj(O.TD_RUIN); T.ok(R.length === 1, '南荒沒塌出遺跡 ' + R.length);
     if (R.length) { const [a, c] = R[0]; T.at('nanhuang', a, c + 1); const g0 = P.gold; window.EVT_ROLL = 0.9; T.bump(a, c); delete window.EVT_ROLL; T.ok(P.gold > g0 && T.obj(O.TD_RUIN).length === 0, '探遺跡沒算'); }
     gotoMap('guandao', 14, 39); npcSync();
@@ -216,6 +234,27 @@ const SHOT = process.argv[2] || path.resolve(__dirname, '../../shots');
     tdX().cor = -1;
     T.fresh(); const e2 = evtStart('tide', 'duyin'); e2.d.wk = [3, 3, 3]; e2.d.out = e2.d.out.map(() => 'safe'); T.dawn(e2.born + 6, 10);
     T.ok(T.hist().name === '關在人還', '守住又撤完不是關在人還 ' + T.hist().name);
+    return T.out();
+  });
+
+  // 6b. 霧浸神骨：比一般神骨值錢、帶著長侵蝕、黑攤收、賣給巫祝、懸壺社淨化、打造與畫符的材料
+  await ev(() => {
+    T.fresh(); const I = ITEMS.td_bone; T.ok(I && I.v > ITEMS.bone_relic.v && I.t === 'material', '沒有霧浸神骨或不比神骨值錢');
+    T.ok(CK.duan.mats.td_bone && (!CK.fu || CK.fu.mats.td_bone), '打造、畫符的材料表沒有霧浸神骨');
+    T.ok(itemIcon16('td_bone') !== itemIcon16('bone_relic'), '霧浸神骨跟神骨碎片同一張圖');
+    gotoMap('wild', 84, 30); T.rest(); addItem('td_bone', 3); P.tdBone = 0; for (let i = 0; i < 300; i++) { S.t += 2; mistTick({}); }
+    T.ok(P.corrupt >= 2, '帶著霧浸神骨沒長侵蝕 ' + P.corrupt);
+    const st = S.ents.find(o => o.def === 'stall_heitan' && !o.dead); T.ok(st && sellPrice(st, { id: 'td_bone', n: 1 }) >= I.v * 0.5, '黑攤不收霧浸神骨');
+    const g0 = P.gold, nb = countItem('td_bone'); ODEF[O.JK_TABLE].use(0, 0, 0); T.ok(HEAD && HEAD.opts && HEAD.opts.length === 2, '供桌沒有賣霧浸神骨');
+    if (HEAD && HEAD.opts) { const h = HEAD; headClose(); h.opts[0].fn(); }
+    T.ok(P.gold - g0 === nb * Math.round(I.v * TD.BONE_CULT) && !countItem('td_bone') && lawSt().charges.includes('consort'), '賣給巫祝沒算 ' + (P.gold - g0));
+    T.rest(); addItem('td_bone', 2); const b = S.ents.find(o => o.def === 'np_baizhu' && !o.dead); T.ok(b, '白朮不在');
+    if (b) {
+      T.at('wild', b.x + 1, b.y); const r0 = gd('xuanhu').rep, k0 = P.karma; T.head(b, 'td_purify');
+      T.ok(!countItem('td_bone') && gd('xuanhu').rep - r0 === 2 * TD.BONE_REP && P.karma > k0, '懸壺社淨化沒算');
+      T.ok(!WK_TALK.some(f => f(b).some(r => r.act === 'td_purify')), '身上沒有霧浸神骨還能淨化');
+    }
+    T.rest();
     return T.out();
   });
 
