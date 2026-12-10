@@ -117,20 +117,20 @@ const SHOT = '/tmp/v2ta'; fs.mkdirSync(SHOT, { recursive: true });
     let at = null; for (let k = 0; k < MW * MH && !at; k++) if (OB[k] === O.FURNACE && ZN[k] === BIDX.hy_inn) { const x = k % MW, y = (k / MW) | 0; for (const [dx, dy] of DIRS) if (passable(x + dx, y + dy)) { at = [x, y, x + dx, y + dy]; break; } }
     P.x = at[2]; P.y = at[3]; const blk = entAt(P.x, P.y); if (blk) placeNear(blk, P.x, P.y);   // 灶前只有一格能站：站著的人請到旁邊
     objBump(at[0], at[1]); PANEL.on.rec.call(PANEL, 'r_ra'); renderPanel();
-    window.TT0 = S.t; window.PN0 = PANEL; return { pl: craftPlan(PANEL.c).hours * 60, at };
+    window.TT0 = S.t; window.PN0 = PANEL; window.MG_TEST = '普'; return { pl: craftPlan(PANEL.c).hours * 60, at };
   });
   const cs = await setup();
   await p.click('#panel [data-act="make"]'); await p.waitForTimeout(150);
   out.craftMid = await ev(() => ({ panel: !!PANEL, now: animNow(), dur: ACT && ACT.dur, dt: S.t - TT0, tx: ACT && ACT.ta && [ACT.ta.tx, ACT.ta.ty] }));
   ok(!out.craftMid.panel && out.craftMid.now && out.craftMid.now.anim === 'cook' && out.craftMid.dur <= 1000 && out.craftMid.dt === 0 && String(out.craftMid.tx) === String(cs.at.slice(0, 2)), '製作時沒有收起面板在灶前演 ' + JSON.stringify(out.craftMid));
   await p.waitForFunction(() => !ACT && PANEL, null, { timeout: 10000 }).catch(() => {});
-  out.craftEnd = await ev(() => ({ same: PANEL === PN0, act: !!ACT, dt: S.t - TT0, n: countItem('ration'), rec: !!document.querySelector('#panel .tab.on[data-act="rec"][data-arg="r_ra"]'), msg: PANEL && PANEL.msg }));
+  out.craftEnd = await ev(() => ({ same: PANEL === PN0, act: !!ACT, dt: S.t - TT0, n: countItem('ration'), rec: !!document.querySelector('#panel .gc.sel[data-act="rec"][data-arg="r_ra"]'), msg: PANEL && PANEL.msg }));
   ok(out.craftEnd.same && !out.craftEnd.act && out.craftEnd.dt === cs.pl && out.craftEnd.n >= 1 && out.craftEnd.rec && /做成/.test(out.craftEnd.msg), '做完沒開回原面板或時間不對 ' + JSON.stringify(out.craftEnd));
   await setup(); await ev(() => { window.ACT_FAST = true; });
   await p.click('#panel [data-act="make"]');
   out.craftFast = await ev(() => { const r = { same: PANEL === PN0, act: !!ACT, dt: S.t - TT0 }; window.ACT_FAST = false; return r; });
   ok(out.craftFast.same && !out.craftFast.act && out.craftFast.dt === cs.pl, 'ACT_FAST 下製作不是立刻完成 ' + JSON.stringify(out.craftFast));
-  await ev(() => closePanel());
+  await ev(() => { closePanel(); delete window.MG_TEST; });
 
   ok(!errs.length, 'console 有錯 ' + errs.slice(0, 3).join(' | '));
   console.log(JSON.stringify(out));

@@ -49,9 +49,9 @@ const fightNear = (p) => async () => (await p.evaluate(() => S.ents.some(e => !e
   }
   ok(await T.count('herb_zx') >= 2, '北林採到止血草 ' + await T.count('herb_zx')); await T.shot('herb');
   ok(await T.bumpObj([62, 31]), '撞藥爐'); ok(/藥/.test(await T.title()), '開煉藥面板：' + await T.title());
-  for (let i = 0; i < 2; i++) { const b = p.locator('#panel .opt[data-act="add"]:not([disabled])', { hasText: '止血草' }).first(); if (await b.count()) await b.click(); }
+  for (let i = 0; i < 2; i++) { const b = p.locator('#panel .gc[data-act="add"][data-arg="herb_zx"]:not(.dim)').first(); if (await b.count()) await b.click(); }
   await T.shot('brew'); const mkb = p.locator('#panel [data-act="make"]:not([disabled])');
-  if (ok(await mkb.count() > 0, '「煉」按得下去')) { await mkb.click(); await T.idle(); }
+  if (ok(await mkb.count() > 0, '「煉」按得下去')) { await mkb.click(); await p.keyboard.press('Space'); await p.waitForFunction(() => !MGAME); await T.idle(); }
   await T.esc(); s = await tut(p); ok(s.i === 3 && await T.count('pot_hp') >= 1, '煉出金創藥水，下一步找獵戶：' + s.box);
 
   // 4. 獵戶：裝上棍子、打木人樁三下 → 狼
@@ -76,8 +76,8 @@ const fightNear = (p) => async () => (await p.evaluate(() => S.ents.some(e => !e
   ok(await T.opt('生火'), '露宿選單「生火」'); await T.idle();
   const fire = await p.evaluate(() => { const f = tutFireNear(); return f && [f.x, f.y]; });
   ok(!!fire && await T.bumpObj(fire), '撞營火'); ok(await choice(p, '烹食'), '營火選單「烹食」');
-  await p.locator('#panel [data-act="rec"]', { hasText: '烤肉乾糧' }).first().click(); await T.shot('roast');
-  await p.keyboard.press('Enter'); await T.idle(); await T.esc();
+  await p.locator('#panel [data-act="rec"][data-arg="r_ra"]').first().click(); await T.shot('roast');
+  await p.keyboard.press('Enter'); await p.keyboard.press('Space'); await p.waitForFunction(() => !MGAME); await T.idle(); await T.esc();
   s = await tut(p); ok(s.i === 7 && await T.count('ration') >= 1, '烤出烤肉乾糧，下一步回客店：' + s.box);
 
   // 7. 回客店：大娘交代，屋裡按 R

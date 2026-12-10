@@ -92,7 +92,7 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
 
     // 9. 畫面：行囊、買賣、箱子的列都標品級；行囊說明卡第一行寫品級
     invPanel(); PANEL.sel = 'herb_zx|0|rare'; renderPanel();
-    ok(panelEl.querySelector('.gc.q-rare') && panelEl.querySelector('.gb-t > small').textContent.startsWith('稀有'), '行囊沒標品級');
+    ok(panelEl.querySelector('.gc.q-rare') && panelEl.querySelector('.gb-t > b.q-rare'), '行囊沒標品級');
     closePanel(); UI.interact(apo); tradePanel(apo);
     ok(panelEl.querySelector('.gc.q-rare'), '買賣面板沒標品級'); closePanel();
 

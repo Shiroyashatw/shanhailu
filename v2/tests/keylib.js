@@ -51,7 +51,8 @@ function mk(tag, dir) {
     async idle() { await page.waitForFunction(() => !ACT && !auto && !playerBusy(performance.now()), null, { timeout: 30000, polling: 50 }).catch(() => {}); },
     async esc() { for (let i = 0; i < 4 && (await T.title() || await page.evaluate(() => !!HEAD)); i++) { await page.keyboard.press('Escape'); await page.waitForFunction(() => true); } },
     async opt(txt) { const l = page.locator('#panel .opt:not([disabled])', { hasText: txt }).first(); if (!await l.count()) return false; await l.click(); return true; },
-    async hb(txt) { const l = page.locator('#onmap .hb:not([disabled])', { hasText: txt }).first(); if (!await l.count()) return false; await l.click(); return true; },
+    async hb(txt) { for (let i = 0; i < 12 && await page.evaluate(() => headWait()); i++) await page.keyboard.press('Space');   // 話還沒講完：圓鈕藏著，先按到最後一句
+      const l = page.locator('#onmap .hb:not([disabled])', { hasText: txt }).first(); if (!await l.count()) return false; await l.click(); return true; },
     async press(k) { await page.keyboard.press(k); await T.idle(); },
     // 倒下（S.over）就不用再走了：整支判失敗並結束（等待迴圈都經過這裡）
     async alive() { if (await page.evaluate(() => !!S.over)) { if (process.env.VERBOSE) console.log(await page.evaluate(() => S.log.slice(-40).map(l => '     · ' + l.t).join('\n'))); ok(false, '你倒下了：' + await T.lastLog()); throw new Error('倒下'); } },

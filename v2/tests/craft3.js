@@ -20,7 +20,7 @@ const SHOT = '/tmp/v2jd/'; fs.mkdirSync(SHOT, { recursive: true });
     // 1. 隱藏藥性：第一種看得到；面板寫「？」；不是照會的方子原樣配就說不準
     reset(); ok(propsKnown('herb_zx').join() === 'zhixue' && propsHidden('herb_zx') === 1 && propsHidden('ginger') === 0, '開局認得的藥性不對');
     addItem('herb_zx', 4); addItem('leaf_qx', 2); craftPanel('yao', 'hy_apoth');
-    ok([...panelEl.querySelectorAll('.opt')].some(e => e.textContent.includes('止血草') && e.textContent.includes('止血 2、？')), '材料沒寫「？」');
+    ok(GTIP.some(g => g[0] && g[0].id === 'herb_zx' && String(g[1]).includes('止血 2、？')), '材料沒寫「？」');   // PF：材料是背包格子，藥性寫在提示框
     PANEL.c.input = { herb_zx: 2 }; PANEL.c.lead = 'water'; PANEL.c.method = 'wen'; renderPanel();
     ok(panelEl.querySelector('.detail').dataset.out === 'pot_hp', '照方子原樣配也說不準');
     PANEL.c.input = { herb_zx: 2, leaf_qx: 1 }; renderPanel(); out.hid = panelEl.querySelector('.detail').textContent;

@@ -62,19 +62,19 @@ const hostileNear = (r) => (p) => p.evaluate((r) => S.ents.some(e => !e.dead && 
   await T.waitFor(() => hour() >= 7 && hour() < 19, 120);
   ok(!!tb && await T.bumpObj(tb), '撞藥鋪的桌子');
   ok(/煉藥|製藥|藥/.test(await T.title()), '開煉藥面板：' + await T.title());
-  for (let i = 0; i < 2; i++) { const b = p.locator('#panel .opt[data-act="add"]:not([disabled])', { hasText: '止血草' }).first(); if (await b.count()) await b.click(); }
+  for (let i = 0; i < 2; i++) { const b = p.locator('#panel .gc[data-act="add"][data-arg="herb_zx"]:not(.dim)').first(); if (await b.count()) await b.click(); }
   await T.shot('craft');
   const inv3 = await p.evaluate(() => P.inv.map(i => i.id + ':' + i.n).join());
   const mk3 = p.locator('#panel [data-act="make"]:not([disabled])');
-  if (ok(await mk3.count() > 0, '煉的按鈕能按：' + await p.evaluate(() => (panelEl.querySelector('.detail') || {}).textContent || ''))) { await mk3.click(); await T.idle(); }
+  if (ok(await mk3.count() > 0, '煉的按鈕能按：' + await p.evaluate(() => (panelEl.querySelector('.detail') || {}).textContent || ''))) { await mk3.click(); await p.keyboard.press('Space'); await p.waitForFunction(() => !MGAME); await T.idle(); }
   // 同一種東西可能分成幾疊（良品另成一疊），按 id 加總再比
   const made = await p.evaluate((a) => { const sum = (l) => { const m = {}; for (const [id, n] of l) m[id] = (m[id] || 0) + +n; return m; };
     const was = sum(a.split(',').map(s => s.split(':'))), now = sum(P.inv.map(i => [i.id, i.n])); return Object.keys(now).filter(id => id !== 'herb_zx' && now[id] > (was[id] || 0)).map(id => itemName(P.inv.find(i => i.id === id))); }, inv3);
   ok(made.length > 0, '煉出來了：' + made.join('、') + '｜' + await T.lastLog()); await T.shot('crafted');
   // 剩下的止血草也煉掉：進古窯要帶藥（玩家會這樣準備）
   for (let i = 0; i < 3 && await T.count('herb_zx') >= 2 && await T.title(); i++) {
-    for (let j = 0; j < 2; j++) { const b = p.locator('#panel .opt[data-act="add"]:not([disabled])', { hasText: '止血草' }).first(); if (await b.count()) await b.click(); }
-    const mk = p.locator('#panel [data-act="make"]:not([disabled])'); if (!await mk.count()) break; await mk.click(); await T.idle();
+    for (let j = 0; j < 2; j++) { const b = p.locator('#panel .gc[data-act="add"][data-arg="herb_zx"]:not(.dim)').first(); if (await b.count()) await b.click(); }
+    const mk = p.locator('#panel [data-act="make"]:not([disabled])'); if (!await mk.count()) break; await mk.click(); await p.keyboard.press('Space'); await p.waitForFunction(() => !MGAME); await T.idle();
   }
   console.log('     金創藥水 ' + await T.count('pot_hp') + ' 份'); await T.esc();
 

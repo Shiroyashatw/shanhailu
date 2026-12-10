@@ -342,6 +342,20 @@ button.gc:hover { border-color: var(--accent); background: #16252d; }
 .craft .list { max-height: 260px; } .craft .tabs { align-items: center; } .craft .tl { font: 700 12px var(--f-ui); color: var(--accent); margin-right: 4px; }
 .craft .detail { margin-top: 0; } .craft .detail p { margin: 0; } .craft .acts { margin: 8px 0; } .btn:disabled { opacity: .45; cursor: not-allowed; filter: none; }
 @media (max-width: 640px) { .craft .list { max-height: 180px; } }
+/* PF：左背包格子、右配方格子＋「材料 → 成品」＋小遊戲區（panel_craft.js、minigame.js） */
+.panel.craft { width: min(880px, 100%); } .craft .cp { grid-template-columns: max-content minmax(0, 1fr); }
+.craft .grid { max-height: 240px; } .craft .tabs .taste img { width: 20px; height: 20px; image-rendering: pixelated; }
+.craft .detail { min-height: 0; } .craft .dt-h small { margin-left: 2px; }
+.fml { display: flex; flex-wrap: wrap; align-items: center; gap: 3px; } .fml .gc { width: 44px; height: 44px; } .fml .arr { margin: 0 6px; font: 700 18px var(--f-ui); color: var(--accent); }
+.gc.lack { border-color: var(--danger); } .gc.lack img { opacity: .55; }
+.craft.playing .body [data-act] { pointer-events: none; }   /* 玩的時候別的鈕都不能按（換配方會換掉這一爐的料） */
+.gc.unk-ic { font: 700 24px var(--f-story); color: var(--accent); }
+.mg { position: relative; margin-top: 8px; width: 360px; } .mg canvas { display: block; width: 360px; height: 120px; image-rendering: pixelated; border: 1px solid var(--line); }
+.mg-tip { margin: 2px 0 0; min-height: 1.4em; font-size: 12.5px; color: var(--muted); }
+.mg-res { position: absolute; left: 0; right: 0; top: 42px; text-align: center; font: 700 26px var(--f-story); letter-spacing: .2em; text-shadow: 2px 2px 0 #070b0e, -1px -1px 0 #070b0e; pointer-events: none; }
+.mg-res.r0 { color: #9adf7a; } .mg-res.r1 { color: var(--paper); } .mg-res.r2 { color: var(--danger); }
+.craft .acts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; } .qty { display: inline-flex; align-items: center; gap: 4px; } .qty b { min-width: 3em; text-align: center; font: 700 14px var(--f-ui); }
+@media (max-width: 640px) { .craft .cp { grid-template-columns: 1fr; } .craft .grid { grid-template-columns: repeat(auto-fill, 44px); width: auto; } .mg, .mg canvas { width: 100%; height: auto; } }
 .quest { padding: 9px 12px; background: #111c22; border-left: 3px solid var(--accent); display: grid; gap: 3px; }
 .quest b { font: 700 16px var(--f-story); } .quest p { margin: 0; font-size: 13px; color: var(--muted); }
 .quest .ft { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 13px; }
@@ -682,6 +696,7 @@ button.gc:hover { border-color: var(--accent); background: #16252d; }
 <script src="js/lines.js"></script>
 <script src="js/icons_fix.js"></script>
 <script src="js/hud2.js"></script>
+<script src="js/minigame.js"></script>
 <script src="js/child.js"></script>
 <script src="js/input.js"></script>
 </body>

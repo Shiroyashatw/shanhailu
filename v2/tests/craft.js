@@ -89,12 +89,11 @@ const SHOT = '/tmp/v2r/'; fs.mkdirSync(SHOT, { recursive: true });
     addItem('r_ck_ginger', 1); P.cold = 60; useItem(P.inv.findIndex(i => i.id === 'r_ck_ginger')); ok(P.cold <= 36, '薑湯沒驅寒 ' + P.cold);
     addItem('cf_ft', 1); P.fat = 50; useItem(P.inv.findIndex(i => i.id === 'cf_ft')); ok(P.fat < 40, '無名醒神湯沒減疲累');
 
-    // 6. 面板與鍵盤：數字鍵放材料、Enter 製作、Backspace 清空
+    // 6. 面板與鍵盤：點左邊背包格子放材料（PF：材料改成背包格子，數字鍵不再放料）、Enter 製作（ACT_FAST 下不玩小遊戲、當普通）、Esc 關閉
     reset(); P.x = TAB[0]; P.y = TAB[1] + 1; addItem('herb_zx', 2); interactObj(TAB[0], TAB[1]);
-    document.dispatchEvent(new KeyboardEvent('keydown', { code: 'Digit1', bubbles: true }));
-    document.dispatchEvent(new KeyboardEvent('keydown', { code: 'Digit1', bubbles: true }));
+    for (let i = 0; i < 2; i++) panelEl.querySelector('.grid .gc[data-act="add"][data-arg="herb_zx"]').click();
     out.kb = { input: JSON.stringify(PANEL.c.input), out: panelEl.querySelector('.detail').dataset.out };
-    ok(PANEL.c.input.herb_zx === 2 && out.kb.out === 'pot_hp', '數字鍵放不了材料 ' + JSON.stringify(out.kb));
+    ok(PANEL.c.input.herb_zx === 2 && out.kb.out === 'pot_hp', '點格子放不了材料 ' + JSON.stringify(out.kb));
     document.dispatchEvent(new KeyboardEvent('keydown', { code: 'Enter', bubbles: true }));
     ok(countItem('pot_hp') === 1 && PANEL, 'Enter 沒製作');
     document.dispatchEvent(new KeyboardEvent('keydown', { code: 'Escape', bubbles: true })); ok(!PANEL, 'Esc 沒關面板');
