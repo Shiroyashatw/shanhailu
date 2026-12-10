@@ -60,7 +60,8 @@ function wkPale(spr) {   // 臉色更差：整個人蒙一層灰綠
 // e.pose：'sit' 長凳、'lie' 草蓆；e.wkA：{ k: 'bow'|'worse', t0 }；syms：頭上要畫的症狀（已經看過診才有）
 function wkDrawPat(e, p, now, syms) {
   const sx = Math.round(p[0] * 16 - camx), sy = Math.round(p[1] * 16 - camy), A = e.wkA;
-  let spr = charSprite(eLook(e)); if (A && A.k === 'worse') spr = wkPale(spr);
+  const lk = chNoHand(eLook(e));   // 坐著、躺著、作揖時手上不拿東西（SPEC-V2-LOOK 3.3）
+  let spr = charSprite(lk); if (A && A.k === 'worse') spr = wkPale(spr);
   let top = sy - 6;
   if (A && A.k === 'worse') {   // 臉色發青、冒冷汗，起身一步一晃往門口走，越走越淡
     const t = Math.min(1, Math.max(0, (now - A.t0) / 2600)), wob = ((now / 200) | 0) % 2, dy = sy - 3 + Math.round(t * 18);
@@ -86,6 +87,7 @@ function wkDrawPat(e, p, now, syms) {
     R(vg, 'rgba(20,16,30,.25)', sx, sy + 13, 16, 2);
     R(vg, OUT, sx, sy + 9, 16, 4); R(vg, '#a87446', sx + 1, sy + 10, 14, 2); R(vg, '#c18d5e', sx + 1, sy + 10, 14, 1);   // 凳面
     vg.drawImage(spr, 0, 0, 16, 12, sx, sy - 2, 16, 12);
+    const tp = charTop(lk); if (tp) vg.drawImage(tp, sx, sy - 2 - tp.h);   // 斗笠、髮髻這些高過一格的
     R(vg, OUT, sx, sy + 12, 16, 1); R(vg, '#a87446', sx + 1, sy + 12, 14, 1); R(vg, W, sx + 1, sy + 13, 2, 2); R(vg, W, sx + 13, sy + 13, 2, 2);   // 凳子前緣、凳腳
     const look = eLook(e), s0 = syms && syms[0];
     if (s0 === 'wound' || s0 === 'nong') { R(vg, OUT, sx + 9, sy + 7, 4, 3); R(vg, SKIN[look.skin || 0], sx + 10, sy + 8, 2, 1); R(vg, '#e8e0d0', sx + 3, sy + 7, 3, 2); }   // 捂著手臂，另一邊纏著布

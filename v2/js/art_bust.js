@@ -495,7 +495,7 @@ function lookDesc(e) {
   const d = !isP && e.k === 'npc' ? DEF[e.def] || {} : {};
   if (!bstHuman(k)) return isP ? '' : eName(e);
   const hair = bstHex(k.hair, '#3a2a22'), old = k.wrinkle || k.build === 'stoop' || (bstLum(hair) > .55 && Math.max(...rgb(hair)) - Math.min(...rgb(hair)) < 40);
-  const fem = e.sex ? e.sex === 'f' : d.sex ? d.sex === 'f' : /^(dress|skirt)$/.test(k.body) || /^(bun|braid|twin)$/.test(k.head);
+  const fem = e.sex ? e.sex === 'f' : d.sex ? d.sex === 'f' : !isP && e.k === 'npc' && typeof lwFemOf === 'function' ? lwFemOf(e) : /^(dress|skirt)$/.test(k.body) || /^(bun|braid|twin)$/.test(k.head);   // 推出來的樣子分男女照 look_who.js
   const kid = k.kid || k.body === 'kid' || (d.job === 'kid');
   let who = kid ? (fem ? '小姑娘' : '孩子') : old ? (fem ? '老婦' : '老人') : '';
   if (!who) who = bstWho(isP ? '' : String(d.role || '')) || (fem ? '婦人' : '漢子');

@@ -19,7 +19,7 @@ const SK_PROF = { barter: 'yi' };
 const sk = (k) => 1 + Math.floor(profLv(SK_PROF[k]) / 10);
 const eName = (e) => e.k === 'mon' ? FOE[e.mon].name : DEF[e.def].n;
 const eRole = (e) => e.k === 'mon' ? '怪物' : DEF[e.def].role;
-const eLook = (e) => e.k === 'mon' ? (typeof FOE_SPR[e.mon] === 'object' ? FOE_SPR[e.mon] : { spr: FOE_SPR[e.mon] || 'wolf' }) : e.k === 'ani' ? { spr: DEF[e.def].spr, fur: DEF[e.def].fur } : DEF[e.def].look;
+const eLook = (e) => e.k === 'mon' ? foeLook(e.mon) : e.k === 'ani' ? { spr: DEF[e.def].spr, fur: DEF[e.def].fur } : lookOf(e);   // 人的樣子由 look_who.js 推出來
 const isHostile = (e) => e.k === 'mon' || e.st === 'h';
 // 善惡與通緝在 law.js（karmaName、addKarma 也在那裡）
 
