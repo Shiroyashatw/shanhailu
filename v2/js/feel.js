@@ -145,7 +145,7 @@ function feelFreezeH(hours) {
   const T = SHL_TIME, C = COLD; let c = P.cold || 0;
   for (let h = 0; h < hours; h++) {
     const t = S.t + h * 60;
-    c += Math.max(C.OUT_FLOOR, T.sEff(t) + C.PHASE[T.phaseOf(t)] + C.WX[T.weatherHere(t)] + SHL_DATA.SEASON.REGION.default.COLD_OFFSET - warmPts());
+    c += Math.max(C.OUT_FLOOR, T.sEff(t) + C.PHASE[T.phaseOf(t)] + C.WX[T.weatherHere(t)] + SHL_DATA.SEASON.REGION.default.COLD_OFFSET + mapCold() - warmPts());
     if (c >= 90) return h + 1;
   }
   return Infinity;

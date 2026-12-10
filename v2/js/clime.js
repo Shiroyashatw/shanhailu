@@ -6,11 +6,13 @@ const COLD = SHL_DATA.TIME.COLD;
 function exposure() { return !outdoors() || BIN[K(P.x, P.y)] >= 0 ? 'indoor' : inTown(P.x, P.y) ? 'town' : 'outdoor'; }
 // 禦寒點數：身上裝備的 warm 加總，上限 4（舊版 warmPts；目前只有棉襖 warm 1，第二版還買不到）
 function warmPts() { let w = 0; for (const s of EQ_SLOTS) { const B = P.eq[s] && SHL_DATA.BASES[P.eq[s]]; if (B && B.warm) w += B.warm; } return Math.min(COLD.WARM_MAX, w) + festWarm(); }   // 年夜飯暖身（fest.js）
+// 各地的冷暖（V2 世界拓展）：地圖帶 cold（每小時寒意加減；北山的雪原正的、南山的火山帶負的），沒寫就是 0
+const mapCold = () => (MAPS[mapId()] && MAPS[mapId()].cold) || 0;
 function coldRate() {
   const ex = exposure(); if (ex !== 'outdoor') return COLD.RELIEF[ex];
   const fire = campCold(); if (fire !== null) return fire;   // 營火旁（camp.js）
   const T = SHL_TIME, t = S.t;
-  return Math.max(COLD.OUT_FLOOR, T.sEff(t) + COLD.PHASE[T.phaseOf(t)] + COLD.WX[T.weatherHere(t)] + SHL_DATA.SEASON.REGION.default.COLD_OFFSET + wxColdAdd() - warmPts());
+  return Math.max(COLD.OUT_FLOOR, T.sEff(t) + COLD.PHASE[T.phaseOf(t)] + COLD.WX[T.weatherHere(t)] + SHL_DATA.SEASON.REGION.default.COLD_OFFSET + mapCold() + wxColdAdd() - warmPts());
 }
 const coldStage = (v) => stageOf('cold', v === undefined ? P.cold || 0 : v);
 // 每步（2 分鐘）結算一次；回傳這一步開始時的寒意效果（舊版：疲累倍率、扣血看切片起點）
