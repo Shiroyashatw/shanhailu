@@ -4,7 +4,7 @@
  * 裝備格另記 P.eqa（詞綴）、P.eql（落款），見 char.js；數值加總 affixSum 接在 char.js、combat.js、gather.js、beast.js 與下面幾個包一層的函式。
  * 稀有品的前綴名不另存：照詞綴算（同一件永遠同一個名字）；傳奇的名字與獨有效果照部位。 */
 const AFX = SHL_DATA.AFFIXES, AF_PRE = ['霧紋', '赤石', '枯骨', '淵紋'];
-const ixOf = (it) => (it && (it.af || it.u) ? Object.assign({}, it.af && { af: it.af }, it.u && { u: 1 }) : null);
+const ixOf = (it) => (it && (it.af || it.u || it.by) ? Object.assign({}, it.af && { af: it.af }, it.u && { u: 1 }, it.by && { by: it.by }) : null);   // by：誰打的（skx_wi.js）
 const afText = ([k, v]) => AFX[k].t.replace('{v}', v);
 const afList = (it) => (it.af || []).map(afText).join('、');
 // 傳奇的獨有（舊版 LEGENDS：主手、胸甲、護符各一件具名的，其他部位叫「遺物・」，效果同護符）
