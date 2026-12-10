@@ -20,6 +20,7 @@ const fightNear = (p) => async () => (await p.evaluate(() => S.ents.some(e => !e
 (async () => {
   const t0 = Date.now(); T.limit(2400); const p = await T.open({ tut: 1 });
   p.on('pageerror', e => console.log('     ' + (e.stack || e.message).split('\n').slice(0, 4).join(' ← ')));
+  ok(/你的樣子/.test(await T.title()), '開新局先選樣子：' + await T.title()); await T.shot('look'); await T.opt('就這樣');   // V2-ZC：真的開新局先出選樣子的面板
   ok(/溪口村/.test(await T.title()), '開場面板：' + await T.title()); await T.shot('open');
   await T.opt('出門看看'); ok(!await T.title(), '按「出門看看」');
   let s = await tut(p); ok(s.i === 0 && /教學 1\/10/.test(s.box) && /方向鍵/.test(s.box), '左上教學框：' + s.box); await T.shot('box');

@@ -108,7 +108,7 @@ const plWant = () => !window.ACT_FAST && !window.NO_TUT && S && P && !P.look && 
 
 /* ---------- 銅鏡（老窯客棧大堂，北牆下） ---------- */
 Object.assign(O, { MIRROR: 1660 });
-const PL_MIRROR = [97, 14];
+const PL_MIRROR = [101, 14];   // 兩間客房的門中間；(97,14) 會把底下那格夾成一格寬的夾道（tests/town.js）
 ODEF[O.MIRROR] = { n: '銅鏡', b: true, s: false, l: 0, t: '木架上一面磨亮的銅鏡，住店的客人出門前在這裡整整頭髮。', mini: '#c8a050',
   use() { plPanel(1); }, hint() { return { how: '撞上去', act: '照鏡子', t: '', st: '改髮式、髮色', off: false }; } };
 // 開局叫 buildWorld、換回灰窯叫 MAPS.wild.build（renlu.js 另包了一層），兩條都放（放兩次無妨）
