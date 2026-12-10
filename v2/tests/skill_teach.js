@@ -55,7 +55,7 @@ const SHOT = process.env.SHOT || '/tmp/v2wc'; fs.mkdirSync(SHOT, { recursive: tr
     const L = PANEL.list().map(([D]) => D.id), k = L.indexOf('wct_ok');
     for (let i = 0; i < k; i++) PANEL.key('ArrowDown');
     const t0 = S.t, g0 = P.gold, x0 = P.prof.qiang.xp + P.prof.qiang.lv * 100; PANEL.key('Enter');
-    ok(hasSk('wct_ok') && P.gold === g0 - 10 && S.t - t0 === 240 && P.skAsk === day() && P.prof.qiang.xp + P.prof.qiang.lv * 100 > x0, '請教沒成、沒扣錢、時間或經驗不對 ' + [P.gold, S.t - t0] + logs());
+    ok(hasSk('wct_ok') && P.gold === g0 - 10 && S.t - t0 === 240 && P.skAsk.np_huo === day() && P.prof.qiang.xp + P.prof.qiang.lv * 100 > x0, '請教沒成、沒扣錢、時間或經驗不對 ' + [P.gold, S.t - t0] + logs());
     ok(/霍青傳你〈試槍〉/.test(S.log.map(l => l.t).join('｜')), '學會沒寫日誌 ' + logs());
     // 一天一次
     ok(!wcReadySet().has('np_huo'), '今天請教過了頭上還有記號');

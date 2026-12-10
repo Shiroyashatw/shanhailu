@@ -46,7 +46,7 @@ const path = require('path');
     ok(/先會裂骨咒/.test(SKT.jieming.teach[0].why()) && !learnSk('jieming', 'book') && !hasSk('jieming'), '借命咒沒擋「要先會裂骨咒」');
     ok(learnSk('liegu', 'teach') && hasSk('liegu') && onBar('sp:liegu'), '裂骨咒學不會');
     ok(SKT.jieming.teach[0].why() === '' && learnSk('jieming', 'teach'), '借命咒學不會');
-    ok(SKT.zhoufa_fuying.teach[0].why() === '' && /淵門/.test(SKT.zhoufa_fuying.teach[1].why()), '縛影咒的師承條件不對');
+    ok(SKT.zhoufa_fuying.teach[0].why() === '' && !SKT.zhoufa_fuying.teach.some(t => t.who === 'cult_wz'), '縛影咒的師承條件不對');   // V2-XA：添炭的巫祝是怪、請教不到，那一條拿掉了
 
     // 3. 引歸咒、安魂祝：撿骨師——南荒遺骸翻過以後安葬
     fresh(); gotoMap('nanhuang', 40, 2); clear();
@@ -89,7 +89,7 @@ const path = require('path');
     ok(/瘴艾/.test(SKT.zhufa_jingshui.teach[0].why()) || /好感/.test(SKT.zhufa_jingshui.teach[0].why()), '淨水祝師承條件不對');
     S.ents.find(e => e.def === 'zz_smoker').aff = 12; addItem('zhang_ai', 3);
     ok(SKT.zhufa_jingshui.teach[0].why() === '', '好感與三把艾夠了還不能學 ' + SKT.zhufa_jingshui.teach[0].why());
-    learnSk('zhufa_jingshui', 'teach'); ok(!countItem('zhang_ai'), '請教成了沒收走瘴艾');
+    P.gold = Math.max(P.gold, 50); P.skAsk = {}; wcTeach(S.ents.find(e => e.def === 'zz_smoker'), 'zhufa_jingshui'); ok(hasSk('zhufa_jingshui') && !countItem('zhang_ai'), '請教成了沒收走瘴艾');   // V2-XA：要交的東西改由 wcTeach 學成時扣
     P.qi = maxQi(); P.fat = 30;
     let wt = null; for (let k = 0; k < MW * MH && !wt; k++) { const x = k % MW, y = k / MW | 0; if (GR[k] === G.WATER || wetGround(GR[k])) for (const [dx, dy] of DIRS) if (passMon(x + dx, y + dy) && !entAt(x + dx, y + dy)) { wt = [x + dx, y + dy]; break; } }
     if (wt) { P.x = wt[0]; P.y = wt[1]; }

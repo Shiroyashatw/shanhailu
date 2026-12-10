@@ -3,10 +3,10 @@
  * 門檻到了、條件也夠時那人頭上一個捲軸記號；skLack 的去處字；teach.js 的機制教學教完接一句「再往上，我能教你的是…」。
  *
  * 誰會教：登記表裡 teach[].who 是他（用到時才掃 SKT；條數變了重掃）。who 是 'role:…' 的當成還沒有這個人：不出請教，skLack 寫 whoN・at。
- * teach[] 的欄位：who、fee 學費、why() 回 '' 或差什麼、hrs 時辰（預設 4）、fat 疲累（破陣 15）。
+ * teach[] 的欄位：who、fee 學費、why() 回 '' 或差什麼、hrs 時辰（預設 4）、fat 疲累（破陣 15）、take {物品id: 數量} 請教要交的東西（學成才扣，放棄不扣；V2-XA）。
  * 舊的三套（教頭教〈破陣〉、鴉衛教〈鴉影〉、啞伯／老礦工／白朮教祝）入口都併到這一格；條件與價錢照登記（skill_wu.js、skill_shu.js）。
  * 同一個人也教機制（teach.js 的「請教」tc_ask）：輪盤只留這一格，小卡底下多一列「問做法」轉過去。
- * 存檔：P.skAsk 最後請教的那天（缺了當沒請教過）。 */
+ * 存檔：P.skAsk { 師父的 def: 最後請教的那天 }（V2-XA 改成每位師父一天一次；舊檔是一個數字、缺了都當沒請教過）。 */
 const WC_HRS = 4;
 // 開口與教完的話：[開口, 教完]（教祝的照原本 panel_magic.js 的 ZHU_SAY）
 const WC_SAY = {
@@ -31,23 +31,27 @@ function wcTeachIx() {
   return WC_TI;
 }
 const wcTeaches = (def) => wcTeachIx()[def] || [];
-const wcAsked = () => P.skAsk === day();
+const wcAsked = (def) => !!P.skAsk && typeof P.skAsk === 'object' && P.skAsk[def] === day();
+// 要交的東西：[[物品id, 數量, 身上幾件]]；差的寫「瘴艾 1／3」
+const wcTake = (t) => Object.entries(t.take || {}).map(([id, n]) => [id, n, countItem(id)]);
+const wcTakeTxt = (t) => wcTake(t).map(([id, n]) => `${ITEMS[id] ? ITEMS[id].n : id} ×${n}`).join('、');
+const wcTakeLack = (t) => wcTake(t).filter(([, n, h]) => h < n).map(([id, n, h]) => `${ITEMS[id] ? ITEMS[id].n : id} ${h}／${n}`).join('、');
 // 這一列夠不夠：st 'have' 已會｜'lv' 差門檻｜'cond' 差條件（why、錢）｜'ok'；why 寫差什麼（幾樣都差就都寫）
 function wcRow(D, t) {
   if (hasSk(D.id)) return { st: 'have', why: '已經會了' };
-  const d = D.lv - profLv(D.prof), w = t.why ? t.why() || '' : '', g = t.fee && P.gold < t.fee ? `還差 ${t.fee - P.gold} 兩` : '';
-  const why = [d > 0 ? `${PROF[D.prof].name}還差 ${d} 級` : '', w, g].filter(Boolean).join('・');
+  const d = D.lv - profLv(D.prof), w = t.why ? t.why() || '' : '', g = t.fee && P.gold < t.fee ? `還差 ${t.fee - P.gold} 兩` : '', k = wcTakeLack(t);
+  const why = [d > 0 ? `${PROF[D.prof].name}還差 ${d} 級` : '', w, g, k ? `要帶${k}` : ''].filter(Boolean).join('・');
   return { st: d > 0 ? 'lv' : why ? 'cond' : 'ok', why };
 }
-const wcReadyFor = (def) => !wcAsked() && wcTeaches(def).some(([D, t]) => wcRow(D, t).st === 'ok');
-// skLack 的去處：「找霍青・破曉營教頭・要破曉聲望 10・30 兩」；還沒有這個人的寫在哪裡
-SK_TEACH_HOOK = (t, D) => [/^role:/.test(t.who) ? t.at || '' : (DEF[t.who] && DEF[t.who].role) || '', t.why ? t.why() || '' : ''].filter(Boolean).join('・');
+const wcReadyFor = (def) => !wcAsked(def) && wcTeaches(def).some(([D, t]) => wcRow(D, t).st === 'ok');
+// skLack 的去處：「找霍青・破曉營教頭・要破曉聲望 10・30 兩」；還沒有這個人的寫在哪裡；有 at 的也寫；要交東西的寫「帶瘴艾 ×3」
+SK_TEACH_HOOK = (t, D) => [/^role:/.test(t.who) ? t.at || '' : [(DEF[t.who] && DEF[t.who].role) || '', t.at || ''].filter(Boolean).join('，'), t.why ? t.why() || '' : '', t.take ? `帶${wcTakeTxt(t)}` : ''].filter(Boolean).join('・');
 
 /* ---------- 輪盤上的「請教」 ---------- */
 HB.wc_ask = ['scroll', '請教'];
 function wcRing(e, row) {
   const left = wcTeaches(e.def).filter(([D]) => !hasSk(D.id)).map(([D]) => `〈${D.n}〉`);
-  const o = { act: 'wc_ask', label: '請教', extra: (left.length ? left.join('・') : '他會的你都學了') + (wcAsked() ? '・今天請教過了' : '') };
+  const o = { act: 'wc_ask', label: '請教', extra: (left.length ? left.join('・') : '他會的你都學了') + (wcAsked(e.def) ? '・今天請教過了' : '') };
   const t = row.findIndex(x => x.act === 'tc_ask');   // 也教機制：併成一格
   if (t >= 0) { row[t] = o; return row; }
   const i = row.findIndex(x => x.act === 'gift' || isDanger(x));
@@ -69,12 +73,12 @@ function wcAskPanel(e) {
   openPanel({ live: 1, e, msg: '', sel: 0, cls: 'wc-ask',
     list() { return wcTeaches(e.def); },
     render() {
-      const L = this.list(), asked = wcAsked();
+      const L = this.list(), asked = wcAsked(e.def);
       const rows = L.map(([D, t], k) => {
         const r = wcRow(D, t), ic = icoURL(SHL_ICONS.has(D.ic) ? D.ic : 'scroll');
-        const head = `${PROF[D.prof].name} ${D.lv}${t.fee ? `・${t.fee} 兩` : '・不收錢'}・${t.hrs || WC_HRS} 個時辰`;
+        const head = `${PROF[D.prof].name} ${D.lv}${t.fee ? `・${t.fee} 兩` : '・不收錢'}・${t.hrs || WC_HRS} 個時辰`, take = t.take ? `要交 ${wcTake(t).map(([id, n, h]) => `${esc(ITEMS[id] ? ITEMS[id].n : id)} ×${n}（身上 ${h}）`).join('、')}・` : '';
         const st = r.st === 'have' ? '已經會了' : asked ? '<span class="bad">今天請教過了，明天再來</span>' : r.st === 'ok' ? '<span class="ok">夠了，可以學</span>' : `<span class="bad">差：${esc(r.why)}</span>`;
-        return optHTML({ act: 'learn', arg: D.id, label: `<img src="${ic}" alt="">〈${esc(D.n)}〉`, extra: `${head}<br>${st}`, dis: r.st !== 'ok' || asked, cls: k === this.sel ? 'wc-on' : '' });
+        return optHTML({ act: 'learn', arg: D.id, label: `<img src="${ic}" alt="">〈${esc(D.n)}〉`, extra: `${head}<br>${r.st === 'have' ? '' : take}${st}`, dis: r.st !== 'ok' || asked, cls: k === this.sel ? 'wc-on' : '' });
       }).join('');
       const mech = typeof tcOf === 'function' && tcOf(e).length ? optHTML({ act: 'mech', label: '問做法', extra: tcOf(e).map(id => GW[id].t).join('・') }) : '';
       const desc = L.map(([D]) => `〈${D.n}〉${D.d}`).join('<br>');
@@ -92,23 +96,25 @@ function wcAskPanel(e) {
       back() { interactPanel(e); }
     } });
 }
-// 請教一次：兩人對站跑條，過四個時辰；成了扣學費、學會、該項熟練一筆經驗、記今天請教過了。回 '' 或不能學的理由
+// 請教一次：兩人對站跑條，過四個時辰；成了扣學費與要交的東西、學會、該項熟練一筆經驗、記今天請教過這位了。回 '' 或不能學的理由
 TA_ANIM.wc_teach = { f: TA_BARE };   // 空手比劃
 let WC_TA = null;   // 跑條中那位師父（放棄時把他的動作收回來）
 function wcTeach(e, id) {
   const pr = wcTeaches(e.def).find(([D]) => D.id === id); if (!pr) return '他不教這個。';
   const [D, t] = pr, r = wcRow(D, t), hrs = t.hrs || WC_HRS;
-  if (wcAsked()) return '今天已經請教過了，明天再來。';
+  if (wcAsked(e.def)) return '今天已經請教過了，明天再來。';
   if (r.st !== 'ok') return r.st === 'have' ? `〈${D.n}〉你已經會了。` : `還不行：${r.why}。`;
   P.face = [Math.sign(e.x - P.x), Math.sign(e.y - P.y)]; if (P.face[0]) P.fx = P.face[0]; e.fx = P.x < e.x ? -1 : 1;
   WC_TA = [e, e.anim]; e.anim = 'wc_teach';
   actRing(hrs * 60, '請教', () => {
     e.anim = WC_TA ? WC_TA[1] : undefined; WC_TA = null;
     if (t.fee) { P.gold -= t.fee; const sh = DEF[e.def].shop; if (sh && SHOPS[sh]) S.cash[sh] = shopCash(sh) + t.fee; }
-    P.skAsk = day(); passTime(hrs * 60, { safe: 1 }); if (S.over) return;
+    for (const [id, n] of wcTake(t)) takeItems(id, n);
+    if (!P.skAsk || typeof P.skAsk !== 'object') P.skAsk = {};
+    P.skAsk[e.def] = day(); passTime(hrs * 60, { safe: 1 }); if (S.over) return;
     if (t.fat) P.fat = clamp(P.fat + t.fat, 0, 100);
     const done = (WC_SAY[e.def] || [])[1];
-    learnSk(D.id, 'teach', `${done ? done + '\n' : ''}${eName(e)}傳你〈${D.n}〉：${D.d}${t.fee ? `（學費 ${t.fee} 兩）` : ''}`);
+    learnSk(D.id, 'teach', `${done ? done + '\n' : ''}${eName(e)}傳你〈${D.n}〉：${D.d}${t.fee || t.take ? `（${[t.fee ? `學費 ${t.fee} 兩` : '', t.take ? `交了${wcTakeTxt(t)}` : ''].filter(Boolean).join('，')}）` : ''}`);
     gainProf(D.prof, WC_XP); e.aff = Math.min(100, (e.aff || 0) + 1); UI.refresh();
   }, { anim: 'wc_teach' });
   return '';
@@ -119,7 +125,7 @@ function wcTeach(e, id) {
 GLYPH.wc_ask = [['#######', '.#ooo#.', '.#####.', '.#ooo#.', '#######'], '#ecd38a'];
 let WC_RDY = { k: '', s: null };
 function wcReadySet() {
-  const k = [S.t, P.gold, P.skAsk, Object.keys(P.sk || {}).length, WC_TN].join('|');
+  const k = [S.t, P.gold, JSON.stringify(P.skAsk || 0), Object.keys(P.sk || {}).length, WC_TN].join('|');
   if (WC_RDY.k !== k) { WC_RDY = { k, s: new Set(Object.keys(wcTeachIx()).filter(wcReadyFor)) }; }
   return WC_RDY.s;
 }
