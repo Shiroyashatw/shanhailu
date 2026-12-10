@@ -1,4 +1,4 @@
-// V2-WB 熟練頁（SPEC-V2-SKILL 6.1–6.4）：總覽小卡、單項的頁、四種狀態、隱藏區、說明卡、技能列放上拿下與排序、鍵盤、12 條不溢出、提醒、眼下、奇遇橫幅、說明頁。
+// V2-WB／V2-XC 熟練頁（SPEC-V2-SKILL 6.1–6.4）：總覽小卡（組名、會了幾門）、單項的頁（左格子右說明欄）、四種狀態、隱藏區、預設圖示與角標、技能列放上拿下與排序、鍵盤（含技能列 Del 拿下）、12 條不溢出、1024 寬、提醒、眼下、奇遇橫幅、說明頁。
 // 用法：node v2/tests/panel_skill.js [截圖目錄，預設 /tmp/v2wb]
 const { chromium } = require('playwright');
 const path = require('path'), fs = require('fs');
@@ -45,6 +45,9 @@ const DIR = process.argv[2] || '/tmp/v2wb';
       if (g.id === 'shu') ok(/還沒有人教過你/.test(panelEl.textContent), '術空的時候沒寫還沒有人教過你'); }
     ok(cards === SHL_DATA.PROFS.length && cards === 31, '總覽小卡不是 31 張 ' + cards); ok(zero >= 25, '0 級的沒變淡 ' + zero);
     ok(!panelEl.querySelector('[data-act="mbar"]'), '舊的「放上技能列」按鈕還在');
+    PANEL.tab = 'wu'; renderPanel();
+    ok(/武藝/.test(panelEl.querySelector('.wbgh').textContent) && /會了 \d+／\d+ 門本事/.test(panelEl.querySelector('.wbgh').textContent), '總覽沒有組名或會了幾門');
+    ok(/^\d+／\d+$/.test(panelEl.querySelector('.wbc[data-wbp="dao"] .wbn').textContent) && !panelEl.querySelector('.wbc[data-g]'), '小卡沒寫會了幾門，或還掛著浮出的說明卡');
     // 金點：烹食有一條找啞伯、不用錢、條件夠的（wbt_a1）
     PANEL.tab = 'gong'; renderPanel();
     ok(panelEl.querySelector('.wbc[data-wbp="peng"] .wbdot') && !panelEl.querySelector('.wbc[data-wbp="yao"] .wbdot'), '金點不對');
@@ -59,19 +62,26 @@ const DIR = process.argv[2] || '/tmp/v2wb';
     ok(cell('wbt_a3').classList.contains('wb-ready') && !cell('wbt_a3').querySelector('.wbdot'), '找不到人的師不該有金點');
     ok(cell('wbt_a2').classList.contains('wb-far') && cell('wbt_a2').querySelector('.lv').textContent === '40', '門檻沒到沒有 wb-far 或門檻數字');
     ok(cell('wbt_h1').classList.contains('wb-hid') && cell('wbt_h1').textContent.includes('？') && !cell('wbt_h1').querySelector('img'), '聽說過的隱藏不是 ？？？');
-    ok(!cell('wbt_h2'), '沒摸到的隱藏不該佔格'); ok(/還有 \d+ 門沒摸到的本事/.test(panelEl.textContent), '沒寫還有 N 門');
+    ok(cell('wbt_h2') && cell('wbt_h2').classList.contains('unk') && !cell('wbt_h2').querySelector('img') && !cell('wbt_h1').classList.contains('unk'), '沒摸到的隱藏不是暗的問號剪影');
+    ok(cell('wbt_p1').classList.contains('pas') && !cell('wbt_a1').classList.contains('pas'), '被動格沒跟主動分開');
+    ok(!panelEl.querySelector('.wbk[data-g], .wbs[data-g]'), '格子還掛著浮出的說明卡');
     ok(cell('wbt_a2').querySelector('.wy').textContent === '書' && cell('wbt_a1').querySelector('.wy').textContent === '師' && !cell('wbt_p1').querySelector('.wy'), '學法記號不對');
     ok(cell('wbt_a2').querySelector('.us').textContent === '野' && cell('wbt_a3').querySelector('.us').textContent === '境' && cell('wbt_a1').querySelector('.us').textContent === '戰' && !cell('wbt_p1').querySelector('.us'), '戰野境記號不對');
     const rows = [...panelEl.querySelectorAll('.wbrow h4')].map(h => h.textContent).join();
     ok(rows === '主動,被動,隱藏,技能列', '三列不對 ' + rows);
-    // 說明卡：差什麼、隱藏只給提示句
-    const tip = (id) => GTIP[+cell(id).dataset.g][1];
-    ok(/差什麼：烹食還差 20 級/.test(tip('wbt_a2')) && /灶下雜記/.test(tip('wbt_a2')) && /門檻：烹食 40/.test(tip('wbt_a2')), '說明卡沒寫差什麼或去處 ' + tip('wbt_a2'));
-    ok(/老廚子/.test(tip('wbt_a3')), 'role: 的師沒寫 whoN');
-    ok(/疲累 \+5・冷卻 3 手/.test(tip('wbt_a1')), '主動的說明卡沒寫疲累冷卻');
-    ok(/雪裡照樣把飯煮熟/.test(tip('wbt_h1')) && !/測h1/.test(tip('wbt_h1')), '？？？的說明卡不是只給提示句');
-    out.icFallback = cell('wbt_a4').querySelector('img').src === wbProfIco('peng');
-    ok(out.icFallback, '沒畫過的 ic 沒退回熟練圖示');
+    // 右欄：沒選＝這一項的總覽；每一格的說明（差什麼、怎麼學、耗什麼；隱藏只給提示句）
+    const info = (id) => WB_INFO[+cell(id).dataset.wbi], box = () => panelEl.querySelector('.wbinfo .in').textContent;
+    ok(/烹食/.test(box()) && /會了 \d+／共 \d+ 門/.test(box()) && /下一門/.test(box()) && /入門|生手|熟手/.test(box()), '右欄沒選時沒寫這一項的總覽 ' + box());
+    ok(/烹食還差 20 級/.test(info('wbt_a2')) && /灶下雜記/.test(info('wbt_a2')) && /門檻 烹食 40/.test(info('wbt_a2')), '右欄沒寫差什麼或去處 ' + info('wbt_a2'));
+    ok(/老廚子/.test(info('wbt_a3')) && /在哪用/.test(info('wbt_a3')), 'role: 的師沒寫 whoN，或「境」沒寫在哪用');
+    ok(/疲累 \+5・冷卻 3 手/.test(info('wbt_a1')) && /現在學得到/.test(info('wbt_a1')), '主動的右欄沒寫疲累冷卻，或學得到的沒標');
+    ok(/雪裡照樣把飯煮熟/.test(info('wbt_h1')) && !/測h1/.test(info('wbt_h1')) && /聽過傳聞/.test(info('wbt_h1')), '？？？的右欄不是只給提示句');
+    ok(/還沒摸到/.test(info('wbt_h2')) && !/窯邊/.test(info('wbt_h2')), '沒摸到的隱藏洩了提示句');
+    // 沒給圖的：照名字／熟練挑圖樣，加名字第一個字的角標
+    out.icFallback = cell('wbt_a4').querySelector('img').src === wbIcoURL('sk_' + WB_PROF_ART.peng) && cell('wbt_p4').querySelector('.ch').textContent === '測';
+    ok(out.icFallback, '沒畫過的 ic 沒退回預設圖樣或沒角標');
+    PANEL.wbK = 'sk:wbt_a2'; renderPanel(); ok(/灶下雜記/.test(box()), '選中的格子右欄沒跟著換');
+    PANEL.wbK = null; renderPanel();
     // 學會隱藏 → 全開
     P.prof.peng.lv = 20; skLuck('wbt_h1', 2); renderPanel();
     ok(cell('wbt_h1').classList.contains('wb-have') && cell('wbt_h1').querySelector('img'), '學會的隱藏沒全開');
@@ -80,13 +90,19 @@ const DIR = process.argv[2] || '/tmp/v2wb';
 
     // 3. 放上／拿下技能列；滿了要說
     learnSk('wbt_a4', 'self'); P.bar = P.bar.filter(k => k !== 'bn:wbt_a4'); renderPanel();
-    PANEL.on.wbk.call(PANEL, 'wbt_a4'); ok(P.bar.includes('bn:wbt_a4') && /放上技能列/.test(PANEL.wbMsg), '點一下沒放上技能列');
-    renderPanel(); ok(cell('wbt_a4').querySelector('.bn'), '在列上的沒標格數');
-    PANEL.on.wbk.call(PANEL, 'wbt_a4'); ok(!P.bar.includes('bn:wbt_a4'), '再點一下沒拿下');
-    P.bar = ['bread', 'pot_hp', 'tc:t_slash', 'tc:t_thrust', 'tc:t_cleave', 'tc:t_aim', 'tc:t_grapple', 'tc:t_bash'].slice(0, BAR_N); PANEL.on.wbk.call(PANEL, 'wbt_a4');
+    PANEL.on.wbk.call(PANEL, 'wbt_a4'); renderPanel();
+    ok(PANEL.wbK === 'sk:wbt_a4' && !P.bar.includes('bn:wbt_a4') && panelEl.querySelector('.wbinfo [data-act="wbtog"]') && /放上技能列/.test(panelEl.querySelector('.wbinfo [data-act="wbtog"]').textContent), '點格子沒選它，或右欄沒有放上的按鈕');
+    panelEl.querySelector('.wbinfo [data-act="wbtog"]').click(); ok(P.bar.includes('bn:wbt_a4') && /放上技能列/.test(PANEL.wbMsg), '右欄按鈕沒放上技能列');
+    ok(cell('wbt_a4').querySelector('.bn') && /拿下/.test(panelEl.querySelector('.wbinfo [data-act="wbtog"]').textContent), '在列上的沒標格數或按鈕沒變拿下');
+    PANEL.on.wbtog.call(PANEL, 'wbt_a4'); ok(!P.bar.includes('bn:wbt_a4'), '再按一下沒拿下');
+    learnSk('wbt_a3', 'old'); PANEL.on.wbk.call(PANEL, 'wbt_a3'); renderPanel(); ok(!panelEl.querySelector('.wbinfo [data-act="wbtog"]') && /在哪用/.test(panelEl.querySelector('.wbinfo').textContent), '「境」的本事不該有放上技能列的按鈕');
+    P.bar = ['bread', 'pot_hp', 'tc:t_slash', 'tc:t_thrust', 'tc:t_cleave', 'tc:t_aim', 'tc:t_grapple', 'tc:t_bash'].slice(0, BAR_N); PANEL.on.wbtog.call(PANEL, 'wbt_a4');
     ok(!P.bar.includes('bn:wbt_a4') && /滿了/.test(PANEL.wbMsg), '滿了沒說 ' + PANEL.wbMsg);
     wbToggle(PANEL, 'wbt_a4', 3); ok(P.bar[3] === 'bn:wbt_a4' && P.bar.length === BAR_N, '拖到滿列的某一格沒換掉');
-    PANEL.on.wbk.call(PANEL, 'wbt_p1'); ok(/被動/.test(PANEL.wbMsg), '點被動沒說');
+    PANEL.on.wbtog.call(PANEL, 'wbt_p1'); ok(/被動/.test(PANEL.wbMsg), '被動按放上沒說');
+    // 技能列那一格：右欄寫它，有「拿下」的按鈕（物品也行）
+    PANEL.on.wbs.call(PANEL, '0'); renderPanel(); ok(/麵|餅|bread/i.test(panelEl.querySelector('.wbinfo').textContent) || panelEl.querySelector('.wbinfo [data-act="wboff"]'), '選技能列的格子右欄沒寫它');
+    panelEl.querySelector('.wbinfo [data-act="wboff"]').click(); ok(P.bar[0] === 'pot_hp' && P.bar.length === BAR_N - 1, '右欄的拿下沒把技能列那一格拿下 ' + P.bar);
     P.bar = ['tc:t_slash', 'bn:wbt_a4']; PANEL.wbMsg = ''; renderPanel();
     // 回總覽
     PANEL.on.wbback.call(PANEL); renderPanel(); ok(!PANEL.sp && panelEl.querySelector('.wbc'), '‹ 沒回總覽');
@@ -96,6 +112,12 @@ const DIR = process.argv[2] || '/tmp/v2wb';
     out.fit = [Math.round(pr.top), Math.round(pr.bottom), bd.scrollHeight, bd.clientHeight, out.n];
     ok(out.n >= 12 && pr.bottom <= 800 && pr.top >= 0 && bd.scrollHeight <= bd.clientHeight + 1, '12 條的頁放不下或會捲 ' + out.fit);
     ok([...panelEl.querySelectorAll('.wbcells')].every(c => c.scrollWidth <= c.clientWidth + 1), '格子橫向溢出');
+    // 每一門都有圖（沒給的用預設圖樣，不再退回熟練的底牌）；圖示 48 格見方顯示
+    const noArt = Object.values(SKT).filter(D => wbSkIco(D) === wbProfIco(D.prof)).map(D => D.id);
+    ok(!noArt.length, '有本事沒有圖 ' + noArt); out.def = Object.values(SKT).filter(D => !wbOwnIco(D) && !/^wbt_/.test(D.id)).length;
+    const im = panelEl.querySelector('.wbk img').getBoundingClientRect(); ok(im.width >= 40 && im.height >= 40, '格子裡的圖示小於 40 ' + im.width);
+    ok(getComputedStyle(cell('wbt_p3').querySelector('img')).filter !== 'none' && getComputedStyle(cell('wbt_p1').querySelector('img')).filter === 'none', '還差的沒壓暗，或會了的被壓暗');
+    for (const n of Object.keys(WB_ART)) ok(wbArt(n), '圖樣畫不出來 ' + n);
     closePanel();
 
     // 4. 提醒：熟練升到書／師本事的門檻，日誌一句
@@ -123,7 +145,8 @@ const DIR = process.argv[2] || '/tmp/v2wb';
   ok(await ev(() => PANEL && PANEL.sp === 'dao'), '鍵盤 Enter 沒進刀劍頁');
   await p.keyboard.press('ArrowDown'); await p.keyboard.press('ArrowRight');
   const k1 = await ev(() => PANEL.wbK); ok(k1 === 'sk:dao_liao', '方向鍵沒選到撩刀 ' + k1);
-  ok(await ev(() => getComputedStyle(gtipEl).display === 'block' && /撩刀/.test(gtipEl.textContent)), '鍵盤選到沒出說明卡');
+  const inf = () => ev(() => panelEl.querySelector('.wbinfo .in').textContent);
+  ok(/撩刀/.test(await inf()) && await ev(() => getComputedStyle(gtipEl).display !== 'block'), '鍵盤選到右欄沒寫它，或還浮出說明卡');
   await shot('wb_dao_tip');
   const bar0 = await ev(() => P.bar.join());
   await p.keyboard.press('Enter'); const bar1 = await ev(() => P.bar.join());
@@ -134,6 +157,10 @@ const DIR = process.argv[2] || '/tmp/v2wb';
   await ev(() => { PANEL.wbK = 'bar:' + (P.bar.length - 1); renderPanel(); });
   await p.keyboard.press('Enter'); await p.keyboard.press('ArrowLeft'); await p.keyboard.press('Enter');
   const bar2 = await ev(() => P.bar); ok(bar2[bar2.length - 2] === 'bn:dao_liao', '技能列左右鍵沒調順序 ' + bar2);
+  // 焦點在技能列那一排：Del 拿下選中的那一格（只用鍵盤）
+  const bl = bar2.length; ok(await ev(() => PANEL.wbK === 'bar:' + (P.bar.length - 2)), '放下後焦點不在那一格'); await p.keyboard.press('Delete');
+  const bar3 = await ev(() => P.bar.slice()); ok(bar3.length === bl - 1 && !bar3.includes('bn:dao_liao'), '技能列那一排 Del 沒拿下 ' + bar3);
+  await ev(() => { P.bar.push('bn:dao_liao'); renderPanel(); });
   // 拖曳：技能列第 1 格拖到第 2 格
   const b3 = await ev(() => P.bar.slice());
   await p.dragAndDrop('.wbs[data-wbs="0"]', '.wbs[data-wbs="1"]');
@@ -142,13 +169,19 @@ const DIR = process.argv[2] || '/tmp/v2wb';
   await p.keyboard.press('Escape'); ok(await ev(() => !PANEL), '總覽 Esc 沒關面板');
   // 滑鼠：點小卡進頁、點「‹」回來
   await p.keyboard.press('KeyC'); await p.click('.wbc[data-wbp="dao"]'); ok(await ev(() => PANEL.sp === 'dao'), '點小卡沒進頁');
-  await p.hover('.wbk[data-arg="dao_bleed"]'); await shot('wb_dao_hover');
+  await p.hover('.wbk[data-arg="dao_bleed"]'); ok(/流血刀法/.test(await inf()), '滑鼠移上去右欄沒換'); await shot('wb_dao_hover');
+  await p.mouse.move(5, 5); ok(/刀劍/.test(await inf()) && /會了 \d+／共/.test(await inf()), '滑鼠移開右欄沒回到總覽');
   await p.click('.wbback'); ok(await ev(() => !PANEL.sp), '點 ‹ 沒回總覽');
   await ev(() => closePanel());
 
   // 12 條的頁
   await ev(() => { P.prof.peng.lv = 35; for (const id of ['wbt_a1', 'wbt_p1', 'wbt_h1']) learnSk(id, 'old'); P.skh.wbt_h2 = 1; charPanel(); PANEL.tab = 'gong'; wbOpen(PANEL, 'peng'); });
   await shot('wb_peng12');
+  // 1024 寬：總覽、單項都不破版
+  await p.setViewportSize({ width: 1024, height: 800 });
+  const w1024 = await ev(() => { const r = [], chk = () => { const pr = panelEl.getBoundingClientRect(), bd = panelEl.querySelector('.body'); r.push([pr.left >= 0 && pr.right <= 1024 && pr.bottom <= 800, bd.scrollWidth <= bd.clientWidth + 1, bd.scrollHeight <= bd.clientHeight + 1, [...panelEl.querySelectorAll('.wbcells')].every(c => c.scrollWidth <= c.clientWidth + 1)].every(Boolean)); };
+    PANEL.sp = null; renderPanel(); chk(); wbOpen(PANEL, 'dao'); chk(); return r; });
+  ok(w1024.every(Boolean), '1024 寬破版 ' + w1024); await shot('wb_1024_dao');
   console.log('ERRS', errs); fail.push(...errs);
   console.log(fail.length ? 'FAIL ' + JSON.stringify(fail, null, 1) : 'panel_skill ok');
   if (fail.length) process.exitCode = 1;
