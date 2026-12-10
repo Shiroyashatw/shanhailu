@@ -213,18 +213,32 @@ i.pb { display: block; height: 6px; background: #0a1014; box-shadow: inset 0 0 0
 i.pb b { display: block; height: 100%; background: var(--accent); }
 .inv, .cp { display: grid; grid-template-columns: 228px minmax(0, 1fr); gap: 16px; }
 .cp { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-.inv-me { display: grid; gap: 8px; align-content: start; }
-.doll { display: grid; grid-template: 40px 96px 40px 40px 40px / 40px 96px 40px; gap: 6px; justify-content: center; justify-items: center; align-items: center;
-  grid-template-areas: ". head ." "amulet por ring1" "main chest off" "gloves belt ring2" ". boots ."; }
-.doll .por { grid-area: por; width: 96px; height: 96px; image-rendering: pixelated; background: #0f1a20; box-shadow: 0 0 0 1px var(--line); }
-.slot { width: 40px; height: 40px; padding: 0; display: grid; place-items: center; background: #0f1a20; border: 1px solid var(--line); color: #3f5965; font: 700 17px var(--f-story); }
+/* 背包（V2-PC）：左邊兩欄對稱的裝備格與攻防負重，右邊分頁與格子，選中那一條橫跨底下；開著時技能列浮在遮罩上（可以拖東西上去） */
+.panel.bagp { width: fit-content; max-width: 100%; } .bagp .gbar { contain: inline-size; }   /* 選中那一條不撐寬面板：字太長就截斷 */
+#modal:has(.panel.bagp) { padding-bottom: 132px; }
+#app:has(.panel.bagp) #status { z-index: 11; } #app:has(.panel.bagp) #sktip { z-index: 12; }
+.bagp .inv { grid-template-columns: 136px auto; gap: 18px; }
+.inv-me { display: grid; gap: 10px; align-content: start; }
+.eqg { display: grid; grid-template-columns: 52px 52px; gap: 4px 14px; justify-content: center; }
+.eqc { display: grid; justify-items: center; gap: 1px; } .eqc small { font: 500 11px/1.2 var(--f-ui); color: var(--muted); white-space: nowrap; }
+.slot { width: 46px; height: 46px; padding: 0; display: grid; place-items: center; background: #0f1a20; border: 1px solid var(--line); color: #3f5965; font: 700 17px var(--f-story); }
 .slot img { width: 32px; height: 32px; image-rendering: pixelated; }
 .slot img.ghost { opacity: .8; }
 .slot:hover { border-color: var(--accent); }
-.inv-me .stats { grid-template-columns: 1fr 1fr; }
 .load { display: grid; grid-template-columns: auto 1fr auto; gap: 8px; align-items: center; font-size: 13px; color: var(--muted); }
 .load .n { color: var(--paper); font-variant-numeric: tabular-nums; }
-.tier { font: 700 14px var(--f-story); text-align: right; margin-top: -4px; }
+.ist { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.ist span, .iload { display: flex; align-items: center; gap: 4px; padding: 3px 6px; background: #0f1a20; border: 1px solid #2a3d47; }
+.ist img, .iload img, .igold img { width: 20px; height: 20px; image-rendering: pixelated; flex: none; }
+.ist b, .iload b { font: 700 15px var(--f-ui); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.iload { display: grid; grid-template-columns: 20px minmax(0, 1fr) auto; gap: 6px; } .iload small { font: 500 11px var(--f-ui); color: var(--muted); }
+.igold { display: inline-flex; align-items: center; gap: 3px; vertical-align: -3px; font-weight: 700 !important; color: var(--accent) !important; }
+/* 拖曳（drag.js）：跟著滑鼠的半透明圖示；目標亮框，可以放是金色、不行是紅色；放不下閃一下紅框 */
+#dghost { position: fixed; display: none; width: 40px; height: 40px; image-rendering: pixelated; opacity: .75; pointer-events: none; z-index: 50; filter: drop-shadow(2px 2px 0 rgba(0, 0, 0, .5)); }
+body.dragging, body.dragging * { cursor: grabbing !important; }
+.dz-ok { outline: 2px solid var(--accent) !important; outline-offset: 1px; } .dz-no { outline: 2px solid var(--danger) !important; outline-offset: 1px; }
+.dz-bad { animation: dzBad .45s steps(2) 1; }
+@keyframes dzBad { 0%, 100% { outline: 2px solid var(--danger); outline-offset: 1px; } }
 .inv-bag { display: grid; gap: 8px; align-content: start; min-width: 0; } .inv-bag .tabs { margin: 0; }
 .it.sel { border-color: var(--accent); background: #1b2a32; }
 .it small { color: var(--muted); font: 12px var(--f-ui); }
@@ -264,7 +278,7 @@ i.pb b { display: block; height: 100%; background: var(--accent); }
 .prof { display: grid; grid-template-columns: 52px 64px 1fr; gap: 2px 8px; align-items: center; font-size: 13.5px; }
 .prof small { grid-column: 1 / -1; font-size: 11.5px; padding-left: 12px; }
 .prof .nx { color: var(--muted); opacity: .75; } .prof .got { color: var(--good); }
-@media (max-width: 640px) { .inv, .cp { grid-template-columns: 1fr; } .inv-bag .list { max-height: 220px; } }
+@media (max-width: 640px) { .inv, .cp, .bagp .inv { grid-template-columns: 1fr; } .inv-bag .list { max-height: 220px; } }
 /* 格子（grid.js）：行囊、買賣、箱子、扒竊、搜身、送禮。一格 44×44、圖示 32×32、品級是外框色 */
 .panel.g2w { width: min(860px, 100%); }
 .grid { display: grid; grid-template-columns: repeat(8, 44px); grid-auto-rows: 44px; gap: 3px; align-content: start; width: max-content; max-height: 284px; overflow-y: auto; padding: 2px; scrollbar-gutter: stable; }
@@ -290,7 +304,7 @@ button.gc:hover { border-color: var(--accent); background: #16252d; }
 .gbar { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 10px; align-items: center; min-height: 60px; padding: 6px 10px; background: #0f1a20; border-left: 3px solid var(--accent); }
 .gb-i { width: 40px; height: 40px; display: grid; place-items: center; border: 1px solid #2a3d47; } .gb-i img { width: 32px; height: 32px; image-rendering: pixelated; }
 .gb-t { display: grid; min-width: 0; line-height: 1.35; }
-.gb-t b { font: 700 16px var(--f-story); } .gb-t b small { font: 500 12px var(--f-ui); color: var(--muted); } .gb-t b[class*="q-"] { color: var(--q); }
+.gb-t b { font: 700 16px var(--f-story); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .gb-t b small { font: 500 12px var(--f-ui); color: var(--muted); } .gb-t b[class*="q-"] { color: var(--q); }
 .gb-t > small { font-size: 12px; color: var(--muted); } .gb-t > span { font-size: 12.5px; color: #d8cfb8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .gb-t > :only-child { color: var(--muted); }
 .gbar .acts { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
@@ -501,6 +515,7 @@ button.gc:hover { border-color: var(--accent); background: #16252d; }
 <script src="js/panel_law.js"></script>
 <script src="js/panel_char.js"></script>
 <script src="js/panel_bar.js"></script>
+<script src="js/drag.js"></script>
 <script src="js/panel_quest.js"></script>
 <script src="js/panel_magic.js"></script>
 <script src="js/panel_craft.js"></script>

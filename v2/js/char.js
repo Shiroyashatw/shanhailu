@@ -62,10 +62,10 @@ function slotFor(id) {
   if (s === 'ring') return !P.eq.ring1 ? 'ring1' : !P.eq.ring2 ? 'ring2' : 'ring1';
   return EQ_SLOTS.includes(s) ? s : null;   // 包囊（bag）不在十格裡
 }
-function equip(id, q, src) {   // src：行囊裡的那一件；沒給＝那個品級（q 也沒給就不分）還沒裝上的裡面品級最高的
+function equip(id, q, src, at) {   // src：行囊裡的那一件；沒給＝那個品級（q 也沒給就不分）還沒裝上的裡面品級最高的；at：指定哪一格（拖到右戒，drag.js）
   if (src && src.u) { log(`${itemName(src)}還沒鑑定，不能穿。`, 'bad'); return false; }
   if (!src) src = P.inv.filter(it => it.id === id && !it.u && (q === undefined || gradeOf(it) === gradeOf({ id, q })) && eqCount(id, it) < invCount(it)).sort((a, b) => gIdx(gradeOf(b)) - gIdx(gradeOf(a)))[0];
-  const I = ITEMS[id], slot = slotFor(id); if (!src || !slot || eqCount(id, src) >= invCount(src)) return false;
+  const I = ITEMS[id], slot = at || slotFor(id); if (!src || !slot || eqCount(id, src) >= invCount(src)) return false;
   const miss = Object.keys(I.req || {}).find(a => attrVal(a) < I.req[a]);
   if (miss) { log(`穿不上${I.n}：需要${ATTR[miss].name} ${I.req[miss]}。`, 'bad'); return false; }
   if (slot === 'main' && I.two) P.eq.off = null;

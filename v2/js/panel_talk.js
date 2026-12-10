@@ -148,10 +148,10 @@ function tradePanel(e) {
   openPanel({ live: 1, e, sel: null, msg: '', hit: null, bump: 0,
     cur() { const s = this.sel; return s && (s[0] === 'b' ? S.shops[sh][s[1]] : P.inv[s[1]]); },
     render() {
-      const st = S.shops[sh], now = performance.now(), hit = this.hit && now - this.hit.t < 500 ? this.hit : null, bump = now - this.bump < 500 ? ' class="bump"' : '';
+      const shelf0 = !SHOPS[sh].dark, st = S.shops[sh], now = performance.now(), hit = this.hit && now - this.hit.t < 500 ? this.hit : null, bump = now - this.bump < 500 ? ' class="bump"' : '';
       const it = this.cur(), hc = (side, idx) => (x, k) => (hit && hit.side === side && hit.i === idx(x, k) ? ' hit' : '');
-      const L = gridHTML(st, { act: 'pick', arg: (x, k) => 'b' + k, br: (x) => buyPrice(e, x.id, x.q), no: (x) => buyPrice(e, x.id, x.q) > P.gold, sel: (x) => x === it, cls: hc('b', (x, k) => k), tip: (x) => tagTxt(seasonTag(x.id)), rows: 6 });
-      const R = gridHTML(bagList(), { act: 'pick', arg: (x) => 's' + P.inv.indexOf(x), br: (x) => sellPrice(e, x) || '—', dim: (x) => !sellPrice(e, x), sel: (x) => x === it, cls: hc('s', (x) => P.inv.indexOf(x)), mark: bagMark, rows: 6,
+      const L = gridHTML(st, { act: 'pick', arg: (x, k) => 'b' + k, br: (x) => buyPrice(e, x.id, x.q), no: (x) => buyPrice(e, x.id, x.q) > P.gold, sel: (x) => x === it, cls: hc('b', (x, k) => k), tip: (x) => tagTxt(seasonTag(x.id)), rows: 6, drag: (x, k) => 'buy:' + k, zone: 'shop' });
+      const R = gridHTML(bagList(), { act: 'pick', arg: (x) => 's' + P.inv.indexOf(x), br: (x) => sellPrice(e, x) || '—', dim: (x) => !sellPrice(e, x), sel: (x) => x === it, cls: hc('s', (x) => P.inv.indexOf(x)), mark: bagMark, rows: 6, drag: (x) => 'sell:' + P.inv.indexOf(x), zone: 'mine',
         tip: (x) => { const p = sellPrice(e, x); return p ? `店收 ${p} 兩 ${tagTxt(seasonTag(x.id))}` : `<span class="bad">${rejectWord(sh, x)}</span>`; } });
       // 上方一行：掌櫃、營業時段、議價與好感的折扣；選中那一條：名稱、效果、買賣鈕；下方：銀兩與負重
       const b = priceBonus(), fm = favorPrice(e), h = SHL_DATA.BUILDINGS[sh] && TM.hoursOf(SHL_DATA.BUILDINGS[sh]);
@@ -161,12 +161,12 @@ function tradePanel(e) {
         const buying = this.sel[0] === 'b', p = buying ? buyPrice(e, it.id, it.q) : sellPrice(e, it), w = buying ? '買' : '賣', ok = buying ? P.gold >= p : p > 0;
         if (!buying && !p && !note) note = `<span class="bad">${rejectWord(sh, it)}</span>　${hl(itemFx(it))}`;
         btn = [['1', w + ' 1'], ['5', w + ' 5'], ['all', '全' + w]].map(([n, t]) => optHTML({ act: 'deal', arg: n, label: t, extra: n === '1' && p ? p + ' 兩' : '', dis: !ok })).join('');
-      } else if (!note) note = '點一格選取；雙擊或 Shift＋點直接買賣一個';
+      } else if (!note) note = shelf0 ? '點一格選取；雙擊、Shift＋點或拖到另一邊買賣一個（拖的時候按住 Shift＝整疊）' : '點一格選取；雙擊或 Shift＋點直接賣一個';
       const lt = loadTier(), foot = `<div class="gfoot"><span>銀兩 <b${bump}>${P.gold}</b></span><span class="load"><span>負重</span>${bar(carryNow() / carryCap(), LOAD_C[lt])}<span class="n">${carryNow()}／${carryCap()} 斤</span></span></div>`;
       const shelf = !SHOPS[sh].dark;   // 暗買主沒有貨架，只收（black.js）
       const face = `<img src="${portraitURL(e)}" alt="">`;   // 商家的半身像：有貨架放在右欄（店的貨）抬頭，暗買主沒貨架放在面板抬頭
       return { title: shelf ? `${esc(SHOPS[sh].n)}<small>${esc(d.n)}</small>` : `<div class="who">${face}<div class="nm">${esc(SHOPS[sh].n)}<small>${esc(d.n)}</small></div></div>`, cls: shelf ? 'g2w' : 'wide',
-        body: `${top}${g2HTML(shelf && [`<span class="g2who">${face}店的貨</span>`, `店家銀兩 <b${bump}>${shopCash(sh)}</b>`, L], ['你的行囊', shelf ? '' : `對方銀兩 <b${bump}>${shopCash(sh)}</b>`, R])}${gbarHTML(it, btn, note)}${foot}` };
+        body: `${top}${g2HTML(shelf && [`<span class="g2who">${face}店的貨</span>`, `店家銀兩 <b${bump}>${shopCash(sh)}</b>`, L], ['你的背包', shelf ? '' : `對方銀兩 <b${bump}>${shopCash(sh)}</b>`, R])}${gbarHTML(it, btn, note)}${foot}` };
     },
     enter() { if (this.sel) this.on.deal.call(this, '1'); },
     dbl() { this.on.deal.call(this, '1'); },
@@ -178,14 +178,23 @@ function tradePanel(e) {
     },
     on: {
       pick(a) { this.sel = [a[0], +a.slice(1)]; this.msg = ''; },
-      deal(n) {
-        if (!this.sel) return;
-        const [side, i] = this.sel, k = n === 'all' ? 1e9 : +n, arr = side === 'b' ? S.shops[sh] : P.inv, it0 = arr[i];
-        this.msg = side === 'b' ? buy(e, i, k) : sell(e, i, k);
-        if (this.msg) return;
-        this.hit = { side, i, t: performance.now() }; this.bump = this.hit.t;
-        if (arr[i] !== it0) this.sel = null;   // 那一格賣完或賣光了
-      }
+      deal(n) { if (this.sel) this.go(this.sel[0], this.sel[1], n === 'all' ? 1e9 : +n); }
+    },
+    // 買賣一次：成交回 ''，不然回理由（也寫進 msg）
+    go(side, i, k) {
+      const c0 = this.cur();
+      this.msg = side === 'b' ? buy(e, i, k) : sell(e, i, k);
+      if (this.msg) return this.msg;
+      this.hit = { side, i, t: performance.now() }; this.bump = this.hit.t;
+      if (this.cur() !== c0) this.sel = null;   // 選中的那一格賣完、買光或挪了位置
+      return '';
+    },
+    // 拖曳（drag.js）：店的貨拖到背包＝買、背包拖到店的貨＝賣；一個，按住 Shift 整疊（跟點的規則一樣）。不行的先擋下（跟按鈕變灰一樣，不去試賣贓物）
+    drop(src, dst, go, shift) {
+      const [a, x] = src.split(':'), i = +x, k = shift ? 1e9 : 1;
+      if (a === 'buy' && dst === 'mine') { const s = S.shops[sh][i]; if (!s) return null; if (!go) return canTrade(e) || (buyPrice(e, s.id, s.q) > P.gold ? '銀兩不足。' : ''); return this.go('b', i, k); }
+      if (a === 'sell' && dst === 'shop') { const it = P.inv[i]; if (!it) return null; if (!go) return canTrade(e) || (sellPrice(e, it) ? '' : (it.st && !SHOPS[sh].fence ? `${d.n}：「這東西來路不明吧？我不收。」` : `${SHOPS[sh].n}不收${ITEMS[it.id].n}。`)); return this.go('s', i, k); }
+      return null;
     } });
 }
 // Enter：交易面板裡買賣選中的那一列一件

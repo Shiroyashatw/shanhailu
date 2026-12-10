@@ -135,12 +135,19 @@ function containerPanel(k) {
     render() {
       const it = this.side(), mine = this.sel && this.sel[0] === 'p';
       const note = (c.free ? '<p class="note ok tline">你的客房櫃子。放在這裡的東西不會被沒收。</p>' : owned ? `<p class="note warn tline">${ownerName(c.z)}的東西，拿走被看見就是偷竊${c.holy ? '（廟裡的香油箱）' : ''}。${sleepersIn(c.z) ? '屋裡有人睡著。' : ''}</p>` : '') + (c.evid ? '<p class="note tline">鎮衙的證物箱，收的是差役查扣的東西。</p>' : '');
-      const L = gridHTML(c.items, { act: 'pick', arg: (x, i) => 'c' + i, sel: (x) => it === x }), R = gridHTML(bagList(), { act: 'pick', arg: (x, i) => 'p' + i, sel: (x) => it === x, mark: bagMark });
+      const L = gridHTML(c.items, { act: 'pick', arg: (x, i) => 'c' + i, sel: (x) => it === x, drag: (x, i) => 'c:' + i, zone: 'box' }), R = gridHTML(bagList(), { act: 'pick', arg: (x, i) => 'p' + i, sel: (x) => it === x, mark: bagMark, drag: (x, i) => 'p:' + i, zone: 'mine' });
       const btn = !it ? '' : mine ? [1, 5, 'all'].map(n => optHTML({ act: 'put', arg: n, label: n === 'all' ? '全放入' : '放入 ' + n })).join('') : optHTML({ act: 'take', label: '拿走', cls: owned ? 'crime' : '' });
-      return { title: ODEF[OB[k]].n, cls: 'g2w', body: `${note}${g2HTML(['裡面', '', L], ['你的行囊', '', R])}${gbarHTML(it, btn + optHTML({ act: 'close', label: '關上' }))}` };
+      return { title: ODEF[OB[k]].n, cls: 'g2w', body: `${note}${g2HTML(['裡面', '', L], ['你的背包', '', R])}${gbarHTML(it, btn + optHTML({ act: 'close', label: '關上' }))}` };
     },
     dbl() { if (this.sel[0] === 'c') this.on.take.call(this); else this.on.put.call(this, 1); },
     key(c0) { return pairKey(this, c0, [['c', c.items], ['p', bagList()]]); },
+    // 拖曳（drag.js）：裡面的拖到背包＝拿走（整樣，跟按鈕一樣）；背包的拖進來＝放入一個，按住 Shift 整疊
+    drop(src, dst, go, shift) {
+      const [a, x] = src.split(':'), i = +x;
+      if (a === 'c' && dst === 'mine' && c.items[i]) { if (go) { this.sel = null; takeFrom(k, i); } return ''; }
+      if (a === 'p' && dst === 'box' && bagList()[i]) { if (go) { this.sel = ['p', i]; this.on.put.call(this, shift ? 'all' : 1); this.sel = null; } return ''; }
+      return null;
+    },
     on: { pick(a) { this.sel = [a[0], +a.slice(1)]; },
       take() { const i = this.sel[1]; this.sel = null; takeFrom(k, i); },
       put(n) { const it = bagList()[this.sel[1]]; for (let m = n === 'all' ? it.n : +n; m > 0 && P.inv.includes(it); m--) putInto(k, P.inv.indexOf(it)); if (!P.inv.includes(it)) this.sel = null; } } });

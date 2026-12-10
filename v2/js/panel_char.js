@@ -5,7 +5,7 @@ const FAVOR_C = { hate: 'var(--danger)', cold: '#f0a04b', known: 'var(--good)', 
 const LOAD_C = ['var(--good)', 'var(--paper)', '#f2d45c', 'var(--danger)'];   // 輕快綠、平常白、沉重黃、蹣跚紅
 const INV_TABS = [['all', '全部'], ['gear', '兵甲'], ['food', '吃食'], ['med', '藥'], ['mat', '材料'], ['misc', '雜物']];
 const invTab = (I) => I.slot ? 'gear' : I.t === 'food' ? 'food' : I.t === 'potion' || I.t === 'drug' ? 'med' : I.t === 'material' ? 'mat' : 'misc';
-const DOLL = ['head', 'amulet', 'ring1', 'main', 'chest', 'off', 'gloves', 'belt', 'ring2', 'boots'];
+const DOLL = ['head', 'amulet', 'main', 'off', 'chest', 'gloves', 'ring1', 'ring2', 'belt', 'boots'];   // 裝備格兩欄、左右對稱（V2-PC：拿掉人像）
 // 空裝備格的淡色剪影（V2-YE）：拿那一格代表的物品圖，深色的描邊留成暗藍、其餘塗成兩階淡灰藍，看得出輪廓又不像真的有東西
 const GHOST_IT = { head: 'helm', amulet: 'amulet', ring1: 'ring', ring2: 'ring', main: 'saber', chest: 'leather', off: 'ironshield', gloves: 'gloves', belt: 'belt', boots: 'boots' };
 const GHOSTURL = new Map();
@@ -25,7 +25,7 @@ let PORTRAIT = null;
 function selfPortraitURL() { const lk = plook(); if (!PORTRAIT || PORTRAIT[0] !== lk) { const [c, g] = mkc(96, 96); plDraw(g, lk, 0, 16, 4, 4); PORTRAIT = [lk, c.toDataURL()]; } return PORTRAIT[1]; }   // 全身 4 倍、看得到裝備（plook.js）
 const bar = (f, c) => `<i class="pb"><b style="width:${clamp(f * 100, 0, 100)}%${c ? ';background:' + c : ''}"></b></i>`;
 
-/* ---------- 行囊 ---------- */
+/* ---------- 背包 ---------- */
 function itemActs(it) {
   const I = ITEMS[it.id], a = [];
   if (it.u) a.push(['ident', '鑑定']);   // affix.js
@@ -41,25 +41,47 @@ function itemActs(it) {
 }
 // 雙擊、Enter 的預設動作：裝備／卸下、吃、服用、研讀、打開…（生吃、放上技能欄、丟下不算）
 const defAct = (it) => itemActs(it).find(([a, n]) => a !== 'drop' && a !== 'bar' && n !== '生吃');
+// 拖到裝備格：那一格穿得上這件嗎（戒指兩格都行）
+const eqFits = (id, s) => slotFor(id) === s || (ITEMS[id].slot === 'ring' && /^ring/.test(s));
 function invPanel() {
-  openPanel({ live: 1, tab: 'all', sel: null,
+  openPanel({ live: 1, tab: 'all', sel: null, msg: '',
     rows() { return P.inv.map((it, i) => i).filter(i => this.tab === 'all' || invTab(ITEMS[P.inv[i].id]) === this.tab); },
     selIdx() { return P.inv.findIndex(it => invKey(it) === this.sel); },
     render() {
-      const D = SHL_DATA, [lo, hi] = weaponDmg(), lt = loadTier();
-      const doll = DOLL.map(s => { const id = P.eq[s], it = id && slotIt(s); return `<button class="slot${it ? qCls(it) : ''}" type="button" style="grid-area:${s}" data-act="unslot" data-arg="${s}" title="${D.SLOT_NAMES[s]}${id ? '：' + itemName(it) + (it.af ? '\n' + it.af.map(afText).join('\n') : '') + (uniqOf(it) ? '\n' + SHL_DATA.UNIQUES[uniqOf(it)] : '') : ''}">${id ? `<img src="${itemIconURL(id)}" alt="${itemName(it)}">` : `<img class="ghost" src="${slotGhostURL(s)}" alt="${D.SLOT_NAMES[s]}">`}</button>`; }).join('');   // 裝備格的外框照品級
+      const D = SHL_DATA, [lo, hi] = weaponDmg(), lt = loadTier(), tip = (t) => ` data-g="${GTIP.push([null, t]) - 1}"`;
+      const eqg = DOLL.map(s => { const id = P.eq[s], it = id && slotIt(s), nm = D.SLOT_NAMES[s];
+        return `<div class="eqc"><button class="slot${it ? qCls(it) : ''}" type="button" data-act="unslot" data-arg="${s}" data-drop="eq:${s}"${id ? ` data-drag="eq:${s}" data-g="${GTIP.push([it, '點一下或拖回背包＝卸下']) - 1}"` : tip(`<b>${nm}</b>\n空著。把${nm}拖到這裡穿上`)} aria-label="${nm}">${id ? `<img src="${itemIconURL(id)}" alt="">` : `<img class="ghost" src="${slotGhostURL(s)}" alt="">`}</button><small>${nm}</small></div>`; }).join('');   // 裝備格的外框照品級
       const have = new Set(P.inv.map(it => invTab(ITEMS[it.id])));
       const tabs = INV_TABS.map(([k, n]) => `<button class="tab${k === this.tab ? ' on' : ''}${k !== 'all' && !have.has(k) ? ' dim' : ''}" type="button" data-act="tab" data-arg="${k}">${n}</button>`).join('');
       const si = this.selIdx(), list = this.rows().map(i => P.inv[i]);
-      const grid = gridHTML(list, { act: 'sel', arg: invKey, sel: (it) => it === P.inv[si], mark: bagMark, rows: 6 });
+      const grid = gridHTML(list, { act: 'sel', arg: invKey, sel: (it) => it === P.inv[si], mark: bagMark, rows: 6, drag: (it) => 'inv:' + P.inv.indexOf(it), zone: 'bag' });
       const it = P.inv[si], d = it && defAct(it);
-      const gb = gbarHTML(it, it ? itemActs(it).map(([a, n]) => optHTML({ act: a, label: n, cls: d && d[0] === a && d[1] === n ? 'def' : '' })).join('') : '', it ? '' : '點一格選取，雙擊直接用');
-      return { title: `行囊<small>銀兩 ${P.gold}</small>`, cls: 'wide', body: `<div class="inv">
-<div class="inv-me"><div class="doll"><img class="por" src="${selfPortraitURL()}" alt="你的樣子">${doll}</div>
-<div class="stats"><div><span>攻擊</span>${lo}–${hi}</div><div><span>防禦</span>${armorVal()}</div></div>
-<div class="load"><span>負重</span>${bar(carryNow() / carryCap(), LOAD_C[lt])}<span class="n">${carryNow()}／${carryCap()} 斤</span></div>
-<div class="tier" style="color:${LOAD_C[lt]}">${LOAD_NAME[lt]}</div></div>
-<div class="inv-bag"><div class="tabs">${tabs}</div>${grid}${gb}</div></div>` };
+      const gb = gbarHTML(it, it ? itemActs(it).map(([a, n]) => optHTML({ act: a, label: n, cls: d && d[0] === a && d[1] === n ? 'def' : '' })).join('') : '',
+        this.msg ? `<span class="bad">${esc(this.msg)}</span>` : it ? '' : '點一格選取，雙擊直接用；拖到下方技能列或裝備格', 1);
+      const ic = (k) => `<img src="${icoURL(k)}" alt="">`;
+      const stats = `<div class="ist"><span${tip(`<b>攻擊</b>\n手上兵器一下打 ${lo}–${hi}`)}>${ic('a_attack')}<b>${lo}–${hi}</b></span><span${tip(`<b>防禦</b>\n護甲 ${armorVal()}：挨打少掉的傷害`)}>${ic('a_defend')}<b>${armorVal()}</b></span></div>`
+        + `<div class="iload"${tip(`<b>負重・${LOAD_NAME[lt]}</b>\n${carryNow()}／${carryCap()} 斤。越重走得越慢、越累`)}>${ic('ui_load')}${bar(carryNow() / carryCap(), LOAD_C[lt])}<b style="color:${LOAD_C[lt]}">${Math.round(carryNow())}<small>／${carryCap()}</small></b></div>`;
+      return { title: `背包<small class="igold"><img src="${icoURL('ui_coin')}" alt="銀兩">${P.gold}</small>`, cls: 'bagp', body: `<div class="inv">
+<div class="inv-me"><div class="eqg">${eqg}</div>${stats}</div>
+<div class="inv-bag"><div class="tabs">${tabs}</div>${grid}</div></div>${gb}` };
+    },
+    // 拖曳（drag.js）：背包→技能列（吃的、藥、符）、背包→裝備格＝穿上、裝備格→背包＝卸下；技能列自己的拖曳交給 barDrop
+    drop(src, dst, go) {
+      const [a, x] = src.split(':'), [b, y] = (dst || '').split(':');
+      if (a === 'inv') {
+        const it = P.inv[+x]; if (!it) return null;
+        if (b === 'bar') { if (!barable(it.id)) return `${itemName(it)}放不上技能列：只放吃的、藥、符。`; if (go) { barPut(it.id, +y); this.msg = ''; } return ''; }
+        if (b !== 'eq') return null;
+        if (!eqFits(it.id, y)) return `${itemName(it)}不是穿在${SHL_DATA.SLOT_NAMES[y]}的。`;
+        if (it.u) return `${itemName(it)}還沒鑑定，不能穿。`;
+        if (P.eq[y] === it.id && ivKey(slotIt(y)) === ivKey(it)) return null;   // 已經穿在這一格
+        if (eqCount(it.id, it) >= invCount(it)) return `${itemName(it)}已經穿著了。`;
+        if (!go) return '';
+        if (!equip(it.id, it.q, it, y)) return lastLog();
+        this.msg = ''; return '';
+      }
+      if (a === 'eq') { if (b !== 'bag' || !P.eq[x]) return null; if (go) { unequip(x); this.msg = ''; } return ''; }
+      return undefined;
     },
     act(a) {
       const i = this.selIdx(); if (i < 0) return; const id = P.inv[i].id;
@@ -78,7 +100,7 @@ function invPanel() {
       return true;
     },
     on: {
-      tab(k) { this.tab = k; this.sel = null; }, sel(k) { this.sel = k; },
+      tab(k) { this.tab = k; this.sel = null; this.msg = ''; }, sel(k) { this.sel = k; this.msg = ''; },
       unslot(s) { if (P.eq[s]) { unequip(s); UI.refresh(); } },
       ident() { this.act('ident'); }, equip() { this.act('equip'); }, uneq() { this.act('uneq'); }, use() { this.act('use'); }, bar() { this.act('bar'); }, drop() { this.act('drop'); }
     } });

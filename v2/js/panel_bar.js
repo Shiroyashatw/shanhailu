@@ -52,9 +52,10 @@ const FIXED = {
   x: () => ({ url: icoURL('a_wait'), name: '待機', tip: `<b>待機</b>\n調勻呼吸，疲累 −4。\n<small>後搖 ${actW('wait')}</small>` })
 };
 function cellHTML(v, key, i) {
-  if (!v) return `<button class="sk empty" type="button" data-i="${i}" aria-label="空格 ${key}" tabindex="-1"><kbd>${key}</kbd></button>`;
+  const dz = typeof i === 'number' ? ` data-drop="bar:${i}"` : '';   // 八格都能放東西、有東西的能拖（drag.js barDrop）
+  if (!v) return `<button class="sk empty" type="button" data-i="${i}"${dz} aria-label="空格 ${key}" tabindex="-1"><kbd>${key}</kbd></button>`;
   const cls = (v.q || '') + (v.lock ? ' lock' : '') + (v.n === 0 || v.dim ? ' none' : '') + ((AIM && AIM.i === i) || v.on || (SK_NEW && SK_NEW.i === i && SK_NEW.until > performance.now()) ? ' on' : '');
-  return `<button class="sk${cls}" type="button" data-i="${i}" aria-label="${v.name}（${key}）"><img src="${v.url}" alt=""><kbd>${key}</kbd>`
+  return `<button class="sk${cls}" type="button" data-i="${i}"${dz}${dz && ` data-drag="bar:${i}"`} aria-label="${v.name}（${key}）"><img src="${v.url}" alt=""><kbd>${key}</kbd>`
     + (v.em !== undefined ? `<em>${v.em}</em>` : v.n !== undefined ? `<em>${v.n}</em>` : '') + (v.lock ? `<small>需${v.lock}</small>` : v.cd ? `<b class="cd">${v.cd}</b>` : '') + '</button>';
 }
 function renderSkillBar() {
@@ -64,8 +65,21 @@ function renderSkillBar() {
   h += '<span class="sk-gap"></span>' + cellHTML(FIXED.z(), 'Z', 'z') + cellHTML(FIXED.x(), 'X', 'x');
   htmlIf($('skills'), h); shPlace();
 }
+// 拖曳（drag.js）：格子之間拖＝交換；拖到技能列以外＝拿掉。物品放上來由面板判斷能不能放，放的時候用 barPut
+function barDrop(src, dst, go) {
+  const m = /^bar:(\d+)$/.exec(src); if (!m) return null; const b = P.bar || (P.bar = []), i = +m[1], n = /^bar:(\d+)$/.exec(dst || '');
+  if (i >= b.length) return null;
+  if (go) { if (!n) b.splice(i, 1); else { const j = Math.min(+n[1], b.length - 1); [b[i], b[j]] = [b[j], b[i]]; } }
+  return '';
+}
+// 物品放到第 j 格：已經在列上就跟那一格交換；那一格有東西就換掉；空格接在最後（P.bar 中間沒有洞）
+function barPut(id, j) {
+  const b = P.bar || (P.bar = []), i = b.indexOf(id);
+  if (i >= 0) { j = Math.min(j, b.length - 1); [b[i], b[j]] = [b[j], b[i]]; } else if (j < b.length) b[j] = id; else b.push(id);
+}
 function tipFor(i) { if (i === 'z' || i === 'x') return FIXED[i]().tip; const s = barSlots()[+i]; return s ? slotView(s).tip : ''; }
 function showSkTip(b) {
+  if (DRAG && DRAG.on) return;
   const t = tipFor(b.dataset.i); if (!t) return hideSkTip();
   skTip.innerHTML = t; skTip.style.display = 'block';
   const r = app.getBoundingClientRect(), br = b.getBoundingClientRect();

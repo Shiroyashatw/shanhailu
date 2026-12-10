@@ -57,7 +57,7 @@ const path = require('path');
   await p.keyboard.press('Escape');
 
   // 說明卡：滑過格子出現在面板上、不超出畫面
-  await ev(() => invPanel()); await p.hover('#panel .gc[data-g="0"]');
+  await ev(() => invPanel()); await p.hover('#panel .grid .gc[data-g]');   // 背包的第一格（data-g 0 現在是裝備格的說明）
   ok(await ev(() => { const t = $('gtip'), r = t.getBoundingClientRect(); return t.style.display === 'block' && t.textContent.includes('斤') && r.right <= innerWidth && r.bottom <= innerHeight; }), '說明卡沒出來');
 
   console.log(fail.length ? 'FAIL\n' + fail.join('\n') : 'grid ok');
