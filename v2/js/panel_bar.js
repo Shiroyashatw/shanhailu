@@ -3,7 +3,8 @@
 let SK_NEW = null;   // 剛學會招式的那一格亮幾秒（skill.js learnSk）
 let AIM = null;   // 瞄準中：{ i: 技能欄第幾格, cands: 可選的敵人 }
 const ICOURL = new Map();
-function icoURL(ic) {   // 舊版 SHL_ICONS 的圖（招式、防禦、待機）
+function icoURL(ic) {   // 舊版 SHL_ICONS 的圖（招式、防禦、待機）；sk_ 開頭的是本事圖樣（art_skill.js）
+  if (/^sk_/.test(ic) && wbIcoURL(ic)) return wbIcoURL(ic);
   if (!ICOURL.has(ic) && !SHL_ICONS.raw(ic)) return ITEMS[ic] ? itemIconURL(ic) : icoURL('ui_talk');   // 第二版自有物品（肥鯉之類）沒有舊版圖：用物品圖示
   if (!ICOURL.has(ic)) { const raw = SHL_ICONS.raw(ic), [c, g] = mkc(raw.size, raw.size); PX(g, raw.rows, raw.palette, 0, 0); ICOURL.set(ic, c.toDataURL()); }
   return ICOURL.get(ic);
@@ -21,7 +22,7 @@ function slotView(s) {
   }
   if (s.k === 'ben') {   // 登記表自帶 run 的主動本事（skill.js）
     const D = SKT[s.id], why = skWhy(s.id), cd = (P.cds || {})[s.id] || 0;
-    return { url: icoURL(D.ic || 'ui_talk'), name: D.n, cd, dim: !!why && !cd,
+    return { url: wbSkIco(D), name: D.n, cd, dim: !!why && !cd,
       tip: `<b>${D.n}</b>　<small>${PROF[D.prof].name}・${SK_USE[D.use]}</small>\n${D.d || ''}${D.use === 'field' ? '' : `\n<small>疲累 +${D.fat || 0}・冷卻 ${D.cd || 0} 手・後搖 ${D.hv || 100}</small>`}${why && !cd ? `\n<small style="color:var(--danger)">${why}</small>` : ''}` };
   }
   const n = countItem(s.id), i = invPick(s.id), it = P.inv[i] || { id: s.id }, I = itemOf(it);   // 按下去用的那一疊（game.js invPick：乾淨的、品級低的先用）

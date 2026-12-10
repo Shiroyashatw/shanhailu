@@ -74,32 +74,31 @@ function invPanel() {
 
 /* ---------- 角色 ---------- */
 function charPanel() {
-  openPanel({ live: 1, tab: SHL_DATA.PROF_GROUPS[0].id, attr: null,
+  openPanel({ live: 1, tab: SHL_DATA.PROF_GROUPS[0].id, attr: null, sp: null, wbSel: null,
     render() {
+      if (this.sp) return wbPageView(this);   // 單項熟練的頁（panel_skill.js）
       const D = SHL_DATA;
       const attrs = D.ATTRS.map(a => `<button class="attr${this.attr === a.id ? ' on' : ''}" type="button" data-act="attr" data-arg="${a.id}" data-desc="${esc(a.desc)}"><b class="g">${a.g}</b><span>${a.name}</span><span class="v">${attrVal(a.id)}</span>${bar(P.attrXp[a.id] / attrNeed(a.id))}</button>`).join('');
       const fd = stageOf('food', P.sat), ft = stageOf('fat', P.fat), cd = stageOf('cold', P.cold || 0), lt = loadTier(), hpLow = P.hp < maxHp() * 0.3;
       const col = (c) => c ? ` style="color:${c}"` : '';
       const st = `<div><span>生命</span><b${col(hpLow && 'var(--danger)')}>${Math.max(0, Math.ceil(P.hp))}／${maxHp()}</b></div><div><span>${D.TEXT.map.food}</span><b${col(STAGE_C[fd.color])}>${Math.round(P.sat)} ${fd.name}</b></div><div><span>${D.TEXT.map.fat}</span><b${col(STAGE_C[ft.color])}>${Math.round(P.fat)} ${ft.name}</b></div><div><span>${D.TIME_STR.stat.cold}</span><b${col(STAGE_C[cd.color])}>${Math.round(P.cold || 0)} ${cd.name}</b></div><div><span>負重</span><b${col(lt >= 2 && LOAD_C[lt])}>${LOAD_NAME[lt]}</b></div>`
         + ['huiyao'].concat(S.favorT && S.favorT.duyin ? ['duyin'] : []).map(t => `<div title="${esc(FV_STR.note.replace('{place}', townName(t)).replace('{call}', favorCallWord(t)))}"><span>${townName(t)}</span><b${col(FAVOR_C[favorTier(t)])}>${FV_STR.tier[favorTier(t)]}</b></div>`).join('');   // 渡陰關的好感到過才列（V2-DA）
-      const tabs = profTabs().concat(GUILD_TAB, NPC_TABS).map(g => `<button class="tab${g.id === this.tab ? ' on' : ''}" type="button" data-act="tab" data-arg="${g.id}">${g.name}</button>`).join('');
-      // 熟練清單：境界名＋等級；到了門檻自己會的本事（skill.js 本事表）列出下一條與已會的；已會的招式可以放上、取下技能列
-      const skTxt = (k) => (k.tech ? `招式〈${k.n}〉` : `${k.n}：${k.d}`), skBtn = (k) => { const key = k.kind === 'act' && skBarKey(k); return key ? ` <button class="mini" type="button" data-act="mbar" data-arg="${key}">${onBar(key) ? '從技能列取下' : '放上技能列'}</button>` : ''; };
-      const profs = D.PROFS.filter(p => p.grp === this.tab && (P.prof[p.id].lv > 0 || P.prof[p.id].xp > 0 || skOf(p.id).some(k => k.tech))).map(p => {   // 帶招式的熟練 0 也列：看得到練到幾會學到什麼
-        const s = P.prof[p.id], ks = skOf(p.id).filter(k => k.way === 'self' && !k.hid), next = ks.find(k => k.lv > s.lv && !hasSk(k.id));
-        return `<div class="prof"><b>${p.name}</b><span class="v">${profRank(s.lv)} ${s.lv}</span>${bar(s.lv >= 100 ? 1 : s.xp / profNeed(s.lv))}${next ? `<small class="nx">${next.lv}：${skTxt(next)}</small>` : ''}${ks.filter(k => hasSk(k.id)).map(k => `<small class="got">✓ ${k.lv}：${skTxt(k)}${skBtn(k)}</small>`).join('')}</div>`;
-      }).join('') + (this.tab === 'shu' ? magicTabHTML() : this.tab === 'guild' ? guildTabHTML() : this.tab === 'chron' ? chronTabHTML() : this.tab === 'rumor' ? rumorListHTML() : '') || '<div class="empty">這一類的本事還沒練過。</div>';
+      const tabs = WB_TABS().concat(GUILD_TAB, NPC_TABS).map(g => `<button class="tab${g.id === this.tab ? ' on' : ''}" type="button" data-act="tab" data-arg="${g.id}">${g.name}</button>`).join('');
+      // 熟練分頁：一項一張小卡（panel_skill.js），點了進那一項的頁；其餘分頁照舊
+      const profs = (wbIsTab(this.tab) ? wbOverHTML(this) : this.tab === 'guild' ? guildTabHTML() : this.tab === 'chron' ? chronTabHTML() : this.tab === 'rumor' ? rumorListHTML() : '') || '<div class="empty">這一類的本事還沒練過。</div>';
       const desc = this.attr ? ATTR[this.attr].desc : '把滑鼠移到素質上，或點一下，看它管什麼。';
-      return { title: `${esc(P.name)}<small>${D.ORIGINS[0].name}・善惡 ${karmaName(P.karma)}${P.wanted ? '・' + tierName() : ''}</small>`, cls: 'wide', body: `<div class="cp">
+      return { title: `${esc(P.name)}<small>${D.ORIGINS[0].name}・善惡 ${karmaName(P.karma)}${P.wanted ? '・' + tierName() : ''}</small>`, cls: 'wide wbw', body: `<div class="cp">
 <div><div class="sec">素質</div><div class="attrs">${attrs}</div><div class="sec">狀態</div><div class="stats">${st}</div>${sickCharHTML()}<p class="note cp-desc">${desc}</p></div>
 <div><div class="tabs">${tabs}</div><div class="list profs">${profs}</div></div></div>
 <p class="note">本事是做出來的：做什麼，什麼就會長。</p>` };
     },
-    key(c) {
-      const G = profTabs().concat(GUILD_TAB, NPC_TABS), t = G.findIndex(g => g.id === this.tab), n = c === 'ArrowRight' || c === 'KeyD' ? 1 : c === 'ArrowLeft' || c === 'KeyA' ? -1 : 0;
-      if (!n) return false; this.tab = G[(t + n + G.length) % G.length].id; renderPanel(); return true;
+    key(c) {   // 熟練頁、熟練小卡吃方向鍵；Tab 換分頁（別的分頁左右鍵也換）
+      if (this.sp) return wbPageKey(this, c);
+      if (wbIsTab(this.tab) && wbOverKey(this, c)) return true;
+      const G = WB_TABS().concat(GUILD_TAB, NPC_TABS), t = G.findIndex(g => g.id === this.tab), n = c === 'Tab' || c === 'ArrowRight' || c === 'KeyD' ? 1 : c === 'ArrowLeft' || c === 'KeyA' ? -1 : 0;
+      if (!n) return false; this.tab = G[(t + n + G.length) % G.length].id; this.wbSel = null; renderPanel(); return true;
     },
-    on: { tab(k) { this.tab = k; }, attr(k) { this.attr = k; }, mbar(k) { barToggle(k); UI.refresh(); }, sit() { closePanel(); sitQi(); } } });
+    on: Object.assign({ tab(k) { this.tab = k; this.wbSel = null; }, attr(k) { this.attr = k; }, sit() { closePanel(); sitQi(); } }, WB_ON) });
 }
 // 滑過素質時把說明放到欄底（不重畫整個面板）
 panelEl.addEventListener('mouseover', (ev) => { const r = ev.target.closest('[data-desc]'), d = panelEl.querySelector('.cp-desc'); if (r && d) d.textContent = r.dataset.desc; });

@@ -34,13 +34,9 @@ function magicTags() {
 }
 
 /* ---------- 角色面板「術」頁 ---------- */
+// 術分頁上方的打坐（V2-WB：會的術與技能改到熟練頁裡看、放上技能列）
 function magicTabHTML() {
-  const row = (key, ic, name, sub, desc) => `<div class="it"><img src="${icoURL(ic)}" alt=""><span>${name} <small>${sub}</small><br><small>${esc(desc)}</small></span><span></span>`
-    + (key ? `<button class="mini" type="button" data-act="mbar" data-arg="${key}">${onBar(key) ? '從技能欄取下' : '放上技能欄'}</button>` : '<span></span>') + '</div>';
-  const sp = P.spells.map(id => row('sp:' + id, SP[id].ic, SP[id].name, SCHOOL_NAME[SP[id].school], SP[id].desc));
-  const sk = P.skills.map(k => { const K = SHL_DATA.SKILLS[k]; return row(SKILL_TECH[k] ? 'sk:' + k : '', K.ic, K.name, K.kind === '被' ? '被動' : '主動', K.desc); });
-  const sit = qiOn() ? `<div class="acts">${optHTML({ act: 'sit', label: '打坐', extra: `1 小時・氣 +${Math.round(MG.REGEN.sit * 100 * (hasSkill('xi') ? MG.REGEN.sitXi : 1))}%・疲累 −3` })}</div><p class="note">氣 ${Math.floor(P.qi)}／${maxQi()}：醒著每小時 +0.5、睡床回滿、露宿 +50%（沒火 30%）、打鬥中待機 +2。</p>` : '';
-  return `${sit}<div class="sec" style="margin-top:6px">會的術與技能</div>${sp.concat(sk).join('')}`;
+  return qiOn() ? `<div class="acts">${optHTML({ act: 'sit', label: '打坐', extra: `1 小時・氣 +${Math.round(MG.REGEN.sit * 100 * (hasSkill('xi') ? MG.REGEN.sitXi : 1))}%・疲累 −3` })}</div><p class="note">氣 ${Math.floor(P.qi)}／${maxQi()}：醒著每小時 +0.5、睡床回滿、露宿 +50%（沒火 30%）、打鬥中待機 +2。</p>` : '';
 }
 
 /* ---------- 吟唱自己往前走：每 0.38 秒一小段，開著面板時停 ---------- */
