@@ -68,7 +68,7 @@ function cultFx(now, pass) {
   if (e !== P || !cultKneeling()) return DE0(e, p, now);
   const sx = Math.round(p[0] * 16 - camx), sy = Math.round(p[1] * 16 - camy), spr = charSprite(PLOOK), bow = ((now / 900) | 0) % 2;
   R(vg, 'rgba(20,16,30,.3)', sx + 1, sy + 13, 14, 2);
-  vg.drawImage(spr, 0, 0, 16, 11, sx, sy + 2 + bow, 16, 11);
+  vg.drawImage(spr, 0, 0, 16, 11, sx, sy + 2 + bow, 16, 11); const tp = charTop(PLOOK); if (tp) vg.drawImage(tp, sx, sy + 2 + bow - tp.h);   // 高過一格的（art_char.js）
   R(vg, OUT, sx + 1, sy + 12, 14, 2); R(vg, PLOOK.cloth || '#5a5048', sx + 2, sy + 12, 12, 1);
 }; }
 

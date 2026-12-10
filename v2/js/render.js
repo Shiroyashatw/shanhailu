@@ -203,7 +203,8 @@ function drawEnt(e, p, now) {
   if (!isP && e.st === 's' && (OB[K(e.x, e.y)] === O.BED || OB[K(e.x, e.y)] === O.BEDROLL || OB[K(e.x, e.y)] === O.MAT)) { vg.drawImage(charSprite(look), 0, 0, 16, 9, sx, sy + (OB[K(e.x, e.y)] === O.BED ? -5 : 1), 16, 9); return; }   // 睡著只露出頭（鋪蓋是 stall.js 的）
   if (e._seed === undefined) e._seed = Math.random() * 1000;
   const ap = taPose(e, now);   // 做事的動作：拿工具、前傾下蹲（anim.js）
-  const spr = look.mist ? mistSprite(look.mist, now / 240 + (e._seed || 0)) : charSprite(look, ap ? ap.t.up : e.up);   // 紅霧妖會飄（art_mist.js）
+  const bl = ap && look.hand ? chNoHand(look) : look;   // 做事時手上的工具由 taDraw 畫，不畫 hand（SPEC-V2-LOOK 3.3）
+  const spr = look.mist ? mistSprite(look.mist, now / 240 + (e._seed || 0)) : charSprite(bl, ap ? ap.t.up : e.up), top = look.mist ? null : charTop(bl, ap ? ap.t.up : e.up);   // 紅霧妖會飄（art_mist.js）；top：斗笠、髮髻、槍尖這些高過一格的（art_char.js）
   if (!isP) seeRing(e, sx, sy, now);   // 腳下的敵意圈（see.js）
   R(vg, 'rgba(20,16,30,.28)', sx + 3, sy + 13, 10, 2); R(vg, 'rgba(20,16,30,.28)', sx + 4, sy + 15, 8, 1);
   const bob = !ap && !ANIM.has(e.id) && e.st !== 's' && (((now + e._seed * 7) / 480) | 0) % 2 ? 1 : 0;
@@ -212,10 +213,12 @@ function drawEnt(e, p, now) {
   if (isP && P.shadow > 0) vg.globalAlpha = .55;
   const mv = ANIM.get(e.id), L = spr.legs;
   vg.save(); if ((ap ? ap.t.fx : e.fx) < 0) { vg.translate(sx + 16, dy); vg.scale(-1, 1); } else vg.translate(sx, dy);
+  if (top) vg.drawImage(top, ap ? ap.fr[3] : 0, (ap ? ap.fr[4] : 0) - top.h);
   if (L && mv && mv.type === 'move') {   // 走路:左右腳交替抬起
     const ph = ((now - mv.t0) / mv.dur < .5 ? 0 : 1) ^ ((e.x + e.y) & 1);
     vg.drawImage(spr, 0, 0, 16, L, 0, 0, 16, L);
-    vg.drawImage(spr, 0, L, 8, 16 - L, 0, L - (ph ? 0 : 1), 8, 16 - L); vg.drawImage(spr, 8, L, 8, 16 - L, 8, L - (ph ? 1 : 0), 8, 16 - L);
+    vg.drawImage(spr, 3, L, 5, 16 - L, 3, L - (ph ? 0 : 1), 5, 16 - L); vg.drawImage(spr, 8, L, 5, 16 - L, 8, L - (ph ? 1 : 0), 5, 16 - L);
+    vg.drawImage(spr, 0, L, 3, 16 - L, 0, L, 3, 16 - L); vg.drawImage(spr, 13, L, 3, 16 - L, 13, L, 3, 16 - L);   // 兩側（手上的桿子、腰上掛的）不跟著腳抬
   } else if (ap && !look.mist && !look.spr) taDraw(spr, ap, look); else vg.drawImage(spr, 0, 0);
   vg.restore();
   vg.globalAlpha = 1;
