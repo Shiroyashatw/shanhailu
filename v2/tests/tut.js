@@ -110,9 +110,9 @@ const SHOT = path.resolve(__dirname, '../../shots');
   // 7. 客店歇腳：走到大娘身邊她就交代；屋裡按 R 坐一個時辰
   r = await ev(() => { const w = TT.e('xk_innwife'); TT.near(w.x, w.y); UI.refresh(); const a = S.tut.ph; const t0 = S.t; rest(); return Object.assign(TT.st(), { a, dt: S.t - t0, pan: !!PANEL }); });
   ok(r.a === 'do' && r.dt === 60 && !r.pan && r.i === 8, '大娘交代歇腳；客店裡按 R 直接坐一個時辰（不開露宿選單） ' + JSON.stringify(r));
-  // 8. 村長自己走過來，說灰窯鎮的事、給盤纏
-  r = await ev(() => { const c = TT.e('xk_chief'), d0 = mdist(c, P); TT.wait(200, () => mdist(c, P) <= 1); const d = mdist(c, P); const g0 = P.gold; interactPanel(c); headClose();
-    return Object.assign(TT.st(), { d0, d, dg: P.gold - g0 }); });
+  // 8. 村長自己走過來，說灰窯鎮的事、給盤纏（到斜對角也算到：貼不上來時他不繞圈）
+  r = await ev(() => { const c = TT.e('xk_chief'), d0 = mdist(c, P); const cheb = () => Math.max(Math.abs(c.x - P.x), Math.abs(c.y - P.y)); TT.wait(200, () => cheb() <= 1); const d = cheb(), at = [P.x, P.y, c.x, c.y]; const g0 = P.gold; interactPanel(c); headClose();
+    return Object.assign(TT.st(), { d0, d, at, dg: P.gold - g0 }); });
   await p.waitForTimeout(100);
   const chiefTxt = await ev(() => PANEL ? panelEl.textContent : '');
   ok(r.d <= 1 && r.i === 9 && r.dg === 10 && /委託榜/.test(chiefTxt) && /H/.test(chiefTxt), `村長從 ${r.d0} 格外走過來，說委託榜、行會、驛站、按 H，給 10 兩 ` + JSON.stringify(r) + chiefTxt.slice(0, 80));
