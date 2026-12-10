@@ -10,7 +10,7 @@ const path = require('path');
   p.on('pageerror', e => errs.push(e.message));
   p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
   await p.goto('file://' + path.resolve(__dirname, '../index.html'));
-  await p.waitForTimeout(500);
+  await p.waitForFunction(() => typeof S !== 'undefined' && S && P);
   const r = await p.evaluate(() => {
     const fail = [], ok = (c, m) => { if (!c) fail.push(m); }, out = {};
     const fresh = () => { window.WX_FORCE = null; window.FISH_FORCE = null; SHL_TIME._force({}); newGame(); closePanel(); S.ents = S.ents.filter(e => e.k !== 'mon'); };
@@ -50,7 +50,7 @@ const path = require('path');
       fresh(); camp(); S.t = (3 * 30 + 9) * 1440 + 23 * 60; SHL_TIME._force({ wx: 'snow' }); P._camp = 1;
       const c0 = coldRate(); learn('ying_h1'); const c1 = coldRate(); P._camp = 0;
       ok(c0 > 0 && c1 <= 0, '露宿受寒沒擋 ' + [c0, c1]);
-      fresh(); camp(); S.t = (3 * 30 + 9) * 1440 + 15 * 60; window.WX_FORCE = { event: 'blizzard', phase: 'strike', day: 1 }; SHL_TIME.weatherHere(S.t); WXT = -1; bzSync();
+      fresh(); camp(); S.t = (3 * 30 + 9) * 1440 + 15 * 60; window.WX_FORCE = { event: 'blizzard', phase: 'strike', day: 1, wind: 2 };   // 風固定大風：開局種子抽到狂風（≥3）是另一條「狂風生不起火」，天當被不管那條 SHL_TIME.weatherHere(S.t); WXT = -1; bzSync();
       addItem('wood', 2); addItem('tinder', 1); ok(bzPh() === 'strike' && lightInfo().block, '暴風雪沒擋生火');
       learn('ying_h1'); ok(!lightInfo().block, '天當被暴風雪還生不起火');
       window.WX_FORCE = null;
@@ -100,7 +100,8 @@ const path = require('path');
       if (!at) { gotoMap('zhangze', 50, 40); for (let y = 3; y < MH - 3 && !at; y++) for (let x = 3; x < MW - 3; x++) if (!inTown(x, y) && passable(x, y) && !OB[K(x, y)] && wetGround(GR[K(x, y)]) && BIN[K(x, y)] < 0 && ZN[K(x, y)] < 0) { at = [x, y]; break; } }
       ok(at, '找不到濕地'); if (!at) return; P.x = at[0]; P.y = at[1]; S.t = (1 * 30 + 9) * 1440 + 22 * 60; SHL_TIME._force({ wx: 'rain' });
       const t0 = S.t; campSleep(); ok(S.t === t0, '沒學就睡得下濕地');
-      learn('ying_h2'); campSleep(); ok(S.t > t0 + 60, '學了還睡不下濕地 ' + logs());
+      learn('ying_h2'); const cr = campRisk; campRisk = () => 0; try { campSleep(); } finally { campRisk = cr; }   // 夜警照機率把人半夜叫醒（睡不滿一小時）：這裡只看睡不睡得下
+      ok(S.t > t0 + 60, '學了還睡不下濕地 ' + logs());
       ok(campBan(P.x, P.y), '學了水裡的一夜，濕地卻能生火了');
       sickFix(); P.sick.acc.wet = 0; P.sick.wetDay = 0; P._camp = 1; for (let i = 0; i < 200; i++) sickTick({}); P._camp = 0;
       ok(!P.sick.acc.wet && !P.sick.cur.fenghan, '露宿淋雨還累積濕');

@@ -11,7 +11,7 @@ const path = require('path');
   p.on('pageerror', e => errs.push(e.message));
   p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
   await p.goto('file://' + path.resolve(__dirname, '../index.html'));
-  await p.waitForTimeout(500);
+  await p.waitForFunction(() => typeof S !== 'undefined' && S && P);
   const shot = async (name, ms) => { if (shots) { await p.waitForTimeout(ms === undefined ? 400 : ms); await p.screenshot({ path: path.join(shots, name) }); } };
   const ev = (fn, a) => p.evaluate(fn, a);
   const fail = [], out = {};

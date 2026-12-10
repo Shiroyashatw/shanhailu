@@ -12,7 +12,7 @@ const SHOT = '/tmp/v2ta'; fs.mkdirSync(SHOT, { recursive: true });
   const errs = [], fail = [], out = {}, ok = (c, m) => { if (!c) fail.push(m); };
   p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
   p.on('pageerror', e => errs.push('PAGEERR ' + e.message));
-  await p.goto(url); await p.waitForTimeout(600);
+  await p.goto(url); await p.waitForFunction(() => typeof S !== 'undefined' && S && P);
   const ev = (f, a) => p.evaluate(f, a);
   await ev(() => {
     closePanel(); S.ents = S.ents.filter(e => e.k !== 'mon'); S.t = 10 * 1440 + 10 * 60;
@@ -37,19 +37,19 @@ const SHOT = '/tmp/v2ta'; fs.mkdirSync(SHOT, { recursive: true });
   const c0 = await ev(() => { T.at(); addItem('axe2h', 1); window.TT0 = S.t; window.DONE = 0; const c = (SND.state().cnt || {}).chop || 0;
     actRing(60, '砍樹', () => { DONE = 1; passTime(60, {}); }); return { c, now: animNow() }; });
   ok(c0.now && c0.now.anim === 'chop' && c0.now.tool === 'axe', '砍樹時沒有拿斧頭 ' + JSON.stringify(c0.now));
-  await p.waitForTimeout(450);
+  await p.waitForFunction(() => animNow() && animNow().hits >= 1 && TA_PT.length > 0, null, { timeout: 10000 }).catch(() => {});   // 等條件不等毫秒：機器忙時畫面跑得慢
   out.mid = await ev(() => ({ now: animNow(), pt: TA_PT.length }));
   await p.screenshot({ path: SHOT + '/chop.png' });
   ok(out.mid.now && out.mid.now.hits >= 1, '跑條期間沒有擊中 ' + JSON.stringify(out.mid.now));
   ok(out.mid.pt > 0, '擊中後沒有碎屑');
-  await p.waitForTimeout(900);
+  await p.waitForFunction(() => !ACT, null, { timeout: 10000 }).catch(() => {});
   out.chopEnd = await ev((c) => ({ now: animNow(), act: !!ACT, done: DONE, dt: S.t - TT0, snd: ((SND.state().cnt || {}).chop || 0) - c }), c0.c);
   ok(!out.chopEnd.act && out.chopEnd.now === null && out.chopEnd.done, '跑完沒收 ' + JSON.stringify(out.chopEnd));
   ok(out.chopEnd.snd >= 1, '砍樹沒有擊中音');
   ok(out.chopEnd.dt === 60, '砍樹經過的時間不是 60 分 ' + out.chopEnd.dt);
   // 同樣 60 分、推不出動作的標籤：經過的時間一樣
   await ev(() => { T.at(); window.TT0 = S.t; actRing(60, '發呆', () => passTime(60, {})); window.NOANIM = animNow(); });
-  await p.waitForTimeout(1300);
+  await p.waitForFunction(() => !ACT, null, { timeout: 10000 }).catch(() => {});
   out.plain = await ev(() => ({ now: NOANIM, dt: S.t - TT0, act: !!ACT }));
   ok(out.plain.now === null && !out.plain.act && out.plain.dt === 60, '沒有動畫的跑條不一樣 ' + JSON.stringify(out.plain));
   await ev(() => takeItems('axe2h', 1));
@@ -114,15 +114,16 @@ const SHOT = '/tmp/v2ta'; fs.mkdirSync(SHOT, { recursive: true });
   // 9. 製作面板：按「做」→ 面板收起、在灶前演攪煮、跑條不超過一秒、時間不先動；跑完開回同一個面板、留在同一張方子上、經過的時間跟 ACT_FAST 一樣
   const setup = () => ev(() => {
     closePanel(); ACT = null; S.ents = S.ents.filter(e => e.k !== 'mon'); P.gold = 500; addItem('meat', 2);
-    let at = null; for (let k = 0; k < MW * MH && !at; k++) if (OB[k] === O.FURNACE && ZN[k] === BIDX.hy_inn) { const x = k % MW, y = (k / MW) | 0; for (const [dx, dy] of DIRS) if (passable(x + dx, y + dy) && !entAt(x + dx, y + dy)) { at = [x, y, x + dx, y + dy]; break; } }
-    P.x = at[2]; P.y = at[3]; objBump(at[0], at[1]); PANEL.on.rec.call(PANEL, 'r_ra'); renderPanel();
+    let at = null; for (let k = 0; k < MW * MH && !at; k++) if (OB[k] === O.FURNACE && ZN[k] === BIDX.hy_inn) { const x = k % MW, y = (k / MW) | 0; for (const [dx, dy] of DIRS) if (passable(x + dx, y + dy)) { at = [x, y, x + dx, y + dy]; break; } }
+    P.x = at[2]; P.y = at[3]; const blk = entAt(P.x, P.y); if (blk) placeNear(blk, P.x, P.y);   // 灶前只有一格能站：站著的人請到旁邊
+    objBump(at[0], at[1]); PANEL.on.rec.call(PANEL, 'r_ra'); renderPanel();
     window.TT0 = S.t; window.PN0 = PANEL; return { pl: craftPlan(PANEL.c).hours * 60, at };
   });
   const cs = await setup();
   await p.click('#panel [data-act="make"]'); await p.waitForTimeout(150);
   out.craftMid = await ev(() => ({ panel: !!PANEL, now: animNow(), dur: ACT && ACT.dur, dt: S.t - TT0, tx: ACT && ACT.ta && [ACT.ta.tx, ACT.ta.ty] }));
   ok(!out.craftMid.panel && out.craftMid.now && out.craftMid.now.anim === 'cook' && out.craftMid.dur <= 1000 && out.craftMid.dt === 0 && String(out.craftMid.tx) === String(cs.at.slice(0, 2)), '製作時沒有收起面板在灶前演 ' + JSON.stringify(out.craftMid));
-  await p.waitForTimeout(1000);
+  await p.waitForFunction(() => !ACT && PANEL, null, { timeout: 10000 }).catch(() => {});
   out.craftEnd = await ev(() => ({ same: PANEL === PN0, act: !!ACT, dt: S.t - TT0, n: countItem('ration'), rec: !!document.querySelector('#panel .tab.on[data-act="rec"][data-arg="r_ra"]'), msg: PANEL && PANEL.msg }));
   ok(out.craftEnd.same && !out.craftEnd.act && out.craftEnd.dt === cs.pl && out.craftEnd.n >= 1 && out.craftEnd.rec && /做成/.test(out.craftEnd.msg), '做完沒開回原面板或時間不對 ' + JSON.stringify(out.craftEnd));
   await setup(); await ev(() => { window.ACT_FAST = true; });

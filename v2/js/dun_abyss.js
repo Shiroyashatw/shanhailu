@@ -75,7 +75,7 @@ function jkBuild(f) {
   if (f === 3 && F.boss) { const [x, y] = cellXY(F.boss); OB[K(x - 1, y - 1)] = O.JK_ALTAR; OB[K(x, y - 1)] = O.WIDE; }   // 祭壇層正中的石祭台
   at(F.up, f === 1 ? O.JK_OUT : O.JK_UP);
   if (f < 3 && F.down) at(F.down, O.JK_DN);
-  if (f === 3 && st.open && F.next) at(F.next, O.JK_DN);
+  if (f === 3 && st.open) at(F.next || F.boss, O.JK_DN);   // 王房旁沒有實格可打通時（next 是 null），王房本身就是往下的樓梯
   for (const rm of F.rooms) if (rm.k === 'chest') OB[chestK(rm)] = O.CHEST;
   for (const rm of evRooms(F)) { const w = x0.rs(rm).wall; if (w) OB[chestK({ x: w[0], y: w[1] })] = O.CHEST; }
   const gr = F.rooms.find(r => r.k === 'gather');
@@ -152,7 +152,7 @@ function jkOut() { gotoMap('fuzhao', ...JK_OUTAT); log('你順著裂口的石階
     if (g === 4 && !jkFS(4).been) { jkFS(4).been = 1; log('越往下，水越黑。石壁上的血跡還是濕的。這裡的東西比上面的更兇。', 'bad'); }
   };
   if (o === O.JK_OUT) return UI.choice('出口', '濕滑的石階通到崖上的裂口。', [['爬回地面', () => { passTime(10, { safe: 1 }); if (!S.over) jkOut(); }]]);
-  if (o === O.JK_UP) return UI.choice('上樓梯', '往上一層，回到' + JK_FN[f - 2] + '。', [['上到' + JK_FN[f - 2], go(f - 1, f === 4 ? jkLayout(3).next : jkLayout(f - 1).down)]]);
+  if (o === O.JK_UP) return UI.choice('上樓梯', '往上一層，回到' + JK_FN[f - 2] + '。', [['上到' + JK_FN[f - 2], go(f - 1, f === 4 ? jkLayout(3).next || jkLayout(3).boss : jkLayout(f - 1).down)]]);
   if (o === O.JK_DN) return UI.choice('下樓梯', f === 3 ? '王房旁塌開的石壁後面，一道石階往更深的黑水裡去。' : '石階往下，水聲越來越近。', [['下到' + JK_FN[f], go(f + 1, jkLayout(f + 1).up)]]);
 }; }
 const jkStair = (act) => () => ({ how: '走上去', act, t: '', st: '', off: false });

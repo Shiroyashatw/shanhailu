@@ -83,7 +83,7 @@ function rkBuild(f) {
   if (f === RK_CORE && F.boss) { const [x, y] = cellXY(F.boss); OB[K(x - 1, y - 1)] = O.RK_GFEATHER; OB[K(x, y - 1)] = O.WIDE; }   // 神墜處正中的斷羽
   at(F.up, f === 1 ? O.RK_OUT : O.RK_UP);
   if (f !== RK_CORE && f < RK_ALL && F.down) at(F.down, O.RK_DN);
-  if (f === RK_CORE && st.open && F.next) at(F.next, O.RK_DN);
+  if (f === RK_CORE && st.open) at(F.next || F.boss, O.RK_DN);   // 王房旁沒有實格可打通時（SHL_DUNGEN 的 next 是 null），王房本身就是往下的路
   for (const rm of F.rooms) if (rm.k === 'chest') OB[chestK(rm)] = O.CHEST;
   for (const rm of evRooms(F)) { const w = x0.rs(rm).wall; if (w) OB[chestK({ x: w[0], y: w[1] })] = O.CHEST; }
   rkGRooms(F).forEach((gr, i) => { if (st.g[i] === undefined) st.g[i] = gr.d.left; const k = roomK(gr); OB[k] = gr.d.kind === 'ore' ? O.RK_RELIC : O.RK_MOSS; OVAR[k] = st.g[i] > 0 ? 0 : 1; });
@@ -169,7 +169,7 @@ function nhRescued() { const st = nhSt(); st.fav++; log(`撿骨師那邊會記�
     if (g === RK_CORE + 1 && !rkFS(g).been) { rkFS(g).been = 1; log('岩壁上的層理到這裡就沒了，四面都是霧。這裡的東西比上面的更兇。', 'bad'); }
   };
   if (o === O.RK_OUT) return UI.choice('出口', '遠征軍釘的木樁一路往上，通到南緣的棧道。', [['爬回地面', () => { passTime(10, { safe: 1 }); if (!S.over) rkOut(); }]]);
-  if (o === O.RK_UP) return UI.choice('上去的路', '往上一層，回到' + RK_FN[f - 2] + '。', [['上到' + RK_FN[f - 2], go(f - 1, f === RK_CORE + 1 ? rkLayout(RK_CORE).next : rkLayout(f - 1).down)]]);
+  if (o === O.RK_UP) return UI.choice('上去的路', '往上一層，回到' + RK_FN[f - 2] + '。', [['上到' + RK_FN[f - 2], go(f - 1, f === RK_CORE + 1 ? rkLayout(RK_CORE).next || rkLayout(RK_CORE).boss : rkLayout(f - 1).down)]]);
   if (o === O.RK_DN) return UI.choice('下去的路', f === RK_CORE ? '斷羽後面的岩壁塌開了，一道裂縫往更深的霧裡去。' : '岩縫往下，紅霧從底下湧上來。', [['下到' + RK_FN[f], go(f + 1, rkLayout(f + 1).up)]]);
 }; }
 ODEF[O.RK_OUT].hint = () => ({ how: '走上去', act: '爬回地面', t: '', st: '', off: false });

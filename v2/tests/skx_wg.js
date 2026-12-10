@@ -10,7 +10,7 @@ const path = require('path');
   p.on('pageerror', e => errs.push(e.message));
   p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
   await p.goto('file://' + path.resolve(__dirname, '../index.html'));
-  await p.waitForTimeout(500);
+  await p.waitForFunction(() => typeof S !== 'undefined' && S && P);
   const r = await p.evaluate(() => {
     const fail = [], ok = (c, m) => { if (!c) fail.push(m); }, out = {};
     const R0 = Math.random, RW = wgRnd;
@@ -74,7 +74,8 @@ const path = require('path');
     out.dawn = [dawnRun(0), dawnRun(1)]; ok(out.dawn[0] < 8 && out.dawn[1] === 30, '晨露不對 ' + out.dawn);
 
     // 5. 採不傷根：採過的那一處，隔天多長一株
-    const rootRun = (has) => { fresh(); P.prof.cai.lv = 0; if (has) learn('cai_gen'); wgRnd = () => 0; const k = atNode('herb'); doGather(k, 1); S.t += 1440; delete S.nodes[k]; S.log.length = 0; doGather(k, 1); return /採不傷根/.test(logs()); };
+    // 頭一次採偶爾「驚動了毒蟲」：隔天附近有敵人就採不了，先清掉
+    const rootRun = (has) => { fresh(); P.prof.cai.lv = 0; if (has) learn('cai_gen'); wgRnd = () => 0; const k = atNode('herb'); doGather(k, 1); S.t += 1440; delete S.nodes[k]; S.log.length = 0; for (const e of S.ents) if (e.k === 'mon') e.dead = 1; doGather(k, 1); return /採不傷根/.test(logs()); };
     ok(!rootRun(0) && rootRun(1), '採不傷根沒多長一株');
 
     // 6. 嚐百草：採到沒認全藥性的藥材當場認出一種

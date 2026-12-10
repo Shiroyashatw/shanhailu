@@ -42,7 +42,7 @@ delete global.window;
     S.black.hunt = 1; dyMapSync();
     ok(OB[K(16, 60)] === O.GDOOR && ODEF[O.GDOOR].hint(K(16, 60), 16).st === '黑水不讓你進', '黑水在追你還能進骰坊');
     delete S.black.hunt; dyMapSync();
-    P.x = 16; P.y = 62; for (let i = 0; i < 40; i++) endTurn();
+    P.x = 13; P.y = 67; for (let i = 0; i < 40; i++) endTurn();   // 站屋角等人到齊：站在門內那格（16,62）會被進出的客人借過、換到門外
     ok(inRoom('dy_dice') && regionName(P.x, P.y).includes('骰坊'), '進不了骰坊 ' + regionName(P.x, P.y));
     const c = casX();
     out.seats = c.seats.map(s => s && s.name + ':' + s.kind);

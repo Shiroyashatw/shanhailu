@@ -22,8 +22,14 @@ const url = 'file://' + path.resolve(__dirname, '../index.html'), SHOTS = path.r
   const shot = async (n) => { await p.waitForTimeout(250); await p.screenshot({ path: path.join(SHOTS, `festloc2_${n}.png`) }); };
   const ev = (f, a) => p.evaluate(f, a);
   const at = (s, d, h) => (s * 30 + d - 1) * 1440 + Math.round(h * 60);
+  // 擺設原位有人站著會擺到旁邊一格（fest_local.js flDeco）：flAt 找它真正擺在哪；flHit 連人一起挪過去再撞
+  await ev(() => {
+    window.flAt = (x, y) => { const d = FLX[flHere()].deco.find(q => q[0] === x && q[1] === y);
+      return [[x, y], [x, y + 1], [x - 1, y], [x + 1, y], [x, y - 1]].find(([a, b]) => FL_KS.some(([k, o]) => k === K(a, b) && o === d[2] && OB[k] === o)) || null; };
+    window.flHit = (x, y) => { const a = flAt(x, y) || [x, y]; P.x += a[0] - x; P.y += a[1] - y; interactObj(a[0], a[1]); return a; };
+  });
   // 撞物件、按選單第 i 項
-  await ev(() => { window.flPick = (x, y, i) => { interactObj(x, y); const b0 = hmEl.querySelector(`[data-act="c"][data-arg="${i}"]`); window.FLP = (window.FLP || []).concat([[x, y, i, !!b0, hmEl.textContent.slice(0, 40), lastLog()]]); if (b0) b0.click(); closePanel(); }; });
+  await ev(() => { window.flPick = (x, y, i) => { flHit(x, y); const b0 = hmEl.querySelector(`[data-act="c"][data-arg="${i}"]`); window.FLP = (window.FLP || []).concat([[x, y, i, !!b0, hmEl.textContent.slice(0, 40), lastLog()]]); if (b0) b0.click(); closePanel(); }; });
 
   // 0. 日期、登記、說明頁
   out.date = await ev(() => {
@@ -47,7 +53,7 @@ const url = 'file://' + path.resolve(__dirname, '../index.html'), SHOTS = path.r
   // 1. 開秤
   await go('xibei', 33, 41, at(0, 12, 10), 30); await shot('kaicheng_scene');
   let r = await ev(() => {
-    const o = {}; o.deco = FLX.kaicheng.deco.filter(([x, y, ob]) => OB[K(x, y)] === ob).length;
+    const o = {}; o.deco = FLX.kaicheng.deco.filter(([x, y]) => flAt(x, y)).length;
     o.npc = ['fl_sweigh', 'fl_sm0', 'fl_sm1', 'fl_sm2', 'fl_ssm'].every(id => S.ents.some(e => e.def === id));
     o.shut = !isOpen('xb_salt') && isOpen('xb_salt', S.t + 1440);
     o.date = $('c-date').textContent.includes('開秤');
@@ -56,7 +62,7 @@ const url = 'file://' + path.resolve(__dirname, '../index.html'), SHOTS = path.r
     // 便宜粗鹽
     P.gold = 200; const s0 = countItem('salt'), g0 = P.gold; P.x = 26; P.y = 39; flPick(25, 39, 0); o.salt = [countItem('salt') - s0, g0 - P.gold];
     // 挑鹽
-    const g1 = P.gold; P.x = 39; P.y = 40; interactObj(39, 39); o.carry = [P.gold - g1, objHint(K(39, 39)).off];
+    const g1 = P.gold; P.x = 39; P.y = 40; const c = flHit(39, 39); o.carry = [P.gold - g1, objHint(K(c[0], c[1])).off];
     // 私鹽販（把旁人挪開，沒人看見）
     const sm = S.ents.find(e => e.def === 'fl_ssm'); P.x = sm.x + 1; P.y = sm.y; const sp0 = spotted; spotted = () => [];
     try { UI.interact(sm); o.btn = HEAD.rows()[0].map(b => HB[b.act] ? HB[b.act][0] : '?'); const g2 = P.gold, k0 = P.karma; HEAD.on.fl_ssell.call(HEAD); o.ss = [P.gold - g2, countItem('salt'), P.karma < k0]; headClose(); }
@@ -73,14 +79,14 @@ const url = 'file://' + path.resolve(__dirname, '../index.html'), SHOTS = path.r
   if (r.carry[0] !== 10 || !r.carry[1]) fail.push('挑鹽沒工錢或可以重做 ' + r.carry);
   if (!(r.ss[0] === 5 && r.ss[1] === 0 && r.ss[2])) fail.push('賣私鹽不對 ' + r.ss);
   if (new Set(r.btn).size !== r.btn.length) fail.push('私鹽販那一圈圖示重複 ' + r.btn);
-  await ev(() => { closePanel(); headClose(); P.x = 40; P.y = 40; S.t = (11) * 1440 + 600; delete S.fl.did.fl_carry; festSync(); draw(performance.now()); interactObj(39, 39); });
+  await ev(() => { closePanel(); headClose(); P.x = 40; P.y = 40; S.t = (11) * 1440 + 600; delete S.fl.did.fl_carry; festSync(); flHit(39, 39); draw(performance.now()); });
   await shot('kaicheng_carry');
   await p.waitForTimeout(1600); await ev(() => { closePanel(); headClose(); });
 
   // 2. 祈雨：擺設、跪著的村民、休市、獻水獻牲、求雨（成）、下雨、旱年提前加大、偷供品
   await go('xibei', 66, 64, at(1, 18, 10), 30); await shot('qiyu_scene');
   r = await ev(() => {
-    const o = {}; o.deco = FLX.qiyu.deco.filter(([x, y, ob]) => OB[K(x, y)] === ob).length;
+    const o = {}; o.deco = FLX.qiyu.deco.filter(([x, y]) => flAt(x, y)).length;
     o.npc = S.ents.filter(e => /^fl_rk/.test(e.def)).length;
     o.shut = !isOpen('xb_grain') && isOpen('xb_grain', S.t + 1440);
     o.crowd = S.ents.filter(e => FL_KULIU.includes(e.def) && Math.abs(e.x - 66) <= 4 && Math.abs(e.y - 63) <= 4).length;
@@ -128,7 +134,7 @@ const url = 'file://' + path.resolve(__dirname, '../index.html'), SHOTS = path.r
   // 3. 收骨祭
   await go('nanhuang', 78, 43, at(2, 28, 20), 30); await shot('shougu_scene');
   r = await ev(() => {
-    const o = {}; o.deco = FLX.shougu.deco.filter(([x, y, ob]) => OB[K(x, y)] === ob).length;
+    const o = {}; o.deco = FLX.shougu.deco.filter(([x, y]) => flAt(x, y)).length;
     o.npc = S.ents.filter(e => /^fl_bp/.test(e.def)).length;
     o.shut = !isOpen('sg_tent') && isOpen('sg_tent', S.t - 1440 * 1 - 360);
     o.light = LIGHTS.some(l => l.fl && l.o === O.FL_BTOWER);
@@ -157,7 +163,7 @@ const url = 'file://' + path.resolve(__dirname, '../index.html'), SHOTS = path.r
   // 4. 祭旗
   await go('guandao', 74, 16, at(0, 12, 8), 30); await ev(() => { P.x = 74; P.y = 12; draw(performance.now()); }); await shot('jiqi_scene');
   r = await ev(() => {
-    const o = {}; o.deco = FLX.jiqi.deco.filter(([x, y, ob]) => OB[K(x, y)] === ob).length;
+    const o = {}; o.deco = FLX.jiqi.deco.filter(([x, y]) => flAt(x, y)).length;
     o.shut = !isOpen('px_quarter') && isOpen('px_quarter', S.t + 300);
     o.form = S.ents.filter(e => DEF[e.def] && DEF[e.def].drill && e.x === DEF[e.def].pos[0] && e.y === DEF[e.def].pos[1]).length;
     P.gold = 100; P.x = 74; P.y = 11; const r0 = repOf('dawn');
@@ -181,7 +187,7 @@ const url = 'file://' + path.resolve(__dirname, '../index.html'), SHOTS = path.r
   if (r.roll.join() !== '3,1') fail.push('在役到場沒記軍功 ' + r.roll);
   if (r.hit !== 5) fail.push('祭旗酒在獸潮裡沒加命中 ' + r.hit);
   if (!r.stole) fail.push('摸不到祭桌的酒');
-  await ev(() => { closePanel(); headClose(); delete S.fl.did.fl_jq; P.x = 74; P.y = 11; draw(performance.now()); interactObj(74, 10); });
+  await ev(() => { closePanel(); headClose(); delete S.fl.did.fl_jq; P.x = 74; P.y = 11; flHit(74, 10); draw(performance.now()); });
   await shot('jiqi_table');
   await ev(() => { closePanel(); headClose(); });
 

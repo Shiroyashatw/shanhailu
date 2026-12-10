@@ -11,7 +11,7 @@ const SHOT = '/tmp/v2ua'; fs.mkdirSync(SHOT, { recursive: true });
   const errs = [], fail = [], out = {}, ok = (c, m) => { if (!c) fail.push(m); };
   p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
   p.on('pageerror', e => errs.push('PAGEERR ' + e.message));
-  await p.goto(url); await p.waitForTimeout(500);
+  await p.goto(url); await p.waitForFunction(() => typeof S !== 'undefined' && S && P);
   const ev = (f, a) => p.evaluate(f, a);
   const shot = async (name) => { await p.waitForTimeout(120); await p.screenshot({ path: `${SHOT}/${name}.png` }); };
   const key = async (k) => { await p.keyboard.press(k); await p.waitForTimeout(60); };

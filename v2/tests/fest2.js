@@ -9,7 +9,7 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
   const errs = [];
   p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
   p.on('pageerror', e => errs.push('PAGEERR ' + e.message));
-  await p.goto(url); await p.waitForTimeout(400);
+  await p.goto(url); await p.waitForFunction(() => typeof S !== 'undefined' && S && P);
   const r = await p.evaluate(() => {
     closePanel(); const out = {}, fail = [], ok = (c, m) => { if (!c) fail.push(m); };
     const at = (s, d, h, y) => ((y || 0) * 120 + s * 30 + d - 1) * 1440 + Math.round(h * 60);
@@ -106,13 +106,14 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
 
     // 7. 放燈夜：替死去的熟人放燈，好感記在同姓親屬身上；漂燈；撈銅錢
     go('guandao', 51, 34); S.t = at(2, 15, 21); frame(); ok(OB[K(51, 33)] === O.FBANK, '渡陰關河邊沒有放燈處');
+    if (!tyHeld('np_qian')) seatFill('np_qian');   // 前面跳過一百多天，換日照常抽人病故、遷走：錢四海的位子可能正空著
     const sid = 'np_qian', kinE = tyEnt(sid), sur = surOf(DEF[sid].n);
     S.npc.graves.push({ id: 'gt1', n: sur + '老大', seat: '測試', born: -5000, died: 10, cause: 'old', dug: 0, goods: 'poor', sid, aff: 30 });
     P.gold = 50; interactObj(51, 33); click(/買河燈/); ok(countItem('fs_hedeng') === 1 && P.gold === 48, '渡陰關河燈價錢不對（寄魂鋪 2 兩）');
     const f0 = kinE.aff || 0; interactObj(51, 33); ok(btns().some(t => t.includes(sur + '老大') && t.includes(DEF[sid].n)), '放燈沒列出死去的熟人與親屬'); click(new RegExp(sur + '老大'));
     ok(kinE.aff === f0 + 1 && fjFdSt().done.gt1 && !countItem('fs_hedeng'), '替熟人放燈沒記在親屬身上');
     const gf = P.gold; interactObj(51, 33); click(/撈/); closePanel(); ok(P.gold > gf, '撈銅錢沒拿到錢');
-    const g0 = S.npc.graves.length; seatLeave('np_qian', 'death', 'old'); const ng = S.npc.graves[g0]; ok(ng && ng.sid === 'np_qian' && ng.aff !== undefined, '新的墳沒記下職位與熟識');
+    const g0 = S.npc.graves.at(-1); seatLeave('np_qian', 'death', 'old'); const ng = S.npc.graves.at(-1); ok(ng !== g0 && ng.sid === 'np_qian' && ng.aff !== undefined, '新的墳沒記下職位與熟識');   // 關外的墳只留最近 40 筆（graveCap）：新墳看最後一筆
     frame(); out.floatOk = typeof FJ_WATER === 'object' && FJ_WATER && FJ_WATER.L.length > 20; ok(out.floatOk, '放燈夜沒有漂燈的水面');
 
     // 7b. 鎮西城放燈在南門外的小河（V2-UD）：放燈處在北岸、漂燈在河上、岸邊有放燈的人，過了就走

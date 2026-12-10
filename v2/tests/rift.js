@@ -30,7 +30,7 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     // 2. 往下：名字、侵蝕、怪池；第四層的王
     const names = {}; const grab = (f) => { names[f] = S.ents.filter(e => e.k === 'mon' && !e.dead).map(e => FOE[e.mon].name); };
     grab(1);
-    const goF = (f) => { const F = rkLayout(f - 1), a = cellXY(f === 5 ? F.next : F.down); P.x = a[0]; P.y = a[1]; headClose(); mapStepped(); return pickL('下到'); };
+    const goF = (f) => { const F = rkLayout(f - 1), a = cellXY(f === 5 ? F.next || F.boss : F.down); P.x = a[0]; P.y = a[1]; headClose(); mapStepped(); return pickL('下到'); };
     for (const f of [2, 3, 4]) { c0 = cor(); ok(goF(f) && mapId() === 'rift' + f, '下不到第 ' + f + ' 層'); ok(cor() === c0 + 2, `第 ${f} 層侵蝕不是 +2`); grab(f); out.cor.push(cor()); }
     ok(MAPS.rift4.name === '酉神裂口・神墜處' && MAPS.rift6.name === '酉神裂口・神骨坑', '樓層名字不對');
     const pool = new Set([].concat(names[1], names[2], names[3]).map(n => n.replace('精・', '')));
@@ -39,7 +39,7 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     const F4 = rkLayout(4), boss = S.ents.find(e => e.boss && !e.dead), bc = cellXY(F4.boss);
     ok(boss && boss.mon === 'rooster' && boss.clear === 'liekou' && FOE.rooster.name === '酉神殘影' && FOE.rooster.spell.corrupt === 4, '第四層的王不是酉神殘影');
     ok(OB[K(bc[0] - 1, bc[1] - 1)] === O.RK_GFEATHER, '神墜處沒有斷羽');
-    ok(F4.next && OB[K(...cellXY(F4.next))] === O.DWALL, '王沒倒下往下的路就開了');
+    ok(F4.next ? OB[K(...cellXY(F4.next))] === O.DWALL : OB[K(...cellXY(F4.boss))] !== O.RK_DN, '王沒倒下往下的路就開了');
     ok(boss.inv.some(i => i.id === 'bone_relic' && i.n === 2), '王身上沒有神骨碎片 ×2');
 
     // 3. 啼霧：唸咒、施術侵蝕 +4
@@ -54,7 +54,7 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     ok(q && q.town === 'duyin' && q.need === 1 && q.dun === 'liekou' && q.reward === 320 && questWhere(q).includes('裂口'), '裂口殘影委託不對 ' + JSON.stringify(q));
     questTake(q); const gi = S.gitems.length; killEnt(boss, P);
     ok(S.flags.riftClear === 1 && rkFS(4).open === 1 && q.status === 'done', '王倒下沒算清一次或委託沒達成');
-    ok(OB[K(...cellXY(F4.next))] === O.RK_DN && passable(...cellXY(F4.next)), '王倒下岩壁沒塌開');
+    ok(OB[K(...cellXY(F4.next || F4.boss))] === O.RK_DN && passable(...cellXY(F4.next || F4.boss)), '王倒下岩壁沒塌開');
     ok(S.gitems.slice(gi).some(i => i.id === 'page_wufen') && rkSt().wufen === 1 && S.codex.includes('c_mingmen'), '霧焚頁沒掉或沒記見聞');
     const fake = { boss: 1, dun: 1, clear: 'liekou', inv: [], k: 'mon', mon: 'rooster', x: P.x, y: P.y }; KILL_HOOKS.forEach(h => h(fake));
     ok(!fake.inv.some(i => i.id === 'page_wufen') && S.flags.riftClear === 2, '霧焚頁掉了第二次');

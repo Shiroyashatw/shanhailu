@@ -12,7 +12,7 @@ const SHOT = path.resolve(__dirname, '../../shots'); fs.mkdirSync(SHOT, { recurs
   const errs = [], fail = [], ok = (c, m) => { if (!c) fail.push(m); };
   p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
   p.on('pageerror', e => errs.push('PAGEERR ' + e.message));
-  await p.goto(url); await p.waitForTimeout(500);
+  await p.goto(url); await p.waitForFunction(() => typeof S !== 'undefined' && S && P);
   const ev = (f, a) => p.evaluate(f, a);
   const shot = async (n) => { await ev(() => { closePanel(); headClose(); UI.refresh(); }); await p.waitForTimeout(400); await p.screenshot({ path: `${SHOT}/s3_${n}.png` }); };
   await ev(() => {
@@ -90,7 +90,7 @@ const SHOT = path.resolve(__dirname, '../../shots'); fs.mkdirSync(SHOT, { recurs
     const ks = T.objs(O.S3_CART), men = S.ents.filter(e => e.def === 's3_carter').length, hint = T.hint(ks[0]);
     T.near(ks[0]); const g0 = P.gold; s3Push(s3CartIdx(ks[0]), 1); const pay = P.gold - g0, gone = OB[ks[0]] !== O.S3_CART;
     let rob = 'none'; if (ks[1]) { const n0 = P.inv.reduce((a, i) => a + i.n, 0); T.near(ks[1]); s3Rob(s3CartIdx(ks[1]), 1); rob = [P.inv.reduce((a, i) => a + i.n, 0) - n0, /摸走/.test(T.logs(4))]; }
-    S.arrest = null; const t0 = S.t; P.gold = 100; const c = coachGo('yz', 'dy'); const dt = S.t - t0;   // S.arrest：前一步摸貨偶爾被當場拿下，車就不讓上
+    S.arrest = null; P.wanted = 0; SHL_TIME._force({ ev: null }); const t0 = S.t; P.gold = 100; const c = coachGo('yz', 'dy'); const dt = S.t - t0; SHL_TIME._force();   // 前一步摸貨偶爾被當場拿下或吃上官司、開局種子偶爾讓這天紅霧潮：車就不跑，這裡只看泥路多花的時間
     T.at(0, 10, 10); T.go('guandao', 80, 40); const later = T.objs(O.S3_CART).length;
     window.S3_FORCE = undefined;
     return { off, p0, p1, n: ks.length, men, hint: hint.act, pay, gone, rob, c, dt, later };
@@ -172,6 +172,7 @@ const SHOT = path.resolve(__dirname, '../../shots'); fs.mkdirSync(SHOT, { recurs
   R.hoard = await ev(() => {
     T.go('wild', 84, 30); T.at(2, 8, 10); const w8 = seasonMult('wood'), d8 = dryPriceMult(), pile8 = T.objs(O.S3_WOODPILE).length;
     T.at(2, 15, 10); const w15 = seasonMult('wood'); T.at(2, 29, 10); const w29 = seasonMult('wood'), d29 = dryPriceMult(), rice = seasonMult('rice');
+    const hp = s3HoardPos(); for (const [x, y] of hp) { const e = entAt(x, y); if (e) placeNear(e, x, y + 3); } s3Sync();   // 柴垛那格剛好站著人就等下一回再擺：先把人請開
     const pile = T.objs(O.S3_WOODPILE).length, port = S.ents.filter(e => e.def === 's3_porter').length;
     const qs = S.quests.filter(q => q.s3 && q.town === 'huiyao' && q.status === 'open'), q = qs.find(x => x.item === 'wood');
     let claim = 0; if (q) { questTake(q, 1); addItem('wood', 5); const g0 = P.gold; questClaim(q, 1); claim = P.gold - g0; }
@@ -236,7 +237,9 @@ const SHOT = path.resolve(__dirname, '../../shots'); fs.mkdirSync(SHOT, { recurs
   R.zhou = await ev(() => {
     T.go('zhenxi', 40, 57); T.at(1, 5, 17); passTime(10, { safe: 1 }); const summerQ = S.ents.filter(e => /^s3_q/.test(e.def)).length;
     const m = T.ent('zx_monk'), sumLab = m ? T.labels(m).join('|') : 'nomonk';
-    T.at(3, 8, 17); passTime(10, { safe: 1 }); const q = S.ents.filter(e => /^s3_q/.test(e.def)).length, m2 = T.ent('zx_monk'), lab = T.labels(m2).join('|');
+    T.at(3, 8, 17); passTime(10, { safe: 1 });
+    if (!tyHeld('zx_monk')) seatFill('zx_monk');   // T.at 直接跳日子不跑換日：途中病故、遷走的廟祝等不到補人
+    const q = S.ents.filter(e => /^s3_q/.test(e.def)).length, m2 = T.ent('zx_monk'), lab = T.labels(m2).join('|');
     addItem('bread', 3); const f0 = fvState('zhenxi').v; const give = T.press(T.ent('zx_monk'), /捐糧/), bread = countItem('bread');
     s3Ladle(1); const f1 = fvState('zhenxi').v, again = T.labels(T.ent('zx_monk')).join('|');
     T.at(3, 8, 12); const noon = S.ents.filter(e => /^s3_q/.test(e.def)).length;

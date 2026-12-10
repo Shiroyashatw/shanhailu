@@ -6,7 +6,7 @@
  * 存檔：P.xz = { acc 趕路省下的分鐘, gan 趕一程到幾點, ganCd, maps {圖: 進過幾次}, run 被追時走了幾步, coach 搭車趟數, job 粗活趟數,
  *   tale 聽書場數, qian 在錢四海那裡買賣的兩數, fence 銷過幾件贓, noShe {人: 1} 賒了不還、不再賒, ear { town, until } 耳目,
  *   met {人: 日} 見過的人, seas 這一季做過第一筆買賣沒, tao {店: { d, ok, id, side }} 討價, xie 行囊卸了, ashT, stoneT }；讀檔補預設（xzFix 接在 skFix 後面）。
- * 測試鉤：window.XZ_ROLL（固定骰子 0–1）、window.XZ_FAKE（true／false：下一則傳聞是不是假的）。 */
+ * 測試鉤：window.XZ_ROLL（固定骰子 0–1）、window.XZ_FAKE（true／false：下一則傳聞是不是假的；ACT_FAST 下沒給就不放假的）。 */
 
 const XZ = {
   FAKE_P: 0.08,          // 傳聞裡混進假的（餌）或過時的；只有富脈、異獸兩類，到了那一帶會說一聲（xzFakeTick）
@@ -538,7 +538,7 @@ const XZ_JUDGE0 = Object.assign({}, RUMOR_JUDGE);
 // 假的（放出來的餌：說的那一帶根本沒有）或過時的（早過了日子的舊聞）
 function xzFakeRumor() {
   const f = window.XZ_FAKE; if (f !== undefined) window.XZ_FAKE = undefined;
-  if (f === false || (f === undefined && (rnd() >= XZ.FAKE_P || !onWild()))) return null;
+  if (f === false || (f === undefined && (window.ACT_FAST || rnd() >= XZ.FAKE_P || !onWild()))) return null;   // 測試（ACT_FAST）預設不放：別支測試問傳聞時不被一成的餌搶走（同 feelTest）
   const N = S.npc, d = day(), old = N.heard.filter(r => (r.kind === 'vein' || r.kind === 'beast') && d - r.d > RM.days && !r.fake);
   if (old.length && rnd() < 0.4) { const o = pick(old), r = { d, kind: o.kind, text: o.text, a: o.a, fake: 'old' }; N.heard.push(r); if (N.heard.length > 30) N.heard.shift(); return r; }
   const kind = pick(['vein', 'beast']), id = pick(RM.kinds[kind].nodes.filter(areaOfId)), a = id && areaOfId(id); if (!a) return null;
