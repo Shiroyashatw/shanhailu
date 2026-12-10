@@ -307,9 +307,10 @@ function helpPanel(first) {
       const tabs = first ? '' : `<div class="tabs">${helpOrder(pages).map(i => `<button class="tab${i === this.pg ? ' on' : ''}" type="button" data-act="pg" data-arg="${i}"${helpCatOf(pages[i][0]) === cat ? '' : ' hidden'}>${pages[i][0]}</button>`).join('')}</div>`;
       const intro = first ? `<div class="title-art">山海錄<small>第二版 · ${TOWN_NAME}</small></div>
 <p class="lead">你是剛到鎮上的旅人。這裡的每個人都有自己的作息、錢包和脾氣。要幫忙跑腿賺錢，還是趁夜摸進別人家，都由你決定。只是別被看見。</p>` : '';
-      const btns = first ? optHTML({ act: 'close', label: '開始冒險' }) : optHTML({ act: 'close', label: '繼續' }) + optHTML({ act: 'reset', label: this.sure ? '確定刪除進度並重來？' : '重新開始', cls: 'danger' });
+      const re = !first && cat === 0 && typeof retutOpt === 'function' ? retutOpt() : '';   // 「開始」那一頁：回溪口村重走教學（tut.js）
+      const btns = first ? optHTML({ act: 'close', label: '開始冒險' }) : optHTML({ act: 'close', label: '繼續' }) + optHTML({ act: 'reset', label: this.sure ? '確定刪除進度並重來？' : '重新開始', cls: 'danger' }) + re;
       const lead = first || !HELP_LEAD[pages[this.pg][0]] ? '' : `<p class="hlead">${HELP_LEAD[pages[this.pg][0]]}</p>`;
-      return { title: first ? '歡迎' : '說明', cls: 'wide help', body: `${intro}${cats}${tabs}${lead}${body}<div class="opts two">${btns}</div>` };
+      return { title: first ? '歡迎' : '說明', cls: 'wide help', body: `${intro}${cats}${tabs}${lead}${body}<div class="opts two"${re ? ' style="grid-template-columns: 1fr 1fr 2fr"' : ''}>${btns}</div>` };
     },
     key(c) {
       if (first) return false; const n = c === 'ArrowRight' || c === 'KeyD' ? 1 : c === 'ArrowLeft' || c === 'KeyA' ? -1 : 0; if (!n) return false;

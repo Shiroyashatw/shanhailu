@@ -11,7 +11,7 @@
 const TUT_GOLD = 20;   // 開局身上的錢；教學一路給的合起來約 40，到灰窯時跟原本的 60 兩差不多
 const tutNpc = (id) => S.ents.find(e => e.def === id && !e.dead);
 const tutCnt = (id) => countItem(id);
-const tutStick = () => !!(P.eq && P.eq.main === 'xk_stick');
+const tutStick = () => !!(P.eq && (P.eq.main === 'xk_stick' || (S.tut.re && P.eq.main)));   // 重走的老手：手上已有兵器就算
 const tutD = () => S.tut.did;
 const tutWolfE = () => S.tut && S.ents.find(e => e.id === S.tut.wolf);
 let TUT_TREE = null;   // 北林路邊最近的一棵樹（教學撿柴的箭頭）
@@ -77,13 +77,40 @@ function tutStart() {
   P.gold = TUT_GOLD;
   for (const id of ['bread', 'pot_hp', 'blade_rust']) { const i = P.inv.findIndex(it => it.id === id); if (i >= 0) removeItem(i, P.inv[i].n); }   // 乾餅自己買、藥自己煉、兵器獵戶給
   S.log.length = 0;
-  gotoMap('xikou', XK_ENTRY[0], XK_ENTRY[1]);
-  S.tut = { i: 0, ph: 'go', did: {} };
+  tutGo();
   log('你從西邊山裡出來，要到灰窯鎮討生活。昨晚在溪口村的小客店歇了一夜，等乘黃車。', 'sys');
   log(`身上只剩 ${P.gold} 兩。`, 'sys');
-  const w = tutNpc('xk_innwife'); if (w) say(w, '醒啦？車把式在溪邊車棚等你，說有事找你幫忙。');
   save(); UI.refresh();
 }
+// 到溪口村客店、教學從第一步起：開新局與重走共用（村子照開局重擺：樹、藥草、木人樁、人）
+function tutGo(re) {
+  if (S.maps) delete S.maps.xikou;
+  gotoMap('xikou', XK_ENTRY[0], XK_ENTRY[1]);
+  S.tut = { i: 0, ph: 'go', did: {} }; if (re) S.tut.re = 1;
+  const w = tutNpc('xk_innwife'); if (w) say(w, '醒啦？車把式在溪邊車棚等你，說有事找你幫忙。');
+}
+/* ---------- 重走教學（說明頁「開始」那一頁的鈕）：不洗存檔，同一個人搭順路的車回溪口村；錢不再給（S.tut.re） ---------- */
+function retutWhy() {
+  if (S.over) return '你倒下了';
+  if (S.arrest || (P.law && P.law.case) || mapId() === 'front') return '關著或押在前線，走不開';
+  if (!MAPS[mapId()].out) return '在地城裡，先出來';
+  if (dangerNear()) return '附近有敵人，先脫身';
+  if (S.sack && (S.sack.bags.some(sackWith) || (S.sack.cart && S.sack.cart.pull))) return '帶著麻布袋或板車，上不了車';
+  if ((typeof jyLead === 'function' && jyLead()) || S.ents.some(e => e.follow && !e.dead)) return '有人跟著你，先讓他走';   // 跟著的人到村裡若走散，村子收掉時就沒了
+  return '';
+}
+function retut() {
+  if (retutWhy()) return false;
+  headClose(); closePanel();
+  if (typeof mountRiding === 'function' && mountRiding()) { mountArrive('hy'); log(`${S.mount.n}託人牽到灰窯驛站的拴馬樁拴著。`, 'sys'); }   // 馬不進村：回來的車就停那一站
+  tutRide(); if (S.over || S.arrest) return false;
+  log('你搭了順路的車回溪口村，想把村裡人教的那些再走一遍。', 'sys');
+  tutGo(1); save(); UI.refresh();
+  return true;
+}
+const retutOpt = () => (S.tut && mapId() === 'xikou' ? optHTML({ act: 'retut', label: '不走了，回灰窯鎮', extra: '坐車回灰窯驛站，教學收掉' })
+  : optHTML({ act: 'retut', label: '回溪口村重走教學', extra: retutWhy() || '不動你的存檔，人和東西都照舊', dis: !!retutWhy() }));
+HELP_ON.retut = function () { if (S.tut && mapId() === 'xikou') return tutBoard(1); retut(); };
 { const NG0 = newGame; newGame = function (o) { if (o && o.tut) return tutStart(); return NG0(); }; }
 const tutWant = () => !window.ACT_FAST && !window.NO_TUT && S && P && !S.tut && !(S.flags && (S.flags.tutDone || S.flags.tutSkip)) && mapId() === 'wild' && S.t === 480 && !S.turn;
 function tutOpen() {
@@ -108,11 +135,9 @@ function tutSkipAll() {
 function tutBoard(skip) {
   if (S.over || S.arrest || mapId() !== 'xikou') return;
   headClose(); closePanel();
-  if (skip) S.flags.tutSkip = 1;
-  coachScene();
-  let mins = 120; const h = (t) => Math.floor((t % 1440) / 60);
-  if (h(S.t + mins) < 7 || h(S.t + mins) >= 18) { let t = S.t + mins; while (h(t) !== 8) t += 60 - (t % 60); mins = t - S.t; }   // 夜裡不趕路：車在路邊歇一夜，早上到
-  P._away = 1; passTime(mins, { safe: 1, fat: 0 }); P._away = 0;
+  if (skip && !S.tut.re) S.flags.tutSkip = 1;
+  if (!skip) delete S.flags.tutSkip;   // 重走到底：跳過的那次補學全了
+  const mins = tutRide();
   if (S.over) return;
   delete S.tut; S.flags.tutDone = 1;
   const c = COACH_STOPS.hy; gotoMap('wild', c.arr[0], c.arr[1]); delete S.maps.xikou;
@@ -120,6 +145,14 @@ function tutBoard(skip) {
   log(`車輪轆轆，搖了${mins > 180 ? '一夜' : '約兩個時辰'}，到了灰窯驛站。乘黃車往官道去了。`, 'sys');
   save(); UI.refresh();
   tutPanel('到了灰窯鎮', `車停在灰窯鎮南門外的驛站，候車牌旁邊。\n\n往北進南門就是鎮上：委託榜在鎮衙門口，客棧一晚 ${INN.rest} 兩。\n身上 ${P.gold} 兩。往後怎麼過，你自己拿主意。\n\n記不住的按 H 看說明。`, '下車');
+}
+// 坐車的過場與時間（溪口村⇄灰窯，約兩個時辰）：回坐了幾分鐘
+function tutRide() {
+  coachScene();
+  let mins = 120; const h = (t) => Math.floor((t % 1440) / 60);
+  if (h(S.t + mins) < 7 || h(S.t + mins) >= 18) { let t = S.t + mins; while (h(t) !== 8) t += 60 - (t % 60); mins = t - S.t; }   // 夜裡不趕路：車在路邊歇一夜，早上到
+  P._away = 1; passTime(mins, { safe: 1, fat: 0 }); P._away = 0;
+  return mins;
 }
 // 一段話的面板（村長的交代、到站）：一段一個 <p>
 function tutPanel(title, text, btn) {
@@ -147,7 +180,7 @@ Object.assign(HB, { xk_go: [HB.coach ? HB.coach[0] : 'ui_talk', '上車'] });
 }; }
 
 /* ---------- 說話：交代、補東西、交差 ---------- */
-function tutGive(st) { const got = []; for (const [id, n] of st.give || []) if (tutCnt(id) < n) { addItem(id, n - tutCnt(id)); got.push(ITEMS[id].n); } if (got.length) log(`拿到了${got.join('、')}。`, 'good'); }
+function tutGive(st) { const got = []; for (const [id, n] of st.give || []) if (tutCnt(id) < n && !(id === 'xk_stick' && tutStick())) { addItem(id, n - tutCnt(id)); got.push(ITEMS[id].n); } if (got.length) log(`拿到了${got.join('、')}。`, 'good'); }
 // 跟這一步的人說話：回傳他說的那句（null＝照平常）
 function tutTalk(e) {
   const T = S.tut, st = TUT[T.i];
@@ -169,8 +202,8 @@ function tutAsked(st) {
 function tutFinish(e) {
   const T = S.tut, st = TUT[T.i];
   if (st.take) takeItems(st.take[0], st.take[1]);
-  if (st.gold) P.gold += st.gold;
-  log(`教學 ${T.i + 1}/${TUT.length} 做完了：${st.t}${st.gold ? `。拿到 ${st.gold} 兩` : ''}。`, 'good');
+  const g = T.re ? 0 : st.gold || 0; P.gold += g;   // 重走不再給錢（開局的盤纏只給一次）
+  log(`教學 ${T.i + 1}/${TUT.length} 做完了：${st.t}${g ? `。拿到 ${g} 兩` : ''}。`, 'good');
   T.i++; T.ph = 'go';
   let line = st.praise || '';
   const nx = TUT[T.i], who = nx && tutNpc(nx.who);
@@ -185,7 +218,7 @@ function tutChief(e) {
 }
 let TUT_CHIEF = 0;   // 剛跟村長說完：頭上的話換成一張面板（話長）
 function tutChiefTxt() {
-  return `「到了灰窯鎮，記著幾件事：\n\n・鎮衙門口有委託榜，撞上去揭榜接活，做完回去領賞。缺錢就靠它。\n・鐵鋪、藥鋪、皮匠鋪各有各的行會，入了會有活幹、有門路。\n・南門外的驛站有乘黃車，往官道、渡陰關、鎮西城都有車。\n・客棧一晚 ${INN.rest} 兩；天黑了別在野外亂走。\n・記不住就按 H，說明裡什麼都寫著。\n\n這十兩你拿著，算村裡湊的盤纏。」`;
+  return `「到了灰窯鎮，記著幾件事：\n\n・鎮衙門口有委託榜，撞上去揭榜接活，做完回去領賞。缺錢就靠它。\n・鐵鋪、藥鋪、皮匠鋪各有各的行會，入了會有活幹、有門路。\n・南門外的驛站有乘黃車，往官道、渡陰關、鎮西城都有車。\n・客棧一晚 ${INN.rest} 兩；天黑了別在野外亂走。\n・記不住就按 H，說明裡什麼都寫著。${S.tut && S.tut.re ? '」' : '\n\n這十兩你拿著，算村裡湊的盤纏。」'}`;
 }
 
 /* ---------- 每次畫面更新：做到了沒、那隻狼還在不在 ---------- */
