@@ -124,6 +124,7 @@ async function steal(p, id, name) {
   if (ch) {
     await T.bumpObj(ch.at); ok(await p.evaluate(() => !!PANEL && !!panelEl.querySelector('.gc[data-arg^="c"]')), '撞箱子開面板：' + await T.title()); await T.shot('chest');
     const w6 = await p.evaluate(() => lawSt().w), n6 = await p.evaluate(() => P.inv.filter(i => i.st).length), l6 = await p.evaluate(() => S.log.length);
+    const pre6 = await p.evaluate(reacted);   // 下手前就在追人的差役（身上還帶著通緝）不算這次偷拿驚動的
     await p.locator('#panel .gc[data-arg^="c"]').first().click(); await p.locator('#panel [data-act="take"]').click();
     const ring = await p.evaluate(() => !!ACT && ACT.crime && !PANEL);
     if (process.env.SHOTS !== '0') await p.screenshot({ path: '/tmp/v2lf/keys2_ring_chest.png' });
@@ -133,7 +134,8 @@ async function steal(p, id, name) {
     ok(ring, '按拿走：面板關掉、頭上跑條「偷拿」');
     ok(r6.st > n6 && r6.w === w6, `拿到了（帶記號的贓物 ${n6}→${r6.st}），通緝值沒動（${w6}）`);
     ok(r6.log.some(l => /沒有人(看見|注意到)/.test(l)), '跑完寫「沒有人看見」');
-    ok(!(await p.evaluate(reacted)).length, '沒有人頭上起紅「！」或黃「？」'); await T.shot('quiet_done'); await T.esc();
+    { const chk = await p.evaluate(() => S.ents.filter(e => DEF[e.def] && DEF[e.def].guard && e._law && guardMode(e) === 'check').map(e => eName(e) + '差役'));   // 剛出獄身上帶著通緝：差役照例過來盤查，不是這次偷拿驚動的
+      const who = (await p.evaluate(reacted)).filter(n => !pre6.includes(n) && !chk.includes(n)); if (pre6.length || chk.length) console.log('     跟這次偷拿無關的差役：' + pre6.concat(chk).join('、')); ok(!who.length, '沒有人頭上起紅「！」或黃「？」' + (who.length ? '：' + who.join('、') : '')); } await T.shot('quiet_done'); await T.esc();
   }
 
   ok(!T.errs.length, '沒有錯誤 ' + T.errs.join(' | '));

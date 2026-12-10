@@ -120,7 +120,7 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     const c1 = countItem(it); jkGather(gk); ok(countItem(it) === c1, '採完了還能採');
 
     // 7. 調息：露宿疲累回復 +25%
-    const sk = P.skills.slice(); P.skills = P.skills.filter(s => s !== 'xi'); const r0 = sleepInfo().rec; P.skills = sk;
+    if (!hasSk('xi')) learnSk('xi', 'old'); const sk = P.skills.slice(), rec = P.sk.xi; delete P.sk.xi; P.skills = sk.filter(s => s !== 'xi'); const r0 = sleepInfo().rec; P.skills = sk; P.sk.xi = rec;   // 會不會看登記表的 P.sk，舊欄位 P.skills 裡有也算
     ok(Math.abs(sleepInfo().rec - r0 * 1.25) < 1e-9, '調息沒讓疲累回復 +25%');
 
     // 8. 存讀檔：還在第一層、陷阱與採集狀態留著；舊存檔沒有 S.jk、委託還是殺兩個 → 補上預設、改成清窟一次

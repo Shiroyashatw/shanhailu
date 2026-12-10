@@ -162,7 +162,7 @@ const SHOT = path.resolve(__dirname, '../../shots'); fs.mkdirSync(SHOT, { recurs
   await p.waitForTimeout(150); await shot('rd_3_learn');
   ok(out.learn.first === 't_slash' && /學會了〈橫斬〉，在技能列第 1 格，按 1 使用/.test(out.learn.log) && /橫斬/.test(out.learn.ban), '學會橫斬沒上列或沒提示 ' + JSON.stringify(out.learn));
   // 角色面板的熟練頁看得到之後會學什麼
-  out.charp = await ev(() => { charPanel(); const t = panelEl.textContent; closePanel(); return /招式〈/.test(t); });
+  out.charp = await ev(() => { charPanel(); const t = panelEl.textContent; closePanel(); return /\d+〈[^〉]+〉/.test(t); });   // 熟練總覽小卡：下一門的門檻與名字（例「45〈拖刀〉」）
   ok(out.charp, '角色面板看不到招式的門檻');
 
   console.log(JSON.stringify(out));

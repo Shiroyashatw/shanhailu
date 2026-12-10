@@ -15,7 +15,7 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     const fail = [], out = { maps: 0, types: new Set(), checked: 0 }, ok = (c, m) => { if (!c) fail.push(m); };
     // 撞上去只冒一句話的點綴（跟一般的牆、桌子一樣不算互動），以及要條件才出現的（探脈的岩面、炭盆的差事、骰坊自己的位子、藏著的刺叢口）
     const FLAVOR = new Set([O.GHUT, O.GLAMP, O.QQ_HUT, O.QQ_HUTW, O.DCART, O.DESCORT].filter(o => o !== undefined));
-    const COND = new Set([O.CLIFF, O.JK_BRAZIER, O.STOOL, O.QQ_HBUSH].filter(o => o !== undefined));
+    const COND = new Set([O.CLIFF, O.JK_BRAZIER, O.STOOL, O.QQ_HBUSH].filter(o => o !== undefined).concat(Object.values(O).filter(o => o >= 1440 && o < 1480)));   // 悟處（skill_luck.js）故意三格內才有說明
     // 畫一幀，記下這一幀真的描了黃邊或閃星的格子
     const shown = () => {
       const got = new Set(), d0 = drawObj, e0 = edgeOf, s0 = drawSparks; let cur = -1;

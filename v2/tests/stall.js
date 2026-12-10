@@ -76,7 +76,7 @@ const path = require('path');
     ok(v.hp === hp, '逃兵打了攤主'); d.dead = 1;
     // 舊存檔沒有攤主、沒有黑攤的貨：讀檔時補上
     const o = JSON.parse(serialize()); o.ents = o.ents.filter(e => e.def !== 'stall_heitan'); delete o.shops.heitan_0;
-    ok(loadState(JSON.stringify(o)) && !!who('stall_heitan') && S.shops.heitan_0.length === 1, '舊存檔沒補上攤主');
+    ok(loadState(JSON.stringify(o)) && !!who('stall_heitan') && S.shops.heitan_0.filter(x => !/^bk_/.test(x.id)).length === 1, '舊存檔沒補上攤主 ' + S.shops.heitan_0.map(x => x.id));   // 黑攤另外上架了書（skill_book.js 的 heishi）
     ok(loadState(serialize()) && S.ents.filter(e => e.def === 'stall_heitan').length === 1, '存讀檔後攤主重複');
     return { out, fail };
   });
