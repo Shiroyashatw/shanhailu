@@ -132,7 +132,7 @@ function tdSkyDraw(now, s, wall, na, hole, inner) {
   for (let y = 0; y < VH; y += 4) {
     const px = Math.round(edge((y + camy) / 16) * 16 - camx); if (px <= -40) continue;
     const ix = inner === undefined ? px : clamp(Math.round(inner * 16 - camx), 0, Math.max(0, px));
-    R(g, `rgba(112,14,28,${.68 * dim})`, 0, y, ix, 4); R(g, `rgba(128,20,34,${.46 * dim})`, ix, y, Math.max(0, px - ix), 4);
+    R(g, `rgba(112,14,28,${.52 * dim})`, 0, y, ix, 4); R(g, `rgba(128,20,34,${.28 * dim})`, ix, y, Math.max(0, px - ix), 4);
     for (let i = 0; i < 6; i++) R(g, `rgba(150,28,40,${(.36 - i * .055) * dim})`, px + i * 8, y, 8, 4);   // 邊上一層層淡出去
   }
   let gr;
@@ -146,7 +146,7 @@ function tdSkyDraw(now, s, wall, na, hole, inner) {
   for (let i = 0; i < 18; i++) {   // 霧裡往東流的濃團
     const span = Math.max(60, wx + 60), cx = ((h2(i, 2, 1339) * span + now * (.01 + h2(i, 3, 1339) * .012)) % span) - 40, cy = h2(i, 4, 1339) * VH + Math.sin(now / 2400 + i) * 8;
     const r = 40 + h2(i, 5, 1339) * 40;
-    g.save(); g.translate(cx, cy); g.scale(1.8, .6); gr = g.createRadialGradient(0, 0, 0, 0, 0, r); gr.addColorStop(0, `rgba(170,40,50,${.3 * dim})`); gr.addColorStop(1, 'rgba(170,40,50,0)'); g.fillStyle = gr; g.fillRect(-r, -r, r * 2, r * 2); g.restore();
+    g.save(); g.translate(cx, cy); g.scale(1.8, .6); gr = g.createRadialGradient(0, 0, 0, 0, 0, r); gr.addColorStop(0, `rgba(170,40,50,${.2 * dim})`); gr.addColorStop(1, 'rgba(170,40,50,0)'); g.fillStyle = gr; g.fillRect(-r, -r, r * 2, r * 2); g.restore();
   }
   if (hole) {   // 主角四周挖開一圈：近的看得清楚，遠一點就糊在霧裡
     g.globalCompositeOperation = 'destination-out';
