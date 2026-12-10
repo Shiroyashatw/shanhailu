@@ -2,7 +2,7 @@
 /* V2-RA 新手村的教學：一步一個人，那人用說話交代你做一件事（為什麼要做也說），你做到了他誇一句、給一點錢，再帶出下一個人。
  * 每一步：who 交代的人、ask 他交代的話、goal／key 左上「教學」框寫的要做什麼、按哪個鍵、need() 做到沒（每次畫面更新都問）、
  * back 做到要回去找他交（撞他說話）、give 交代時給你的東西（再找他一次會補給你：用掉、丟了都救得回來）、gold 做完給的錢、praise 誇的話。
- * 階段 ph：go 去找他（頭上黃色「！」，小地圖上一個黃點）→ do 去做（目標上一個跳動的箭頭）→ back 回去交。
+ * 階段 ph：go 去找他（頭上黃色「！」加箭頭，不在畫面裡時人身邊有箭頭指過去，小地圖上一個黃點）→ do 去做（目標上一個跳動的箭頭）→ back 回去交。
  * 做的事記在 S.tut.did（吃過、煉過、剝過、烤過、歇過、打樁幾下、狼死了），先做了也算，不鎖順序。
  * 存檔 S.tut = { i 第幾步, ph, did, wolf 那隻狼的 id }；做完、或中途叫車把式直接走，到灰窯驛站後刪掉，記 S.flags.tutDone = 1（跳過的另記 tutSkip = 1）。
  * 開新局：開場面板（input.js start 的 helpPanel(true)）換成溪口村的開場，可以「跳過教學，直接到灰窯鎮」。
@@ -252,7 +252,7 @@ function tutDraw() {
   if (!st) { box.hidden = true; return; }
   const T = S.tut, n = DEF[st.who].n, who = tutNpc(st.who), sleep = who && who.st === 's';
   const goal = T.ph === 'go' ? (T.i === 0 ? st.go : st.come && !sleep ? `${n}正朝你走過來，等他一下，或迎上去撞他說話。` : `去找${n}說話（${st.where}）。`) : T.ph === 'back' ? `做到了，回去找${n}。` : st.goal();
-  const key = T.ph === 'do' ? st.key : T.i === 0 && T.ph === 'go' ? st.goKey : st.come && T.ph === 'go' ? '空白鍵等一回合；撞上他就是說話' : '撞上他就是說話（頭上有黃色「！」）';
+  const key = T.ph === 'do' ? st.key : T.i === 0 && T.ph === 'go' ? st.goKey : st.come && T.ph === 'go' ? '空白鍵等一回合；撞上他就是說話' : '跟著黃箭頭走；撞上他就是說話';
   box.innerHTML = `<div class="th"><span>教學 ${T.i + 1}/${TUT.length}・${esc(st.t)}</span><small>${esc(n)}</small></div><div class="tg">${esc(goal)}${sleep && T.ph !== 'do' ? '（他睡了，天亮再找他）' : ''}</div><div class="tk">${esc(key)}</div>`;
   box.hidden = false;
 }
@@ -272,12 +272,13 @@ function tutTargets() {
 function tutFx(now, x0, y0, x1, y1, na, post) {
   if (!post || !S.tut) return;
   const t = tutTargets(), W = VW, H = VH;
-  for (const p of t.at) {
-    const bob = Math.round(Math.sin(now / 180) * 2), cx = p[0] * 16 + 8 - camx, cy = p[1] * 16 - 10 - camy + bob;
+  // 要找的人也標箭頭（頭上的「！」之上；不在畫面裡就在邊上指過去）——只有「！」時人不在眼前就不知道往哪走
+  for (const p of t.at.concat(t.e ? [[t.e.x, t.e.y, 14]] : [])) {
+    const bob = Math.round(Math.sin(now / 180) * 2), cx = p[0] * 16 + 8 - camx, cy = p[1] * 16 - 10 - (p[2] || 0) - camy + bob;
     if (cx >= 4 && cx <= W - 4 && cy >= 4 && cy <= H - 4) { tutArrow(cx, cy, 0, 1); continue; }
-    // 畫面外：邊上一個指向它的箭頭
-    const dx = cx - W / 2, dy = cy - H / 2, s = Math.min((W / 2 - 18) / Math.abs(dx || 1), (H / 2 - 18) / Math.abs(dy || 1));
-    tutArrow(W / 2 + dx * s, H / 2 + dy * s, dx, dy);
+    // 畫面外：人身邊一個指過去的箭頭（放在畫面邊上會被小地圖、狀態列蓋住）
+    const px = P.x * 16 + 8 - camx, py = P.y * 16 + 6 - camy, dx = cx - px, dy = cy - py, d = Math.hypot(dx, dy) || 1, r = 26 + bob;
+    tutArrow(px + dx / d * r, py + dy / d * r, dx, dy);
   }
 }
 // 黃色箭頭，尖端朝 (dx, dy)
