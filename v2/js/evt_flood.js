@@ -68,7 +68,7 @@ function ev2SyncEnt() {
   for (const e of S.ents) if (e.ev2 && !e.dead && (!w[e.ev2] || e.ev2Gone) && !(e.wkA && now - e.wkA.t0 < 2600) && !(HEAD && HEAD.e === e)) e.gone = e.dead = 1;
   if (S.ents.some(e => e.ev2 && e.gone)) S.ents = S.ents.filter(e => !(e.ev2 && e.gone));
   for (const key in w) {
-    if (S.ents.some(e => e.ev2 === key && !e.dead)) continue;
+    if (S.ents.some(e => e.ev2 === key && !e.dead && !e.ev2Gone)) continue;   // 正在作揖退場的那個不算，同一個位子可以馬上補新的人
     const o = w[key], m = mkNpc(DEF[o.def]);
     Object.assign(m, { id: 'ev2' + key + '_' + day(), ev2: key, yr: o.yr || 'stand', at: o.at, gold: 0, inv: [] });
     placeNear(m, o.at[0], o.at[1]); S.ents.push(m);

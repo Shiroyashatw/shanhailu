@@ -133,6 +133,7 @@ const SHOT = process.argv[2] || path.resolve(__dirname, '../../shots');
     const t0 = S.t; T.at('guandao', 9, 44); const c0 = P.corrupt; for (let i = 0; i < 125; i++) { S.t += 2; tdTick(); } T.ok(P.corrupt > c0, '關裡的霧沒長侵蝕');
     P.corrupt = 0; T.at('guandao', 30, 50); for (let i = 0; i < 125; i++) { S.t += 2; tdTick(); } T.ok(P.corrupt === 0, '霧牆東邊也長侵蝕');
     S.t = t0;
+    T.clearFoes();   // 上面推時間時霧裡又冒了妖，站到火盆邊會被當成「附近有敵人」
     const f = T.obj(O.TD_FIRE)[0]; T.at('guandao', f[0] + 1, f[1]);
     const h = objHint(K(...f)); T.ok(h && h.act === '上牆守關' && !h.off, '火盆說明不對 ' + JSON.stringify(h));
     for (let i = 0; i < 3; i++) { T.clearFoes(); T.bump(...f); }
