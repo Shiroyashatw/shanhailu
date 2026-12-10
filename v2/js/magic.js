@@ -28,7 +28,7 @@ const spProf = (id) => SCHOOL_PROF[SP[id].school];
 const spPerk = (id, k) => { const p = MG.PERK[spProf(id)]; return p && p[k] && perk(spProf(id), p[k][0]) ? p[k][1] : null; };
 // 術力 = floor(熟練 ÷ 5) + (主素質 − 10)
 const spPower = (id) => Math.floor(profLv(spProf(id)) / 5) + attrVal(PROF[spProf(id)].attr) - 10;
-const spCost = (id, use) => Math.round(((use || SP[id].use).qi || 0) * (spPerk(id, 'qi') || 1));
+const spCost = (id, use) => Math.round(((use || SP[id].use).qi || 0) * (spPerk(id, 'qi') || 1) * (typeof wksQiMul === 'function' ? wksQiMul(id) : 1));   // 香火（skx_wk.js）
 const spCast = (id) => Math.round((SP[id].cast || 0) * (spPerk(id, 'cast') || 1));
 // 舊存檔、新開局：補上欄位
 function magicFix() {
@@ -40,7 +40,7 @@ function magicFix() {
 
 /* ---------- 咒的反噬（舊版 5.6） ---------- */
 const bkNow = () => P.curse ? P.curse.bk : 0;
-const burstAt = () => perk('zhoufa', MG.PERK.zhoufa.burst[0]) ? MG.PERK.zhoufa.burst[1] : CU.burst;
+const burstAt = () => (perk('zhoufa', MG.PERK.zhoufa.burst[0]) ? MG.PERK.zhoufa.burst[1] : CU.burst) + (typeof wksBurstAdd === 'function' ? wksBurstAdd() : 0);   // 裂口前 +10（skx_wk.js）
 const curseTier = () => bkNow() >= CU.heavy ? 2 : bkNow() >= CU.light ? 1 : 0;
 const lendV = () => { const l = P.curse && P.curse.lend; return l && l.until > S.t ? l.v : 0; };
 // char.js 讀的三個掛點：輕起命中 −5%、疲累累積 ×1.15；重起生命上限 ×0.85；借命咒的暫時上限
