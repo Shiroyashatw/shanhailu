@@ -163,7 +163,7 @@ const SHOT = path.resolve(__dirname, '../../shots'); fs.mkdirSync(SHOT, { recurs
     const B = BLD.find(b => b.id === 'hy_inn'); T.go('wild', B.x + 3, B.y + 4); T.at(3, 10, 21);
     const ks = T.objs(O.SE_BRAZIER), g = S.ents.filter(e => e.seTag && e.seTag.startsWith('hr_')).length;
     const hint = ks[0] && T.hint(ks[0]); const k = T.inn(), a0 = k ? k.aff || 0 : 0, g0 = P.gold, cx0 = jwCx().length, rn0 = (S.rumors || []).length;
-    if (ks[0]) { T.near(ks[0]); ODEF[O.SE_BRAZIER].use(); }
+    if (ks[0]) { T.near(ks[0]); seHearth(); }
     const hr = hour(), heard = jwCx().length - cx0 + ((S.rumors || []).length - rn0), k2 = T.inn(), aff = k2 ? (k2.aff || 0) - a0 : 0, same = k2 === k, kn = k && [k.def, k.aff, a0, k2 && k2.def], paid = g0 - P.gold;
     const again = ks[0] && T.hint(ks[0]).st;
     T.at(3, 10, 13); const day = T.objs(O.SE_BRAZIER).length;
@@ -171,7 +171,27 @@ const SHOT = path.resolve(__dirname, '../../shots'); fs.mkdirSync(SHOT, { recurs
     return { n: ks.length, g, same, kn, hint: hint && hint.act, hr, heard, aff, paid, again, day, o };
   });
   ok(R.hearth.n === 1 && R.hearth.g >= 2 && R.hearth.hr === 6 && R.hearth.heard >= 1 && (R.hearth.aff > 0 || !R.hearth.kn) && R.hearth.paid === 0 && R.hearth.day === 0 && R.hearth.o.guandao === 1 && R.hearth.o.zhenxi === 1, 'hearth ' + JSON.stringify(R.hearth));
-  await ev(() => { const B = BLD.find(b => b.id === 'hy_inn'); T.go('wild', B.x + 3, B.y + 4); T.at(3, 12, 22); const k = T.objs(O.SE_BRAZIER)[0]; if (k) T.near(k); });
+  // 7b 圍爐講故事：客人輪流講（見聞、大事、世間誌、傳聞，記進聽過的消息）；撞炭盆時可以選講一段自己走過的路；講得好熟一點、好感、有人請酒；講過的再講沒人愛聽
+  R.yarn = await ev(() => {
+    const B = BLD.find(b => b.id === 'hy_inn'); T.go('wild', B.x + 3, B.y + 4); T.at(3, 13, 21);
+    const g = gX(); g.mile.live_1 = 2; g.mile.lie_1 = 30; g.mile.an_1 = 40;
+    const ev = evtS(); ev.hist.unshift({ key: Object.keys(EVT_DEFS)[0], town: 'huiyao', d0: day() - 9, d1: day() - 3, res: 'good', name: '過去了', line: '【大事】鎮上總算熬過來了。' });
+    S.npc.chron.push({ d: day() - 2, n: '王二', seat: NPC_BASE[Object.keys(NPC_BASE)[0]].role, ev: 'appoint', cause: null });
+    const k = T.objs(O.SE_BRAZIER)[0]; T.near(k); ODEF[O.SE_BRAZIER].use();
+    const opts = HEAD ? HEAD.opts.map(o => o.label) : []; headClose();
+    const h0 = S.npc.heard.length, f0 = fvState('huiyao').v, G = S.ents.filter(e => /^hr_g/.test(e.seTag || '')), a0 = G.map(e => e.aff || 0); window.SE_YARN_FORCE = true;
+    seHearth(0, 'lie_1'); const heard = S.npc.heard.slice(h0).map(h => h.kind), told = seS().yarn.slice(), lg = T.logs(12);
+    const tales = (lg.match(/講了一段/g) || []).length, wine = /熱酒/.test(lg), hist = S.npc.heard.some(h => /熬過來了/.test(h.text)), chr = S.npc.heard.some(h => /王二/.test(h.text));
+    const gaff = G.map((e, i) => (e.aff || 0) - a0[i]), f1 = fvState('huiyao').v;
+    T.at(3, 14, 21); const k2 = T.objs(O.SE_BRAZIER)[0]; T.near(k2); ODEF[O.SE_BRAZIER].use(); const opts2 = HEAD ? HEAD.opts.map(o => o.label) : []; headClose();
+    window.SE_YARN_FORCE = false; const flat = seYarn('lie_1'); window.SE_YARN_FORCE = true; const dark = seYarn('an_1'); window.SE_YARN_FORCE = undefined;
+    const again = (() => { const n = S.log.length; seHearth(0, null); return seS().hearth === seNight() ? 'ok' : 'no'; })();
+    const p1 = seYarnP(false), p2 = seYarnP(true);
+    const L = seYarnList(); return { opts, heard, told, tales, wine, hist, chr, gaff, fv: f1 - f0, opts2, last: L[L.length - 1], flat, dark, again, p1, p2 };
+  });
+  ok(R.yarn.opts.length >= 3 && /坐下來聽/.test(R.yarn.opts[0]) && R.yarn.opts.some(l => /走過|講一段/.test(l)) && R.yarn.tales >= 2 && R.yarn.hist && R.yarn.chr && R.yarn.heard.includes('evt') && R.yarn.heard.includes('people'), 'yarn tales ' + JSON.stringify(R.yarn));
+  ok(R.yarn.told.includes('lie_1') && R.yarn.wine && R.yarn.gaff.length >= 2 && R.yarn.gaff.every(a => a >= 5) && R.yarn.fv > 0 && R.yarn.last === 'lie_1' && !R.yarn.opts2.some(l => /剝下第一張皮/.test(l)) && R.yarn.flat === 'flat' && R.yarn.dark === 'dark' && R.yarn.p2 < R.yarn.p1, 'yarn tell ' + JSON.stringify(R.yarn));
+  await ev(() => { const B = BLD.find(b => b.id === 'hy_inn'); T.go('wild', B.x + 3, B.y + 4); T.at(3, 16, 22); const k = T.objs(O.SE_BRAZIER)[0]; if (k) T.near(k); });
   await shot('7_hearth');
 
   // 8 冰釣與鑿冰：冬第 5–28 日小溪有冰面；沒鎬說缺；鑿洞得冰、冰釣；存冰窖；沒存的隔天化；夏天賣得好；不動水的走法
@@ -195,6 +215,23 @@ const SHOT = path.resolve(__dirname, '../../shots'); fs.mkdirSync(SHOT, { recurs
   ok(R.ice.before === 0 && R.ice.n >= 2 && R.ice.water && !R.ice.pass0 && /鎬/.test(R.ice.need) && /鎬/.test(R.ice.nl), 'ice visible ' + JSON.stringify(R.ice));
   ok(R.ice.ice === 2 && R.ice.hole && R.ice.var1 === 1 && R.ice.fish === 1 && /存冰/.test(R.ice.lab) && R.ice.cel === 2 && R.ice.melt === 0, 'ice work ' + JSON.stringify(R.ice));
   ok(R.ice.pS > R.ice.pW && R.ice.out === 2 && R.ice.after === 0, 'ice sell ' + JSON.stringify(R.ice));
+  // 8b 冰面每張有水的圖至少一處（官道河谷、西北郊、瘴澤、腐骨沼、鎮西池塘），灰窯原四處以上；冰面旁站得住、鑿得開；暴風雪後冰厚：鑿得久、多一塊、大魚多
+  R.ice2 = await ev(() => {
+    const o = {}; T.go('wild', 30, 44); T.at(3, 12, 10); o.wild = T.objs(O.SE_ICE).length;
+    for (const [m, x, y] of [['guandao', 60, 40], ['xibei', 62, 64], ['zhangze', 75, 12], ['fuzhao', 56, 8], ['zhenxi', 50, 50]]) { T.go(m, x, y); T.at(3, 12, 10); const ks = T.objs(O.SE_ICE); o[m] = [ks.length, ks.every(k => DIRS.some(([a, b]) => passable(k % MW + a, ((k / MW) | 0) + b)))]; }
+    T.go('guandao', 60, 40); T.at(3, 12, 10); const k = T.objs(O.SE_ICE)[0]; T.near(k); for (const id of ['pickaxe', 'hoe']) while (countItem(id)) takeItems(id, countItem(id)); addItem('pickaxe', 1);
+    while (countItem('se_ice')) takeItems('se_ice', countItem('se_ice'));
+    const t0 = S.t; seChisel(k, 1); const thin = [S.t - t0, countItem('se_ice')]; while (countItem('se_ice')) takeItems('se_ice', countItem('se_ice'));
+    window.WX_FORCE = { event: 'blizzard', phase: 'after' }; const th = seThick(), hint = T.hint(k).st;
+    T.at(3, 13, 10); window.WX_FORCE = { event: 'blizzard', phase: 'after' }; const t1 = S.t; seChisel(k, 1); const thick = [S.t - t1, countItem('se_ice')];
+    window.WX_FORCE = undefined; const th0 = seThick(); while (countItem('se_ice')) takeItems('se_ice', countItem('se_ice'));
+    const big = SE_ICE_FISH_THICK.find(q => q[0] === 'fish_carp')[1] > SE_ICE_FISH.find(q => q[0] === 'fish_carp')[1];
+    return { o, thin, th, hint, thick, th0, big, map: mapId() };
+  });
+  ok(R.ice2.o.wild >= 4 && ['guandao', 'xibei', 'zhangze', 'fuzhao', 'zhenxi'].every(m => R.ice2.o[m][0] >= 1 && R.ice2.o[m][1]), 'ice maps ' + JSON.stringify(R.ice2));
+  ok(R.ice2.thin[1] === 2 && R.ice2.th && /冰厚/.test(R.ice2.hint) && R.ice2.thick[0] > R.ice2.thin[0] && R.ice2.thick[1] === 3 && R.ice2.big, 'ice thick ' + JSON.stringify(R.ice2));
+  await ev(() => { T.go('xibei', 62, 64); T.at(3, 15, 11); const k = T.objs(O.SE_ICE)[0]; T.near(k); });
+  await shot('8b_ice_xibei');
   await ev(() => { T.go('wild', 30, 44); T.at(3, 15, 11); const ks = T.objs(O.SE_ICE); const k = ks[1] || ks[0]; addItem('pickaxe', 1); P.x = (k % MW) - 1; P.y = (k / MW) | 0; tryMove(1, 0); P.x -= 1; });
   await shot('8_ice');
 

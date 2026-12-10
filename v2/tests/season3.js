@@ -68,6 +68,18 @@ const SHOT = path.resolve(__dirname, '../../shots'); fs.mkdirSync(SHOT, { recurs
   await ev(() => { const st = s3S().stray; WK_ON.s3_find(); const hk = T.objs(O.S3_HOOF)[0]; T.near(hk); s3Track(1); const t = st.trail[Math.floor(st.trail.length / 2)]; P.x = t[0]; P.y = t[1] + 1; while (!passable(P.x, P.y) || entAt(P.x, P.y)) P.x++; window.S3_FORCE = undefined; });
   await shot('1b_trail');
   await ev(() => { userZoom = 3; resize(); });
+  // 1c 牛羊低頭吃草：站著時多半低頭（畫低頭的兩格），偶爾挪一兩格（不像路人晃那麼勤）
+  R.graze = await ev(() => {
+    T.go('xibei', 62, 64); T.at(0, 6, 10); const an = S.ents.filter(e => /^an:/.test(e.s3Tag || '')); for (const e of an) placeNear(e, e.seAt[0], e.seAt[1]);   // 上一步截圖把牛羊都擺到同一群
+    let moves = 0; for (let i = 0; i < 60; i++) { const p0 = an.map(e => e.x + ',' + e.y); passTime(1, {}); moves += an.filter((e, j) => e.x + ',' + e.y !== p0[j]).length; }
+    const near = an.every(e => Math.abs(e.x - e.seAt[0]) + Math.abs(e.y - e.seAt[1]) <= e.seR + 3);
+    const fr = [0, 1500, 3000, 7000, 8500].map(t => s3GrazeF({ _seed: 0 }, t)), spr = ['s3cowg1', 's3cowg2', 's3sheepg1', 's3sheepg2'].every(k => BEAST[k] && BEAST[k].length === 16 && BEAST[k].every(r => r.length === 16));
+    return { n: an.length, moves, near, fr, spr };
+  });
+  ok(R.graze.n >= 8 && R.graze.moves >= 1 && R.graze.moves < R.graze.n * 60 * 0.12 && R.graze.near && R.graze.fr.includes(0) && R.graze.fr.some(f => f > 0) && R.graze.spr, 'graze ' + JSON.stringify(R.graze));
+  await ev(() => { userZoom = 4; resize(); T.go('xibei', 62, 64); T.at(0, 6, 10); const h = S.ents.find(e => /^hd:/.test(e.s3Tag || '')); P.x = h.x - 2; P.y = h.y + 2; while (!passable(P.x, P.y) || entAt(P.x, P.y)) P.x--; for (const e of S.ents) if (/^an:/.test(e.s3Tag || '')) placeNear(e, h.x + ri(-3, 3), h.y + ri(-2, 2)); });
+  await p.waitForTimeout(1200); await shot('1c_graze');
+  await ev(() => { userZoom = 3; resize(); });
 
   // 2 化雪泥路：春第 1–6 日官道有陷住的車（ACT_FAST 下要 S3_FORCE 才有）；路上腳程慢；推車得錢、摸貨犯罪；乘黃車多花時間
   R.mud = await ev(() => {
@@ -85,6 +97,21 @@ const SHOT = path.resolve(__dirname, '../../shots'); fs.mkdirSync(SHOT, { recurs
   });
   ok(R.mud.off === 0 && R.mud.p1 < R.mud.p0 && R.mud.n >= 1 && R.mud.men === R.mud.n && /推車/.test(R.mud.hint) && R.mud.pay >= 8 && R.mud.gone, 'mud cart ' + JSON.stringify(R.mud));
   ok((R.mud.rob === 'none' || (R.mud.rob[0] >= 2 && R.mud.rob[1])) && R.mud.c && R.mud.dt === 90 && R.mud.later === 0, 'mud rob/coach ' + JSON.stringify(R.mud));
+  // 2b 泥路擴到灰窯原野外與鎮西北郊的土路：腳程打折；鎮裡的路不算；陷住的車只在官道
+  R.mud2 = await ev(() => {
+    const o = {};
+    for (const [m, x, y] of [['wild', 60, 40], ['xibei', 62, 40]]) {
+      T.go(m, x, y); T.at(0, 3, 10); let road = null;
+      for (let k = 0; k < ROAD.length; k++) if (ROAD[k]) { const xx = k % MW, yy = (k / MW) | 0; if (!road && s3MudCell(xx, yy) && passable(xx, yy)) road = [xx, yy]; }
+      P.x = road[0]; P.y = road[1]; const p0 = wxPace(); window.S3_FORCE = { roll: 0 }; s3Sync(); const p1 = wxPace(), carts = T.objs(O.S3_CART).length;
+      window.S3_FORCE = undefined; T.at(0, 9, 10); P.x = road[0]; P.y = road[1]; const q0 = wxPace(); window.S3_FORCE = { roll: 0 }; const late = wxPace() === q0; window.S3_FORCE = undefined;
+      o[m] = { p0, p1, carts, late };
+    }
+    return o;
+  });
+  ok(['wild', 'xibei'].every(m => R.mud2[m].p1 < R.mud2[m].p0 && R.mud2[m].carts === 0 && R.mud2[m].late), 'mud2 ' + JSON.stringify(R.mud2));
+  await ev(() => { T.go('wild', 60, 40); T.at(0, 3, 11); let road = null; for (let k = 0; k < ROAD.length && !road; k++) if (ROAD[k] && s3MudCell(k % MW, (k / MW) | 0) && (k % MW) > 45 && (k % MW) < 70) road = [k % MW, (k / MW) | 0]; P.x = road[0]; P.y = road[1]; });
+  await shot('2b_mud_wild');
   await ev(() => { window.S3_FORCE = { roll: 0 }; T.go('guandao', 80, 40); T.at(0, 3, 11); const k = T.objs(O.S3_CART)[0]; T.near(k); P.x -= 2; while (!passable(P.x, P.y)) P.y++; s3Sync(); });
   await shot('2_mud');
   await ev(() => { window.S3_FORCE = undefined; });
@@ -120,6 +147,24 @@ const SHOT = path.resolve(__dirname, '../../shots'); fs.mkdirSync(SHOT, { recurs
     return { st: st.length, ppl, lab, heard, txt, kick, hint, night, gd };
   });
   ok(R.wash.st === 2 && R.wash.ppl === 3 && /閒話/.test(R.wash.lab) && R.wash.heard === 1 && /洗衣埠/.test(R.wash.txt) && R.wash.kick && /趕/.test(R.wash.hint) && R.wash.night === 0 && R.wash.gd[0] === 2 && R.wash.gd[1] === 3, 'wash ' + JSON.stringify(R.wash));
+  // 4b 閒話跟著世道說：大事、城況、世間誌、物價、節、最近的案子、你的名聲；先挑說到你的、再挑世道上沒聽過的，固定句墊底；說到你時有提示
+  R.gos = await ev(() => {
+    T.go('wild', 30, 36); T.at(1, 12, 10); const s = s3S(); s.gk = []; s.fame = []; s.cases = []; s.gos = [];
+    const quiet = s3GossipNow().map(g => g[0].split(':')[0]);
+    evtS().hist.unshift({ key: Object.keys(EVT_DEFS)[0], town: 'huiyao', d0: day() - 5, d1: day() - 2, res: 'good', name: 'x', line: '【大事】鎮上都熬過來了。' });
+    s.cases.push({ d: day(), town: 'huiyao', who: '天星分號', seen: true });
+    const D = s3GossipNow(), kinds = D.map(g => g[0].split(':')[0]);
+    // 偷東西被看見：記成案子、說的是你、提示鎮上怎麼看你
+    s.wash = -1; const st = T.objs(O.S3_WASH)[0]; T.near(st); s3Hear(1); const me = T.logs(3), meBad = /說的是你/.test(me);
+    // 做好事：好感一點以上的變動記進名聲
+    s.gk = []; s.cases = []; favorAdd(2, 'quest', 'huiyao'); const fame = s.fame.slice(-1)[0], good = s3GossipPick();
+    // 十天裡聽到的：世道的比固定句多
+    s.gk = []; s.gos = []; let dyn = 0; for (let i = 0; i < 10; i++) { const g = s3GossipPick(); if (!/^fix:/.test(g[0])) dyn++; }
+    const fixd = (() => { s.gk = D.map(g => g[0]).concat(s3GossipNow().map(g => g[0])); return s3GossipPick()[0]; })();
+    return { quiet, kinds, me, meBad, fame, good, dyn, fixd };
+  });
+  ok(R.gos.quiet.includes('tw') && ['eh', 'cs', 'tw', 'to'].every(k => R.gos.kinds.includes(k)) && R.gos.meBad && R.gos.fame && R.gos.fame.n > 0 && R.gos.good[2] === 1 && /交付委託/.test(R.gos.good[1]), 'gossip ' + JSON.stringify(R.gos));
+  ok(R.gos.dyn >= 5 && /^fix:/.test(R.gos.fixd), 'gossip mix ' + JSON.stringify(R.gos));
   await ev(() => { T.go('wild', 30, 36); T.at(1, 10, 10); const k = T.objs(O.S3_WASH)[0]; T.near(k); P.x += 1; while (!passable(P.x, P.y) || entAt(P.x, P.y)) P.x++; });
   await shot('4_wash');
 
@@ -132,10 +177,14 @@ const SHOT = path.resolve(__dirname, '../../shots'); fs.mkdirSync(SHOT, { recurs
     let claim = 0; if (q) { questTake(q, 1); addItem('wood', 5); const g0 = P.gold; questClaim(q, 1); claim = P.gold - g0; }
     const mk = S.ents.find(e => e.k === 'npc' && DEF[e.def].shop === 'hy_market'), bp = mk ? buyPrice(mk, 'dry_jerky') : 0;
     T.at(3, 2, 10); const winter = dryPriceMult();
-    return { w8, d8, pile8, w15, w29, d29, rice, pile, port, qs: qs.map(x => x.title), claim, bp, winter };
+    // 囤冬那句話一年只說一次（第一次進任何一個鎮）
+    const said = () => S.log.filter(l => /開始囤冬/.test(l.t)).length; delete seS().told.s3hoard; const n0 = said();
+    T.go('wild', 84, 30); T.at(2, 20, 10); const n1 = said(); T.go('guandao', 30, 33); s3Sync(); T.go('zhenxi', 53, 41); s3Sync(); const n2 = said();
+    const once = [n1 - n0, n2 - n0];
+    return { w8, d8, pile8, w15, w29, d29, rice, pile, port, qs: qs.map(x => x.title), claim, bp, winter, once };
   });
   ok(R.hoard.w15 > R.hoard.w8 && R.hoard.w29 > R.hoard.w15 && R.hoard.d8 === 1 && R.hoard.d29 === 1.3 && R.hoard.winter === 1 && R.hoard.pile8 === 0, 'hoard price ' + JSON.stringify(R.hoard));
-  ok(R.hoard.pile >= 3 && R.hoard.port === 2 && R.hoard.qs.length === 2 && R.hoard.claim > 0, 'hoard board ' + JSON.stringify(R.hoard));
+  ok(R.hoard.pile >= 3 && R.hoard.port === 2 && R.hoard.qs.length === 2 && R.hoard.claim > 0 && R.hoard.once[0] === 1 && R.hoard.once[1] === 1, 'hoard board ' + JSON.stringify(R.hoard));
   await ev(() => { T.go('wild', 84, 30); T.at(2, 28, 10); const k = T.objs(O.S3_WOODPILE)[0]; T.near(k); P.y += 2; while (!passable(P.x, P.y) || entAt(P.x, P.y)) P.x--; });
   await shot('5_hoard');
 
@@ -202,7 +251,7 @@ const SHOT = path.resolve(__dirname, '../../shots'); fs.mkdirSync(SHOT, { recurs
     let xk = null; try { gotoMap('xikou', 57, 50); for (const [s, d, h] of [[0, 3, 10], [1, 5, 10], [2, 15, 10], [3, 20, 22]]) { T.at(s, d, h); const w = s3Want(); xk = (xk || 0) + w.o.length + w.p.length; } } catch (e) { xk = 'err ' + e.message; }
     T.go('wild', 84, 30); T.at(1, 6, 10);
     s3S().wash = 77; const ok1 = loadState(serialize()); const wash = s3S().wash;
-    delete S.se.s3; const s = s3S(); const def = !!(s.carts && s.birds && s.guard && s.gos);
+    delete S.se.s3; const s = s3S(); const def = !!(s.carts && s.birds && s.guard && s.gos && s.gk && s.cases && s.fame);
     const noHint = Object.keys(O).filter(n => n.startsWith('S3_')).filter(n => !(GN[O[n]] || typeof ODEF[O[n]].hint === 'function') || !(O[n] >= 1380 && O[n] <= 1409));
     const pg = helpPages().find(x => x[0] === '四季的事（二）'), pg1 = helpPages().find(x => x[0] === '四季的事');
     return { noHint, xk, ok1, wash, def, page: !!pg, rows: pg ? (pg[1].match(/放牲|化雪泥路|蟬蛻與蛇|洗衣埠的閒話|囤冬|候鳥過境|狼群下山|施粥/g) || []).length : 0, old: !!pg1 };

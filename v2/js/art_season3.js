@@ -21,6 +21,22 @@ Object.assign(BEAST, {
     '....oooooo......', '...owwwwwwoo.oo.', '..owwwwwwwwwoaao', '.owwwwwwwwwwoaeo', '.owwwwwwwwwwoaao', '.owwwwwwwwwwo.oo', '..owwwwwwwwo....', '...oao..oao.....', '...oo...oo......']
 });
 
+// 低頭吃草的兩格（g1、g2：嘴邊的草一晃一晃，像在嚼）：頭垂到前腳邊，背拉平
+{ const cow = ['................', '................', '................', '................', '................', '................', '................', '................',
+    '.o..............', 'oaooooooooooo...', '.oawwaaawwaaaao.', '.oawwwaaawaaaaow', '.oaaaaawwaaaoaao', '..oAAAAAAAAoaeao', '..oAo.oo.oAoaapo'];
+  const sheep = ['................', '................', '................', '................', '................', '................', '................',
+    '....oooooo......', '...owwwwwwoo....', '..owwwwwwwwwo...', '.owwwwwwwwwwo...', '.owwwwwwwwwwo.oo', '.owwwwwwwwwwoaao', '..owwwwwwwwoaeao', '...oao..oaoooaao'];
+  Object.assign(BEAST, { s3cowg1: cow.concat('..oo..oo..oogoo.'), s3cowg2: cow.concat('..oo..oo..oo.oog'), s3sheepg1: sheep.concat('...oo...oo..goo.'), s3sheepg2: sheep.concat('...oo...oo...oog') }); }
+// 放牲的牛羊站著時多半低頭吃草（每頭錯開，約七成時間低頭），走動、被牽著、受驚時抬頭；只換這一格的身形，不動 anim.js
+const S3_GRAZE = { s3cow: 1, s3sheep: 1 };
+const s3GrazeF = (e, now) => { const t = (now + (e._seed || 0) * 37) % 9000; return t < 6300 ? 1 + (((now + (e._seed || 0)) / 420 | 0) % 2) : 0; };
+{ const D0 = drawEnt; drawEnt = function (e, p, now) {
+  const d = e.k === 'ani' && DEF[e.def];
+  if (!d || !S3_GRAZE[d.spr] || !e.seAt || e.follow || e.st === 'f' || ANIM.has(e.id)) return D0(e, p, now);
+  const f = s3GrazeF(e, now); if (!f) return D0(e, p, now);
+  const s0 = d.spr; d.spr = s0 + 'g' + f; try { return D0(e, p, now); } finally { d.spr = s0; }
+}; }
+
 function buildS3Sprites() {
   const sh = (g, x, y, w) => { R(g, 'rgba(20,16,30,.2)', x + 1, y, w - 2, 1); R(g, 'rgba(20,16,30,.24)', x, y + 1, w, 1); };
   const pal = (o) => Object.assign({ o: OUT }, o);

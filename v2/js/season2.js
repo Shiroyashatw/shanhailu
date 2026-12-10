@@ -3,14 +3,14 @@
  *   春：春筍與春茶（青霧藥林、岔口的時令採集點）、出蟄（枯骨獸徑的獸頭十天又餓又兇，皮多一個「厚」）
  *   夏：納涼夜市（三鎮廣場 19–23 時：小吃攤、說書、套圈、乘涼的人）、螢火（灰窯原河邊與藥林的夜裡：抓螢火蟲、做螢火燈）
  *   秋：秋收（灰窯南郊稻田、鎮西北郊乾田，秋 1–12 日：割稻、打穀、挑擔；收完糧價降）、菌子季（藥林、腐骨沼深沼，雨後兩天）
- *   冬：圍爐（三鎮客棧冬夜：坐一晚聽見聞、混熟）、冰釣與鑿冰（灰窯原小溪冬 5–28 日的冰面；冰存進客棧冰窖，夏天賣）
+ *   冬：圍爐（三鎮客棧冬夜：坐一晚，客人輪流講見聞與傳聞，自己也能講一段走過的路）、冰釣與鑿冰（冬 5–28 日各張有水的圖的冰面，暴風雪後冰厚；冰存進客棧冰窖，夏天賣）
  * 採集點走 gather.js（GN、LAYOUT）；其餘的擺設與人每格由 seSync 對一次（照 stir.js stirSync：想要的擺上去、不要的收回原樣）。
  * 臨時的人是 stDef 的角色，身上 e.seTag（哪一個）、e.seAt（站哪）、e.seR（晃多遠）；換圖前收掉，回來再補。
  * 存檔 S.se = { hv 秋收 { y, n, last }, ice { 鎮: 冰窖裡幾塊 }, holes { 圖:格: 哪個冬天鑿開的 }, cut { 圖:格: 哪天鑿過冰塊 }, fish { 圖:格: [日, 尾] },
- *   ff { 圖:格: 哪一夜抓過 }, lamps [螢火燈死的那天], tale 聽書的夜, hearth 圍爐的夜, told { 事: 年 } }（缺了 seS 補）。
+ *   ff { 圖:格: 哪一夜抓過 }, lamps [螢火燈死的那天], tale 聽書的夜, hearth 圍爐的夜, told { 事: 年 }, yarn [圍爐講過的走過的路] }（缺了 seS 補）。
  * 物品：se_shoot 春筍、se_tea 春茶、se_mush_unk 不認得的菌子（it.mk = { ok, med, bad } 各幾朵）、se_mush_ok／med／bad、se_firefly、se_jar、se_fflamp、se_ice、
  *   夜市的 se_bingfen、se_skewer、se_douhua，套圈的 se_candy、se_doll。獸皮多一個欄位 hou（厚）。物件 1250–1262（art_season2.js）。
- * 測試鉤：window.SE_MUSH_FORCE（真＝菌子出來）。 */
+ * 測試鉤：window.SE_MUSH_FORCE（真＝菌子出來）、window.SE_YARN_FORCE（真／假＝圍爐講一段講得好不好，真也一定有人請酒）。 */
 
 const SE = {
   TEA: 1.6,                                                  // 客棧收春茶的倍率（雜貨店照原價）
@@ -20,8 +20,8 @@ const SE = {
   FF: { mins: 20, n: [3, 5], lamp: 5, days: 3, light: 0.5 },  // 一次抓幾隻、幾隻做一盞燈、燈撐幾天、照明（火把 1）
   HV: { days: 12, goal: 6, jobs: { cut: ['割稻', 4, 18], thresh: ['打穀', 3, 15], carry: ['挑擔', 2, 10] }, cheap: [0.8, 0.9] },   // 春耕 4 小時 12 兩
   MUSH: { n: 3, know: 30, p: [['ok', 45], ['med', 25], ['bad', 30]] },
-  ICE: { from: 5, to: 28, chisel: 60, got: 2, per: 4, bite: 0.6, sell: 8 },
-  HEARTH: { fat: 20, fav: 2, aff: 4 }
+  ICE: { from: 5, to: 28, chisel: 60, got: 2, per: 4, bite: 0.6, sell: 8, thick: 1.5 },   // thick：暴風雪後冰厚，鑿冰的時間 ×1.5、冰塊多一塊
+  HEARTH: { fat: 20, fav: 2, aff: 4, yarn: 5, wine: 0.35 }   // yarn：講得好旁邊的人熟幾點；wine：有人請一碗酒的機會
 };
 const SE_INNS = ['hy_inn', 'dy_inn', 'zx_inn'];
 const SE_PLAZA = { wild: [84, 25], guandao: [30, 33], zhenxi: [53, 41] };   // 夜市擺在哪（三鎮的廣場）
@@ -31,7 +31,7 @@ const seSeason = () => TM.seasonOf(S.t), seDay = () => TM.dayOfSeason(S.t), seYe
 const seNight = () => Math.floor((S.t - 720) / 1440);   // 「這一夜」：正午到隔天正午算同一夜
 function seS() {
   const s = S.se || (S.se = {});
-  const D = { hv: null, ice: {}, holes: {}, cut: {}, fish: {}, ff: {}, lamps: [], tale: 0, hearth: 0, told: {} };
+  const D = { hv: null, ice: {}, holes: {}, cut: {}, fish: {}, ff: {}, lamps: [], tale: 0, hearth: 0, told: {}, yarn: [] };
   for (const k in D) if (s[k] === undefined) s[k] = D[k];
   return s;
 }
@@ -163,8 +163,23 @@ const seHvPos = () => sePos('hv', () => {
   const u = cells.slice(), th = seFind(bx + 3, by + 5, 1, 4, null, u)[0] || seFind(bx + 3, by - 2, 1, 4, null, u)[0];
   return { paddy: cells, thresh: th, boss: th ? [th[0] + 1, th[1] + 1] : [x0, y1 + 1] };
 });
-// 冰面：小溪西半邊的水上四處，西邊一格是站得住的岸
-const seIcePos = () => sePos('ice', () => [44, 50, 62, 68].map(y => [creekX(y) - 1, y]).filter(([x, y]) => GR[K(x, y)] === G.WATER && passable(x - 1, y)));
+// 冰面：灰窯原小溪西半邊的水上（西邊一格是站得住的岸）；別張有水的圖照錨點找岸邊的水格（四鄰有一格站得住的地），彼此隔開
+const SE_ICE_AT = { guandao: [[57, 23], [58, 49], [57, 65]], xibei: [[34, 34], [89, 38], [13, 64]], zhangze: [[43, 22], [17, 30]], fuzhao: [[30, 16], [63, 12], [87, 18]], zhenxi: [[76, 9]] };
+const seWet = (x, y) => inb(x, y) && (GR[K(x, y)] === G.WATER || GR[K(x, y)] === G.DEEP);
+function seIceFind(cx, cy, used) {
+  for (let r = 0; r <= 6; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
+    if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue; const x = cx + dx, y = cy + dy, k = K(x, y);
+    if (!seWet(x, y) || OB[k] || NODE_AT[k] || ROAD[k] || used.some(([a, b]) => Math.abs(a - x) + Math.abs(b - y) < 4)) continue;
+    if (DIRS.some(([a, b]) => passable(x + a, y + b) && !seWet(x + a, y + b) && !OB[K(x + a, y + b)])) { used.push([x, y]); return [x, y]; }
+  }
+  return null;
+}
+const seIcePos = () => sePos('ice', () => {
+  if (mapId() === 'wild') return [32, 38, 44, 50, 56, 62, 68, 74].map(y => [creekX(y) - 1, y]).filter(([x, y]) => GR[K(x, y)] === G.WATER && passable(x - 1, y) && !OB[K(x, y)]);
+  const u = []; return (SE_ICE_AT[mapId()] || []).map(([x, y]) => seIceFind(x, y, u)).filter(Boolean);
+});
+// 冰厚：這個冬天下過暴風雪（過後那幾天或已經過去）：鑿得久、冰塊多一塊、大魚多
+const seThick = () => typeof bzPh === 'function' && (bzPh() === 'after' || (bzLive() && (() => { const wd = SHL_TIME.wdayOf(S.t); return seSeason() === 3 && blizYear(S.seed >>> 0, Math.floor(wd / BZ_YD)).some(e => e.strikeEnd < wd); })()));
 // 圍爐：客棧大堂一個炭盆
 function seInnB() { const T = townHere(); if (!T) return null; return BLD.find(b => SE_INNS.includes(b.id) && bldOn(b)) || null; }
 const seHearthPos = () => sePos('hearth', () => {
@@ -180,7 +195,7 @@ const seNmOn = () => seSeason() === 1 && hour() >= SE.NM.from && hour() < SE.NM.
 const seFfOn = () => seSeason() === 1 && onWild() && (hour() >= 20 || hour() < 4) && !SHL_DATA.WX.PRECIP.includes(SHL_TIME.weatherHere(S.t));
 const seHvOn = () => seSeason() === 2 && seDay() <= SE.HV.days && !!SE_FIELD[mapId()];
 const seHearthOn = () => seSeason() === 3 && (hour() >= 19 || hour() < 5) && !!seInnB();
-const seIceOn = () => seSeason() === 3 && seDay() >= SE.ICE.from && seDay() <= SE.ICE.to && onWild();
+const seIceOn = () => seSeason() === 3 && seDay() >= SE.ICE.from && seDay() <= SE.ICE.to && (onWild() || !!SE_ICE_AT[mapId()]);
 const seRain = (k) => SHL_DATA.WX.RAIN_KINDS.includes(SHL_TIME.weatherAt((SHL_TIME.wdayOf(S.t) - k) * 1440 + 720));
 const seMushOn = () => !!window.SE_MUSH_FORCE || (seSeason() === 2 && (seRain(1) || seRain(2)));
 const seWinter = () => seYear() * 4 + 3;
@@ -192,7 +207,7 @@ function seWant() {
   if (!outdoors() || id === 'xikou') return { o, p };
   if (seNmOn()) {
     const N = seNmPos();
-    N.stall.forEach(([x, y], i) => { o.push([x, y, O.SE_NSTALL, i % 3]); p.push(['nm_snack' + i, 'se_snack', [x, y + 1], 0]); });
+    N.stall.forEach(([x, y], i) => { o.push([x, y, O.SE_NSTALL, i % 3]); p.push(['nm_snack' + i, 'se_snack', [x, y - 1], 0]); });   // 攤販站在攤子後頭（北邊）：跟說書先生（桌子北邊）不會搶同一格
     if (N.tale) { o.push([N.tale[0], N.tale[1], O.SE_TALE, 0]); p.push(['nm_teller', 'se_teller', [N.tale[0], N.tale[1] - 1], 0]); }
     N.stool.forEach(([x, y]) => o.push([x, y, O.SE_STOOL, 0]));
     if (N.ring) { o.push([N.ring[0], N.ring[1], O.SE_RING, 0]); p.push(['nm_ring', 'se_ringman', [N.ring[0] + 1, N.ring[1]], 0]); }
@@ -252,7 +267,7 @@ function seTell() {
   if (s === 2 && seHvOn() && seOnce('hv:' + mapId())) log(`秋收了，${SE_FIELD[mapId()].n}一片金黃。莊頭在找人手，工錢比春耕高。`, 'good');
   if (s === 2 && seMushOn() && onWild() && an === '青霧藥林' && seOnce('mush')) log('雨後，林子裡的菌子一下子冒出來了。能吃的、能入藥的、有毒的長在一起。', 'sys');
   if (s === 3 && seHearthOn() && BIN[K(P.x, P.y)] >= 0 && SE_INNS.includes(BLD[BIN[K(P.x, P.y)]].id) && seOnce('hearth:' + mapId())) log('冬夜，客棧大堂生了一盆炭火，幾個客人圍著烤火講古。', 'sys');
-  if (s === 3 && seIceOn() && Math.abs(P.x - creekX(P.y)) <= 4 && seOnce('ice')) log('小溪結了厚冰，有幾處冰面鑿得開：鑿洞釣魚，鑿下來的冰塊可以存進客棧的冰窖，夏天賣。', 'sys');
+  if (s === 3 && seIceOn() && seIcePos().some(([x, y]) => Math.abs(P.x - x) + Math.abs(P.y - y) <= 5) && seOnce('ice')) log('河面結了厚冰，有幾處冰面鑿得開：鑿洞釣魚，鑿下來的冰塊可以存進客棧的冰窖，夏天賣。', 'sys');
 }
 
 /* ---------- 春筍與春茶、菌子：時令採集點（gather.js） ---------- */
@@ -472,19 +487,66 @@ function seHvDo(k, go) {
 ODEF[O.SE_PADDY].hint = ODEF[O.SE_THRESH].hint = () => SE_H('找莊頭幫忙秋收', '', `割稻、打穀、挑擔，一天各一次・收了 ${seHv().n}/${SE.HV.goal}`, !seWho('se_zhuang'));
 ODEF[O.SE_PADDY].use = ODEF[O.SE_THRESH].use = () => { const e = seWho('se_zhuang'); if (e) UI.interact(e); else log('莊頭不在。'); };
 
-/* ---------- 圍爐：冬夜客棧，坐一晚到清晨（不用房錢、睡不好），聽見聞、混熟 ---------- */
-ODEF[O.SE_BRAZIER].hint = () => { const d = seS().hearth === seNight(); return SE_H('圍爐坐一晚', '到清晨', d ? '今晚坐過了' : '不用房錢・聽得到見聞、跟人混熟，但睡不好', d); };
-ODEF[O.SE_BRAZIER].use = () => seHearth();
-function seHearth(go) {
+/* ---------- 圍爐：冬夜客棧，坐一晚到清晨（不用房錢、睡不好）：客人輪流講一段（見聞、大事、世間誌、傳聞，記進聽過的消息）；
+ * 輪到你也可以講一段自己走過的路（guide.js 的 S.guide.mile）：講得好旁邊的人熟一點、鎮上好感小加、偶爾有人請一碗酒 ---------- */
+ODEF[O.SE_BRAZIER].hint = () => { const d = seS().hearth === seNight(); return SE_H('圍爐坐一晚', '到清晨', d ? '今晚坐過了' : '不用房錢・客人輪流講古（見聞、傳聞）、你也能講一段，但睡不好', d); };
+ODEF[O.SE_BRAZIER].use = () => seHearthAsk();
+// 走過的路：新的在前，沒講過的優先
+function seYarnList() {
+  const m = (S.guide && S.guide.mile) || {}, s = seS();
+  return Object.keys(m).filter(id => GDATA.MILE[id]).sort((a, b) => (s.yarn.includes(a) - s.yarn.includes(b)) || m[b] - m[a]);
+}
+function seHearthAsk() {
+  if (seS().hearth === seNight()) return log('今晚已經在爐邊坐過了。');
+  const M = seYarnList().slice(0, 3); if (!M.length) return seHearth();
+  UI.choice('圍爐', '炭盆邊坐著幾個烤火的客人，輪流講著聽來的事。坐下來過一夜？輪到你的時候，也可以講一段自己走過的路。',
+    [['坐下來聽', () => seHearth()]].concat(M.map(id => [`也講一段：「${GDATA.MILE[id].n}」${seS().yarn.includes(id) ? '（講過了）' : ''}`, () => seHearth(0, id)]), [['走開']]));
+}
+function seHearth(go, tell) {
   if (seS().hearth === seNight()) return log('今晚已經在爐邊坐過了。');
   const mins = ((360 - S.t % 1440) + 1440) % 1440 || 1440;
-  if (!go) return actRing(mins, '圍爐夜話', () => seHearth(1), { still: 1 });
+  if (!go) return actRing(mins, '圍爐夜話', () => seHearth(1, tell), { still: 1 });
   seS().hearth = seNight();
+  const G = S.ents.filter(e => /^hr_g/.test(e.seTag || '') && !e.dead);   // 天亮客人就散了：先記下爐邊的人
   passTime(mins, { safe: 1 });
   P.fat = clamp(P.fat - SE.HEARTH.fat, 0, 100);
-  const t = seLore('hearth'), T = townHere(); if (T) favorAdd(SE.HEARTH.fav, '圍爐', T.id);
+  const n = seHearthTales(), T = townHere(); if (T) favorAdd(SE.HEARTH.fav, '圍爐', T.id);
   const k = S.ents.find(e => e.k === 'npc' && !e.dead && DEF[e.def].inn && SE_INNS.includes(DEF[e.def].shop)); if (k) k.aff = Math.min(100, (k.aff || 0) + SE.HEARTH.aff);
-  log(`你在爐邊坐了一夜，聽客人講古${t ? '（' + t + '）' : ''}，跟在場的人都混熟了。天亮了，腰有點酸——沒睡好。`, 'good'); UI.refresh();
+  if (tell) seYarn(tell, G.concat(k ? [k] : []));
+  log(`你在爐邊坐了一夜，聽客人講了 ${n} 段${tell ? '，自己也講了一段' : ''}，跟在場的人都混熟了。天亮了，腰有點酸——沒睡好。`, 'good'); UI.refresh();
+}
+// 客人輪流講：見聞（圍爐的老段子，講完了換鎮上閒談裡的）、剛過去的大事、世間誌、傳聞；最多三段（三個客人）
+const SE_GUEST_N = ['烤火的獵戶', '烤火的行商', '烤火的窯工'];
+function seHearthTales() {
+  const N = S.npc, out = [], heard = (t) => N.heard.some(h => h.text === t);
+  const put = (kind, text) => { N.heard.push({ d: day(), kind, text }); if (N.heard.length > 30) N.heard.shift(); out.push(text); };
+  const cx = jwCx(), lore = SE_TALE_IDS.hearth.find(c => !cx.includes(c)) || (pick(JW_TALK.filter(t => !cx.includes(t[1]))) || [])[1];
+  if (lore && loreAdd(lore, '圍爐')) out.push(`「${SHL_LORE.CODEX[lore].title}」（記進見聞錄）`);
+  const h = S.evt && S.evt.hist && S.evt.hist[0], ht = h && `${TW_NAME[h.town] || ''}那場${EVT_DEFS[h.key] ? EVT_DEFS[h.key].n : '大事'}，${String(h.line || h.name || '').replace(/^【[^】]*】/, '')}`;
+  if (ht && day() - h.d1 <= 30 && !heard(ht)) put('evt', ht);
+  const c = N.chron.slice(-10).reverse().map(r => '聽說' + chronText(r) + '。').find(t => !heard(t)); if (c && out.length < 3) put('people', c);
+  while (out.length < 3) { const r = rumorNew(); if (!r) break; out.push(r.text); }
+  out.forEach((t, i) => log(`${SE_GUEST_N[i]}講了一段：${t}`, 'npc'));
+  if (!out.length) log('爐邊的人東一句西一句，講的都是聽過的事。');
+  return out.length;
+}
+// 你講一段：口才、說服熟練；講過的再講就沒人愛聽；暗路的事講得再好，爐邊也冷下來。G：爐邊的客人與掌櫃（講得好熟一點）
+const SE_YARN_SAY = { live: '頭一回在野地裡過夜，火一滅，四面八方都是眼睛。', roam: '揹著委託單走遍灰窯原，鞋底磨穿了兩雙。', yi: '頭一爐藥熬糊了，滿屋子苦味，三天散不掉。',
+  jiang: '礦道裡一鎬下去，火星子濺了一臉，耳朵嗡嗡響了半天。', lie: '那頭畜生到死都瞪著你，剝皮的時候手還在抖。', jun: '在破曉的名冊上按了手印，墨還沒乾就被叫上了城牆。',
+  shang: '銀子在手上過了一圈又一圈，才知道錢比人好說話。', an: '那天夜裡手伸進別人的口袋，心跳得比打更的梆子還響。' };
+const seYarnP = (again) => clamp(0.4 + profLv('shuo') * 0.01 + (attrVal('kou') - 10) * 0.03 + (again ? -0.3 : 0.15), 0.1, 0.9);
+function seYarn(id, G) {
+  const M = GDATA.MILE[id]; if (!M) return '';
+  const s = seS(), again = s.yarn.includes(id), life = id.split('_')[0], f = window.SE_YARN_FORCE;
+  if (!again) s.yarn.push(id);
+  const good = f !== undefined ? !!f : rnd() < seYarnP(again); G = G || S.ents.filter(e => /^hr_g/.test(e.seTag || '') && !e.dead);
+  log(`輪到你了。你講起「${M.n}」那時候的事：${SE_YARN_SAY[life] || ''}`, 'npc');
+  if (!good) { log(again ? '爐邊有人打了個呵欠：「這段上回聽你講過了。」' : '你講得結結巴巴，爐邊的人客氣地點點頭，接著烤火。'); return 'flat'; }
+  if (life === 'an') { G.forEach(e => { e.aff = Math.max(-100, (e.aff || 0) - 2); }); log('你講得活靈活現，爐邊卻一下子靜了。有人往旁邊挪了挪凳子。', 'bad'); return 'dark'; }
+  G.forEach(e => { e.aff = Math.min(100, (e.aff || 0) + SE.HEARTH.yarn); }); const T = townHere(); if (T) favorAdd(1, '圍爐講古', T.id);
+  const wine = f !== undefined ? !!f : rnd() < SE.HEARTH.wine;
+  if (wine) { P.fat = clamp(P.fat - 5, 0, 100); P.sat = Math.min(100, P.sat + 3); }
+  log(`爐邊的人聽得入神，講完一陣叫好。${wine ? '行商一拍大腿，喊夥計給你篩了一碗熱酒。' : ''}`, 'good'); return wine ? 'wine' : 'good';
 }
 
 /* ---------- 冰釣與鑿冰：冬第 5–28 日，灰窯原小溪的冰面 ---------- */
@@ -493,14 +555,15 @@ const seIceKey = (k) => mapId() + ':' + k;
 const seHole = (k) => seS().holes[seIceKey(k)] === seWinter();
 const seIceLeft = (k) => { const u = seS().fish[seIceKey(k)]; return SE.ICE.per - (u && u[0] === gday() ? u[1] : 0); };
 ODEF[O.SE_ICE].hint = (k) => {
-  if (!seHole(k)) return SE_H('鑿冰洞', '1 小時', `鑿下 ${SE.ICE.got} 塊冰`, !seIceTool(), seIceTool() ? '' : needItem('pickaxe', '鐵鋪打得出'));
+  const th = seThick(), hr = th ? '1.5 小時' : '1 小時', got = SE.ICE.got + (th ? 1 : 0);
+  if (!seHole(k)) return SE_H('鑿冰洞', hr, `鑿下 ${got} 塊冰${th ? '・暴風雪後冰厚，大魚多' : ''}`, !seIceTool(), seIceTool() ? '' : needItem('pickaxe', '鐵鋪打得出'));
   const cut = seS().cut[seIceKey(k)] === day();
-  return SE_H('冰釣、鑿冰塊', '', `冰洞今天還有 ${Math.max(0, seIceLeft(k))} 尾${cut ? '・冰塊今天鑿過了' : ''}`, false, !fishRod() && (cut || !seIceTool()) ? needItem('rod_bamboo') : '');
+  return SE_H('冰釣、鑿冰塊', '', `冰洞今天還有 ${Math.max(0, seIceLeft(k))} 尾${th ? '・冰厚，大魚多' : ''}${cut ? '・冰塊今天鑿過了' : ''}`, false, !fishRod() && (cut || !seIceTool()) ? needItem('rod_bamboo') : '');
 };
 ODEF[O.SE_ICE].use = (x, y, k) => {
   if (!seHole(k)) return seChisel(k);
   const o = [[fishRod() ? `冰釣（冰洞還有 ${Math.max(0, seIceLeft(k))} 尾）` : `冰釣（${needItem('rod_bamboo')}）`, fishRod() ? () => seIceFish(k) : null]];
-  if (seS().cut[seIceKey(k)] !== day()) o.push([seIceTool() ? `鑿冰塊（1 小時・${SE.ICE.got} 塊）` : `鑿冰塊（${needItem('pickaxe', '鐵鋪打得出')}）`, seIceTool() ? () => seChisel(k) : null]);
+  if (seS().cut[seIceKey(k)] !== day()) o.push([seIceTool() ? `鑿冰塊（${seThick() ? '1.5 小時' : '1 小時'}・${SE.ICE.got + (seThick() ? 1 : 0)} 塊）` : `鑿冰塊（${needItem('pickaxe', '鐵鋪打得出')}）`, seIceTool() ? () => seChisel(k) : null]);
   if (o.filter(q => q[1]).length === 1) return o.find(q => q[1])[1]();
   UI.choice('冰洞', '鑿開的冰洞，底下黑沉沉的河水。', o);
 };
@@ -513,13 +576,15 @@ ODEF[O.SE_ICE].use = (x, y, k) => {
 function seChisel(k, go) {
   const tool = seIceTool(); if (!tool) return log(needLine('冰面', needItem('pickaxe', '鐵鋪打得出')), 'bad');
   if (seHole(k) && seS().cut[seIceKey(k)] === day()) return log('這個冰洞今天鑿過冰塊了。');
-  if (!go) return actRing(SE.ICE.chisel, seHole(k) ? '鑿冰塊' : '鑿冰洞', () => seChisel(k, 1));
-  if (!passTime(SE.ICE.chisel, { fat: 3 })) return;
-  const first = !seHole(k); seS().holes[seIceKey(k)] = seWinter(); seS().cut[seIceKey(k)] = day(); seSync(); addItem('se_ice', SE.ICE.got);
-  log(`${first ? '你用' + ITEMS[tool].n + '一下一下鑿開了冰面，露出黑沉沉的河水。' : '你沿著冰洞的邊鑿了一圈。'}鑿下 ${SE.ICE.got} 塊冰。冰塊過一天就化，要存就趕緊送去客棧的冰窖。`, 'good'); UI.refresh();
+  const th = seThick(), mins = Math.round(SE.ICE.chisel * (th ? SE.ICE.thick : 1)), got = SE.ICE.got + (th ? 1 : 0);
+  if (!go) return actRing(mins, seHole(k) ? '鑿冰塊' : '鑿冰洞', () => seChisel(k, 1));
+  if (!passTime(mins, { fat: th ? 5 : 3 })) return;
+  const first = !seHole(k); seS().holes[seIceKey(k)] = seWinter(); seS().cut[seIceKey(k)] = day(); seSync(); addItem('se_ice', got);
+  log(`${first ? '你用' + ITEMS[tool].n + '一下一下鑿開了冰面，露出黑沉沉的' + (th ? '河水。暴風雪過後冰厚了一倍，鑿得手都麻了。' : '河水。') : '你沿著冰洞的邊鑿了一圈。'}鑿下 ${got} 塊冰。冰塊過一天就化，要存就趕緊送去客棧的冰窖。`, 'good'); UI.refresh();
 }
 // 冰釣：接 fish.js 的上鉤與拉竿；魚偏冬天的（銀梭多、肥鯉少）
 const SE_ICE_FISH = [['fish_small', 30], ['river_fish', 35], ['fish_silver', 25], ['fish_carp', 10]];
+const SE_ICE_FISH_THICK = [['fish_small', 10], ['river_fish', 30], ['fish_silver', 35], ['fish_carp', 25]];   // 冰厚：魚躲在深處，上來的多是大的
 function seIceFish(k, go) {
   if (!fishRod()) return log(needLine('冰洞', needItem('rod_bamboo')), 'bad');
   if (seIceLeft(k) <= 0) return log('這個冰洞今天釣不到了，魚都散了。');
@@ -529,7 +594,7 @@ function seIceFish(k, go) {
   if (!(f !== undefined ? f : rnd() < SE.ICE.bite * (bait ? 1 : 0.8))) { gainProf('diao', 1); log('冰洞裡的浮漂一動也不動，手倒是凍僵了。'); UI.refresh(); return; }
   if (bait) takeItems(bait, 1);
   const u = seS().fish, key = seIceKey(k); u[key] = [gday(), (u[key] && u[key][0] === gday() ? u[key][1] : 0) + 1];
-  const id = (window.FISH_FORCE && window.FISH_FORCE.id) || pickWt(SE_ICE_FISH);
+  const id = (window.FISH_FORCE && window.FISH_FORCE.id) || pickWt(seThick() ? SE_ICE_FISH_THICK : SE_ICE_FISH);
   if (FISH_KINDS[id] && FISH_KINDS[id].big) fishFight(id, null); else fishLand(id, null);
 }
 // 冰窖：客棧掌櫃收著，記數量；夏天客棧、夜市收冰
@@ -565,7 +630,7 @@ HELP_LEAD['四季的事'] = '每季只有那一季才有的小事：春筍春茶
     ['螢火', `夏夜（20 時到 4 時、沒下雨），灰窯原小溪邊與藥林有幾叢螢火。帶空陶罐（天星分號 3 兩）撞上去抓，一次 ${SE.FF.n[0]}–${SE.FF.n[1]} 隻（入藥）。${SE.FF.lamp} 隻加一個罐子在行囊裡做螢火燈：照明比火把弱，但狂風吹不滅；${SE.FF.days} 天後蟲死了燈就沒了`],
     ['秋收', `秋第 1–${SE.HV.days} 日，灰窯南郊的稻田、鎮西北郊的乾田在收稻。找莊頭：割稻 4 小時 18 兩、打穀 3 小時 15 兩、挑擔 2 小時 10 兩，一天各一次。秋收過後糧價降一成，幫滿 ${SE.HV.goal} 次降兩成，到秋天結束`],
     ['菌子季', `秋天下過雨的隔天、後天，青霧藥林與腐骨沼深沼冒出菌子。採藥 ${SE.MUSH.know} 以前分不出來（行囊裡是「不認得的菌子」），拿給藥鋪的人看就認得：雞樅菌能吃、赤芝入藥、白點毒傘吃了鬧肚子`],
-    ['圍爐', '冬夜（19 時到清晨）三鎮客棧的大堂生炭盆，客人圍著講古。撞炭盆坐一晚到清晨：不用房錢、只消一點疲累（睡不好），聽得到見聞或傳聞，跟掌櫃與鎮上混熟'],
-    ['冰釣與鑿冰', `冬第 ${SE.ICE.from}–${SE.ICE.to} 日，灰窯原小溪有幾處可鑿的冰面。要礦鎬或鋤頭鑿洞（1 小時、冰塊 ${SE.ICE.got} 塊），之後在冰洞冰釣（一洞一天 ${SE.ICE.per} 尾，銀梭多）、一天再鑿一次冰塊。冰塊過一天就化：存進客棧冰窖（找掌櫃），夏天取出來賣給客棧或夜市，一塊約 ${SE.ICE.sell} 兩`]])]);
+    ['圍爐', '冬夜（19 時到清晨）三鎮客棧的大堂生炭盆。撞炭盆坐一晚到清晨（不用房錢、睡不好）：客人輪流講見聞、大事、傳聞，記進聽過的消息；你也能講一段自己走過的路，講得好有人請酒'],
+    ['冰釣與鑿冰', `冬第 ${SE.ICE.from}–${SE.ICE.to} 日，灰窯原小溪、官道河谷、西北郊、瘴澤與腐骨沼、鎮西池塘有可鑿的冰面（暴風雪後冰厚：鑿得久、多一塊、大魚多）。要礦鎬或鋤頭鑿洞（1 小時、冰塊 ${SE.ICE.got} 塊），之後在冰洞冰釣（一洞一天 ${SE.ICE.per} 尾，銀梭多）、一天再鑿一次冰塊。冰塊過一天就化：存進客棧冰窖（找掌櫃），夏天取出來賣給客棧或夜市，一塊約 ${SE.ICE.sell} 兩`]])]);
   return p;
 }; }

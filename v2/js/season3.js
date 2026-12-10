@@ -2,13 +2,14 @@
 /* V2-TE 四季的小事其餘七件＋施粥的擴充（docs/specs/SPEC-V2-CAL.md 第 4 節）。做法照 season2.js：擺設與臨時的人每格由 s3Sync 對一次（WK_SYNC），
  * 位置借 season2 的 seFind／sePos，第一次碰上那一年在日誌說一句（seOnce）。新手村溪口村不出。
  *   春：放牲（枯柳村、鹽井村、瘴口村、灰窯田邊：牛羊吃草；跑丟一頭時主人頭上「！」，循蹄印找回來，或牽去賣給收贓的）、
- *       化雪泥路（官道春第 1–6 日：路面泥濘、腳程慢、乘黃車誤點；路邊陷住的車：幫忙推、或趁亂摸貨）
- *   夏：蟬蛻與蛇（灰窯原的林子：蟬蛻採集點；草叢裡的蛇，靠近會咬，打得到蛇肉、蛇膽）、洗衣埠的閒話（灰窯鎮西小溪、渡陰關石橋邊，白天：站旁邊聽傳聞，一天一次）
+ *       化雪泥路（春第 1–6 日官道、灰窯原野外、鎮西北郊的土路：路面泥濘、腳程慢；官道乘黃車誤點、路邊陷住的車：幫忙推、或趁亂摸貨）
+ *   夏：蟬蛻與蛇（灰窯原的林子：蟬蛻採集點；草叢裡的蛇，靠近會咬，打得到蛇肉、蛇膽）、洗衣埠的閒話（灰窯鎮西小溪、渡陰關石橋邊，白天：站旁邊聽，一天一次；
+ *       說的多半是當下的世道：大事、城況、鎮上的動靜、物價、節、最近的案子、你的名聲，說到你時提示鎮上怎麼看你）
  *   秋：囤冬（三鎮秋第 13–30 日：柴、糧、乾貨一天天漲；委託榜多兩張代送單；廣場柴垛、挑擔的人）、
  *       候鳥過境（秋第 10–20 日：天上雁陣、水邊鳥群；靠近會驚飛，帶弓射得到鳥肉與羽毛，羽毛做翎羽箭）
  *   冬：狼群下山（冬第 15–30 日：村外夜裡的狼眼、羊圈；守圈一夜打退兩波狼；沒人守的夜裡羊圈可能被咬，村子好感掉）、
  *       施粥（鎮西城神龕的粥鍋：冬天施粥時排隊的人多了；捐糧、幫忙舀粥）
- * 存檔 S.se.s3 = { stray 跑丟的牲口 { p, m, d, x, y, kind, st, trail }, carts { 日:i: 做過什麼 }, snake { 圖:格: 採集日 }, wash 聽過閒話的採集日, gos [聽過的閒話],
+ * 存檔 S.se.s3 = { stray 跑丟的牲口 { p, m, d, x, y, kind, st, trail }, carts { 日:i: 做過什麼 }, snake { 圖:格: 採集日 }, wash 聽過閒話的採集日, gos [聽過的固定閒話], gk [聽過的世道閒話的鍵], cases [最近的案子 { d, town, who, seen }], fame [你的名聲 { d, n, why, town }],
  *   birds { 圖:格: 採集日 }, hq { 鎮: 貼單的日 }, watch 守圈中 { key, m, night, wave, next }, guard { 地: 守過的夜 }, bit { 地: 被咬的日 }, ladle 舀過粥的那一頓 }（缺了 s3S 補）。
  * 物品：s3_chantui 蟬蛻、s3_snake_meat 蛇肉、s3_snake_gall 蛇膽、s3_xionghuang 雄黃、s3_bird 鳥肉、s3_feather 羽毛、s3_arrow 翎羽箭。物件 1380–1387（art_season3.js）。
  * 測試鉤：window.S3_FORCE = { roll 固定擲骰, stray 真＝今天一定跑一頭 }；ACT_FAST 下蛇咬、泥路的腳程與誤點、陷住的車、夜裡的狼都關著，S3_FORCE 打開。 */
@@ -27,7 +28,7 @@ const s3Live = () => !window.ACT_FAST || !!window.S3_FORCE;
 const s3Roll = () => (window.S3_FORCE && typeof S3_FORCE.roll === 'number' ? S3_FORCE.roll : rnd());
 function s3S() {
   const s = seS(), x = s.s3 || (s.s3 = {});
-  const D = { stray: null, carts: {}, snake: {}, wash: -1, gos: [], birds: {}, hq: {}, watch: null, guard: {}, bit: {}, ladle: -1 };
+  const D = { stray: null, carts: {}, snake: {}, wash: -1, gos: [], gk: [], cases: [], fame: [], birds: {}, hq: {}, watch: null, guard: {}, bit: {}, ladle: -1 };
   for (const k in D) if (x[k] === undefined) x[k] = D[k];
   return x;
 }
@@ -74,6 +75,16 @@ Object.assign(DEF, {
   s3_q1: stDef('s3_q1', '排隊領粥的人', '等粥的窮人', S3_LOOK.q1, ['好冷……', '今天的粥稠不稠？', '排了一早上了。']),
   s3_q2: stDef('s3_q2', '排隊領粥的人', '等粥的窮人', S3_LOOK.q2, ['孩子在家等著。', '老天爺，這冬天怎麼過。', '……'])
 });
+// 放牲的牛羊（與跑丟的那頭）：多半站著低頭吃草，偶爾挪一兩格（不像路人那樣晃）；受驚照牲口原本的跑法
+{ const T0 = stirTurn; stirTurn = function (e) {
+  if (e.k !== 'ani' || !e.seAt || e.follow || !/^(an:|stray$)/.test(e.s3Tag || '')) return T0(e);
+  if (e.st === 'f') return false;
+  const [x, y] = e.seAt, far = Math.abs(e.x - x) + Math.abs(e.y - y) - e.seR;   // 擠在一起的會被擠到圈外一兩格：慢慢踱回去，不來回擠
+  if (far > 2 || (far > 0 && rnd() < 0.1)) stepTo(e, x, y);
+  else if (rnd() < 0.04) wander(e, x, y, e.seR);
+  else if (!P._away && rnd() < 0.008 && mdist(e, P) < 7) UI.emote(e, pick(DEF[e.def].lines));
+  return true;
+}; }
 // 牽著的牲口：只跟在身邊（不學同伴去咬人）
 { const F0 = followTurn; followTurn = function (e) { if (!e.s3Lead) return F0(e); if (!P._away && mdist(e, P) > 1) stepTo(e, P.x, P.y); }; }
 // 換圖前收掉（牽著的牲口跟著走）
@@ -85,7 +96,10 @@ Object.assign(DEF, {
 /* ---------- 每季開哪幾件 ---------- */
 const s3HerdOn = () => seSeason() === 0 && hour() >= S3.HERD.from && hour() < S3.HERD.to && !!S3_VIL[mapId()];
 const s3MudOn = () => seSeason() === 0 && seDay() <= S3.MUD.days;
-const s3MudHere = () => s3MudOn() && mapId() === 'guandao';
+const S3_MUD_MAPS = ['guandao', 'wild', 'xibei'];   // 官道、灰窯原野外、鎮西北郊的土路
+const s3MudHere = () => s3MudOn() && S3_MUD_MAPS.includes(mapId());
+const S3_PAVED = () => [G.COBBLE, G.FLAG, G.STONE, G.BRIDGE, G.BOARD, G.WATER];   // 石板、橋、棧板不爛
+const s3MudCell = (x, y) => !!ROAD[K(x, y)] && !inTown(x, y) && !S3_PAVED().includes(GR[K(x, y)]);
 const s3SnakeOn = () => seSeason() === 1 && mapId() === 'wild';
 const s3WashOn = () => seSeason() === 1 && hour() >= S3.WASH.from && hour() < S3.WASH.to && (mapId() === 'wild' || mapId() === 'guandao');
 const s3HoardOn = () => seSeason() === 2 && seDay() >= S3.HOARD.from;
@@ -180,7 +194,7 @@ function s3Want() {
       const st = s.stray; if (st && st.p === v[0] && (st.st === 'lost' || st.st === 'track')) { o.push([H.hoof[0], H.hoof[1], O.S3_HOOF, 0]); p.push(['stray', st.kind, [st.x, st.y], 1, 1]); }
     }
   }
-  if (s3MudHere() && s3Live()) s3CartPos().forEach((c, i) => { if (s.carts[day() + ':' + i]) return; o.push([c.at[0], c.at[1], O.S3_CART, 0]); p.push(['cart' + i, 's3_carter', c.man, 0]); });
+  if (s3MudHere() && id === 'guandao' && s3Live()) s3CartPos().forEach((c, i) => { if (s.carts[day() + ':' + i]) return; o.push([c.at[0], c.at[1], O.S3_CART, 0]); p.push(['cart' + i, 's3_carter', c.man, 0]); });
   if (s3SnakeOn()) for (const [x, y] of s3CicadaPos()) o.push([x, y, O.S3_CICADA, 0]);
   if (s3SnakeOn()) for (const [x, y] of s3SnakePos()) if (s.snake[id + ':' + K(x, y)] !== gday()) o.push([x, y, O.S3_SNAKE, 0]);
   if (s3WashOn()) s3WashPos().forEach((w, i) => { o.push([w.at[0], w.at[1], O.S3_WASH, 0]); p.push(['wash' + i, i ? 's3_wash2' : 's3_wash1', w.man, 0]); if (i === 0) p.push(['wash2', 's3_wash2', w.man, 1]); });
@@ -227,10 +241,10 @@ GLYPH.s3ask = [GLYPH.warn[0], '#f2c94d'];
 function s3Tell() {
   const id = mapId(), a = areaAt(P.x, P.y), an = a && a[0];
   if (s3HerdOn() && seOnce('s3herd:' + id)) log('開春了，村裡把牛羊放出圈，趕到草地上吃嫩草。', 'sys');
-  if (s3MudHere() && seOnce('s3mud')) log('雪化了，官道成了一條爛泥路：車轍裡積著水，走起來一步一滑，乘黃車也誤點。', 'bad');
+  if (s3MudHere() && s3MudCell(P.x, P.y) && seOnce('s3mud')) log('雪化了，鎮外的土路成了爛泥：車轍裡積著水，走起來一步一滑；官道上乘黃車也誤點。', 'bad');
   if (s3SnakeOn() && (an === '青霧藥林' || an === '枯骨獸徑') && seOnce('s3snake')) log('入夏了，林子裡的樹幹上掛著蟬蛻；草叢裡蛇也多了，留意草根底下那一段花花的身子。', 'sys');
   if (s3WashOn() && S3_HAVE.size && [...S3_HAVE.values()].includes(O.S3_WASH) && seOnce('s3wash')) log('河邊的石埠上有人在洗衣，棒槌搥得啪啪響。站在一旁，聽得到不少閒話。', 'sys');
-  if (s3HoardOn() && SE_PLAZA[id] && seOnce('s3hoard:' + id)) log('入秋了，鎮上的人開始囤冬：柴、糧、乾貨一天比一天貴，委託榜上也多了代送的單子。', 'sys');
+  if (s3HoardOn() && SE_PLAZA[id] && inTown(P.x, P.y) && seOnce('s3hoard')) log('入秋了，鎮上的人開始囤冬：柴、糧、乾貨一天比一天貴，委託榜上也多了代送的單子。', 'sys');
   if (s3BirdOn() && S3_BIRD_AT[id] && seOnce('s3bird')) log('候鳥過境了：天上一行行雁陣往南飛，水邊停著一群群歇腳的水鳥。帶弓慢慢摸過去，從下風靠近。', 'sys');
   if (s3WolfOn() && seOnce('s3wolf:' + id)) log('入冬後半，山裡的狼下來了，夜裡柵外看得見一對對綠眼睛。村裡湊了錢，找人守羊圈。', 'bad');
   if (s3ZhouOn() && seOnce('s3zhou')) log('天冷了，神龕前排著領粥的人比平常多一倍。廟祝忙不過來。', 'sys');
@@ -281,7 +295,7 @@ function s3Track(go) {
 WK_FX.push((now, x0, y0, x1, y1) => { const st = S.se && S.se.s3 && S.se.s3.stray; if (st && st.trail && st.m === mapId() && (st.st === 'lost' || st.st === 'track')) wkPrints(now, x0, y0, x1, y1, st.trail); });
 
 /* ---------- 化雪泥路：腳程、乘黃車、陷住的車 ---------- */
-{ const w0 = wxPace; wxPace = function () { const v = w0(); return S && P && s3MudHere() && s3Live() && ROAD[K(P.x, P.y)] && !inTown(P.x, P.y) ? v * S3.MUD.pace : v; }; }
+{ const w0 = wxPace; wxPace = function () { const v = w0(); return S && P && s3MudHere() && s3Live() && s3MudCell(P.x, P.y) ? v * S3.MUD.pace : v; }; }
 { const C0 = coachGo; coachGo = function (from, to) {
   if (!S || !s3MudOn() || !s3Live() || coachWhy()) return C0(from, to);
   const PT = passTime, t0 = S.t; passTime = function (m, o) { return PT(Math.round(m * S3.MUD.coach), o); };
@@ -312,14 +326,14 @@ function s3Rob(i, go) {
   log(`你趁趕車的低頭看輪子，從車上摸走了${ITEMS[id].n} ×${n}。`, 'crime');
   crime('steal', { victim: man, value: (ITEMS[id].v || 1) * n }); s3Sync(); UI.refresh();
 }
-// 畫：官道泥濘（路面變深、車轍、水窪）——這一幀第一次畫物件前鋪在地上
+// 畫：土路泥濘（路面變深、車轍、水窪）——這一幀第一次畫物件前鋪在地上
 let S3R = 0;
 { const f0 = wxFrame; wxFrame = function (now) { f0(now); S3R = S && P && s3MudHere() ? 1 : 0; }; }
 { const DO0 = drawObj; drawObj = function (o, x, y, k, fr) { if (S3R) { S3R = 0; s3MudDraw(); } return DO0(o, x, y, k, fr); }; }
 function s3MudDraw() {
   const x0 = Math.max(0, camx >> 4), x1 = Math.min(MW - 1, (camx + VW) >> 4), y0 = Math.max(0, camy >> 4), y1 = Math.min(MH - 1, (camy + VH) >> 4);
   for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
-    const k = K(x, y); if (!ROAD[k] || inTown(x, y)) continue; const sx = x * 16 - camx, sy = y * 16 - camy;
+    if (!s3MudCell(x, y)) continue; const sx = x * 16 - camx, sy = y * 16 - camy;
     R(vg, 'rgba(58,40,22,.5)', sx, sy, 16, 16);
     const hz = ROAD[K(x - 1, y)] || ROAD[K(x + 1, y)];   // 車轍順著路走
     if (hz) { R(vg, 'rgba(36,24,14,.55)', sx, sy + 4, 16, 1); R(vg, 'rgba(36,24,14,.55)', sx, sy + 11, 16, 1); } else { R(vg, 'rgba(36,24,14,.55)', sx + 4, sy, 1, 16); R(vg, 'rgba(36,24,14,.55)', sx + 11, sy, 1, 16); }
@@ -379,8 +393,55 @@ const S3_GOSSIP = [
   '鹽井村熬鹽的，多出來的私鹽都往北坡送，換窮奇寨的皮子。',
   '廟裡的功德箱，鑰匙就掛在廟祝腰上。他午後打盹，一睡一個時辰。'
 ];
+// 跟著世道說：大事、城況、鎮上的動靜、物價、節、最近的案子、你自己的名聲（固定句墊底）。回 [[鍵, 句子, 說的是你 1 好／−1 壞／0]]
+const s3WashTown = () => (mapId() === 'guandao' ? 'duyin' : 'huiyao');
+const S3_PRICE = [['rice', '米'], ['wood', '柴'], ['salt', '鹽']];
+function s3GossipNow() {
+  const out = [], d = day(), tw = s3WashTown(), x = s3S(), Y = seYear() * 4 + seSeason();
+  const e = typeof evtNow === 'function' && evtNow();
+  if (e) { const D = evtDef(e); out.push(['ev:' + e.id + ':' + e.st, `${TW_NAME[e.town] || ''}那邊的${D.n}，聽說已經到了「${D.stages[e.st].n}」。${e.town === tw ? '咱們這兒也躲不過，家裡能囤的先囤著。' : '但願別鬧到這邊來。'}`, 0]); }
+  const h = S.evt && S.evt.hist && S.evt.hist[0];
+  if (h && d - h.d1 <= 20) out.push(['eh:' + h.key + h.d1, `${TW_NAME[h.town] || ''}那場${EVT_DEFS[h.key] ? EVT_DEFS[h.key].n : '大事'}可算過去了。${String(h.line || '').replace(/^【[^】]*】/, '')}家家都還在收拾。`, 0]);
+  if (S.towns) { const t = twOf(tw), n = t.news[0];
+    out.push(['tw:' + tw + ':' + twLv(t) + ':' + Y, `這陣子${TW_NAME[tw]}市面${twPT(t.P)}，${t.P >= 60 ? '天天有外地客商進出，賣餅的都多開了一爐' : t.P < 40 ? '鋪子一家家關，我男人的活也斷了' : '不好不壞，湊合過'}；街面${twOT(t.O)}，${t.O < 35 ? '夜裡門閂要上兩道' : t.O >= 60 ? '夜裡出門也不怕' : '天黑了還是少出門'}。`, 0]);
+    if (n && d - n.d <= 5) out.push(['tn:' + n.d + n.t, `聽說了沒？${n.t}`, 0]);
+    const ot = tw === 'huiyao' ? 'duyin' : 'huiyao', o = twOf(ot); out.push(['to:' + ot + ':' + twLv(o) + ':' + Y, `跑${TW_NAME[ot]}那條路的都說，那邊市面${twPT(o.P)}、街面${twOT(o.O)}。${o.O < 35 ? '我是不敢去。' : ''}`, 0]); }
+  for (const r of ((S.npc && S.npc.chron) || []).filter(r => d - r.d <= 15 && r.ev !== 'acting').slice(-2)) out.push(['cr:' + r.d + r.n + r.ev, `聽說${chronText(r)}。${r.ev === 'appoint' ? '新來的不知道好不好說話。' : r.ev === 'death' || r.ev === 'killed' ? '唉，人說沒就沒了。' : ''}`, 0]);
+  for (const v of (S.stir && S.stir.ev) || []) if (STIR[v.id] && STIR[v.id].rumor && (STIR[v.id].town || 'huiyao') === tw) out.push(['st:' + v.key, STIR[v.id].rumor, 0]);
+  for (const [id, n] of S3_PRICE) { if (!ITEMS[id]) continue; const m = seasonMult(id);
+    if (m >= 1.1) out.push(['pu:' + id + Y, `${n}又漲了，一斗比上個月貴了好幾文。${s3HoardOn() ? '都在囤冬，誰也不肯先賣。' : '日子難過啊。'}`, 0]);
+    else if (m <= 0.92) out.push(['pd:' + id + Y, `${n}倒是便宜了些，趁這陣子多買點存著。`, 0]); }
+  if (typeof festsOf === 'function') for (let k = 1; k <= 5; k++) { const f = festsOf(S.t + k * 1440, tw).find(q => SHL_TIME.dayOf(q.s) === d + k); if (f) { out.push(['fs:' + f.F.id + seYear(), `再 ${k} 天就是${f.name}了，${k <= 2 ? '我家那口子新衣裳還沒做好。' : '今年可得熱鬧熱鬧。'}`, 0]); break; } }
+  for (const c of x.cases.filter(c => c.town === tw && d - c.d <= 7).slice(-1)) out.push(['cs:' + c.d + c.who, c.seen ? `${c.who}前兩天遭了賊，有人看見了，是個外鄉人，就在鎮上晃。往後看緊自家的東西。` : `${c.who}前兩天遭了賊，到現在也不知道是誰幹的。`, c.seen ? -1 : 0]);
+  for (const f of x.fame.filter(f => f.town === tw && d - f.d <= 10).slice(-1)) out.push(['fm:' + f.d + f.why, f.n > 0 ? `鎮上都在說那個外鄉人——${f.why}。看著冷冷的，倒是個熱心腸。` : `鎮上都在說那個外鄉人——${f.why}。往後看見他，把錢袋捂緊點。`, f.n > 0 ? 1 : -1]);
+  const kt = kTier(P.karma);
+  if (kt === 'xiong' || kt === 'bad') out.push(['kb:' + Y, '最近有個外鄉人，聽說手腳不乾淨、心也狠。我家丫頭天黑就不讓出門了。', -1]);
+  else if (kt === 'yi' || kt === 'good') out.push(['kg:' + Y, '有個外鄉人到處幫人，施粥、救人都有他。這年頭這樣的人不多了。', 1]);
+  return out;
+}
+// 挑一句：先挑跟你有關的、再挑世道上還沒聽過的，都聽過了才輪到固定的十句
+function s3GossipPick() {
+  const s = s3S(), D = s3GossipNow(), fresh = D.filter(g => !s.gk.includes(g[0]));
+  const g = fresh.find(q => q[2]) || (fresh.length ? fresh[Math.floor(rnd() * fresh.length)] : null);
+  if (g) { s.gk.push(g[0]); if (s.gk.length > 40) s.gk.shift(); return g; }
+  const i = S3_GOSSIP.findIndex((t, j) => !s.gos.includes(j)); if (i >= 0) { s.gos.push(i); return ['fix:' + i, S3_GOSSIP[i], 0]; }
+  const all = D.concat(S3_GOSSIP.map((t, j) => ['fix:' + j, t, 0])); return all[Math.floor(rnd() * all.length)];
+}
+// 記下最近的案子（偷、搶、偷奉獻箱；在鎮上的）與你的名聲（鎮上好感一點以上的變動，天災人禍那些不算你的）
+DEED_HOOKS.push((kind, o) => {
+  if (!S || !['steal', 'rob', 'holy'].includes(kind) || !townHere()) return;
+  const b = BIN[K(P.x, P.y)], who = o.victim && o.victim.k === 'npc' ? eName(o.victim) + '家' : b >= 0 && BLD[b] && BLD[b].n ? BLD[b].n : '街上的攤子';
+  const c = s3S().cases; c.push({ d: day(), town: townHere().id, who, seen: !!o.seen }); if (c.length > 5) c.shift();
+});
+const S3_FAME_SKIP = /^(decay|neglect|圍爐)$|杵太久|羊圈|身分曝光|礦道塌方/;
+{ const FA0 = favorAdd; favorAdd = function (n, why, town) {
+  const r = FA0(n, why, town);
+  if (S && r && Math.abs(n) >= 1 && typeof why === 'string' && !S3_FAME_SKIP.test(why) && !(why === 'stir' && n < 0)) {
+    const f = s3S().fame; f.push({ d: day(), n: r, why: (SHL_DATA.FAVOR_STR.why || {})[why] || why, town: town || fvTown() }); if (f.length > 8) f.shift(); }
+  return r;
+}; }
 const s3WashKick = () => s3S().wash === gday();
-ODEF[O.S3_WASH].hint = () => SE_H('站在旁邊聽閒話', '半小時', s3WashKick() ? '今天聽過了，再站下去會被趕' : '家長裡短，偶爾有用得上的線索');
+ODEF[O.S3_WASH].hint = () => SE_H('站在旁邊聽閒話', '半小時', s3WashKick() ? '今天聽過了，再站下去會被趕' : '家長裡短、鎮上的事，也許說到你');
 ODEF[O.S3_WASH].use = () => s3Hear();
 WK_TALK.push((e) => (/^s3_wash/.test(e.def) ? [{ act: 's3_hear', label: '站旁邊聽閒話', extra: s3WashKick() ? '今天聽過了・會被趕' : '半小時・一天一次' }] : []));
 WK_ON.s3_hear = function () { headClose(); s3Hear(); };
@@ -390,10 +451,15 @@ function s3Hear(go) {
   if (!go) return actRing(S3.WASH.mins, '聽閒話', () => s3Hear(1), { still: 1 });
   if (!passTime(S3.WASH.mins, {})) return;
   s.wash = gday();
-  const i = S3_GOSSIP.findIndex((t, j) => !s.gos.includes(j)), j = i < 0 ? Math.floor(rnd() * S3_GOSSIP.length) : i, text = S3_GOSSIP[j];
-  if (i >= 0) s.gos.push(j);
+  const [, text, me] = s3GossipPick();
   if (S.npc && S.npc.heard) { S.npc.heard.push({ d: day(), kind: 'people', text: '洗衣埠的閒話：' + text }); if (S.npc.heard.length > 30) S.npc.heard.shift(); }
-  log(`你蹲在石埠邊，聽洗衣的人一邊搥衣一邊嚼舌根：「${text}」`, 'good'); UI.refresh();
+  log(`你蹲在石埠邊，聽洗衣的人一邊搥衣一邊嚼舌根：「${text}」`, 'good');
+  if (me) {   // 說的是你：她們沒認出你；聽聽鎮上怎麼看你
+    const tw = s3WashTown(), c = FV_STR.call[favorTier(tw)], w = S.ents.find(e => /^wash/.test(e.s3Tag || '') && !e.dead);
+    if (me < 0) { log(`（說的是你。${TW_NAME[tw]}的人背地裡叫你「${c}」——多做幾件好事，閒話自然會換個說法。）`, 'bad'); if (w) UI.emote(w, '噓——'); }
+    else { log(`（說的是你。${TW_NAME[tw]}的人當你是「${c}」，你心裡一暖。）`, 'good'); if (w) UI.emote(w, '是個好人哪。'); }
+  }
+  UI.refresh();
 }
 // 畫：洗衣的人手上的棒槌一起一落
 WK_FX.push((now) => {
@@ -579,9 +645,9 @@ HELP_LEAD['四季的事（二）'] = '四季的事的另一半：放牲、泥路
   const p = HP0();
   p.push(['四季的事（二）', kv([
     ['放牲', `春天 ${S3.HERD.from}–${S3.HERD.to} 時，枯柳村、鹽井村、瘴口村與灰窯田邊的草地上放著牛羊。偶爾跑丟一頭：主人頭上冒黃「！」，找他接下，撞草地邊的蹄印循著追（${S3.HERD.track} 分，看追蹤），一串蹄印通到牠；撞牠「牽住」，牽回去交還得 ${S3.HERD.pay} 兩與好感。暗路：牽去給收贓的（後巷、鬼市、貨郎）賣 ${S3.HERD.sell} 兩，算偷竊，還更缺德`],
-    ['化雪泥路', `春第 1–${S3.MUD.days} 日，官道成了爛泥路：路上腳程 ×${S3.MUD.pace}，乘黃車多花一半時間。驛站以東的路邊每天有一兩輛陷住的車：幫忙推（1 小時，看膂力）得 ${S3.MUD.pay[0]}–${S3.MUD.pay[1]} 兩；暗路：趁亂摸貨`],
+    ['化雪泥路', `春第 1–${S3.MUD.days} 日，官道、灰窯原與西北郊的土路成了爛泥：路上腳程 ×${S3.MUD.pace}，乘黃車多花一半時間。驛站以東的路邊每天有一兩輛陷住的車：幫忙推（1 小時，看膂力）得 ${S3.MUD.pay[0]}–${S3.MUD.pay[1]} 兩；暗路：趁亂摸貨`],
     ['蟬蛻與蛇', `夏天，青霧藥林、枯骨獸徑的樹上有蟬蛻可採（入藥：涼、安神）。草叢裡看得到一段蛇身：走到牠身邊 ${Math.round(S3.SNAKE.near * 100)}% 被咬（中毒），林下草裡亂走也偶爾被咬；穿靴減半、帶雄黃（藥鋪 6 兩）再少七成。撞上去打蛇得蛇肉（烹食）、蛇膽（入藥）`],
-    ['洗衣埠的閒話', `夏天 ${S3.WASH.from}–${S3.WASH.to} 時，灰窯鎮西的小溪邊、渡陰關石橋北邊的石埠上有人洗衣。站旁邊聽半小時，聽得到家長裡短的傳聞（有的是暗路的線索），記進傳聞。一天一次，再站就被趕、鎮上好感 −1`],
+    ['洗衣埠的閒話', `夏天 ${S3.WASH.from}–${S3.WASH.to} 時，灰窯鎮西的小溪邊、渡陰關石橋北邊的石埠上有人洗衣。站旁邊聽半小時：多半說的是當下的事（大事、市面、物價、節、誰家遭賊，說不定說到你），也有暗路的線索，記進傳聞。一天一次，再站就被趕、鎮上好感 −1`],
     ['囤冬', `秋第 ${S3.HOARD.from}–30 日，三鎮的柴、糧一天天漲（到秋末 ×${S3.HOARD.top}），乾貨 ×${S3.HOARD.dry}。廣場邊碼起柴垛、挑擔的人多了；灰窯與渡陰關的委託榜每天兩張代送單（柴、乾貨或糧），報酬比平常好`],
     ['候鳥過境', `秋第 ${S3.BIRD.from}–${S3.BIRD.to} 日，天上有雁陣，灰窯原小溪南段、腐骨沼北岸、官道河谷的水邊停著鳥群。靠近（看得到的距離減 2 格內）每走一步可能驚飛：身法、偷竊熟練越好越穩，從下風 ×0.4。摸到身邊、手上拿弓撞上去射：得鳥肉、羽毛。三根羽毛加一根柴做五支翎羽箭，射出去每支傷害 +25%`],
     ['狼群下山', `冬第 ${S3.WOLF.from}–30 日，村子（與灰窯田邊）夜裡柵外看得到狼眼，羊圈旁有管圈的。傍晚 17 點以後找他守圈一夜：夜深狼來 ${S3.WOLF.waves.join('、')} 頭兩波，打退得 ${S3.WOLF.pay} 兩與好感。沒人守的夜裡羊圈可能被咬，村子好感 −1。暴風雪來襲那幾天，鎮門外的狼歸暴風雪管`],
