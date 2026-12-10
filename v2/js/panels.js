@@ -36,7 +36,7 @@ function refreshHUD() {
 UI.refresh = () => { refreshHUD(); if (PANEL && PANEL.live) renderPanel(); };
 UI.log = () => {
   if (!S) return; const open = logEl.classList.contains('open'), arr = S.log.slice(open ? -90 : -7);
-  logEl.innerHTML = arr.map((m, i) => `<p class="${m.c}${!open && i < arr.length - 3 ? ' old' : ''}">${hl(m.t, m.c)}</p>`).join('');
+  logEl.innerHTML = arr.map((m, i) => `<p class="${m.c}${!open && i < arr.length - 3 ? ' old' : ''}">${m.c === 'npc' ? sayPages(m.t).map(t => hl(t, m.c)).join('<br>') : hl(m.t, m.c)}</p>`).join('');   // 人說的話一句一行（act.js sayPages）
   if (open) logEl.scrollTop = logEl.scrollHeight;
 };
 UI.float = (x, y, text, color) => FLOATS.push({ x, y, text, color, t0: performance.now(), dur: 950 });

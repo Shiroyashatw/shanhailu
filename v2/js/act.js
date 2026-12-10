@@ -62,7 +62,12 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 .bub.chat { max-width: 220px; font-size: 14px; color: #e6dcc4; background: rgba(12, 19, 24, .86); animation: bubIn .18s ease-out; }
 .bub.chat::after { border-top-color: rgba(12, 19, 24, .86); } .bub.chat.dn::after { border-top-color: transparent; border-bottom-color: rgba(12, 19, 24, .86); }
 @keyframes bubIn { from { opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .rg .hb { transition: none; } .rg.pop .hb, .bub.chat, .rgh .fd { animation: none; } }
+/* 話一句一句講（sayPages）：還有下一句時泡泡右下一個「▼」，圓鈕先藏著，最後一句才出來 */
+.rgs .more { position: absolute; right: 7px; bottom: 2px; font: 10px/1 var(--f-ui); color: #e8d7a8; animation: moreB .9s ease-in-out infinite; pointer-events: none; }
+@keyframes moreB { 50% { transform: translateY(2px); opacity: .55; } }
+.rg.wait .rgs { cursor: pointer; } .rg.wait .rgt { padding-right: 10px; }
+.rg.wait .hb { visibility: hidden; }
+@media (prefers-reduced-motion: reduce) { .rg .hb { transition: none; } .rg.pop .hb, .bub.chat, .rgh .fd, .rgs .more { animation: none; } }
 </style>`);
 const onmap = document.createElement('div'); onmap.id = 'onmap'; app.insertBefore(onmap, modal);
 const hmEl = document.createElement('div'); onmap.appendChild(hmEl);
@@ -110,10 +115,13 @@ function headRender() {
   if (sub && !anch.length) { anch = [{ act: 'ring_back', label: '返回', extra: '回上一圈・Esc' }]; list = list.concat(anch); }
   const lay = ringLay(list.filter(o => !anch.includes(o)), anch, ts, HEAD.e);
   const seen = {}, ring = sub ? HEAD.sub || 1 : 0, now = performance.now(); if (HEAD._ring !== ring) { HEAD._ring = ring; HEAD._popT = now; } HEAD._ts = ts;
+  if (HEAD._src !== HEAD.line) { HEAD._src = HEAD.line; HEAD._pages = sayPages(HEAD.line || '……'); HEAD._pg = 0; }
+  const pages = HEAD._pages, wait = HEAD._pg < pages.length - 1;   // 還有下一句：圓鈕藏著（位置照算，最後一句才彈出來）
+  if (wait) HEAD._popT = now;
   const pop = now - HEAD._popT < 150;   // 剛打開或換了一圈：圓鈕從他身上彈出去（期間重畫也照演）
-  hmEl.className = 'rg' + (HEAD.sub === 1 || HEAD.sub === 2 ? ' red' : '') + (pop ? ' pop' : '');
+  hmEl.className = 'rg' + (HEAD.sub === 1 || HEAD.sub === 2 ? ' red' : '') + (pop ? ' pop' : '') + (wait ? ' wait' : '');
   HEAD._lay = lay; HEAD._pos = list.map(o => lay.items.find(p => p.o === o));
-  hmEl.innerHTML = `<div class="bub npc rgs"><img class="rgp" src="${portraitURL(e)}" alt="">${talkCardWho(e)}<div class="rgt">${hl(HEAD.line || '……', 'npc')}</div></div>`
+  hmEl.innerHTML = `<div class="bub npc rgs"><img class="rgp" src="${portraitURL(e)}" alt="">${talkCardWho(e)}<div class="rgt">${hl(pages[HEAD._pg], 'npc')}</div>${wait ? '<i class="more" aria-hidden="true">▼</i>' : ''}</div>`
     + list.map((o, k) => { const ic = hbIcon(o), n = seen[ic] = (seen[ic] || 0) + 1; return hbHTML(o, act.indexOf(o), e, HEAD._pos[k], k, n > 1 ? n : 0); }).join('');   // DOM 照數字的順序（Tab 也照這個走）
 }
 // 一圈的位置（相對他的中心，CSS px）：弧 220°（左上 → 腳下 → 右上），頭頂留給泡泡；鈕距 50px。半徑至少讓站在旁邊（或隔著櫃台）的玩家落在圈內；
@@ -163,7 +171,22 @@ function headDo(act, arg) {
   const f = h0.on[act]; if (f) f.call(h0, arg); else if (act === 'ring_back') { h0.sub = 0; h0.atk = 0; }
   if (HEAD === h0) { if (!validEnt(h0.e)) headClose(); else headRender(); }
 }
-hmEl.addEventListener('click', (ev) => { const b = ev.target.closest('[data-act]'); if (!b || b.disabled) return; b.blur(); headDo(b.dataset.act, b.dataset.arg); });
+hmEl.addEventListener('click', (ev) => {
+  if (headWait() && ev.target.closest('.rgs')) return headNext();   // 點泡泡：下一句
+  const b = ev.target.closest('[data-act]'); if (!b || b.disabled) return; b.blur(); headDo(b.dataset.act, b.dataset.arg);
+});
+// 還有下一句沒講完；換句只換字：不過時間、不觸發別的互動（空白、F、Enter 在這裡吃掉，數字鍵也先不理；Esc 跳到最後一句）
+const headWait = () => !!(HEAD && HEAD.kind === 'ent' && HEAD._pages && HEAD._pg < HEAD._pages.length - 1);
+let HEAD_NEXT_T = 0;
+function headNext() { HEAD._pg++; HEAD_NEXT_T = performance.now(); headRender(); }
+addEventListener('keydown', (ev) => {
+  if (ev.ctrlKey || ev.metaKey || ev.altKey || PANEL || !HEAD || HEAD.kind !== 'ent' || !HEAD._pages) return;
+  const c = ev.code, adv = c === 'Space' || c === 'KeyF' || c === 'Enter' || c === 'NumpadEnter';
+  if (c === 'Escape' && headWait()) { ev.preventDefault(); ev.stopImmediatePropagation(); HEAD._pg = HEAD._pages.length - 2; return headNext(); }   // Esc：跳到最後一句（再按才收）
+  if (headWait() ? adv || /^(Digit|Numpad)[0-9]$/.test(c) : adv && performance.now() - HEAD_NEXT_T < 300) {   // 剛換到最後一句：多按的那一下不算等一回合
+    ev.preventDefault(); ev.stopImmediatePropagation(); if (adv && !ev.repeat && headWait()) headNext();
+  }
+}, true);
 // 數字鍵：照 headActive 的順序（鈕上的數字，第 10 顆是 0），物件是選單的第幾項
 function headKey(n) {
   const o = headActive()[n]; if (!o || o.dis) return;
@@ -187,14 +210,48 @@ UI.lockPrompt = (kind, k, L) => {
 };
 
 /* ---------- 泡泡 ---------- */
+// 一段話切成一句一句：一對「」算一句，引號外的敘述自成一句（「某某：」接下一句、括號裡的附註接上一句）；
+// 單句超過 SAY_MAX 字再照。！？切，切開的小句湊到不超過 SAY_MAX 字一頁（引號裡切的，每頁各自補上「」）
+const SAY_MAX = 40;
+function sayPages(text) {
+  const segs = [];
+  for (const ln of String(text || '').split('\n')) {
+    let cur = '', q = 0, p = 0; const flush = () => { if (cur.trim()) segs.push(cur.trim()); cur = ''; };
+    for (const ch of ln) {
+      if (ch === '「' && !q && !p) flush();
+      cur += ch;
+      if (ch === '「') q++; else if (ch === '」' && q) { if (!--q && !p) flush(); } else if (ch === '（') p++; else if (ch === '）' && p) p--;
+    }
+    flush();
+  }
+  const merged = [];
+  for (const t of segs) { const n = merged.length; if (n && (/：$/.test(merged[n - 1]) || /^（[^]*）$/.test(t))) merged[n - 1] += t; else merged.push(t); }
+  const out = [];
+  for (const t of merged) {
+    if (t.length <= SAY_MAX) { out.push(t); continue; }
+    const qd = /^「[^]*」$/.test(t), body = qd ? t.slice(1, -1) : t, ps = body.match(/[^。！？]+[。！？]*|[。！？]+/g) || [body];
+    let cur = '';
+    for (const x of ps) { if (cur && cur.length + x.length > SAY_MAX) { out.push(qd ? '「' + cur + '」' : cur); cur = ''; } cur += x; }
+    if (cur) out.push(qd ? '「' + cur + '」' : cur);
+  }
+  return out.length ? out : [String(text || '')];
+}
 // at：人（跟著走）或 [x, y] 格子。info：看資訊的，人一走開就收。chat：路人閒聊（chatter.js）——別的話一冒出來，閒聊的泡泡全收掉讓路
 let SAY_N = 0;   // 冒過幾個泡泡（objBump 看撞了有沒有反應；路人閒聊不算）
+// 說明（info）：畫面上只留一個；同一樣東西說同一句不重新計時；1.5 秒起、照字數加一點、最多 3 秒
+// 人說的話超過一句（sayPages）：同一個泡泡一句一句接著冒，每句照字數停留
+const sayMs = (t, info) => (info ? clamp(1500 + t.length * 40, 1500, 3000) : 1800 + t.length * 90);
 function say(at, text, o) {
   o = o || {}; if (!text) return; if (!o.chat) SAY_N++;
-  for (const s of SAYS.slice()) if (s.at === at || (s.at.length && at.length && s.at[0] === at[0] && s.at[1] === at[1]) || (s.chat && !o.chat)) sayDrop(s);
-  const el = document.createElement('div'); el.className = 'bub' + (o.chat ? ' chat' : at.k ? ' npc' : ''); const cls = !o.chat && at.k ? 'npc' : ''; el.innerHTML = hl(text, cls); onmap.appendChild(el);   // 名詞上色（hl.js）
-  SAYS.push({ at, el, text, cls, info: o.info, chat: o.chat, px: P.x, py: P.y, until: performance.now() + (o.ms || 2600 + text.length * (o.info ? 140 : 80)) });
+  const same = (s) => s.at === at || (s.at.length && at.length && s.at[0] === at[0] && s.at[1] === at[1]);
+  if (o.info && SAYS.some(s => s.info && same(s) && s.all === text)) return;
+  for (const s of SAYS.slice()) if (same(s) || (s.chat && !o.chat) || (o.info && s.info)) sayDrop(s);
+  const pages = o.info ? [text] : sayPages(text), t0 = pages[0];
+  const el = document.createElement('div'); el.className = 'bub' + (o.chat ? ' chat' : at.k ? ' npc' : ''); const cls = !o.chat && at.k ? 'npc' : ''; el.innerHTML = hl(t0, cls); onmap.appendChild(el);   // 名詞上色（hl.js）
+  SAYS.push({ at, el, text: t0, all: text, next: pages.slice(1), cls, info: o.info, chat: o.chat, px: P.x, py: P.y, until: performance.now() + (o.ms ? o.ms / pages.length : sayMs(t0, o.info)) });
 }
+// 下一句：換字、重新計時
+function sayTurn(s, now) { s.text = s.next.shift(); s.el.innerHTML = hl(s.text, s.cls); s.el.classList.remove('edge'); s.until = now + sayMs(s.text); }
 function sayDrop(s) { s.el.remove(); SAYS.splice(SAYS.indexOf(s), 1); }
 
 /* ---------- 跑條 ---------- */
@@ -321,6 +378,7 @@ function actPost(now) {
   }
   const placed = SAY_RECTS = [], ui = SAYS.length ? uiRects() : [];   // 相鄰兩人的泡泡會疊在一起：撞到先放的就往上墊高（render.js 的飄字也拿這份去避開）
   for (const s of SAYS.slice()) {
+    if (now > s.until && s.next && s.next.length && !(s.at.k && s.at.dead)) sayTurn(s, now);
     if (now > s.until || (s.info && (s.px !== P.x || s.py !== P.y)) || (s.at.k && s.at.dead) || (HEAD && HEAD.e === s.at)) { sayDrop(s); continue; }   // 正在跟他說話：他的話在輪盤的泡泡裡
     const [sx, sy, ts] = placeAt(s.at, now), mx = sx + ts / 2, my = sy + ts / 2, off = mx < 0 || mx > W || my < 0 || my > H;
     if (off && s.chat) { sayDrop(s); continue; }   // 路人閒聊走出畫面就收
@@ -392,18 +450,36 @@ function ringDraw(cx, cy, r, t, col, label, bg) {
   ctx.lineWidth = 3; ctx.strokeStyle = '#0d141a'; ctx.strokeText(label, tx, ty); ctx.fillStyle = up ? col : '#efe6cf'; ctx.fillText(label, tx, ty); ctx.textBaseline = 'alphabetic';
 }
 
-/* ---------- 拿到東西、花錢得錢：人物頭上飄圖示與數量（跟上一格比） ---------- */
-let GAIN = null;
-function gainFloats() {
-  const g = { S, gold: P.gold, n: {} }; for (const it of P.inv) g.n[it.id] = (g.n[it.id] || 0) + it.n;
-  if (GAIN && GAIN.S === S) {
-    const out = [], t = performance.now();
-    if (g.gold !== GAIN.gold) out.push(g.gold > GAIN.gold ? ['+' + (g.gold - GAIN.gold) + ' 兩', 'gold', '#ffe27a'] : ['−' + (GAIN.gold - g.gold) + ' 兩', 'gold', '#e8a090']);
-    for (const id in g.n) { const d = g.n[id] - (GAIN.n[id] || 0); if (d > 0) out.push(['+' + d, id, '#efe6cf']); }
-    out.slice(0, 6).forEach(([text, ic, color], i) => FLOATS.push({ ent: P, x: P.x, y: P.y, text, ic, color, t0: t + i * 280, dur: 1200 }));
-  }
-  GAIN = g;
+/* ---------- 拿到東西、花錢得錢：人物頭上往上飄「＋[圖示] 名稱 ×幾」「＋幾兩」，交出去、被拿走飄「－…」（跟上一格比） ---------- */
+// 同時最多三行，其餘排隊；同一樣剛飄起來又來（連採幾次）就合併數量。新局、讀檔（S 換了）不飄；
+// 自己在交易、箱子裡搬，用掉、丟下的不飄（gainSync：當成本來就這樣）；開著面板時少了東西（製作扣料）不飄
+let GAIN = null; const GAINQ = [], GAIN_MAX = 3;
+const gainText = (id, n) => (n > 0 ? '＋' : '－') + (id === 'gold' ? Math.abs(n) + ' 兩' : `${ITEMS[id] ? ITEMS[id].n : id} ×${Math.abs(n)}`);
+const gainCol = (id, n) => (n < 0 ? '#e8a090' : id === 'gold' ? '#ffe27a' : '#efe6cf');
+function gainSnap() { const g = { S, gold: P.gold, n: {} }; for (const it of P.inv) g.n[it.id] = (g.n[it.id] || 0) + it.n; return g; }
+function gainSync() { if (S && P) GAIN = gainSnap(); }
+function gainPush(id, d, now) {
+  const m = GAINQ.find(f => f.gid === id && f.gn * d > 0) || FLOATS.find(f => f.gid === id && f.gn * d > 0 && now - f.t0 < 600);
+  if (m) { m.gn += d; m.text = gainText(id, m.gn); return; }
+  GAINQ.push({ ent: P, x: P.x, y: P.y, gid: id, gn: d, ic: id, sm: 1, text: gainText(id, d), color: gainCol(id, d), dur: 1500 });
 }
+let GAIN_T = 0;
+function gainFloats() {
+  const g = gainSnap(), now = performance.now();
+  if (GAIN && GAIN.S === S) {
+    if (g.gold !== GAIN.gold) gainPush('gold', g.gold - GAIN.gold, now);
+    const ids = new Set(Object.keys(g.n).concat(Object.keys(GAIN.n)));
+    for (const id of ids) { const d = (g.n[id] || 0) - (GAIN.n[id] || 0); if (d > 0 || (d < 0 && !PANEL)) gainPush(id, d, now); }
+  } else { GAINQ.length = 0; FLOATS = FLOATS.filter(f => !f.gid); }
+  GAIN = g;
+  const live = FLOATS.filter(f => f.gid && now - f.t0 < f.dur).length;
+  if (GAINQ.length && live < GAIN_MAX && now - GAIN_T >= 250) {   // 新的一行從頭上出來，先前的往上推一行（疊成一列，不交錯）
+    for (const f of FLOATS) if (f.gid && now - f.t0 < f.dur) f.lane = (f.lane || 0) + 1;
+    const f = GAINQ.shift(); f.t0 = GAIN_T = now; f.lane = 0; FLOATS.push(f);
+  }
+}
+// 自己動手搬的：交易、箱子、吃用、丟下
+for (const fn of ['buy', 'sell', 'takeFrom', 'putInto', 'useItem', 'dropItem']) { const f0 = window[fn]; window[fn] = function () { const r = f0.apply(this, arguments); gainSync(); return r; }; }
 
 /* ---------- 撞物件：設好小選單的位置；什麼都沒發生又寫了一句話（採過了、不能做…），那句話也冒在物件上 ---------- */
 function objBump(x, y) {
@@ -414,7 +490,7 @@ function objBump(x, y) {
   ACT_AT = null;
   if (h && S.log[S.log.length - 1] === l0 && S.t === t0 && !PANEL && !HEAD && !ACT && !S.over && q0 === [SAY_N, FLOATS.length, mapId(), P.x, P.y].join()) log(needLine(ODEF[OB[K(x, y)]].n, h.st || '現在沒有什麼能做的'));   // 看起來能互動的，撞了至少有一句話
   const l1 = S.log[S.log.length - 1];
-  if (l1 !== l0 && S.t === t0 && !PANEL && !HEAD && !ACT) say([x, y], l1.t);
+  if (l1 !== l0 && S.t === t0 && !PANEL && !HEAD && !ACT) { say([x, y], l1.t, { info: 1 }); if (l0 && l0.t === l1.t) { S.log.pop(); UI.log(); } }   // 連撞同一樣：泡泡照出，日誌不重複記同一句   // 撞了只是說明：照說明泡泡的規矩（只留一個、走開就收）
 }
 
 /* ---------- F：互動 ---------- */

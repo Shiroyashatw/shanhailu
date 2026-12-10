@@ -60,6 +60,7 @@ const SHOT = '/tmp/v2ua'; fs.mkdirSync(SHOT, { recursive: true });
   out.shop = await ev(() => ({ head: !!HEAD && HEAD.e.def, n: hmEl.querySelectorAll('.hb').length, acts: [...hmEl.querySelectorAll('.hb')].map(b => b.dataset.act).join(), panel: !!PANEL, view: T.inView(), h: hmEl.querySelector('.hb').getBoundingClientRect().height }));
   ok(out.shop.head === 'np_qian' && !out.shop.panel && /trade/.test(out.shop.acts) && out.shop.acts.endsWith('crime'), '撞店主沒出頭上按鈕 ' + JSON.stringify(out.shop));
   ok(out.shop.view && out.shop.h >= 28, '頭上按鈕跑出畫面或太小 ' + JSON.stringify(out.shop));
+  while (await ev(() => headWait())) await key('Space');   // 第 31 批 PA：招呼超過一句要一句一句翻完，圓鈕才出來
   await p.hover('#onmap .hb[data-act="trade"]'); await shot('1b_head_shop');
   // 「下手」展開成第二排，數字鍵按的是第二排
   await p.click('#onmap .hb[data-act="crime"]');
@@ -131,7 +132,7 @@ const SHOT = '/tmp/v2ua'; fs.mkdirSync(SHOT, { recursive: true });
     w.st = 'n'; w._path = null; window.T.w = w; window.T.vic = vic;
     return { d, wn: eName(w), inWs: witnesses().includes(w) };
   });
-  await key(DK[setup.d.join(',')]); await p.click('#onmap .hb[data-act="crime"]');
+  await key(DK[setup.d.join(',')]); while (await ev(() => headWait())) await key('Space'); await p.click('#onmap .hb[data-act="crime"]');
   await p.waitForFunction(() => EYES && EYES.length, null, { timeout: 2000 }).catch(() => {});   // 眼睛記號在下一個畫面才更新（actPre）
   out.eyes = await ev(() => EYES && EYES.length);
   ok(out.eyes > 0, '展開下手時看得到你的人沒有眼睛記號');
@@ -157,9 +158,9 @@ const SHOT = '/tmp/v2ua'; fs.mkdirSync(SHOT, { recursive: true });
 
   // 7. 拿到東西、得錢：人物頭上飄圖示與數量
   await ev(() => { P.gold += 25; addItem('herb_zx', 3); });
-  await p.waitForTimeout(80);
+  await p.waitForTimeout(400);   // 第 31 批 PA：一行一行排隊冒（間隔 250ms），字改成「＋幾兩」「＋名稱 ×幾」
   out.floats = await ev(() => FLOATS.filter(f => f.ic).map(f => f.text).join());
-  ok(/\+25 兩/.test(out.floats) && /\+3/.test(out.floats), '拿到東西沒有飄字 ' + out.floats);
+  ok(/＋25 兩/.test(out.floats) && /止血草 ×3/.test(out.floats), '拿到東西沒有飄字 ' + out.floats);
   await p.waitForTimeout(260); await p.screenshot({ path: `${SHOT}/7_gain_float.png` });
 
   // 8. 頭上按鈕在畫面最上面的人：往下放，不出畫面

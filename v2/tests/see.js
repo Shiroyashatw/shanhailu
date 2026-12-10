@@ -43,9 +43,11 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     // 3. 顯示規則：靠近（預設）只畫 6 格內；常開畫面上的人；關不畫；Alt（SEE_ALL）全開連牲畜
     P.x = qian.x + 1; P.y = qian.y + 2; while (!passable(P.x, P.y) || entAt(P.x, P.y)) P.y++;
     const names = () => { draw(performance.now()); return TAG_SHOWN.map(t => t[0]); };
-    ok(seeOpt().tag === 1, '預設應是靠近才顯示');
-    out.near = names(); ok(out.near.includes('錢四海') && out.near.length <= SEE_MAX, '靠近時名牌不對：' + out.near);
-    ok(tagList().every(e => mdist(e, P) <= SEE_NEAR), '靠近時畫了 6 格外的人');
+    ok(seeOpt().tag === 1, '預設應是名字常開・身分靠近才顯示');
+    out.near = names(); ok(out.near.includes('錢四海'), '靠近時名牌不對：' + out.near);
+    // 第 31 批 PA：人的名字常駐（畫面上看得到的都畫），身分那一行與敵人照舊 6 格內
+    ok(tagList().every(e => e.k === 'npc' || mdist(e, P) <= SEE_NEAR), '預設畫了 6 格外的敵人');
+    ok(TAG_SHOWN.every(([, sub], i) => !sub || mdist(tagList()[i], P) <= SEE_NEAR), '6 格外的人也寫了身分');
     seeSet(0); out.all = names(); ok(out.all.length >= out.near.length, '常開應不少於靠近');
     seeSet(2); out.off = names(); ok(!out.off.length, '關了還畫名牌：' + out.off);
     SEE_ALL = true; out.alt = names(); ok(out.alt.length >= out.near.length && out.alt.length > 0, 'Alt 沒有全開'); SEE_ALL = false;

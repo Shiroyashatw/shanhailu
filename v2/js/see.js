@@ -10,7 +10,7 @@
  * 給別人用：threatOf(e) → null 或 { lv: 'red'|'yellow', on: 盯上了沒, why: 說明的一句 }；seeVis(e)：玩家現在看不看得到這個人（暗處不洩漏）。 */
 
 const SEE_KEY = 'shanhailu2.see';
-const SEE_OPT = ['常開', '靠近才顯示', '關'], SEE_NEAR = 6, SEE_MAX = 8;
+const SEE_OPT = ['全部常開', '名字常開・職位靠近才顯示', '關'], SEE_NEAR = 6, SEE_MAX = 8;
 let SEEO = null, SEE_ALL = false;
 function seeOpt() { if (!SEEO) { let o = null; try { o = JSON.parse(localStorage.getItem(SEE_KEY)); } catch (e) { o = null; } SEEO = Object.assign({ tag: 1 }, o || {}); } return SEEO; }
 function seeSet(n) { seeOpt().tag = n; try { localStorage.setItem(SEE_KEY, JSON.stringify(SEEO)); } catch (e) { /* 存不了就只在這一頁有效 */ } }
@@ -70,11 +70,11 @@ function seeBang(e, sx, dy, now) {
 
 /* ---------- 名牌（render.js draw 叫，畫在放大後的畫面上） ---------- */
 const TAGC = new Map();
-function tagText(e) {
+function tagText(e, far) {
   const n = eName(e) || '';
   if (e.k !== 'npc') return [n, ''];   // 野獸與敵人：名字就好
   const r = eRole(e) || '鎮民';
-  if (n && n !== r) return [n, r];
+  if (n && n !== r) return [n, far ? '' : r];   // 身分那一行靠近才出
   if (!SEE_ALL) return [r, ''];
   return /^(路人|鎮民|村民|看貨的|路倒的人)$/.test(r) ? [lookDesc(e), ''] : [r, lookDesc(e)];   // 叫不出名字的：按住 Alt 寫他的樣子（art_bust.js）
 }
@@ -91,35 +91,38 @@ function tagSpr(name, sub, col) {
   if (sub) { g.font = `${f2}px ${FONT}`; g.strokeText(sub, w / 2, pad * .6 + f1 + dpr); g.fillStyle = '#b9c3c4'; g.fillText(sub, w / 2, pad * .6 + f1 + dpr); }
   TAGC.set(key, c); return c;
 }
-// 這一格要畫哪些名牌：Alt 全部（連牲畜）；常開＝畫面上看得到的人；靠近＝6 格內最近的 8 個；關＝不畫
+// 這一格要畫哪些名牌：Alt 全部（連牲畜）；全部常開＝畫面上看得到的人與敵人；預設＝畫面上的人都有名字（身分 6 格內才出），敵人 6 格內最近的 8 個；關＝不畫
 function tagList() {
   const opt = seeOpt().tag; if (!SEE_ALL && opt === 2) return [];
   const x0 = camx / 16 - 1, x1 = (camx + VW) / 16, y0 = camy / 16 - 1, y1 = (camy + VH) / 16, out = [];
   for (const e of S.ents) {
     if (e.dead || e === P || (e.k === 'ani' && !SEE_ALL) || e.x < x0 || e.x > x1 || e.y < y0 || e.y > y1) continue;
-    const d = mdist(e, P); if (!SEE_ALL && opt === 1 && d > SEE_NEAR) continue;
+    const d = mdist(e, P); if (!SEE_ALL && opt === 1 && d > SEE_NEAR && e.k !== 'npc') continue;
     if (HEAD && HEAD.e === e) continue;   // 頭上的按鈕開著（可能擺到腳下）：讓開
     if (SAYS.some(s => s.at === e)) continue;   // 正在說話：泡泡優先
     if (!seeVis(e)) continue;
     out.push([d, e]);
   }
   out.sort((a, b) => a[0] - b[0]);
-  return out.slice(0, SEE_ALL || opt === 0 ? 60 : SEE_MAX).map(o => o[1]);
+  let mon = 0; return out.filter(o => SEE_ALL || opt === 0 || o[1].k === 'npc' || ++mon <= SEE_MAX).slice(0, 60).map(o => o[1]);
 }
 let TAG_SHOWN = [], TAG_RECTS = [];   // 上一格畫了誰（測試用）：[名字, 職位]；名牌佔的框（art_ore.js 鎬子記號避開）
 function seeTags(now) {
   TAG_SHOWN = []; TAG_RECTS = []; if (!S || S.over) return;
   const placed = TAG_RECTS;
   for (const e of tagList()) {
-    const t = threatOf(e), [n, sub] = tagText(e), col = t ? (t.lv === 'red' ? '#ff8a7a' : '#f2c94d') : e.follow ? '#8fd07f' : '#efe6cf', c = tagSpr(n, sub, col);
+    const far = !SEE_ALL && seeOpt().tag === 1 && mdist(e, P) > SEE_NEAR;
+    const t = threatOf(e), [n, sub] = tagText(e, far), col = t ? (t.lv === 'red' ? '#ff8a7a' : '#f2c94d') : e.follow ? '#8fd07f' : '#efe6cf', c = tagSpr(n, sub, col);
     const p = rpos(e, now), cx = Math.round((p[0] * 16 + 8 - camx) * zoom), top = Math.round((p[1] * 16 + 19 - camy) * zoom);
     let y = top, ok = false;
-    for (let i = 0; i < 3 && !ok; i++) {   // 撞到先放的：往下挪一格名牌，挪兩次還撞就不畫（近的先放）
+    for (let i = 0; i < 3 && !ok; i++) {   // 撞到先放的：往下挪一格名牌，挪兩次還撞就疊在原處、畫淡一點（近的先放、畫得清楚）
       const L = cx - c.width / 2, hit = placed.find(r => L < r[0] + r[2] && r[0] < L + c.width && y < r[1] + r[3] && r[1] < y + c.height);
       if (!hit) ok = true; else y = hit[1] + hit[3] + 1;
     }
-    if (!ok || y > cv.height) continue;
-    placed.push([cx - c.width / 2, y, c.width, c.height]); ctx.drawImage(c, Math.round(cx - c.width / 2), y); TAG_SHOWN.push([n, sub]);
+    if (!ok) y = top;
+    if (y > cv.height) continue;
+    if (ok) placed.push([cx - c.width / 2, y, c.width, c.height]);
+    ctx.globalAlpha = ok ? 1 : .35; ctx.drawImage(c, Math.round(cx - c.width / 2), y); ctx.globalAlpha = 1; TAG_SHOWN.push([n, sub]);
   }
 }
 addEventListener('keydown', (ev) => { if (ev.key === 'Alt') { ev.preventDefault(); SEE_ALL = true; } });
@@ -187,7 +190,7 @@ function seeHelpHTML() {
   const o = seeOpt().tag, legend = [...new Set(Object.values(BUSE).map(u => u[0]))].map(t => `<b style="color:${BUSE_COL[t] || '#c79bff'}">${t}</b>`).join(' ');
   return kv([['紅圈', '會主動攻擊你：野獸、流寇、拒捕或死罪時的差役。細圈＝還沒發現你（可以繞開、偷襲）；粗圈閃、頭上紅「！」＝已經盯上你'],
     ['黃圈', '有條件才上前：身上有案時的差役（盤查、罰金、拿人）、背著麻布袋時的差役與兵、坐著的巫祝（惹了才動手）'],
-    ['名牌', '腳下寫名字與職位。按住 Alt 看畫面上所有人的名牌'],
+    ['名牌', '人腳下一直寫著名字，走近才多一行身分。按住 Alt 看畫面上所有人（連牲畜）的名牌'],
     ['小地圖', `看過、今天還能挖的礦是小色點（<b style="color:${ORE_PAL.fe.dot}">鐵</b> <b style="color:${ORE_PAL.cu.dot}">銅</b> <b style="color:${ORE_PAL.xs.dot}">玄石</b>）；礦頭上的鎬子＝撞上去挖，灰的是沒帶礦鎬。建築標用途：${legend}。滑鼠停上去看全名，點一下開大地圖`]])
     + `<div class="gopts">${SEE_OPT.map((t, i) => `<button class="opt${i === o ? ' on' : ''}" type="button" data-act="seetag" data-arg="${i}"><span>名牌：${t}</span></button>`).join('')}</div>`;
 }

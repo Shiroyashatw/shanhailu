@@ -27,7 +27,8 @@ const SHOT = '/tmp/v2rg'; fs.mkdirSync(SHOT, { recursive: true });
     closePanel(); S.ents = S.ents.filter(e => e.k !== 'mon'); S.t = 10 * 1440 + 10 * 60; SHL_TIME._force({ ev: null });
     window.T = {
       who: (id) => S.ents.find(e => e.def === id),
-      open(id, pref) { const e = T.who(id); e.st = 'n'; for (const [dx, dy] of [pref || [0, 1], [0, 1], [0, -1], [1, 0], [-1, 0]]) { const x = e.x + dx, y = e.y + dy; if (passable(x, y) && !entAt(x, y)) { P.x = x; P.y = y; break; } } interactPanel(e); return e; },
+      skip: () => { while (headWait()) headNext(); },   // 第 31 批 PA：話超過一句要一句一句翻完，圓鈕才出來（等於多按幾下空白）
+      open(id, pref) { const e = T.who(id); e.st = 'n'; for (const [dx, dy] of [pref || [0, 1], [0, 1], [0, -1], [1, 0], [-1, 0]]) { const x = e.x + dx, y = e.y + dy; if (passable(x, y) && !entAt(x, y)) { P.x = x; P.y = y; break; } } interactPanel(e); T.skip(); return e; },
       txt: (sel) => { const el = hmEl.querySelector(sel); return el ? el.textContent : null; },
       rect: (el) => { const r = el.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; }
     };
@@ -85,6 +86,7 @@ const SHOT = '/tmp/v2rg'; fs.mkdirSync(SHOT, { recursive: true });
   // 2. 數字鍵：1 交談；下手（正下方那顆）換成紅色那一圈，原位是「返回」；數字鍵改按那一圈；Esc 先退回再關
   const t0 = await ev(() => { T.who('np_qian').talkDay = 0; S.npc.cday = day(); return HEAD.line; });   // 今天的傳聞算聽過了：一成機率的閒聊傳聞不走 talkLine，talkDay 不會記
   await key('Digit1');
+  while (await ev(() => headWait())) await key('Space');   // 閒聊的話超過一句：一句一句按完
   ok(await ev(() => T.who('np_qian').talkDay === day() && !!HEAD), '數字鍵 1 沒交談');
   await p.click('#onmap .hb[data-act="crime"]'); await p.mouse.move(2, 2); await settle();
   const c2 = await ev(() => ({ sub: HEAD.sub, red: hmEl.classList.contains('red'), steal: !!hmEl.querySelector('[data-act="steal"] kbd'), act: headActive()[0].act, noTalk: !hmEl.querySelector('[data-act="talk"]'), geo: T.geo() }));
@@ -124,7 +126,7 @@ const SHOT = '/tmp/v2rg'; fs.mkdirSync(SHOT, { recursive: true });
   await ev(() => headClose());
 
   // 5. 好感變動：送禮後抬頭上顯示 +n
-  await ev(() => { const e = T.open('np_baizhu'); addItem('bread', 1); giveGift(e, P.inv.findIndex(i => i.id === 'bread')); interactPanel(e, lastLog()); });
+  await ev(() => { const e = T.open('np_baizhu'); addItem('bread', 1); giveGift(e, P.inv.findIndex(i => i.id === 'bread')); interactPanel(e, lastLog()); T.skip(); });
   ok(/\+\d/.test(await ev(() => T.txt('.rgh .fd') || '')), '送禮後好感沒顯示 +n');
   // 6. 走開就關（方向鍵）
   const away = await ev(() => DIRS.find(([dx, dy]) => passable(P.x + dx, P.y + dy) && !entAt(P.x + dx, P.y + dy)));
@@ -151,7 +153,7 @@ const SHOT = '/tmp/v2rg'; fs.mkdirSync(SHOT, { recursive: true });
   const edge = await ev(() => {
     const e = T.who('tw_huiyao0'), W = app.clientWidth; let best = null;
     for (let y = 2; y < MH - 2 && !best; y++) for (let x = 1; x < 4 && !best; x++) if (passable(x, y) && passable(x + 1, y) && !entAt(x, y) && !entAt(x + 1, y)) best = [x, y];
-    e.x = best[0]; e.y = best[1]; e.st = 'n'; P.x = best[0] + 1; P.y = best[1]; interactPanel(e); return best;
+    e.x = best[0]; e.y = best[1]; e.st = 'n'; P.x = best[0] + 1; P.y = best[1]; interactPanel(e); T.skip(); return best;
   });
   await settle();
   const g6 = await ev(() => T.geo());
@@ -209,7 +211,7 @@ const SHOT = '/tmp/v2rg'; fs.mkdirSync(SHOT, { recursive: true });
   const tut = await ev(() => {
     for (const s of SAYS.slice()) sayDrop(s); newGame({ tut: 1 }); const e = S.ents.find(x => x.def === 'xk_driver'); e.st = 'n';
     for (const [dx, dy] of [[0, 1], [0, -1], [1, 0], [-1, 0]]) if (passable(e.x + dx, e.y + dy) && !entAt(e.x + dx, e.y + dy)) { P.x = e.x + dx; P.y = e.y + dy; break; }
-    interactPanel(e); const ic = T.icons();
+    interactPanel(e); T.skip(); const ic = T.icons();
     return { go: !!hmEl.querySelector('.hb[data-act="xk_go"]'), dup: ic.filter((x, i) => ic.indexOf(x) !== i), hd: T.txt('.rgh') };
   });
   await settle();
