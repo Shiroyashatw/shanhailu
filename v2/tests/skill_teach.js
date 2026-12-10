@@ -65,7 +65,8 @@ const SHOT = process.env.SHOT || '/tmp/v2wc'; fs.mkdirSync(SHOT, { recursive: tr
     P.fat = 0; let gb = P.gold; ok(wcTeach(npc('np_huo'), 'pozhen') === '' && hasSkill('pozhen') && P.gold === gb - 30 && P.fat >= 15, '破陣不對 ' + [P.gold, gb, P.fat]);
     // 鴉影（鴉衛聲望 14、不收錢）
     S.t += 1440; S.rep.crow = 10; const crow = npc('yc_crow'); ok(/鴉衛聲望 14/.test(wcTeach(crow, 'yaying')), '鴉影條件不對');
-    S.rep.crow = 14; gb = P.gold; ok(wcTeach(crow, 'yaying') === '' && hasSkill('yaying') && P.gold === gb, '鴉影不對');
+    S.rep.crow = 14; P.prof.shan = { lv: 30, xp: 0 }; gb = P.gold;   // 鴉影的門檻是閃躲 30
+     ok(wcTeach(crow, 'yaying') === '' && hasSkill('yaying') && P.gold === gb, '鴉影不對');
     // 祝：啞伯（15 兩）、老礦工（窯幫把頭）、白朮（社徒、祝法 10）
     S.t += 1440; gb = P.gold; ok(wcTeach(npc('np_yabo'), 'zhangdeng') === '' && knows('zhangdeng') && P.gold === gb - 15 && P.spells.includes('zhangdeng'), '掌燈祝不對');
     S.t += 1440; ok(/把頭/.test(wcTeach(npc('np_miner'), 'zhuhuo')) && !knows('zhuhuo'), '祝火沒看窯幫');
