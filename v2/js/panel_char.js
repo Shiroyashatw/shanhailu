@@ -85,24 +85,41 @@ function invPanel() {
 }
 
 /* ---------- 角色 ---------- */
+// 第 31 批 PD：首頁以圖示、長條為主，說明進提示框（panel 裡用 gtip：data-g；狀態卡的內容照 stip.js TIPS 現算）
+const chTip = (html) => ` data-g="${GTIP.push([null, html]) - 1}"`;
+const chStTip = (k) => chTip(`<div class="st2">${statTip(k)}</div>`);
+const ST_COLOR = (c) => STAGE_C[c] || 'var(--good)';
+// 狀態一條：圖示、長條（照檔位變色）、右邊兩三個字的檔名
+const chBar = (k, f, col, name) => `<div class="chb" data-st="${k}"${chStTip(k)}><img src="${statIcon(k)}" alt=""><i class="pb"><b style="width:${clamp(f * 100, 0, 100)}%;background:${col}"></b></i><em style="color:${col}">${name}</em></div>`;
+function chBarsHTML() {
+  const fd = stageOf('food', P.sat), ft = stageOf('fat', P.fat), cd = coldStage(), lt = loadTier(), hpLow = P.hp < maxHp() * 0.3;
+  return chBar('hp', P.hp / maxHp(), hpLow ? 'var(--danger)' : '#d8574a', Math.max(0, Math.ceil(P.hp)))
+    + chBar('sat', P.sat / 100, ST_COLOR(fd.color), fd.name) + chBar('fat', P.fat / 100, ST_COLOR(ft.color), ft.name)
+    + chBar('cold', (P.cold || 0) / 100, cd.color ? ST_COLOR(cd.color) : '#7fb8e0', cd.name) + chBar('load', carryNow() / carryCap(), LOAD_C[lt] === 'var(--paper)' ? '#c8d4d8' : LOAD_C[lt], LOAD_NAME[lt])
+    + (qiOn() ? chBar('qi', P.qi / maxQi(), '#8a9ef0', Math.floor(P.qi)) : '');
+}
+// 名聲：善惡、通緝、各鎮好感，一個一顆圖示籤（渡陰關的好感到過才列，V2-DA）
+function chRepHTML() {
+  const k = P.karma || 0, kc = k >= 30 ? 'var(--good)' : k <= -30 ? 'var(--danger)' : '#c8d4d8';
+  const chip = (ic, lbl, name, col, f, tip) => `<span class="rchip"${tip}><img src="${statIcon(ic)}" alt=""><span>${lbl}</span><b style="color:${col}">${name}</b><i class="pb"><b style="width:${clamp(f * 100, 0, 100)}%;background:${col}"></b></i></span>`;
+  return chip('karma', '善惡', karmaName(k), kc, (k + 150) / 300, chTip(`<b>善惡・${karmaName(k)}</b>\n善惡值 ${Math.round(k)}。做好事往上、做壞事往下；沒人看見只記一半。`))
+    + (P.wanted ? `<span class="rchip"${chStTip('wanted')}><img src="${statIcon('wanted')}" alt=""><b style="color:var(--crime)">${tierName()}</b></span>` : '')
+    + ['huiyao'].concat(S.favorT && S.favorT.duyin ? ['duyin'] : []).map(t => chip('favor', townName(t), FV_STR.tier[favorTier(t)], FAVOR_C[favorTier(t)] || '#c8d4d8', (fvState(t).v + 100) / 200,
+      chTip(esc(FV_STR.note.replace('{place}', townName(t)).replace('{call}', favorCallWord(t)))))).join('');
+}
 function charPanel() {
   openPanel({ live: 1, tab: SHL_DATA.PROF_GROUPS[0].id, attr: null, sp: null, wbSel: null,
     render() {
-      if (this.sp) return wbPageView(this);   // 單項熟練的頁（panel_skill.js）
+      if (this.sp) return wbPageView(this);   // 單項熟練的樹（panel_skill.js）
       const D = SHL_DATA;
-      const attrs = D.ATTRS.map(a => `<button class="attr${this.attr === a.id ? ' on' : ''}" type="button" data-act="attr" data-arg="${a.id}" data-desc="${esc(a.desc)}"><b class="g">${a.g}</b><span>${a.name}</span><span class="v">${attrVal(a.id)}</span>${bar(P.attrXp[a.id] / attrNeed(a.id))}</button>`).join('');
-      const fd = stageOf('food', P.sat), ft = stageOf('fat', P.fat), cd = stageOf('cold', P.cold || 0), lt = loadTier(), hpLow = P.hp < maxHp() * 0.3;
-      const col = (c) => c ? ` style="color:${c}"` : '';
-      const st = `<div><span>生命</span><b${col(hpLow && 'var(--danger)')}>${Math.max(0, Math.ceil(P.hp))}／${maxHp()}</b></div><div><span>${D.TEXT.map.food}</span><b${col(STAGE_C[fd.color])}>${Math.round(P.sat)} ${fd.name}</b></div><div><span>${D.TEXT.map.fat}</span><b${col(STAGE_C[ft.color])}>${Math.round(P.fat)} ${ft.name}</b></div><div><span>${D.TIME_STR.stat.cold}</span><b${col(STAGE_C[cd.color])}>${Math.round(P.cold || 0)} ${cd.name}</b></div><div><span>負重</span><b${col(lt >= 2 && LOAD_C[lt])}>${LOAD_NAME[lt]}</b></div>`
-        + ['huiyao'].concat(S.favorT && S.favorT.duyin ? ['duyin'] : []).map(t => `<div title="${esc(FV_STR.note.replace('{place}', townName(t)).replace('{call}', favorCallWord(t)))}"><span>${townName(t)}</span><b${col(FAVOR_C[favorTier(t)])}>${FV_STR.tier[favorTier(t)]}</b></div>`).join('');   // 渡陰關的好感到過才列（V2-DA）
+      const attrs = D.ATTRS.map(a => `<button class="attr" type="button" data-attr="${a.id}"${chTip(`<b>${a.name} ${attrVal(a.id)}</b>\n${a.desc}\n練到下一點：${Math.floor(P.attrXp[a.id])}／${attrNeed(a.id)}`)}><img src="${statIcon(a.id)}" alt="${a.name}"><b class="g">${a.g}</b><span class="v">${attrVal(a.id)}</span>${bar(P.attrXp[a.id] / attrNeed(a.id))}</button>`).join('');
       const tabs = WB_TABS().concat(GUILD_TAB, NPC_TABS).map(g => `<button class="tab${g.id === this.tab ? ' on' : ''}" type="button" data-act="tab" data-arg="${g.id}">${g.name}</button>`).join('');
-      // 熟練分頁：一項一張小卡（panel_skill.js），點了進那一項的頁；其餘分頁照舊
+      // 熟練分頁：一項一張小卡（panel_skill.js），點了進那一項的樹；其餘分頁照舊
       const profs = (wbIsTab(this.tab) ? wbOverHTML(this) : this.tab === 'guild' ? guildTabHTML() : this.tab === 'chron' ? chronTabHTML() : this.tab === 'rumor' ? rumorListHTML() : '') || '<div class="empty">這一類的本事還沒練過。</div>';
-      const desc = this.attr ? ATTR[this.attr].desc : '把滑鼠移到素質上，或點一下，看它管什麼。';
-      return { title: `${esc(P.name)}<small>${D.ORIGINS[0].name}・善惡 ${karmaName(P.karma)}${P.wanted ? '・' + tierName() : ''}</small>`, cls: 'wide wbw', body: `<div class="cp">
-<div><div class="sec">素質</div><div class="attrs">${attrs}</div><div class="sec">狀態</div><div class="stats">${st}</div>${sickCharHTML()}<p class="note cp-desc">${desc}</p></div>
+      return { title: `${esc(P.name)}<small>${D.ORIGINS[0].name}</small>`, cls: 'wide wbw', body: `<div class="cp">
+<div><div class="sec">素質</div><div class="attrs chattrs">${attrs}</div><div class="sec">狀態</div><div class="chbars">${chBarsHTML()}</div>${sickCharHTML()}<div class="sec">名聲</div><div class="stats chrep">${chRepHTML()}</div></div>
 <div><div class="tabs">${tabs}</div><div class="list profs">${profs}</div></div></div>
-<p class="note">本事是做出來的：做什麼，什麼就會長。</p>` };
+<p class="note">滑鼠移到圖示上看說明。本事是做出來的：做什麼，什麼就會長。</p>` };
     },
     key(c) {   // 熟練頁、熟練小卡吃方向鍵；Tab 換分頁（別的分頁左右鍵也換）
       if (this.sp) return wbPageKey(this, c);
@@ -110,7 +127,5 @@ function charPanel() {
       const G = WB_TABS().concat(GUILD_TAB, NPC_TABS), t = G.findIndex(g => g.id === this.tab), n = c === 'Tab' || c === 'ArrowRight' || c === 'KeyD' ? 1 : c === 'ArrowLeft' || c === 'KeyA' ? -1 : 0;
       if (!n) return false; this.tab = G[(t + n + G.length) % G.length].id; this.wbSel = null; renderPanel(); return true;
     },
-    on: Object.assign({ tab(k) { this.tab = k; this.wbSel = null; }, attr(k) { this.attr = k; }, sit() { closePanel(); sitQi(); } }, WB_ON) });
+    on: Object.assign({ tab(k) { this.tab = k; this.wbSel = null; }, sit() { closePanel(); sitQi(); } }, WB_ON) });
 }
-// 滑過素質時把說明放到欄底（不重畫整個面板）
-panelEl.addEventListener('mouseover', (ev) => { const r = ev.target.closest('[data-desc]'), d = panelEl.querySelector('.cp-desc'); if (r && d) d.textContent = r.dataset.desc; });

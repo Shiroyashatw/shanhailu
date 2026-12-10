@@ -1,4 +1,4 @@
-// V2-WB／V2-XC 熟練頁（SPEC-V2-SKILL 6.1–6.4）：總覽小卡（組名、會了幾門）、單項的頁（左格子右說明欄）、四種狀態、隱藏區、預設圖示與角標、技能列放上拿下與排序、鍵盤（含技能列 Del 拿下）、12 條不溢出、1024 寬、提醒、眼下、奇遇橫幅、說明頁。
+// V2-WB／V2-XC 熟練頁（第 31 批 PD 改成熟練樹：節點掛在主幹的門檻上、書／人小圖示、圓招式方被動）（SPEC-V2-SKILL 6.1–6.4）：總覽小卡（組名、會了幾門）、單項的頁（左格子右說明欄）、四種狀態、隱藏區、預設圖示與角標、技能列放上拿下與排序、鍵盤（含技能列 Del 拿下）、12 條不溢出、1024 寬、提醒、眼下、奇遇橫幅、說明頁。
 // 用法：node v2/tests/panel_skill.js [截圖目錄，預設 /tmp/v2wb]
 const { chromium } = require('playwright');
 const path = require('path'), fs = require('fs');
@@ -60,25 +60,26 @@ const DIR = process.argv[2] || '/tmp/v2wb';
     ok(cell('wbt_p1').classList.contains('wb-have'), '已會沒有 wb-have');
     ok(cell('wbt_a1').classList.contains('wb-ready') && cell('wbt_a1').querySelector('.wbdot'), '學得到沒有 wb-ready／金點');
     ok(cell('wbt_a3').classList.contains('wb-ready') && !cell('wbt_a3').querySelector('.wbdot'), '找不到人的師不該有金點');
-    ok(cell('wbt_a2').classList.contains('wb-far') && cell('wbt_a2').querySelector('.lv').textContent === '40', '門檻沒到沒有 wb-far 或門檻數字');
+    ok(cell('wbt_a2').classList.contains('wb-far') && cell('wbt_a2').dataset.lv === '40' && cell('wbt_a2').style.left === '40%', '門檻沒到沒有 wb-far，或節點沒掛在門檻 40 上');   // 第 31 批：熟練樹，門檻＝主幹上的位置
     ok(cell('wbt_h1').classList.contains('wb-hid') && cell('wbt_h1').textContent.includes('？') && !cell('wbt_h1').querySelector('img'), '聽說過的隱藏不是 ？？？');
     ok(cell('wbt_h2') && cell('wbt_h2').classList.contains('unk') && !cell('wbt_h2').querySelector('img') && !cell('wbt_h1').classList.contains('unk'), '沒摸到的隱藏不是暗的問號剪影');
     ok(cell('wbt_p1').classList.contains('pas') && !cell('wbt_a1').classList.contains('pas'), '被動格沒跟主動分開');
     ok(!panelEl.querySelector('.wbk[data-g], .wbs[data-g]'), '格子還掛著浮出的說明卡');
-    ok(cell('wbt_a2').querySelector('.wy').textContent === '書' && cell('wbt_a1').querySelector('.wy').textContent === '師' && !cell('wbt_p1').querySelector('.wy'), '學法記號不對');
-    ok(cell('wbt_a2').querySelector('.us').textContent === '野' && cell('wbt_a3').querySelector('.us').textContent === '境' && cell('wbt_a1').querySelector('.us').textContent === '戰' && !cell('wbt_p1').querySelector('.us'), '戰野境記號不對');
+    ok(cell('wbt_a2').querySelector('.wyi .w-book') && cell('wbt_a1').querySelector('.wyi .w-man') && !cell('wbt_p1').querySelector('.wyi'), '學法記號（書／人的小圖示）不對');
+    ok(getComputedStyle(cell('wbt_a1')).borderRadius === '50%' && getComputedStyle(cell('wbt_p1')).borderRadius !== '50%', '招式不是圓、被動不是方');
     const rows = [...panelEl.querySelectorAll('.wbrow h4')].map(h => h.textContent).join();
-    ok(rows === '主動,被動,隱藏,技能列', '三列不對 ' + rows);
+    ok(rows === '技能列' && panelEl.querySelector('.wbtree .wbtk') && panelEl.querySelectorAll('.wbtree .wbk').length === out.n, '不是一棵樹（還分三列）' + rows);
     // 右欄：沒選＝這一項的總覽；每一格的說明（差什麼、怎麼學、耗什麼；隱藏只給提示句）
     const info = (id) => WB_INFO[+cell(id).dataset.wbi], box = () => panelEl.querySelector('.wbinfo .in').textContent;
     ok(/烹食/.test(box()) && /會了 \d+／共 \d+ 門/.test(box()) && /下一門/.test(box()) && /入門|生手|熟手/.test(box()), '右欄沒選時沒寫這一項的總覽 ' + box());
     ok(/烹食還差 20 級/.test(info('wbt_a2')) && /灶下雜記/.test(info('wbt_a2')) && /門檻 烹食 40/.test(info('wbt_a2')), '右欄沒寫差什麼或去處 ' + info('wbt_a2'));
     ok(/老廚子/.test(info('wbt_a3')) && /在哪用/.test(info('wbt_a3')), 'role: 的師沒寫 whoN，或「境」沒寫在哪用');
-    ok(/疲累 \+5・冷卻 3 手/.test(info('wbt_a1')) && /現在學得到/.test(info('wbt_a1')), '主動的右欄沒寫疲累冷卻，或學得到的沒標');
+    ok(/疲累 \+5・冷卻 3 手/.test(info('wbt_a1')) && /現在學得到/.test(info('wbt_a1')) && /要有人教/.test(info('wbt_a1')), '主動的右欄沒寫疲累冷卻、要人教，或學得到的沒標');
+    ok(/戰鬥外/.test(info('wbt_a2')) && /要讀到書/.test(info('wbt_a2')) && /打鬥中/.test(info('wbt_a1')), '右欄沒寫戰／野，或沒寫要讀到書');
     ok(/雪裡照樣把飯煮熟/.test(info('wbt_h1')) && !/測h1/.test(info('wbt_h1')) && /聽過傳聞/.test(info('wbt_h1')), '？？？的右欄不是只給提示句');
     ok(/還沒摸到/.test(info('wbt_h2')) && !/窯邊/.test(info('wbt_h2')), '沒摸到的隱藏洩了提示句');
     // 沒給圖的：照名字／熟練挑圖樣，加名字第一個字的角標
-    out.icFallback = cell('wbt_a4').querySelector('img').src === wbIcoURL('sk_' + WB_PROF_ART.peng) && cell('wbt_p4').querySelector('.ch').textContent === '測';
+    out.icFallback = cell('wbt_a4').querySelector('img').src === wbIcoURL('sk_' + WB_PROF_ART.peng) && cell('wbt_a4').querySelector('.ch').textContent === '測';
     ok(out.icFallback, '沒畫過的 ic 沒退回預設圖樣或沒角標');
     PANEL.wbK = 'sk:wbt_a2'; renderPanel(); ok(/灶下雜記/.test(box()), '選中的格子右欄沒跟著換');
     PANEL.wbK = null; renderPanel();
@@ -115,7 +116,7 @@ const DIR = process.argv[2] || '/tmp/v2wb';
     // 每一門都有圖（沒給的用預設圖樣，不再退回熟練的底牌）；圖示 48 格見方顯示
     const noArt = Object.values(SKT).filter(D => wbSkIco(D) === wbProfIco(D.prof)).map(D => D.id);
     ok(!noArt.length, '有本事沒有圖 ' + noArt); out.def = Object.values(SKT).filter(D => !wbOwnIco(D) && !/^wbt_/.test(D.id)).length;
-    const im = panelEl.querySelector('.wbk img').getBoundingClientRect(); ok(im.width >= 40 && im.height >= 40, '格子裡的圖示小於 40 ' + im.width);
+    const im = panelEl.querySelector('.wbk img').getBoundingClientRect(); ok(im.width >= 30 && im.height >= 30, '節點裡的圖示小於 30 ' + im.width);   // 第 31 批：樹的節點 42、圖 32
     ok(getComputedStyle(cell('wbt_p3').querySelector('img')).filter !== 'none' && getComputedStyle(cell('wbt_p1').querySelector('img')).filter === 'none', '還差的沒壓暗，或會了的被壓暗');
     for (const n of Object.keys(WB_ART)) ok(wbArt(n), '圖樣畫不出來 ' + n);
     closePanel();

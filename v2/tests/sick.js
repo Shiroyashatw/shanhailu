@@ -90,7 +90,7 @@ const path = require('path');
 
     // 9. 狀態卡、角色面板
     refreshHUD(); ok($('tags').textContent.includes('咒傷・輕'), '狀態卡沒有病的標籤');
-    charPanel(); ok($('panel').textContent.includes('病況') && $('panel').textContent.includes('對症'), '角色面板沒有病況'); closePanel();
+    charPanel(); ok($('panel').textContent.includes('病況') && $('panel').querySelector('.schip[data-sick="zhoushang"] img') && /咒傷/.test(statTip('sick:zhoushang')), '角色面板沒有病況圖示籤或說明卡'); closePanel();   // 第 31 批 PD：病況改成圖示籤，對症寫在說明卡
 
     // 10. 存讀檔：病還在；舊存檔補欄位
     sickCatch('fuji', 1); const js = serialize(); loadState(js); ok(sickHas('zhoushang') && sickHas('fuji'), '讀檔後病不見了');

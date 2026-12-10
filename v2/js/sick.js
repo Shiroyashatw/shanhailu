@@ -186,11 +186,10 @@ const SICK_C = { light: '#f0a04b', severe: 'var(--danger)' };
 function sickTags() {
   return sickList().map(c => `<span class="tag" style="color:${SICK_C[c.sev]}"${tipAt('sick:' + c.id)}>${sickName(c.id)}・${SKS.sevShort[c.sev]}</span>`).join('');
 }
+// 角色面板：一個病一顆圖示籤（art_sick.js sickIcon），輕重看邊上的點；病名、症狀、怎麼治、還要多久進提示框（stip.js TIPS.sick）。沒病沒傷：一顆「安好」
 function sickCharHTML() {
-  const L0 = sickList(), w = P.sick && P.sick.wound; if (!L0.length && !w) return '';
-  const how = (h) => { const [k, a] = String(h).split(':'); return sickTx(SKS.how[k] || '地城裡染上', { item: a && ITEMS[a] ? ITEMS[a].n : '' }); };
-  const rows = L0.map(c => { const m = sickMedsFor(c.id);
-    return `<p class="note"><b style="color:${SICK_C[c.sev]}">${SKL[c.id].name}・${SKS.sev[c.sev]}</b>（第 ${c.day} 日・${how(c.how)}）：${esc(sickFxText(c.id, c.sev))}。<br>對症：${m.length ? m.join('、') : '沒有現成的藥'}；或到藥鋪看診（${c.sev === 'severe' ? SKD.DIAG.severe : SKD.DIAG.light} 兩）${c.sev === 'light' ? '；睡一晚可能自己好' : ''}。</p>`; });
-  if (w) rows.push(`<p class="note warn">傷口還沒處理（${Math.max(1, Math.ceil((w.until - S.t) / 60))} 小時內）：用止血或生肌的藥（金創藥水、止血散、回春丹），或到藥鋪看診，不然可能化膿。</p>`);
-  return `<div class="sec" style="margin-top:10px">病況</div><div style="display:grid;gap:6px">${rows.join('')}</div>`;
+  const L0 = sickList(), w = P.sick && P.sick.wound;
+  const chip = (id, k, inner) => `<span class="schip" data-sick="${id}"${chStTip(k)}><img src="${sickIcon(id)}" alt="">${inner}</span>`;
+  const chips = L0.map(c => chip(c.id, 'sick:' + c.id, sickDots(c.sev))).concat(w ? [chip('wound', 'wound', sickDots('light'))] : []);
+  return `<div class="sec">病況</div><div class="schips">${chips.join('') || chip('well', 'well', '<em>安好</em>')}</div>`;
 }
