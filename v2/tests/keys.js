@@ -201,11 +201,11 @@ async function useItem(p, name, verb) {
       for (const e of S.ents.filter(e => e.k === 'npc' && !e.dead && !e.follow && e.st !== 's' && inTown(e.x, e.y) && !DEF[e.def].shop).sort((a, b) => mdist(a, P) - mdist(b, P)).slice(0, 6))
         for (const [dx, dy] of DIRS) if (ok2(e.x - dx, e.y - dy) && ok2(e.x + dx, e.y + dy)) return { e: [e.x, e.y], at: [e.x - dx, e.y - dy], d: [dx, dy], id: e.def };
       return null; });
-    if (!w) break;
+    if (!w) { console.log('     換位：找不到人 ' + await p.evaluate(() => hhmm(S.t % 1440) + ' 醒著的鎮民 ' + S.ents.filter(e => e.k === 'npc' && !e.dead && e.st !== 's' && inTown(e.x, e.y)).length)); break; }
     await walkTo(p, w.at); const now = await p.evaluate((id) => { const e = S.ents.find(e => e.def === id); return [e.x, e.y]; }, w.id);
     if (now[0] !== w.e[0] || now[1] !== w.e[1] || (await state(p)).x !== w.at[0] || (await state(p)).y !== w.at[1]) continue;   // 他走開了，再找一次
     const k = KEY[w.d.join(',')]; for (let j = 0; j < 22; j++) { await p.keyboard.down(k); await p.waitForTimeout(50); } await p.keyboard.up(k); await idle(p);   // 再按 down 時 Playwright 送 repeat＝true，跟系統的連發一樣
-    const s2 = await state(p); if (s2.x === w.e[0] && s2.y === w.e[1]) { swapped = true; await shot(p, 'swap'); } else if (await p.evaluate(() => !!HEAD)) await p.keyboard.press('Escape');
+    const s2 = await state(p); if (s2.x === w.e[0] && s2.y === w.e[1]) { swapped = true; await shot(p, 'swap'); } else { console.log('     換位沒成：' + JSON.stringify(w) + ' 人在 ' + s2.x + ',' + s2.y + ' ' + await p.evaluate(() => (HEAD ? '開了頭上鈕 ' : '') + (PANEL ? '開了面板 ' : '') + S.log.slice(-2).map(l => l.t).join('｜'))); if (await p.evaluate(() => !!HEAD)) await p.keyboard.press('Escape'); }
   }
   ok(swapped, '按住方向鍵跟擋路的鎮民換位');
   const g7 = (await state(p)).gold;

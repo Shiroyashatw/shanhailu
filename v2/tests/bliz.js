@@ -187,7 +187,7 @@ const SHOT = require('path').resolve(__dirname, '../../shots');
     window.__trav = [t.x, t.y]; return T.out();
   });
   await ev(() => {
-    const b = bzS(); if (b.tr.length < 2) { b.tr.push({ m: 'wild', x: b.tr[0].x + 3, y: b.tr[0].y, st: 'alive', born: SHL_TIME.wdayOf(S.t) }); }
+    const b = bzS(); if (b.tr.length < 2) { const t0 = b.tr[0], at = [3, 2, 4, 5, -2, -3, -4, 6].map(d => [t0.x + d, t0.y]).find(([x, y]) => inb(x, y) && !OB[K(x, y)] && !NODE_AT[K(x, y)] && passable(x, y) && !entAt(x, y)) || [t0.x + 3, t0.y]; b.tr.push({ m: 'wild', x: at[0], y: at[1], st: 'alive', born: SHL_TIME.wdayOf(S.t) }); }   // 補的第二個旅人要放在空格上（屍首擺不上有東西的格子）
     const t = b.tr.find(q => q.st === 'alive'); t.born = SHL_TIME.wdayOf(S.t) - 1; bzSync(); bzSync();
     T.ok(t.st === 'dead' && OB[K(t.x, t.y)] === O.BZ_FROZEN, '隔天沒成屍首 ' + t.st + ' ' + OB[K(t.x, t.y)]);
     T.ok(objHint(K(t.x, t.y)).act === '收屍或翻行囊', '屍首提示不對');
