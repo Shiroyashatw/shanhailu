@@ -17,9 +17,17 @@ const WC_SAY = {
   yc_crow: ['「想學？烏鴉怎麼躲鷹，你就怎麼躲刀。」', '「看好了。影子往哪邊走，你就往另一邊。」']
 };
 document.head.insertAdjacentHTML('beforeend', `<style>
-.wc-ask .opt img { width: 32px; height: 32px; image-rendering: pixelated; vertical-align: middle; margin-right: 6px; }
+.wc-ask .opt { padding: 6px 10px; } .wc-ask .opt:disabled { opacity: .85; }
+.wc-ask .opt > span { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.wc-ask .opt .wc-ic { width: 32px; height: 32px; image-rendering: pixelated; flex: none; }
+.wc-ask .opt .wc-n { min-width: 6.5em; }
 .wc-ask .opt.wc-on { box-shadow: inset 0 0 0 2px #ffe08a; }
-.wc-ask .opt em .ok { color: var(--good); } .wc-ask .opt em .bad { color: var(--danger); }
+.wc-ask .wc-cs { display: flex; flex-wrap: wrap; gap: 4px; }
+.wc-ask .wc-c { display: inline-flex; align-items: center; gap: 3px; padding: 1px 6px 1px 2px; background: #0f1a20; border: 1px solid var(--line); font: 600 12px var(--f-ui); color: var(--good); }
+.wc-ask .wc-c img { width: 20px; height: 20px; image-rendering: pixelated; }
+.wc-ask .wc-c.bad { color: var(--danger); border-color: #6a2a24; background: #1e1214; }
+.wc-ask .opt em { font-weight: 700; } .wc-ask .opt em.ok { color: var(--good); } .wc-ask .opt em.bad { color: var(--danger); }
+.wc-ask .wc-desc { min-height: 2.6em; }
 </style>`);
 
 /* ---------- 誰教什麼 ---------- */
@@ -68,21 +76,38 @@ function wcRing(e, row) {
 }; }
 
 /* ---------- 小卡 ---------- */
+// 一列的條件：熟練門檻、學費、時辰、要交的東西、其他條件（夠的亮、不夠的紅）；滑過去的說明卡寫全名（grid.js 的 #gtip）
+function wcChips(D, t) {
+  const tip = (x) => ` data-g="${GTIP.push([null, x]) - 1}"`, c = (bad, ic, txt, x) => `<span class="wc-c${bad ? ' bad' : ''}"${tip(x)}>${ic ? `<img src="${ic}" alt="">` : ''}${txt}</span>`;
+  const d = D.lv - profLv(D.prof), w = t.why ? t.why() || '' : '';
+  return [c(d > 0, wbProfIco(D.prof), D.lv, `${PROF[D.prof].name} ${D.lv} 級${d > 0 ? `<br>還差 ${d} 級` : ''}`),
+    c(t.fee && P.gold < t.fee, wbIcoURL('sk_coin'), t.fee ? t.fee : '不收', t.fee ? `學費 ${t.fee} 兩${P.gold < t.fee ? `<br>還差 ${t.fee - P.gold} 兩` : ''}` : '不收學費'),
+    c(false, wbIcoURL('sk_moon'), t.hrs || WC_HRS, `請教一次 ${t.hrs || WC_HRS} 個時辰${t.fat ? `・疲累 +${t.fat}` : ''}`),
+    ...wcTake(t).map(([id, n, h]) => c(h < n, itemIconURL(id), `${h}/${n}`, `要交 ${esc(ITEMS[id] ? ITEMS[id].n : id)} ×${n}（身上 ${h}）・學成才扣`)),
+    w ? c(true, '', esc(w), esc(w)) : ''].join('');
+}
+const wcDesc = (pr) => (pr ? `〈${esc(pr[0].n)}〉${esc(pr[0].d)}` : '');
+// 滑鼠移到哪一列，底下就換成那一條的說明（不重畫，免得滑鼠下的按鈕被換掉）
+panelEl.addEventListener('mouseover', (ev) => {
+  const b = PANEL && PANEL.cls === 'wc-ask' && ev.target.closest('.opt[data-act="learn"]'); if (!b) return;
+  const k = PANEL.list().findIndex(([D]) => D.id === b.dataset.arg); if (k < 0 || k === PANEL.sel) return;
+  PANEL.sel = k; panelEl.querySelectorAll('.wc-ask .opt.wc-on').forEach(x => x.classList.remove('wc-on')); b.classList.add('wc-on');
+  const d = panelEl.querySelector('.wc-desc'); if (d) d.innerHTML = wcDesc(PANEL.list()[k]);
+});
 function wcAskPanel(e) {
   const say = WC_SAY[e.def] || [`「想學什麼？先說好，學費照規矩。」`];
   openPanel({ live: 1, e, msg: '', sel: 0, cls: 'wc-ask',
     list() { return wcTeaches(e.def); },
     render() {
-      const L = this.list(), asked = wcAsked(e.def);
+      const L = this.list(), asked = wcAsked(e.def); this.sel = Math.min(this.sel, Math.max(0, L.length - 1));
       const rows = L.map(([D, t], k) => {
-        const r = wcRow(D, t), ic = icoURL(SHL_ICONS.has(D.ic) ? D.ic : 'scroll');
-        const head = `${PROF[D.prof].name} ${D.lv}${t.fee ? `・${t.fee} 兩` : '・不收錢'}・${t.hrs || WC_HRS} 個時辰`, take = t.take ? `要交 ${wcTake(t).map(([id, n, h]) => `${esc(ITEMS[id] ? ITEMS[id].n : id)} ×${n}（身上 ${h}）`).join('、')}・` : '';
-        const st = r.st === 'have' ? '已經會了' : asked ? '<span class="bad">今天請教過了，明天再來</span>' : r.st === 'ok' ? '<span class="ok">夠了，可以學</span>' : `<span class="bad">差：${esc(r.why)}</span>`;
-        return optHTML({ act: 'learn', arg: D.id, label: `<img src="${ic}" alt="">〈${esc(D.n)}〉`, extra: `${head}<br>${r.st === 'have' ? '' : take}${st}`, dis: r.st !== 'ok' || asked, cls: k === this.sel ? 'wc-on' : '' });
+        const r = wcRow(D, t), st = r.st === 'have' ? ['', '已會'] : asked ? ['bad', '今天請教過了'] : r.st === 'ok' ? ['ok', '可以學'] : ['bad', '還不行'];
+        const lbl = `<img class="wc-ic" src="${wbSkIco(D)}" alt=""><b class="wc-n">〈${esc(D.n)}〉</b>${r.st === 'have' ? '' : `<span class="wc-cs">${wcChips(D, t)}</span>`}`;
+        return optHTML({ act: 'learn', arg: D.id, label: lbl, extra: st[1], dis: r.st !== 'ok' || asked, cls: k === this.sel ? 'wc-on' : '' })
+          .replace('<em>', `<em class="${st[0]}">`).replace('<button ', `<button data-why="${esc(r.why)}" `);   // data-why：差什麼的全文（測試對字；畫面上是紅色的小圖示）
       }).join('');
       const mech = typeof tcOf === 'function' && tcOf(e).length ? optHTML({ act: 'mech', label: '問做法', extra: tcOf(e).map(id => GW[id].t).join('・') }) : '';
-      const desc = L.map(([D]) => `〈${D.n}〉${D.d}`).join('<br>');
-      return { title: whoHTML(e), cls: 'wc-ask', body: `<p class="say">${esc(this.msg || say[0])}</p><div class="opts">${rows}${mech}${optHTML({ act: 'back', label: '回去' })}</div><p class="note">${desc}</p>` };
+      return { title: whoHTML(e), cls: 'wc-ask', body: `<p class="say">${esc(this.msg || say[0])}</p><div class="opts">${rows}${mech}${optHTML({ act: 'back', label: '回去' })}</div><p class="note wc-desc">${wcDesc(L[this.sel])}</p>` };
     },
     key(c) {
       const n = this.list().length, d = { ArrowUp: -1, KeyW: -1, ArrowDown: 1, KeyS: 1 }[c];

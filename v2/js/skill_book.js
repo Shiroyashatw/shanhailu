@@ -85,12 +85,20 @@ SHOP_CASH.wc_shutan = WC_NEW.wc_shutan.cash;
 for (const id in ITEMS) { const D0 = SHL_DATA.ITEMS[id]; if (D0 && D0.type === 'rx') Object.assign(ITEMS[id], { t: 'book', rx: D0.rx, verb: '讀', w: 0 }); }
 
 /* ---------- 掃登記表：生書、上架（開局、讀檔時 skFix 之後） ---------- */
-function wcBookItem(id, n, price) { if (!ITEMS[id]) ITEMS[id] = { n, t: 'book', v: price, w: 1, ic: 'wc_book', verb: '讀' }; WC_BK[id] = n; }
+function wcBookItem(id, n, price, pf) { if (!ITEMS[id]) ITEMS[id] = { n, t: 'book', v: price, w: 1, ic: 'wc_book', verb: '讀' }; if (pf) ITEMS[id].bkPf = pf; WC_BK[id] = n; }
+// 書的圖示：同一個封皮，封面印上那一項熟練的圖樣（不然書攤上一排書長得一模一樣）
+const WC_ICO = new Map();
+{ const I0 = itemIcon16; itemIcon16 = function (id) {
+  const pf = ITEMS[id] && ITEMS[id].bkPf; if (!pf || typeof wbArt !== 'function') return I0(id);
+  if (!WC_ICO.has(id)) { const [c, g] = mkc(16, 16), a = wbArt(WB_PROF_ART[pf] || 'sword'); g.imageSmoothingEnabled = false; g.drawImage(I0(id), 0, 0);
+    g.fillStyle = '#efe6cf'; g.fillRect(3, 3, 9, 9); if (a) g.drawImage(a, 3, 3, 9, 9); WC_ICO.set(id, c); }
+  return WC_ICO.get(id);
+}; }
 function wcScan() {
   for (const D of Object.values(SKT)) {
     if (!D.bk || !D.bk.n) continue;
     const id = 'bk_' + D.id, B = WC_BN[D.bk.n] && !WC_BN[D.bk.n].seed ? WC_BN[D.bk.n] : (WC_BN[D.bk.n] = { ids: [], sk: [], price: D.bk.price || 50, at: [], drop: D.bk.drop || '' });
-    wcBookItem(id, D.bk.n, B.price);
+    wcBookItem(id, D.bk.n, B.price, D.prof);
     if (!B.ids.includes(id)) B.ids.push(id); if (!B.sk.includes(D.id)) B.sk.push(D.id);
     for (const a of D.bk.at || []) if (!B.at.includes(a)) B.at.push(a);
     if (!B.drop && D.bk.drop) B.drop = D.bk.drop;
@@ -100,7 +108,7 @@ function wcScan() {
     const B = WC_BN[s.n];
     if (!B) WC_BN[s.n] = { ids: [s.id], sk: [], price: s.price, at: s.at.slice(), drop: '', seed: s };
     else if (!B.seed) { if (!B.ids.includes(s.id)) B.ids.push(s.id); wcUnshelf(s.id); }   // 有人登記了同名的書：種子下架
-    wcBookItem(s.id, s.n, s.price);
+    wcBookItem(s.id, s.n, s.price, s.prof);
   }
   const only = SHOPS.wc_shutan.only;
   for (const id in ITEMS) if ((ITEMS[id].t === 'book' || ITEMS[id].t === 'scroll') && !only.includes(id)) only.push(id);

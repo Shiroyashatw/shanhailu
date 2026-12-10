@@ -67,10 +67,10 @@ const SHOT = process.env.SHOT || '/tmp/v2xa'; fs.mkdirSync(SHOT, { recursive: tr
     S.t += 1440; at(8);
     P.prof.zhufa = { lv: 25, xp: 0 }; const sm = goNpc('zz_smoker', 'zhangze'); sm.aff = 30; setItem('zhang_ai', 1); P.gold = 200;
     wcAskPanel(sm); let btn = panelEl.querySelector('.opt[data-arg="zhufa_jingshui"]');
-    ok(btn && /要交 瘴艾 ×3（身上 1）/.test(btn.textContent) && /差：要帶瘴艾 1／3/.test(btn.textContent) && btn.disabled, '小卡沒寫要交什麼 ' + (btn && btn.textContent));
-    ok(!/要帶三把瘴艾/.test(btn.textContent), 'why 裡「要帶」寫了兩次 ' + btn.textContent);
+    ok(btn && /要交 瘴艾 ×3（身上 1）/.test(JSON.stringify(GTIP)) && /1\/3/.test(btn.textContent) && btn.querySelector('.wc-c.bad') && /要帶瘴艾 1／3/.test(btn.dataset.why) && btn.disabled, '小卡沒寫要交什麼 ' + (btn && btn.textContent + '｜' + btn.dataset.why));   // V2-YC：條件是一排小圖示，全文在滑鼠說明卡與 data-why
+    ok(!/要帶三把瘴艾/.test(btn.textContent + btn.dataset.why), 'why 裡「要帶」寫了兩次 ' + btn.dataset.why);
     setItem('zhang_ai', 5); renderPanel(); btn = panelEl.querySelector('.opt[data-arg="zhufa_jingshui"]');
-    ok(!btn.disabled && /身上 5/.test(btn.textContent), '帶夠了還不能學 ' + btn.textContent);
+    ok(!btn.disabled && /5\/3/.test(btn.textContent), '帶夠了還不能學 ' + btn.textContent);
     closePanel();
     window.ACT_FAST = false; ok(wcTeach(sm, 'zhufa_jingshui') === '', '請教沒開始'); actCancel(); window.ACT_FAST = true;
     ok(countItem('zhang_ai') === 5 && !hasSk('zhufa_jingshui') && !wcAsked('zz_smoker'), '放棄了還扣東西 ' + countItem('zhang_ai'));

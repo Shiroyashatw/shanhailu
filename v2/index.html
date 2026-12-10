@@ -107,6 +107,8 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 #bar { position: absolute; right: 12px; bottom: 12px; display: grid; grid-template-columns: repeat(4, 62px); gap: 6px; }
 #bar button { height: 46px; padding: 0; display: grid; place-items: center; align-content: center; background: color-mix(in srgb, var(--panel) 94%, transparent); border: 2px solid #070b0e; box-shadow: inset 0 0 0 1px var(--line), 3px 3px 0 rgba(0, 0, 0, .35); font: 700 15px/1.1 var(--f-story); }
 #bar button small { font: 500 10px var(--f-ui); color: var(--muted); letter-spacing: .06em; }
+#bar button[hidden] { display: none; }
+#tutbox .th small { white-space: nowrap; margin-left: 6px; }   /* 教學框標題長時，人名別一字一行地折（tut.js 的框；樣式補在這裡） */   /* 上馬鈕沒馬時 hidden：別被上一行的 display: grid 蓋掉成一顆空鈕 */
 #bar button:hover { box-shadow: inset 0 0 0 1px var(--accent), 3px 3px 0 rgba(0, 0, 0, .35); color: var(--accent); }
 #bar button:active { transform: translate(2px, 2px); box-shadow: inset 0 0 0 1px var(--accent); }
 #bar button.on { background: #5a221d; box-shadow: inset 0 0 0 1px var(--danger), 3px 3px 0 rgba(0, 0, 0, .35); }

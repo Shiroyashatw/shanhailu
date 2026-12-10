@@ -119,7 +119,8 @@ function bloodScent(c) {
 { const AC0 = actCancel; actCancel = function () { if (ACT && ACT.corpse) ACT.corpse.pass = 1; return AC0(); }; }
 { const HT0 = hintText; hintText = function () {
   const t = HT0(), c = DIRS.map(([dx, dy]) => corpseAt(P.x + dx, P.y + dy)).find(Boolean);
-  return c ? [t, `F 面前：${eName(c)}的屍體（${dangerNear() ? NEED_MK(NEED_FOE) : '剝皮取肉・' + ROT_WORD[rotStage(c)]}）`].filter(Boolean).join('　｜　') : t;
+  if (!c) return t; const one = `${eName(c)}的屍體（${dangerNear() ? NEED_MK(NEED_FOE) : '剝皮取肉・' + ROT_WORD[rotStage(c)]}）`;
+  return /F 面前：/.test(t) ? t.replace('F 面前：', 'F 面前：' + one + '　') : [t, 'F 面前：' + one].filter(Boolean).join('　｜　');   // 併進同一段，不出兩個「F 面前」
 }; }
 // 滑鼠說明（input.js tipText）
 function corpseTip(c) {

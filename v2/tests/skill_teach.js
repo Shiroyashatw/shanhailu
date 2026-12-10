@@ -1,4 +1,4 @@
-// V2-WC 請教（SPEC-V2-SKILL 5.3）：輪盤的「請教」只在會教的人身上、小卡三種列（夠、差門檻、差條件）、一天一次、扣錢、頭上記號、
+// V2-WC 請教（SPEC-V2-SKILL 5.3；V2-YC 小卡改成圖示列、說明只寫選到的那條）：輪盤的「請教」只在會教的人身上、小卡三種列（夠、差門檻、差條件）、一天一次、扣錢、頭上記號、
 //   三套舊教法（教頭〈破陣〉、鴉衛〈鴉影〉、啞伯／老礦工／白朮教祝）走新入口、role: 的師父、鍵盤、機制教學後的那一句。
 // 用法：node v2/tests/skill_teach.js（截圖放 $SHOT，預設 /tmp/v2wc）
 const { chromium } = require('playwright');
@@ -43,17 +43,18 @@ const SHOT = process.env.SHOT || '/tmp/v2wc'; fs.mkdirSync(SHOT, { recursive: tr
     // 2. 小卡三種列
     npc('np_huo'); P.gold = 100; S.rep.dawn = 0; P.skAsk = -1; wcAskPanel(huo);
     const html = panelEl.innerHTML, btn = (id) => panelEl.querySelector(`.opt[data-arg="${id}"]`);
-    ok(btn('wct_ok') && !btn('wct_ok').disabled && /夠了，可以學/.test(btn('wct_ok').textContent), '夠的那列不對');
-    ok(btn('wct_lv').disabled && /差：長兵還差 50 級/.test(btn('wct_lv').textContent), '差門檻那列不對 ' + btn('wct_lv').textContent);
-    ok(btn('wct_cond').disabled && /差：要好感 3/.test(btn('wct_cond').textContent), '差條件那列不對');
-    ok(btn('pozhen').disabled && /要破曉聲望 10/.test(btn('pozhen').textContent) && /30 兩/.test(html), '破陣那列不對');
-    P.gold = 4; renderPanel(); ok(/還差 6 兩/.test(btn('wct_ok').textContent) && btn('wct_ok').disabled, '錢不夠沒寫');
+    ok(btn('wct_ok') && !btn('wct_ok').disabled && /可以學/.test(btn('wct_ok').textContent) && btn('wct_ok').querySelector('img.wc-ic'), '夠的那列不對');
+    ok(btn('wct_lv').disabled && /長兵還差 50 級/.test(btn('wct_lv').dataset.why) && btn('wct_lv').querySelector('.wc-c.bad'), '差門檻那列不對 ' + btn('wct_lv').dataset.why);
+    ok(btn('wct_cond').disabled && /要好感 3/.test(btn('wct_cond').textContent) && /要好感 3/.test(btn('wct_cond').dataset.why), '差條件那列不對');
+    ok(btn('pozhen').disabled && /要破曉聲望 10/.test(btn('pozhen').textContent) && /學費 30 兩/.test(JSON.stringify(GTIP)) && (panelEl.querySelector('.wc-desc').textContent.match(/〈/g) || []).length === 1, '破陣那列不對（或說明欄不只一條）');
+    P.gold = 4; renderPanel(); ok(/還差 6 兩/.test(btn('wct_ok').dataset.why) && btn('wct_ok').disabled, '錢不夠沒寫');
     P.gold = 100; renderPanel();
     // 3. 頭上記號：門檻到了、條件也夠
     ok(wcReadySet().has('np_huo'), '霍青頭上沒記號');
     // 鍵盤：上下選、Enter 學（第一列是破陣，選到試槍那列）
     const L = PANEL.list().map(([D]) => D.id), k = L.indexOf('wct_ok');
     for (let i = 0; i < k; i++) PANEL.key('ArrowDown');
+    { const d = panelEl.querySelector('.wc-desc').textContent; ok(/〈試槍〉/.test(d) && !/〈高槍〉/.test(d), '說明欄不是只寫選到的那條 ' + d); }
     const t0 = S.t, g0 = P.gold, x0 = P.prof.qiang.xp + P.prof.qiang.lv * 100; PANEL.key('Enter');
     ok(hasSk('wct_ok') && P.gold === g0 - 10 && S.t - t0 === 240 && P.skAsk.np_huo === day() && P.prof.qiang.xp + P.prof.qiang.lv * 100 > x0, '請教沒成、沒扣錢、時間或經驗不對 ' + [P.gold, S.t - t0] + logs());
     ok(/霍青傳你〈試槍〉/.test(S.log.map(l => l.t).join('｜')), '學會沒寫日誌 ' + logs());

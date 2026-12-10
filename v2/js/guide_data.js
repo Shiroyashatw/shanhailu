@@ -96,7 +96,7 @@ const GDATA = {
       rumor: ['聽錢四海說：入冬以後野外冷得快，柴和乾糧要先在天星分號囤夠。'], visit: { who: 'np_qian', line: '入冬前多備些乾糧和柴，冬天的路不好走。' },
       done: () => feelFoodSum() >= 100 && countItem('wood') >= 5 },
     live_friend: { life: 'live', kind: 'mech', t: '跟鎮民熟起來', text: '常跟人交談、送禮（點「送禮」挑一樣），好感上去了店家算你便宜。', need: () => day() >= 2, done: () => S.ents.some(e => e.k === 'npc' && e.aff >= 40) },
-    m_trade: { life: 'live', kind: 'mech', t: '買賣', text: '撞店家點「買賣」：左邊是店的貨、右邊是你的行囊，點一格再按買、賣；雙擊直接買賣一個。', go: { b: 'hy_market' }, done: () => gdEv('sell') },
+    m_trade: { life: 'live', kind: 'mech', t: '買賣', text: '撞店家點「買賣」：左邊是你的行囊、右邊是店的貨，點一格再按買、賣；雙擊直接買賣一個。', go: { b: 'hy_market' }, done: () => gdEv('sell') },
     // ---- 闖蕩 ----
     roam_board: { life: 'roam', kind: 'mech', t: '委託榜', text: '撞鎮衙門口的告示牌看委託：揭一張、做完回來交，賞銀現給。', go: { b: 'hy_board' }, done: () => (S.stats.bounties || 0) >= 1 },
     roam_rumor: { life: 'roam', kind: 'mech', t: '客棧打聽', text: '跟柳三娘點「打聽傳聞」，請一輪酒聽一則；每天第一則免費。', go: { b: 'hy_inn' }, done: () => !!(S.npc && S.npc.heard && S.npc.heard.length) },

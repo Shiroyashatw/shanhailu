@@ -399,7 +399,9 @@ function drawFloats(now) {
   FLOATS = FLOATS.filter(f => now - f.t0 < f.dur);
   for (const f of FLOATS) {
     const t = (now - f.t0) / f.dur; if (t < 0) continue; let x = f.x, y = f.y; if (f.ent && !f.ent.dead) { const p = rpos(f.ent, now); x = p[0]; y = p[1]; }
-    const sx = (x * 16 + 8 - camx) * zoom, sy = (y * 16 - 6 - camy) * zoom - (f.bubble ? 0 : t * zoom * 10);
+    // 同一個人（或同一格）同時飄好幾行（升級＋拿到的東西）：第一次畫時分到一條空的「道」，往上錯開一行，不疊在一起
+    if (f.lane === undefined) { const at = (g) => (g.ent && !g.ent.dead ? g.ent.x + ',' + g.ent.y : g.x + ',' + g.y), k = at(f), used = FLOATS.filter(g => g !== f && g.lane !== undefined && !g.bubble && at(g) === k).map(g => g.lane); f.lane = 0; while (used.includes(f.lane)) f.lane++; }
+    const sx = (x * 16 + 8 - camx) * zoom, sy = (y * 16 - 6 - camy) * zoom - (f.bubble ? 0 : t * zoom * 10) - (f.bubble ? 0 : f.lane * fs * 1.35);
     ctx.globalAlpha = t > .75 ? (1 - t) / .25 : 1;
     if (f.bubble && f.text.length > 1) {
       ctx.font = `700 ${fs * .92}px ${FONT}`; const w = ctx.measureText(f.text).width + fs;

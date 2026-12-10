@@ -5,7 +5,7 @@
  * 2. 橫幅（panel_fac.js facBanner，同一處出）：委託達成（寫回哪交）、交付、入會、升階、熟練度到整十、拿到稀有以上的東西。
  * 3. 危險行動先問一次：出鎮、露宿前照現在的飽食與寒意估這一趟會不會斷糧或凍僵（可關）。
  * 4. 倒下時列出死前最後兩條警示與「最後一次吃東西是幾小時前」。
- * 存檔 S.feel = { w {food,fat,cold,hp 已寫過的級}, tr {corrupt,wanted,load 上次的檔}, sat 上次的飽食, ate 最後一次吃東西的時刻, hist [{t, text}] 最近四條, askT 上次問的時刻 }，缺了就補。
+ * 存檔 S.feel = { w {food,fat,cold,hp 已寫過的級}, tr {corrupt,wanted,load 上次的檔}, said {『food1』這類: 上次說的時刻（六個時辰內不重說）}, sat 上次的飽食, ate 最後一次吃東西的時刻, hist [{t, text}] 最近四條, askT 上次問的時刻 }，缺了就補。
  * 跨局的設定（引導三檔、危險行動要不要問）存 localStorage「shanhailu2.guide」，guide.js 也用。
  * 測試（window.ACT_FAST）裡不問，除非 window.GUIDE_FORCE。日誌一律等下一格畫面才寫（不插在動作自己的那一句後面，lastLog 照舊）。 */
 document.head.insertAdjacentHTML('beforeend', `<style>
@@ -79,6 +79,8 @@ const FEEL_Q = []; let FEEL_RAF = 0;
 function feelSay(text, c) { FEEL_Q.push([text, c]); if (!FEEL_RAF) FEEL_RAF = requestAnimationFrame(feelFlush); }
 function feelFlush() { FEEL_RAF = 0; const q = FEEL_Q.splice(0); if (S && !S.over) for (const [t, c] of q) log(t, c); }
 
+const FEEL_QUIET = 360;   // 同一句狀態提示多久內不再說（分鐘）
+function feelRecent(F, key) { const m = F.said || (F.said = {}); if (S.t - (m[key] ?? -1e9) < FEEL_QUIET) return true; m[key] = S.t; return false; }
 function feelCheck() {
   if (!S || !P || S.over) return;
   const F = feelS();
@@ -88,14 +90,15 @@ function feelCheck() {
     const l = feelLv(k);
     if (!l) { F.w[k] = 0; continue; }
     if (l <= (F.w[k] || 0)) continue;
-    F.w[k] = l; const text = feelText(k, l);
+    F.w[k] = l; if (feelRecent(F, k + l)) continue;   // 在門檻上下來回（吃一口又掉回去）：同一句六個時辰內只說一次
+    const text = feelText(k, l);
     F.hist.push({ t: S.t, text }); if (F.hist.length > 4) F.hist.shift();
     feelSay(text, 'bad');
   }
   const tr = { corrupt: Math.floor((P.corrupt || 0) / 10), wanted: P.wanted || 0, load: loadTier() >= 2 ? loadTier() : 0 };
   for (const k in tr) {
     const v = tr[k], v0 = F.tr[k]; F.tr[k] = v;
-    if (v0 === undefined || v <= v0) continue;
+    if (v0 === undefined || v <= v0 || (k === 'load' && feelRecent(F, k + v))) continue;   // 負重：撿起放下來回跨檔也只說一次
     feelSay(fx(FEEL_STR[k], { n: v * 10, name: k === 'wanted' ? tierName() : LOAD_NAME[v] }), 'bad');
   }
   feelClasses();

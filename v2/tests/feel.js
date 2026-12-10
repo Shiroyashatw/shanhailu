@@ -30,8 +30,11 @@ const SHOT = '/tmp/v2hc';
   ok(L.some(t => /餓得發慌.*沒有吃的：老窯客棧/.test(t)) && r.d && r.v, '危險級不對 ' + JSON.stringify(r) + L.slice(-2));
   await p.waitForTimeout(700);
   await p.screenshot({ path: `${SHOT}/danger.png` });
+  // V2-YC：吃一口又掉回門檻下，同一句六個時辰內不重說（不洗版）；過了六個時辰再跨才再寫
   await ev(() => { P.sat = 80; refreshHUD(); P.sat = 25; refreshHUD(); }); await flush();
-  ok((await logs()).filter(t => /有點餓了/.test(t)).length === 2, '回到安全再跨沒再寫');
+  ok((await logs()).filter(t => /有點餓了/.test(t)).length === 1, '剛說過又在門檻上下來回，洗版了');
+  await ev(() => { S.t += FEEL_QUIET; P.sat = 80; refreshHUD(); P.sat = 25; refreshHUD(); }); await flush();
+  ok((await logs()).filter(t => /有點餓了/.test(t)).length === 2, '回到安全、過了六個時辰再跨沒再寫');
   ok(await ev(() => !app.classList.contains('feel-danger')), '回到安全暈影沒退');
 
   // 2. 生命、寒意、疲累
