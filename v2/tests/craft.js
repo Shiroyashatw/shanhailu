@@ -91,6 +91,8 @@ const SHOT = '/tmp/v2r/'; fs.mkdirSync(SHOT, { recursive: true });
 
     // 6. 面板與鍵盤：點左邊背包格子放材料（PF：材料改成背包格子，數字鍵不再放料）、Enter 製作（ACT_FAST 下不玩小遊戲、當普通）、Esc 關閉
     reset(); P.x = TAB[0]; P.y = TAB[1] + 1; addItem('herb_zx', 2); interactObj(TAB[0], TAB[1]);
+    ok(PANEL.rid === 'r_hp' && PANEL.c.input.herb_zx === 2, '一打開沒選好做得出來的那一張 ' + PANEL.rid);
+    PANEL.on.free.call(PANEL); renderPanel();   // 清掉，自己點格子放
     for (let i = 0; i < 2; i++) panelEl.querySelector('.grid .gc[data-act="add"][data-arg="herb_zx"]').click();
     out.kb = { input: JSON.stringify(PANEL.c.input), out: panelEl.querySelector('.detail').dataset.out };
     ok(PANEL.c.input.herb_zx === 2 && out.kb.out === 'pot_hp', '點格子放不了材料 ' + JSON.stringify(out.kb));

@@ -80,7 +80,7 @@ const fightNear = (p) => async () => (await p.evaluate(() => S.ents.some(e => !e
   ok(await T.count('herb_zx') >= 2, '北林採到止血草 ' + await T.count('herb_zx')); await T.shot('herb');
   ok(await T.bumpEnt(await near('xk_herbwoman')(p)), '回去交給藥婆'); await T.esc(); s = await tut(p); ok(s.id === 'brew', '藥婆交代煉藥：' + s.box);
   ok(await T.bumpObj([62, 31]), '撞藥爐'); ok(/藥/.test(await T.title()), '開煉藥面板：' + await T.title());
-  for (let i = 0; i < 2; i++) { const b = p.locator('#panel .gc[data-act="add"][data-arg="herb_zx"]:not(.dim)').first(); if (await b.count()) await b.click(); }
+  for (let i = 0; i < 2 && !await p.evaluate(() => !!PANEL.rid); i++) { const b = p.locator('#panel .gc[data-act="add"][data-arg="herb_zx"]:not(.dim)').first(); if (await b.count()) await b.click(); }
   await T.shot('brew'); const mkb = p.locator('#panel [data-act="make"]:not([disabled])');
   if (ok(await mkb.count() > 0, '「煉」按得下去')) { await mkb.click(); await p.keyboard.press('Space'); await p.waitForFunction(() => !MGAME); await T.idle(); }
   await T.esc(); s = await tut(p); ok(s.id === 'guard' && await T.count('pot_hp') >= 1, '煉出金創藥水，下一步找獵戶：' + s.box);

@@ -162,4 +162,5 @@ function craftPanel(sk, place) {
       },
       vet() { if (!MGAME && this.ready()) this.go('普'); }
     } });
+  { const R = PANEL.recs().find(R => PANEL.canMake(R)); if (R) { PANEL.on.rec.call(PANEL, R.id); renderPanel(); } }   // 一打開就選好第一張做得出來的：材料、成品、按鈕都是亮的
 }
