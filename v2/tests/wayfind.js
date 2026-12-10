@@ -152,12 +152,12 @@ const SHOT = process.env.SHOT || '/tmp/v2yb'; fs.mkdirSync(SHOT, { recursive: tr
   // 9. 教學（newGame({ tut: 1 })）：要找的人頭上、畫面外指過去，跟原本一樣
   chk(await ev(async () => {
     const fail = [], ok = (c, m) => { if (!c) fail.push(m); };
-    window.NO_TUT = 0; newGame({ tut: 1 }); closePanel(); window.NO_TUT = 1;
-    const e = tutNpc('xk_driver'); ok(tutTargets().e === e, '教學第一步不是找車把式');
+    window.NO_TUT = 0; newGame({ tut: 1 }); closePanel(); window.NO_TUT = 1; tutToVillage(); S.tut.i = tutAt('sell'); S.tut.ph = 'go'; UI.refresh();   // 溪口村「去找雜貨郎」那一步
+    const e = tutNpc('xk_peddler'); ok(tutTargets().e === e, '教學找人那一步不是找雜貨郎');
     let a = await arrows(); const [px, py] = pscr();
-    ok(a.length === 1 && Math.hypot(a[0][0] - px, a[0][1] - py) < 34 && a[0][2] > 0, '教學：車把式在畫面外沒指過去 ' + JSON.stringify(a));
+    ok(a.length === 1 && Math.hypot(a[0][0] - px, a[0][1] - py) < 34 && a[0][2] < 0, '教學：雜貨郎（在西邊）在畫面外沒指過去 ' + JSON.stringify(a));
     P.x = e.x - 2; P.y = e.y; if (!passable(P.x, P.y)) P.x = e.x - 3; UI.refresh(); a = await arrows();
-    ok(a.length === 1 && a[0][3] === 1 && Math.abs(a[0][0] - (e.x * 16 + 8 - camx)) < 2, '教學：車把式頭上沒箭頭 ' + JSON.stringify(a));
+    ok(a.length === 1 && a[0][3] === 1 && Math.abs(a[0][0] - (e.x * 16 + 8 - camx)) < 2, '教學：雜貨郎頭上沒箭頭 ' + JSON.stringify(a));
     trkSet('tut', 0); a = await arrows(); ok(!a.length, '教學那一列點掉了還在畫 ' + JSON.stringify(a)); trkSet('tut', 1);
     return fail;
   }));

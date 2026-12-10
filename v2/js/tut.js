@@ -1,95 +1,155 @@
 'use strict';
-/* V2-RA 新手村的教學：一步一個人，那人用說話交代你做一件事（為什麼要做也說），你做到了他誇一句、給一點錢，再帶出下一個人。
- * 每一步：who 交代的人、ask 他交代的話、goal／key 左上「教學」框寫的要做什麼、按哪個鍵、need() 做到沒（每次畫面更新都問）、
- * back 做到要回去找他交（撞他說話）、give 交代時給你的東西（再找他一次會補給你：用掉、丟了都救得回來）、gold 做完給的錢、praise 誇的話。
- * 階段 ph：go 去找他（頭上黃色「！」加箭頭，不在畫面裡時人身邊有箭頭指過去，小地圖上一個黃點）→ do 去做（目標上一個跳動的箭頭）→ back 回去交。
- * 做的事記在 S.tut.did（吃過、煉過、剝過、烤過、歇過、打樁幾下、狼死了），先做了也算，不鎖順序。
- * 存檔 S.tut = { i 第幾步, ph, did, wolf 那隻狼的 id }；做完、或中途叫車把式直接走，到灰窯驛站後刪掉，記 S.flags.tutDone = 1（跳過的另記 tutSkip = 1）。
- * 開新局：開場面板（input.js start 的 helpPanel(true)）換成溪口村的開場，可以「跳過教學，直接到灰窯鎮」。
- * 測試：ACT_FAST 或 window.NO_TUT 時照舊從灰窯鎮開始；newGame() 不帶參數也照舊。要教學用 newGame({ tut: 1 }) 或 tutStart()。 */
+/* V2-RA／V2-PG 教學：兩段。
+ * 一、西山道（map_xishan.js）：開場（intro.js）播完，人獨自在山道上，左上教學框只給一句目標與按鍵，東西都是自己撞出來學會的：
+ *   看路牌、撿柴、採野莓、開背包吃、下雨發冷生火、撿樹枝裝上、打瘸腿的小狼、割肉、回火堆烤肉；前面車陷住了，跟車把式說話選「幫他推車」、推車、上車進溪口村。
+ *   每做完一步自己頭上冒一句心聲（done），不是只有框裡的數字跳。
+ * 二、溪口村（map_xikou.js）：一步只教一件事、一個人一次只說一兩句：看地圖、賣東西、買乾糧、採藥（回去交）、煉藥、Z 防禦、打狼（回去交）、空白鍵等、R 歇腳、村長的交代、上車往灰窯。
+ * 每一步：map 在哪張圖、who 交代的人（沒有＝自己來）、ask 他交代的話、goal／key 左上「教學」框寫的要做什麼、按哪個鍵、need() 做到沒（每次畫面更新都問）、
+ * back 做到要回去找他交、give 交代時給你的東西（再找他一次會補給你）、gold 做完給的錢、praise 他誇的話、done 自己的心聲、start 輪到這一步時做的事（放狼、下雨…）。
+ * 階段 ph：go 去找他（頭上黃色「！」加箭頭）→ do 去做（目標上一個跳動的箭頭）→ back 回去交。自己來的步驟一開始就是 do。
+ * 做的事記在 S.tut.did，先做了也算，不鎖順序（計次的：Z、空白鍵輪到那一步才從 0 算）。
+ * 存檔 S.tut = { v: 2, i 第幾步, ph, did, wolf／cub 那隻狼的 id, rain 西山道在下雨, re 重走 }；做完、或中途叫車把式直接走，到灰窯驛站後刪掉，記 S.flags.tutDone = 1（跳過的另記 tutSkip = 1）。
+ * 舊存檔（沒有 v，十步的舊表、人在溪口村）：讀檔時對到新表最接近的那一步（tutMigrate）。
+ * 開新局：開場面板（input.js start 的 helpPanel(true)，選完樣子 plook.js 之後）換成開場動畫＋西山道的開場面板，可以「跳過教學，直接到灰窯鎮」。
+ * 測試：ACT_FAST 或 window.NO_TUT 時照舊從灰窯鎮開始；newGame() 不帶參數也照舊。要教學用 newGame({ tut: 1 }) 或 tutStart()（不播開場）。 */
 
-const TUT_GOLD = 20;   // 開局身上的錢；教學一路給的合起來約 40，到灰窯時跟原本的 60 兩差不多
+const TUT_GOLD = 20;   // 開局身上的錢；教學一路給的合起來約 36，加上賣山貨、扣掉乾餅，到灰窯時跟原本的 60 兩差不多
 const tutNpc = (id) => S.ents.find(e => e.def === id && !e.dead);
 const tutCnt = (id) => countItem(id);
-const tutStick = () => !!(P.eq && (P.eq.main === 'xk_stick' || (S.tut.re && P.eq.main)));   // 重走的老手：手上已有兵器就算
+const tutArmed = () => !!(P.eq && P.eq.main);   // 開局身上沒兵器（鏽刃拿掉了）：手上有就算
 const tutD = () => S.tut.did;
 const tutWolfE = () => S.tut && S.ents.find(e => e.id === S.tut.wolf);
+const tutCubE = () => S.tut && S.ents.find(e => e.id === S.tut.cub);
+const tutNear = (pts) => pts.slice().sort((a, b) => mdist({ x: a[0], y: a[1] }, P) - mdist({ x: b[0], y: b[1] }, P));
+const tutWood = () => tutCnt('wood') + tutCnt('wood_wet');
+const XS_TREES = () => [[46, XS_PY(46) - 2], [47, XS_PY(47) + 2], [45, XS_PY(45) + 3]].filter(([x, y]) => OB[K(x, y)] === O.TREE);
 let TUT_TREE = null;   // 北林路邊最近的一棵樹（教學撿柴的箭頭）
+const tutSay = (t) => { say(P, t); log(t, 'good'); };   // 自己的心聲：頭上一句、日誌一行
 
 const TUT = [
-  { id: 'wood', who: 'xk_driver', where: '村東溪邊的車棚', t: '撿柴',
-    go: '出客店門往東，到溪邊的車棚找車把式。', goKey: '方向鍵或 WASD 走路（滑鼠點地面也行）；撞上人就是跟他說話',
-    ask: '「醒啦？昨晚過溪那段把車軸顛斷了，得削根新的，還要生火把木頭烤彎。你閒著也是閒著，去北邊林子撿三根柴來——對著樹撞過去就是撿柴。」',
-    goal: () => `去北林撿柴，帶 3 根回來給車把式（${Math.min(3, tutCnt('wood'))}/3）`, key: '撞樹＝撿柴（頭上轉一圈條，別亂動）',
-    need: () => tutCnt('wood') >= 3, back: 1, take: ['wood', 3], gold: 8, tgt: () => tutCnt('wood') < 3 && TUT_TREE ? [TUT_TREE] : [],
-    praise: '「好柴，夠乾！這幾兩拿著，不白使喚你。」' },
-  { id: 'food', who: 'xk_peddler', where: '雜貨棚（槐樹西邊）', t: '買乾糧、吃東西', lead: '「車上兩個時辰，到了灰窯還得找地方落腳，肚子不能空著。去雜貨棚找貨郎買幾個乾餅。」',
-    ask: '「要乾糧？乾餅三兩一個，耐放，路上就靠它。點「買賣」挑貨，買了先吃一個墊墊。」',
-    goal: () => `跟雜貨郎「買賣」買乾餅，再打開行囊吃一個${tutCnt('bread') ? '' : '（還沒買）'}`, key: '撞他→「買賣」；I 開行囊，點乾餅選「吃」',
-    need: () => !!tutD().eat, gold: 0, tgt: () => [],
-    praise: '「吃飽了才有力氣。對了，藥婆說她止血草用完了，你去幫個忙，她會謝你。」' },
-  { id: 'herb', who: 'xk_herbwoman', where: '藥婆草屋（槐樹東邊）', t: '採藥、煉藥',
-    ask: '「止血草用完了，北林裡就有，葉子背面帶紅的那種。採兩把回來，借我的藥爐煉一瓶金創藥水，藥你留著——路上磕了碰了用得著。」',
-    goal: () => tutCnt('herb_zx') < 2 && !tutD().brew ? `去北林採止血草（${Math.min(2, tutCnt('herb_zx'))}/2）` : '回藥婆草屋，撞藥爐，照方子煉一瓶金創藥水',
-    key: '撞發亮的草叢＝採藥；撞藥爐開煉藥面板，按「煉」', need: () => !!tutD().brew, gold: 8,
-    tgt: () => tutCnt('herb_zx') < 2 ? tutHerbs() : [[62, 31]],
-    praise: '「煉得不錯，火候剛好。獵戶在找你，說路上不太平，要教你兩手。」' },
-  { id: 'stick', who: 'xk_hunter', where: '獵戶木屋（村西）', t: '裝備、打木人樁', give: [['xk_stick', 1]],
-    ask: '「要去灰窯？這一路林子裡有狼。空著手可不行，這根棗木棍拿去，打開行囊選「裝備」。先對著木人樁打三下，手熟了再說。」',
-    goal: () => tutStick() ? `撞木人樁打三下（${Math.min(3, tutD().dummy || 0)}/3）` : '打開行囊，把硬木棍選「裝備」', key: 'I 開行囊，點硬木棍選「裝備」；撞木人樁＝打一下',
-    need: () => tutStick() && (tutD().dummy || 0) >= 3, gold: 4, tgt: () => tutStick() ? [[39, 33]] : [],
-    praise: '「有點樣子了。」' },
-  { id: 'wolf', who: 'xk_hunter', where: '獵戶木屋（村西）', t: '打狼', near: 1,
-    ask: '「聽——林子邊那隻，昨天被我的夾子夾瘸了腿，又跑回來了。去收拾牠：按 Q 握緊兵器，撞上去就是打。血少了喝金創藥水。」',
-    goal: () => '到村西北的林子邊打那隻狼', key: 'Q 握緊兵器；撞上去＝打一下；血少了 I 開行囊喝藥',
-    need: () => !!tutD().wolf, gold: 6, tgt: () => { const w = tutWolfE(); return w && !w.dead ? [[w.x, w.y]] : []; },
-    praise: '「好！瘸了腿也是狼，你沒慌，行。」' },
-  { id: 'skin', who: 'xk_hunter', where: '獵戶木屋（村西）', t: '剝皮取肉', give: [['hunt_knife', 1]], near: 1, come: 1,
-    ask: '「別浪費。這把獵刀給你，撞那具屍體剝皮取肉，趁熱剝，皮好、肉不腥。」',
-    goal: () => '撞狼的屍體，剝皮取肉', key: '撞屍體（或站旁邊按 F）＝剝皮，等條跑完',
-    need: () => !!tutD().skin, gold: 0, tgt: () => { const w = tutWolfE(); return w && w.dead ? [[w.x, w.y]] : []; },
-    praise: '「手生，不過剝下來了。」' },
-  { id: 'roast', who: 'xk_hunter', where: '獵戶木屋（村西）', t: '生火、烤肉', give: [['tinder', 1]], near: 1, come: 1,
-    ask: '「生肉放不了一天就臭。屋後林子邊有塊空地，帶兩根柴過去，按 R 選「生火」，這火折子給你；火著了撞上去選「烹食」，把肉烤成乾糧。」',
-    goal: () => tutFireNear() ? '撞營火選「烹食」，照方子烤一份烤肉乾糧' : `帶 2 根柴到空地按 R「生火」（柴 ${tutCnt('wood')}/2，北林撿或雜貨棚買）`,
-    key: 'R 開露宿選單→生火；撞營火→烹食→烤肉乾糧', need: () => !!tutD().roast, gold: 4,
-    tgt: () => { const f = tutFireNear(); return [f ? [f.x, f.y] : XK_FIRE]; },
-    praise: '「烤得焦了點，能吃。一個人在外頭，火跟吃的會弄，就餓不死、凍不死。累了吧？回客店歇歇腳，大娘給你留了位子。」' },
-  { id: 'rest', who: 'xk_innwife', where: '溪口客店', t: '歇腳', near: 1,
-    ask: '「回來啦？累了就在店裡坐坐。在屋裡按 R 坐下歇一個時辰，力氣就回來了。晚上要睡，跟我借宿就行。」',
-    goal: () => '在客店裡按 R 坐下歇一會兒', key: 'R 休息（屋裡是坐一個時辰；野外會開露宿選單）',
-    need: () => !!tutD().rest, gold: 0, tgt: () => (ZN[K(P.x, P.y)] === BIDX.xk_inn ? [] : [[49, 42]]),
-    praise: '「歇夠了？村長在找你，有話交代。」' },
-  { id: 'chief', who: 'xk_chief', where: '老槐樹下', t: '村長的交代', come: 1,
+  /* ---------- 西山道：自己來 ---------- */
+  { id: 'sign', map: 'xishan', t: '走路、看路牌',
+    goal: () => '往東走，撞一撞路邊的路牌，看上面寫什麼', key: '方向鍵或 WASD 走路（滑鼠點地面也行）；撞上東西就是看它、用它',
+    need: () => !!tutD().sign, tgt: () => [XS_SIGN], done: '往東三里是溪口村。……天冷，肚子也空。先撿點柴。' },
+  { id: 'wood', map: 'xishan', t: '撿柴',
+    goal: () => `撞路邊的樹撿柴（${Math.min(2, tutWood())}/2）`, key: '撞樹＝撿柴；頭上那圈條跑完才算，別亂動',
+    need: () => tutWood() >= 2, tgt: () => tutNear(XS_TREES()).slice(0, 1), done: '兩根乾柴，夠生一堆火了。' },
+  { id: 'fruit', map: 'xishan', t: '採野果',
+    goal: () => '撞路邊結紅果子的矮叢，採一把野莓', key: '撞野莓叢＝採；採到的東西會放進背包',
+    need: () => tutCnt('berry') > 0 || !!tutD().eat, tgt: () => tutNear(XS_BERRY.filter(([x, y]) => OB[K(x, y)] === O.BERRY && !plantGone(K(x, y)))).slice(0, 1), done: '紅紅的，聞起來甜。' },
+  { id: 'eat', map: 'xishan', t: '吃東西', start() { P.sat = Math.min(P.sat, 30); },
+    goal: () => '肚子咕咕叫了。打開背包，點野莓選「吃」', key: 'I 打開背包；點一樣東西，選「吃」',
+    need: () => !!tutD().eat, tgt: () => [], done: '酸酸甜甜。肚子不叫了。' },
+  { id: 'fire', map: 'xishan', t: '生火取暖',   // 做完雨停、火旺起來（燒到四個時辰後）：撐到烤肉那一步
+    start() { S.tut.rain = 1; WXT = -1; P.cold = Math.max(P.cold || 0, 30); log('天陰下來，飄起小雨。風一吹，身上發冷。', 'bad'); },
+    goal: () => `下雨了，身上發冷。到路北的空地按 R 選「生火」${tutWood() < 2 ? `（柴 ${tutWood()}/2，撞樹再撿）` : ''}`, key: 'R 打開露宿選單→「生火」（要柴 2 根、火折子 1 個）',
+    need: () => !!tutFireNear(), tgt: () => [XS_FIRE], fin() { S.tut.rain = 0; WXT = -1; const f = tutFireNear(); if (f) { f.until = Math.max(f.until, S.t + 240); fireSync(); } }, done: '火升起來了，身上慢慢暖了。雨也停了。' },
+  { id: 'stick', map: 'xishan', t: '撿兵器、裝上',
+    start() { if (!tutArmed() && !tutCnt('xs_branch') && !S.gitems.some(g => g.id === 'xs_branch')) S.gitems.push({ x: XS_BRANCH[0], y: XS_BRANCH[1], id: 'xs_branch', n: 1, z: -1 }); },
+    goal: () => tutCnt('xs_branch') ? '打開背包，點粗樹枝選「裝備」' : '路上躺著一根粗樹枝。走到它上面，按 G 撿起來', key: 'G 撿腳下的東西；I 背包→點它選「裝備」',
+    need: tutArmed, tgt: () => (S.gitems.some(g => g.id === 'xs_branch') ? [XS_BRANCH] : []), done: '有根棍子在手，心裡踏實多了。' },
+  { id: 'fight', map: 'xishan', t: '打架', start() { tutCubSpawn(); },
+    goal: () => '路上一隻瘸腿的小狼擋著。按 Q 握緊兵器，撞上去打牠', key: 'Q 握緊兵器；撞上去＝打一下。牠頭上的紅條是牠的血，打空就倒',
+    need: () => !!tutD().cub, tgt: () => { const w = tutCubE(); return w && !w.dead ? [[w.x, w.y]] : []; }, done: '牠倒下了。手還在抖。' },
+  { id: 'skin', map: 'xishan', t: '割肉',
+    goal: () => '撞小狼的屍體，割些肉下來（沒有刀，皮會割壞，肉還拿得到）', key: '撞屍體（或站旁邊按 F）＝剝皮取肉，等條跑完',
+    need: () => !!tutD().skin, tgt: () => { const w = tutCubE(); return w && w.dead ? [[w.x, w.y]] : []; }, done: '割下一塊肉。生的，得烤。' },
+  { id: 'roast', map: 'xishan', t: '烤肉',
+    goal: () => tutFireNear() ? '回火堆，撞營火選「烹食」，把肉烤了' : '火滅了。按 R 再生一堆（柴不夠就撞樹撿）', key: '撞營火→「烹食」→挑烤肉，按「做」',
+    need: () => !!tutD().roast, tgt: () => { const f = tutFireNear(); return [f ? [f.x, f.y] : XS_FIRE]; }, done: '熱乎乎的肉下肚，渾身有勁。……前面好像有車輪聲。' },
+  /* ---------- 西山道：陷住的車 ---------- */
+  { id: 'cart', map: 'xishan', who: 'xs_driver', where: '前面路上，車停著的地方', t: '說話、選選項', goGoal: '前面傳來車聲，有人在喊。往東走，撞那個車把式跟他說話。',
+    ask: '「哎，搭把手！車輪陷進泥坑了，我一個人推不動。」',
+    goal: () => '他頭上冒出幾個選項，點「幫他推車」', key: '撞人＝說話；頭上的選項用滑鼠點，或按數字鍵',
+    need: () => !!tutD().help, onWho: 1, praise: '「好人！你到車後頭推，我在前面拉。」' },
+  { id: 'push', map: 'xishan', who: 'xs_driver', where: '陷住的車旁邊', t: '推車', near: 1,
+    ask: '「撞車子推一把，推三下就出來了。」',
+    goal: () => `撞車子推一把（${Math.min(3, tutD().push || 0)}/3）`, key: '撞車＝推一把（頭上的條跑完才算）',
+    need: () => (tutD().push || 0) >= 3, tgt: () => [XS_CART], praise: '「出來了！」' },
+  { id: 'ride', map: 'xishan', who: 'xs_driver', where: '車旁邊', t: '搭車', near: 1,
+    ask: '「上車吧，捎你一程，三里路就到溪口村。」',
+    goal: () => '撞車把式，選「上車」', key: '撞他→點「上車」', need: () => false, onWho: 1 },
+  /* ---------- 溪口村 ---------- */
+  { id: 'map', map: 'xikou', who: 'xk_driver', where: '村東溪邊的車棚', t: '看地圖', near: 1,
+    ask: '「車軸顛裂了，得換一根，要大半天。村子小，按 M 看看地圖，認認路。」',
+    goal: () => '按 M 打開地圖，看雜貨棚在哪', key: 'M 開地圖，再按一次或 Esc 關', need: () => !!tutD().map, tgt: () => [],
+    praise: '「看到了吧？槐樹西邊那個棚子是雜貨郎。身上的山貨能換幾個錢。」' },
+  { id: 'sell', map: 'xikou', who: 'xk_peddler', where: '雜貨棚（槐樹西邊）', t: '賣東西',
+    ask: '「收山貨！點「買賣」，把背包裡的東西賣一樣給我。」',
+    goal: () => '跟雜貨郎「買賣」，賣一樣東西給他', key: '撞他→「買賣」；背包那邊的東西點了就能賣',
+    need: () => !!tutD().sell, onWho: 1, praise: '「成交。」' },
+  { id: 'buy', map: 'xikou', who: 'xk_peddler', where: '雜貨棚（槐樹西邊）', t: '買乾糧',
+    ask: '「出門在外，乾糧要帶。乾餅三兩一個，買一個吧。」',
+    goal: () => `跟雜貨郎「買賣」，買一個乾餅${tutCnt('bread') ? '' : '（還沒買）'}`, key: '撞他→「買賣」；他那邊的貨點了就能買',
+    need: () => !!tutD().buy, onWho: 1, praise: '「耐放，路上就靠它。藥婆那邊缺人手，你去看看，她會謝你。」' },
+  { id: 'herb', map: 'xikou', who: 'xk_herbwoman', where: '藥婆草屋（槐樹東邊）', t: '採藥', back: 1,
+    ask: '「止血草用完了。北林裡就有，葉子背面帶紅的。採兩把回來。」',
+    goal: () => `去北林採止血草（${Math.min(2, tutCnt('herb_zx'))}/2）`, key: '撞發亮的草叢＝採藥',
+    need: () => tutCnt('herb_zx') >= 2, tgt: () => tutHerbs(), praise: '「挑得對，葉背帶紅。」' },
+  { id: 'brew', map: 'xikou', who: 'xk_herbwoman', where: '藥婆草屋（槐樹東邊）', t: '煉藥', gold: 8,
+    ask: '「借你我的藥爐，煉一瓶金創藥水，路上磕了碰了用得著。」',
+    goal: () => '撞藥爐，煉一瓶金創藥水', key: '撞藥爐開煉藥，照方子放藥材再煉',
+    need: () => !!tutD().brew, tgt: () => [[62, 31]], praise: '「火候剛好。獵戶在找你，說要教你兩手。」' },
+  { id: 'guard', map: 'xikou', who: 'xk_hunter', where: '獵戶木屋（村西）', t: '防禦', give: [['xk_stick', 1]], gold: 4,     ask: '「山道上那隻是瘸的，不算數。真狼會撲，撲上來先按 Z 架住。在木人樁前練兩下。」',
+    goal: () => tutArmed() ? `站在木人樁旁，按 Z 架起兵器（${Math.min(2, tutD().guard || 0)}/2）` : '打開背包，把硬木棍選「裝備」', key: 'Z 防禦：這一手挨打少掉一半多',
+    need: () => tutArmed() && (tutD().guard || 0) >= 2, tgt: () => [[39, 33]], praise: '「架得住，就死不了。」' },
+  { id: 'wolf', map: 'xikou', who: 'xk_hunter', where: '獵戶木屋（村西）', t: '打狼', near: 1, back: 1, gold: 6,
+    ask: '「聽——林子邊來了一隻，這隻腿好好的。撲過來就按 Z，空了再打。」',
+    goal: () => '到村西北的林子邊打那隻狼', key: 'Q 握緊兵器；牠撲過來按 Z 架住，再撞上去打；血少了 I 開背包喝藥',
+    need: () => !!tutD().wolf, tgt: () => { const w = tutWolfE(); return w && !w.dead ? [[w.x, w.y]] : []; },
+    praise: '「好！架得漂亮。皮肉你自己留著。累了就回客店歇歇。」' },
+  { id: 'wait', map: 'xikou', who: 'xk_innwife', where: '溪口客店', t: '等一會兒', near: 1,
+    ask: '「坐，湯還在鍋上。按空白鍵等一會兒就好。」',
+    goal: () => `按空白鍵等一會兒（${Math.min(3, tutD().wait || 0)}/3）`, key: '空白鍵＝原地等一下，什麼都不做',
+    need: () => (tutD().wait || 0) >= 3, tgt: () => [], fin() { P.sat = Math.min(100, P.sat + 15); log('大娘端來一碗熱湯。', 'good'); }, praise: '「湯好了，趁熱喝。」' },
+  { id: 'rest', map: 'xikou', who: 'xk_innwife', where: '溪口客店', t: '歇腳',
+    ask: '「累了就在屋裡按 R 坐一會兒，歇一個時辰力氣就回來。」',
+    goal: () => '在客店裡按 R 坐下歇一會兒', key: 'R 休息。你走到哪都自動記著進度，不用另外存檔',
+    need: () => !!tutD().rest, tgt: () => (ZN[K(P.x, P.y)] === BIDX.xk_inn ? [] : [[49, 42]]), praise: '「歇夠了？村長在找你，有話交代。」' },
+  { id: 'chief', map: 'xikou', who: 'xk_chief', where: '老槐樹下', t: '村長的交代', come: 1,
     ask: '「要去灰窯鎮了？我囉嗦幾句。」',
     goal: () => '聽村長說灰窯鎮的事', key: '撞他說話', need: () => !!tutD().chief, gold: 10, tgt: () => [],
     praise: '「車軸該換好了，去車棚找車把式吧。」' },
-  { id: 'board', who: 'xk_driver', where: '村東溪邊的車棚', t: '上車', ask: '「車軸換好了！上車吧，兩個時辰就到灰窯。」',
+  { id: 'board', map: 'xikou', who: 'xk_driver', where: '村東溪邊的車棚', t: '上車', ask: '「車軸換好了！上車吧，兩個時辰就到灰窯。」',
     goal: () => '去車棚找車把式，選「上車」往灰窯鎮', key: '撞車把式→「上車」', need: () => false, tgt: () => [] }
 ];
-const tutCur = () => (S && S.tut && mapId() === 'xikou' ? TUT[S.tut.i] : null);
+const tutAt = (id) => TUT.findIndex(s => s.id === id);
+const tutCur = () => (S && S.tut && TUT[S.tut.i] && TUT[S.tut.i].map === mapId() ? TUT[S.tut.i] : null);
 const tutFireNear = () => (S.fires || []).filter(f => fireState(f) === 'fire').sort((a, b) => mdist(a, P) - mdist(b, P))[0] || null;
-function tutHerbs() { const out = []; for (const k in NODE_AT) if (NODE_AT[k].o === O.GN_ZX && canGather(+k)) out.push([k % MW, (k / MW) | 0]); return out.sort((a, b) => mdist({ x: a[0], y: a[1] }, P) - mdist({ x: b[0], y: b[1] }, P)).slice(0, 2); }
+function tutHerbs() { const out = []; for (const k in NODE_AT) if (NODE_AT[k].o === O.GN_ZX && canGather(+k)) out.push([k % MW, (k / MW) | 0]); return tutNear(out).slice(0, 2); }
 
 /* ---------- 開局、跳過 ---------- */
 function tutStart() {
   newGame();
   P.gold = TUT_GOLD;
-  for (const id of ['bread', 'pot_hp', 'blade_rust']) { const i = P.inv.findIndex(it => it.id === id); if (i >= 0) removeItem(i, P.inv[i].n); }   // 乾餅自己買、藥自己煉、兵器獵戶給
+  for (const id of ['bread', 'pot_hp', 'blade_rust']) { const i = P.inv.findIndex(it => it.id === id); if (i >= 0) removeItem(i, P.inv[i].n); }   // 吃的自己採、藥自己煉、兵器自己撿
+  if (!tutCnt('tinder')) addItem('tinder', 1);   // 身上的火折子（生火那一步用）
+  P.sat = 50;
   S.log.length = 0;
   tutGo();
-  log('你從西邊山裡出來，要到灰窯鎮討生活。昨晚在溪口村的小客店歇了一夜，等乘黃車。', 'sys');
-  log(`身上只剩 ${P.gold} 兩。`, 'sys');
+  log('你從西邊山裡出來，要到灰窯鎮討生活。天剛亮，山道上只有你一個人。', 'sys');
+  log(`身上只有 ${P.gold} 兩、一個火折子。`, 'sys');
   save(); UI.refresh();
 }
-// 到溪口村客店、教學從第一步起：開新局與重走共用（村子照開局重擺：樹、藥草、木人樁、人）
+// 到西山道的西頭、教學從第一步起：開新局與重走共用（兩張圖都照開局重擺）
 function tutGo(re) {
-  if (S.maps) delete S.maps.xikou;
-  gotoMap('xikou', XK_ENTRY[0], XK_ENTRY[1]);
-  S.tut = { i: 0, ph: 'go', did: {} }; if (re) S.tut.re = 1;
-  const w = tutNpc('xk_innwife'); if (w) say(w, '醒啦？車把式在溪邊車棚等你，說有事找你幫忙。');
+  if (S.maps) { delete S.maps.xikou; delete S.maps.xishan; }
+  gotoMap('xishan', XS_ENTRY[0], XS_ENTRY[1]);
+  S.tut = { v: 2, i: 0, ph: 'do', did: {} }; if (re) S.tut.re = 1;
+  WXT = -1;   // 畫面的天候照時刻快取（render.js）：換了圖、同一刻也要重問
 }
-/* ---------- 重走教學（說明頁「開始」那一頁的鈕）：不洗存檔，同一個人搭順路的車回溪口村；錢不再給（S.tut.re） ---------- */
+// 推完車：搭車進溪口村（小半個時辰），人站在車棚邊，車把式交代下一步
+function tutToVillage() {
+  if (!S.tut || mapId() !== 'xishan') return;
+  headClose(); closePanel(); coachScene();
+  P._away = 1; passTime(40, { safe: 1, fat: 0 }); P._away = 0;
+  if (S.over) return;
+  gotoMap('xikou', 68, 37); delete S.maps.xishan; unstick();
+  S.tut.i = tutAt('map'); S.tut.ph = 'go'; S.tut.rain = 0;
+  log('車輪轆轆，搖了小半個時辰，進了溪口村，停在溪邊的車棚。', 'sys');
+  save(); UI.refresh();
+}
+/* ---------- 重走教學（說明頁「開始」那一頁的鈕）：不洗存檔，搭順路的車回西山道從頭走（不播開場）；錢不再給（S.tut.re） ---------- */
 function retutWhy() {
   if (S.over) return '你倒下了';
   if (S.arrest || (P.law && P.law.case) || mapId() === 'front') return '關著或押在前線，走不開';
@@ -102,45 +162,48 @@ function retutWhy() {
 function retut() {
   if (retutWhy()) return false;
   headClose(); closePanel();
-  if (typeof mountRiding === 'function' && mountRiding()) { mountArrive('hy'); log(`${S.mount.n}託人牽到灰窯驛站的拴馬樁拴著。`, 'sys'); }   // 馬不進村：回來的車就停那一站
+  if (typeof mountRiding === 'function' && mountRiding()) { mountArrive('hy'); log(`${S.mount.n}託人牽到灰窯驛站的拴馬樁拴著。`, 'sys'); }   // 馬不進山：回來的車就停那一站
   tutRide(); if (S.over || S.arrest) return false;
-  log('你搭了順路的車回溪口村，想把村裡人教的那些再走一遍。', 'sys');
+  log('你搭了順路的車往西，在西山道下了車，想把一路學的再走一遍。', 'sys');
   tutGo(1); save(); UI.refresh();
   return true;
 }
-const retutOpt = () => (S.tut && mapId() === 'xikou' ? optHTML({ act: 'retut', label: '不走了，回灰窯鎮', extra: '坐車回灰窯驛站，教學收掉' })
-  : optHTML({ act: 'retut', label: '回溪口村重走教學', extra: retutWhy() || '不動你的存檔，人和東西都照舊', dis: !!retutWhy() }));
-HELP_ON.retut = function () { if (S.tut && mapId() === 'xikou') return tutBoard(1); retut(); };
+const tutHere = () => !!(S && S.tut && (mapId() === 'xikou' || mapId() === 'xishan'));
+const retutOpt = () => '<div style="display:grid;grid-template-columns:auto 1fr;gap:5px">' + (tutHere() ? optHTML({ act: 'retut', label: '不走了，回灰窯鎮', extra: '坐車回灰窯驛站' })
+  : optHTML({ act: 'retut', label: '重走教學', extra: retutWhy() || '不動你的存檔，人和東西都照舊', dis: !!retutWhy() }))
+  + optHTML({ act: 'intro', label: '重看開場' }) + '</div>';   // 兩顆擠在說明頁按鈕列的第三格（panels.js 1fr 1fr 2fr），不多一列
+HELP_ON.retut = function () { if (tutHere()) return tutBoard(1); retut(); };
 { const NG0 = newGame; newGame = function (o) { if (o && o.tut) return tutStart(); return NG0(); }; }
 const tutWant = () => !window.ACT_FAST && !window.NO_TUT && S && P && !S.tut && !(S.flags && (S.flags.tutDone || S.flags.tutSkip)) && mapId() === 'wild' && S.t === 480 && !S.turn;
 function tutOpen() {
   tutStart();
-  openPanel({
+  const pan = () => openPanel({
     render() {
-      return { title: '溪口村，天亮了', cls: 'wide', body: `<p class="gw-who">你是${esc(P.name)}，從西邊山裡出來，要到灰窯鎮討生活。昨晚在溪口村的小客店歇了一夜，等三天一班的乘黃車。</p>
-<p class="gw-who">一早客店大娘來敲門：車軸斷了，車把式正在溪邊修車。身上只剩 ${P.gold} 兩、一把鎬、一身布衣。</p>
-<p class="note">村裡的人會一件一件教你：走路說話、撿柴、買吃的、採藥煉藥、打鬥、剝皮烤肉、歇腳。左上角的「教學」框寫著現在該做什麼、按哪個鍵；頭上有黃色「！」的人在等你。</p>
-<div class="opts">${optHTML({ act: 'close', label: '出門看看' })}${optHTML({ act: 'skip', label: '跳過教學，直接到灰窯鎮' })}</div>` };
+      return { title: '西山道，天剛亮', cls: 'wide', body: `<p class="gw-who">你是${esc(P.name)}，從西邊山裡出來，要到灰窯鎮討生活。往東三里是溪口村，乘黃車在那裡停。</p>
+<p class="gw-who">身上只有 ${P.gold} 兩、一個火折子、一身布衣。天冷，肚子也空著。</p>
+<p class="note">左上角的「教學」框寫著現在該做什麼、按哪個鍵；地上跳動的黃箭頭指著要去的地方。路上的事你自己來，到了村裡，村裡的人會一件一件教你。</p>
+<div class="opts">${optHTML({ act: 'close', label: '上路' })}${optHTML({ act: 'skip', label: '跳過教學，直接到灰窯鎮' })}</div>` };
     },
     on: { skip() { closePanel(); tutSkipAll(); } }
   });
+  if (introWant()) introPlay(pan); else pan();
 }
 // 開場面板就跳過：照原本的開局（灰窯鎮、60 兩、醒來面板）
 function tutSkipAll() {
-  newGame(); S.flags.tutSkip = 1; save(); UI.refresh(); UI.log(); helpPanel(true);
+  const lk = P.look; newGame(); if (lk) P.look = lk; S.flags.tutSkip = 1; save(); UI.refresh(); UI.log(); helpPanel(true);
 }
 { const hp0 = helpPanel; helpPanel = function (first) { if (first && tutWant()) return tutOpen(); return hp0(first); }; }
 
 /* ---------- 上車：過場、到灰窯驛站（白天到） ---------- */
 function tutBoard(skip) {
-  if (S.over || S.arrest || mapId() !== 'xikou') return;
+  if (S.over || S.arrest || !tutHere()) return;
   headClose(); closePanel();
   if (skip && !S.tut.re) S.flags.tutSkip = 1;
   if (!skip) delete S.flags.tutSkip;   // 重走到底：跳過的那次補學全了
   const mins = tutRide();
   if (S.over) return;
   delete S.tut; S.flags.tutDone = 1;
-  const c = COACH_STOPS.hy; gotoMap('wild', c.arr[0], c.arr[1]); delete S.maps.xikou;
+  const c = COACH_STOPS.hy; gotoMap('wild', c.arr[0], c.arr[1]); delete S.maps.xikou; delete S.maps.xishan;
   unstick();
   log(`車輪轆轆，搖了${mins > 180 ? '一夜' : '約兩個時辰'}，到了灰窯驛站。乘黃車往官道去了。`, 'sys');
   save(); UI.refresh();
@@ -158,10 +221,14 @@ function tutRide() {
 function tutPanel(title, text, btn) {
   openPanel({ render() { return { title, body: text.split(/\n\n+/).map(t => `<p class="gw-who">${esc(t).replace(/\n/g, '<br>')}</p>`).join('') + `<div class="opts">${optHTML({ act: 'close', label: btn })}</div>` }; } });
 }
-// 說到「上車」：做完教學是上車；還沒做完是「不學了，直接走」（按兩次確認）
-Object.assign(HB, { xk_go: [HB.coach ? HB.coach[0] : 'ui_talk', '上車'] });
+// 說話的選項：溪口村的車把式「上車」（還沒做完是「不學了，直接上車」，按兩次確認）；山道上的車把式「幫他推車」「上車（往溪口村）」
+Object.assign(HB, { xk_go: [HB.coach ? HB.coach[0] : 'ui_talk', '上車'], xs_help: ['ui_talk', '幫他推車'], xs_go: [HB.coach ? HB.coach[0] : 'ui_talk', '上車'] });
 { const to0 = talkOpts; talkOpts = function (e, sub, atk) {
-  const o = to0(e, sub, atk); if (sub || !S.tut || mapId() !== 'xikou' || e.def !== 'xk_driver' || e.st === 's') return o;
+  const o = to0(e, sub, atk); if (sub || !S.tut || e.st === 's') return o;
+  const cur = tutCur();
+  if (e.def === 'xs_driver' && cur && cur.id === 'cart' && S.tut.ph === 'do') o.splice(1, 0, { act: 'xs_help', label: '幫他推車', extra: '車輪陷進泥坑了' });
+  if (e.def === 'xs_driver' && cur && cur.id === 'ride') o.splice(1, 0, { act: 'xs_go', label: '上車（往溪口村）', extra: '小半個時辰' });
+  if (e.def !== 'xk_driver' || mapId() !== 'xikou') return o;
   const last = S.tut.i >= TUT.length - 1;
   o.splice(1, 0, { act: 'xk_go', label: last ? '上車（往灰窯鎮）' : '不學了，直接上車', extra: last ? '約兩個時辰' : '跳過剩下的教學' });
   return o;
@@ -170,8 +237,14 @@ Object.assign(HB, { xk_go: [HB.coach ? HB.coach[0] : 'ui_talk', '上車'] });
   const cur = tutCur(), mine = cur && e && e.def === cur.who && e.st !== 's' && !e.down;
   const say0 = mine ? tutTalk(e) : null;
   ip0(e, say0 || line); if (mine) tutDraw();   // 話一說完目標框就換（不等下一回合）
-  if (TUT_CHIEF) { TUT_CHIEF = 0; headClose(); tutPanel(DEF.xk_chief.n + '的交代', tutChiefTxt() + '\n\n' + TUT.find(x => x.id === 'chief').praise, '記住了'); return; }
-  if (!HEAD || HEAD.e !== e || !HEAD.on || !S.tut || e.def !== 'xk_driver') return;
+  if (TUT_CHIEF) { TUT_CHIEF = 0; headClose(); tutPanel(DEF.xk_chief.n + '的交代', tutChiefTxt() + '\n\n' + TUT[tutAt('chief')].praise, '記住了'); return; }
+  if (!HEAD || HEAD.e !== e || !HEAD.on || !S.tut) return;
+  if (e.def === 'xs_driver') {
+    HEAD.on.xs_help = function () { tutD().help = 1; headClose(); UI.refresh(); };
+    HEAD.on.xs_go = function () { tutToVillage(); };
+    return;
+  }
+  if (e.def !== 'xk_driver') return;
   HEAD.on.xk_go = function () {
     if (S.tut.i >= TUT.length - 1) return tutBoard(0);
     if (!this.sure) { this.sure = 1; this.line = '「真不學了？路上出了事我可不管。」（再按一次「不學了，直接上車」就走）'; return; }
@@ -180,35 +253,46 @@ Object.assign(HB, { xk_go: [HB.coach ? HB.coach[0] : 'ui_talk', '上車'] });
 }; }
 
 /* ---------- 說話：交代、補東西、交差 ---------- */
-function tutGive(st) { const got = []; for (const [id, n] of st.give || []) if (tutCnt(id) < n && !(id === 'xk_stick' && tutStick())) { addItem(id, n - tutCnt(id)); got.push(ITEMS[id].n); } if (got.length) log(`拿到了${got.join('、')}。`, 'good'); }
+function tutGive(st) { const got = []; for (const [id, n] of st.give || []) if (tutCnt(id) < n && !(id === 'xk_stick' && tutArmed())) { addItem(id, n - tutCnt(id)); got.push(ITEMS[id].n); } if (got.length) log(`拿到了${got.join('、')}。`, 'good'); }
 // 跟這一步的人說話：回傳他說的那句（null＝照平常）
 function tutTalk(e) {
   const T = S.tut, st = TUT[T.i];
   if (st.id === 'board') return st.ask + '（選「上車」）';
+  if (st.id === 'ride') return st.ask + '（選「上車」）';
   if (st.id === 'chief') { tutChief(e); TUT_CHIEF = 1; return st.ask; }
   let line = '';
   if (T.ph === 'go') { T.ph = 'do'; line = st.ask; tutAsked(st); }
   else if (T.ph === 'do' && !st.need()) { line = st.ask; tutGive(st); return line; }   // 再問一次：重說一遍，用掉的補給你
   if (T.ph === 'do' && st.need()) T.ph = st.back ? 'back' : 'do';
-  if (T.ph === 'back') { line = (line ? line + '\n' : '') + tutFinish(e); return line; }
+  if (T.ph === 'back' || (T.ph === 'do' && st.need())) { line = (line ? line + '\n' : '') + tutFinish(e); return line; }
   return line;
 }
 function tutAsked(st) {
   tutGive(st);
   if (st.id === 'wolf') tutWolfSpawn();
+  if (st.id === 'wait' || st.id === 'guard') tutD()[st.id] = 0;   // 計次的從交代那一刻算起
   log(`教學 ${S.tut.i + 1}/${TUT.length}・${st.t}：${st.goal()}`, 'sys');
 }
-// 做完這一步：交東西、給錢、誇一句；下一步的人就在旁邊，直接交代
+// 輪到第 T.i 步：有人交代的先去找他（go），自己來的直接做（do）
+function tutEnter() {
+  const T = S.tut, st = TUT[T.i]; if (!st) return;
+  T.ph = st.who ? 'go' : 'do';
+  if (st.start) st.start();
+  if (!st.who) log(`教學 ${T.i + 1}/${TUT.length}・${st.t}：${st.goal()}`, 'sys');
+}
+// 做完這一步：交東西、給錢、誇一句（自己來的：頭上冒一句心聲）；下一步的人就在旁邊，直接交代
 function tutFinish(e) {
   const T = S.tut, st = TUT[T.i];
   if (st.take) takeItems(st.take[0], st.take[1]);
+  if (st.fin) st.fin();
   const g = T.re ? 0 : st.gold || 0; P.gold += g;   // 重走不再給錢（開局的盤纏只給一次）
   log(`教學 ${T.i + 1}/${TUT.length} 做完了：${st.t}${g ? `。拿到 ${g} 兩` : ''}。`, 'good');
-  T.i++; T.ph = 'go';
-  let line = (T.re ? st.praise.replace('這幾兩拿著，不白使喚你。', '這回不給工錢了，你也不缺這幾兩。') : st.praise) || '';   // 重走不給錢，話也別說給
-  const nx = TUT[T.i], who = nx && tutNpc(nx.who);
+  if (!st.who) tutSay(st.done);
+  T.i++; tutEnter();
+  let line = st.praise || '';
+  const nx = TUT[T.i], who = nx && nx.who && tutNpc(nx.who);
   if (nx && nx.lead) line += '\n' + nx.lead;
-  if (nx && who && (nx.who === st.who || nx.near) && mdist(who, P) <= 4) { T.ph = 'do'; line += '\n' + nx.ask; tutAsked(nx); if (e !== who) say(who, nx.ask); }
+  if (nx && who && (nx.who === st.who || nx.near) && mdist(who, P) <= 4 && nx.id !== 'chief') { T.ph = 'do'; line += (line ? '\n' : '') + nx.ask; tutAsked(nx); if (e !== who) say(who, nx.ask); }
   UI.refresh();
   return line;
 }
@@ -220,32 +304,68 @@ let TUT_CHIEF = 0;   // 剛跟村長說完：頭上的話換成一張面板（�
 function tutChiefTxt() {
   return `「到了灰窯鎮，記著幾件事：\n\n・鎮衙門口有委託榜，撞上去揭榜接活，做完回去領賞。缺錢就靠它。\n・鐵鋪、藥鋪、皮匠鋪各有各的行會，入了會有活幹、有門路。\n・南門外的驛站有乘黃車，往官道、渡陰關、鎮西城都有車。\n・客棧一晚 ${INN.rest} 兩；天黑了別在野外亂走。\n・記不住就按 H，說明裡什麼都寫著。${S.tut && S.tut.re ? '」' : '\n\n這十兩你拿著，算村裡湊的盤纏。」'}`;
 }
+// 推車（撞陷住的車）：教學到這一步才推得動；回 true＝這一撞教學接手了
+function tutPush() {
+  const st = tutCur(); if (!st || st.id !== 'push' || S.tut.ph !== 'do' || (tutD().push || 0) >= 3) return false;
+  actRing(20, '推車', () => {
+    if (!passTime(20, { fat: 1 })) return;
+    const n = tutD().push = (tutD().push || 0) + 1;
+    say(P, ['嘿——！', '再來！', '起——！'][n - 1] || '嘿！'); if (n >= 3) UI.float(XS_CART[0], XS_CART[1], '車輪出來了', '#ffd84a');
+    UI.refresh();
+  });
+  return true;
+}
+
+/* ---------- 舊存檔：十步的舊表（沒有 v）對到新表最接近的一步，從村裡接著走 ---------- */
+const TUT_OLD = { wood: 'map', food: 'buy', herb: 'herb', stick: 'guard', wolf: 'wolf', skin: 'wait', roast: 'wait', rest: 'wait', chief: 'chief', board: 'board' };
+const TUT_OLD_IDS = ['wood', 'food', 'herb', 'stick', 'wolf', 'skin', 'roast', 'rest', 'chief', 'board'];
+function tutMigrate() {
+  const T = S.tut; if (!T || T.v) return;
+  const id = TUT_OLD[TUT_OLD_IDS[T.i]] || 'map', i = tutAt(id);
+  T.v = 2; T.i = i; T.ph = 'go'; T.did = T.did || {};
+  if (id === 'wait') T.did.wait = 0;
+}
+{ const ls0 = loadState; loadState = function (o) { const r = ls0(o); if (r !== false && S && S.tut) tutMigrate(); return r; }; }
 
 /* ---------- 每次畫面更新：做到了沒、那隻狼還在不在 ---------- */
 function tutTick() {
   const st = tutCur(); if (!st || S.over) return;
   const T = S.tut;
   // 教學的那個人（和借宿的大娘）不去睡：夜裡也找得到人，不會卡到天亮
-  for (const id of [st.who, 'xk_innwife']) { const w = tutNpc(id); if (w) { if (w.st === 's') w.st = 'n'; w.awake = S.t + 120; } }
+  for (const id of st.who ? [st.who, 'xk_innwife'] : []) { const w = tutNpc(id); if (w) { if (w.st === 's') w.st = 'n'; w.awake = S.t + 120; } }
   // 這一步的人走到你身邊（或本來就在旁邊）：直接交代
   if (T.ph === 'go' && (st.near || st.come) && st.id !== 'chief') { const e = tutNpc(st.who); if (e && e.st === 'n' && mdist(e, P) <= 2) { T.ph = 'do'; say(e, st.ask); log(`${DEF[st.who].n}：${st.ask}`, 'npc'); tutAsked(st); } }
   if (st.id === 'wolf' && T.ph === 'do' && !T.did.wolf) { const w = tutWolfE(); if (!w || (w.dead && !w.cp)) tutWolfSpawn(); }
-  if (st.id === 'skin' && !T.did.skin) { const w = tutWolfE(); if (!w || !isCorpse(w)) { T.i--; T.ph = 'do'; T.did.wolf = 0; tutWolfSpawn(); log('狼的屍體沒了。獵戶說林子邊又來了一隻。', 'sys'); } }
+  if (st.id === 'fight' && !T.did.cub) { const w = tutCubE(); if (!w || (w.dead && !w.cp)) tutCubSpawn(); }
+  if (st.id === 'skin' && !T.did.skin) { const w = tutCubE(); if (!w || !isCorpse(w)) { T.i--; T.ph = 'do'; T.did.cub = 0; tutCubSpawn(); log('小狼的屍體不見了。路那頭又一瘸一拐地來了一隻。', 'sys'); } }
   if (T.ph !== 'do' || !st.need()) return;
   if (st.back) { T.ph = 'back'; log(`做到了。回去找${DEF[st.who].n}。`, 'sys'); return; }
-  const e = tutNpc(st.who), line = tutFinish(e).replace(/\n/g, '');
-  if (e && mdist(e, P) <= 8) say(e, line);
-  log(`${DEF[st.who].n}${e && mdist(e, P) <= 8 ? '' : '遠遠喊'}：${line}`, 'npc');
+  const e = st.who && tutNpc(st.who), line = tutFinish(e).replace(/\n/g, '');
+  if (!e || !line) return;
+  if (mdist(e, P) <= 8) say(e, line);
+  log(`${DEF[st.who].n}${mdist(e, P) <= 8 ? '' : '遠遠喊'}：${line}`, 'npc');
 }
 function tutWolfSpawn() {
   const T = S.tut, old = tutWolfE(); if (old && !old.dead) return;
   let at = XK_WOLF; for (let r = 0; r < 4 && (!passable(at[0], at[1]) || entAt(at[0], at[1])); r++) at = [XK_WOLF[0] + r, XK_WOLF[1] + 1];
-  const e = spawnFoe('wolf', at[0], at[1]); e.hp = e.mhp = 12; e.tutWolf = 1; T.wolf = e.id;
+  const e = spawnFoe('wolf', at[0], at[1]); e.hp = e.mhp = 14; e.tutWolf = 1; T.wolf = e.id;   // 比山道上那隻難一點
 }
-KILL_HOOKS.push((e) => { if (e.tutWolf && S.tut) S.tut.did.wolf = 1; });
+function tutCubSpawn() {
+  const T = S.tut, old = tutCubE(); if (old && !old.dead) return;
+  let at = XS_CUB; for (let r = 1; r < 5 && (!passable(at[0], at[1]) || entAt(at[0], at[1]) || (P.x === at[0] && P.y === at[1])); r++) at = [XS_CUB[0] + r, XS_PY(XS_CUB[0] + r)];
+  const e = spawnFoe('xs_cub', at[0], at[1]); e.tutCub = 1; T.cub = e.id;
+}
+KILL_HOOKS.push((e) => { if (S.tut && e.tutWolf) S.tut.did.wolf = 1; if (S.tut && e.tutCub) S.tut.did.cub = 1; });
 SKIN_HOOKS.push(() => { if (S.tut) S.tut.did.skin = 1; });
 { const u0 = useItem; useItem = function (idx) { const it = P.inv[idx], id = it && it.id, n0 = id ? tutCnt(id) : 0; const r = u0(idx); if (S.tut && id && ITEMS[id].t === 'food' && tutCnt(id) < n0) { S.tut.did.eat = 1; UI.refresh(); } return r; }; }
 { const cm0 = craftMake; craftMake = function (c) { const r = cm0(c); if (r && S.tut && c) { if (c.sk === 'yao') S.tut.did.brew = 1; if (c.sk === 'peng') S.tut.did.roast = 1; UI.refresh(); } return r; }; }
+{ const s0 = sell; sell = function (e, idx, n) { const g = P.gold, r = s0(e, idx, n); if (S.tut && P.gold > g) { S.tut.did.sell = 1; UI.refresh(); } return r; }; }
+{ const b0 = buy; buy = function (e, i, n) { const g = P.gold, r = b0(e, i, n); if (S.tut && P.gold < g) { S.tut.did.buy = 1; UI.refresh(); } return r; }; }
+{ const m0 = mapPanel; mapPanel = function () { const r = m0.apply(this, arguments); if (S.tut) { S.tut.did.map = 1; tutTick(); tutDraw(); } return r; }; }
+{ const d0 = defendTurn; defendTurn = function () { const r = d0.apply(this, arguments); if (S.tut) S.tut.did.guard = (S.tut.did.guard || 0) + 1; return r; }; }
+{ const w0 = waitTurn; waitTurn = function () { const r = w0.apply(this, arguments); if (S.tut) S.tut.did.wait = (S.tut.did.wait || 0) + 1; return r; }; }
+// 撞路牌＝看路牌
+{ const io0 = interactObj; interactObj = function (x, y) { const sg = S.tut && OB[K(x, y)] === O.SIGN, r = io0.apply(this, arguments); if (sg) { S.tut.did.sign = 1; setTimeout(() => UI.refresh(), 0); } return r; }; }   // 等撞完（act.js objBump 把最後一行日誌冒在路牌上）才換步，路牌上的泡泡留著路牌的字
 // 村裡按 R：屋裡直接坐下歇一個時辰（不開露宿選單）
 { const r0 = rest; rest = function (sit) {
   if (mapId() === 'xikou' && !sit && BIN[K(P.x, P.y)] >= 0) sit = 1;
@@ -254,7 +374,7 @@ SKIN_HOOKS.push(() => { if (S.tut) S.tut.did.skin = 1; });
 // 木人樁：撞一下打一下（要拿著兵器）
 Object.assign(ODEF[O.XK_DUMMY], {
   use(x, y) {
-    if (!P.eq || !P.eq.main) return log('空著手打樁？先打開行囊（I）把兵器裝上。', 'bad');
+    if (!P.eq || !P.eq.main) return log('空著手打樁？先打開背包（I）把兵器裝上。', 'bad');
     UI.bump(P, Math.sign(x - P.x), Math.sign(y - P.y)); milChips(x, y, 4, performance.now()); UI.float(x, y, '啪', '#e8d8b0');
     if (S.tut) S.tut.did.dummy = (S.tut.did.dummy || 0) + 1;
     log('你對著木人樁打了一棍，木屑飛了起來。'); endTurn();
@@ -284,18 +404,18 @@ document.getElementById('app').insertAdjacentHTML('beforeend', '<section id="tut
 function tutDraw() {
   const box = document.getElementById('tutbox'), st = tutCur();
   if (!st) { box.hidden = true; return; }
-  const T = S.tut, n = DEF[st.who].n, who = tutNpc(st.who), sleep = who && who.st === 's';
-  const goal = T.ph === 'go' ? (T.i === 0 ? st.go : st.come && !sleep ? `${n}正朝你走過來，等他一下，或迎上去撞他說話。` : `去找${n}說話（${st.where}）。`) : T.ph === 'back' ? `做到了，回去找${n}。` : st.goal();
-  const key = T.ph === 'do' ? st.key : T.i === 0 && T.ph === 'go' ? st.goKey : st.come && T.ph === 'go' ? '空白鍵等一回合；撞上他就是說話' : trkOn('tut') ? '跟著黃箭頭走；撞上他就是說話' : '撞上他就是說話（右邊「眼下」打勾才有箭頭）';
-  box.innerHTML = `<div class="th"><span>教學 ${T.i + 1}/${TUT.length}・${esc(st.t)}</span><small>${esc(n)}</small></div><div class="tg">${hl(goal)}${sleep && T.ph !== 'do' ? '（他睡了，天亮再找他）' : ''}</div><div class="tk">${esc(key)}</div>`;
+  const T = S.tut, n = st.who ? DEF[st.who].n : '', rn = st.who ? (DEF[st.who].role || '').replace(/^.*的/, '') + n : '', who = st.who && tutNpc(st.who), sleep = who && who.st === 's';
+  const goal = T.ph === 'go' ? (st.goGoal || (st.come && !sleep ? `${rn}正朝你走過來，等他一下，或迎上去撞他說話。` : `去找${rn}說話（${st.where}）。`)) : T.ph === 'back' ? `做到了，回去找${rn}。` : st.goal();
+  const key = T.ph === 'do' ? st.key : st.come && T.ph === 'go' ? '空白鍵等一回合；撞上他就是說話' : trkOn('tut') ? '跟著黃箭頭走；撞上他就是說話' : '撞上他就是說話（右邊「眼下」打勾才有箭頭）';
+  box.innerHTML = `<div class="th"><span>教學 ${T.i + 1}/${TUT.length}・${esc(st.t)}</span>${n ? `<small>${esc(n)}</small>` : ''}</div><div class="tg">${hl(goal)}${sleep && T.ph !== 'do' ? '（他睡了，天亮再找他）' : ''}</div><div class="tk">${esc(key)}</div>`;
   box.hidden = false;
 }
 // 現在要標的：人（頭上「！」）或格子（跳動的箭頭）
 function tutTargets() {
   const st = tutCur(); if (!st) return { e: null, at: [] };
-  const T = S.tut, e = tutNpc(st.who);
-  if (T.ph !== 'do' || (st.id === 'food' && !tutCnt('bread') && !T.did.eat)) return { e: e || null, at: [] };
-  return { e: null, at: st.tgt() };
+  const T = S.tut, e = (st.who && tutNpc(st.who)) || null;
+  if (T.ph !== 'do') return { e, at: [] };
+  return { e: st.onWho ? e : null, at: st.tgt ? st.tgt() : [] };   // onWho：要對他做的事（買賣、選選項）：人頭上照樣標
 }
 { const rh0 = refreshHUD; refreshHUD = function () { const r = rh0.apply(this, arguments); if (S && P) { tutTick(); tutDraw(); } return r; }; }
 { const am0 = actMarks; actMarks = function (e, sx, dy, now) {
@@ -324,9 +444,9 @@ function tutArrow(x, y, dx, dy) {
   g.fillStyle = '#ffd84a'; g.beginPath(); g.moveTo(0, 6); g.lineTo(-5, -1); g.lineTo(-2, -1); g.lineTo(-2, -8); g.lineTo(2, -8); g.lineTo(2, -1); g.lineTo(5, -1); g.closePath(); g.fill();
   g.restore();
 }
-MAPS.xikou.fx = tutFx;
+MAPS.xikou.fx = MAPS.xishan.fx = tutFx;
 { const dm0 = drawMini; drawMini = function () {
-  dm0(); if (!S || !S.tut || mapId() !== 'xikou' || !trkOn('tut')) return;
+  dm0(); if (!S || !tutCur() || !trkOn('tut')) return;
   const t = tutTargets(), pts = t.at.concat(t.e ? [[t.e.x, t.e.y]] : []);
   for (const [x, y] of pts) wayDot(x, y);
 }; }

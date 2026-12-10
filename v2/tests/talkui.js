@@ -209,7 +209,7 @@ const SHOT = '/tmp/v2rg'; fs.mkdirSync(SHOT, { recursive: true });
 
   // 10. 新手村的車把式：「上車」那顆、同一圈沒有重複圖示
   const tut = await ev(() => {
-    for (const s of SAYS.slice()) sayDrop(s); newGame({ tut: 1 }); const e = S.ents.find(x => x.def === 'xk_driver'); e.st = 'n';
+    newGame({ tut: 1 }); tutToVillage(); for (const s of SAYS.slice()) sayDrop(s); const e = S.ents.find(x => x.def === 'xk_driver'); e.st = 'n';   // 教學先在西山道：搭車進村再看
     for (const [dx, dy] of [[0, 1], [0, -1], [1, 0], [-1, 0]]) if (passable(e.x + dx, e.y + dy) && !entAt(e.x + dx, e.y + dy)) { P.x = e.x + dx; P.y = e.y + dy; break; }
     interactPanel(e); T.skip(); const ic = T.icons();
     return { go: !!hmEl.querySelector('.hb[data-act="xk_go"]'), dup: ic.filter((x, i) => ic.indexOf(x) !== i), hd: T.txt('.rgh') };

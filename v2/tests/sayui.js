@@ -31,16 +31,14 @@ const SHOT = '/tmp/claude-0/s/256272881378/scratchpad/pa';
   ok(r.two.length === 2 && r.one.length === 1 && r.nar.length === 2 && r.who.length === 1 && r.par.length === 1 && r.nl.length === 2, '一對「」一句、敘述自成一句、「某某：」與括號附註接著 ' + JSON.stringify(r));
   ok(r.long.length === 2 && r.long.every(t => t.length <= 42 && /^「.*」$/.test(t)) && r.long.join('').replace(/」「/g, '') === '「醒啦？昨晚過溪那段把車軸顛斷了，得削根新的，還要生火把木頭烤彎。你閒著也是閒著，去北邊林子撿三根柴來——對著樹撞過去就是撿柴。」', '超過 40 字照句號切、各補引號、字一個不少 ' + JSON.stringify(r.long));
 
-  // 1b. 教學：車把式交代撿柴、交差時一大段 → 一句一句
+  // 1b. 教學：車把式的話一句一句
   await ev(() => {
     closePanel(); newGame({ tut: 1 }); closePanel();
     window.TT = { e: (id) => S.ents.find(e => e.def === id && !e.dead), near(e) { for (const [dx, dy] of DIRS) if (passable(e.x + dx, e.y + dy) && !entAt(e.x + dx, e.y + dy)) { P.x = e.x + dx; P.y = e.y + dy; ANIM.clear(); return; } } };
-    const d = TT.e('xk_driver'); d.st = 'n'; TT.near(d);
+    const d = TT.e('xs_driver'); d.st = 'n'; TT.near(d);
   });
-  await ev(() => { interactPanel(TT.e('xk_driver')); headClose(); });   // 第一次：交代撿柴
-  await ev(() => { addItem('wood', 3); UI.refresh(); });
-  await frames(3);
-  r = await ev(() => { interactPanel(TT.e('xk_driver')); return { line: HEAD.line, n: HEAD._pages.length }; });
+  // 新教學每段話都短（一頁）：撞西山道的車把式，換成四句的一段來看換句
+  r = await ev(() => { interactPanel(TT.e('xs_driver')); HEAD.line = '「哎，搭把手！車輪陷進泥坑了。」「我一個人推不動。」「你到車後頭推，我在前面拉。」「推三下就出來了。」'; headRender(); return { line: HEAD.line, n: HEAD._pages.length }; });
   ok(r.n >= 2, `交差的一大段切成 ${r.n} 句 ` + JSON.stringify(r.line));
   const page = () => ev(() => ({ t: hmEl.querySelector('.rgt').textContent, more: !!hmEl.querySelector('.rgs .more'), wait: hmEl.classList.contains('wait'),
     hb: [...hmEl.querySelectorAll('.hb')].filter(b => getComputedStyle(b).visibility !== 'hidden').length, t0: S.t, pg: HEAD && HEAD._pg, bubs: onmap.querySelectorAll('.bub:not(.rgs)').length }));
@@ -70,11 +68,11 @@ const SHOT = '/tmp/claude-0/s/256272881378/scratchpad/pa';
 
   // 1c. 地圖上自己冒的泡泡：同一個人一句一句接著冒；日誌一句一行
   r = await ev(() => {
-    const e = TT.e('xk_driver'); say(e, '「有點樣子了。」「聽——林子邊那隻，你去看看。」');
+    const e = TT.e('xs_driver'); say(e, '「有點樣子了。」「聽——林子邊那隻，你去看看。」');
     const s = SAYS.find(x => x.at === e), a = s.el.textContent; s.until = 0; return { a, n: SAYS.filter(x => x.at === e).length };
   });
   await frames(2);
-  r.b = await ev(() => { const s = SAYS.find(x => x.at === TT.e('xk_driver')); return s ? s.el.textContent : null; });
+  r.b = await ev(() => { const s = SAYS.find(x => x.at === TT.e('xs_driver')); return s ? s.el.textContent : null; });
   ok(r.a === '「有點樣子了。」' && r.b === '「聽——林子邊那隻，你去看看。」' && r.n === 1, '路上的話一句一句冒、同一個泡泡 ' + JSON.stringify(r));
   r = await ev(() => { for (const s of SAYS.slice()) sayDrop(s); log('柳阿來：「好柴，夠乾！」「車上兩個時辰，到了得找地方落腳。」', 'npc'); const el = logEl.lastElementChild; return { br: el.querySelectorAll('br').length, all: el.textContent, last: S.log[S.log.length - 1].t }; });
   ok(r.br === 1 && r.last === '柳阿來：「好柴，夠乾！」「車上兩個時辰，到了得找地方落腳。」', '日誌記完整的話、一句一行 ' + JSON.stringify(r));
@@ -138,7 +136,7 @@ const SHOT = '/tmp/claude-0/s/256272881378/scratchpad/pa';
   await shot('4_market');
 
   if (shots) {   // 製作人截圖的那一大段（fb31/1.png）現在一句一句出來
-    await ev(() => { closePanel(); newGame({ tut: 1 }); closePanel(); const d = TT.e('xk_driver'); d.st = 'n'; TT.near(d);
+    await ev(() => { closePanel(); newGame({ tut: 1 }); closePanel(); const d = TT.e('xs_driver'); d.st = 'n'; TT.near(d);
       interactPanel(d); HEAD.line = ('「醒啦？昨晚過溪那段把車軸顛斷了，得削根新的，還要生火把木頭烤彎。你閒著也是閒著，去北邊林子撿三根柴來——對著樹撞過去就是撿柴。」\n「好柴，夠乾！這回不給工錢了，你也不缺這幾兩。」\n「車上兩個時辰，到了灰窯還得找地方落腳，肚子不能空著。去雜貨棚找貨郎買幾個乾餅。」'); headRender(); });
     for (let i = 1; await ev(() => HEAD && HEAD._pg < HEAD._pages.length); i++) { await shot('0_fb_' + i); if (!(await ev(() => headWait()))) break; await p.keyboard.press('Space'); }
   }

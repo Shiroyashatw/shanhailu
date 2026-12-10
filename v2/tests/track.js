@@ -118,7 +118,7 @@ const SHOT = process.env.SHOT || '/tmp/v2bb'; fs.mkdirSync(SHOT, { recursive: tr
   await shot('tut_off');
   chk(await ev(async () => {
     const fail = [], ok = (c, msg) => { if (!c) fail.push(msg); };
-    addItem('wood', 3); S.tut.ph = 'back'; tutFinish(tutNpc('xk_driver')); UI.refresh();
+    S.tut.did.sign = 1; UI.refresh();   // 西山道第一步：撞了路牌就換步
     ok(S.tut.i === 1 && !trkOn('tut') && (await marks()).a.length === 0, '換下一步又勾回來了');
     // 點整列也是切換
     document.querySelector('#gnow [data-gn="0"]').click(); ok(trkOn('tut') && (await marks()).a.length === 1, '點教學那一列沒勾上');
