@@ -231,7 +231,8 @@ Object.assign(ODEF[O.XK_DUMMY], {
 // 教學的人走過來找你（村長）
 { const nt0 = npcTurn; npcTurn = function (e) {
   const st = tutCur();
-  if (st && st.come && S.tut.ph === 'go' && e.def === st.who && e.st === 'n' && !e.down && Math.max(Math.abs(e.x - P.x), Math.abs(e.y - P.y)) > 1 && !P._away) { stepTo(e, P.x, P.y, 1200); return; }   // 到斜對角也算到了：貼不上來（桌椅擋著）時別繞一大圈又走開
+  // 到斜對角也算到了：貼不上來（桌椅擋著）時別繞一大圈又走開。到了就站著等你撞他（V2-YB：原本到了就落回作息往回走一步、下一步又走過來，一步來一步去，歇一個時辰正好停在兩格外）
+  if (st && st.come && S.tut.ph === 'go' && e.def === st.who && e.st === 'n' && !e.down && !P._away) { if (Math.max(Math.abs(e.x - P.x), Math.abs(e.y - P.y)) > 1) stepTo(e, P.x, P.y, 1200); return; }
   return nt0(e);
 }; }
 // 教學時右邊的「眼下」先收起來（教學框已經寫了要做什麼）
@@ -271,15 +272,17 @@ function tutTargets() {
 }; }
 function tutFx(now, x0, y0, x1, y1, na, post) {
   if (!post || !S.tut) return;
-  const t = tutTargets(), W = VW, H = VH;
-  // 要找的人也標箭頭（頭上的「！」之上；不在畫面裡就在邊上指過去）——只有「！」時人不在眼前就不知道往哪走
-  for (const p of t.at.concat(t.e ? [[t.e.x, t.e.y, 14]] : [])) {
-    const bob = Math.round(Math.sin(now / 180) * 2), cx = p[0] * 16 + 8 - camx, cy = p[1] * 16 - 10 - (p[2] || 0) - camy + bob;
-    if (cx >= 4 && cx <= W - 4 && cy >= 4 && cy <= H - 4) { tutArrow(cx, cy, 0, 1); continue; }
-    // 畫面外：人身邊一個指過去的箭頭（放在畫面邊上會被小地圖、狀態列蓋住）
-    const px = P.x * 16 + 8 - camx, py = P.y * 16 + 6 - camy, dx = cx - px, dy = cy - py, d = Math.hypot(dx, dy) || 1, r = 26 + bob;
-    tutArrow(px + dx / d * r, py + dy / d * r, dx, dy);
-  }
+  const t = tutTargets();
+  // 要找的人也標箭頭（頭上的「！」之上）——只有「！」時人不在眼前就不知道往哪走
+  for (const p of t.at.concat(t.e ? [[t.e.x, t.e.y, 14]] : [])) wayPoint(now, p[0], p[1], p[2]);
+}
+// 一個目標的黃箭頭（教學與 wayfind.js 的指路共用）：x, y 格（可帶小數）、lift 往上抬幾點（人頭上）。
+// 在畫面裡：目標上方跳動、朝下；不在：玩家身邊一個指過去的（放在畫面邊上會被小地圖、狀態列蓋住）
+function wayPoint(now, x, y, lift) {
+  const bob = Math.round(Math.sin(now / 180) * 2), cx = x * 16 + 8 - camx, cy = y * 16 - 10 - (lift || 0) - camy + bob;
+  if (cx >= 4 && cx <= VW - 4 && cy >= 4 && cy <= VH - 4) return tutArrow(cx, cy, 0, 1);
+  const px = P.x * 16 + 8 - camx, py = P.y * 16 + 6 - camy, dx = cx - px, dy = cy - py, d = Math.hypot(dx, dy) || 1, r = 26 + bob;
+  tutArrow(px + dx / d * r, py + dy / d * r, dx, dy);
 }
 // 黃色箭頭，尖端朝 (dx, dy)
 function tutArrow(x, y, dx, dy) {
@@ -292,8 +295,10 @@ MAPS.xikou.fx = tutFx;
 { const dm0 = drawMini; drawMini = function () {
   dm0(); if (!S || !S.tut || mapId() !== 'xikou') return;
   const t = tutTargets(), pts = t.at.concat(t.e ? [[t.e.x, t.e.y]] : []);
-  for (const [x, y] of pts) { mctx.fillStyle = '#0d141a'; mctx.fillRect(x - 2, y - 2, 5, 5); mctx.fillStyle = '#ffd84a'; mctx.fillRect(x - 1, y - 1, 3, 3); }
+  for (const [x, y] of pts) wayDot(x, y);
 }; }
+// 小地圖上的黃點（wayfind.js 共用）
+function wayDot(x, y) { mctx.fillStyle = '#0d141a'; mctx.fillRect(x - 2, y - 2, 5, 5); mctx.fillStyle = '#ffd84a'; mctx.fillRect(x - 1, y - 1, 3, 3); }
 // 北林路邊最近的一棵樹（換到溪口村那張圖時找一次）
 { const ma0 = mapArrays; mapArrays = function (id) {
   ma0(id); if (id !== 'xikou') return;

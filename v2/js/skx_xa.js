@@ -11,6 +11,7 @@
  * 4. 送書：送給教那一項熟練的師父、或讀書人（書攤攤主之類），好感多加 XA_BOOK_AFF，回一句話。
  * 5. 行囊格子：讀過的書左上角一個小書簽記號（包 gridHTML，只認行囊那幾格用的 bagMark）。
  * 6. 〈借命咒〉的書：沒學〈裂骨咒〉時讀它，只翻半個時辰、不記「讀過」；學會裂骨咒那一刻，身上帶著就自動讀通。
+ * V2-YB：換地方（後巷↔鬥坑、伙房↔校場）你在場時照作息走過去，不再瞬移。
  * 存檔：S.xa { dk 贏過刀客的那天 }（缺了補）。物件編號 1550–1559 保留，這一件沒用到。 */
 const XA_BOOK_AFF = 4;   // 送對的人：比一般禮物多的好感
 const XA_DK_AFF = 20;    // 平日跟刀客熟到這個好感才肯教
@@ -35,22 +36,28 @@ function xaSpot(id) {
   const h = hour(); return xaTourn() && h >= 8 && h < 18 ? [XA_RING, 0] : [XA_REST, 1];
 }
 let XA_OUT = null;   // 正在跟你比的刀客（人先收起來，比完放回）
+let XA_T = null;     // 上一次對位置的 [S, 時刻]：隔了一段（你剛到這張圖、讀檔、測試撥鐘）才直接放到位，你在這張圖上時照作息走過去（V2-YB）
 function xaSync() {
   if (mapId() !== 'guandao') return;
+  const jump = !XA_T || XA_T[0] !== S || Math.abs(S.t - XA_T[1]) > 10; XA_T = [S, S.t];
   for (const id of ['xa_laoquan', 'xa_daoke']) {
     if (id === 'xa_daoke' && XA_OUT) continue;
     let e = S.ents.find(x => x.def === id);
     if (!e) { e = mkNpc(DEF[id]); refreshBag(e); S.ents.push(e); }
     if (e.dead || e.st !== 'n' || e.follow || (HEAD && HEAD.e === e) || (PANEL && PANEL.e === e)) continue;
     const [p, sit] = xaSpot(id), k = p.join(',');
-    if (e.xaK !== k) { e.xaK = k; e.x = p[0]; e.y = p[1]; placeNear(e, p[0], p[1]); }   // 換地方直接過去（同鬥坑的人：開門才擺上）
-    e.anim = sit && !(WC_TA && WC_TA[0] === e) ? 'sit' : e.anim === 'sit' ? undefined : e.anim;
+    if (e.xaK !== k) { e.xaK = k; if (jump) { e.x = p[0]; e.y = p[1]; e._path = null; placeNear(e, p[0], p[1]); } }   // 換地方：你不在場就直接放過去，在場的走過去（npcTurn）
+    e.anim = sit && mdist(e, { x: p[0], y: p[1] }) <= 1 && !(WC_TA && WC_TA[0] === e) ? 'sit' : e.anim === 'sit' ? undefined : e.anim;   // 走到了才坐
   }
 }
 { const t0 = MAPS.guandao.tick; MAPS.guandao.tick = function (o) { t0(o); if (S && !S.over) xaSync(); }; }
 // 站著不走開；面朝坑、朝圈
 { const n0 = npcTurn; npcTurn = function (e) {
-  if ((e.def === 'xa_laoquan' || e.def === 'xa_daoke') && e.st === 'n' && !e.follow) { const [p] = xaSpot(e.def); if (mdist(e, { x: p[0], y: p[1] }) > 1) stepTo(e, p[0], p[1], 4000); else e.fx = -1; return; }
+  if ((e.def === 'xa_laoquan' || e.def === 'xa_daoke') && e.st === 'n' && !e.follow) {
+    const [p] = xaSpot(e.def); if (mdist(e, { x: p[0], y: p[1] }) <= 1) { e.fx = -1; return; }
+    if (!stepTo(e, p[0], p[1], 4000) && !findPath(e, e.x, e.y, p[0], p[1], 4000)) { e.x = p[0]; e.y = p[1]; e._path = null; placeNear(e, p[0], p[1]); }   // 根本沒路（鬥坑的門剛閂上、人關在裡面）才直接過去
+    return;
+  }
   return n0(e);
 }; }
 

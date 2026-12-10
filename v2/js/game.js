@@ -134,7 +134,7 @@ function los(x0, y0, x1, y1) {
   }
   return false;
 }
-const _vis = new Int32Array(MW * MH), _prev = new Int32Array(MW * MH), _q = new Int32Array(MW * MH); let _stamp = 0;
+const _vis = new Int32Array(MW * MH), _prev = new Int32Array(MW * MH), _q = new Int32Array(MW * MH); let _stamp = 0, FP_AVOID = -1;   // FP_AVOID：這一次找路當牆的格（借過：繞開玩家找找看）
 function findPath(e, sx, sy, tx, ty, maxN) {
   const sk0 = K(sx, sy), tk = K(tx, ty); if (sk0 === tk) return [];
   const pf = e ? (e.k === 'mon' ? passMon : passable) : passable;
@@ -144,7 +144,7 @@ function findPath(e, sx, sy, tx, ty, maxN) {
     for (let i = 0; i < 4; i++) {
       const nx = cx + DIRS[i][0], ny = cy + DIRS[i][1]; if (!inb(nx, ny)) continue; const nk = K(nx, ny); if (_vis[nk] === _stamp) continue;
       if (nk === tk) { _prev[nk] = c; found = true; break outer; }
-      if (!pf(nx, ny, e)) continue; _vis[nk] = _stamp; _prev[nk] = c; _q[qt++] = nk;
+      if (nk === FP_AVOID || !pf(nx, ny, e)) continue; _vis[nk] = _stamp; _prev[nk] = c; _q[qt++] = nk;
     }
   }
   if (!found) return null;
@@ -168,13 +168,32 @@ function stepTo(e, tx, ty, maxN) {
   if (!e._path || !e._path.length) return false;
   const nk = e._path[e._path.length - 1], nx = nk % MW, ny = (nk / MW) | 0;
   if (Math.abs(nx - e.x) + Math.abs(ny - e.y) !== 1) { e._path = null; return false; }
-  if (P.x === nx && P.y === ny) { e._path = null; return false; }
+  if (P.x === nx && P.y === ny) { if (byP(e, tx, ty, maxN)) return true; e._path = null; return false; }
   const o = entAt(nx, ny);
   if (o) {
     if (o.k !== 'mon' && e.k !== 'mon' && o.st !== 's' && rnd() < .5) { swapEnt(e, o); e._path.pop(); o._path = null; return true; }
     e._wait = (e._wait || 0) + 1; if (e._wait > 2) { e._path = null; e._wait = 0; if (OB[K(e.x, e.y)] === O.DOOR) offDoor(e); } return false;
   }
-  moveEnt(e, nx, ny); e._path.pop(); return true;
+  moveEnt(e, nx, ny); e._path.pop(); e._pw = 0; return true;
+}
+// 借過（V2-YB）：鎮民的下一步站著玩家。先繞（多走 YB.detour 格以內）；繞不過去、連著擋 YB.wait 回合，說一聲跟玩家換位。
+// 不換：要找的就是你（走到你身邊）、你在跑條／開著面板或頭上按鈕／自動走路／睡著不在／握著兵器／影行、附近有敵人、他敵對或差役正在盤查你、他剛換過（YB.gap 分鐘內）
+const YB = { wait: 3, detour: 10, gap: 30 };
+const YB_SAY = { alert: '借過，借過。', muddle: '哎，讓讓、讓讓……', timid: '那個……借、借過一下。', hot: '讓開！擋著路了！', frank: '兄弟，借個道！', stingy: '杵在這兒做什麼？借過。', mild: '勞駕，借過一下。', quiet: '……借過。' };
+function byP(e, tx, ty, maxN) {
+  if (e.k !== 'npc' || (tx === P.x && ty === P.y)) return false;
+  FP_AVOID = K(P.x, P.y); const alt = findPath(e, e.x, e.y, tx, ty, maxN || 3000); FP_AVOID = -1;
+  if (alt && alt.length && alt.length <= e._path.length + YB.detour) { e._path = alt; return stepTo(e, tx, ty, maxN); }
+  e._pw = (e._pw || 0) + 1;
+  const d = DEF[e.def];
+  if (e._pw < YB.wait || e._yb > S.t || isHostile(e) || e.follow || e.down || (d.guard && e._law) || ACT || PANEL || HEAD || auto || P._away || P.stance || P.shadow > 0 || S.arrest || dangerNear()) return false;
+  const nk = e._path[e._path.length - 1], ka = K(e.x, e.y), z = ZN[ka];
+  if (z >= 0 && GR[ka] !== G.FIELD && bldClosed(z)) {   // 換過去你會站進關著的屋裡（擅闖）：改成你往旁邊讓一格
+    const s = DIRS.map(([dx, dy]) => [P.x + dx, P.y + dy]).find(([x, y]) => passable(x, y) && OB[K(x, y)] !== O.DOOR && !entAt(x, y) && K(x, y) !== ka);
+    if (!s) return false; moveEnt(P, s[0], s[1]); moveEnt(e, nk % MW, (nk / MW) | 0);
+  } else swapEnt(e, P);
+  e._pw = 0; e._yb = S.t + YB.gap;
+  e._path.pop(); say(e, YB_SAY[d.temper] || '借過。'); return true;
 }
 // 堵在門口等太久就先讓開一格（門口一次只過一個人，別人進不去也出不來）
 function offDoor(e) { for (const d of DIRS) { const nx = e.x + d[0], ny = e.y + d[1]; if (passable(nx, ny, e) && OB[K(nx, ny)] !== O.DOOR && !entAt(nx, ny) && !(P.x === nx && P.y === ny)) { moveEnt(e, nx, ny); return; } } }

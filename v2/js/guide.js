@@ -40,6 +40,7 @@ function gdDone(id) {
 function gdWhere(go) {
   if (!go) return null;
   if (go.b) { const B = BLD[BIDX[go.b]]; if (!B) return null; const d = B.doors[0]; return { m: B.map || 'wild', x: d[0], y: d[1], n: B.n, b: go.b }; }
+  if (go.who) { const d = DEF[go.who], e = S.ents.find(x => x.def === go.who && !x.dead); if (!d) return null; return e ? { m: mapId(), x: e.x, y: e.y, n: eName(e), e } : { m: d.map || 'wild', x: d.pos[0], y: d.pos[1], n: d.n }; }   // 人（V2-YB）：在這張圖上就是他現在站的地方
   if (go.a) { for (const k in MAPS) { const a = (MAPS[k].areas || []).find(x => x[0] === go.a); if (a) return { m: k, x: a[1], y: a[2], n: a[0], a: 1 }; } return null; }
   return { m: go.m, x: go.x, y: go.y, n: go.n || '' };
 }
@@ -60,7 +61,7 @@ function gdArrive() {
   const g = gX(); if (!g.tgt) return;
   const w = gdWhere(g.tgt.go); if (!w) { g.tgt = null; return; }
   if (w.m !== mapId()) return;
-  if (w.b ? gdIn(w.b) || mdist(P, w) <= 1 : mdist(P, w) <= (w.a ? 5 : 2)) { g.tgt = null; feelSay(`到了：${w.n}。`, 'sys'); }
+  if (w.b ? gdIn(w.b) || mdist(P, w) <= 1 : mdist(P, w) <= (w.a ? 5 : w.e ? 1 : 2)) { g.tgt = null; feelSay(`到了：${w.n}。`, 'sys'); }
 }
 
 /* ---------- 每次結算：做過、看見、小目標、提醒、里程碑、上門 ---------- */
@@ -119,7 +120,7 @@ function gdNow() {
   const wk = Object.keys(GDATA.WARN).find(k => g.rm[k] > 0);
   if (wk) out.push({ text: GDATA.WARN[wk].text, go: { b: gdNearB(GDATA.WARN[wk].near) }, warn: 1, ic: { food: 'ui_food', cold: 'ui_fire', bed: 'bedroll', money: 'ui_coin' }[wk] });
   const rq = S.quests.find(q => q.status !== 'claimed' && feelReady(q));
-  if (rq) out.push({ text: `交「${rq.title.replace(/ ×\d+/, '')}」`, go: { b: Q_BOARD[qTown(rq)] || 'hy_board' }, ic: 'ui_quest' });
+  if (rq) out.push({ text: `交「${rq.title.replace(/ ×\d+/, '')}」`, go: rq.giver && DEF[rq.giver] ? { who: rq.giver } : { b: Q_BOARD[qTown(rq)] || 'hy_board' }, ic: 'ui_quest' });   // 私人委託回去找交代的人
   if (typeof tcNowLines === 'function') out.push(...tcNowLines());   // 有人教的小目標（teach.js）
   const gd = g.gd, d = day(), goals = [];
   if (gd[1] === undefined) goals.push(1); else if (gd[2] === undefined) goals.push(2);
