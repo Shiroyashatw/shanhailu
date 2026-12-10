@@ -44,11 +44,11 @@ const path = require('path'), fs = require('fs');
     }
     P.prof.dao.lv = 98; ok(!perk('dao', 99), '對不到表的 perk 門檻前就有'); P.prof.dao.lv = 99; ok(perk('dao', 99), '對不到表的 perk 不照等級');
 
-    // 3. 升級自悟：刀劍 0 → 30 學會橫斬、流血刀法、奪命，各主素質 +1（25 那級不加兩次）；挖礦 25 落石有數只加一次
+    // 3. 升級自悟：刀劍 0 → 30 學會橫斬、撩刀、流血刀法，各主素質 +1（25 那級不加兩次）；奪命改成師，不會自己會；挖礦 25 落石有數只加一次
     fresh();
     let n = 0; while (profLv('dao') < 30 && n++ < 2000) gainProf('dao', 30);
     out.daoSk = Object.keys(P.sk);
-    ok(['t_slash', 'dao_bleed', 't_execute'].every(k => k in P.sk) && P.bar.join() === 'tc:t_slash,tc:t_execute', '刀劍升到 30 沒學會或沒上列 ' + out.daoSk + ' ' + P.bar);
+    ok(['t_slash', 'dao_bleed', 'dao_liao'].every(k => k in P.sk) && !('t_execute' in P.sk) && P.bar.join() === 'tc:t_slash,bn:dao_liao', '刀劍升到 30 沒學會或沒上列 ' + out.daoSk + ' ' + P.bar);
     const up = S.log.filter(l => /^膂力 \+1（/.test(l.t)).length;
     ok(up === 3, '刀劍 0→30 主素質 +1 應 3 次 ' + up);
     ok(/刀劍 25：領悟「流血刀法」/.test(S.log.map(l => l.t).join('｜')), '被動本事沒寫領悟');
@@ -82,23 +82,23 @@ const path = require('path'), fs = require('fs');
     ok(!hasSk('pozhen') && !hasSkill('pozhen'), '沒學的破陣卻會');
 
     // 6. skState、skLack
-    fresh(); P.prof.dao.lv = 26;
+    fresh(); P.prof.dao.lv = 26; P.prof.qiang.lv = 35;
     ok(skState('dao_bleed') === 'have' && skState('t_execute') === 'far' && /刀劍還差 4 級/.test(skLack('t_execute')), 'skState／skLack 不對 ' + skLack('t_execute'));
     ok(skState('pozhen') === 'ready' && /找/.test(skLack('pozhen')) && /破曉聲望/.test(skLack('pozhen')), '請教的差什麼沒寫 ' + skLack('pozhen'));
     if (!SKT.t_noteach) skDef({ id: 't_noteach', prof: 'zhoufa', lv: 0, way: 'teach', n: '沒人教的', teach: [] });   // 裂骨咒第二段有師父了（skx_wk.js），另補一條假的
     ok(/還沒有人教/.test(skLack('t_noteach')) && /找沼民寨主/.test(skLack('liegu')) && /要讀《/.test(skLack('beng')), '書、沒人教的差什麼不對 ' + skLack('liegu') + ' ' + skLack('beng'));
 
     // 7. 奇遇與聽說（測試用的假本事）：沒摸到 unknown；聽說、過半看得到；次數到了熟練不夠先記著，熟練到了那一刻領悟
-    skDef({ id: 'dao_h1', prof: 'dao', lv: 28, hid: 1, way: 'luck', n: '測試奇遇', d: '測試', luck: { n: 4, hint: '測試提示' } });
-    skDef({ id: 'dao_h2', prof: 'dao', lv: 0, hid: 1, way: 'luck', n: '測試際遇', d: '測試', luck: { kind: 'find', n: 9, hint: '找到一個地方' } });
-    ok(SKT.dao_h2.luck.n === 1 && skState('dao_h1') === 'unknown', '奇遇沒預設或不是 unknown');
-    skLuck('dao_h1'); ok(skState('dao_h1') === 'unknown', '一次就露了');
-    skLuck('dao_h1'); ok(skState('dao_h1') === 'far' && /（2／4）/.test(skLack('dao_h1')), '過半沒露出來 ' + skLack('dao_h1'));
-    skLuck('dao_h1', 2); ok(!hasSk('dao_h1') && P.skp.dao_h1 === 4, '熟練不夠卻領悟了');
+    skDef({ id: 'dao_t1', prof: 'dao', lv: 28, hid: 1, way: 'luck', n: '測試奇遇', d: '測試', luck: { n: 4, hint: '測試提示' } });
+    skDef({ id: 'dao_t2', prof: 'dao', lv: 0, hid: 1, way: 'luck', n: '測試際遇', d: '測試', luck: { kind: 'find', n: 9, hint: '找到一個地方' } });
+    ok(SKT.dao_t2.luck.n === 1 && skState('dao_t1') === 'unknown', '奇遇沒預設或不是 unknown');
+    skLuck('dao_t1'); ok(skState('dao_t1') === 'unknown', '一次就露了');
+    skLuck('dao_t1'); ok(skState('dao_t1') === 'far' && /（2／4）/.test(skLack('dao_t1')), '過半沒露出來 ' + skLack('dao_t1'));
+    skLuck('dao_t1', 2); ok(!hasSk('dao_t1') && P.skp.dao_t1 === 4, '熟練不夠卻領悟了');
     n = 0; while (profLv('dao') < 28 && n++ < 500) gainProf('dao', 30);
-    ok(hasSk('dao_h1') && /忽然明白了——〈測試奇遇〉/.test(logs(12)), '熟練到了沒領悟奇遇 ' + logs());
-    skHeard('dao_h2'); ok(skState('dao_h2') === 'ready', '聽說過的沒露出來');
-    ok(skLuck('dao_h2') && hasSk('dao_h2'), '找到一處沒當場領悟');
+    ok(hasSk('dao_t1') && /忽然明白了——〈測試奇遇〉/.test(logs(12)), '熟練到了沒領悟奇遇 ' + logs());
+    skHeard('dao_t2'); ok(skState('dao_t2') === 'ready', '聽說過的沒露出來');
+    ok(skLuck('dao_t2') && hasSk('dao_t2'), '找到一處沒當場領悟');
 
     // 8. 技能列：P.bar 唯一來源、不插隊、滿了一句；兵器不對變暗
     fresh(); spot();

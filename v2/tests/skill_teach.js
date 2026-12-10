@@ -32,8 +32,10 @@ const SHOT = process.env.SHOT || '/tmp/v2wc'; fs.mkdirSync(SHOT, { recursive: tr
     const huo = npc('np_huo'); let g = ring(huo);
     ok(g.a.includes('wc_ask') && /〈破陣〉/.test(g.ex) && /〈試槍〉/.test(g.ex), '教頭沒有請教 ' + g.a + g.ex);
     g = ring(npc('np_baizhu')); ok(g.a.includes('wc_ask') && !g.a.includes('tc_ask') && /止血祝/.test(g.ex), '白朮的請教沒併成一格 ' + g.a);
-    g = ring(npc('np_liu')); ok(!g.a.includes('wc_ask') && g.a.includes('tc_ask'), '不教本事的人也出了請教 ' + g.a);
-    g = ring(npc('np_shigan')); ok(!g.a.includes('wc_ask'), '石敢沒登記教什麼卻有請教');
+    // 合併後別的工項會讓柳三娘、石敢也教本事：照登記表當下有沒有他來驗
+    const teaches = (id) => Object.values(SKT).some(D => (D.teach || []).some(t => t.who === id));
+    g = ring(npc('np_liu')); ok(teaches('np_liu') ? g.a.includes('wc_ask') && !g.a.includes('tc_ask') : !g.a.includes('wc_ask') && g.a.includes('tc_ask'), '柳三娘的請教格不對 ' + g.a);
+    g = ring(npc('np_shigan')); ok(g.a.includes('wc_ask') === teaches('np_shigan'), '石敢的請教格跟登記表對不上');
     ok(HB.wc_ask[0] === 'scroll', '請教不是捲軸圖示');
     ok(!wcTeachIx()['role:laoyao'] && /找老藥農・灰窯鎮藥鋪外・要好感 3・5 兩/.test(skLack('wct_role')), 'role: 的師父不對 ' + skLack('wct_role'));
     ok(/找霍青・破曉營教頭・要破曉聲望 10・30 兩/.test(skLack('pozhen')), '去處的字不對 ' + skLack('pozhen'));
@@ -61,6 +63,7 @@ const SHOT = process.env.SHOT || '/tmp/v2wc'; fs.mkdirSync(SHOT, { recursive: tr
     wcAskPanel(huo); ok(btn('pozhen').disabled && /今天請教過了/.test(btn('pozhen').textContent), '小卡沒寫今天請教過了'); closePanel();
 
     // 4. 舊教法走新入口：破陣（聲望 10、30 兩、疲累 +15）
+    P.prof.qiang.lv = 35;   // 破陣的門檻是長兵 35
     S.t += 1440; ok(wcReadySet().has('np_huo'), '隔天記號沒回來');
     P.fat = 0; let gb = P.gold; ok(wcTeach(npc('np_huo'), 'pozhen') === '' && hasSkill('pozhen') && P.gold === gb - 30 && P.fat >= 15, '破陣不對 ' + [P.gold, gb, P.fat]);
     // 鴉影（鴉衛聲望 14、不收錢）
