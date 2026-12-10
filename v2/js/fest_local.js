@@ -21,7 +21,7 @@ Object.assign(O, { FL_STALL: 1220, FL_FIRE: 1221, FL_COAL: 1222, FL_FLAG: 1223, 
 /* ---------- 五個節 ---------- */
 // map 場子在哪張圖；hours 節的時段（人來、攤子開）；crowd [x, y, 半徑, 從, 到] 鎮民聚過去；shut 早收或休市的店；deco [x, y, 物件, 樣子]
 const FLX = {
-  kaiyao: { n: '開窯日', where: '灰窯鎮窯場', map: 'wild', at: [0, 8], days: 1, hours: [360, 1200], crowd: [80, 6, 3, 480, 1080],
+  kaiyao: { n: '開窯日', where: '灰窯鎮窯場', map: 'wild', at: [0, 8], days: 1, hours: [360, 1200], crowd: [80, 6, 3, 480, 1080], who: (d) => inTown(d.pos[0], d.pos[1]),
     shut: { ids: ['hy_market', 'hy_leather'], from: 900 },
     deco: [[79, 4, O.FL_FIRE], [77, 4, O.FL_FLAG, 1], [82, 4, O.FL_FLAG, 1], [85, 5, O.FL_COAL], [71, 5, O.FL_STALL, 0]] },
   weilie: { n: '圍獵', where: '野徑岔口', map: 'wild', at: [2, 20], days: 3, hours: [360, 1080],
@@ -38,7 +38,9 @@ const FLX = {
       [40, 9, O.FL_GUBUSH], [40, 13, O.FL_GUBUSH], [71, 10, O.FL_GUBUSH], [72, 13, O.FL_GUBUSH]] }
 };
 const FL_IDS = Object.keys(FLX);
-if (typeof FEST_EXTRA !== 'undefined') for (const id of FL_IDS) { const F = FLX[id]; FEST_EXTRA.push({ id, n: F.n, where: F.where, map: F.map, at: F.at, days: F.days, night: !!F.night }); }
+// at 用讀的：祈雨、祭旗的日子會跟著年份變（fest_local2.js）
+const flExtra = (id) => { const F = FLX[id]; if (typeof FEST_EXTRA !== 'undefined') FEST_EXTRA.push({ id, n: F.n, where: F.where, map: F.map, get at() { return FLX[id].at; }, days: F.days, night: !!F.night }); };
+FL_IDS.forEach(flExtra);
 
 /* ---------- 日期 ---------- */
 const flDoy = (t) => (SHL_TIME.dayOf(t) - 1) % SHL_DATA.TIME.YEAR_DAYS;
@@ -61,6 +63,7 @@ const flMark = (k) => { flS().did[k] = day(); };
 /* ---------- 擺設：寫回地圖（地圖每次載入都重生）；野草、灌木、曬艾架讓位，節過了還原 ---------- */
 const FL_OVER = new Set([0, O.BUSH, O.FLOWER, O.ROCK, O.ZZ_AIRACK].filter(o => o !== undefined));
 let FL_KS = [], FL_KEY = '';
+const FL_LIT = new Map([[O.FL_FIRE, 3.2], [O.GLANT, 2.4], [O.FL_SMOKE, 2.4]]);   // 會發光的擺設與光的半徑
 function flDeco() {
   const id = flHere(), key = id ? mapId() + id : '';
   if (key === FL_KEY && FL_KS.every(([k, o]) => OB[k] === o)) return;
@@ -70,7 +73,7 @@ function flDeco() {
   for (const [x, y, o, v] of FLX[id].deco) {
     const k = K(x, y); if (!FL_OVER.has(OB[k]) || NODE_AT[k] || entAt(x, y) || (P.x === x && P.y === y)) continue;
     FL_KS.push([k, o, OB[k], OVAR[k]]); OB[k] = o; OVAR[k] = v !== undefined ? v : (x + y) % 3;
-    if (o === O.FL_FIRE || o === O.GLANT || o === O.FL_SMOKE) LIGHTS.push({ x, y, r: o === O.FL_FIRE ? 3.2 : 2.4, o, fl: 1 });
+    if (FL_LIT.has(o)) LIGHTS.push({ x, y, r: FL_LIT.get(o), o, fl: 1 });
   }
 }
 
@@ -89,11 +92,12 @@ const FL_NPC = {
 };
 for (let i = 0; i < 8; i++) FL_NPC['fl_bs' + i] = ['baihu', '白虎兵', '列陣的', 'soldier', 'alert', [20 + (i % 4) * 2, 24 + (i >> 2)], flL({ head: 'helmet', hair: '#333', skin: i % 4, body: 'armor', cloth: '#9aa2ae' }), ['「（目不斜視）」']];
 FL_NPC.fl_zwu = ['quzhang', '燒藥的老巫', '驅瘴', 'herb', 'mild', [59, 16], flL({ head: 'bun', hair: '#c8c2b8', skin: 1, body: 'robe', cloth: '#4a5a3a', trim: '#7a8a4a' }), ['「蠱草採來給我，丟進藥堆裡。」', '「今天的瘴氣最淡，要往深處走就趁今天。」', '「香囊一年只縫這一天。」']];
-for (const id in FL_NPC) {
-  const [f, n, role, job, temper, pos, look, lines] = FL_NPC[id];
-  DEF[id] = { id, n, role, job, temper, lvl: job === 'soldier' ? 8 : 3, per: 4, look, pos, sched: [[0, pos[0], pos[1], /^fl_h\d/.test(id) ? 1 : 0]], lines, flF: f, brave: job === 'soldier' ? 1 : 0 };
+function flDefNpc(id) {
+  const [f, n, role, job, temper, pos, look, lines, o] = FL_NPC[id];
+  DEF[id] = Object.assign({ id, n, role, job, temper, lvl: job === 'soldier' ? 8 : 3, per: 4, look, pos, sched: [[0, pos[0], pos[1], /^fl_h\d/.test(id) ? 1 : 0]], lines, flF: f, brave: job === 'soldier' ? 1 : 0 }, o);
   AFF_GIFT[id] = GIFT_JOB[job] || GIFT_JOB.drifter;
 }
+Object.keys(FL_NPC).forEach(flDefNpc);
 // 這一刻該不該在：節的時段內、在那張圖；鬼市被突查那一夜商人散了
 function flWant(id) {
   const f = DEF[id].flF; if (FLX[f].map !== mapId() || !flOn(f)) return false;
@@ -110,7 +114,8 @@ function flEnts() {
 { const A0 = anchorOf; anchorOf = function (d, h) {
   if (S && P && !d.flF && !d.guard && !d.fence && !d.inn && !d.tower && !d.coach && !(d.shop && isOpen(d.shop))) {
     const id = flHere(), F = id && FLX[id], c = F && F.crowd, m = SHL_TIME.minOfDay(S.t);
-    if (c && m >= c[3] && m < c[4] && (id !== 'kaiyao' || inTown(d.pos[0], d.pos[1]))) return [0, c[0], c[1], c[2]];
+    const w = !c || m < c[3] || m >= c[4] ? false : F.who ? F.who(d) : true;   // who：誰去（true）、去哪（[0, x, y, 半徑]）
+    if (w) return w === true ? [0, c[0], c[1], c[2]] : w;
   }
   if (S && d.flF === undefined && /^zx_sol[12]$/.test(d.id) && flOn('baihu') && mapId() === 'zhenxi') return [0, 28, d.id === 'zx_sol1' ? 24 : 25, 0];   // 校場的兵歸隊
   return A0(d, h);
@@ -162,10 +167,12 @@ Object.assign(ITEMS, {
 SHL_DATA.ITEM_CLASS.fl_gucao = 'herb';
 const FL_GOODS = { 0: [['fl_kcake', 6, 3]], 1: [['fl_sachet', 2, 25]], 2: [['fl_jerky', 5, 4]], 3: [['fl_bhflag', 6, 3]] };
 const FL_STALL_FOR = ['kaiyao', 'quzhang', 'weilie', 'baihu'];
+const FL_STALL_N = ['開窯餅攤', '香囊攤', '炙肉攤', '小旗攤'];
+const FL_STALL_T = ['窯場邊賣開窯餅，一年就這一天。', '老巫的孫女在縫香囊，一針一針塞蠱草。', '獵戶們架火炙肉，賣給來看圍獵的人。', '賣紙紮小旗的小販，旗上一隻白虎。'];
 // 節攤：每樣一天有限
 function flStallBuy(v) {
   const s = flS(), st = s.stall && s.stall.d === day() && s.stall.v === v ? s.stall : (s.stall = { d: day(), v, n: {} });
-  UI.choice(['開窯餅攤', '香囊攤', '炙肉攤', '小旗攤'][v], ['窯場邊賣開窯餅，一年就這一天。', '老巫的孫女在縫香囊，一針一針塞蠱草。', '獵戶們架火炙肉，賣給來看圍獵的人。', '賣紙紮小旗的小販，旗上一隻白虎。'][v],
+  UI.choice(FL_STALL_N[v], FL_STALL_T[v],
     FL_GOODS[v].map(([id, n0, pr]) => { const left = st.n[id] === undefined ? n0 : st.n[id];
       return [`${ITEMS[id].n}（${pr} 兩・剩 ${left}）`, () => {
         if (left <= 0) return log('這一樣今天賣完了。');
@@ -429,6 +436,7 @@ HELP_GROUP[6].push('各地的節'); HELP_LEAD['各地的節'] = '各地自己過
     ['鬼市大開', '渡陰關後巷，夏第 10–12 日 20:00–05:00。席子與燈多一倍，兩個蒙面商人賣平常買不到的貨（抄本、隕鐵、銀砂、蒙汗藥、來路不明的刀槍——刀槍帶贓物記號），每夜每樣有限，黑水盟的人八折。守關兵這三夜每夜多三成五的機會來突查。關市的店 18:00 早收'],
     ['白虎校閱', '鎮西城白虎營校場，春第 20 日 08:00–12:00。白虎兵列陣、城裡掛旗，城裡的店這段時間休市。撞校場東邊的木欄圍觀（1 小時，見聞）；在白虎軍名冊上的人找點將台上的校尉點卯操演（2 小時，有賞錢與白虎軍聲望，表現好多給）；木欄南邊的攤子賣白虎小旗。暗路：這一整天東口關不盤查（重犯除外）'],
     ['驅瘴', '瘴口村，夏第 5 日。村外東西兩邊的蠱草叢採蠱草（半小時兩把），交給村口燒藥的老巫（一把 3 兩）；井邊的攤子賣避瘴香囊（25 兩，帶在身上瘴氣累積少兩成半）。這天瘴澤的瘴氣累積減半。村口雜貨 12:00 早收。暗路：家家門口掛的蠱草，摘了算偷'],
+    ...(typeof FL_HELP2 !== 'undefined' ? FL_HELP2 : []),
     ['怎麼知道', '節前一天、當天換日時有一句；當天日期卡上寫節名。鎮民閒話也會提']])]);
   return p;
 }; }

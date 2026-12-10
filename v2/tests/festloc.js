@@ -31,7 +31,7 @@ const url = 'file://' + path.resolve(__dirname, '../index.html'), SHOTS = path.r
     r.wl = [flIs('weilie', a(2, 19, 10)), flIs('weilie', a(2, 20, 10)), flIs('weilie', a(2, 22, 10)), flIs('weilie', a(2, 23, 10))];
     r.gs = [flOn('guishi', a(1, 10, 21)), flOn('guishi', a(1, 13, 2)), flOn('guishi', a(1, 13, 21)), flOn('guishi', a(1, 10, 12)), flOn('guishi', a(1, 10, 2))];
     r.yr2 = flIs('baihu', a(0, 20, 10) + 120 * 1440);
-    r.extra = typeof FEST_EXTRA === 'undefined' ? 'none' : FEST_EXTRA.filter(f => FLX[f.id]).length;
+    r.extra = typeof FEST_EXTRA === 'undefined' ? 'none' : FEST_EXTRA.filter(f => FLX[f.id]).length === FL_IDS.length ? 'ok' : FEST_EXTRA.filter(f => FLX[f.id]).length;
     r.help = helpPages().some(pg => pg[0] === '各地的節') && HELP_GROUP[6].includes('各地的節') && !!HELP_LEAD['各地的節'];
     return r;
   });
@@ -40,7 +40,7 @@ const url = 'file://' + path.resolve(__dirname, '../index.html'), SHOTS = path.r
   if (D.wl.join() !== 'false,true,true,false') fail.push('圍獵的日子不對 ' + D.wl);
   if (D.gs.join() !== 'true,true,false,false,false') fail.push('鬼市大開的夜不對 ' + D.gs);
   if (!D.yr2) fail.push('第二年沒有白虎校閱');
-  if (D.extra !== 'none' && D.extra !== 5) fail.push('FEST_EXTRA 沒登記五個');
+  if (D.extra !== 'none' && D.extra !== 'ok') fail.push('FEST_EXTRA 沒登記齊 ' + D.extra);
   if (!D.help) fail.push('說明頁沒有「各地的節」');
 
   // 1. 開窯日：擺設、人、休市、日期卡、聚人、搬煤、押注與結算、打聽火候、打造品級、開窯餅
