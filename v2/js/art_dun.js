@@ -25,7 +25,7 @@ Object.assign(O, { DWALL: 95, DSTAIR_OUT: 96, DSTAIR_DN: 97, DSTAIR_UP: 98, SAGG
   d(O.SHARDS, '碎磚', 0, 0);
   d(O.TRAP_ROCK, '落石', 1, 0); d(O.TRAP_SPIKE, '屍毒刺', 1, 0); d(O.TRAP_TRIP, '絆索', 1, 0);
   d(O.DEVENT, '異樣', 1, 0);
-  d(O.EV_BONES, '遺骸', 1, 0); d(O.EV_PICKER, '撿骨人', 1, 0); d(O.EV_SEEP, '滲水', 1, 0); d(O.EV_OLDFIRE, '舊營火', 1, 0); d(O.EV_WALL, '空心的牆', 1, 0); d(O.EV_PACK, '遺落的行囊', 1, 0);
+  d(O.EV_BONES, '遺骸', 1, 0); d(O.EV_PICKER, '撿骨人', 1, 0); d(O.EV_SEEP, '滲水', 1, 0); d(O.EV_OLDFIRE, '舊營火', 1, 0); d(O.EV_WALL, '空心的牆', 1, 0); d(O.EV_PACK, '遺落的背包', 1, 0);
   d(O.HEARTH, '舊火塘', 1, 0); d(O.VEIN_FE, '粗鐵礦脈', 1, 0); d(O.BONEDUST, '骨粉堆', 1, 0);
 })();
 // 窯屍：燒焦、佝僂的屍身，眼裡兩點紅；窯屍王：頂著燒裂的匣缽當冠，胸口窯火未熄（同 art.js 的野獸色盤：o 外框、a 皮、A 暗、r 紅、y 黃、w 白）

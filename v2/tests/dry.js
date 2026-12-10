@@ -186,7 +186,7 @@ const path = require('path');
     out.miss = craftMisses('peng', R2, {}, { dry_salted: 1, radish: 1 }, null).includes('items') + ',' + craftMisses('peng', R2, {}, { dry_salted: 1, ginger: 1 }, null).includes('items');
     P.inv = P.inv.filter(it => !['worm', 'bait_meat'].includes(it.id)); addItem('dry_fish', 1); out.bait1 = fishBaitId(); addItem('worm', 1); out.bait2 = fishBaitId(); addItem('mold_meat', 1); out.bait3 = fishBaitId();
     out.big = FISH_BIG_BAIT.has('dry_fish') && FISH_BIG_BAIT.has('mold_meat') && !FISH_BIG_BAIT.has('worm');
-    // 漚肥：站在田邊從行囊用
+    // 漚肥：站在田邊從背包用
     const pl = { m: mapId(), x: 40, y: 30, own: 'wild', till: 1, crop: 'ye_cai', st: 'grow', grow: 1, dry: 0, wn: 0, rd: 0, bug: 0, bugH: 0, picked: 0, re: 0, fz: null };
     fmS().plots.push(pl); P.x = 40; P.y = 31; P.face = [0, -1];
     toolUse(P.inv.findIndex(it => it.id === 'mold_meat')); out.fz = pl.fz + ',' + countItem('mold_meat');

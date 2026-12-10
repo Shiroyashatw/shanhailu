@@ -49,7 +49,7 @@ const jiaoRisk = () => (hasSk('jiao_25') ? 0.8 : 1);
 
 /* ---------- 裝備 ---------- */
 // P.eqq[格]：這一格裝的是哪個品級（沒有＝凡品；舊存檔沒有這欄）。數值、價錢照那個品級的實例（items.js itemOf）
-// P.eql[格]、P.eqa[格]：那一件的落款與詞綴（V2-HD）。東西一直在行囊裡，裝備格只記「是哪一件」；品級、落款、詞綴都對得上才算同一件
+// P.eql[格]、P.eqa[格]：那一件的落款與詞綴（V2-HD）。東西一直在背包裡，裝備格只記「是哪一件」；品級、落款、詞綴都對得上才算同一件
 const ivKey = (it) => gradeOf(it) + '|' + (it.lk || 0) + '|' + (it.af ? JSON.stringify(it.af) : '');
 const slotIt = (s) => P.eq[s] ? { id: P.eq[s], q: (P.eqq || {})[s], lk: (P.eql || {})[s] || 0, af: (P.eqa || {})[s] || undefined } : null;
 const eqQ = (s) => gradeOf({ id: P.eq[s], q: (P.eqq || {})[s] });
@@ -62,7 +62,7 @@ function slotFor(id) {
   if (s === 'ring') return !P.eq.ring1 ? 'ring1' : !P.eq.ring2 ? 'ring2' : 'ring1';
   return EQ_SLOTS.includes(s) ? s : null;   // 包囊（bag）不在十格裡
 }
-function equip(id, q, src, at) {   // src：行囊裡的那一件；沒給＝那個品級（q 也沒給就不分）還沒裝上的裡面品級最高的；at：指定哪一格（拖到右戒，drag.js）
+function equip(id, q, src, at) {   // src：背包裡的那一件；沒給＝那個品級（q 也沒給就不分）還沒裝上的裡面品級最高的；at：指定哪一格（拖到右戒，drag.js）
   if (src && src.u) { log(`${itemName(src)}還沒鑑定，不能穿。`, 'bad'); return false; }
   if (!src) src = P.inv.filter(it => it.id === id && !it.u && (q === undefined || gradeOf(it) === gradeOf({ id, q })) && eqCount(id, it) < invCount(it)).sort((a, b) => gIdx(gradeOf(b)) - gIdx(gradeOf(a)))[0];
   const I = ITEMS[id], slot = at || slotFor(id); if (!src || !slot || eqCount(id, src) >= invCount(src)) return false;

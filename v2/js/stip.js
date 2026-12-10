@@ -36,7 +36,7 @@ const TIPS = {
     return { t: `飽食 ${Math.round(P.sat)}/100・${g.name}`, what: '肚子裡還有多少東西。醒著會一直往下掉，睡著掉得慢。',
       now: `${stageFxText(g.fx)}。醒著每小時 −${tNum(r)}${sickFx().foodMult > 1 ? '（病著消耗變快）' : ''}。`,
       left: nx ? `照現在的消耗，${tDur((P.sat - (g.from || 0)) / r * 60)}後變「${nx.name}」。` : '已經斷糧，每小時掉生命。',
-      fix: '吃東西：行囊裡選食物按「吃」，或放上技能列。飽食 30 以上才會回血。' };
+      fix: '吃東西：背包裡選食物按「吃」，或放上技能列。飽食 30 以上才會回血。' };
   },
   fat() {
     const L = stageList('fat'), g = stageOf('fat', P.fat), i = L.indexOf(g), r = fatPerH(), nx = L[i + 1];
@@ -123,7 +123,7 @@ const TIPS = {
   dark() {
     const v = lightVal();
     return { t: v ? `照明 ${v}` : '漆黑', what: '古窯裡沒有天光，只看得見身邊幾格。', now: `視野 ${SAFE.DARK_SIGHT + v} 格（看不穿牆）。`, left: '',
-      fix: '在行囊裡點提燈（要燈油）或火把（柴＋火折子）；掌燈的術也算。' };
+      fix: '在背包裡點提燈（要燈油）或火把（柴＋火折子）；掌燈的術也算。' };
   },
   light(k) {
     const L = (P.lights || {})[k]; if (!L || L.until <= S.t) return null;

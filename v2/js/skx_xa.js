@@ -9,7 +9,7 @@
  *    原本 skx_wk.js 包 learnSk 扣東西的那段因為 wksTake 沒了就不再扣；why() 裡「要帶…」那段拿掉（小卡另寫，免得寫兩次）。
  * 3. 一天一次改成每位師父一天一次：在 skill_teach.js（P.skAsk 變成 { def: 那天 }；舊檔的數字在這裡清掉）。
  * 4. 送書：送給教那一項熟練的師父、或讀書人（書攤攤主之類），好感多加 XA_BOOK_AFF，回一句話。
- * 5. 行囊格子：讀過的書左上角一個小書簽記號（包 gridHTML，只認行囊那幾格用的 bagMark）。
+ * 5. 背包格子：讀過的書左上角一個小書簽記號（包 gridHTML，只認背包那幾格用的 bagMark）。
  * 6. 〈借命咒〉的書：沒學〈裂骨咒〉時讀它，只翻半個時辰、不記「讀過」；學會裂骨咒那一刻，身上帶著就自動讀通。
  * V2-YB：換地方（後巷↔鬥坑、伙房↔校場）你在場時照作息走過去，不再瞬移。
  * 存檔：S.xa { dk 贏過刀客的那天 }（缺了補）。物件編號 1550–1559 保留，這一件沒用到。 */
@@ -124,7 +124,7 @@ const xaReader = (def) => /書|先生|塾|師爺|帳房/.test((DEF[def] && DEF[d
   return r;
 }; }
 
-/* ---------- 行囊格子：讀過的書一個小記號 ---------- */
+/* ---------- 背包格子：讀過的書一個小記號 ---------- */
 document.head.insertAdjacentHTML('beforeend', '<style>.gc .mk u.xa-rd { display: block; width: 6px; height: 10px; background: #ecd38a; box-shadow: 0 0 0 1px #000; clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 72%, 0 100%); }</style>');
 const xaRead = (it) => { const I = ITEMS[it.id]; return !!I && I.t === 'book' && !!(P.bkDone || {})[I.n]; };
 { const g0 = gridHTML; gridHTML = function (list, o) {

@@ -72,7 +72,7 @@ async function shopBuy(p, def, list) {
     await T.shot('cook_panel');
     const r0 = await T.count('ration'); await p.keyboard.press('Enter'); await T.idle();
     ok(await T.count('ration') > r0, '烤成烤肉乾糧：' + await T.lastLog()); await T.esc();
-    const s0 = (await T.st()).sat; ok(await T.useItem('烤肉乾糧', '吃'), '行囊裡吃烤肉乾糧');
+    const s0 = (await T.st()).sat; ok(await T.useItem('烤肉乾糧', '吃'), '背包裡吃烤肉乾糧');
     ok((await T.st()).sat > s0, `飽食 ${s0}→${(await T.st()).sat}`); await T.shot('ate');
   }
 

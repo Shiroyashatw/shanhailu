@@ -5,7 +5,7 @@
  * 名字一律 xz 開頭（xz＝行走；wj 這個前綴在 wildx.js 已經用掉了）。物件編號 1530–1539 這一件沒用到。
  * 存檔：P.xz = { acc 趕路省下的分鐘, gan 趕一程到幾點, ganCd, maps {圖: 進過幾次}, run 被追時走了幾步, coach 搭車趟數, job 粗活趟數,
  *   tale 聽書場數, qian 在錢四海那裡買賣的兩數, fence 銷過幾件贓, noShe {人: 1} 賒了不還、不再賒, ear { town, until } 耳目,
- *   met {人: 日} 見過的人, seas 這一季做過第一筆買賣沒, tao {店: { d, ok, id, side }} 討價, xie 行囊卸了, ashT, stoneT }；讀檔補預設（xzFix 接在 skFix 後面）。
+ *   met {人: 日} 見過的人, seas 這一季做過第一筆買賣沒, tao {店: { d, ok, id, side }} 討價, xie 背包卸了, ashT, stoneT }；讀檔補預設（xzFix 接在 skFix 後面）。
  * 測試鉤：window.XZ_ROLL（固定骰子 0–1）、window.XZ_FAKE（true／false：下一則傳聞是不是假的；ACT_FAST 下沒給就不放假的）。 */
 
 const XZ = {
@@ -65,8 +65,8 @@ skDef({ id: 'jiao_h2', prof: 'jiao', lv: 45, hid: 1, way: 'luck', n: '雪線', i
 // ── 負重 fuz ──
 skHow('fuz', '挑鹽、搬貨、扛糧、搬煤這類粗活');
 skDef({ id: 'fuz_xie', prof: 'fuz', lv: 15, kind: 'act', use: 'fight', tgt: 'self', cd: 99, fat: 0, hv: 70, n: '卸擔', ic: 'sk_pack',
-  d: '打鬥中按：把行囊往地上一扔（穿著的不算）。這一場閃避 +10%、疲累少累積兩成，身子也輕了；東西留在原地，打完得回頭撿。一場一次，後搖 70。',
-  can: () => (xzS().xie ? '行囊已經卸下了。' : xzDropList().length ? '' : '身上沒什麼好卸的。'), run: (ctx) => xzXie(ctx) });
+  d: '打鬥中按：把背包往地上一扔（穿著的不算）。這一場閃避 +10%、疲累少累積兩成，身子也輕了；東西留在原地，打完得回頭撿。一場一次，後搖 70。',
+  can: () => (xzS().xie ? '背包已經卸下了。' : xzDropList().length ? '' : '身上沒什麼好卸的。'), run: (ctx) => xzXie(ctx) });
 skDef({ id: 'fuz_kun', prof: 'fuz', lv: 20, n: '捆得緊', ic: 'sk_pack', d: '柴、礦、皮毛這類粗貨重量 −20%。' });
 skDef({ id: 'fuz_dan', prof: 'fuz', lv: 35, way: 'teach', n: '擔法', ic: 'sk_pack', d: '負重上限 +10 斤。',
   teach: [{ who: 'hs_old', fee: 10, why: () => (xzS().job >= 3 ? '' : `要先一起做過三趟粗活：扛包、搬貨、挑鹽（${xzS().job}／3）`) }] });
@@ -226,7 +226,7 @@ function xzSnowF() {
 { const TK0 = tickPlayer; tickPlayer = function (o) {
   TK0(o); const x = P.xz; if (!x) return;
   if (x.gan && S.t >= x.gan) { x.gan = 0; P.fat = clamp(P.fat + XZ.GAN.fat, 0, 100); if (!P._away) log(`趕了一程，腿有點酸（疲累 +${XZ.GAN.fat}）。`); }
-  if (x.xie && !dangerNear()) { x.xie = 0; log('打完了。卸下的行囊還在原地，記得回頭撿。', 'sys'); }
+  if (x.xie && !dangerNear()) { x.xie = 0; log('打完了。卸下的背包還在原地，記得回頭撿。', 'sys'); }
 }; }
 // 走一步：記「在走路」（日行百里）；被追時每十步追兵慢一步（甩得掉）；撒了灰轉身走開（撒灰）
 { const TM0 = tryMove; tryMove = function (dx, dy, atk) {
@@ -302,7 +302,7 @@ function xzXie() {
     P.inv.splice(i, 1);
   }
   fixEq(); xzS().xie = 1; gainProf('fuz', 2);
-  log(`你把行囊往地上一扔（${n} 件、${Math.round(w)} 斤）：身子一輕，閃避 +10%、這一場少累兩成。東西就在腳下，打完記得撿。`, 'good'); UI.float(P.x, P.y, '卸擔', '#cfd8dc');
+  log(`你把背包往地上一扔（${n} 件、${Math.round(w)} 斤）：身子一輕，閃避 +10%、這一場少累兩成。東西就在腳下，打完記得撿。`, 'good'); UI.float(P.x, P.y, '卸擔', '#cfd8dc');
 }
 
 /* ======================================================================

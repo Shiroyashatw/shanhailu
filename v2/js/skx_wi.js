@@ -53,7 +53,7 @@ const wiTeach = (who, fee, why) => ({ who, fee, why });
 const wiG = (f, r) => guildRank(f) >= r;
 // ── 煉藥 yao ──
 skHow('yao', '戰鬥中擲藥'); skHow('yao', '在藥鋪學方子');
-skDef({ id: 'yao_bian', prof: 'yao', lv: 15, way: 'teach', n: '辨藥性', ic: 'sk_nose', d: '嚐一口藥材時，連帶認出行囊裡另一樣料一種沒認出的藥性（一口認兩種）。',
+skDef({ id: 'yao_bian', prof: 'yao', lv: 15, way: 'teach', n: '辨藥性', ic: 'sk_nose', d: '嚐一口藥材時，連帶認出背包裡另一樣料一種沒認出的藥性（一口認兩種）。',
   teach: [wiTeach('np_baizhu', 20, () => (wiG('xuanhu', 0) ? '' : wiAffWhy('np_baizhu', 30) && '要懸壺社社徒，或好感 30')), wiTeach('np_kushen', 20, () => wiAffWhy('np_kushen', 30))] });
 skDef({ id: 'yao_wen', prof: 'yao', lv: 40, way: 'book', n: '穩爐', ic: 'sk_fire', d: '毒與化毒相衝時，炸爐的機會減半（五成 → 兩成半）。', book: 'bk_yao_wen',
   bk: { n: '丹方輯錄', price: 100, at: ['yaopu'], drop: '時疫過後懸壺社送' } });
@@ -92,7 +92,7 @@ skDef({ id: 'jian_zang', prof: 'jian', lv: 35, way: 'teach', n: '看贓', ic: 's
   teach: [wiTeach('np_qian', 40, () => wiAffWhy('np_qian', 30))] });
 skDef({ id: 'jian_h1', prof: 'jian', lv: 60, hid: 1, way: 'luck', n: '打眼不過三', ic: 'sk_eye', d: '還沒鑑定的東西，說明卡上一眼看穿品級與詞綴（要穿還是得鑑定）。',
   luck: { kind: 'count', n: 30, hint: '天星的掌櫃說，看過三十件的人，眼睛就毒了——親手鑑定三十件' } });
-skDef({ id: 'jian_dian', prof: 'jian', lv: 10, kind: 'act', use: 'ctx', n: '掂', ic: 'sk_scale', d: '店裡、攤上、地上、行囊裡的東西，說明卡多一行「掂一掂」：不花錢不花時間，知道大概值多少（上下兩成，沒鑑定的也算真價）。' });
+skDef({ id: 'jian_dian', prof: 'jian', lv: 10, kind: 'act', use: 'ctx', n: '掂', ic: 'sk_scale', d: '店裡、攤上、地上、背包裡的東西，說明卡多一行「掂一掂」：不花錢不花時間，知道大概值多少（上下兩成，沒鑑定的也算真價）。' });
 skDef({ id: 'jian_kuan', prof: 'jian', lv: 30, n: '認款', ic: 'sk_gem', d: '說明卡寫出兵甲是誰打的、哪個年頭；有款的東西賣給鐵鋪、皮匠鋪加一成。' });
 skDef({ id: 'jian_wei', prof: 'jian', lv: 40, way: 'book', n: '辨偽', ic: 'sk_eye', d: '黑攤、貨郎架上兌了水的假藥看得出來（說明卡寫明），不會買錯。', book: 'bk_jian_wei',
   bk: { n: '格古要論', price: 110, at: ['shutan'], drop: '' } });
@@ -286,7 +286,7 @@ function wiGaiPanel(sk, place) {
       const cost = `料：粗鐵 ${countItem('ore_fe')}/${WI.gai.ore}・${WI.gai.fee} 兩・${WI.gai.mins / 60} 個時辰・疲累 +${WI.gai.fat}。洗掉的那一條換成一條隨機的新詞綴（不跟其他幾條重複）。穿在身上的要先卸下。`;
       const go = optHTML({ act: 'go', label: '回爐重打', extra: why || (it && this.line !== null ? '洗掉「' + afText(it.af[this.line]) + '」' : '先挑一條'), dis: !!why || !it || this.line === null }) + optHTML({ act: 'back', label: '返回' });
       return { title: `改詞綴<small>${esc(craftStation({ sk: 'duan', place }).name)}</small>`, cls: 'wide',
-        body: `${this.msg ? `<p class="say me">${esc(this.msg)}</p>` : ''}${L.length ? g : '<div class="empty">行囊裡沒有帶詞綴、沒穿在身上的兵甲。</div>'}<h3 class="sec">詞綴<small>點一條，洗掉它</small></h3><div class="opts">${lines}</div><p class="note">${cost}</p><div class="opts">${go}</div>` };
+        body: `${this.msg ? `<p class="say me">${esc(this.msg)}</p>` : ''}${L.length ? g : '<div class="empty">背包裡沒有帶詞綴、沒穿在身上的兵甲。</div>'}<h3 class="sec">詞綴<small>點一條，洗掉它</small></h3><div class="opts">${lines}</div><p class="note">${cost}</p><div class="opts">${go}</div>` };
     },
     on: { pick(i) { this.sel = P.inv[+i] || null; this.line = null; }, line(j) { this.line = +j; },
       go() { const n = S.log.length; if (wiGai(this.sel, this.line, place)) this.line = null; this.msg = S.log.slice(n).map(m => m.t).join(''); },
@@ -297,7 +297,7 @@ function wiGaiPanel(sk, place) {
 // 辨藥性：嚐一口多認一種
 { const T0 = craftTaste; craftTaste = function (id) {
   const r = T0(id); if (!r || S.over || !hasSk('yao_bian')) return r;
-  const m = Object.keys(CK.yao.mats).find(x => x !== id && countItem(x) > 0 && propsHidden(x) > 0), p = m && propNext(m);   // 每樣料最多兩種性：多認的那一種落在行囊裡另一樣料上
+  const m = Object.keys(CK.yao.mats).find(x => x !== id && countItem(x) > 0 && propsHidden(x) > 0), p = m && propNext(m);   // 每樣料最多兩種性：多認的那一種落在背包裡另一樣料上
   if (p && propLearn(m, p)) log(`咂著舌頭一比，${ITEMS[m].n}也帶${CK.yao.props[p].name}的${CK.yao.propWord}。`, 'good');
   return r;
 }; }

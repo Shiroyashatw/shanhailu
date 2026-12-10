@@ -55,7 +55,7 @@ SHOPS.hy_inn.stock.push(['wood', 10, SHL_DATA.CAMP.INN_WOOD]); // 舊版客棧�
 SHOPS.heitan_0 = { n: '岔口黑攤', buys: 'all', fence: 1, prices: SHL_DATA.PRICES.duyin, stock: [['pot_ft', 2, 11]] };
 
 /* ---------- 品級（V2-AA）：照舊版 RARITY（凡品、良品、稀有、傳奇，價錢倍率 1／1.6／2.6／4）與 craft_data.js 的 GRADE_ORDER。
-   行囊、地上、箱子裡的物品實例多一個選填欄位 q（沒有＝材料自己的基本品級，大多是凡品；舊存檔不用搬）。
+   背包、地上、箱子裡的物品實例多一個選填欄位 q（沒有＝材料自己的基本品級，大多是凡品；舊存檔不用搬）。
    材料的基本品級（舊版 ITEMS[id].grade，例如鬼面蕈是良品）是下限：比它低的 q 一律當基本品級。 ---------- */
 const GRADE_ORDER = SHL_CRAFT_DATA.GRADE_ORDER;
 const gIdx = (q) => GRADE_ORDER.indexOf(q || 'white');

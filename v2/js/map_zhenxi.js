@@ -480,8 +480,8 @@ function zxGateCheck(g) {
 }
 function zxSearch(g) {
   const s = lawSt(); zxGateStand(g); s.gate = 1;
-  UI.emote(g, '…'); log(`${eName(g)}橫身擋住門洞：「站住，包袱打開。」他蹲下來一件一件翻你的行囊。`, 'npc');
-  actRing(ZX_SEARCH_MIN, '翻行囊', () => {
+  UI.emote(g, '…'); log(`${eName(g)}橫身擋住門洞：「站住，包袱打開。」他蹲下來一件一件翻你的背包。`, 'npc');
+  actRing(ZX_SEARCH_MIN, '翻背包', () => {
     passTime(ZX_SEARCH_MIN, { safe: 1 }); if (S.over) return;
     zxGateStand(g); const k = checkInfo(); s.mode = 'check'; s.gate = 1; zxS().gk = day();
     UI.emote(g, '!'); markOn(g, 'warn', 8000);

@@ -32,7 +32,7 @@ function boardPanel() {
         if (c.status !== 'open') st.push(['進度', `${questHave(c)}／${c.need}`]);
         const fail = c.fixed ? (c.status === 'open' ? `接下後 ${longDays(c)} 天內交付，逾期撕榜` : '逾期撕榜') : QTX.failDeadline;
         det = `<div class="dt-h"><img src="${qIcon(c)}" alt=""><b>${esc(c.title)}</b><small>${Q_KIND[c.kind] || '委託'}${c.fixed ? '・懸賞' : ''}</small></div>
-<div class="stats qst">${st.map(([a, b]) => `<div><span>${a}</span><b>${b}</b></div>`).join('')}</div><p class="note">${hl(fail + '。' + (c.kind === 'collect' ? '贓物也收。' : c.kind === 'deliver' ? `接下先付押金、包裹放進行囊；送到${townName(c.to)}的榜交付，押金一起退。逾期押金沒收。` : '只算接下之後親手殺的。'))}</p>${acts.length ? `<div class="acts">${acts.join('')}</div>` : ''}`;
+<div class="stats qst">${st.map(([a, b]) => `<div><span>${a}</span><b>${b}</b></div>`).join('')}</div><p class="note">${hl(fail + '。' + (c.kind === 'collect' ? '贓物也收。' : c.kind === 'deliver' ? `接下先付押金、包裹放進背包；送到${townName(c.to)}的榜交付，押金一起退。逾期押金沒收。` : '只算接下之後親手殺的。'))}</p>${acts.length ? `<div class="acts">${acts.join('')}</div>` : ''}`;
       }
       const shut = boardOpen() ? '' : `<p class="note warn">${boardName()}${SHL_DATA.TIME_STR.closedTag.replace('{time}', hhmm(Q_HOURS[0]))}：可以看榜，接委託與交付要等開門。</p>`;
       const t = `委託榜<small>${townName(hereTown())}・${boardName()}・${hereTown() === 'zhenxi' ? '長期貼固定懸賞，交了就撕' : `每天補滿${questMax(hereTown())}張，過期撕榜`}</small>`;

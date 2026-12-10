@@ -1,4 +1,4 @@
-// 試玩主線：只用鍵盤與點擊（evaluate 只讀狀態）。新開局 → 找錢四海買乾餅 → 開行囊吃 → 委託榜接榜 → 客棧住一晚 → 重新整理讀檔
+// 試玩主線：只用鍵盤與點擊（evaluate 只讀狀態）。新開局 → 找錢四海買乾餅 → 開背包吃 → 委託榜接榜 → 客棧住一晚 → 重新整理讀檔
 const { chromium } = require('playwright');
 const URL = 'file://' + require('path').resolve(__dirname, '../index.html');
 const KEY = { '0,-1': 'ArrowUp', '0,1': 'ArrowDown', '-1,0': 'ArrowLeft', '1,0': 'ArrowRight' };
@@ -59,7 +59,7 @@ const bread = (p) => p.evaluate(() => P.inv.filter(i => i.id === 'bread').reduce
   ok(await bread(p) === b0 + 1 && await p.evaluate(() => P.gold) < g0, `Enter 買下一個乾餅（${b0}→${await bread(p)}，銀 ${g0}→${await p.evaluate(() => P.gold)}）`);
   await p.keyboard.press('Escape');
 
-  await p.keyboard.press('KeyI'); await p.waitForTimeout(100); ok(/行囊/.test(await title(p)), 'I 開行囊');
+  await p.keyboard.press('KeyI'); await p.waitForTimeout(100); ok(/背包/.test(await title(p)), 'I 開背包');
   const s0 = await p.evaluate(() => P.sat), ri = await p.evaluate(() => { const r = Array.from(panelEl.querySelectorAll('.gc[data-act="sel"]')).find(b => b.getAttribute('aria-label') === '乾餅'); return r.dataset.arg; });
   await p.click(`#panel .gc[data-arg="${ri}"]`); await p.waitForTimeout(80); await opt(p, '吃'); await p.waitForTimeout(100);
   ok(await p.evaluate(() => P.sat) > s0 && await bread(p) === b0, `吃乾餅：飽食 ${Math.round(s0)}→${Math.round(await p.evaluate(() => P.sat))}`);

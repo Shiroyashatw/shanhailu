@@ -51,13 +51,13 @@ const SHOT = process.argv[2];
     window.toPit = () => { fresh(); P.gold = 500; exitGo(MAPS.wild.exits.find(e => e.to === 'guandao')); at(21, 3); outBack(S.t); blk().intro = 2;
       for (let sd = 1; [2, 3, 4].some(n => raidAt(n) !== null); sd++) S.seed = sd; dyTick(); dyMapSync(); P.x = 20; P.y = 64; MAPS.guandao.tick({}); };
     window.banClear = () => { const b = $('facban'); if (b) b.innerHTML = ''; };
-    // 這個面板的每一頁：分頁鈕（勢力、角色、行囊、說明…）
+    // 這個面板的每一頁：分頁鈕（勢力、角色、背包、說明…）
     window.pageBtns = () => Array.from(panelEl.querySelectorAll('.tabs [data-act="pg"], .tabs [data-act="tab"], .tabs [data-act="ctab"]')).map(b => [b.dataset.act, b.dataset.arg, b.textContent.trim()]);
   });
 
   // 每一項：[名字, 開面板的函式]。回傳 'head' 表示是頭上按鈕／物件旁小選單（不是面板）
   const E = [
-    ['行囊', () => { fresh(); give(); invPanel(); }],
+    ['背包', () => { fresh(); give(); invPanel(); }],
     ['角色', () => { fresh(); charPanel(); }],
     ['說明', () => { fresh(); helpPanel(); }],
     ['勢力', () => { fresh(); facPanel(); }],

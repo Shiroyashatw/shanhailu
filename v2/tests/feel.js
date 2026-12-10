@@ -17,10 +17,10 @@ const SHOT = '/tmp/v2hc';
   const logs = () => ev(() => S.log.map(m => m.t));
   await ev(() => { closePanel(); S.ents = S.ents.filter(e => e.k !== 'mon'); S.t = 10 * 1440 + 10 * 60; });
 
-  // 1. 飽食兩級：留意寫一行帶行囊裡的吃的；危險級暈影、牌子閃；回到安全再跨才再寫
+  // 1. 飽食兩級：留意寫一行帶背包裡的吃的；危險級暈影、牌子閃；回到安全再跨才再寫
   await ev(() => { P.sat = 25; refreshHUD(); }); await flush();
   let L = await logs();
-  ok(L.some(t => /有點餓了.*行囊裡有乾餅/.test(t)), '餓了沒寫或沒說行囊裡有什麼 ' + L.slice(-3));
+  ok(L.some(t => /有點餓了.*背包裡有乾餅/.test(t)), '餓了沒寫或沒說背包裡有什麼 ' + L.slice(-3));
   let r = await ev(() => ({ w: S.feel.w.food, fw: app.classList.contains('fw-food') }));
   ok(r.w === 1 && r.fw, '留意級沒記上 ' + JSON.stringify(r));
   await ev(() => { P.sat = 25; refreshHUD(); }); await flush();

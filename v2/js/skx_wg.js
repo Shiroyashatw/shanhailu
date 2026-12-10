@@ -29,7 +29,7 @@ const wgBeast = (e) => !!(e && e.k === 'mon' && FOE[e.mon] && FOE[e.mon].beast);
 const wgBossBeast = (e) => wgBeast(e) && !!(FOE[e.mon].boss || e.boss || FOE[e.mon].rare || isBigBeast(e));
 // 石、骨、甲殼這類硬東西（鎬擊）：看名字
 const wgHard = (e) => e && e.k === 'mon' && /屍|骨|俑|石|岩|殼|甲|龜|蟹|蟲|亡卒|傀/.test(FOE[e.mon].name);
-// 手上有刃（剔骨）：主手刀劍、副手匕首，或行囊裡有獵刀
+// 手上有刃（剔骨）：主手刀劍、副手匕首，或背包裡有獵刀
 const wgBlade = () => weaponType() === 'dao' || !!(eqItem('off') && /匕|刃/.test(eqItem('off').n || '')) || countItem('hunt_knife') > 0;
 function wgGradeUp(q) { const i = GRADE_ORDER.indexOf(q || 'white'); return i >= 0 && i < 2 ? GRADE_ORDER[i + 1] : q; }
 

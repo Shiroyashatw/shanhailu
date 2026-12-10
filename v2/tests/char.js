@@ -1,4 +1,4 @@
-// V2-D 人物模型、行囊、角色。用法：node v2/tests/char.js [截圖資料夾]
+// V2-D 人物模型、背包、角色。用法：node v2/tests/char.js [截圖資料夾]
 const { chromium } = require('playwright');
 const path = require('path');
 (async () => {
@@ -52,7 +52,7 @@ const path = require('path');
     ok(carryCap() === cap0 + 5, '腰帶沒加負重');
     for (const s of EQ_SLOTS) unequip(s);
     ok(weaponDmg().join() === '1,3' && armorVal() === 0, '脫光後攻防不對 ' + weaponDmg() + ' ' + armorVal());
-    useItem(P.inv.findIndex(i => i.id === 'saber')); ok(P.eq.main === 'saber', '行囊裡點武器沒裝上');
+    useItem(P.inv.findIndex(i => i.id === 'saber')); ok(P.eq.main === 'saber', '背包裡點武器沒裝上');
     dropItem(P.inv.findIndex(i => i.id === 'saber')); ok(!P.eq.main, '丟下後還裝著');
     // 服藥：提神湯藥減疲累
     P.fat = 50; addItem('pot_ft', 1); useItem(P.inv.findIndex(i => i.id === 'pot_ft')); ok(Math.abs(P.fat - 25) < 0.5, '提神湯藥沒減疲累 ' + P.fat);
@@ -63,7 +63,7 @@ const path = require('path');
     ok(!loadState(JSON.stringify(Object.assign(JSON.parse(serialize()), { v: 2 }))), '舊版第二版存檔不該讀');
     // 面板：開得起來，鍵盤可選
     invPanel(); dispatchEvent(new KeyboardEvent('keydown', { code: 'ArrowDown' }));
-    ok(panelEl.querySelectorAll('.slot').length === 10 && panelEl.querySelector('.gc.sel') && panelEl.querySelector('.gbar .opt'), '行囊面板不完整');
+    ok(panelEl.querySelectorAll('.slot').length === 10 && panelEl.querySelector('.gc.sel') && panelEl.querySelector('.gbar .opt'), '背包面板不完整');
     closePanel(); charPanel(); ok(panelEl.querySelectorAll('.attr').length === 7 && panelEl.querySelectorAll('.tabs .tab').length === 9, '角色面板不完整');   // 7 → 8：多了「田」分頁（V2-QC）；→ 9：「術」一開始就在（V2-WB）
     closePanel();
     // 斷糧（飽食 0）：坐著休息、睡床都不回生命，餓的扣血照舊；吃飽睡床照樣回滿（V2-AB）
@@ -75,7 +75,7 @@ const path = require('path');
   });
   console.log(JSON.stringify(r.out));
   const dir = process.argv[2];
-  if (dir) {   // 截圖：行囊（有裝備、贓物、選中一列）、角色（練過幾項）、左上狀態卡、窄螢幕行囊
+  if (dir) {   // 截圖：背包（有裝備、贓物、選中一列）、角色（練過幾項）、左上狀態卡、窄螢幕背包
     require('fs').mkdirSync(dir, { recursive: true });
     const setup = () => p.evaluate(() => {
       newGame(); closePanel();

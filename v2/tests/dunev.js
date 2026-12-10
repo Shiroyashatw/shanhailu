@@ -64,8 +64,8 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     e = setEv('seep'); bump(e); P.fat = 30; choose('drink'); ok(P.fat === 25 && e.rs.ev, '喝滲水沒疲累 −5'); done(e, '滲水');
     // 舊營火：歇一下
     e = setEv('oldfire'); bump(e); P.fat = 30; t0 = S.t; choose('rest'); out.rest = P.fat; ok(P.fat <= 25 && S.t >= t0 + 30, '舊營火歇了沒疲累 −6 ' + P.fat);
-    // 行囊
-    e = setEv('pack'); bump(e); const inv0 = JSON.stringify(P.inv); msg = choose('open'); ok(JSON.stringify(P.inv) !== inv0 && msg.includes('行囊裡有') && OB[e.k] === 0, '行囊沒拿到東西');
+    // 背包
+    e = setEv('pack'); bump(e); const inv0 = JSON.stringify(P.inv); msg = choose('open'); ok(JSON.stringify(P.inv) !== inv0 && msg.includes('背包裡有') && OB[e.k] === 0, '背包沒拿到東西');
     // 牆後的動靜：敲開、小室連上、裡面一口箱子、還守著窯屍
     e = setEv('wall'); bump(e); msg = choose('knock');
     const ck = chestK({ x: e.rm.d.wall[0], y: e.rm.d.wall[1] });

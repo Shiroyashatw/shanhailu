@@ -20,7 +20,7 @@ const TA_ANIM = {
   dig: { npc: 'shovel', tool: () => taHas('shovel', 'shovel') || taHas('hoe', 'hoe'), fx: 'soil', snd: 'dig',
     fs: { hoe: [[1, 12, 8, 0, -1, 170], [3, 12, 12, 1, 1, 90, 1], [3, 12, 12, 1, 1, 130], [2, 12, 10, 0, 0, 130]],
       shovel: [[3, 11, 8, 0, -1, 160], [3, 12, 10, 1, 1, 100, 1], [2, 12, 10, 1, 1, 130], [1, 12, 9, 0, -1, 140]] } },
-  reap: { tool: () => ({ id: 'sickle', tint: 'fe' }), fx: 'straw', snd: 'swish',   // 鐮刀：秋收的莊頭、自己的田邊都有，不查行囊
+  reap: { tool: () => ({ id: 'sickle', tint: 'fe' }), fx: 'straw', snd: 'swish',   // 鐮刀：秋收的莊頭、自己的田邊都有，不查背包
     f: [[6, 10, 11, 0, 0, 150], [1, 12, 10, 0, 0, 80], [3, 13, 12, 1, 1, 90, 1], [3, 13, 12, 1, 1, 170]] },
   skin: { npc: 'knife', tool: () => taHas('hunt_knife', 'knife') || taHas(it => ITEMS[it.id] && ITEMS[it.id].wtype && ITEMS[it.id].t === 'weapon', 'knife'), fx: 'fur', snd: 'tap',
     f: [[2, 11, 11, 1, 2, 140], [3, 15, 14, 1, 2, 110, 1], [2, 11, 11, 1, 2, 140], [3, 15, 14, 1, 2, 110, 1]] },   // 刀往前下方一拉一收
@@ -58,7 +58,7 @@ const TA_WORDS = [
 ];
 function taGuess(label) { const s = String(label || ''); for (const [re, a] of TA_WORDS) if (re.test(s)) return a; return null; }
 
-// 行囊裡有沒有這樣工具：有就回 { id 工具圖, tint 成色 }；成色看那一把的品級（上品藍鋼、極品金）
+// 背包裡有沒有這樣工具：有就回 { id 工具圖, tint 成色 }；成色看那一把的品級（上品藍鋼、極品金）
 function taHas(want, id) {
   const it = P.inv.find(typeof want === 'function' ? want : (x => x.id === want)); if (!it) return null;
   const g = gIdx(gradeOf(it)), top = GRADE_ORDER.length - 1;
@@ -105,7 +105,7 @@ function taNpc(e) {
   const D = a && TA_ANIM[a]; if (!D) return null;
   let t = TA_NPCS.get(e);
   if (!t || t.a !== a) {
-    const tl = D.tool ? (D.npc ? { id: D.npc, tint: 'fe' } : D.tool()) : null;   // 路人手上總有一把（不查他的行囊）
+    const tl = D.tool ? (D.npc ? { id: D.npc, tint: 'fe' } : D.tool()) : null;   // 路人手上總有一把（不查他的背包）
     const f = (tl && D.fs && D.fs[tl.id]) || D.f;
     t = { a, D, tool: tl, f, cyc: f.reduce((s, x) => s + x[5], 0), t0: (e._seed || 0) * 7, k: -1, col: TA_COL[(DEF[e.def] && DEF[e.def].animCol) || D.fx] || TA_COL.soil, last: -1, hits: 0, npc: 1 };
     TA_NPCS.set(e, t);

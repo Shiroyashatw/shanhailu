@@ -1,5 +1,5 @@
 'use strict';
-/* 格子元件（V2-UB）：行囊、買賣、箱子、扒竊、搜身、送禮共用。樣式在 index.html 的「格子」段。
+/* 格子元件（V2-UB）：背包、買賣、箱子、扒竊、搜身、送禮共用。樣式在 index.html 的「格子」段。
    gridHTML(list, o) 回傳一塊 8 欄的格子；滑鼠移上去的說明卡共用一張 #gtip。 */
 const GRID_COLS = 8;
 let GTIP = [];   // 這次畫面上每一格的 [物品, 多一行]（說明卡用）；renderPanel 開頭清掉
@@ -57,8 +57,8 @@ function gbarHTML(it, btns, note, brief) {
     + `<span>${line}</span></div><div class="acts">${btns || ''}</div></div>`;
 }
 // 兩格並排：左右各一個 [標題, 右邊小字, 格子]
-// 「你的背包」（舊字「你的行囊」）一律排在左邊、對方（店、箱子、別人身上）在右邊：只換畫面上的位置（.mine 的 order），DOM 順序不動
-const g2HTML = (L, R) => `<div class="g2">${[L, R].filter(Boolean).map(([h, s, g]) => `<section${/^你的(行囊|背包)$/.test(h) ? ' class="mine"' : ''}><h3>${h}${s ? `<small>${s}</small>` : ''}</h3>${g}</section>`).join('')}</div>`;
+// 「你的背包」（舊字「你的背包」）一律排在左邊、對方（店、箱子、別人身上）在右邊：只換畫面上的位置（.mine 的 order），DOM 順序不動
+const g2HTML = (L, R) => `<div class="g2">${[L, R].filter(Boolean).map(([h, s, g]) => `<section${/^你的(背包|背包)$/.test(h) ? ' class="mine"' : ''}><h3>${h}${s ? `<small>${s}</small>` : ''}</h3>${g}</section>`).join('')}</div>`;
 
 /* ---------- 鍵盤：方向鍵在 8 欄裡移動。回傳新的位置；不是方向鍵回 null ---------- */
 function gridStep(c, n, at) {

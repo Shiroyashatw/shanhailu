@@ -75,7 +75,7 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     out.hours = { market: hrs('dy_market'), apoth: hrs('dy_apoth'), smith: hrs('dy_smith'), inn: hrs('dy_inn') };
     ok(out.hours.market === '011100' && out.hours.apoth === '011100' && out.hours.smith === '011100' && out.hours.inn === '111111', '營業時段不對 ' + JSON.stringify(out.hours));
     at(12); ok(talkOpts(who('np_ding'), 0).some(o => o.act === 'tide') && talkOpts(who('np_ding'), 0).some(o => o.act === 'law') && tideAsk().includes('丁老七'), '丁老七不能問獸潮或繳罰金');
-    ok(talkOpts(who('np_ge'), 0).some(o => o.act === 'rumor') && SHOPS.dy_market.stock.every(r => r[0] !== 'bag_fine'), '老葛不能打聽或關市賣了精製行囊');
+    ok(talkOpts(who('np_ge'), 0).some(o => o.act === 'rumor') && SHOPS.dy_market.stock.every(r => r[0] !== 'bag_fine'), '老葛不能打聽或關市賣了精製背包');
     ok(craftSkAt(12, 42, O.FURNACE) === 'duan' || craftSkAt(14, 42, O.ANVIL) === 'duan', '軍械坊的爐、鐵砧不能打造');
 
     // 6. 客房：老葛 8 兩，睡到天亮、房門開著

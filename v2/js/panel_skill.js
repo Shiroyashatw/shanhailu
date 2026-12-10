@@ -59,7 +59,7 @@ let WB_INFO = [];
 const wbSt = (D) => { const st = skState(D.id); return D.hid && st !== 'have' ? (st === 'unknown' ? 'unk' : 'hid') : st; };
 const WB_STN = { have: '會了', ready: '門檻到了', now: '現在學得到', far: '還差', hid: '聽過傳聞', unk: '還沒摸到' };
 // 「境」的本事在哪裡用（不上技能列）：照熟練分，沒列的寫通稱
-const WB_CTX = { jian: '東西的說明卡上（店裡、攤上、地上、行囊裡）', yi: '買賣的畫面裡，選一件貨', tan: '跟人閒聊的時候', shuo: '被差役攔下、被人堵在路上的時候' };
+const WB_CTX = { jian: '東西的說明卡上（店裡、攤上、地上、背包裡）', yi: '買賣的畫面裡，選一件貨', tan: '跟人閒聊的時候', shuo: '被差役攔下、被人堵在路上的時候' };
 function wbActLine(D) {
   if (D.kind !== 'act') return '';
   if (D.use === 'ctx') return WB_CTX[D.prof] || '交易、對話、被人堵住時多一個選項';

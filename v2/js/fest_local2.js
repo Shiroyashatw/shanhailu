@@ -167,7 +167,7 @@ function flPray() {
 function flSteal() {
   if (flDid('fl_qsteal')) return log('壇上剩的都是空碗了。');
   flMark('fl_qsteal'); addItem('bread', 2, 1); addItem('meat', 1, 1);
-  log('你趁大家磕頭，把壇上的饅頭與一塊供肉塞進了行囊。', 'crime'); crime('steal', { seenBy: spotted(), value: 4 }); UI.refresh();
+  log('你趁大家磕頭，把壇上的饅頭與一塊供肉塞進了背包。', 'crime'); crime('steal', { seenBy: spotted(), value: 4 }); UI.refresh();
 }
 Object.assign(ODEF[O.FL_RALTAR], {
   use() {

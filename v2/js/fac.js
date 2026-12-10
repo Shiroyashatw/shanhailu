@@ -81,7 +81,7 @@ PRICE_MULTS.push((e) => (facStar(e) && repOf('star') >= 10 ? 0.95 : 1));
   const more = PED_ROWS.filter(r => !out.some(o => o.id === r[0])).sort((a, b) => strH(d + loc + a[0]) - strH(d + loc + b[0])).slice(0, 2);
   return out.concat(more.map(([id, n]) => ({ id, n })));
 }; }
-if (ITEMS.bag_fine && SHOPS.hy_market) SHOPS.hy_market.stock.push(['bag_fine', 1, 180]);   // 放天星分號：關市刻意不上架精製行囊（tests/road.js）
+if (ITEMS.bag_fine && SHOPS.hy_market) SHOPS.hy_market.stock.push(['bag_fine', 1, 180]);   // 放天星分號：關市刻意不上架精製背包（tests/road.js）
 { const F0 = shelfOk; shelfOk = function (sh, id, t) { return id === 'bag_fine' && sh === 'hy_market' ? repOf('star') >= 25 : F0(sh, id, t); }; }
 // 帶天星記號的貨（劫來的）拿去天星的店主：歸還，+2
 function facGive(e) { const its = P.inv.filter(it => it.st === 'star'); if (!its.length) return; for (const it of its.slice()) removeItem(P.inv.indexOf(it), it.n); facRep('star', 2, '追回天星的貨'); lawDeed('return_item', true); say(e, '「這是我們的貨！好漢有心了。」'); UI.refresh(); }

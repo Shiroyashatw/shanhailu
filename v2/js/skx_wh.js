@@ -95,7 +95,7 @@ skDef({ id: 'nong_shui', prof: 'nong', lv: 20, kind: 'act', use: 'field', n: '�
   d: `站在田邊、身邊三格有水（河、井、水缸）時在技能列上按：花 ${WH.SHUI} 分鐘開溝，相連的田今天一次澆完（熱旱也澆足）。`,
   can: () => whShuiWhy(), run: () => whShui() });
 skDef({ id: 'nong_fei', prof: 'nong', lv: 30, way: 'teach', n: '堆肥', ic: 'sk_sprout', teach: [{ who: 'ks_laonong', fee: 0, why: () => whAffWhy('ks_laonong', 5) }],
-  d: '霉掉的肉、魚、水草在行囊裡漚成堆肥；鏟掉爛在地裡的菜也得一份。堆肥撒在田裡管一整季：這一季每次收成 +1（跟藥渣、草木灰分開算）。' });
+  d: '霉掉的肉、魚、水草在背包裡漚成堆肥；鏟掉爛在地裡的菜也得一份。堆肥撒在田裡管一整季：這一季每次收成 +1（跟藥渣、草木灰分開算）。' });
 skDef({ id: 'nong_qiang', prof: 'nong', lv: 60, n: '搶收', ic: 'sk_hand', d: '入冬的霜、春汛潰堤的前一天，日誌與田的說明會提醒；還沒熟的作物可以搶收，得一半。' });
 skDef({ id: 'nong_h1', prof: 'nong', lv: 60, hid: 1, way: 'luck', n: '靠天吃飯', ic: 'sk_sprout', luck: { kind: 'count', n: 4, hint: '春夏秋冬各收成過一次，中間沒枯死過一株' },
   d: '旱、澇、霜時你的田損失減半：熱旱澆一次就夠；潰堤泡水只退一天、熟了的一半不減收；入冬的霜只凍死一半。' });

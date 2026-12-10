@@ -1,7 +1,7 @@
 // V2-LF 真按鍵第三輪（正路）：只用鍵盤滑鼠、不開 ACT_FAST，規則亂數固定種子（keylib.js）。evaluate 只讀狀態（找路、找人、看面板）。
 // 流程：開場 → 出南門採止血草 →（藥鋪沒開就在街上 R 歇著等）回春藥鋪找白朮入懸壺社 → 藥鋪的桌子（藥爐）煉藥，剩下的草也煉掉
 //       → 天星分號買火折子、乾餅 → 累了先住店睡飽 → 撞樹撿柴（附近有劫匪先打掉）
-//       → 亂葬古窯：行囊裡點火把、往下走、打到窯底首領面前（6 格內、視線通），或精英追上來、血掉到六成就撤出 → 回鎮賣掉撿來的東西、買鹽鐵 → 客棧睡到早上（車 07–17 發）
+//       → 亂葬古窯：背包裡點火把、往下走、打到窯底首領面前（6 格內、視線通），或精英追上來、血掉到六成就撤出 → 回鎮賣掉撿來的東西、買鹽鐵 → 客棧睡到早上（車 07–17 發）
 //       → 南門外撞乘黃車的車把式，坐到渡陰關東門外 → 走進東門（稅卡：帶著超量鹽鐵會擲要不要查，查了在兵頭上選）→ 天星關市賣貨。
 // 截圖到 /tmp/v2lf/keys3_NN_名稱.png。SHOTS=0 不截圖。
 const { mk, nextStep } = require('./keylib');
@@ -99,12 +99,12 @@ const hostileNear = (r) => (p) => p.evaluate((r) => S.ents.some(e => !e.dead && 
   }
   ok(await T.count('wood') >= 1, '撿到柴 ' + await T.count('wood'));
 
-  // 5. 亂葬古窯：撞窯口 → 走進去 → 行囊裡點火把 → 往下走，走到窯底首領 6 格內就算到；血少沒藥就撤出
+  // 5. 亂葬古窯：撞窯口 → 走進去 → 背包裡點火把 → 往下走，走到窯底首領 6 格內就算到；血少沒藥就撤出
   const mouth = await p.evaluate(() => { for (let k = 0; k < MW * MH; k++) if (OB[k] === O.KMOUTH) return [k % MW, (k / MW) | 0]; });
   await T.walkTo(mouth, 1, async () => { if (await hostileNear(3)(p)) return (await T.fight(6)) > 0; return false; });
   await T.bumpObj(mouth); ok(await choice(p, '走進窯口'), '撞窯口、走進去'); ok(/guyao1/.test((await T.st()).map), '進了古窯：' + (await T.st()).map);
   { const s = await T.st(); if (s.hp < s.mhp * .7 && await T.count('pot_hp')) await T.useItem('pot_hp', '用'); }   // 帶傷進窯先喝一份
-  ok(await T.useItem('柴', '點火把') || await T.useItem('火折子', '點火把'), '行囊裡點火把'); await T.shot('dun_torch');
+  ok(await T.useItem('柴', '點火把') || await T.useItem('火折子', '點火把'), '背包裡點火把'); await T.shot('dun_torch');
   ok(await p.evaluate(() => lightVal() > 0), '有光了：' + await p.evaluate(() => lightVal()));
   let boss = false, retreat = false, kills = 0;
   if (process.env.VERBOSE) console.log('     進窯：生命 ' + (await T.st()).hp + '/' + (await T.st()).mhp + '，藥 ' + await T.count('pot_hp') + '｜' + await p.evaluate(() => S.ents.filter(e => e.k === 'mon' && !e.dead).map(e => eName(e) + ' ' + Math.round(e.hp) + '血@' + mdist(e, P)).join('、')));

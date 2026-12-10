@@ -37,7 +37,7 @@ const DY_PRICES = SHL_DATA.PRICES.duyin;
 const rowOf = (r) => [r[0], SHL_DATA.BASES[r[0]] ? 1 : typeof r[2] === 'number' ? r[2] : 5, r[1]];   // 舊版 [代號, 標價, 數量或稀有度] → [物品, 數量, 標價]（同 items.js）
 for (const id of ['dy_market', 'dy_smith', 'dy_apoth']) {
   const B = SHL_DATA.BUILDINGS[id];
-  SHOPS[id] = { n: B.name, buys: B.buys, prices: DY_PRICES, stock: (B.stock || []).filter(r => !r[3]).map(rowOf) };   // 帶聲望門檻的（精製行囊要天星 25）不上架
+  SHOPS[id] = { n: B.name, buys: B.buys, prices: DY_PRICES, stock: (B.stock || []).filter(r => !r[3]).map(rowOf) };   // 帶聲望門檻的（精製背包要天星 25）不上架
 }
 SHOPS.dy_smith.stock.push(['shovel', 3, 20]);   // 鐵鏟（V2-DB 盜墓，舊版 grave_data.js 20 兩）
 SHOPS.dy_inn = { n: SHL_DATA.BUILDINGS.dy_inn.name, prices: DY_PRICES, stock: [['wood', 10, SHL_DATA.CAMP.INN_WOOD]] };

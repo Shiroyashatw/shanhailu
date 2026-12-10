@@ -1,5 +1,5 @@
 // V2-XA 請教收尾：兩位師父上圖（鬥坑老拳師、無旗刀客）、登記表的 who 都找得到人、要交的東西統一成 take（學成才扣、放棄不扣、不扣兩次）、
-//   每位師父一天一次（舊檔數字相容）、送書加好感、行囊格子的「讀過」記號、〈借命咒〉的書要先會裂骨咒。
+//   每位師父一天一次（舊檔數字相容）、送書加好感、背包格子的「讀過」記號、〈借命咒〉的書要先會裂骨咒。
 // 用法：node v2/tests/skx_xa.js（截圖放 $SHOT，預設 /tmp/v2xa）
 const { chromium } = require('playwright');
 const path = require('path'), fs = require('fs');
@@ -86,7 +86,7 @@ const SHOT = process.env.SHOT || '/tmp/v2xa'; fs.mkdirSync(SHOT, { recursive: tr
     const dkE = npc('xa_daoke'); dkE.aff = 0; const aDk = giveTo(dkE); ok(aDk >= aFish + XA_BOOK_AFF && /路數我熟/.test(logs(3)), '刀客收刀譜沒多加好感 ' + aDk);
     ok(teachesDao ? true : giveTo(huo) === aFish, '不教刀的人也多加了');
 
-    // 7. 行囊格子：讀過的書有記號
+    // 7. 背包格子：讀過的書有記號
     addItem(bk, 1); P.bkDone[ITEMS[bk].n] = day();
     ok(/xa-rd/.test(gridHTML(bagList(), { mark: bagMark })), '讀過的書沒記號');
     delete P.bkDone[ITEMS[bk].n]; ok(!/xa-rd/.test(gridHTML(bagList(), { mark: bagMark })), '沒讀過也有記號');

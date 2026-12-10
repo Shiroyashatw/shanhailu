@@ -5,7 +5,7 @@
 const { chromium } = require('playwright');
 const url = 'file://' + require('path').resolve(__dirname, '../index.html');
 const SEEDS = process.env.SEED ? [+process.env.SEED] : [1, 2, 3], STEPS = +process.env.STEPS || 4000, BATCH = 250;
-const PHASES = ['wild', 'fuzhao', 'guandao', 'guyao', 'jiku', 'nanhuang', 'rift', 'zhenxi', 'zhangze', 'xibei', 'tomb', 'dynd', 'front'];   // front 放最後：押前線換了行囊、案子還開著
+const PHASES = ['wild', 'fuzhao', 'guandao', 'guyao', 'jiku', 'nanhuang', 'rift', 'zhenxi', 'zhangze', 'xibei', 'tomb', 'dynd', 'front'];   // front 放最後：押前線換了背包、案子還開著
 const MAX_SAVE = 400 * 1024;   // 段末存檔的上限（位元組；V2-KE 量到一般一百 KB 上下）
 
 // 頁面裡的猴子：自己的亂數（不吃遊戲的 Math.random），每步記一筆動作

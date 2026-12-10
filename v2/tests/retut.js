@@ -49,7 +49,7 @@ const SHOT = process.env.SHOTDIR || path.resolve(__dirname, '../../shots');
   r = await ev(() => { const s0 = TT.snap(), t0 = S.t, d0 = S.flags.tutDone; helpPanel(); [...panelEl.querySelectorAll('.opt')].find(x => /重走教學/.test(x.textContent)).click();
     return { s0, s1: TT.snap(), dt: S.t - t0, map: mapId(), zone: regionName(P.x, P.y), tut: S.tut, done: S.flags.tutDone, d0, pan: !!PANEL, box: document.getElementById('tutbox').textContent, intro: !!document.getElementById('intro'), log: S.log.slice(-3).map(x => x.t).join('｜') }; });
   ok(r.map === 'xishan' && /西山道/.test(r.zone) && r.tut && r.tut.i === 0 && r.tut.ph === 'do' && r.tut.re === 1 && !r.intro, '回到西山道西頭、教學第 1 步、不播開場 ' + JSON.stringify(r.tut));
-  ok(JSON.stringify(r.s0) === JSON.stringify(r.s1), '錢、兵器、行囊、熟練、善惡、名字都沒動 ' + JSON.stringify(r.s1));
+  ok(JSON.stringify(r.s0) === JSON.stringify(r.s1), '錢、兵器、背包、熟練、善惡、名字都沒動 ' + JSON.stringify(r.s1));
   ok(r.dt >= 120 && r.done === 1, `坐車走了 ${r.dt} 分鐘，tutDone 留著`);
   ok(/順路的車/.test(r.log) && /西山道/.test(r.log) && /教學 1\/23/.test(r.box) && !r.pan, '日誌交代搭順路的車、左上教學框第一步、沒彈面板：' + r.box);
   await shot('back_in_xikou');

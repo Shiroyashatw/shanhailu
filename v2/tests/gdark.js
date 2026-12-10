@@ -94,10 +94,10 @@ const SHOT = '/tmp/v2fc'; fs.mkdirSync(SHOT, { recursive: true });
     ok(itemOf(fk).heal === Math.round(ITEMS.pot_hp.heal * 0.5) && itemOf(real).heal === ITEMS.pot_hp.heal, '摻水的藥效果沒減半');
     ok(gkDilutable() === real, '摻水的藥還能再摻');
     closePanel(); invPanel();
-    ok(panelEl.querySelector('.gc .gk-drop'), '行囊格子上沒有水滴');
+    ok(panelEl.querySelector('.gc .gk-drop'), '背包格子上沒有水滴');
     return { fail, out };
   });
-  await shot('3b_行囊格子上的水滴');
+  await shot('3b_背包格子上的水滴');
 
   // 4. 賣假藥給藥鋪：第一份賣得掉；第二份當場看穿（舉到光下看、「？」、翻臉）；七日不收你的藥、賣假藥、社員找上門
   await run(() => {

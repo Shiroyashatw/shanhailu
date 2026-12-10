@@ -241,7 +241,7 @@ function learnSpell(id, how) {
   if (knows(id)) return false;
   return learnSk(id, how === 'page' ? 'book' : 'teach', mtx(how === 'page' ? MGS.pageRead : MGS.learned, { name: SP[id].name }));   // 氣條、P.spells、上技能列都在 learnSk
 }
-// 行囊裡「研讀」殘頁（學術，要該派熟練到 lv）或殘卷（學技能，沒有門檻）。不花時間（照舊版）
+// 背包裡「研讀」殘頁（學術，要該派熟練到 lv）或殘卷（學技能，沒有門檻）。不花時間（照舊版）
 function readScroll(idx) {
   const it = P.inv[idx], D0 = SHL_DATA.ITEMS[it.id] || {};
   if (D0.spell) {

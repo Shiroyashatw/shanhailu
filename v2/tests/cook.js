@@ -54,9 +54,9 @@ const path = require('path'), fs = require('fs');
     keep(); craftMake(x.c); const pk = S.jw && S.jw.pk && S.jw.pk[S.jw.pk.length - 1];
     ok(pk && pk.out === 'r_ck_yanbai' && pk.n === 4, '醃白菜一次不是四份：' + JSON.stringify(pk));
     ok(S.log.filter(l => /多出一份/.test(l.t)).length === 1, '白菜多一份加了不只一次');
-    // 4. 番薯丟進營火：行囊有「丟進營火烤」、營火選單有一項
+    // 4. 番薯丟進營火：背包有「丟進營火烤」、營火選單有一項
     P.x = sx; P.y = sy; fireAt(); const sp0 = countItem('sweet_potato'), it = P.inv.find(i => i.id === 'sweet_potato');
-    ok(itemActs(it).some(a => a[0] === 'ck_roast'), '行囊沒有「丟進營火烤」');
+    ok(itemActs(it).some(a => a[0] === 'ck_roast'), '背包沒有「丟進營火烤」');
     keep(); ckRoast(); ok(countItem('sweet_potato') === sp0 - 1 && countItem('r_ck_sp') === 2, '營火烤番薯沒成');
     S.fires = []; fireSync(); ok(!itemActs(it).some(a => a[0] === 'ck_roast'), '沒火也能烤');
     const sat0 = P.sat; useItem(P.inv.findIndex(i => i.id === 'r_ck_sp')); ok(P.sat > sat0, '烤番薯吃了不飽');

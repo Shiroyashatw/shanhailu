@@ -1,6 +1,6 @@
 'use strict';
 /* V2-ED 懸壺社・行醫（舊版 js/route_heal.js、route_data.js D.ROUTE.HEAL）：藥鋪每天來幾個病人，坐在長凳或躺在草蓆上。
- * 撞病人＝看診：頭上跳出症狀（不到藥師，重症只看到「？」）；社徒以上從行囊挑藥餵（跑條半小時）。
+ * 撞病人＝看診：頭上跳出症狀（不到藥師，重症只看到「？」）；社徒以上從背包挑藥餵（跑條半小時）。
  * 對症：站起來作揖、付診金（當地價 × 品級 × 1.5）、行會聲望與醫名；不對症：臉色更差地走了，藥也沒了。
  * 病人照世界種子與日子決定（同一天看幾次都一樣），看過的記在 S.work.heal.pt；畫在 art_work.js。 */
 const HEAL = {
@@ -87,7 +87,7 @@ function healHead(e) {
 }
 { const UI0 = UI.interact; UI.interact = (e) => (e.pat && e.st !== 'h' && e.st !== 'f' && !e.down ? healHead(e) : UI0(e)); }
 
-// 挑藥：行囊裡的藥（傷藥、解毒、治病的、其餘藥水也列，餵錯就是錯）
+// 挑藥：背包裡的藥（傷藥、解毒、治病的、其餘藥水也列，餵錯就是錯）
 const healMedOk = (id) => SICK_WOUND_MED.includes(id) || !!SICK_MED[id] || !!ITEMS[id].cure || ['potion', 'drug'].includes(ITEMS[id].t);
 function healOut(sym, id, sev) {
   if (sym === 'wound') return SICK_WOUND_MED.includes(id) ? 'cure' : 'no';
@@ -105,7 +105,7 @@ function healPick(e) {
       const it = this.sel === null ? null : P.inv[this.sel];
       const g = gridHTML(this.list(), { act: 'pick', arg: (x) => P.inv.indexOf(x), sel: (x) => x === it, mark: bagMark, rows: 4, tip: (x) => `診金 ${healFee(pt.sp.shop, x)} 兩（對症才收）` });
       const btn = optHTML({ act: 'give', label: '給藥（半小時）', dis: !it }) + optHTML({ act: 'back', label: '返回' });
-      const note = this.list().length ? (it ? esc(itemFx(it)) : '點一格選藥；雙擊直接餵') : '行囊裡沒有藥。';
+      const note = this.list().length ? (it ? esc(itemFx(it)) : '點一格選藥；雙擊直接餵') : '背包裡沒有藥。';
       return { title: whoHTML(e), body: `<p class="say">${hl(healLine(pt, healSt(pt.id)))}</p>${g}${gbarHTML(it, btn, note)}` };
     },
     dbl() { this.on.give.call(this); },

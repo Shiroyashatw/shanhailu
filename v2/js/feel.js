@@ -1,6 +1,6 @@
 'use strict';
 /* V2-HC 回饋與警示（照舊版 js/feel.js 重寫）
- * 1. 飽食、疲累、寒意、生命跨過「留意」「危險」兩級：寫一行白話日誌（帶行囊裡有什麼能解、或去哪），回到安全再跨才再寫；
+ * 1. 飽食、疲累、寒意、生命跨過「留意」「危險」兩級：寫一行白話日誌（帶背包裡有什麼能解、或去哪），回到安全再跨才再寫；
  *    危險級畫面邊緣紅色暈影、那一條與狀態牌閃。侵蝕（每 10 點）、通緝、負重往上跨檔時也寫一行。
  * 2. 橫幅（panel_fac.js facBanner，同一處出）：委託達成（寫回哪交）、交付、入會、升階、熟練度到整十、拿到稀有以上的東西。
  * 3. 危險行動先問一次：出鎮、露宿前照現在的飽食與寒意估這一趟會不會斷糧或凍僵（可關）。
@@ -31,15 +31,15 @@ const FEEL_STR = {
   fat: ['你累了，出手不準、腳步發沉。去客棧住一晚，或鎮外按 R 露宿睡一覺。', '你累到極限了，每小時掉 2 點生命。現在就找地方睡。'],
   cold: ['你冷得發抖，走得慢，也不再自然回血。{warm}', '你凍得手腳發僵，每小時都在掉生命。{warm}'],
   hp: ['你傷得不輕，生命只剩三成。{heal}', '你命懸一線，再挨一下就可能倒下。{heal}'],
-  eat: '行囊裡有{name}，在行囊裡選它按「吃」。', noFood: '行囊裡沒有吃的：老窯客棧有熱湯，天星分號有乾糧。',
-  fire: '行囊裡有柴，鎮外按 R 生火。', noFire: '回鎮進屋，或撿柴生火。',
-  pot: '行囊裡有{name}，喝了先止血。', noPot: '回鎮上歇著，窯神廟能治傷，回春藥鋪有藥。',
+  eat: '背包裡有{name}，在背包裡選它按「吃」。', noFood: '背包裡沒有吃的：老窯客棧有熱湯，天星分號有乾糧。',
+  fire: '背包裡有柴，鎮外按 R 生火。', noFire: '回鎮進屋，或撿柴生火。',
+  pot: '背包裡有{name}，喝了先止血。', noPot: '回鎮上歇著，窯神廟能治傷，回春藥鋪有藥。',
   corrupt: '侵蝕到了 {n}，生命上限少了 {n}。住客棧一晚 −10，或配鎮煞丹。',
   wanted: '你被盯上了：{name}。差役會照這個檔次來找你；到鎮衙繳罰金或自首，或者先躲遠一點。',
   load: '身上太重了：{name}，走得慢、累得快。賣掉一些，或放進客房的櫃子。',
   questDone: '委託達成：回{town}・{where}交付', claimed: '交付委託「{title}」，得銀 {n} 兩', join: '入會：{name}・{rank}', rank: '升階：{name}・{rank}',
   prof: '{name}熟練度到了 {lv}', rare: '得到{grade}：{name}',
-  ask: '先停一下', askStarve: '飽食 {sat}，連行囊裡的吃的只撐得了約 {h} 小時，這一趟會斷糧。', askFreeze: '照現在的天候，約 {h} 小時後會凍僵，身上的柴不夠生火。',
+  ask: '先停一下', askStarve: '飽食 {sat}，連背包裡的吃的只撐得了約 {h} 小時，這一趟會斷糧。', askFreeze: '照現在的天候，約 {h} 小時後會凍僵，身上的柴不夠生火。',
   askCampFreeze: '沒有火就睡，約 {h} 小時後會凍僵。', eatGo: '先吃{name}', go: '照走', sleep: '照睡', never: '以後別問',
   ate: '你最後一次吃東西是 {h} 小時前。'
 };
@@ -63,7 +63,7 @@ function feelLv(k) {
   if (k === 'hp') { const r = P.hp / maxHp(); return r <= 0.15 ? 2 : r <= 0.3 ? 1 : 0; }
   return FEEL_LV[k][stageOf(k, k === 'food' ? P.sat : k === 'fat' ? P.fat : P.cold || 0).id] || 0;
 }
-// 行囊裡最頂飽的熟食（序號，沒有 −1）、吃的總飽食
+// 背包裡最頂飽的熟食（序號，沒有 −1）、吃的總飽食
 function feelFoodIdx() { let b = -1, v = 0; P.inv.forEach((it, i) => { const I = ITEMS[it.id]; if (I && I.t === 'food' && I.sat > v && !FEEL_RAW.includes(it.id)) { v = I.sat; b = i; } }); return b; }
 const feelFoodSum = () => P.inv.reduce((s, it) => { const I = ITEMS[it.id]; return s + (I && I.t === 'food' && I.sat > 0 && !FEEL_RAW.includes(it.id) ? I.sat * it.n : 0); }, 0);
 function feelText(k, l) {
@@ -139,7 +139,7 @@ function feelBanDiff() {
 }; }
 
 /* ---------- 危險行動先問 ---------- */
-// 往後 hours 小時：飽食（連行囊裡的吃的）撐幾小時、待在野外沒火幾小時凍僵（寒意到 90）；撐得過回 Infinity
+// 往後 hours 小時：飽食（連背包裡的吃的）撐幾小時、待在野外沒火幾小時凍僵（寒意到 90）；撐得過回 Infinity
 function feelStarveH(food) { return (P.sat + feelFoodSum()) / Math.max(0.1, satRate(food === undefined ? {} : { food })); }
 function feelFreezeH(hours) {
   const T = SHL_TIME, C = COLD; let c = P.cold || 0;

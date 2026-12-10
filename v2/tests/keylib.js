@@ -111,7 +111,7 @@ function mk(tag, dir) {
     // 照顧自己（玩家會做的）：餓了吃乾糧、血少喝金創藥
     async care() {
       const s = await T.st(); if (s.panel) return;
-      if (s.sat < 30) { const f = await page.evaluate(() => (P.inv.find(i => ITEMS[i.id].t === 'food' && !SICK_RAW[i.id]) || {}).id); if (f) await T.useItem(f, '吃'); }   // 行囊裡隨便一樣能吃的（不生吃）
+      if (s.sat < 30) { const f = await page.evaluate(() => (P.inv.find(i => ITEMS[i.id].t === 'food' && !SICK_RAW[i.id]) || {}).id); if (f) await T.useItem(f, '吃'); }   // 背包裡隨便一樣能吃的（不生吃）
       if (s.hp < s.mhp * .35 && await T.count('pot_hp')) await T.useItem('pot_hp', '用');
     },
     // 打附近的野獸：握緊武器、撞上去；血少先喝金創藥。打完（或 n 步）回 true／false。range：幾格內算附近
@@ -136,7 +136,7 @@ function mk(tag, dir) {
       if (await page.evaluate(() => P.stance === 1)) await T.press('KeyQ');
       return acted;   // 0＝走不過去沒打：走路回呼要回 false，照常走，不要原地空轉
     },
-    // 開行囊、點一格東西、按選項（吃、用）
+    // 開背包、點一格東西、按選項（吃、用）
     async useItem(name, verb) {
       await page.keyboard.press('KeyI'); await page.waitForFunction(() => !!PANEL);
       const ri = await page.evaluate((name) => { const r = Array.from(panelEl.querySelectorAll('.gc[data-act="sel"]')).find(b => b.getAttribute('aria-label') === name || P.inv.some(i => i.id === name && itemName(i) === b.getAttribute('aria-label'))); return r && r.dataset.arg; }, name);   // name 也可以是物品 id（金創藥水各品級名字不同）

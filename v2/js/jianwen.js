@@ -164,7 +164,7 @@ function jwExplore(go) {
   if (e.kind === 'lore') { loreAdd(e.codex, '探查'); res = `記入見聞錄：${SHL_LORE.CODEX[e.codex].title}`; }
   else if (e.kind === 'cache') {
     const at = jwFree(1, 3) || jwFree(1, 6); if (at) { J.caches.push({ m: mapId(), x: at[0], y: at[1], s: spot, i: n }); jwSync(); JW_PING.push({ x: at[0], y: at[1], t0: performance.now() }); res = '東西就在身邊，過去打開。'; }
-    else { jwOpen({ s: spot, i: n }); res = '東西收進行囊了。'; }
+    else { jwOpen({ s: spot, i: n }); res = '東西收進背包了。'; }
   } else if (e.kind === 'point') {
     const lair = e.point.kind === 'track' && LAIRS.find(l => l.src && l.src[0] === JW_SPOTS[spot] && l.src[1] === e.point.id);
     if (lair) { JW_PING.push({ x: lair.tr[0], y: lair.tr[1], t0: performance.now() }); res = `${e.point.label}就在附近（地圖上那處獸跡）。`; }   // 鹿徑第二版一開始就擺了（beast.js）

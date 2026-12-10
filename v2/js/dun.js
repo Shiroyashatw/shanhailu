@@ -153,7 +153,7 @@ function lightTick() {
   if (L) for (const k in L) if (L[k].until <= S.t) { delete L[k]; if (k === 'lantern') P.lamp = 0; if (!P._away) log(k === 'lantern' ? DS.log.lampOut : k === 'torch' ? DS.log.torchOut : (LIGHT_NAME[k] || k) + '熄了。'); }
   dunSee();
 }
-// 行囊裡的「點燈」「點火把」（game.js useItem 轉過來）。回傳有沒有接手
+// 背包裡的「點燈」「點火把」（game.js useItem 轉過來）。回傳有沒有接手
 function lightUse(id) {
   if (id === 'scroll_back') { dunScroll(); return true; }   // 回程卷軸（dun_room.js）
   if (id === 'lantern') {
@@ -174,7 +174,7 @@ function lightUse(id) {
 // 提燈剩的油記在 P.lamp（分鐘）；原本跟淬毒油共用 P.oil（tools.js 的 {w, n}），淬了毒油再點燈會白白再扣一份油
 function lampSleep() { const L = P.lights && P.lights.lantern; if (!L || L.until <= S.t) return false; P.lamp = L.until - S.t; delete P.lights.lantern; return true; }
 function lampWake(lit) { if (lit && P.lamp > 0 && !S.over) { lightAdd('lantern', DLT.lantern.add, P.lamp); log('你醒來，重新點上提燈。'); } }
-// 行囊的按鈕字（panel_char.js）
+// 背包的按鈕字（panel_char.js）
 function lightLabel(id) {
   if (id === 'lantern') return P.lights && P.lights.lantern ? '熄燈' : '點燈';
   if (id === 'wood' && countItem('tinder')) return '點火把';

@@ -44,7 +44,7 @@ Object.assign(ITEMS, {
   s3_snake_gall: { n: '蛇膽', t: 'material', v: 6, w: 0, ic: 's3_snake_gall', desc: '一顆墨綠的蛇膽，苦得很。入藥（涼、化毒）。' },
   s3_xionghuang: { n: '雄黃', t: 'tool', v: 6, w: 0, ic: 's3_xionghuang', desc: '一包橘黃的雄黃粉。帶在身上，夏天草叢裡的蛇聞了就躲：被咬的機會少七成。也能入藥（化毒）。' },
   s3_bird: { n: '鳥肉', t: 'material', v: 3, w: 1, ic: 's3_bird', desc: '秋天過境的水鳥，肥。烹食的料（鮮、飽）。' },
-  s3_feather: { n: '水鳥羽毛', t: 'material', v: 1, w: 0, ic: 's3_feather', desc: '水鳥的翎羽，又直又硬。三根加一根柴在行囊裡做得成五支翎羽箭。' },
+  s3_feather: { n: '水鳥羽毛', t: 'material', v: 1, w: 0, ic: 's3_feather', desc: '水鳥的翎羽，又直又硬。三根加一根柴在背包裡做得成五支翎羽箭。' },
   s3_arrow: { n: '翎羽箭', t: 'tool', v: 1, w: 0, ic: 's3_arrow', desc: '水鳥翎羽做尾的箭，飛得直。帶在身上，用弓射出去一支少一支，每箭傷害 +25%。' }
 });
 Object.assign(SHL_DATA.ITEM_CLASS, { s3_chantui: 'herb', s3_snake_gall: 'herb', s3_xionghuang: 'herb', s3_snake_meat: 'crop', s3_bird: 'crop' });

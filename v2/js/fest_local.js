@@ -384,7 +384,7 @@ Object.assign(ODEF[O.FL_GUCAO], {
   use(x, y, k) {
     UI.choice('門口的蠱草', '門框邊掛著一把曬乾的蠱草，驅瘴那天每家都掛。屋裡的人都到村口燒藥去了。', [[`摘走這把蠱草${flDid('gc' + k) ? '（已經摘過了）' : ''}`, () => {
       if (flDid('gc' + k)) return log('這一把已經被你摘了。');
-      flMark('gc' + k); addItem('fl_gucao', 1); log('你把人家門口的蠱草摘了下來，塞進行囊。', 'crime'); crime('steal', { seenBy: spotted(), value: 2 }); UI.refresh();
+      flMark('gc' + k); addItem('fl_gucao', 1); log('你把人家門口的蠱草摘了下來，塞進背包。', 'crime'); crime('steal', { seenBy: spotted(), value: 2 }); UI.refresh();
     }], ['離開']]);
   },
   hint(k) { return { how: '撞上去', act: '摘蠱草', t: '', st: '人家的東西，摘了算偷', off: false }; }

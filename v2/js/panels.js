@@ -88,7 +88,7 @@ const qHTML = (text) => `<button class="qm" type="button" data-g="${GTIP.push([n
 const optHTML = (o) => `<button class="opt ${o.cls || ''}" type="button" data-act="${o.act}"${o.arg !== undefined ? ` data-arg="${o.arg}"` : ''}${o.dis ? ' disabled' : ''}><span>${o.label}</span>${o.extra ? `<em>${o.extra}</em>` : ''}</button>`;
 // whoHTML、interactPanel、tradePanel、giftPanel 在 panel_talk.js
 function itemInfo(I) { const a = []; if (I.dmg) a.push('傷害 ' + I.dmg.join('–')); if (I.armor) a.push('護甲 +' + I.armor); if (I.cap) a.push('負重 +' + I.cap); if (I.warm) a.push('禦寒 +' + I.warm); if (I.sat) a.push('飽食 +' + I.sat); if (I.heal) a.push('生命 +' + I.heal); if (I.fat) a.push('疲累 ' + (I.fat > 0 ? '+' : '') + I.fat); if (I.buff) a.push('行竊更不易被發現'); if (I.v) a.push('價值 ' + I.v); return a.join(' · '); }
-// 兩格面板（grid.js）：左邊你的行囊、右邊對方的東西。點一格選中，下方一條寫名稱與按鈕；雙擊或 Shift＋點＝直接做
+// 兩格面板（grid.js）：左邊你的背包、右邊對方的東西。點一格選中，下方一條寫名稱與按鈕；雙擊或 Shift＋點＝直接做
 const bagList = () => P.inv.filter(it => ITEMS[it.id].t !== 'quest');
 const bagMark = (it) => { const i = P.inv.indexOf(it); if (eqOn(i)) return 'E'; const b = barSlots().findIndex(s => s.k === 'item' && s.id === it.id); return b >= 0 ? String(b + 1) : ''; };   // 已裝備、技能欄第幾格
 const purseOf = (e) => (e.gold > 0 ? [{ id: 'gold', n: 1, purse: 1 }] : []);   // 錢袋：只看得出鼓不鼓（folk.js purseText）
@@ -109,7 +109,7 @@ function stealPanel(e) {
       const R = gridHTML(bagList(), { mark: bagMark });
       const btn = optHTML({ act: 'take', label: '下手', extra: '得手 ' + ch, cls: 'crime', dis: !it }) + optHTML({ act: 'back', label: '收手' });
       const bar = gbarHTML(it, btn, this.msg ? `<span class="bad">${esc(this.msg)}</span>` : it ? '' : (e.stoleDay === stealDay() ? HS.done + '。' : his.length ? '' : '對方身上沒有值得下手的東西。'));
-      return { title: `扒竊<small>${esc(eName(e))}</small>`, cls: 'g2w', body: `<p class="note warn tline">${note}</p>${g2HTML([esc(eName(e)) + '身上', '', L], ['你的行囊', '', R])}${bar}` };
+      return { title: `扒竊<small>${esc(eName(e))}</small>`, cls: 'g2w', body: `<p class="note warn tline">${note}</p>${g2HTML([esc(eName(e)) + '身上', '', L], ['你的背包', '', R])}${bar}` };
     },
     dbl() { this.on.take.call(this); },
     key(c) { return pairKey(this, c, [['h', this.mine()]]); },
@@ -124,7 +124,7 @@ function searchPanel(e) {
       const his = (e.gold > 0 ? [{ id: 'gold', n: e.gold }] : []).concat(e.inv), it = this.sel ? his[this.sel[1]] : null;
       const L = gridHTML(his, { act: 'pick', arg: (x, k) => 'h' + k, sel: (x) => it === x }), R = gridHTML(bagList(), { mark: bagMark });
       const btn = optHTML({ act: 'all', label: HS.search, extra: HS.searchNote, cls: 'crime' }) + optHTML({ act: 'back', label: '算了' });
-      return { title: `${HS.search}<small>${esc(eName(e))}</small>`, cls: 'g2w', body: `${g2HTML([esc(eName(e)) + '身上', '', L], ['你的行囊', '', R])}${gbarHTML(it, btn, his.length ? '' : '他身上什麼都沒有。')}` };
+      return { title: `${HS.search}<small>${esc(eName(e))}</small>`, cls: 'g2w', body: `${g2HTML([esc(eName(e)) + '身上', '', L], ['你的背包', '', R])}${gbarHTML(it, btn, his.length ? '' : '他身上什麼都沒有。')}` };
     },
     dbl() { this.on.all.call(this); },
     key(c) { return pairKey(this, c, [['h', (e.gold > 0 ? [1] : []).concat(e.inv)]]); },
@@ -175,12 +175,12 @@ function helpPages() {
         ['R', '鎮上歇一小時；鎮外露宿'], ['V', '上馬・下馬'], ['滾輪 / ＋ －', '縮放畫面']]],
       ['互動', [['F', '對面前的人或東西；沒有就撿腳下'], ['G', '只撿腳下的東西、作物'], ['E', '野外探查（1 小時）'],
         ['1 … 0', '撞人後選他頭上的按鈕'], ['Alt', '按住：看所有人的名牌'], ['Esc', '收選單、關面板；放棄做到一半的事']]],
-      ['面板', [['I', '行囊'], ['C', '角色・熟練'], ['H', '說明'], ['L', '訊息紀錄'], ['M', '大地圖'], ['J', '勢力'],
+      ['面板', [['I', '背包'], ['C', '角色・熟練'], ['H', '說明'], ['L', '訊息紀錄'], ['M', '大地圖'], ['J', '勢力'],
         ['1–9 / Enter', '面板裡選、用'], ['Tab / ← →', '換頁、換邊']], 1],
       ['戰鬥', [['Q', '動武：撞到誰都打（拿弓弩是射箭）'], ['Shift + 方向', '往那個方向打'], ['1–8', '用技能列那一格'], ['Z', '防禦'], ['X', '待機，喘口氣']]]])
       + '<p class="note">花時間的事（撬鎖、採集、撿柴…）頭上一圈填滿才算數。技能列上方那行小字說腳下能撿什麼、面前能做什麼；橘字是缺什麼、去哪弄。'
       + '<span class="hl-leg">訊息與對話裡的字色：<span class="hl-p"><i></i>人</span><span class="hl-d"><i></i>地方</span></span></p>'],   // 圖例（V2-ZF，hl.js）：跟上一行同一段，不多佔一格間距（1280×800 不能捲）
-    ['生活', kv([['飽食 · 疲累', '下方技能列兩側的量表。餓了在行囊選食物按「吃」；太累要睡覺'],
+    ['生活', kv([['飽食 · 疲累', '下方技能列兩側的量表。餓了在背包選食物按「吃」；太累要睡覺'],
       ['睡覺', `到${nm('hy_inn')}找${inn}「住一晚」（${INN.rest} 兩起），睡客房的床到天亮，生命回滿、疲累歸零。也能喝碗熱湯`],
       ['買賣', '撞店主點頭上的「買賣」。每家店有營業時段，打烊了滑鼠移到店主或店門上看幾點開門。店只收自己那一類的貨，議價熟練與口才讓價錢好一些'],
       ['委託', `${nm('hy_board')}門口的委託榜隨時能看，揭榜與交差要在 ${hh(Q_HOURS[0])}–${hh(Q_HOURS[1])}。接下的委託列在狀態卡下面`],
@@ -202,7 +202,7 @@ function helpPages() {
       ['看敵人', [['白爪', '普攻'], ['黃！', '蓄力，下一手必重擊：防禦或走開'], ['紅！', '重擊'], ['血滴', '流血（紅）・吸血（紫）・毒（綠）'], ['盾', '防禦'], ['紫圈', '要唸咒'], ['星星', '失衡']]],
       ['光環', [['紫', '唸咒，填滿就施術'], ['橘', '蓄力，填滿就重擊'], ['打斷', '填滿前打到失衡就斷；盾擊必斷，首領身上其他招五成']]],
       ['後搖', [['100', '走一格、普攻'], ['80', '防禦'], ['70', '道具'], ['60', '待機']]]])
-      + `<p class="note">後搖越長，敵人越常出手。技能列在角色面板（C）的熟練頁放上／拿下；符、藥、食物在行囊選了按「放上技能列」。弓弩點 ${BOW_RANGE} 格內的敵人就射。</p>`],
+      + `<p class="note">後搖越長，敵人越常出手。技能列在角色面板（C）的熟練頁放上／拿下；符、藥、食物在背包選了按「放上技能列」。弓弩點 ${BOW_RANGE} 格內的敵人就射。</p>`],
     ['暗的一面', kv([['下手', '撞人點最後一顆「下手」展開第二排：扒竊（每人每天一次）、威嚇、動手、下藥（要蒙汗藥）'],
       ['撬鎖', '上鎖的門與箱子要開鎖針，鎖分 1–4 級，滑鼠移上去看等級；失手可能折斷開鎖針'],
       ['偷', '拿別人家箱櫃裡、田裡的東西都算偷'],
@@ -215,16 +215,16 @@ function helpPages() {
       ['暗買主', '在黑攤成交兩次後，攤主會告訴你夜裡棚戶窄巷有人收貨，價錢比黑攤好'],
       ['貨郎', '野外地點偶爾有挑擔的貨郎（白天、天氣不壞時），誰的生意都做、不報官，只是貴']])],
     ['古窯', kv([['進去', '亂葬古窯在鎮外，走上大窯的窯口'],
-      ['照明', `裡頭漆黑，沒光只看得見身邊兩格。提燈與燈油（${nm('hy_market')}有賣）或柴＋火折子做的火把，在行囊裡選「點燈」「點火把」`],
+      ['照明', `裡頭漆黑，沒光只看得見身邊兩格。提燈與燈油（${nm('hy_market')}有賣）或柴＋火折子做的火把，在背包裡選「點燈」「點火把」`],
       ['每天換', '06:00 換一座，同一天進去路一樣；打過的不回來'],
       ['兩層', `${GY.floorNames.join('、')}，走上樓梯上下；回到入口的樓梯可以撤出`],
       ['陷阱', '走著可能察覺陷阱；察覺了撞上去拆，或繞開'],
       ['窯裡的東西', '異樣與事件、舊火塘（歇腳、生火、睡）、礦脈與骨粉堆（挖）、寶箱'],
-      ['回程卷軸', `${nm('hy_market')}有賣，在行囊裡「讀」，讀完回到窯口外；被打斷要重讀`]])],
+      ['回程卷軸', `${nm('hy_market')}有賣，在背包裡「讀」，讀完回到窯口外；被打斷要重讀`]])],
     ['製作與術', kv([['打造', `${nm('hy_smith')}的鐵砧、鍛爐`], ['煉藥', `${nm('hy_apoth')}的桌子；營火邊也行（要行腳藥爐）`],
       ['烹食', `${nm('hy_inn')}的爐子、營火（番薯直接丟進營火烤）`], ['皮件', `${nm('hy_leather')}的皮架與鞣皮桶（要皮匠行的皮匠）`],
       ['畫符', `${nm('hy_shrine')}的香案，或帶著符筆匣`], ['借用', '店裡的工作台要開門、店主在才借得到，滑鼠移上去看'],
-      ['學術', `${Object.entries(ZHU_TEACH).map(([d, ids]) => who(d) + '教' + ids.map(i => SP[i].name).join('、')).join('，')}（撞他按「請教」）；殘卷、殘頁在行囊裡「研讀」`],
+      ['學術', `${Object.entries(ZHU_TEACH).map(([d, ids]) => who(d) + '教' + ids.map(i => SP[i].name).join('、')).join('，')}（撞他按「請教」）；殘卷、殘頁在背包裡「研讀」`],
       ['氣', '學會第一個祝或咒才有。角色面板的「術」頁可以打坐、把術放上技能列']])],
     ['紅霧與侵蝕', kv([['紅霧潮', '吹了兩天以上的西風就起紅霧：前兆一天（傍晚西邊的天發紅、鎮上的人會提），來襲最多三天，過後兩天。一年最多四次'],
       ['看天色', '鎮外按 R 露宿選單裡「看天色」；野營 50 起看得出紅霧潮、颶風這類大變天的前兆'],
@@ -238,7 +238,7 @@ function helpPages() {
       ['節慶', '十二神祭、窯神祭、山神祭、關前祭、歲除、新正、神墜日、放燈夜。日期旁會標節名，廣場擺供桌（上供、幫忙）與祭攤；有些店休市。每個節在哪裡過、能做什麼看「歲時」頁'],
       ['獸潮', '前一天鎮上會有人說。獸潮那幾天野外的獸變多、藥水漲價'],
       ['鎮上的動靜', '鎮上偶爾出事：遭賊、打架、走水、缺藥、糧荒、墳地鬧屍、颶風寒流之後的善後……下方狀態牌多一塊「鎮上：…」，滑過去看說明。頭上有黃「！」的人撞上去就能處理，按鈕上寫著成數；沒人管的到期會漲價、少上架、店關門，鎮上對你的好感也會掉']])],
-    ['行會的活', kv([['行醫', `懸壺社。${nm('hy_apoth')}、渡陰關藥攤開門時有病人坐著或躺著；撞病人看症狀（不到藥師重症只看到「？」），社徒以上從行囊挑藥餵（半小時）。對症收診金、聲望與醫名，不對症人走藥也沒了。藥師每天能買一份藥鋪留的稀有藥材`],
+    ['行會的活', kv([['行醫', `懸壺社。${nm('hy_apoth')}、渡陰關藥攤開門時有病人坐著或躺著；撞病人看症狀（不到藥師重症只看到「？」），社徒以上從背包挑藥餵（半小時）。對症收診金、聲望與醫名，不對症人走藥也沒了。藥師每天能買一份藥鋪留的稀有藥材`],
       ['探脈', '窯幫把頭以上。撞赤石廢礦的岩壁（兩小時）：成了岩壁一閃變成礦點，十日後枯竭（窯頭二十日）；同一帶五日一次。窯頭可以把礦脈位置賣回窯幫'],
       ['設陷・追獵', '山獵盟獵手以上：踩到夾子的野獸站不穩；在獸跡選「追獵」，地上出現一串腳印，跟到盡頭牠還沒發覺，先打就是伏擊。異獸必取內丹。老獵能留陷（隔天收生肉、獸皮，兩日不收就沒了）、問獸潮'],
       ['軍械・落款', '洪爐會。行會面板切換落款：不落款店家只出八成，有匠印的良品在鐵鋪多一成（格子左下的紅印）。匠徒學制式刀槍（一爐三件），渡陰關軍械坊照官單收；爐匠接軍械差事送過去'],

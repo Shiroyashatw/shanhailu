@@ -1,4 +1,4 @@
-// V2-UB：格子式的行囊、買賣、箱子（grid.js）。用法：node v2/tests/grid.js
+// V2-UB：格子式的背包、買賣、箱子（grid.js）。用法：node v2/tests/grid.js
 const { chromium } = require('playwright');
 const path = require('path');
 (async () => {
@@ -12,11 +12,11 @@ const path = require('path');
   const cell = (pre) => `#panel .gc[data-arg="${pre}"]`;
   await ev(() => { newGame(); closePanel(); S.t = 1440 + 600; P.gold = 100; P.inv = []; P.sat = 40; addItem('bread', 3); addItem('herb_zx', 2, 1); addItem('herb_zx', 1, 'star'); addItem('saber', 1); equip('saber'); refreshHUD(); });
 
-  // 行囊：全是格子、沒有清單列；記號（E、贓物紅點）；選中出動作列；方向鍵移動；雙擊吃掉食物
+  // 背包：全是格子、沒有清單列；記號（E、贓物紅點）；選中出動作列；方向鍵移動；雙擊吃掉食物
   await ev(() => invPanel());
   const inv = await ev(() => ({ cells: panelEl.querySelectorAll('.grid .gc[data-g]').length, rows: panelEl.querySelectorAll('.it').length, e: panelEl.querySelector('.gc .mk') && [...panelEl.querySelectorAll('.gc .mk')].map(x => x.innerHTML).join(), acts: panelEl.querySelectorAll('.gbar .opt').length }));
-  ok(inv.cells === 4 && inv.rows === 0 && /E/.test(inv.e) && /data-m="1"/.test(inv.e) && /data-m="star"/.test(inv.e) && inv.acts === 0, '行囊不是格子或記號不對（贓物與天星貨要各一格） ' + JSON.stringify(inv));
-  ok(await inView(), '行囊超出 1280×800');
+  ok(inv.cells === 4 && inv.rows === 0 && /E/.test(inv.e) && /data-m="1"/.test(inv.e) && /data-m="star"/.test(inv.e) && inv.acts === 0, '背包不是格子或記號不對（贓物與天星貨要各一格） ' + JSON.stringify(inv));
+  ok(await inView(), '背包超出 1280×800');
   ok(await ev(() => { PANEL.sel = invKey(P.inv.find(i => i.st === 'star')); renderPanel(); const t = panelEl.querySelector('.gbar').textContent; PANEL.sel = null; renderPanel(); return t.includes('天星貨') && t.includes(MARK_FADE + ' 天後淡掉'); }), '選中那一條沒寫記號與淡掉的天數');
   const bk = await ev(() => invKey(P.inv.find(i => i.id === 'bread')));
   await p.click(cell(bk)); await p.waitForTimeout(450);
@@ -43,7 +43,7 @@ const path = require('path');
   g0 = await ev(() => P.gold);
   await p.dblclick(cell('s' + sl.i)); await p.waitForTimeout(100);
   ok(sl.price > 0 && await ev(() => P.gold) === g0 + sl.price && await ev(() => countItem('saber')) === 0, '雙擊沒賣掉一個');
-  ok(await ev(() => panelEl.querySelectorAll('.g2 section:last-child .gc[data-g]').length === bagList().length && !panelEl.querySelector('.gc.sel')), '賣完行囊格子沒跟著變');
+  ok(await ev(() => panelEl.querySelectorAll('.g2 section:last-child .gc[data-g]').length === bagList().length && !panelEl.querySelector('.gc.sel')), '賣完背包格子沒跟著變');
   await p.keyboard.press('Escape');
 
   // 箱子：選中拿走、選中放入一個

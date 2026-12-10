@@ -58,7 +58,7 @@ const SHOT = '/tmp/v2ja'; fs.mkdirSync(SHOT, { recursive: true });
     const g = who('zx_toll1'); g.x = 93; g.y = 38; P.x = 91; P.y = 40;
     window.ZX_ROLL = 0.01; window.ACT_FAST = false; FLOATS.length = 0;
     const moved = tryMove(-1, 0); window.ZX_ROLL = null;
-    ok(moved === false && P.x === 91 && ACT && ACT.label === '翻行囊', '東口關沒有攔下來翻擔子 ' + [P.x, ACT && ACT.label]);
+    ok(moved === false && P.x === 91 && ACT && ACT.label === '翻背包', '東口關沒有攔下來翻擔子 ' + [P.x, ACT && ACT.label]);
     ok(Math.abs(g.x - P.x) + Math.abs(g.y - P.y) === 1, '守卒沒有橫身擋路 ' + [g.x, g.y]);
     out.g = [g.x, g.y];
     return { fail, out };

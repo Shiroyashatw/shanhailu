@@ -183,7 +183,7 @@ function oreMiniDots() {
   return out;
 }
 
-/* ---------- 行囊圖示（16×16）：三種不同的形，配色跟地圖上的礦一樣 ---------- */
+/* ---------- 背包圖示（16×16）：三種不同的形，配色跟地圖上的礦一樣 ---------- */
 const ORE_ICONS = {
   ore_fe: { palette: Object.assign({}, ORE_PAL.fe), rows: [
     '................',

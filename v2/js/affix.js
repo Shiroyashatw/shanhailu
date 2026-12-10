@@ -74,7 +74,7 @@ KILL_HOOKS.push((e) => { if (e.k === 'mon' && uniqueOn('kill_heal') && P.hp > 0)
 // 山海骨符與遺物：撤退率 +25%。第二版沒有撤退擲骰，換成甩掉追兵：看不到你之後放棄的時間少四分之一（beast.js LOST）
 { const MT0 = monTurn; monTurn = function (e) { if (e.aw && !e.dun && e.seen !== undefined && S.t - e.seen > LOST * 0.75 && uniqueOn('sure_retreat')) e.seen = S.t - LOST - 1; return MT0(e); }; }
 
-/* ---------- 舊存檔：裝備格沒有 P.eqa、P.eql，照行囊裡同一品級的那件補上落款 ---------- */
+/* ---------- 舊存檔：裝備格沒有 P.eqa、P.eql，照背包裡同一品級的那件補上落款 ---------- */
 { const LS0 = loadState; loadState = function (o) {
   const r = LS0(o);
   if (r && !P.eqa) { P.eqa = {}; P.eql = {}; for (const s of EQ_SLOTS) if (P.eq[s]) { const it = P.inv.find(x => x.id === P.eq[s] && gradeOf(x) === eqQ(s) && !x.u); P.eql[s] = (it && it.lk) || 0; } }
@@ -91,7 +91,7 @@ function identDone(it) {
   UI.float(P.x, P.y, afName(it), gradeOf(it) === 'legend' ? '#ffb040' : gradeOf(it) === 'rare' ? '#c79bff' : '#8ac8ff');
   if (typeof sfx === 'function') sfx('up');
 }
-// 行囊裡點「鑑定」：跑條（翻來覆去地看），半小時，鑑物 +8
+// 背包裡點「鑑定」：跑條（翻來覆去地看），半小時，鑑物 +8
 function selfIdent(idx) {
   const it = P.inv[idx]; if (!it || !it.u) return;
   const need = idNeed(it);
@@ -119,7 +119,7 @@ function identPanel(e) {
       const L = P.inv.filter(x => x.u);
       const g = gridHTML(L, { act: 'pay', arg: (x) => P.inv.indexOf(x), br: (x) => idFee(x), no: (x) => idFee(x) > P.gold, tip: (x) => `付 ${idFee(x)} 兩請掌櫃鑑定`, rows: 2 });
       const d = this.got.length ? `<h3>剛鑑定的</h3>${gridHTML(this.got, { rows: 1 })}` : '';
-      return { title: `請掌櫃鑑定<small>銀兩 ${P.gold}</small>`, body: `${L.length ? g : '<div class="empty">身上沒有未鑑定的東西了。</div>'}${d}<p class="note">點一件付錢。良品 4、稀有 12、傳奇 30 兩；天星聲望 25 以上半價。鑑物熟練夠的話也可以在行囊裡自己看。</p>` };
+      return { title: `請掌櫃鑑定<small>銀兩 ${P.gold}</small>`, body: `${L.length ? g : '<div class="empty">身上沒有未鑑定的東西了。</div>'}${d}<p class="note">點一件付錢。良品 4、稀有 12、傳奇 30 兩；天星聲望 25 以上半價。鑑物熟練夠的話也可以在背包裡自己看。</p>` };
     },
     on: { pay(i) {
       const it = P.inv[+i]; if (!it || !it.u) return;

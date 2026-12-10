@@ -33,7 +33,7 @@ const path = require('path');
     ok(S.log.some(l => l.t.includes('肚子咕嚕')), '沒有腹疾的預兆');
     reset(); roll = 0.26; P.sat = 70; use('meat'); ok(!sickHas('fuji'), '擲 0.26 > 25% 不該得腹疾');
     reset(); roll = 0; use('bread'); ok(!sickHas('fuji'), '吃乾餅（熟食）不該得腹疾');
-    ok(itemActs({ id: 'meat', n: 1 }).some(a => a[1] === '生吃'), '生肉在行囊沒有「生吃」');
+    ok(itemActs({ id: 'meat', n: 1 }).some(a => a[1] === '生吃'), '生肉在背包沒有「生吃」');
 
     // 3. 戰後生命低於四成：12 小時內沒處理得化膿；用了金創藥水不得
     reset(); P.sick.fh = maxHp(); P.hp = Math.floor(maxHp() * 0.3); sickTick({}); ok(!!P.sick.wound, '打完生命低於四成應記傷口');

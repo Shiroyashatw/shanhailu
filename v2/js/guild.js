@@ -77,7 +77,7 @@ function guildPerks(f) {
 const allPerks = () => [].concat(...guildIn().map(guildPerks));
 const itemsTxt = (o) => Object.keys(o).map(k => ITEMS[k].n + ' ×' + o[k]).join('、');
 const lackOf = (o) => Object.keys(o).filter(k => countItem(k) < o[k]).map(k => `${ITEMS[k].n} ${countItem(k)}/${o[k]}`).join('、');
-// shortcut: 行囊格子沒有「誰做的」欄位，只記做過幾份；自己做的賣掉再買店裡的，還是算得進去。物品有實例欄位（品級）時改記在物品上
+// shortcut: 背包格子沒有「誰做的」欄位，只記做過幾份；自己做的賣掉再買店裡的，還是算得進去。物品有實例欄位（品級）時改記在物品上
 const madeOf = (id) => Math.min(countItem(id), (P.made || {})[id] || 0);
 
 /* ---------- 好處接到別的系統 ---------- */

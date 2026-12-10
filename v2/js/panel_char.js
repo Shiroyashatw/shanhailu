@@ -1,5 +1,5 @@
 'use strict';
-/* 行囊、角色兩個面板（快捷鍵 I、C）。規則在 char.js，這裡只畫。 */
+/* 背包、角色兩個面板（快捷鍵 I、C）。規則在 char.js，這裡只畫。 */
 const STAGE_C = { yellow: '#f2d45c', orange: '#f0a04b', red: 'var(--danger)' };
 const FAVOR_C = { hate: 'var(--danger)', cold: '#f0a04b', known: 'var(--good)', kin: 'var(--good)', grace: 'var(--accent)' };   // 地方好感的檔：仇視紅、冷淡橙、生面白、熟面以上綠、恩人金
 const LOAD_C = ['var(--good)', 'var(--paper)', '#f2d45c', 'var(--danger)'];   // 輕快綠、平常白、沉重黃、蹣跚紅

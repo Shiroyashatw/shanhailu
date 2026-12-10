@@ -1,9 +1,9 @@
 'use strict';
-/* V2-V 戰鬥裡的道具：淬毒油塗刃、捕獸夾、撒敵的藥（軟筋散、斷腸散），還有行囊裡「使用」符筆匣＝畫符。
+/* V2-V 戰鬥裡的道具：淬毒油塗刃、捕獸夾、撒敵的藥（軟筋散、斷腸散），還有背包裡「使用」符筆匣＝畫符。
  * 舊版位置：淬毒油 js/game.js useItem 的 coat 與 oilHit；捕獸夾 js/game.js track、js/dun.js（DUN_MON.trapSteps、trapHp）；
  * 撒敵 js/game.js useItem 的 throw 與 medHit（craft_data.js USE.throwHit、r_ruanjin、r_dc 的 hit）。 */
 
-/* ---------- 物品：行囊按鈕的字（verb）、說明；兩種撒敵的藥（舊版只有圖譜，成品是無名的「散」，這裡收成固定物品，同 hand.js 的 r_mh） ---------- */
+/* ---------- 物品：背包按鈕的字（verb）、說明；兩種撒敵的藥（舊版只有圖譜，成品是無名的「散」，這裡收成固定物品，同 hand.js 的 r_mh） ---------- */
 Object.assign(ITEMS.poison_oil, { verb: '塗刃', desc: '抹在主手的兵刃上：接下來 3 次命中都讓敵人中毒（3 息）。' });
 Object.assign(ITEMS.trap, { verb: '下夾子', desc: '放在腳下或面前一格。野獸踩到會被夾住 3 手、少一成半生命，夾子用一次就壞。也能在獸跡旁先下。' });
 Object.assign(ITEMS.fubi, { verb: '畫符', desc: '帶在身上，野外也能畫符（3 格）。' });

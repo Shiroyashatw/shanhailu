@@ -162,7 +162,7 @@ function tdGlow(x, y, now, kind) {
   const c = fire ? '255,150,60' : '250,210,110', a = fire ? .35 : .4, gr = vg.createRadialGradient(cx, cy, 0, cx, cy, r); gr.addColorStop(0, `rgba(${c},${a})`); gr.addColorStop(1, `rgba(${c},0)`);
   vg.globalCompositeOperation = 'lighter'; vg.fillStyle = gr; vg.fillRect(cx - r, cy - r, r * 2, r * 2); vg.globalCompositeOperation = 'source-over';
 }
-// 霧浸神骨（V2-UF）的圖示：一般神骨的圖蓋一層紅（跟神骨碎片在行囊裡分得開）
+// 霧浸神骨（V2-UF）的圖示：一般神骨的圖蓋一層紅（跟神骨碎片在背包裡分得開）
 { const I0 = itemIcon16; itemIcon16 = function (id) {
   if (id !== 'td_bone' || ICON16.has(id)) return I0(id);
   const s = I0('bone_relic'), [c, g] = mkc(s.width, s.height); g.drawImage(s, 0, 0);

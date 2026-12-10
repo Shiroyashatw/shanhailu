@@ -100,7 +100,7 @@ function questTake(q, giver) {
     P.gold -= q.deposit; addItem('parcel', 1);
   }
   q.status = 'active'; q.taken = day(); q.fm = questMult(q);
-  log('接下委託：' + q.title + (q.due ? '（第 ' + q.due + ' 日前）' : '') + (q.kind === 'deliver' ? '，押金 ' + q.deposit + ' 兩，包裹收進行囊' : ''));
+  log('接下委託：' + q.title + (q.due ? '（第 ' + q.due + ' 日前）' : '') + (q.kind === 'deliver' ? '，押金 ' + q.deposit + ' 兩，包裹收進背包' : ''));
   UI.refresh();
 }
 function questClaim(q, giver) {

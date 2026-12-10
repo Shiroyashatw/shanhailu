@@ -38,7 +38,7 @@ const SHOT = process.env.SHOT || '/tmp/v2v/'; fs.mkdirSync(SHOT, { recursive: tr
     const i1 = barSlots().findIndex(s => s.id === 'fu_dingpo'); ok(i1 >= 0, '定魄符放不進技能列');
     ok(useSlot(i1) === 'done' && countItem('fu_dingpo') === 0 && lastLog().includes('失去平衡'), '畫的定魄符在戰鬥裡用不了 ' + lastLog());
 
-    // 2. 器具條件：沒有符筆匣不能在野外畫；有就能；符筆匣在行囊裡「畫符」開面板；不會的符譜不悟出也要對上才行
+    // 2. 器具條件：沒有符筆匣不能在野外畫；有就能；符筆匣在背包裡「畫符」開面板；不會的符譜不悟出也要對上才行
     arena(); for (const k in mats) addItem(k, mats[k]);
     c = craftNew('fu', 'pack'); craftFill(c, 'r_dingpo'); ok(craftPlan(c).why.some(w => w.includes('符筆匣')) && !craftMake(c), '沒有符筆匣也能畫');
     addItem('fubi', 1); ok(!craftStation(craftNew('fu', 'pack')).why, '有符筆匣還不能畫');

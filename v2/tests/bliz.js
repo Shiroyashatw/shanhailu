@@ -1,6 +1,6 @@
 // V2-SA 暴風雪與雪封：排程（種子＋年份、冬第 8–28 日、0–2 次、不撞颶風寒流）、blizLastWinter；
 // 來襲（天況、寒意、腳程、迷路、生火、乘黃車、雪堆鏟開、店收攤、路人、客棧、狼、露宿凍傷、視野）；
-// 過後（積雪、腳印、追蹤、冰面與裂冰、城牆邊不結冰、凍僵的旅人救／收屍／翻行囊、鏟雪、屋頂壓塌、價錢）；溪口村不受影響；
+// 過後（積雪、腳印、追蹤、冰面與裂冰、城牆邊不結冰、凍僵的旅人救／收屍／翻背包、鏟雪、屋頂壓塌、價錢）；溪口村不受影響；
 // 雪封（起事條件、雪牆、挖路、人龍、粥棚排隊、扛糧、捐吃食、救獵戶、災財、偷糧倉、斷糧死人、結局與世間誌）；存讀檔；截圖
 const { chromium } = require('playwright');
 const url = 'file://' + require('path').resolve(__dirname, '../index.html');
@@ -168,7 +168,7 @@ const SHOT = require('path').resolve(__dirname, '../../shots');
   });
   await shot('bz05_after_ice');
 
-  // 5. 凍僵的旅人：救（驅寒湯＋柴，一小時）；隔天成了屍首：收屍、翻行囊（盜屍）
+  // 5. 凍僵的旅人：救（驅寒湯＋柴，一小時）；隔天成了屍首：收屍、翻背包（盜屍）
   await ev(() => {
     T.peace(); const b = bzS(); bzSync();
     T.ok(b.tr.length >= 1 && b.tr.length <= 3, '凍僵的旅人人數不對 ' + b.tr.length);
@@ -190,7 +190,7 @@ const SHOT = require('path').resolve(__dirname, '../../shots');
     const b = bzS(); if (b.tr.length < 2) { const t0 = b.tr[0], at = [3, 2, 4, 5, -2, -3, -4, 6].map(d => [t0.x + d, t0.y]).find(([x, y]) => inb(x, y) && !OB[K(x, y)] && !NODE_AT[K(x, y)] && passable(x, y) && !entAt(x, y)) || [t0.x + 3, t0.y]; b.tr.push({ m: 'wild', x: at[0], y: at[1], st: 'alive', born: SHL_TIME.wdayOf(S.t) }); }   // 補的第二個旅人要放在空格上（屍首擺不上有東西的格子）
     const t = b.tr.find(q => q.st === 'alive'); t.born = SHL_TIME.wdayOf(S.t) - 1; bzSync(); bzSync();
     T.ok(t.st === 'dead' && OB[K(t.x, t.y)] === O.BZ_FROZEN, '隔天沒成屍首 ' + t.st + ' ' + OB[K(t.x, t.y)]);
-    T.ok(objHint(K(t.x, t.y)).act === '收屍或翻行囊', '屍首提示不對');
+    T.ok(objHint(K(t.x, t.y)).act === '收屍或翻背包', '屍首提示不對');
     T.stand(...[[2, 1], [-2, 1], [2, -1], [-2, -1], [1, 2]].map(([a, c]) => [t.x + a, t.y + c]).find(([a, c]) => passable(a, c) && !entAt(a, c))); window.__corpse = [t.x, t.y]; return T.out();
   });
   await shot('bz07_frozen_corpse');
@@ -198,9 +198,9 @@ const SHOT = require('path').resolve(__dirname, '../../shots');
     const b = bzS(), t = b.tr.find(q => q.st === 'dead'), k = K(t.x, t.y), g0 = P.gold;
     bzCorpse(k); T.ok(HEAD && HEAD.opts && HEAD.opts.length === 3, '屍首選單不對');
     // 沒人看見：不記善惡
-    const far = S.ents.filter(e => e.k === 'npc' && !e.dead && mdist(e, P) <= 34); for (const e of far) e.x += 60;   // 翻行囊要過 20 回合：12 格外的人走得回來
+    const far = S.ents.filter(e => e.k === 'npc' && !e.dead && mdist(e, P) <= 34); for (const e of far) e.x += 60;   // 翻背包要過 20 回合：12 格外的人走得回來
     T.ok(!witnesses().length, '屍首旁邊還有人'); const k0 = P.karma; HEAD.opts[1].fn();
-    T.ok(t.st === 'looted' && P.gold > g0 && OB[k] !== O.BZ_FROZEN, '翻行囊沒成 ' + t.st);
+    T.ok(t.st === 'looted' && P.gold > g0 && OB[k] !== O.BZ_FROZEN, '翻背包沒成 ' + t.st);
     T.ok(P.karma === k0, '沒人看見翻屍也扣了善惡 ' + (P.karma - k0));
     T.ok(DEED_N.bz_rifle === '翻屍' && DEED.bz_rifle.base < DEED[deedOf(1)].base && !DEED.bz_rifle.charge, '翻屍不比盜墓輕');
     // 有人看見：記「翻屍」，扣得比盜墓少；收屍是善行

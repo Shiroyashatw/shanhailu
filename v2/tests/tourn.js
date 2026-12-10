@@ -48,7 +48,7 @@ const SHOT = '/tmp/v2hb'; fs.mkdirSync(SHOT, { recursive: true });
     const sp = L.find(([it]) => it.id === 'spear'); ok(tnSubmit(sp[1]).includes('良品'), '凡品沒被預審擋下');
     const g0 = P.gold, sb = tnEntries(tnNow()).find(([it]) => it.id === 'saber' && it.lk === 1);
     ok(tnSubmit(sb[1]).includes('交給主辦') && P.gold === g0 - 5 && tnNow().mine && tnNow().mine.lk === 1, '交件沒成或沒收 5 兩');
-    ok(!countItem('saber', 'legend') || countItem('saber', 'legend') === 1, '交出去的那把還在行囊');
+    ok(!countItem('saber', 'legend') || countItem('saber', 'legend') === 1, '交出去的那把還在背包');
     ok(tnScore(tnNow().mine, 50) >= 70 + 20 + 3 - 5, '評分沒算品級、用料、匠印 ' + tnScore(tnNow().mine, 50));
     out.score = tnScore(tnNow().mine, 50);
     // 打開報名榜的小選單

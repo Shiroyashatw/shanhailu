@@ -1,4 +1,4 @@
-// V2-KB：押前線。行囊封存、發制式裝備、三波照舊版的日子與敵人、每波前補滿、打起來不能退、一天兩餐、同袍死了隔天多一座新墳、
+// V2-KB：押前線。背包封存、發制式裝備、三波照舊版的日子與敵人、每波前補滿、打起來不能退、一天兩餐、同袍死了隔天多一座新墳、
 // 期滿放人通緝歸零、留下入伍；逃離前線成逃犯、再被捕判斬；死在前線是結局。用法：node v2/tests/front.js [截圖資料夾]
 const { chromium } = require('playwright');
 const path = require('path');
@@ -28,7 +28,7 @@ const path = require('path');
     window.FRONT_DIE = 0;
   });
 
-  // 1. 押到前線：新地圖、行囊封存、發短刃木盾皮甲與四瓶金創藥、六個同袍、伍長與醫官、看不到出口
+  // 1. 押到前線：新地圖、背包封存、發短刃木盾皮甲與四瓶金創藥、六個同袍、伍長與醫官、看不到出口
   await run(() => {
     const fail = [], out = {}, ok = (c, m) => { if (!c) fail.push(m); };
     const F = toFront();
@@ -36,7 +36,7 @@ const path = require('path');
     ok(mapId() === 'front' && F && F.days === 10, '沒押到前線');
     ok(out.arrive.waves.map(w => w.join(':')).join() === '3:17,6:17,9:17', '三波的日子不對 ' + JSON.stringify(out.arrive.waves));
     ok(['blade_short', 'buckler', 'leather'].every(id => Object.values(P.eq).includes(id)) && P.inv.find(i => i.id === 'pot_hp' && i.fr).n === 4, '制式裝備不對');
-    ok(F.stash.inv.some(i => i.id === 'pick') && !P.inv.some(i => i.id === 'pick'), '行囊沒封存');
+    ok(F.stash.inv.some(i => i.id === 'pick') && !P.inv.some(i => i.id === 'pick'), '背包沒封存');
     ok(S.ents.filter(e => DEF[e.def] && DEF[e.def].frm).length === 6 && S.ents.some(e => e.def === 'fr_wu') && S.ents.some(e => e.def === 'fr_med'), '營裡的人不對');
     ok(!(MAPS.front.exits || []).length && OB[K(55, 2)] === O.FR_MIST && GR[K(55, 20)] === G.FRTRENCH && passable(55, 20) && OB[K(55, 24)] === 0 && OB[K(54, 24)] === O.FR_PALI, '地圖的擺設不對');
     // 制式裝備丟不掉
@@ -83,7 +83,7 @@ const path = require('path');
     return { fail, out };
   });
   await shot('前線_同袍的新墳');
-  // 4. 第二、三波（第二波遠征亡卒＋窯屍、第三波紅霧妖＋遠征亡卒）、期滿放人、通緝歸零、拿回行囊、伍長問去留
+  // 4. 第二、三波（第二波遠征亡卒＋窯屍、第三波紅霧妖＋遠征亡卒）、期滿放人、通緝歸零、拿回背包、伍長問去留
   await run(() => {
     const fail = [], out = {}, ok = (c, m) => { if (!c) fail.push(m); };
     const F = lawSt().front; out.waves = [];
@@ -94,7 +94,7 @@ const path = require('path');
     }
     ok(out.waves.join() === 'corpse+soldier_dead,soldier_dead+wraith', '後兩波的敵人不對 ' + out.waves);
     ok(F.done && !lawSt().case && lawSt().w === 0 && P.wanted === 0 && S.t >= F.end, '期滿沒放人或通緝沒歸零');
-    ok(P.inv.some(i => i.id === 'pick') && !P.inv.some(i => i.fr) && PANEL && panelEl.textContent.includes('留下入伍'), '行囊沒還或沒問去留');
+    ok(P.inv.some(i => i.id === 'pick') && !P.inv.some(i => i.fr) && PANEL && panelEl.textContent.includes('留下入伍'), '背包沒還或沒問去留');
     out.graves = F.graves.length; out.mates = S.ents.filter(e => DEF[e.def] && DEF[e.def].frm).length;
     ok(out.graves >= 2 && out.mates === 6 - out.graves, '新墳和同袍數對不上');
     const w = S.ents.find(e => e.def === 'fr_wu'); P.x = w.x; P.y = w.y + 1; unstick(); UI.refresh();
@@ -109,7 +109,7 @@ const path = require('path');
     return { fail, out };
   });
 
-  // 5. 逃離前線：成逃犯、行囊沒了、回到官道；再被捕判斬
+  // 5. 逃離前線：成逃犯、背包沒了、回到官道；再被捕判斬
   await run(() => {
     const fail = [], out = {}, ok = (c, m) => { if (!c) fail.push(m); };
     toFront(); frontDesert();

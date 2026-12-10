@@ -93,7 +93,7 @@ const path = require('path');
     fresh(); spot(); addItem('wood', 5); addItem('bread', 2);
     const e1 = foe('bandit', 1); e1.aw = 1; ok(inFight(), '沒進打鬥');
     const dc0 = dodgeChance(); learn('fuz_xie'); skUse('fuz_xie');
-    ok(!countItem('wood') && S.gitems.some(g => g.id === 'wood' && g.x === P.x), '卸擔：行囊沒放到地上');
+    ok(!countItem('wood') && S.gitems.some(g => g.id === 'wood' && g.x === P.x), '卸擔：背包沒放到地上');
     ok(Math.abs(dodgeChance() - dc0 - 0.1) < 1e-6, '卸擔：閃避沒 +10%');
     ok(skWhy('fuz_xie'), '卸擔可以連用');
     learn('shuo_xu'); window.XZ_ROLL = 0; e1.bar = 50; xzXu({ tgt: e1 });

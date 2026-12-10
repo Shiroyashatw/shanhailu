@@ -595,7 +595,7 @@ function frontRelease() {
   if (typeof frontDone === 'function') frontDone();
   save(); UI.refresh();
 }
-// 逃離前線：成了逃犯、再被捕判斬；封存的行囊帶不走，制式裝備留在身上（舊版取值）
+// 逃離前線：成了逃犯、再被捕判斬；封存的背包帶不走，制式裝備留在身上（舊版取值）
 function frontDesert() {
   const s = lawSt(), F = s.front; if (!F || F.done) return;
   if (F.on) return log(LAWS.front.noRetreat, 'bad');

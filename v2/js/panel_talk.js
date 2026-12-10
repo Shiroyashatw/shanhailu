@@ -140,7 +140,7 @@ function interactPanel(e, line) {
 }
 UI.interact = (e) => interactPanel(e);
 
-/* ---------- 交易：左邊你的行囊、右邊店的貨，每格右下角是價錢（grid.js） ---------- */
+/* ---------- 交易：左邊你的背包、右邊店的貨，每格右下角是價錢（grid.js） ---------- */
 const pct = (x) => { const v = Math.round(x * 100); return v < 0 ? '−' + -v + '%' : v > 0 ? '+' + v + '%' : '±0%'; };
 const tagTxt = (h) => h.replace(/<[^>]+>/g, '');   // seasonTag 的小字去掉標籤，放進說明卡
 function tradePanel(e) {

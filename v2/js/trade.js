@@ -72,7 +72,7 @@ function buy(e, i, n) {
   P.gold -= p * k; S.cash[sh] = shopCash(sh) + p * k; s.n -= k; if (s.n <= 0) st.splice(i, 1);
   addItem(s.id, k, 0, s.q); gainYi(p * k); patron(e); UI.refresh(); return '';
 }
-// 賣行囊第 idx 格 n 件（店家銀兩不夠就賣到他付得起為止）
+// 賣背包第 idx 格 n 件（店家銀兩不夠就賣到他付得起為止）
 function sell(e, idx, n) {
   const why = canTrade(e); if (why) return why;
   const sh = shopOf(e), it = P.inv[idx]; if (!it) return '';

@@ -243,7 +243,7 @@ function dryTake(r, i) {
   drySync(); UI.refresh();
 }
 
-/* ---------- 撞曬架：面板（左邊行囊裡能掛的、右邊架上六個位子） ---------- */
+/* ---------- 撞曬架：面板（左邊背包裡能掛的、右邊架上六個位子） ---------- */
 const dryShow = (s) => ({ id: dryOut(s)[0], n: 1 });
 const dryBr = (s) => (s.st === 'dry' ? '乾' : s.st === 'mold' ? '霉' : String(dryLeft(s)));
 const dryTip = (s) => (s.st === 'dry' ? `曬乾了：收下來是${ITEMS[dryOut(s)[0]].n} ×${dryOut(s)[1]}` : s.st === 'mold' ? '壞了：只能當餌或埋進田裡漚肥' : `再晴 ${dryLeft(s)} 個時辰${s.salt ? '・抹了鹽' : '・沒抹鹽，淋雨會霉'}`);
@@ -266,7 +266,7 @@ function dryPanel(r) {
       const wx = SHL_DATA.TIME_STR.weather[dryWx(r.m, S.t)] || '';
       const note = `<p class="note tline">現在${wx}，一個時辰曬得到 ${Math.round(rate * 100) / 100} 個晴時辰（晴 1、陰 0.5、雨雪霧不乾；有風、冬天晴冷更快，夜裡減半）。肉要 ${Math.round(DRYC.hours.meat * (1 - DRYC.perLv * Math.floor(profLv('peng') / 25)))}、魚要 ${Math.round(DRYC.hours.fish * (1 - DRYC.perLv * Math.floor(profLv('peng') / 25)))} 個晴時辰。沒抹鹽的淋雨會霉、夏天會生蛆。${r.own === 'wild' ? '夜裡沒人顧，野獸會來叼。' : ''}</p>`;
       return { title: `曬架<small>${esc(dryPlace(r))}</small>`, cls: 'g2w dryp',
-        body: `${note}${g2HTML(['行囊裡能掛的', '生肉、鮮魚', L], ['架上', `${sl.length}／${DRYC.slots}`, Rg])}${gbarHTML(it || (s && dryShow(s)), btn + optHTML({ act: 'close', label: '離開' }), s ? esc(dryTip(s)) : bag.length ? '' : '行囊裡沒有能掛的生肉、鮮魚。')}` };
+        body: `${note}${g2HTML(['背包裡能掛的', '生肉、鮮魚', L], ['架上', `${sl.length}／${DRYC.slots}`, Rg])}${gbarHTML(it || (s && dryShow(s)), btn + optHTML({ act: 'close', label: '離開' }), s ? esc(dryTip(s)) : bag.length ? '' : '背包裡沒有能掛的生肉、鮮魚。')}` };
     },
     dbl() { if (this.sel && this.sel[0] === 'b') this.on.hang.call(this); else this.on.take.call(this); },
     key(c) { return pairKey(this, c, [['b', dryBag()], ['s', r.slots]]); },
@@ -299,11 +299,11 @@ HELP_GROUP[1].push('風乾'); HELP_LEAD['風乾'] = '生肉、鮮魚掛上曬架
   const p = HP0(), H = DRYC.hours;
   p.push(['風乾', kv([
     ['曬架', `野外按 R「搭曬架」：柴 ${DRYC.wood} 根、${DRYC.mins} 分鐘，立在面前那一格（鎮上街面不能搭），一人最多 ${DRYC.max} 座，空的撞上去可以拆（柴拿回 ${DRYC.back} 根）。南門菜地附一座，租了田才用得到`],
-    ['掛', `撞曬架：左邊是行囊裡的生肉、鮮魚，右邊架上 ${DRYC.slots} 個位子，右下角寫還要再晴幾個時辰。抹鹽再掛：粗鹽 1 份抹 2 份。沒乾的也能收，收回原樣`],
+    ['掛', `撞曬架：左邊是背包裡的生肉、鮮魚，右邊架上 ${DRYC.slots} 個位子，右下角寫還要再晴幾個時辰。抹鹽再掛：粗鹽 1 份抹 2 份。沒乾的也能收，收回原樣`],
     ['多久', `肉 ${H.meat}、魚 ${H.fish} 個晴時辰；烹食熟練每 25 點快一成。晴 ×1、陰 ×0.5、雨雪霧不乾；有風再 ×1.25、冬天晴冷 ×1.2；夜裡減半。人不在那張圖也照曬`],
     ['怕什麼', `沒抹鹽的：淋過雨雪的隔天清晨 ${DRYC.mold * 100}% 發霉；夏天每天清晨肉 ${DRYC.maggot.meat * 100}%、魚 ${DRYC.maggot.fish * 100}% 生蛆。野外的架子每晚 ${DRYC.steal.wild * 100}% 被烏鴉、狐、狼叼走 1–2 份（你在 ${DRYC.guard} 格內守著營火就不會），菜園的 ${DRYC.steal.farm * 100}%；掛著肉的架子會引狼。看天色，下雨前收下來`],
     ['做出來', '生肉 → 肉乾（飽 28）；抹鹽 → 臘肉（飽 34，冬天掛的多「暖」味）；鮮魚 → 魚乾（飽 20；小魚 1 份，鯉、鱔、銀梭 2 份，赤鱗 3 份）；抹鹽 → 鹹魚（飽 24）。都不用生火就能吃，也能下鍋：臘肉＋粟或玉米蒸飯、鹹魚＋蘿蔔或白菜燉'],
-    ['霉的', '霉掉的肉、魚不能吃：當餌（腥，容易引大魚），或在行囊裡選「埋進田裡」漚肥（這一輪收成多一份）。魚乾也能當餌'],
+    ['霉的', '霉掉的肉、魚不能吃：當餌（腥，容易引大魚），或在背包裡選「埋進田裡」漚肥（這一輪收成多一份）。魚乾也能當餌'],
     ['賣', '天星分號、魚販、老窯客棧收乾貨；魚販架上平常有幾份魚乾'],
     ['熟練', '收下一份乾貨，烹食 +1']])]);
   return p;

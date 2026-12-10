@@ -134,7 +134,7 @@ async function shots(p, ev) {
   await ev(() => { const [x, y] = PL_MIRROR; P.y = y + 1; P.face = [0, -1]; interactKey(); });
   await p.waitForTimeout(300); await p.screenshot({ path: OUT + '/mirror.png' });
   await ev(() => closePanel());
-  // charpanel.png：行囊（自畫像）
+  // charpanel.png：背包（自畫像）
   await ev(() => { addItem('saber', 1); equip('saber'); addItem('leather', 1, 0, 'blue'); equip('leather', 'blue'); addItem('hat', 1); equip('hat'); invPanel(); });
   await p.waitForTimeout(300); await p.screenshot({ path: OUT + '/charpanel.png' });
   // in_game.png：重甲長兵站在鎮上（動武）

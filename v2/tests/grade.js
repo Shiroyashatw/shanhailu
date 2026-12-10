@@ -32,7 +32,7 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     const base = ITEMS.herb_zx.v * priceBonus() * buysMult('hy_apoth', { id: 'herb_zx' });
     ok(out.herb[1] === Math.floor(base * 1.6) && out.herb[2] === Math.floor(base * 2.6), '藥草賣價沒乘品級倍率 ' + out.herb);
     ok(out.saber[1] >= out.saber[0] * 3.5, '傳奇長刀賣價不到凡品的四倍左右 ' + out.saber);
-    ok(itemValue({ id: 'herb_zx', q: 'blue' }) === Math.round(ITEMS.herb_zx.v * 1.6), '行囊的價值沒乘倍率');
+    ok(itemValue({ id: 'herb_zx', q: 'blue' }) === Math.round(ITEMS.herb_zx.v * 1.6), '背包的價值沒乘倍率');
 
     // 3. 採集：良品機率隨採藥熟練上升（2% ＋ 熟練 × 0.3%，昨天下雨 ×2）
     SHL_TIME._force({ wx: 'clear' }); S.t = 40 * 1440 + 720;
@@ -90,9 +90,9 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     // 存讀檔後品級還在
     addItem('herb_zx', 1, 0, 'rare'); ok(loadState(serialize()) && countItem('herb_zx', 'rare') === 1, '存讀檔後品級不見了');
 
-    // 9. 畫面：行囊、買賣、箱子的列都標品級；行囊說明卡第一行寫品級
+    // 9. 畫面：背包、買賣、箱子的列都標品級；背包說明卡第一行寫品級
     invPanel(); PANEL.sel = 'herb_zx|0|rare'; renderPanel();
-    ok(panelEl.querySelector('.gc.q-rare') && panelEl.querySelector('.gb-t > b.q-rare'), '行囊沒標品級');
+    ok(panelEl.querySelector('.gc.q-rare') && panelEl.querySelector('.gb-t > b.q-rare'), '背包沒標品級');
     closePanel(); UI.interact(apo); tradePanel(apo);
     ok(panelEl.querySelector('.gc.q-rare'), '買賣面板沒標品級'); closePanel();
 
@@ -102,7 +102,7 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     useItem(bi); out.eq = { q: eqQ('main'), v: eqItem('main').v, base: ITEMS.saber.v };
     ok(P.eq.main === 'saber' && eqQ('main') === 'blue' && eqItem('main').v === itemValue({ id: 'saber', q: 'blue' }), '裝備格沒記品級 ' + JSON.stringify(out.eq));
     invPanel(); ok(panelEl.querySelector('.slot.q-blue'), '裝備格沒照品級上外框');
-    ok(bagMark(P.inv[bi]) === 'E' && bagMark(P.inv.find(i => i.id === 'saber' && !i.q)) !== 'E', '行囊裡標成已裝備的不是良品那把'); closePanel();
+    ok(bagMark(P.inv[bi]) === 'E' && bagMark(P.inv.find(i => i.id === 'saber' && !i.q)) !== 'E', '背包裡標成已裝備的不是良品那把'); closePanel();
     ok(loadState(serialize()) && eqQ('main') === 'blue', '存讀檔後裝備格的品級不見了');
     removeItem(P.inv.findIndex(i => i.id === 'saber' && i.q === 'blue'), 1); fixEq(); ok(!P.eq.main, '良品那把離手了格子還裝著');
     // 店每天小機率上架一件良品：買價照品級倍率、買到手是良品

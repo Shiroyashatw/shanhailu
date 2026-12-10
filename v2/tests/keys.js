@@ -91,7 +91,7 @@ async function bumpObj(p, xy) {
   await walkTo(p, xy, 1); const d = await p.evaluate((xy) => [xy[0] - P.x, xy[1] - P.y], xy);
   if (!KEY[d.join(',')]) return false; await p.keyboard.press(KEY[d.join(',')]); await p.waitForTimeout(200); return true;
 }
-// 開行囊、點一格東西、按選項（吃、用）
+// 開背包、點一格東西、按選項（吃、用）
 async function useItem(p, name, verb) {
   await p.keyboard.press('KeyI'); await p.waitForTimeout(150);
   const ri = await p.evaluate((name) => { const r = Array.from(panelEl.querySelectorAll('.gc[data-act="sel"]')).find(b => b.getAttribute('aria-label') === name || P.inv.some(i => i.id === name && itemName(i) === b.getAttribute('aria-label'))); return r && r.dataset.arg; }, name);   // name 也可以是物品 id（金創藥水各品級名字不同）
@@ -144,7 +144,7 @@ async function useItem(p, name, verb) {
   await bumpObj(p, herb); await p.waitForTimeout(200); await shot(p, 'gather_ring'); await idle(p);
   ok(await count(p, 'herb_zx') > h0, `撞止血草採到（${h0}→${await count(p, 'herb_zx')}）`); await shot(p, 'gather_done');
 
-  // 5. 打一場：往西南找山豬，Q 握緊武器，用方向鍵撞上去；血少就開行囊喝金創藥
+  // 5. 打一場：往西南找山豬，Q 握緊武器，用方向鍵撞上去；血少就開背包喝金創藥
   const boar = () => p.evaluate(() => { const e = S.ents.filter(e => e.k === 'mon' && !e.dead && e.mon === 'boar').sort((a, b) => mdist(a, P) - mdist(b, P))[0]; return e ? [e.x, e.y, mdist(e, P)] : null; });
   const heal = async () => { const s = await state(p); if (s.hp < s.mhp * .35 && await count(p, 'pot_hp')) { await useItem(p, 'pot_hp', '用'); console.log(`     喝金創藥（${s.hp}→${(await state(p)).hp}）`); return true; } return false; };
   const k0 = await p.evaluate((q) => S.quests.find(x => x.id === q).prog, quest);
@@ -188,7 +188,7 @@ async function useItem(p, name, verb) {
   }
   await alive(p); await shot(p, 'wake'); for (let i = 0; i < 4 && await title(p); i++) { await p.keyboard.press('Escape'); await p.waitForTimeout(150); }
   const st6 = await state(p); ok(st6.day === d0 + 1 && !await p.evaluate(() => S.over), `露宿睡到第 ${st6.day} 日 ${st6.hh}（疲累 ${st6.fat}）`);
-  // 醒來肚子餓：開行囊吃乾餅
+  // 醒來肚子餓：開背包吃乾餅
   const sat6 = st6.sat; ok(await useItem(p, '乾餅', '吃') && (await state(p)).sat > sat6, `醒來吃乾餅（飽食 ${sat6}→${(await state(p)).sat}）`);
 
   // 7. 回鎮交差：走回委託榜，點這張榜、按交付

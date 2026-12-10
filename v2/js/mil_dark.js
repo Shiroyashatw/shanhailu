@@ -120,7 +120,7 @@ function kaUnpack(e) {
     for (const [id, n] of KA.EMB.crate) addItem(id, n, 'jemb');
     o.opened = 1; X.emb++; kaS().crate = { m: 'guandao', x, y, d: day() };
     cartGone(); milMapSync();
-    log(`你撬開封條，把${KA.EMB.crate.map(([id, n]) => `${ITEMS[id].n} ×${n}`).join('、')}塞進行囊，空箱扔在路邊，騾子趕進了野地。每件都烙著破曉的軍記。`, 'crime');
+    log(`你撬開封條，把${KA.EMB.crate.map(([id, n]) => `${ITEMS[id].n} ×${n}`).join('、')}塞進背包，空箱扔在路邊，騾子趕進了野地。每件都烙著破曉的軍記。`, 'crime');
     log('拆了箱，這趟軍需交不了差：繳回或拖過期限，軍需官會查帳（六成）；回軍令牌「報遭劫」查得鬆些（三成五），但算一次謊報。', 'bad');
     UI.refresh();
   }, { crime: 1 });

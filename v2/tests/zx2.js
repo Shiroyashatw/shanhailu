@@ -102,7 +102,7 @@ const SHOT = '/tmp/v2la'; fs.mkdirSync(SHOT, { recursive: true });
     window.ZX_ROLL = 0.99; ok(tryMove(-1, 0) !== false && P.x === 90, '沒擲中還被攔');
     P.x = 91; P.y = 40; window.ZX_ROLL = 0.01; window.ACT_FAST = false;
     const moved = tryMove(-1, 0); window.ZX_ROLL = null;
-    ok(moved === false && P.x === 91 && ACT && ACT.label === '翻行囊', '沒通緝帶贓物沒被翻擔子 ' + [P.x, ACT && ACT.label]);
+    ok(moved === false && P.x === 91 && ACT && ACT.label === '翻背包', '沒通緝帶贓物沒被翻擔子 ' + [P.x, ACT && ACT.label]);
     return { fail, out };
   });
   await shot('03_gate_stolen', 300);

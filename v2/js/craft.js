@@ -1,7 +1,7 @@
 'use strict';
 /* V2-R 打造、煉藥、烹食：規則。資料讀舊版 craft_data.js（煉藥 yao）、craft_cook.js（烹食 peng）、craft_forge.js（打造 duan）的技能表，
  * 算法照舊版 js/craft.js 的 compute（加總 → 引子帶的性 → 相剋 → 工法 → 靈 → 主性副性強度）、misses／matches（圖譜比對）、brew（煉壞、熟練、悟出）重寫精簡版。
- * 成品收斂：舊版每一份都是帶 m 欄位的不同實例；第二版行囊格子只有 {id, n, st}，所以
+ * 成品收斂：舊版每一份都是帶 m 欄位的不同實例；第二版背包格子只有 {id, n, st}，所以
  *   照圖譜 → 圖譜的成品物品（有舊物品就用舊的，沒有的用圖譜 id 當物品 id，同 hand.js 的 r_mh）；
  *   自由配 → 少數通用成品（無名傷藥、無名醒神湯、無名補湯、雜燴），其他一律藥渣；
  *   打造 → 店售同款（礦性加成、詞綴、無名兵器都不做）。
@@ -311,7 +311,7 @@ function craftTaste(id) {
   if (C.sleepH[p]) { log('一陣昏沉，你打了個盹。', 'bad'); passTime(C.sleepH[p] * 60, { sleep: 1 }); }
   UI.refresh(); return true;
 }
-// 請教（舊版 teach）：有藥爐的店，付 3 兩，店裡的人說出行囊裡一樣料的一種沒認出的性
+// 請教（舊版 teach）：有藥爐的店，付 3 兩，店裡的人說出背包裡一樣料的一種沒認出的性
 function craftTeach(c) {
   const st = craftStation(c); if (c.sk !== 'yao' || !SHOPS[c.place] || st.why) { log(st.why || '要在有藥爐的店裡才能請教。', 'bad'); return false; }
   const m = Object.keys(CK.yao.mats).find(id => countItem(id) > 0 && propsHidden(id) > 0);

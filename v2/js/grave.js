@@ -264,7 +264,7 @@ function coffinPanel(r, o) {
       const L = gridHTML(items, { act: 'pick', sel: (x) => x === it, rows: 2 }), Rg = gridHTML(bagList(), { mark: bagMark, rows: 4 });
       const note = `<p class="note warn tline">${o.note || '棺裡的東西。拿得越多，越容易驚動棺裡的人。'}還能拿 ${left} 件。</p>`;
       const btn = it && left > 0 ? optHTML({ act: 'take', label: '拿走', cls: 'crime' }) : '';
-      return { title: o.title || '棺裡', cls: 'g2w', body: `${note}${g2HTML([o.title || '棺裡', '', L], ['你的行囊', '', Rg])}${gbarHTML(it, btn + optHTML({ act: 'close', label: '關上' }))}` };
+      return { title: o.title || '棺裡', cls: 'g2w', body: `${note}${g2HTML([o.title || '棺裡', '', L], ['你的背包', '', Rg])}${gbarHTML(it, btn + optHTML({ act: 'close', label: '關上' }))}` };
     },
     dbl() { this.on.take.call(this); },
     on: {

@@ -48,7 +48,7 @@ Object.assign(ITEMS, {
   se_firefly: { n: '螢火蟲', t: 'material', v: 1, w: 0, ic: 'se_firefly', desc: `夏夜抓的螢火蟲，入藥（安神、涼）。${SE.FF.lamp} 隻加一個空陶罐做得成一盞螢火燈。` },
   se_jar: { n: '空陶罐', t: 'tool', v: 2, w: 1, ic: 'se_jar', desc: '紮了透氣孔的小陶罐。夏夜抓螢火蟲要用；也是螢火燈的燈罩。' },
   se_fflamp: { n: '螢火燈', t: 'tool', v: 4, w: 1, ic: 'se_fflamp', desc: `陶罐裡關著一窩螢火蟲。照明比火把弱，但風吹不滅、雨也不怕。做好 ${SE.FF.days} 天蟲就死了。` },
-  se_ice: { n: '冰塊', t: 'material', v: 1, w: 2, ic: 'se_ice', desc: '冬天河面鑿下來的冰。放在行囊裡過一天就化了；存進客棧的冰窖，夏天拿出來賣給客棧或夜市，一塊好幾兩。' },
+  se_ice: { n: '冰塊', t: 'material', v: 1, w: 2, ic: 'se_ice', desc: '冬天河面鑿下來的冰。放在背包裡過一天就化了；存進客棧的冰窖，夏天拿出來賣給客棧或夜市，一塊好幾兩。' },
   se_bingfen: { n: '冰粉', t: 'food', v: 2, w: 0, ic: 'se_bingfen', sat: 10, fat: -6, desc: '夜市才有：一碗涼滑的冰粉，澆紅糖水。消暑解乏。' },
   se_skewer: { n: '烤魚串', t: 'food', v: 3, w: 0, ic: 'se_skewer', sat: 25, desc: '夜市才有：炭火烤的小魚串，撒了鹽和花椒。' },
   se_douhua: { n: '涼豆花', t: 'food', v: 2, w: 0, ic: 'se_douhua', sat: 15, heal: 4, desc: '夜市才有：井水鎮過的豆花，配黃豆和糖。' },
@@ -353,7 +353,7 @@ const seZhe = (e) => !e.dead && seZheOk(e);
 { const F0 = foeAct; foeAct = function (e) { if (!seZhe(e) || e.rage) return F0(e); e.rage = 1; try { return F0(e); } finally { delete e.rage; } }; }
 { const A0 = alertFoe; alertFoe = function (e, pack) { A0(e, pack); if (seZhe(e) && pack !== false) log(`剛出蟄的${FOE[e.mon].name}餓得眼都紅了，撲了過來！`, 'bad'); }; }
 KILL_HOOKS.push((e) => { if (seZheOk(e)) e.zhe = 1; });
-// 剝下來的獸皮多一個「厚」：行囊裡另疊一疊，名字前加「厚」，賣價 ×1.5
+// 剝下來的獸皮多一個「厚」：背包裡另疊一疊，名字前加「厚」，賣價 ×1.5
 let SE_HOU = 0;
 { const SD0 = skinDone; skinDone = function (e) { SE_HOU = e.zhe ? 1 : 0; try { return SD0(e); } finally { SE_HOU = 0; } }; }
 { const AI0 = addItem; addItem = function (id, n, st, q, lk, x) {
@@ -434,7 +434,7 @@ function seCatch(k, go) {
   if (!go) return actRing(SE.FF.mins, '抓螢火蟲', () => seCatch(k, 1));
   if (!passTime(SE.FF.mins, {})) return;
   const n = ri(SE.FF.n[0], SE.FF.n[1]); seS().ff[mapId() + ':' + k] = seNight(); seSync(); addItem('se_firefly', n); gainProf('cai', 2);
-  log(`你拿陶罐輕輕一兜，抓了 ${n} 隻螢火蟲。${countItem('se_firefly') >= SE.FF.lamp ? `（湊滿 ${SE.FF.lamp} 隻可以在行囊裡做一盞螢火燈）` : ''}`, 'good'); UI.refresh();
+  log(`你拿陶罐輕輕一兜，抓了 ${n} 隻螢火蟲。${countItem('se_firefly') >= SE.FF.lamp ? `（湊滿 ${SE.FF.lamp} 隻可以在背包裡做一盞螢火燈）` : ''}`, 'good'); UI.refresh();
 }
 function seMakeLamp() {
   if (countItem('se_firefly') < SE.FF.lamp || !countItem('se_jar')) return false;
@@ -611,7 +611,7 @@ WK_ON.se_iceout = function () { const T = townHere(), n = seS().ice[T.id] || 0; 
 /* ---------- 天亮：冰塊化掉、螢火燈的蟲死了 ---------- */
 { const D0 = dawn; dawn = function () {
   D0(); if (!outdoors() || !S || S.over) return;
-  const n = countItem('se_ice'); if (n) { takeItems('se_ice', n); log(`行囊裡的 ${n} 塊冰化成了一攤水。`, 'bad'); }
+  const n = countItem('se_ice'); if (n) { takeItems('se_ice', n); log(`背包裡的 ${n} 塊冰化成了一攤水。`, 'bad'); }
   const s = seS(); s.lamps = s.lamps.filter(d => d > day()).slice(-countItem('se_fflamp'));
   const dead = countItem('se_fflamp') - s.lamps.length;
   if (dead > 0) { takeItems('se_fflamp', dead); if (P.lights && P.lights.ffly && !countItem('se_fflamp')) lightAdd('ffly', 0); log('螢火燈裡的蟲都死了，罐子也被你扔了。', 'bad'); }
@@ -627,9 +627,9 @@ HELP_LEAD['四季的事'] = '每季只有那一季才有的小事：春筍春茶
     ['春筍與春茶', '春天，青霧藥林、野徑岔口多了春筍和野茶樹（閃星的採集點）。春筍是烹食的料（鮮、飽）；春茶賣給三鎮的客棧，比雜貨店多收六成'],
     ['出蟄', `春第 1–${SE.ZHE.days} 日（元年除外），枯骨獸徑的獸剛出蟄（眼冒紅光、呼白氣）：看得遠、追得遠一倍、出手重三成。這幾天剝下的獸皮是「厚獸皮」，賣價 ×${SE.ZHE.hide}`],
     ['納涼夜市', `夏天每晚 ${SE.NM.from}–${SE.NM.to} 時，灰窯鎮水井廣場、渡陰關關市廣場、鎮西城鐘鼓樓前擺夜市：小吃攤賣冰粉、烤魚串、涼豆花（只有夜市有）；說書先生一段 ${SE.TALE.cost} 兩、坐一個時辰，聽得到見聞或傳聞；套圈 ${SE.RING.n} 個圈 ${SE.RING.cost} 兩，身法越好越準`],
-    ['螢火', `夏夜（20 時到 4 時、沒下雨），灰窯原小溪邊與藥林有幾叢螢火。帶空陶罐（天星分號 3 兩）撞上去抓，一次 ${SE.FF.n[0]}–${SE.FF.n[1]} 隻（入藥）。${SE.FF.lamp} 隻加一個罐子在行囊裡做螢火燈：照明比火把弱，但狂風吹不滅；${SE.FF.days} 天後蟲死了燈就沒了`],
+    ['螢火', `夏夜（20 時到 4 時、沒下雨），灰窯原小溪邊與藥林有幾叢螢火。帶空陶罐（天星分號 3 兩）撞上去抓，一次 ${SE.FF.n[0]}–${SE.FF.n[1]} 隻（入藥）。${SE.FF.lamp} 隻加一個罐子在背包裡做螢火燈：照明比火把弱，但狂風吹不滅；${SE.FF.days} 天後蟲死了燈就沒了`],
     ['秋收', `秋第 1–${SE.HV.days} 日，灰窯南郊的稻田、鎮西北郊的乾田在收稻。找莊頭：割稻 4 小時 18 兩、打穀 3 小時 15 兩、挑擔 2 小時 10 兩，一天各一次。秋收過後糧價降一成，幫滿 ${SE.HV.goal} 次降兩成，到秋天結束`],
-    ['菌子季', `秋天下過雨的隔天、後天，青霧藥林與腐骨沼深沼冒出菌子。採藥 ${SE.MUSH.know} 以前分不出來（行囊裡是「不認得的菌子」），拿給藥鋪的人看就認得：雞樅菌能吃、赤芝入藥、白點毒傘吃了鬧肚子`],
+    ['菌子季', `秋天下過雨的隔天、後天，青霧藥林與腐骨沼深沼冒出菌子。採藥 ${SE.MUSH.know} 以前分不出來（背包裡是「不認得的菌子」），拿給藥鋪的人看就認得：雞樅菌能吃、赤芝入藥、白點毒傘吃了鬧肚子`],
     ['圍爐', '冬夜（19 時到清晨）三鎮客棧的大堂生炭盆。撞炭盆坐一晚到清晨（不用房錢、睡不好）：客人輪流講見聞、大事、傳聞，記進聽過的消息；你也能講一段自己走過的路，講得好有人請酒'],
     ['冰釣與鑿冰', `冬第 ${SE.ICE.from}–${SE.ICE.to} 日，灰窯原小溪、官道河谷、西北郊、瘴澤與腐骨沼、鎮西池塘有可鑿的冰面（暴風雪後冰厚：鑿得久、多一塊、大魚多）。要礦鎬或鋤頭鑿洞（1 小時、冰塊 ${SE.ICE.got} 塊），之後在冰洞冰釣（一洞一天 ${SE.ICE.per} 尾，銀梭多）、一天再鑿一次冰塊。冰塊過一天就化：存進客棧冰窖（找掌櫃），夏天取出來賣給客棧或夜市，一塊約 ${SE.ICE.sell} 兩`]])]);
   return p;
