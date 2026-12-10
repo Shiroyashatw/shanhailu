@@ -48,9 +48,9 @@ const path = require('path'), fs = require('fs');
     fresh();
     let n = 0; while (profLv('dao') < 30 && n++ < 2000) gainProf('dao', 30);
     out.daoSk = Object.keys(P.sk);
-    ok(['t_slash', 'dao_bleed', 'dao_liao'].every(k => k in P.sk) && !('t_execute' in P.sk) && P.bar.join() === 'tc:t_slash,bn:dao_liao', '刀劍升到 30 沒學會或沒上列 ' + out.daoSk + ' ' + P.bar);
+    ok(['t_slash', 'dao_bleed', 'dao_liao', 't_execute'].every(k => k in P.sk) && P.bar.join() === 'tc:t_slash,bn:dao_liao,tc:t_execute', '刀劍升到 30 沒學會或沒上列 ' + out.daoSk + ' ' + P.bar);
     const up = S.log.filter(l => /^膂力 \+1（/.test(l.t)).length;
-    ok(up === 3, '刀劍 0→30 主素質 +1 應 3 次 ' + up);
+    ok(up === 4, '刀劍 0→30 主素質 +1 應 4 次（每學會一條 +1：橫斬以外的流血刀法、撩刀、奪命……） ' + up);
     ok(/刀劍 25：領悟「流血刀法」/.test(S.log.map(l => l.t).join('｜')), '被動本事沒寫領悟');
     S.log.length = 0; n = 0; while (profLv('kuang') < 25 && n++ < 2000) gainProf('kuang', 30);
     ok(S.log.filter(l => /膂力 \+1/.test(l.t)).length === skOf('kuang').filter(D => D.way === 'self' && D.lv <= 25).length && 'kuang_rock' in P.sk, '挖礦 0→25 主素質 +1 不是每條悟一次 ' + logs());   // 第二段各項會補門檻 25 以下的悟

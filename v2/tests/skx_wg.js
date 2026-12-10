@@ -41,7 +41,7 @@ const path = require('path');
       if (D.way === 'teach') ok(D.teach.length && D.teach.every(t => DEF[t.who] && typeof t.why === 'function'), '師父找不到人 ' + id);
       if (D.way === 'book') ok(D.bk && D.bk.n && D.bk.price && D.bk.at.length, '書沒帶 bk ' + id); }
     out.n = ids.length;
-    ok(SKT.cai_bug.way === 'teach' && SKT.cai_bug.teach.length === 2 && /蛇/.test(SKT.cai_bug.d), '毒蟲不侵沒改成師');
+    ok(SKT.cai_bug.way === 'self' && !SKT.cai_bug.teach && /蛇/.test(SKT.cai_bug.d), '毒蟲不侵沒改回悟');
     for (const k of ['cai', 'kuang', 'zong', 'bo']) ok(skHowOf(k).length >= 3, 'skHow 沒補齊 ' + k);
 
     // 1. 嚼藥（戰）：止血、回血、耗一株、冷卻、不在打鬥、身上沒藥
@@ -86,12 +86,9 @@ const path = require('path');
       try { mzSt().p = 0; WG_NODE = 1; miasmaTick({}); WG_NODE = null; const p0 = mzSt().p; S.log.length = 0; gatherYield({ item: 'herb_zx', kind: 'herb', n: 1 }); return [p0, /瘴裡開的花/.test(logs())]; } finally { WG_NODE = null; M.miasma = m0; } };
     out.zz = [zzRun(0), zzRun(1)]; ok(out.zz[0][0] > 0 && !out.zz[0][1] && out.zz[1][0] === 0 && out.zz[1][1], '瘴裡開的花不對 ' + JSON.stringify(out.zz));
 
-    // 8. 毒蟲不侵：學法改成師（門檻到了不會自己會）；蛇咬一半躲得過
-    fresh(); P.prof.cai.lv = 80; ok(!hasSk('cai_bug'), '毒蟲不侵還是門檻到了就會');
-    wgRnd = () => 0; P.hp = 30; s3Bite(''); const bitten = P.hp; learn('cai_bug'); P.hp = 30; s3Bite(''); ok(bitten < 30 && P.hp === 30, '蛇咬沒減半 ' + [bitten, P.hp]);
-    // 舊檔（第一段的存檔，沒有 P.wg）採藥已經 75：照樣會
-    fresh(); P.prof.cai.lv = 80; delete P.sk.cai_bug; delete P.wg; skFix(); ok(hasSk('cai_bug'), '舊檔的毒蟲不侵不見了');
-    fresh(); P.prof.cai.lv = 80; delete P.sk.cai_bug; skFix(); ok(!hasSk('cai_bug'), '新檔讀檔就送了毒蟲不侵');
+    // 8. 毒蟲不侵：採藥到 75 自己會（改回悟）；蛇咬一半躲得過
+    fresh(); P.prof.cai.lv = 74; ok(!hasSk('cai_bug'), '採藥不到 75 就會毒蟲不侵');
+    wgRnd = () => 0; P.hp = 30; s3Bite(''); const bitten = P.hp; P.prof.cai.lv = 80; ok(hasSk('cai_bug'), '採藥到了 75 沒自己會'); P.hp = 30; s3Bite(''); ok(bitten < 30 && P.hp === 30, '蛇咬沒減半 ' + [bitten, P.hp]);
 
     // 9. 聽脈：小地圖標出 12 格內沒看過的礦
     fresh(); const ok0 = atNode('ore'); ok(ok0 >= 0, '找不到礦');

@@ -25,10 +25,10 @@ const SHOT = process.env.SHOT || '/tmp/v2xa'; fs.mkdirSync(SHOT, { recursive: tr
     // 1. 登記表：每個 who 都是 DEF 裡的人，沒有 role:，怪（cult_wz）拿掉了；bring／wksTake 都轉成 take
     const T = []; for (const D of Object.values(SKT)) for (const t of D.teach || []) T.push([D, t]);
     ok(T.every(([, t]) => DEF[t.who] && !/^role:/.test(t.who) && t.who !== 'cult_wz'), '還有找不到的師父 ' + T.filter(([, t]) => !DEF[t.who] || /^role:/.test(t.who)).map(([D, t]) => D.id + ':' + t.who));
-    ok(['t_inner', 'quan_kao'].every(id => SKT[id].teach.some(t => t.who === 'xa_laoquan')) && SKT.dao_tuo.teach[0].who === 'xa_daoke', 'who 沒換成真人');
+    ok(SKT.quan_kao.teach.some(t => t.who === 'xa_laoquan') && SKT.dao_tuo.teach[0].who === 'xa_daoke', 'who 沒換成真人');
     ok(T.every(([D, t]) => !t.bring && !D.wksTake), '還有 bring／wksTake');
-    ok(SKT.cai_bug.teach.every(t => t.take.zhang_ai === 3) && SKT.zhufa_jingshui.teach[0].take.zhang_ai === 3 && SKT.t_volley.teach[0].take.hide_fine === 2, 'take 不對');
-    ok(/找.+・鬥坑的老拳師，渡陰關骰坊鬥坑/.test(skLack('t_inner')) && /帶瘴艾 ×3/.test(skLack('cai_bug')) && /帶完整獸皮 ×2|帶.+×2/.test(skLack('t_volley')), '去處的字不對 ' + skLack('t_inner') + '｜' + skLack('cai_bug'));
+    ok(SKT.zhufa_jingshui.teach[0].take.zhang_ai === 3, 'take 不對');
+    ok(/找.+・鬥坑的老拳師，渡陰關骰坊鬥坑/.test(skLack('quan_kao')) && /帶瘴艾 ×3/.test(skLack('zhufa_jingshui')), '去處的字不對 ' + skLack('quan_kao') + '｜' + skLack('zhufa_jingshui'));
 
     // 2. 兩位師父在渡陰關那張圖上：老拳師白天後巷、鬥坑開門時在坑邊；刀客平日伙房、大會期間校場
     gotoMap('guandao', 24, 59); at(14); MAPS.guandao.tick({});
@@ -37,14 +37,14 @@ const SHOT = process.env.SHOT || '/tmp/v2xa'; fs.mkdirSync(SHOT, { recursive: tr
     ok(dk() && dk().x === 72 && dk().y === 19, '刀客平日不在伙房 ' + (dk() && [dk().x, dk().y]));
     S.black = S.black || {}; S.black.intro = 1; at(23); dyS().rn = -1; MAPS.guandao.tick({});
     ok(casOpen() && lq().x === 29 && lq().y === 64 && lq().anim !== 'sit', '老拳師入夜不在鬥坑 ' + [casOpen(), lq().x, lq().y]);
-    ok(wcTeachIx().xa_laoquan.length === 2 && wcTeachIx().xa_daoke.length === 1, '請教的索引沒有兩位師父');
+    ok(wcTeachIx().xa_laoquan.length === 1 && wcTeachIx().xa_daoke.length === 1, '請教的索引沒有兩位師父');
 
-    // 3. 老拳師教內勁（鬥坑贏三場、20 兩）；每位師父一天一次：同一天還能找刀客，但不能再找老拳師
+    // 3. 老拳師教靠打（鬥坑贏五場，不收錢）；每位師父一天一次：同一天還能找刀客，但不能再找老拳師
     at(8); P.prof.quan.lv = 45; P.prof.dao.lv = 45; P.gold = 200; pitX().me.w = 5; P.skAsk = 3;   // 舊檔的數字
     skFix(); ok(typeof P.skAsk === 'object' && !Object.keys(P.skAsk).length, '舊檔的 P.skAsk 沒轉 ' + JSON.stringify(P.skAsk));
     const L = npc('xa_laoquan'); let g0 = P.gold;
-    ok(wcTeach(L, 't_inner') === '' && hasSk('t_inner') && P.gold === g0 - 20 && P.skAsk.xa_laoquan === day(), '老拳師教內勁不對 ' + logs());
-    ok(/今天已經請教過了/.test(wcTeach(L, 'quan_kao')) && !hasSk('quan_kao'), '同一位師父一天請教了兩次');
+    ok(wcTeach(L, 'quan_kao') === '' && hasSk('quan_kao') && P.gold === g0 && P.skAsk.xa_laoquan === day(), '老拳師教靠打不對 ' + logs());
+    delete P.sk.quan_kao; ok(/今天已經請教過了/.test(wcTeach(L, 'quan_kao')) && !hasSk('quan_kao'), '同一位師父一天請教了兩次');
     // 刀客：平日要熟
     const K = npc('xa_daoke'); K.aff = 0;
     ok(/好感 0／20/.test(wcRow(SKT.dao_tuo, SKT.dao_tuo.teach[0]).why), '刀客平日的條件不對 ' + wcRow(SKT.dao_tuo, SKT.dao_tuo.teach[0]).why);
@@ -76,9 +76,6 @@ const SHOT = process.env.SHOT || '/tmp/v2xa'; fs.mkdirSync(SHOT, { recursive: tr
     ok(countItem('zhang_ai') === 5 && !hasSk('zhufa_jingshui') && !wcAsked('zz_smoker'), '放棄了還扣東西 ' + countItem('zhang_ai'));
     ok(wcTeach(sm, 'zhufa_jingshui') === '' && knows('zhufa_jingshui') && countItem('zhang_ai') === 2, '學成扣的瘴艾不對（該剩 2） ' + countItem('zhang_ai'));
     ok(/交了瘴艾 ×3/.test(logs(4)), '日誌沒寫交了什麼 ' + logs(4));
-    // 獵頭：完整獸皮兩張
-    P.prof.gong.lv = 30; const lt = goNpc('ks_lietou', 'wild'); lt.aff = 20; setItem('hide_fine', 3);
-    ok(wcTeach(lt, 't_volley') === '' && hasSk('t_volley') && countItem('hide_fine') === 1, '獵頭的獸皮沒扣 ' + countItem('hide_fine') + logs());
 
     // 6. 送書：送教那一項的師父、讀書人多加好感；別人照舊
     const bk = 'bk_dao_jiedao'; const giveTo = (e) => { addItem(bk, 1); const a = e.aff || 0; giveGift(e, P.inv.findIndex(x => x.id === bk)); return (e.aff || 0) - a; };

@@ -104,22 +104,14 @@ skDef({ id: 'bo_h1', prof: 'bo', lv: 60, hid: 1, way: 'luck', n: '庖丁', ic: '
 skDef({ id: 'bo_h2', prof: 'bo', lv: 45, hid: 1, way: 'luck', n: '祭刀', ic: 'sk_knife', luck: { kind: 'event', hint: '圍獵（山會）那天，當眾剝了頭名的獵物' },
   d: '剝異獸不會用血腥味引來附近的獸；取得出內丹的機會 +10%。' });
 
-// 毒蟲不侵：學法改成師（skill_ye.js 那一行），這裡補教的人；另外夏天被蛇咬的機會減半
-Object.assign(SKT.cai_bug, { d: '採藥不會驚動毒蟲；夏天草叢裡被蛇咬的機會減半。',
-  teach: ['ks_laonong', 'zz_smoker'].map(who => ({ who, fee: 40, hrs: 4, bring: [['zhang_ai', 3]], why: () => wgNeed(wgAff(who) < 20 && '要好感 20', countItem('zhang_ai') < 3 && `要帶三把瘴艾（${countItem('zhang_ai')}／3）`) })) });
+// 毒蟲不侵：熟練到了自己會（skill_ye.js 那一行）；這裡補上夏天被蛇咬的機會減半
+SKT.cai_bug.d = '採藥不會驚動毒蟲；夏天草叢裡被蛇咬的機會減半。';
 
 // 怎麼練（第一段登記過的不重複）
 skHow('cai', '夏夜抓螢火蟲'); skHow('cai', '打鬥中嚼藥、停下來聞香');
 skHow('kuang', '敲岩壁（探壁）'); skHow('kuang', '在窯幫的礦口探礦');
 skHow('zong', '找跑丟的牲口、循蹄印'); skHow('zong', '跟著腳印撿路邊的包袱'); skHow('zong', '山獵盟的追獵、留陷'); skHow('zong', '讀合獸門的陷阱圖'); skHow('zong', '盯住獵物（標記）');
 skHow('bo', '打蛇取蛇肉、蛇膽'); skHow('bo', '打死沒皮的毒蟲、沼蛭也算一次');
-
-/* ---------- 舊檔：毒蟲不侵原本是悟，學法改成師之前就到 75 的照樣會 ---------- */
-{ const F0 = skFix; skFix = function () {
-  const pre = P && !P.wg; F0(); const w = wgP();
-  if (pre && !w.old && profLv('cai') >= 75) learnSk('cai_bug', 'old');
-  w.old = 1;
-}; }
 
 /* ================= 採藥 ================= */
 // 嚼藥：挑身上最對症的一株（流血先止血、中毒先化毒、傷重先補、累了提神、冷了暖身）；有毒的不嚼

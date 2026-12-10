@@ -7,7 +7,7 @@ skHow('cai', '採藥草'); skHow('cai', '摘野莓、採蕈');
 skPk('cai', 25, 'cai_eye', '辨異草', '採藥 25% 多辨出一株毒藤；採自己種得起來的藥草，一成半多收一包種子。');
 skPk('cai', 30, 'cai_mush', '認菇', '採蕈時分得出能吃的、能入藥的、有毒的。');   // 原本藏在 season2.js（SE.MUSH.know）
 skPk('cai', 50, 'cai_double', '一手雙株', '採藥 40% 一次採雙份。');
-skPk('cai', 75, 'cai_bug', '毒蟲不侵', '採藥不會驚動毒蟲。', { way: 'teach' });   // 師：老藥農或瘴口村燻艾的（教的人、蛇咬減半在 skx_wg.js）
+skPk('cai', 75, 'cai_bug', '毒蟲不侵', '採藥不會驚動毒蟲。');   // 熟練到了自己會；蛇咬減半在 skx_wg.js
 
 // ── 挖礦 kuang ──
 skHow('kuang', '挖礦'); skHow('kuang', '探礦脈'); skHow('kuang', '挖墳');

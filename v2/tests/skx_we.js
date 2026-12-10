@@ -40,14 +40,10 @@ const path = require('path');
     out.n = ACTS.length + PAS.length;
     for (const k of ['dao', 'qiang', 'fu', 'gong', 'quan']) ok(skHowOf(k).length >= 4, '怎麼練沒補 ' + k);
 
-    // 2. 悟改師：奪命、掃腿、震地、連珠、內勁。新開局到 30 不會自己會、差什麼寫得出找誰；舊檔原本會的照給
+    // 2. 奪命、掃腿、震地、連珠、內勁：熟練到 30 自己會（一度改成要請教，製作人說改回來）；舊檔原本會的照給
     fresh();
     const FIVE = ['t_execute', 't_sweep', 't_quake', 't_volley', 't_inner'];
-    for (const id of FIVE) { P.prof[TECH[id].prof].lv = 30; ok(SKT[id].way === 'teach' && !hasSk(id) && skState(id) === 'ready' && /找/.test(skLack(id)), '悟改師不對 ' + id + ' ' + skLack(id)); }
-    ok(/霍青/.test(skLack('t_execute')) && /破曉聲望 10/.test(skLack('t_execute')), '奪命的師父沒寫 ' + skLack('t_execute'));
-    ok(/鬥坑贏過三場（0／3）/.test(SKT.t_inner.teach[0].why()), '內勁的條件不對');
-    S.eb = S.eb || {}; pitX(); S.eb.pit.me.w = 3; ok(SKT.t_inner.teach[0].why() === '', '贏了三場還不教內勁');
-    ok(/完整獸皮/.test(skLack('t_volley')) || /獵手/.test(skLack('t_volley')), '連珠的條件不對 ' + skLack('t_volley'));
+    for (const id of FIVE) { ok(SKT[id].way === 'self' && !SKT[id].teach && !hasSk(id), '沒改回悟 ' + id); P.prof[TECH[id].prof].lv = 30; ok(hasSk(id), '到 30 沒自己會 ' + id); }
     fresh();
     for (const id of FIVE) P.prof[TECH[id].prof].lv = 31;
     delete P.sk; const sv = serialize(); ok(loadState(sv), '舊檔讀不進來');
