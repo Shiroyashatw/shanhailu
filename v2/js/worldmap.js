@@ -1,0 +1,52 @@
+/* 天下圖（V2 世界拓展）：地圖面板的第二頁。各張戶外圖是一塊牌子，去過的亮著、只聽過（跟去過的相鄰）的暗著、其餘不畫；
+   線是圖邊的出口（MAPS.x.exits），線上寫路程；水路、車路等不是出口的另外登記在 WM.LINKS（[甲, 乙, 字]，畫成虛線）。
+   位置是手擺的格子（欄, 列）；沒擺的圖不畫。牌子的框色是大區（farprice.js 的 regionOf）。 */
+const WM = {
+  POS: { wild: [4, 2], guandao: [3, 2], zhenxi: [2, 2], xibei: [2, 1], zhangze: [1.5, 3], nanhuang: [3.4, 3], fuzhao: [4.6, 3],
+    danhu: [2, 0], kunlun: [1, 1], qingqiu: [2.5, 4], miaoqun: [5.1, 2], heishui: [1.2, 4.2], front: [1, 2.2], xikou: [5.1, 1], xishan: [5.1, 0.1] },
+  COL: { xishan: '#c9a45a', beishan: '#9fc4dc', nanshan: '#e07a52', dongshan: '#8fb48a', kunlun: '#c2506a', haine: '#56a3a8' },
+  LINKS: [],
+};
+const wmBeen = (id) => id === mapId() || !!(S.maps && S.maps[id]);
+// 畫得出來的牌子：{ id, x, y, been }；links：[甲, 乙, 字, 虛線]（兩頭都有牌子、至少一頭去過）
+function wmGraph() {
+  const ids = Object.keys(WM.POS).filter(id => MAPS[id] && MAPS[id].out), raw = [];
+  for (const a of ids) for (const e of MAPS[a].exits || []) if (WM.POS[e.to] && !raw.some(l => l[0] === e.to && l[1] === a)) raw.push([a, e.to, `${e.hours} 小時`, 0]);
+  for (const [a, b, t] of WM.LINKS) if (WM.POS[a] && WM.POS[b]) raw.push([a, b, t, 1]);
+  const links = raw.filter(l => wmBeen(l[0]) || wmBeen(l[1])), show = new Set(ids.filter(wmBeen)); for (const l of links) { show.add(l[0]); show.add(l[1]); }
+  return { nodes: [...show].map(id => ({ id, x: (WM.POS[id][0] - .6) * 132 + 40, y: WM.POS[id][1] * 98 + 40, been: wmBeen(id) })), links };
+}
+function worldMapURL() {
+  const [c, g] = mkc(700, 480), { nodes, links } = wmGraph(), at = (id) => nodes.find(n => n.id === id);
+  g.fillStyle = '#121a21'; g.fillRect(0, 0, 700, 480);
+  const txt = (t, x, y, size, col, bold) => { g.font = `${bold ? 700 : 500} ${size}px "Noto Sans TC", sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 3; g.strokeStyle = '#121a21'; g.strokeText(t, x, y); g.fillStyle = col; g.fillText(t, x, y); };
+  for (const [a, b, t, dash] of links) {
+    const A = at(a), B = at(b); g.strokeStyle = dash ? '#56a3a8' : '#6b5d43'; g.lineWidth = 2; g.setLineDash(dash ? [5, 4] : []);
+    g.beginPath(); g.moveTo(A.x, A.y); g.lineTo(B.x, B.y); g.stroke(); g.setLineDash([]);
+    txt(t, (A.x + B.x) / 2, (A.y + B.y) / 2 - (Math.abs(A.y - B.y) < 20 ? 24 : 0), 11, dash ? '#8fd0d4' : '#b9a57c');   // 橫的線牌子之間太窄，字寫在上面
+  }
+  for (const n of nodes) {
+    const col = WM.COL[regionOf(n.id)] || WM.COL.xishan, here = n.id === mapId(), w = 96, h = 30, x = Math.round(n.x - w / 2), y = Math.round(n.y - h / 2);
+    g.fillStyle = n.been ? '#222e38' : '#171f26'; g.fillRect(x, y, w, h);
+    g.globalAlpha = n.been ? 1 : .45; g.fillStyle = col; g.fillRect(x, y, 4, h); g.strokeStyle = col; g.lineWidth = 1; g.strokeRect(x + .5, y + .5, w - 1, h - 1); g.globalAlpha = 1;
+    if (here) { g.strokeStyle = '#fff'; g.lineWidth = 2; g.strokeRect(x - 2, y - 2, w + 4, h + 4); txt('你', n.x, y - 11, 12, '#fff', 1); }
+    const nm = MAPS[n.id].name; txt(nm.length > 6 ? nm.slice(0, 6) : nm, n.x + 2, n.y, 13, n.been ? '#efe6cf' : '#77828c', n.been);
+  }
+  // 圖例：畫得到的大區
+  const regs = [...new Set(nodes.map(n => regionOf(n.id)))]; let lx = 12;
+  for (const r of regs) { g.fillStyle = WM.COL[r] || WM.COL.xishan; g.fillRect(lx, 462, 10, 10); g.font = '500 12px "Noto Sans TC", sans-serif'; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillStyle = '#b8c0c8'; const t = FAR.NAME[r] || r; g.fillText(t, lx + 14, 468); lx += 24 + g.measureText(t).width; }
+  return c.toDataURL();
+}
+// 地圖面板加一頁（原本的在 render.js）：Tab／左右鍵或點頁籤換頁
+const _wmMap = mapPanel;
+mapPanel = function (pg) {
+  _wmMap(); if (!PANEL) return;   // 先照原本的開（教學等掛在上面的照跑），再換成有兩頁的
+  openPanel({ pg: pg ? 1 : 0,
+    render() {
+      const w = this.pg;
+      return { title: w ? '天下圖' : outdoors() ? '地圖' : '地圖 <small>只畫走過的地方</small>', cls: 'wide map',
+        body: tabsHTML([[0, '這一帶'], [1, '天下']], w) + `<img class="bigmap" src="${w ? worldMapURL() : bigMapURL()}" alt="地圖"><p class="note">${w ? '去過的亮著，聽過的暗著；線上是路程。' : ''}Tab 換頁，M 或 Esc 關閉。</p>` };
+    },
+    on: { pg(a) { this.pg = +a; } },
+    key(c) { if (c === 'KeyM') { closePanel(); return true; } if (c === 'Tab' || c === 'ArrowLeft' || c === 'ArrowRight') { this.pg ^= 1; renderPanel(); return true; } return false; } });
+};
