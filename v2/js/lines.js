@@ -818,7 +818,8 @@ function lnLayers(e, c) {
   if (c.noon) time.push(lnSlot(['noon']));
   if (c.dusk) time.push(lnSlot(d.shop ? ['close', 'dusk'] : ['dusk']));
   if (c.night) time.push(lnSlot(c.late ? ['late', 'night'] : ['night']));
-  return [['you', you], ['evt', evt], ['fest', fest], ['wx', wx], ['ssn', ssn], ['time', time]].map(([cat, slots]) => ({ cat, slots }));
+  const far = typeof regionOf === 'function' && regionOf(mapId()) !== FAR.HUB;   // 別的大區（終年雪、終年紅葉…）不講西山這套季節話（化雪泥路、乘黃車誤點），各區自己的話在各自的檔
+  return [['you', you], ['evt', evt], ['fest', fest], ['wx', wx], ['ssn', far ? [] : ssn], ['time', time]].map(([cat, slots]) => ({ cat, slots }));
 }
 
 /* ---------- 句子從哪裡來 ---------- */
