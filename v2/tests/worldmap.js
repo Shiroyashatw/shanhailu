@@ -27,7 +27,11 @@ const SHOT = process.env.SHOT_DIR || '/tmp/claude-0/s/256272881378/scratchpad/wm
   ok(r.includes('wild+') && r.includes('guandao+') && r.includes('zhenxi+') && r.includes('xibei-') && r.includes('zhangze-'), '到鎮西城後 ' + r);
   r = await p.evaluate(() => { WM.LINKS.push(['zhangze', 'wild', '水路 8 小時']); const G = wmGraph(); WM.LINKS.pop(); return G.links.filter(l => l[3]).length; });
   ok(r === 1, '另外登記的水路沒畫出來');
-  await p.evaluate(() => { for (const id in WM.POS) if (MAPS[id]) S.maps[id] = S.maps[id] || { left: 0 }; mapPanel(1); });
+  // 新五區都擺在圖上；全去過之後每一區都連得到，黑水渡走水路（虛線）
+  r = await p.evaluate(() => { for (const id in WM.POS) if (MAPS[id]) S.maps[id] = S.maps[id] || { left: 0 }; const G = wmGraph(); return { n: G.nodes.map(n => n.id), l: G.links.map(l => l[0] + '>' + l[1] + (l[3] ? '~' : '')) }; });
+  for (const id of ['danhu', 'qingqiu', 'miaoqun', 'kunlun', 'heishui']) ok(r.n.includes(id) && r.l.some(l => l.includes(id)), '天下圖上沒有 ' + id + ' 或沒連線');
+  ok(r.l.some(l => l.endsWith('~') && l.includes('heishui') && l.includes('zhangze')), '瘴澤到黑水渡的水路沒畫 ' + r.l);
+  await p.evaluate(() => mapPanel(1));
   await p.waitForTimeout(200); await p.screenshot({ path: `${SHOT}/world.png` });
   await p.evaluate(() => { for (const id in S.maps) if (S.maps[id].left === 0 && Object.keys(S.maps[id]).length === 1) delete S.maps[id]; closePanel(); });
   for (const m of F.concat(errs)) console.log('FAIL ' + m);

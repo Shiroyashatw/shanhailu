@@ -432,13 +432,17 @@ for (const d of QQ2_ZXDEF) { DEF[d.id] = d; AFF_GIFT[d.id] = GIFT_JOB[d.job] || 
 { const B0 = MAPS.zhenxi.build; MAPS.zhenxi.build = function () {
   B0();
   const put = (x, y, o, v) => { OB[K(x, y)] = o; if (v !== undefined) OVAR[K(x, y)] = v; else delete OVAR[K(x, y)]; };
-  for (let y = 42; y < MH; y++) for (let x = 99; x <= 100; x++) { GR[K(x, y)] = G.LOESS; ROAD[K(x, y)] = 1; OB[K(x, y)] = 0; }
+  // 路從東口大道往南：先沿鎮西驛站的柵欄外（東邊）下去，繞過驛站再折回 x=99–100（直直往南會壓到乘黃車、拴馬樁與柵欄）
+  const pave = (x, y) => { GR[K(x, y)] = G.LOESS; ROAD[K(x, y)] = 1; OB[K(x, y)] = 0; };
+  for (let y = 42; y <= 51; y++) for (let x = 109; x <= 110; x++) pave(x, y);
+  for (let y = 50; y <= 51; y++) for (let x = 99; x <= 108; x++) pave(x, y);
+  for (let y = 52; y < MH; y++) for (let x = 99; x <= 100; x++) pave(x, y);
   for (let y = 60; y < MH; y++) for (let x = 92; x <= 108; x++) if (!ROAD[K(x, y)] && OB[K(x, y)] !== O.WALL_T) { if (y >= 66) GR[K(x, y)] = G.TAMP; if (OB[K(x, y)] === O.TREE || OB[K(x, y)] === O.BUSH || OB[K(x, y)] === O.DEADTREE || OB[K(x, y)] === O.ROCK) OB[K(x, y)] = 0; }
   for (let x = 92; x <= 107; x++) if (x < 98 || x > 101) put(x, 68, O.WALL_T);
   put(98, 68, O.QK_PASSGATE); put(101, 68, O.WIDE);
   put(96, 66, O.BHFLAG); put(103, 66, O.QK_ZQFLAG); put(97, 69, O.FIREPAN); put(102, 69, O.FIREPAN); put(96, 70, O.CHEVAL); put(103, 70, O.CHEVAL);
   [[101, 72, 0], [102, 73, 1], [101, 74, 2], [102, 75, 3], [101, 76, 1], [102, 77, 0], [101, 78, 2]].forEach(([x, y, v]) => put(x, y, O.QK_REFUGEE, v));
-  put(101, 43, O.SIGN); SIGNS[K(101, 43)] = '「南口關」\n往南：南口關，出關約十二個小時到青丘。\n關下流民多，莫擠。';
+  put(108, 42, O.SIGN); SIGNS[K(108, 42)] = '「南口關」\n往南：南口關，出關約十二個小時到青丘。\n關下流民多，莫擠。';
   OB[K(QQ2_ZX_EXIT.x, QQ2_ZX_EXIT.y)] = O.EXIT;
   for (const d of QQ2_ZXDEF) OB[K(d.pos[0], d.pos[1])] = 0;
   LIGHTS.length = 0; for (let k = 0; k < MW * MH; k++) { const o = OB[k]; if (o && ODEF[o].l) LIGHTS.push({ x: k % MW, y: (k / MW) | 0, r: ODEF[o].l, o }); }

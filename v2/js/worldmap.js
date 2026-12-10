@@ -3,7 +3,7 @@
    位置是手擺的格子（欄, 列）；沒擺的圖不畫。牌子的框色是大區（farprice.js 的 regionOf）。 */
 const WM = {
   POS: { wild: [4, 2], guandao: [3, 2], zhenxi: [2, 2], xibei: [2, 1], zhangze: [1.5, 3], nanhuang: [3.4, 3], fuzhao: [4.6, 3],
-    danhu: [2, 0], kunlun: [1, 1], qingqiu: [2.5, 4], miaoqun: [5.1, 2], heishui: [1.2, 4.2], front: [1, 2.2], xikou: [5.1, 1], xishan: [5.1, 0.1] },
+    danhu: [2, 0], kunlun: [1, 1], qingqiu: [2.5, 4], miaoqun: [5.1, 2], heishui: [1.1, 4], front: [1, 2.2], xikou: [5.1, 1], xishan: [5.1, 0.1] },
   COL: { xishan: '#c9a45a', beishan: '#9fc4dc', nanshan: '#e07a52', dongshan: '#8fb48a', kunlun: '#c2506a', haine: '#56a3a8' },
   LINKS: [],
 };
@@ -12,7 +12,9 @@ const wmBeen = (id) => id === mapId() || !!(S.maps && S.maps[id]);
 function wmGraph() {
   const ids = Object.keys(WM.POS).filter(id => MAPS[id] && MAPS[id].out), raw = [];
   for (const a of ids) for (const e of MAPS[a].exits || []) if (WM.POS[e.to] && !raw.some(l => l[0] === e.to && l[1] === a)) raw.push([a, e.to, `${e.hours} 小時`, 0]);
-  for (const [a, b, t] of WM.LINKS) if (WM.POS[a] && WM.POS[b]) raw.push([a, b, t, 1]);
+  const water = WM.LINKS.slice();   // 渡船的航線（ferry.js）：兩頭的渡口都通了才畫
+  if (typeof FERRY_LEGS !== 'undefined') for (const k in FERRY_LEGS) { const [x, y] = k.split('-').map(s => FERRY_STOPS[s]); if (x && y && !x.shut && !y.shut && x.map !== y.map) water.push([x.map, y.map, `水路 ${FERRY_LEGS[k][1]} 小時`]); }
+  for (const [a, b, t] of water) if (WM.POS[a] && WM.POS[b]) raw.push([a, b, t, 1]);
   const links = raw.filter(l => wmBeen(l[0]) || wmBeen(l[1])), show = new Set(ids.filter(wmBeen)); for (const l of links) { show.add(l[0]); show.add(l[1]); }
   return { nodes: [...show].map(id => ({ id, x: (WM.POS[id][0] - .6) * 132 + 40, y: WM.POS[id][1] * 98 + 40, been: wmBeen(id) })), links };
 }
