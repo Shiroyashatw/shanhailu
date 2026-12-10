@@ -86,7 +86,7 @@ const hostileNear = (r) => (p) => p.evaluate((r) => S.ents.some(e => !e.dead && 
   // 進古窯前睡飽（疲累高了出手軟、「累得站不穩」，第一層的精・灰髯狼就咬得死人）
   if ((await T.st()).fat > 35) {
     await T.waitFor(() => { const e = S.ents.find(e => e.def === 'np_liu'); return e && e.st !== 's'; }, 12, null, 'KeyR');   // 柳三娘睡在後房：在街上歇著等她起來站櫃（走進後房就是擅闖民宅）
-    console.log('DBG0 ' + await p.evaluate(() => JSON.stringify({ P: [P.x, P.y], t: S.t % 1440, fat: P.fat, load: [carryNow(), carryCap()], lock: lockFor(K(99, 19)), wanted: P.wanted }))); { const r = await T.bumpEnt(await near('np_liu')(p)); console.log('DBG ' + await p.evaluate(() => { const e = S.ents.find(e => e.def === 'np_liu'); return JSON.stringify({ P: [P.x, P.y], e: e && [e.x, e.y, e.st], t: S.t % 1440, lock: lockFor(K(99, 19)), pass: passable(99, 19), ent: entAt(99, 19) && entAt(99, 19).def, ent2: entAt(99, 18) && entAt(99, 18).def, log: S.log.slice(-4).map(l => l.t) }); })); ok(r, '進窯前撞柳三娘住一晚'); } await T.hb('住宿'); await T.idle(); await T.shot('inn'); await T.esc();
+    ok(await T.bumpEnt(await near('np_liu')(p)), '進窯前撞柳三娘住一晚'); await T.hb('住宿'); await T.idle(); await T.shot('inn'); await T.esc();
     console.log('     住了一晚：疲累 ' + (await T.st()).fat + '，' + await p.evaluate(() => 'day ' + day() + ' ' + hhmm(S.t % 1440)));
   }
   await T.walkTo(await p.evaluate(() => [GATE_X, TOWN[3] + 2]));
