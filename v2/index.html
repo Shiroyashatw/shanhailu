@@ -46,10 +46,10 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .bar .n { text-align: right; color: var(--paper); font-variant-numeric: tabular-nums; }
 #b-hp b { background: linear-gradient(#f0796a, #c94b42); }
 #b-sat b { background: linear-gradient(#f5c95c, #cf9530); }
-#b-fat b { background: linear-gradient(#a99be0, #6f62a8); }
+#b-fat b { background: linear-gradient(#b8e08f, #6fa04a); }
 #b-qi b { background: linear-gradient(#8fe0e6, #3c9aae); }
 /* 生命、氣：並排在技能欄正上方，數字疊在條上 */
-.sh-hq { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+.sh-hq { display: grid; grid-template-columns: 1fr 1fr; gap: 5px 4px; }
 #status .bar.big { display: block; position: relative; }
 .bar.big i { height: 17px; box-shadow: inset 0 0 0 1px #2a3d47, 0 0 0 2px #070b0e; }
 .bar.big > span:first-child, .bar.big .n { position: absolute; top: 0; z-index: 1; font: 700 12.5px/17px var(--f-ui); color: #fff; text-shadow: 0 1px 0 #000, 1px 0 0 #000, -1px 0 0 #000; pointer-events: none; }
@@ -61,16 +61,17 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 #app.fw-hp #b-hp .n, #b-qi.lo .n { color: #ffb347; } #b-qi.lo i { box-shadow: inset 0 0 0 1px #f2b441, 0 0 0 2px #070b0e; }
 #app.fd-hp #b-hp .n, #b-qi.vlo .n { color: #ff7a6a; }
 #app.fd-hp #status #b-hp i, #b-qi.vlo i { animation: barOut .8s steps(2) infinite; }
-#app.fd-food #status #b-sat i, #app.fd-food #status #b-sat .n { animation: barOutSm .8s steps(2) infinite; }
+#app.fd-food #status #b-sat i { animation: barOut .8s steps(2) infinite; }
 @keyframes barOut { 50% { background-color: #5a1712; box-shadow: inset 0 0 0 2px #ff4a3a, 0 0 0 2px #070b0e; } }
 @keyframes barOutSm { 50% { background-color: #5a1712; color: #fff; } }
-/* 飽食、疲累：夾著技能欄的小量表，高度跟技能格一樣 */
-#status .bar.sm { width: 50px; height: 40px; padding: 4px 5px 5px; grid-template: 18px 1fr / 18px 1fr; gap: 3px 2px; background: color-mix(in srgb, var(--panel) 94%, transparent); border: 2px solid #070b0e; box-shadow: inset 0 0 0 1px var(--line), 3px 3px 0 rgba(0, 0, 0, .35); }
-.bar.sm img { display: block; width: 16px; height: 16px; image-rendering: pixelated; }
-.bar.sm .n { font: 700 12px/18px var(--f-ui); }
-.bar.sm i { grid-row: 2; grid-column: 1 / -1; height: 6px; } .bar.sm .n { grid-row: 1; grid-column: 2; }
-#app.fw-food #b-sat b, #app.fw-fat #b-fat b { background: #f08a3a; } #app.fw-food #b-sat .n, #app.fw-fat #b-fat .n { color: #ffb347; }
-#app.fd-food #b-sat b, #app.fd-fat #b-fat b { background: var(--danger); } #app.fd-food #b-sat .n, #app.fd-fat #b-fat .n { color: var(--danger); }
+/* 飽食、精神（PB）：生命・氣下面同樣式、矮一點的兩條；精神＝100−疲累。到有後果的那一檔（feel.js 的 fw／fd）變色、微微閃 */
+.bar.big.mid i { height: 13px; } .bar.big.mid > span:first-child, .bar.big.mid .n { font-size: 11.5px; line-height: 13px; }
+#skills { grid-column: 2; }
+#app.fw-food #b-sat b, #app.fw-fat #b-fat b { background: linear-gradient(#f5a05c, #d86a2a); } #app.fw-food #b-sat .n, #app.fw-fat #b-fat .n { color: #ffd08a; }
+#app.fw-food #status #b-sat i, #app.fw-fat #status #b-fat i { animation: barWarn 1.6s ease-in-out infinite; }
+#app.fd-food #b-sat b, #app.fd-fat #b-fat b { background: linear-gradient(#f0796a, #b5362d); }
+#app.fd-fat #status #b-fat i { animation: barOut .8s steps(2) infinite; }
+@keyframes barWarn { 50% { box-shadow: inset 0 0 0 1px #f2b441, 0 0 0 2px #7a4a10; } }
 /* 銀兩、善惡：生命・氣兩端的小牌 */
 .sh-m { display: flex; align-items: center; justify-content: center; gap: 3px; height: 17px; padding: 0 5px; font: 700 12.5px/1 var(--f-ui); font-variant-numeric: tabular-nums; color: var(--accent); white-space: nowrap; background: rgba(9, 14, 18, .82); box-shadow: 0 0 0 1px var(--line); cursor: default; }
 .sh-m img { width: 12px; height: 12px; image-rendering: pixelated; } .sh-m small { font: 500 10px var(--f-ui); color: var(--muted); }
@@ -80,17 +81,25 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .stirl { font-size: 11px; color: #f2c94d; letter-spacing: .04em; cursor: help; padding: 1px 8px; border: 1px solid currentColor; background: rgba(9, 14, 18, .82); }   /* 疊在地圖上要有底，跟牌子同一個樣子 */
 .tag.shadow { color: var(--crime); } .tag.stance { color: var(--danger); } .tag.pal { color: var(--good); }
 [data-tip] { cursor: help; }
-#stip { position: absolute; display: none; z-index: 6; pointer-events: none; width: 300px; gap: 3px; padding: 8px 11px; font: 13px/1.5 var(--f-ui); background: rgba(9, 14, 18, .96); box-shadow: 0 0 0 1px var(--line), 3px 3px 0 rgba(0, 0, 0, .35); }
+#stip { position: absolute; display: none; z-index: 6; pointer-events: none; width: max-content; min-width: 220px; max-width: 300px; gap: 3px; padding: 8px 11px; font: 13px/1.5 var(--f-ui); background: rgba(9, 14, 18, .96); box-shadow: 0 0 0 1px var(--line), 3px 3px 0 rgba(0, 0, 0, .35); }
 #stip b { font: 700 15px var(--f-story); color: var(--accent); } #stip > small { color: var(--muted); font-size: 12px; letter-spacing: .04em; }
-#stip div { display: grid; grid-template-columns: 40px 1fr; gap: 6px; } #stip span { color: var(--muted); font-size: 12px; }
+#stip div { display: grid; grid-template-columns: 40px 1fr; gap: 6px; } #stip div:not(:has(> span)) { display: block; }   /* 只有一段字的（track.js 的「打勾才指路」）別塞進 40px 那一欄 */ #stip span { color: var(--muted); font-size: 12px; }
 @keyframes pulse { 50% { background: #7a1f19; border-color: #7a1f19; } }
 
-/* 右上:時間與小地圖 */
-#clock { position: absolute; right: 12px; top: 12px; padding: 8px 10px; display: grid; gap: 6px; justify-items: end; }
-#clock .t { font: 700 16px/1.2 var(--f-story); font-variant-numeric: tabular-nums; }
-#clock .t span { color: var(--accent); }
+/* 左上：資訊列（PB，hud2.js 排段）：時刻｜天氣｜風｜日期｜大事（紅）｜明天的事（黃）。#c-time、#c-date 不佔框，段落直接排在列上 */
+#info { position: absolute; left: 12px; top: 12px; height: 30px; padding: 0 10px; display: flex; align-items: center; gap: 14px; white-space: nowrap; overflow: hidden; font: 13px var(--f-ui); color: var(--paper); }
+#info #c-time, #info #c-date { display: contents; }
+#info .seg { display: inline-flex; align-items: center; gap: 4px; font: inherit; color: inherit; margin: 0; } #info .seg[data-tip] { cursor: help; }
+#info .seg .hi { width: 24px; height: 24px; image-rendering: pixelated; flex: none; }
+#info .seg.t { font: 700 15px var(--f-story); } #info .seg.t .tx span { color: var(--accent); font-variant-numeric: tabular-nums; }
+#info .seg.d { color: var(--muted); }
+#info .seg.ev { color: #f0a04a; font-weight: 700; } #info .seg.ev.tide { color: #ff6a55; } #info .seg.ev.wxe { color: #ff8a6a; } #info .seg.nx { color: #f2d45c; font-weight: 700; }
+#info .seg .dot { display: none; } #info .seg.ico .tx { display: none; }
+/* 左上原本的框讓到資訊列下面 */
+#app #tutbox, #app #jailbox { top: 50px; } body > #yu-mini { top: 50px; } #app #facban { top: 50px; }   /* 正中的橫幅也落到列下面，不蓋住後面的段 */
+/* 右上：地名與小地圖 */
+#clock { position: absolute; right: 12px; top: 12px; padding: 6px 8px 8px; display: grid; gap: 5px; justify-items: end; }
 #clock .p { font-size: 12px; color: var(--muted); }
-#clock .p .fest { color: #f0a04a; } #clock .p .tide { color: #e5604f; }
 .it .p .ssn { margin-left: 3px; font: 11px var(--f-ui); color: #e8925a; } .it .p .ssn.lo { color: #7fbf7a; }
 #mini { width: 136px; height: 96px; image-rendering: pixelated; display: block; box-shadow: 0 0 0 1px var(--line); cursor: zoom-in; }
 #mini:hover { box-shadow: 0 0 0 1px var(--accent); }
@@ -108,15 +117,17 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .hl-leg { display: block; } .panel:has(.title-art) .hl-leg { display: none; }   /* 開局的歡迎頁也排基本操作：那頁多一行就要捲（tests/hint.js），圖例只放說明頁 */ .hl-leg span { margin-left: 12px; white-space: nowrap; } .hl-leg i { display: inline-block; width: 10px; height: 10px; margin-right: 4px; background: currentColor; vertical-align: 0; }
 
 /* 右下:行動列 */
-#bar { position: absolute; right: 12px; bottom: 12px; display: grid; grid-template-columns: repeat(4, 62px); gap: 6px; }
-#bar button { height: 46px; padding: 0; display: grid; place-items: center; align-content: center; background: color-mix(in srgb, var(--panel) 94%, transparent); border: 2px solid #070b0e; box-shadow: inset 0 0 0 1px var(--line), 3px 3px 0 rgba(0, 0, 0, .35); font: 700 15px/1.1 var(--f-story); }
-#bar button small { font: 500 10px var(--f-ui); color: var(--muted); letter-spacing: .06em; }
+#bar { position: absolute; right: 12px; bottom: 12px; display: flex; gap: 5px; }   /* PB：一排圖示鈕，名稱說明在提示框（hud2.js TIPS.btn） */
+#bar button { position: relative; width: 40px; height: 40px; padding: 0; display: grid; place-items: center; background: color-mix(in srgb, var(--panel) 94%, transparent); border: 2px solid #070b0e; box-shadow: inset 0 0 0 1px var(--line), 3px 3px 0 rgba(0, 0, 0, .35); cursor: pointer; }
+#bar button img { width: 32px; height: 32px; image-rendering: pixelated; }
+#bar button kbd { position: absolute; right: 2px; bottom: 0; font: 700 9.5px/1.2 var(--f-ui); color: var(--paper); text-shadow: 0 1px 0 #000, 1px 0 0 #000, -1px 0 0 #000; }
 #bar button[hidden] { display: none; }
-#tutbox .th small { white-space: nowrap; margin-left: 6px; }   /* 教學框標題長時，人名別一字一行地折（tut.js 的框；樣式補在這裡） */   /* 上馬鈕沒馬時 hidden：別被上一行的 display: grid 蓋掉成一顆空鈕 */
-#bar button:hover { box-shadow: inset 0 0 0 1px var(--accent), 3px 3px 0 rgba(0, 0, 0, .35); color: var(--accent); }
+#tutbox .th small { white-space: nowrap; margin-left: 6px; }   /* 教學框標題長時，人名別一字一行地折（tut.js 的框；樣式補在這裡） */
+#bar button:hover { box-shadow: inset 0 0 0 1px var(--accent), 3px 3px 0 rgba(0, 0, 0, .35); }
 #bar button:active { transform: translate(2px, 2px); box-shadow: inset 0 0 0 1px var(--accent); }
 #bar button.on { background: #5a221d; box-shadow: inset 0 0 0 1px var(--danger), 3px 3px 0 rgba(0, 0, 0, .35); }
-#bar #a-yield { grid-column: 1 / -1; background: #7a1f19; display: none; }
+#bar button.ctx { background: #3e3216; box-shadow: inset 0 0 0 1px #e8a860, 3px 3px 0 rgba(0, 0, 0, .35); }   /* 情境鈕：有事才出現，排最左 */
+#bar #a-yield { background: #7a1f19; box-shadow: inset 0 0 0 1px #ff8a7a, 3px 3px 0 rgba(0, 0, 0, .35); display: none; }
 #bar.wanted #a-yield { display: grid; }
 
 #dpad { position: absolute; right: 14px; bottom: 130px; width: 138px; height: 138px; display: none; grid-template: repeat(3, 1fr) / repeat(3, 1fr); gap: 4px; opacity: .82; }
@@ -377,23 +388,22 @@ button.gc:hover { border-color: var(--accent); background: #16252d; }
 <div id="app">
   <canvas id="cv" aria-label="地圖"></canvas>
   <div id="vig" aria-hidden="true"></div>
-  <section id="clock" class="card" aria-label="時間與位置">
-    <div class="t" id="c-time"></div>
-    <div class="p" id="c-date"></div>
+  <section id="info" class="card" aria-label="時間與天氣">
+    <div id="c-time"></div><div id="c-date"></div>
+  </section>
+  <section id="clock" class="card" aria-label="位置與小地圖">
     <div class="p" id="c-place"></div>
     <canvas id="mini" width="1" height="1" aria-label="小地圖（點一下或按 M 打開大地圖）"></canvas>
   </section>
   <div id="qhud" class="card" aria-label="進行中的委託"></div>
   <nav id="bar" aria-label="行動">
     <button id="a-yield" type="button" data-a="yield">向差役自首</button>
-    <button type="button" data-a="inv">行囊<small>I</small></button>
-    <button type="button" data-a="char">角色<small>C</small></button>
-    <button type="button" data-a="help">說明<small>H</small></button>
-    <button type="button" data-a="pick">撿取<small>F・G</small></button>
-    <button type="button" data-a="wait">等待<small>空白鍵</small></button>
-    <button type="button" data-a="rest">休息<small>R</small></button>
-    <button type="button" data-a="use">互動<small>F</small></button>
-    <button type="button" data-a="stance" id="a-stance">動武<small>Q</small></button>
+    <button type="button" data-a="inv">背包</button>
+    <button type="button" data-a="char">角色</button>
+    <button type="button" data-a="help">說明</button>
+    <button type="button" data-a="wait">等待</button>
+    <button type="button" data-a="rest">休息</button>
+    <button type="button" data-a="stance" id="a-stance">動武</button>
   </nav>
   <section id="status" aria-label="角色狀態">
     <div id="hintbar" hidden></div>
@@ -403,11 +413,11 @@ button.gc:hover { border-color: var(--accent); background: #16252d; }
     <div class="sh-hq">
       <div class="bar big" id="b-hp" data-tip="hp"><span>生命</span><i><b></b></i><span class="n"></span></div>
       <div class="bar big" id="b-qi" data-tip="qi"><span>氣</span><i><b></b></i><span class="n"></span></div>
+      <div class="bar big mid" id="b-sat" data-tip="sat"><span>飽食</span><i><b></b></i><span class="n"></span></div>
+      <div class="bar big mid" id="b-fat" data-tip="fat"><span>精神</span><i><b></b></i><span class="n"></span></div>
     </div>
     <span class="sh-m" title="善惡"><small>善惡</small><b id="s-karma">常人</b></span>
-    <div class="bar sm" id="b-sat" data-tip="sat"><span><img data-ic="ui_food" alt="飽食"></span><i><b></b></i><span class="n"></span></div>
     <nav id="skills" aria-label="技能列"></nav>
-    <div class="bar sm" id="b-fat" data-tip="fat"><span><img data-ic="ui_fat" alt="疲累"></span><i><b></b></i><span class="n"></span></div>
   </section>
   <div id="log" aria-live="polite" title="點一下展開或收起訊息紀錄"></div>
   <div id="dpad" aria-label="方向鍵">
@@ -671,6 +681,7 @@ button.gc:hover { border-color: var(--accent); background: #16252d; }
 <script src="js/look_who.js"></script>
 <script src="js/lines.js"></script>
 <script src="js/icons_fix.js"></script>
+<script src="js/hud2.js"></script>
 <script src="js/child.js"></script>
 <script src="js/input.js"></script>
 </body>

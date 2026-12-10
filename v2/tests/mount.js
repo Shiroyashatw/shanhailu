@@ -71,7 +71,7 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     const hx = M().x, hy = M().y; P.x = hx; P.y = hy - 1;
     let t0 = S.t; ok(mountOn() && mountRiding() && P.x === hx && P.y === hy && OB[K(hx, hy)] !== O.MT_HORSE && S.t - t0 === MOUNT.onMins, '上馬不對 ' + (S.t - t0));
     ok($('tags').innerHTML.includes('騎馬') && statTip('mount').includes('減半'), 'HUD 沒有騎馬標籤或說明');
-    ok(!$('a-mount').hidden && $('a-mount').textContent.includes('下馬'), '動作列沒有下馬');
+    ok(!$('a-mount').hidden && $('a-mount').dataset.n === '下馬' && /下馬/.test(statTip('btn:mount')), '動作列沒有下馬');
     ok(stepGap() < 118 / 1.5, '騎馬連走的間隔不夠快');
 
     // 5. 騎著每步的時間減半（野外空地走 10 步）；動畫明顯快

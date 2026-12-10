@@ -14,7 +14,8 @@ function refreshHUD() {
   if (!S) return;
   $('s-name').textContent = P.name; $('s-org').textContent = SHL_DATA.ORIGINS[0].name;
   const lost = corruptLost(); setBar('b-hp', P.hp / (maxHp() + lost), `${Math.max(0, Math.ceil(P.hp))}/${maxHp()}`); hpBarEaten(lost);   // 侵蝕吃掉的那段（mist.js）
-  setBar('b-sat', P.sat / 100, Math.round(P.sat)); setBar('b-fat', P.fat / 100, Math.round(P.fat));
+  { const sg = (k, v) => { const g = stageOf(k, v); return g.color ? '・' + g.name : ''; };   // 飽食、精神（＝100−疲累）：到了不是「充足／清醒」那檔就把檔名寫在條上（PB）
+    setBar('b-sat', P.sat / 100, Math.round(P.sat) + sg('food', P.sat)); setBar('b-fat', (100 - P.fat) / 100, Math.max(0, Math.round(100 - P.fat)) + sg('fat', P.fat)); }
   const qi = qiOn(); $('b-qi').classList.toggle('off', !qi); setBar('b-qi', qi ? P.qi / maxQi() : 0, qi ? `${Math.floor(P.qi)}/${maxQi()}` : '—');   // 氣（magic.js）：沒學術法是暗的空條
   { const r = qi ? P.qi / maxQi() : 1, c = $('b-qi').classList; c.toggle('lo', r <= 0.3 && r > 0.15); c.toggle('vlo', r <= 0.15); }   // 快見底：跟生命同一組門檻（feel.js feelLv）
   $('s-gold').textContent = P.gold; $('s-karma').textContent = karmaName(P.karma);
@@ -22,7 +23,8 @@ function refreshHUD() {
   if (P.wanted) tags += `<span class="tag wanted${P.wanted < 2 ? ' sus' : ''}"${tipAt('wanted')}>${tierName()}</span>`;
   if (P.stance) tags += `<span class="tag stance"${tipAt('stance')}>動武中</span>`;
   if (P.shadow > 0) tags += `<span class="tag shadow"${tipAt('shadow')}>影行</span>`;
-  for (const [k, v] of [['food', P.sat], ['fat', P.fat], ['cold', P.cold || 0]]) { const g = stageOf(k, v); if (g.color) tags += `<span class="tag" style="color:${STAGE_C[g.color]}"${tipAt('stage:' + k)}>${g.name}</span>`; }
+  // 餓、累的檔名寫在飽食、精神條上（PB），牌子只剩寒意
+  for (const [k, v] of [['cold', P.cold || 0]]) { const g = stageOf(k, v); if (g.color) tags += `<span class="tag" style="color:${STAGE_C[g.color]}"${tipAt('stage:' + k)}>${g.name}</span>`; }
   if (loadTier() >= 2) tags += `<span class="tag" style="color:${LOAD_C[loadTier()]}"${tipAt('load')}>${LOAD_NAME[loadTier()]}</span>`;
   if (P.wanted && P.law && P.law.fugitive) tags += `<span class="tag wanted"${tipAt('fugitive')}>在逃</span>`;
   if (P.forbid || P.ageAdd) tags += `<span class="tag" style="color:#ff8aa0"${tipAt('forbid')}>禁術・${wuAge()} 歲</span>`;   // 禁術的痕跡（forbid.js）

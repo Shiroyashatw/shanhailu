@@ -11,15 +11,15 @@ const assert = require('assert');
   await p.waitForTimeout(500);
   await p.evaluate(() => { closePanel(); save = () => {}; newGame(); refreshHUD(); });
 
-  // 0. 版面（V2-SH）：狀態與技能列一組在下方中間、左上角沒有卡；氣條一直在；條在技能列上方、量表夾著技能列；不壓訊息列與動作鈕；委託在右欄
+  // 0. 版面（V2-SH；PB 改）：狀態與技能列一組在下方中間、左上角只有資訊列；氣條一直在；生命・氣・飽食・精神四條在技能列上方；不壓訊息列與動作鈕；委託在右欄
   const lay = await p.evaluate(() => {
     const R = (el) => el.getBoundingClientRect(), hit = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
     const st = R($('status')), sk = R($('skills')), hp = R($('b-hp')), qi = R($('b-qi')), sat = R($('b-sat')), fat = R($('b-fat')), log = R($('log')), bar = R($('bar'));
-    const topLeft = [...document.querySelectorAll('#app .card')].filter(el => el.offsetHeight && R(el).left < 300 && R(el).top < 200).map(el => el.id || el.className);
+    const topLeft = [...document.querySelectorAll('#app .card')].filter(el => el.offsetHeight && el.id !== 'info' && R(el).left < 300 && R(el).top < 200).map(el => el.id || el.className);
     return { mid: Math.abs((st.left + st.right) / 2 - innerWidth / 2) < 8 && innerHeight - st.bottom < 20, topLeft,
       qiOn: !!$('b-qi').offsetHeight && $('b-qi').classList.contains('off') && /還沒學術法/.test(statTip('qi')),
-      bars: hp.bottom <= sk.top && qi.bottom <= sk.top && hp.right <= qi.left && hp.left >= sk.left - 1 && qi.right <= sk.right + 1 && sk.top - hp.bottom < 10,
-      gauges: sat.right <= sk.left && fat.left >= sk.right && Math.abs(sat.height - sk.height) < 2 && Math.abs(fat.height - sk.height) < 2 && Math.abs(sat.top - sk.top) < 2,
+      bars: hp.bottom <= sk.top && qi.bottom <= sk.top && hp.right <= qi.left && hp.left >= sk.left - 1 && qi.right <= sk.right + 1 && sk.top - sat.bottom < 10,
+      gauges: sat.top >= hp.bottom && fat.top >= qi.bottom && sat.bottom <= sk.top && fat.bottom <= sk.top && Math.abs(sat.top - fat.top) < 1,
       apart: !hit(st, log) && !hit(st, bar), hpWho: statTip('hp').includes(P.name) };
   });
   assert.deepStrictEqual(lay, { mid: true, topLeft: [], qiOn: true, bars: true, gauges: true, apart: true, hpWho: true }, '版面不對 ' + JSON.stringify(lay));
@@ -78,13 +78,13 @@ const assert = require('assert');
     refreshHUD();
     const R = (el) => el.getBoundingClientRect(), hit = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
     if (hit(R($('status')), R($('log'))) || hit(R($('status')), R($('bar'))) || R($('tags')).bottom > R($('b-hp')).top) return ['牌子多了壓到別人'];   // 牌子多了往上長
-    return Array.from(document.querySelectorAll('#status [data-tip], #clock [data-tip]')).map(el => el.dataset.tip);
+    return Array.from(document.querySelectorAll('#status [data-tip], #info [data-tip]')).map(el => el.dataset.tip);
   });
-  const need = ['hp', 'qi', 'sat', 'fat', 'wanted', 'stance', 'shadow', 'stage:food', 'stage:fat', 'stage:cold', 'load', 'fire', 'bleed', 'poison', 'shield', 'oil', 'defend', 'bk', 'lend', 'glow', 'light:lantern', 'light:torch', 'fest', 'tide']
+  const need = ['hp', 'qi', 'sat', 'fat', 'wanted', 'stance', 'shadow', 'stage:cold', 'load', 'fire', 'bleed', 'poison', 'shield', 'oil', 'defend', 'bk', 'lend', 'glow', 'light:lantern', 'light:torch', 'fest', 'tide']
     .concat(['fenghan', 'fuji', 'zhang', 'nong', 're', 'zhoushang'].map(id => 'sick:' + id));
   for (const k of need) assert.ok(keys.includes(k), '狀態卡上沒有 ' + k + '：' + keys.join(' '));
   assert.ok(keys.some(k => k.startsWith('pal:')), '沒有同伴的牌子');
-  const tags = await p.evaluate(() => Array.from(document.querySelectorAll('#tags .tag, #clock .fest')).filter(el => !el.dataset.tip).map(el => el.textContent));
+  const tags = await p.evaluate(() => Array.from(document.querySelectorAll('#tags .tag, #info .fest')).filter(el => !el.dataset.tip).map(el => el.textContent));
   assert.deepStrictEqual(tags, [], '有牌子沒掛說明');
   const bad = [];
   for (const k of keys) {

@@ -160,7 +160,7 @@ const SHOT = process.argv[2];
     fresh(); const out = [], miss = [];
     const look = (why) => {
       refreshHUD();
-      for (const el of document.querySelectorAll('#tags > *, #clock [data-tip], #status [data-tip]')) {
+      for (const el of document.querySelectorAll('#tags > *, #info [data-tip], #status [data-tip]')) {
         const k = el.dataset.tip, txt = el.textContent.trim();
         if (!k) { miss.push(`${why}：「${txt}」沒有說明`); continue; }
         if (!statTip(k)) miss.push(`${why}：「${txt}」（${k}）說明是空的`); else out.push(k);

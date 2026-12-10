@@ -40,7 +40,7 @@ const TIPS = {
   },
   fat() {
     const L = stageList('fat'), g = stageOf('fat', P.fat), i = L.indexOf(g), r = fatPerH(), nx = L[i + 1];
-    return { t: `疲累 ${Math.round(P.fat)}/100・${g.name}`, what: '醒著做事就會累；負重、寒意、生病、咒噬會累得更快，心志高累得慢。',
+    return { t: `精神 ${Math.max(0, Math.round(100 - P.fat))}/100・${g.name}`, what: '精神＝100 − 疲累，條越短越累。醒著做事就會累；負重、寒意、生病、咒噬會累得更快，心志高累得慢。',
       now: `${stageFxText(g.fx)}。醒著每小時約 +${tNum(r)}。`,
       left: nx && g.to ? `照現在的速度，${tDur((g.to - P.fat) / r * 60)}後變「${nx.name}」。` : '已經力竭，每小時掉生命。',
       fix: '睡覺：客棧住一晚歸零；鎮外按 R 露宿。打鬥中按 X 待機喘口氣。' };
@@ -159,11 +159,14 @@ function stipShow(el) {
   const html = statTip(el.dataset.tip); if (!html) { stipHide(); return; }
   STIP = el.dataset.tip; stipEl.innerHTML = html; stipEl.style.display = 'grid';
   const a = app.getBoundingClientRect(), r = el.getBoundingClientRect(), card = el.closest('.card') || el, c = card.getBoundingClientRect();
-  if (el.closest('#status')) {   // 下方中間那一組：卡片放在滑到的東西正上方
-    stipEl.style.left = clamp(r.left + r.width / 2 - a.left - stipEl.offsetWidth / 2, 8, a.width - stipEl.offsetWidth - 8) + 'px'; stipEl.style.top = Math.max(8, r.top - a.top - stipEl.offsetHeight - 8) + 'px'; return;
+  const w = stipEl.offsetWidth, up = el.closest('#status, #bar'), dn = el.closest('#info');
+  if (up || dn) {   // 下方那一組、右下動作鈕：卡片放在正上方；左上資訊列：正下方
+    stipEl.style.left = clamp(r.left + r.width / 2 - a.left - w / 2, 8, a.width - w - 8) + 'px';
+    stipEl.style.top = (up ? Math.max(8, r.top - a.top - stipEl.offsetHeight - 8) : Math.min(r.bottom - a.top + 8, a.height - stipEl.offsetHeight - 8)) + 'px'; return;
   }
-  const left = c.left + c.width / 2 < a.width / 2, x = left ? c.right - a.left + 8 : c.left - a.left - stipEl.offsetWidth - 8;
-  stipEl.style.left = x + 'px'; stipEl.style.top = clamp(r.top - a.top - 4, 8, a.height - stipEl.offsetHeight - 8) + 'px';
+  const left = c.left + c.width / 2 < a.width / 2, x = left ? c.right - a.left + 8 : c.left - a.left - w - 8;
+  // 卡片寬度 220–300（CSS），不會被畫面邊擠成直條
+  stipEl.style.left = clamp(x, 8, a.width - w - 8) + 'px'; stipEl.style.top = clamp(r.top - a.top - 4, 8, a.height - stipEl.offsetHeight - 8) + 'px';
 }
 function stipHide() { STIP = null; stipEl.style.display = 'none'; }
 // 狀態卡每回合重畫，滑鼠底下的牌子換了一個新的；照同一個 key 把卡片內容換成最新的，牌子沒了就收起來
