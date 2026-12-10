@@ -101,7 +101,8 @@ function dryWhen(h) {
 function dryLine(r) {
   const n = r.slots.length, fresh = r.slots.filter(s => !s.st);
   if (!n) return '空的・掛魚肉';
-  return `${n}/${DRYC.slots}・` + (fresh.length ? '最快再' + dryWhen(Math.min(...fresh.map(dryLeft))) : r.slots.some(s => s.st === 'dry') ? '乾了，可以收' : '都霉了');
+  const nm = r.slots.filter(s => dryKind(s) === 'meat').length, kinds = [nm ? `肉 ${nm}` : '', n - nm ? `魚 ${n - nm}` : ''].filter(Boolean).join('、');   // 掛的是什麼（V2-UB）
+  return `${n}/${DRYC.slots}・` + (fresh.length ? '最快再' + dryWhen(Math.min(...fresh.map(dryLeft))) : r.slots.some(s => s.st === 'dry') ? '乾了，可以收' : '都霉了') + `・${kinds}`;
 }
 const dryPlace = (r) => (r.own === 'farm' ? '南門菜地的曬架' : `${regionName(r.x, r.y)}的曬架`);
 const dryNews = (r, t, c) => (r.news || (r.news = [])).push([t, c || '']);
@@ -168,9 +169,10 @@ function dryTick() {
 
 /* ---------- 寫回地圖（跟營火一起：fireSync 每步、換圖、讀檔都會叫） ---------- */
 let DRY_KS = [];
+// 架子的樣子（art_dry.js）：每份＝種類 m／f ＋ 階段 0 鮮、1 三成、2 七成、3 乾透、x 霉 ＋ 抹鹽 s
+const dryLook = (r) => r.slots.map(s => (dryKind(s) === 'meat' ? 'm' : 'f') + (s.st === 'mold' ? 'x' : s.st === 'dry' ? '3' : String(Math.min(2, Math.floor((s.p || 0) / dryNeedH(s) * 3)))) + (s.salt ? 's' : '')).join(',');
 function dryVar(r) {
-  const n = r.slots.length, d = r.slots.filter(s => s.st === 'dry').length, m = r.slots.filter(s => s.st === 'mold').length;
-  return DRY_VI[n + ':' + d + ':' + m] * 2 + (n && outdoors() && DRY_WET.has(dryWx(r.m, S.t)) ? 1 : 0);
+  return dryLookIdx(dryLook(r)) * 2 + (r.slots.length && outdoors() && DRY_WET.has(dryWx(r.m, S.t)) ? 1 : 0);
 }
 function dryPut(id) { if (!S) return; for (const r of dryS().racks) if (r.m === id) { const k = K(r.x, r.y); OB[k] = O.DRY_RACK; OVAR[k] = dryVar(r); DRY_KS.push(k); } }
 function drySync() {
@@ -283,7 +285,7 @@ ODEF[O.DRY_RACK].hint = (k, x, y) => {
   const r = dryAt(mapId(), x, y); if (!r) return null; const lock = dryLock(r);
   return { how: '撞上去', act: dryLine(r), t: '', st: r.own === 'wild' && !r.slots.length ? '空的可以拆（柴拿回 2 根）' : '', off: !!lock, need: lock };
 };
-ODEF[O.DRY_SHOW].use = () => UI.info('獵戶的曬架', '橫桿上掛著幾條深褐色的肉乾，還有一條沒乾透的。\n自己的曬架在野外按 R「搭曬架」（柴 3 根）。');
+ODEF[O.DRY_SHOW].use = () => UI.info('獵戶的曬架', '橫桿上掛著幾條深褐色的肉乾、兩條魚乾，還有一條沒乾透的肉。\n自己的曬架在野外按 R「搭曬架」（柴 3 根）。');
 ODEF[O.DRY_SHOW].hint = () => ({ how: '撞上去', act: '看看', t: '', st: '獵戶曬的肉乾，自己的在野外按 R 搭', off: true });
 
 /* ---------- 教與說明 ---------- */

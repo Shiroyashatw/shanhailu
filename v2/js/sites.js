@@ -451,6 +451,8 @@ for (const [o, kind] of [['ST_ARROW', 'ways'], ['ST_STELE', 'read'], ['ST_STAKE'
 const ksPer = (pt) => pt[3] ? Math.floor(day() / pt[3]) : day();
 function ksUsed(i, j) { const r = (S.sites && S.sites.pk[KS_PICKS[i].id] || [])[j]; return r && r.p === ksPer(KS_PICKS[i].pts[j]) ? r.n : 0; }
 const ksLeft = (i) => KS_PICKS[i].pts.reduce((a, pt, j) => a + Math.max(0, pt[2] - ksUsed(i, j)), 0);
+// 採光了的小點什麼時候補（S.t 的分鐘）：下一期的第一天 0 點（V2-UB 顯示用，規則照 ksPer）
+const ksNextAt = (i) => Math.min(...KS_PICKS[i].pts.map((pt) => ((pt[3] ? (Math.floor(day() / pt[3]) + 1) * pt[3] : day() + 1) - 1) * 1440));
 function ksPick(i, go) {
   const pk = KS_PICKS[i], j = pk.pts.findIndex((pt, jj) => ksUsed(i, jj) < pt[2]);
   if (j < 0) return log(pk.pts[0][3] ? `${pk.n}已經被翻過了，要過一陣子才有。` : `${pk.n}今天採過了，明天再來。`);
@@ -471,7 +473,7 @@ Object.assign(ODEF[O.ST_PICK], {
   use(x, y) { const i = ksPickAt(x, y); if (i >= 0) ksPick(i); },
   hint(k, x, y) {
     const i = ksPickAt(x, y); if (i < 0) return null; const pk = KS_PICKS[i], n = ksLeft(i), t = pk.pts.find((pt) => pt[0] !== 'track');
-    return { how: '撞上去', act: (t ? (t[0] === 'ore' ? '挖' : '採') : '追') + pk.n, t: pk.pts.some((pt) => pt[0] === 'ore') ? '2 小時' : pk.pts[0][0] === 'track' ? '1 小時' : '半小時', st: n ? `還有 ${n} 份${pk.pts[0][3] ? `（每 ${pk.pts[0][3]} 天補一次）` : '（每天補）'}` : '採過了', off: !n };
+    return { how: '撞上去', act: (t ? (t[0] === 'ore' ? '挖' : '採') : '追') + pk.n, t: pk.pts.some((pt) => pt[0] === 'ore') ? '2 小時' : pk.pts[0][0] === 'track' ? '1 小時' : '半小時', st: n ? `還有 ${n} 份${pk.pts[0][3] ? `（每 ${pk.pts[0][3]} 天補一次）` : '（每天補）'}` : '採過了・' + regrowWord(ksNextAt(i)), off: !n };
   }
 });
 { const CG0 = canGather; canGather = function (k) { return OB[k] === O.ST_PICK ? ksPickAt(k % MW, (k / MW) | 0) >= 0 && ksLeft(ksPickAt(k % MW, (k / MW) | 0)) > 0 : CG0(k); }; }

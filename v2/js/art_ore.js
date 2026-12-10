@@ -1,13 +1,15 @@
 'use strict';
 /* V2-SF 礦石再打磨：礦＝深色有稜角的岩座上嵌著亮色礦脈（粗鐵＝鋼藍白切面＋鏽紅條紋、赤銅＝金橘塊＋青綠銅鏽、玄石＝紫晶柱），
  * 腳邊散幾顆同色碎礦；赤岩上是一條斜穿岩面的礦脈帶；挖過的岩座還在、礦脈挖空成暗凹口與灰碎石，不帶亮色。
- * 圖 20×28（左右各多 2 格、往上多出去），採集點 GN_FE／GN_CU／GN_XS 四個變體照舊（gather.js nodeVar）：v0 赤岩上、v1 赤岩上挖過、v2 地上、v3 地上挖過；
- * 古窯的粗鐵礦脈 VEIN_FE（v0 可挖、v1 挖空）用地上那套。另有：礦脈上掠過的四角星反光（render.js drawSparks 叫 oreGlints）、
+ * 圖 20×28（左右各多 2 格、往上多出去），採集點 GN_FE／GN_CU／GN_XS 六個變體（gather.js nodeVar、art_regrow.js）：v0 赤岩上、v1 赤岩上挖過、v2 地上、v3 地上挖過、
+ * v4 赤岩上挖過快長回來、v5 地上挖過快長回來。挖過的（V2-UB）：凹口裡剩灰碎石與一點礦色的殘脈，看得出還會再長；快長回來的那天殘脈多冒幾塊。
+ * 赤銅（V2-UB）：金塊外圍一圈青綠銅鏽亮邊、大片銅綠，崖面上的礦脈帶上下各一道淺色亮邊，跟紅褐崖面分得開。
+ * 古窯的粗鐵礦脈 VEIN_FE（v0 可挖、v1 挖空，挖空就不再長，不留殘脈）用地上那套。另有：礦脈上掠過的四角星反光（render.js drawSparks 叫 oreGlints）、
  * 6 格內看得到的礦頭上的鎬子記號（render.js draw 叫 oreTags，避開名牌與人）、看過的礦在小地圖的色點（see.js miniMarks）。
  * 畫在 buildWildSprites、buildDunSprites 之後（換季重畫時也跟著重畫）。 */
 const ORE_PAL = {   // o 輪廓、d 暗、m 中、l 亮、h 高光、a／A 重點（鏽紅、銅綠、紫光）、dot 小地圖色點
   fe: { o: '#0c1424', d: '#3a5a84', m: '#7eaad6', l: '#c4e4ff', h: '#ffffff', a: '#c44a2a', A: '#f08a50', dot: '#8fd0ff' },
-  cu: { o: '#3a1a04', d: '#b45c0e', m: '#f2a228', l: '#ffd65a', h: '#fff4b8', a: '#14806c', A: '#4ee0bc', dot: '#ff9a3a' },
+  cu: { o: '#2a1204', d: '#c06a10', m: '#ffb432', l: '#ffe070', h: '#fffbe0', a: '#14806c', A: '#4ee0bc', rim: '#5ee0bc', dot: '#ff9a3a' },   // rim：銅鏽亮邊
   xs: { o: '#14082a', d: '#5a2aa8', m: '#9a5cf0', l: '#d2acff', h: '#ffffff', a: '#b080ff', A: '#efe0ff', dot: '#c07aff' }
 };
 const ORE_KEY = () => ({ [O.GN_FE]: 'fe', [O.GN_CU]: 'cu', [O.GN_XS]: 'xs' });
@@ -49,53 +51,72 @@ function oreChunk(g, key, cx, cy, s) {
     R(g, c.h, x, top, 1, 1); R(g, c.o, x + w - 1, top, 1, 1);
     return;
   }
+  if (c.rim) { R(g, c.rim, x - 1, y - 2, s + 2, s + 3); R(g, c.rim, x - 2, y - 1, s + 4, s + 1); }   // 銅鏽亮邊：外框外再一圈青綠
   R(g, c.o, x - 1, y - 1, s + 2, s + 1);
   if (key === 'cu') { R(g, c.o, x - 1, y - 1, 1, 1); R(g, c.o, x + s, y - 1, 1, 1); }   // 銅塊切掉兩角，圓一點
   R(g, c.m, x, y, s, s - 1); R(g, c.l, x, y, s - 1, 1); R(g, c.l, x, y, 1, s - 2); R(g, c.h, x, y, 1, 1); R(g, c.d, x + s - 1, y + 1, 1, s - 2);
   if (key === 'fe') R(g, c.h, x + 1, y + 1, 1, 1);   // 金屬亮點
 }
-// 一條礦脈帶：暗縫、礦塊、鐵的鏽紋或銅的銅綠；dug＝挖過，只剩暗凹口
-function oreVein(g, key, spots, dug) {
-  const c = ORE_PAL[key];
+// 一條礦脈帶：暗縫、礦塊、鐵的鏽紋或銅的銅綠。lv：0 可挖、1 挖過（凹口＋灰碎石＋一點殘脈）、2 挖過快長回來（殘脈多冒幾塊）、3 挖空（不再長，只剩暗凹口）
+function oreVein(g, key, spots, lv) {
+  const c = ORE_PAL[key], dug = lv > 0;
   for (let i = 0; i < spots.length - 1; i++) {   // 礦塊之間的暗縫
     const [x0, y0] = spots[i], [x1, y1] = spots[i + 1], n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0));
     for (let j = 0; j <= n; j++) R(g, dug ? ORE_ROCK[0] : c.o, Math.round(x0 + (x1 - x0) * j / n), Math.round(y0 + (y1 - y0) * j / n), 1, 2);
   }
+  if (dug) {
+    spots.forEach(([x, y, s], i) => {
+      const x0 = x - (s >> 1), y0 = y - (s >> 1);
+      R(g, ORE_ROCK[0], x0 - 1, y0, s + 1, s); R(g, '#060508', x0, y0 + 1, s - 1, s - 2); R(g, ORE_ROCK[5], x0, y + (s >> 1), s - 1, 1);
+      if (lv === 3) return;
+      R(g, '#5e5866', x0, y0 + s - 2, 2, 1); R(g, '#7e7888', x0 + s - 2, y0 + s - 3, 1, 1);   // 凹口底的灰碎石
+      if (lv && i % 2 === 1) { R(g, c.d, x0 + 1, y0 + 1, 2, 1); R(g, c.m, x0 + 1, y0 + 1, 1, 1); }   // 殘脈：一點礦色
+      if (lv === 2 && i % 2 === 0) oreChunk(g, key, x0 + 1, y0 + s - 2, 3);   // 冒出新的小礦塊
+    });
+    return;
+  }
   for (const [x, y, s] of spots) {
-    if (dug) { R(g, ORE_ROCK[0], x - (s >> 1) - 1, y - (s >> 1), s + 1, s); R(g, '#060508', x - (s >> 1), y - (s >> 1) + 1, s - 1, s - 2); R(g, ORE_ROCK[5], x - (s >> 1), y + (s >> 1), s - 1, 1); continue; }
     if (key === 'fe') { R(g, c.a, x, y + 2, 4, 1); R(g, c.A, x, y + 2, 1, 1); R(g, c.a, x - 4, y + 1, 3, 1); R(g, c.a, x + 2, y + 3, 2, 1); }   // 鏽紅條紋，順著礦脈走
-    if (key === 'cu') { R(g, c.a, x - 2, y + 1, 2, 1); R(g, c.A, x - 2, y + 1, 1, 1); R(g, c.A, x + 2, y - 1, 1, 1); }   // 銅綠
+    if (key === 'cu') { R(g, c.a, x - 3, y + 1, 3, 2); R(g, c.A, x - 3, y + 1, 2, 1); R(g, c.a, x + 2, y - 2, 2, 2); R(g, c.A, x + 2, y - 2, 1, 1); }   // 銅綠
     if (key === 'xs') R(g, 'rgba(176,128,255,.35)', x - 3, y - s * 2, 6, s * 2);   // 晶柱的冷光
   }
-  for (const [x, y, s] of spots) if (!dug) { oreChunk(g, key, x, y, s); if (key === 'cu') { R(g, c.a, x - (s >> 1), y + (s >> 1) - 2, 2, 2); R(g, c.A, x - (s >> 1), y + (s >> 1) - 2, 1, 1); } }   // 銅塊左下長著銅綠
+  for (const [x, y, s] of spots) { oreChunk(g, key, x, y, s); if (key === 'cu') { R(g, c.a, x - (s >> 1), y + (s >> 1) - 2, 2, 2); R(g, c.A, x - (s >> 1), y + (s >> 1) - 2, 1, 1); } }   // 銅塊左下長著銅綠
 }
-// 腳邊的碎礦（2×2）；dug：灰碎石
-function oreBits(g, key, pts, dug) {
+// 腳邊的碎礦（2×2）；lv 挖過：灰碎石（挖過還會再長的，其中一顆帶點礦色）
+function oreBits(g, key, pts, lv) {
   const c = ORE_PAL[key];
-  for (const [x, y] of pts) { R(g, dug ? '#4a4652' : c.l, x, y, 1, 1); R(g, dug ? '#2c2833' : c.m, x + 1, y, 1, 1); R(g, dug ? '#2c2833' : c.d, x, y + 1, 2, 1); }
+  pts.forEach(([x, y], i) => {
+    if (lv && !(lv < 3 && i === 0)) { R(g, '#4a4652', x, y, 1, 1); R(g, '#2c2833', x + 1, y, 1, 1); R(g, '#2c2833', x, y + 1, 2, 1); return; }
+    R(g, c.l, x, y, 1, 1); R(g, c.m, x + 1, y, 1, 1); R(g, c.d, x, y + 1, 2, 1);
+  });
 }
-// 地上的礦（地城礦脈同一張）：底在畫布 y 27
-function oreGround(g, key, dug) {
+// 地上的礦（地城礦脈同一張）：底在畫布 y 27；lv 同 oreVein
+function oreGround(g, key, lv) {
   R(g, 'rgba(20,16,30,.32)', 1, 25, 18, 3);
   g.drawImage(oreRock(), 0, 6);
-  oreVein(g, key, ORE_SPOT.ground, dug);
-  if (!dug) for (const [x, y] of [[8, 9], [4, 20], [15, 14]]) { R(g, ORE_PAL[key].o, x, y, 2, 2); R(g, ORE_PAL[key].l, x, y, 1, 1); }   // 岩座上零星的礦點
-  oreBits(g, key, [[0, 25], [17, 25], [12, 26]], dug);
+  oreVein(g, key, ORE_SPOT.ground, lv);
+  if (!lv) for (const [x, y] of [[8, 9], [4, 20], [15, 14]]) { R(g, ORE_PAL[key].o, x, y, 2, 2); R(g, ORE_PAL[key].l, x, y, 1, 1); }   // 岩座上零星的礦點
+  oreBits(g, key, [[0, 25], [17, 25], [12, 26]], lv);
 }
+const ORE_V = [[1, 0], [1, 1], [0, 0], [0, 1], [1, 2], [0, 2]];   // 變體 → [赤岩上, lv]
 function oreSprites() {
-  for (const [id, key] of Object.entries(ORE_KEY())) defObj(+id, 20, 28, 4, 1, (g, v) => {
-    if (v >= 2) { oreGround(g, key, v === 3); return; }
+  for (const [id, key] of Object.entries(ORE_KEY())) defObj(+id, 20, 28, ORE_V.length, 1, (g, v) => {
+    const [cliff, lv] = ORE_V[v];
+    if (!cliff) { oreGround(g, key, lv); return; }
     g.drawImage(OBJSPR[O.CLIFF].v[1][0], 2, 0);   // 赤岩上：岩面上半看得到（下半被下一排赤岩蓋住），一條暗色的礦脈帶斜穿過去（只畫在岩面上）
     g.globalCompositeOperation = 'source-atop';
-    for (let x = 0; x < 20; x++) { const y = 2 + Math.round(x * .55); R(g, ORE_ROCK[0], x, y - 1, 1, 1); R(g, ORE_ROCK[v ? 1 : 3], x, y, 1, 2); R(g, ORE_ROCK[v ? 1 : 2], x, y + 2, 1, 4); R(g, ORE_ROCK[0], x, y + 6, 1, 1); }
+    for (let x = 0; x < 20; x++) {
+      const y = 2 + Math.round(x * .55);
+      R(g, '#a8a2b4', x, y - 2, 1, 1); R(g, ORE_ROCK[0], x, y - 1, 1, 1); R(g, ORE_ROCK[lv ? 1 : 3], x, y, 1, 2); R(g, ORE_ROCK[lv ? 1 : 2], x, y + 2, 1, 4); R(g, ORE_ROCK[0], x, y + 6, 1, 1); R(g, '#8a8494', x, y + 7, 1, 1);   // 上下一道淺色亮邊，跟紅褐崖面隔開
+    }
     g.globalCompositeOperation = 'source-over';
-    oreVein(g, key, ORE_SPOT.cliff, v);
-    if (!v) for (const [x, y] of [[6, 3], [11, 6], [2, 11], [16, 8]]) { R(g, ORE_PAL[key].o, x, y, 2, 2); R(g, ORE_PAL[key].l, x, y, 1, 1); }   // 礦脈兩旁零星的礦點
-    oreBits(g, key, [[0, 1], [15, 0]], v);
+    oreVein(g, key, ORE_SPOT.cliff, lv);
+    if (!lv) for (const [x, y] of [[6, 3], [11, 6], [2, 11], [16, 8]]) { R(g, ORE_PAL[key].o, x, y, 2, 2); R(g, ORE_PAL[key].l, x, y, 1, 1); }   // 礦脈兩旁零星的礦點
+    oreBits(g, key, [[0, 1], [15, 0]], lv);
   });
-  if (SEASON === 3) for (const id of Object.keys(ORE_KEY())) for (const v of [2, 3]) snowCap(OBJSPR[id].v[v][0], +id);
+  if (SEASON === 3) for (const id of Object.keys(ORE_KEY())) ORE_V.forEach(([cliff], v) => { if (!cliff) snowCap(OBJSPR[id].v[v][0], +id); });
 }
-function veinSprite() { defObj(O.VEIN_FE, 20, 28, 2, 1, (g, v) => oreGround(g, 'fe', v)); }
+function veinSprite() { defObj(O.VEIN_FE, 20, 28, 2, 1, (g, v) => oreGround(g, 'fe', v ? 3 : 0)); }
 { const W0 = buildWildSprites; buildWildSprites = function () { W0(); oreSprites(); }; }
 { const D0 = buildDunSprites; buildDunSprites = function () { D0(); veinSprite(); }; }
 

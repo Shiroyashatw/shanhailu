@@ -23,7 +23,8 @@ function whereBuy(id) {
 const needItem = (id, alt) => { const w = whereBuy(id) || alt; return `缺${ITEMS[id].n}${w ? '・' + w : ''}`; };
 const NEED_FOE = '附近有敵人・先打退或走遠';
 // 挖礦沒帶礦鎬：照樣挖得了，只是比較累（gather.js gatherFat）；提示列標出來，礦頭上的鎬子記號是灰的（art_ore.js）
-const needPick = () => countItem('pickaxe') ? '' : needItem('pickaxe', '鐵鋪打得出來') + '，空手挖比較累';
+// 礦鎬店裡沒得賣，是鐵鋪鐵砧上一開始就會的圖樣（js/craft_forge.js p_pickaxe）
+const needPick = () => countItem('pickaxe') ? '' : needItem('pickaxe', '店裡沒得買，到鐵鋪的鐵砧自己打（一開始就會）') + '；空手也挖得動，只是比較累';
 const needLine = (name, need) => `${name}：${need}。`;   // 撞上去、按 F 時日誌與泡泡的那一句
 function objHint(k) {
   const h = objHint0(k);   // 要花時間的事（採、挖、撿柴、追蹤…）身邊有敵人都做不了
@@ -36,7 +37,7 @@ function objHint0(k) {
   if (!o || nodeHidden(k)) return null;
   if (NODE_AT[k]) {   // 野外採集點（gather.js gatherAt）
     const d = GN[NODE_AT[k].o], h = gatherHours(d.kind), ts = h < 1 ? '半小時' : h + ' 小時', picked = nodePicked(k);
-    return H((d.kind === 'ore' ? '挖' : d.kind === 'pick' ? '撿' : '採') + ITEMS[d.item].n, ts, picked ? '今天採過了，明天天亮再來' : '', picked, d.kind === 'ore' && !picked ? needPick() : '');
+    return H((d.kind === 'ore' ? '挖' : d.kind === 'pick' ? '撿' : '採') + ITEMS[d.item].n, ts, picked ? '今天採過了・' + regrowWord(regrowAt(k)) : '', picked, d.kind === 'ore' && !picked ? needPick() : '');   // 還會再長（regrow.js）
   }
   if (ODEF[o] && ODEF[o].hint) return ODEF[o].hint(k, x, y);   // 物件自己帶的說明（腐骨沼的標竿、石碑、出口…）
   if (!outdoors()) {   // 地城（dun_room.js dunObj）
@@ -69,7 +70,7 @@ function objHint0(k) {
     case O.TRACK: return H('追蹤', '1 小時');
     case O.TOMB: return H('看墓碑');
     case O.BSTALL: case O.BSTALL_R: return H('找攤主買賣', '', '', !stallKeeper(), stallKeeper() ? '' : '攤主不在・晚點再來');
-    case O.BERRY: return plantGone(k) ? null : H('採野莓');
+    case O.BERRY: return plantGone(k) ? H('採野莓', '', '採過了・' + regrowWord(S.plants[k]), true) : H('採野莓');
     case O.FTABLE: return festOf(S.t) ? H('上供') : null;
     case O.FSTALL: return festOf(S.t) ? H('買祭品') : null;
     case O.CROP: case O.HERB: case O.MUSHROOM: {   // 站上去按 F（game.js harvestAt）；野地的藥草蘑菇只是點綴

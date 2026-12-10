@@ -1,21 +1,39 @@
 'use strict';
-/* V2-SG 風乾的畫：曬架（空的、掛 1–6 份；鮮的紅、乾的深褐、霉的發綠；下雨滴水）、溪口村獵戶的曬架、四樣乾貨與霉掉的肉魚的圖示、兩道菜的 8×8 圖示。
+/* V2-SG 風乾的畫：曬架、溪口村獵戶的曬架、四樣乾貨與霉掉的肉魚的圖示、兩道菜的 8×8 圖示。
  * 畫法照 art.js（俯視、左上受光、外框 OUT）。規則在 dry.js。
- * 曬架 20×24（比格子寬、往上探）：兩根木樁、上下兩根橫桿，一根掛三份。變體＝(幾份, 乾幾份, 霉幾份) 的組合序號 × 2 ＋ 滴水，兩格動畫（水滴往下掉）。 */
+ * 曬架 20×24（比格子寬、往上探）：兩根木樁、上下兩根橫桿，一根掛三份。
+ * V2-UB 照架上實際晾的東西畫：肉條（紅褐長條、白色肥筋）、魚（倒掛，尾巴綁在桿上、頭朝下，銀灰）；混著晾就混著畫；
+ *   曬到幾成顏色跟著變深（肉紅 → 深褐、魚銀灰 → 黃褐），乾透的縮一點；抹鹽的帶白鹽粒；霉的發綠長白毛。
+ *   一份的樣子是兩個字：種類 m 肉／f 魚 ＋ 階段 0 鮮、1 三成、2 七成、3 乾透、x 霉，抹鹽再加 s（例 'm2s'）。
+ *   一座架子的樣子＝各份用逗號接起來（dry.js dryLook）；畫過的樣子記在 DRY_LOOKS，變體＝序號 × 2 ＋ 滴水，第一次遇到才畫（兩格動畫：水滴往下掉）。 */
 
-// (n, d, m) → 序號：n 份裡 d 份乾、m 份霉（d + m ≤ n）
-const DRY_VL = [], DRY_VI = {};
-for (let n = 0; n <= 6; n++) for (let d = 0; d <= n; d++) for (let m = 0; d + m <= n; m++) { DRY_VI[n + ':' + d + ':' + m] = DRY_VL.length; DRY_VL.push([n, d, m]); }
-// 一份的樣子：[亮, 中, 暗, 紋]
-const DRY_LOOK = { f: ['#e8735e', '#c23b2c', '#8a2620', '#f2d6c2'], d: ['#9a5a38', '#6e3822', '#4a2416', '#b07a52'], m: ['#9ab860', '#66783e', '#3e4c28', '#c8e07a'] };
+const DRY_LOOKS = [''], DRY_LI = { '': 0 };   // 畫過的架子樣子；0 是空架
+// 一份各階段的顏色 [亮, 中, 暗, 紋]：肉的紋是肥筋、魚的紋是肚白
+const DRY_COL = {
+  m: [['#f07a62', '#c83a2a', '#8a2420', '#f6dccb'], ['#c8604a', '#a03a28', '#6e2418', '#e8c4a8'], ['#a8583a', '#7e3a22', '#52241a', '#c89a78'], ['#8a4a30', '#5e2e1c', '#3e1c12', '#a87a5a']],
+  f: [['#f2f6f8', '#b8c4cc', '#6e7a86', '#ffffff'], ['#dcd8c8', '#a8a490', '#6a6658', '#f2eee0'], ['#d4b884', '#a8844e', '#6a4e2a', '#eedcb0'], ['#c8a060', '#8e6630', '#5a3e1a', '#e4c890']],
+  x: ['#9ab860', '#66783e', '#3e4c28', '#c8e07a']
+};
 const DRY_SPOT = [[4, 5], [9, 5], [14, 5], [4, 14], [9, 14], [14, 14]];   // 六份掛在哪（x 左緣、y 頂）
+// 肉條：細長、下端切斜，中間一道肥筋
+function dryMeatArt(g, x, y, c, h) {
+  R(g, OUT, x - 1, y, 5, h + 1); R(g, OUT, x, y + h + 1, 2, 1);
+  R(g, c[1], x, y, 3, h); R(g, c[0], x, y, 1, h - 1); R(g, c[2], x + 2, y + 1, 1, h - 1); R(g, c[2], x + 1, y + h, 1, 1); R(g, c[1], x, y + h, 1, 1);
+  R(g, c[3], x + 1, y + 1, 1, 2); R(g, c[3], x + 1, y + 4, 1, 1);
+}
+// 魚：倒掛，叉開的尾巴綁在繩上、身子、頭朝下（有眼睛、嘴）
+function dryFishArt(g, x, y, c, h) {
+  R(g, OUT, x - 1, y, 5, 2); R(g, c[2], x, y, 1, 1); R(g, c[2], x + 2, y, 1, 1); R(g, OUT, x + 1, y, 1, 1); R(g, c[1], x + 1, y + 1, 1, 1);   // 尾巴
+  R(g, OUT, x - 1, y + 2, 5, h - 1); R(g, OUT, x, y + h + 1, 3, 1);
+  R(g, c[1], x, y + 2, 3, h - 2); R(g, c[0], x, y + 2, 1, h - 3); R(g, c[3], x + 1, y + 3, 1, h - 4); R(g, c[2], x + 2, y + 3, 1, h - 3);   // 身子、肚白
+  R(g, c[2], x, y + h, 3, 1); R(g, '#1a1418', x, y + h - 1, 1, 1); R(g, c[2], x + 1, y + h + 1, 1, 1);   // 頭、眼、嘴
+}
 function dryHangArt(g, x, y, k) {
-  const c = DRY_LOOK[k], h = k === 'd' ? 5 : 6;   // 乾了縮一點
+  const kind = k[0], st = k[1], salt = k[2] === 's', c = st === 'x' ? DRY_COL.x : DRY_COL[kind][+st], h = st === '3' ? 5 : 6;   // 乾透了縮一點
   R(g, '#d8c898', x + 1, y - 1, 1, 1);   // 掛繩
-  R(g, OUT, x - 1, y, 5, h + 1); R(g, OUT, x, y + h + 1, 3, 1);
-  R(g, c[1], x, y, 3, h); R(g, c[0], x, y, 1, h - 1); R(g, c[2], x + 2, y + 1, 1, h - 1); R(g, c[2], x, y + h - 1, 3, 1);
-  R(g, c[3], x + 1, y + 2, 1, 1);
-  if (k === 'm') { R(g, c[3], x, y + 4, 1, 1); R(g, '#e8f4c0', x + 2, y + 1, 1, 1); }   // 霉斑
+  (kind === 'f' ? dryFishArt : dryMeatArt)(g, x, y, c, h);
+  if (salt && st !== 'x') for (const [dx, dy] of [[0, 2], [2, 4], [1, 5]]) R(g, '#ffffff', x + dx, y + dy, 1, 1);   // 鹽粒
+  if (st === 'x') { R(g, '#e8f4c0', x + 2, y + 2, 1, 1); R(g, '#e8f4c0', x, y + 4, 1, 1); R(g, '#f4fbe0', x - 1, y + 3, 1, 1); R(g, '#d8ecb0', x + 3, y + 5, 1, 1); }   // 霉斑、白毛
 }
 function dryRackDraw(g, look, drip, f) {
   const W = ['#b08a58', '#8a6a40', '#5e4426'];
@@ -29,13 +47,16 @@ function dryRackDraw(g, look, drip, f) {
     look.forEach((k, i) => { const [x, y] = DRY_SPOT[i], dy = (f + i) % 2 ? 2 : 0; R(g, 'rgba(70,110,160,.3)', x, y, 3, 6); R(g, '#cfe6f8', x, y + 1, 1, 2); R(g, '#9fc3e8', x + 1, y + 7 + dy, 1, 2); });   // 淋濕發暗、往下滴
   }
 }
+const dryRackFrames = (key, drip) => [0, 1].map((f) => { const [c, g] = mkc(20, 24); dryRackDraw(g, key ? key.split(',') : [], drip, f); return c; });
+// 架子樣子 → 序號；沒畫過的現在畫（OBJSPR 的變體跟著長）
+function dryLookIdx(key) {
+  if (DRY_LI[key] === undefined) { DRY_LI[key] = DRY_LOOKS.length; DRY_LOOKS.push(key); if (OBJSPR[O.DRY_RACK]) OBJSPR[O.DRY_RACK].v.push(dryRackFrames(key, 0), dryRackFrames(key, 1)); }
+  return DRY_LI[key];
+}
 function buildDrySprites() {
-  defObj(O.DRY_RACK, 20, 24, DRY_VL.length * 2, 2, (g, v, f) => {
-    const [n, d, m] = DRY_VL[v >> 1], look = [];
-    for (let i = 0; i < n; i++) look.push(i < d ? 'd' : i < n - m ? 'f' : 'm');
-    dryRackDraw(g, look, v & 1, f);
-  });
-  defObj(O.DRY_SHOW, 20, 24, 1, 1, (g) => dryRackDraw(g, ['d', 'd', 'd', 'd', 'f', 'd'], 0, 0));
+  defObj(O.DRY_RACK, 20, 24, 0, 2, () => {});
+  for (const key of DRY_LOOKS) OBJSPR[O.DRY_RACK].v.push(dryRackFrames(key, 0), dryRackFrames(key, 1));   // 換季重畫：畫過的樣子照原序號再畫一次
+  defObj(O.DRY_SHOW, 20, 24, 1, 1, (g) => dryRackDraw(g, ['m3', 'm3', 'f3', 'm3', 'm1', 'f3'], 0, 0));
 }
 { const BR0 = buildRoadSprites; buildRoadSprites = function () { BR0(); buildDrySprites(); }; }
 

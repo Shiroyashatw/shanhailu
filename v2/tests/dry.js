@@ -71,7 +71,7 @@ const path = require('path');
     while (dryBag().length && rk.slots.length < 6) dryHang(rk, dryBag()[0], 0);
     out.full = rk.slots.length; dryHang(rk, P.inv.find(it => DRY_IN[it.id]) || { id: 'meat' }, 0); out.fullLog = T.logs(1);
     out.hung = dryS().hung; out.ids = rk.slots.map(s => s.id + (s.salt ? '+' : '')).join(',');
-    out.var = (OVAR[K(x + 1, y)] >> 1) === DRY_VI['6:0:0'];
+    out.var = DRY_LOOKS[OVAR[K(x + 1, y)] >> 1] === dryLook(rk) && /^(m0s?,){5}f0$|^[mf]0/.test(dryLook(rk)) || dryLook(rk);
     return out;
   });
   ok(r.left === 3, '左邊能掛的格數不對（肉、河魚、鯉三疊，乾餅不算）：' + r.left); ok(r.cells === 6 && r.cells2 === 6, '右邊不是 6 個位子：' + r.cells + ',' + r.cells2);
@@ -79,7 +79,7 @@ const path = require('path');
   ok(r.br === '36,36,36', '右下角不是還要幾個晴時辰：' + r.br); ok(r.mk === 2, '抹鹽的沒標記：' + r.mk);
   ok(/^3\/6・最快再/.test(r.hint) && /曬架（3\/6・最快再/.test(r.bar), '提示列不對：' + r.hint + ' | ' + r.bar);
   ok(r.full === 6 && /滿/.test(r.fullLog), '掛滿了還能掛：' + r.full + ' ' + r.fullLog); ok(r.hung === 6, '掛過的份數沒記：' + r.hung);
-  ok(r.var, '掛滿的架子圖不對');
+  ok(r.var === true, '掛滿的架子圖不對：' + r.var);
 
   // 3. 天氣：晴 1、陰 0.5、雨雪霧 0、夜裡 ×0.5、有風 ×1.25、冬天晴冷 ×1.2；肉 36 個晴時辰、魚 24；熟練 25 快一成
   await fresh();
@@ -110,7 +110,7 @@ const path = require('path');
     const rk = T.rack({ x: x + 1, y }); rk.slots.push(T.slot('meat'), T.slot('meat', { salt: 1 }), T.slot('fish_small', { st: 'dry', p: 30 }));
     T.wx = 'rain'; T.hours(3); T.wx = 'clear'; dryRnd = () => 0.1;   // 0.1 < 15%
     T.hours(22); out.st = rk.slots.map(s => s.st).join(','); out.log = T.logs(4);
-    out.var = (OVAR[K(x + 1, y)] >> 1) === DRY_VI['3:1:1'] || OVAR[K(x + 1, y)] + ':' + rk.slots.map(s => s.st);
+    out.var = /^mx,m\ds,f3$/.test(DRY_LOOKS[OVAR[K(x + 1, y)] >> 1]) || OVAR[K(x + 1, y)] + ':' + DRY_LOOKS[OVAR[K(x + 1, y)] >> 1];
     // 沒淋雨的那天：不擲
     rk.slots[0] = T.slot('meat'); T.hours(24); out.dry = rk.slots[0].st;
     // 0.2 > 15%：淋了雨也沒事
@@ -229,6 +229,31 @@ const path = require('path');
   });
   ok(r.cleared && r.load && r.back, '存讀檔後架子或架上的東西不對'); ok(r.old, '舊存檔讀不了');
   ok(r.away === 'dry,dry', '人不在那張圖沒照曬：' + r.away); ok(r.quiet && r.told, '不在場的事沒等回到那張圖才說');
+
+  // 12.（V2-UB）架上分得出肉、魚：照實際晾的東西畫；曬得越久越深；霉的發綠；混著晾就混著畫；滑鼠說明寫種類
+  await fresh();
+  r = await ev(() => {
+    const out = {}, [x, y] = T.spot(); P.x = x; P.y = y + 1;
+    const rk = T.rack({ x, y }), look = () => DRY_LOOKS[OVAR[K(x, y)] >> 1], spr = () => OBJSPR[O.DRY_RACK].v[OVAR[K(x, y)]][0];
+    const px = (c) => c.getContext('2d').getImageData(0, 0, 20, 24).data, diff = (a, b) => { const A = px(a), B = px(b); let n = 0; for (let i = 0; i < A.length; i += 4) if (Math.abs(A[i] - B[i]) + Math.abs(A[i + 1] - B[i + 1]) + Math.abs(A[i + 2] - B[i + 2]) > 60) n++; return n; };
+    rk.slots = [T.slot('meat'), T.slot('meat'), T.slot('meat')]; drySync(); out.meat = look(); const sm = spr();
+    rk.slots = [T.slot('river_fish'), T.slot('fish_carp'), T.slot('fish_small')]; drySync(); out.fish = look(); const sf = spr();
+    out.mf = diff(sm, sf);
+    rk.slots = [T.slot('meat'), T.slot('river_fish', { p: 12 }), T.slot('meat', { st: 'dry', salt: 1 }), T.slot('fish_carp', { st: 'mold' })]; drySync(); out.mix = look();
+    out.hint = objHint(K(x, y)).act; out.tip = tipText(x, y);
+    // 一份的顏色：鮮 → 乾透越來越暗；霉的綠比紅多
+    const lum = (k) => { const [c, g] = mkc(8, 12); dryHangArt(g, 2, 2, k); const d = g.getImageData(0, 0, 8, 12).data; let s = 0, n = 0, gr = 0, rd = 0; for (let i = 0; i < d.length; i += 4) if (d[i + 3] && d[i] + d[i + 1] + d[i + 2] > 120) { s += d[i] + d[i + 1] + d[i + 2]; gr += d[i + 1]; rd += d[i]; n++; } return [s / n, gr / n, rd / n]; };
+    out.lumM = ['m0', 'm1', 'm2', 'm3'].map(k => Math.round(lum(k)[0])); out.lumF = ['f0', 'f1', 'f2', 'f3'].map(k => Math.round(lum(k)[0]));
+    const mold = lum('mx'); out.mold = mold[1] > mold[2];
+    // 曬到七成：階段跟著進度走
+    rk.slots = [T.slot('meat', { p: 25 })]; drySync(); out.p25 = look();
+    out.show = OBJSPR[O.DRY_SHOW].v[0][0].width === 20;
+    return out;
+  });
+  ok(r.meat === 'm0,m0,m0' && r.fish === 'f0,f0,f0', '肉、魚的樣子不對：' + r.meat + ' | ' + r.fish); ok(r.mf >= 20, '掛肉跟掛魚的圖只差 ' + r.mf + ' 點');
+  ok(r.mix === 'm0,f1,m3s,fx', '混著晾的樣子不對：' + r.mix); ok(r.p25 === 'm2', '曬到七成的階段不對：' + r.p25);
+  ok(r.lumM.every((v, i) => !i || v < r.lumM[i - 1]) && r.lumF.every((v, i) => !i || v < r.lumF[i - 1]), '曬得越久沒越深：肉 ' + r.lumM + '／魚 ' + r.lumF);
+  ok(r.mold, '霉的不發綠'); ok(/肉 2、魚 2/.test(r.hint) && /肉 2、魚 2/.test(r.tip), '說明沒寫掛的種類：' + r.hint); ok(r.show, '獵戶的曬架沒圖');
 
   // 11. 說明頁、教的人
   r = await ev(() => ({ page: helpPages().some(q => q[0] === '風乾'), lead: !!HELP_LEAD['風乾'], grp: HELP_GROUP[1].includes('風乾'), teach: TEACH.m_dry.who === 'stall_fish' && GDATA.WAYS.m_dry.kind === 'mech', price: dryPriceMult() }));
