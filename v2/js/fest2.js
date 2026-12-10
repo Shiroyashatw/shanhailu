@@ -7,6 +7,7 @@
  *   放燈夜（秋 15 日 19 時起）：河邊的放燈處買河燈、替死去的熟人放一盞（好感記在接他位子的同姓親屬身上；包 npcs.js graveAdd 記下死時的熟識）、
  *     撈河燈裡的銅錢是暗路；水面上一片漂著的燈（包 render.js lighting，畫在光影之後）。
  *   日曆提示（右上日期卡「再 3 天是…」）、勢力面板「歲時」頁（今年剩下的節、哪一天、在哪裡過；連 FEST_EXTRA 別的檔登記的一起列，畫的當下才讀）。
+ *   （第 25 批：村子的神墜日、鎮西城放燈移到南門外的小河、地區的節前提示在 fest3.js）
  * 物件 1200 賑米桶、1201 門燈、1202 放燈處；物品 fs_cake 祭糕、fs_niangao 年糕、fs_hongbao 紅封、fs_candle 素燭、fs_hedeng 河燈。
  * 存檔：S.fest 加 ny { y 哪一年, bai {人: 1} 拜過年, ya {人: 1} 給過壓歲錢, zhen 領過賑米, mao 冒領過 }、fd { y, done {墳: 1}, n 放了幾盞, fish 撈過的日子 }、
  *   preach 聽過傳教的年；墳（S.npc.graves[]）多記 sid 職位、aff 死時的熟識。缺了自動補，舊存檔照讀。 */
@@ -29,11 +30,12 @@ Object.assign(ICONS, {
 
 /* ---------- 物件（1200–1219） ---------- */
 Object.assign(O, { FZHEN: 1200, FDOORLAMP: 1201, FBANK: 1202 });
+const fjCandleAt = () => (festTown() === 'cun' ? '村口的供桌上有，一人一支' : '神墜日入夜廣場的燈攤有賣');
 const fjH = (act, t, st, off, need) => ({ how: '撞上去', act, t: t || '', st: st || '', off: !!off, need: need || '' });
 ODEF[O.FZHEN] = { n: '賑米桶', b: true, s: false, l: 0, t: '', mini: '#c9a45a',
   hint: () => { const n = fjNy(); return fjH('領賑米', '', n.zhen ? '今年領過了' : '', !!n.zhen && !!n.mao); }, use: () => fjZhen() };
 ODEF[O.FDOORLAMP] = { n: '門燈', b: true, s: false, l: 0, t: '', mini: '#efe8dc',
-  hint: () => fjH('點素燭默哀', '半個時辰', didToday('sz_mourn') ? '今晚默哀過了' : '', didToday('sz_mourn'), countItem('fs_candle') ? '' : needItem('fs_candle', '神墜日入夜廣場的燈攤有賣')), use: () => fjMourn() };
+  hint: () => fjH('點素燭默哀', '半個時辰', didToday('sz_mourn') ? '今晚默哀過了' : '', didToday('sz_mourn'), countItem('fs_candle') ? '' : needItem('fs_candle', fjCandleAt())), use: () => fjMourn() };
 ODEF[O.FBANK] = { n: '放燈處', b: true, s: false, l: 0, t: '', mini: '#e9a0b8',
   hint: () => { const f = fjFd(); return fjH('放河燈', '一刻', f && S.t < f.s ? '入夜才放燈（19:00 起）' : '', false, f && S.t >= f.s && !countItem('fs_hedeng') ? '缺河燈・這裡就有賣' : ''); }, use: () => fjBank() };
 function fjSprites() {
@@ -66,7 +68,7 @@ if (typeof GSEASON !== 'undefined' && OBJSPR[O.FTABLE]) fjSprites();
 Object.assign(FEST_LIGHT, { [O.FDOORLAMP]: 2.3 });
 
 /* ---------- 各地的擺設（fest.js FEST_DECO） ---------- */
-const FJ_FD = { wild: { bank: [30, 44], box: [18, 28, 42, 60], n: 34 }, guandao: { bank: [51, 33], box: [48, 18, 62, 58], n: 70 }, zhenxi: { bank: [76, 16], box: [70, 8, 83, 16], n: 26 } };   // 放燈處、漂燈的範圍、幾盞（渡陰關最盛）
+const FJ_FD = { wild: { bank: [30, 44], box: [18, 28, 42, 60], n: 34 }, guandao: { bank: [51, 33], box: [48, 18, 62, 58], n: 70 }, zhenxi: { bank: [54, 75], box: [22, 76, 82, 78], n: 30, h: 1 } };   // 放燈處、漂燈的範圍、幾盞（渡陰關最盛）；h 橫著流的水（鎮西城南門外的小河，fest3.js）
 // 神墜日入夜：這張圖鎮裡每棟房子對外的門邊一盞門燈
 function fjDoorLamps() {
   const out = [];
@@ -91,7 +93,7 @@ FEST_DECO.zhenxi = { plaza: [[54, 36, O.FTABLE, 0], [51, 35, O.FSTALL]].concat(F
   xz: FJ_LANT_ZX.concat([[33, 20, O.FZHEN], [51, 35, O.FSTALL]]), sz: fjNight([[51, 35, O.FSTALL]]), fd: fjBankDeco };
 FEST_DECO.xibei = { plaza: [[75, 59, O.FTABLE, 2], [30, 38, O.FTABLE, 2]] };   // 枯柳村曬穀場邊、鹽井村井邊
 FEST_DECO.zhangze = { plaza: [[59, 10, O.FTABLE, 2]] };   // 瘴口村井邊
-// shortcut: 村子（土屋不在 BLD 裡）神墜日不點門燈、沒有賑米與放燈；要做時給 XB_HOUSES、瘴口村的高腳屋算門的位置
+// 村子的神墜日（門燈、供桌、歇市）在 fest3.js；村子沒有賑米與放燈
 
 /* ---------- 休市：神墜日白天（06:00–18:00）不開市；新正照歲除休到春 1 日 24:00（春 2 日開市） ---------- */
 FEST_CLOSED.push({ fest: 'fest_shenzhui', types: ['market', 'apoth', 'smith', 'leather', 'tea', 'board'], from: 360, to: 1080 });
@@ -141,7 +143,7 @@ const fjGive = () => { addItem(ITEMS.millet ? 'millet' : 'bread', 2); addItem('b
 function fjMourn() {
   if (!fjSzNight()) return log('門燈還沒點，入夜才點。');
   if (didToday('sz_mourn')) return log('今晚已經默哀過了。');
-  if (!countItem('fs_candle')) return log(needLine('門燈', needItem('fs_candle', '神墜日入夜廣場的燈攤有賣')), 'bad');
+  if (!countItem('fs_candle')) return log(needLine('門燈', needItem('fs_candle', fjCandleAt())), 'bad');
   actRing(30, '默哀', () => {
     takeItems('fs_candle', 1); passTime(30, { safe: 1 }); if (S.over) return; markDid('sz_mourn'); lightGood();
     log('你在門燈下點了一支素燭，站了半個時辰。燈下的老人跟你說起神墜那天的事。', 'good'); loreAdd('c_sz_lamp', '神墜日的門燈下'); UI.refresh();
@@ -227,7 +229,7 @@ function fjFloat(now) {
   const pts = [];
   for (let i = 0; i < n; i++) {
     const [bx, by] = W[(i * 7919) % W.length], sp = 5000 + (i % 7) * 900, ph = ((now / sp + i * .37) % 1);
-    const wx = bx * 16 + 8 + Math.sin(now / 2600 + i) * 3, wy = by * 16 + 8 + (ph - .5) * 28;
+    const sw = Math.sin(now / 2600 + i), wx = bx * 16 + 8 + (C.h ? (ph - .5) * 44 : sw * 3), wy = by * 16 + 8 + (C.h ? sw * 2 : (ph - .5) * 28);
     if (GR[K(Math.floor(wx / 16), Math.floor(wy / 16))] !== G.WATER) continue;
     const sx = Math.round(wx - camx), sy = Math.round(wy - camy); if (sx < -12 || sy < -12 || sx > VW + 12 || sy > VH + 12) continue;
     const al = Math.min(1, Math.min(ph, 1 - ph) * 6) * (.8 + Math.sin(now / 300 + i * 2) * .2);
@@ -235,10 +237,10 @@ function fjFloat(now) {
     pts.push([sx, sy, al, i]);
   }
   vg.globalCompositeOperation = 'source-over';
-  for (const [sx, sy, al] of pts) {
+  for (const [sx, sy, al, i] of pts) {
     vg.globalAlpha = al;
     R(vg, '#5a3a48', sx - 3, sy + 1, 7, 1); R(vg, '#e9a0b8', sx - 3, sy - 1, 7, 2); R(vg, '#f6d0dc', sx - 2, sy - 2, 2, 1); R(vg, '#f6d0dc', sx + 1, sy - 2, 2, 1);   // 蓮花瓣
-    R(vg, '#ffe08a', sx, sy - 4, 1, 3); R(vg, 'rgba(255,224,138,.35)', sx - 1, sy + 3, 3, 1);   // 燭火、水裡的倒影
+    R(vg, '#ffe08a', sx, sy - 4, 1, 3); R(vg, 'rgba(255,224,138,.35)', sx - 1, sy + 3, 3, 1); R(vg, 'rgba(255,224,138,.2)', sx, sy + 5, 1, 2 + ((now / 400 + i) & 1));   // 燭火、水裡的倒影
   }
   vg.globalAlpha = 1;
 }
@@ -263,23 +265,23 @@ const fjToday = () => SHL_TIME.seasonOf(S.t) * SHL_DATA.TIME.SEASON_DAYS + SHL_T
 function fjSoon() {
   const d = fjToday(), Y = SHL_DATA.TIME.YEAR_DAYS;
   let best = null;
-  for (const E of fjCal()) { let k = fjDoy(E) - d; if (k <= 0) k += Y; if (k >= 1 && k <= 3 && (!best || k < best.k)) best = { E, k }; }
+  for (const E of fjCal()) { if (E.local) continue; let k = fjDoy(E) - d; if (k <= 0) k += Y; if (k >= 1 && k <= 3 && (!best || k < best.k)) best = { E, k }; }
   return best;
 }
 { const FL0 = festLabel; festLabel = function () { const s = fjSoon(); return FL0() + (s ? `<b class="fest soon"${tipAt('fest')}>・${s.k === 1 ? '明天' : `再 ${s.k} 天`}是${esc(s.E.n)}</b>` : ''); }; }
 // 勢力面板（J）「歲時」頁：插在「門派」前面
 { const i = FAC_TABS.indexOf('門派'); FAC_TABS.splice(i < 0 ? FAC_TABS.length : i, 0, '歲時'); }
 function fjPageHTML() {
-  const d = fjToday(), S0 = SHL_DATA.SEASONS, rows = fjCal().filter(E => fjDoy(E) + (E.days || 1) - 1 >= d && !(E.id === 'fest_xinzheng' && !fjYear()));   // 元年不過新正
-  const now = festsOf(S.t).map(f => f.F.id);
-  const tr = rows.map(E => { const k = fjDoy(E) - d, tag = now.includes(E.id) || (k <= 0) ? '今天' : k <= 3 ? `再 ${k} 天` : `${k} 天後`;
-    return `<tr${k <= 0 ? ' class="on"' : ''}><td>${S0[E.at[0]]}・第 ${E.at[1]} 日${(E.days || 1) > 1 ? `起 ${E.days} 天` : ''}${E.night ? '・入夜' : ''}</td><td><b>${esc(E.n)}</b></td><td>${esc(E.where || '')}</td><td>${tag}</td></tr>`; }).join('');
-  return `<p class="note">今年還沒過的節（第 ${fjYear() + 1} 年）。節前三天右上的日期旁會提醒；節慶當天去場子上看供桌、祭攤，各地的店照節早收或休市。說明（H）「歲時」頁有每個節能做的事。</p>`
-    + (tr ? `<table class="fjcal"><tr><th>日子</th><th>節</th><th>在哪裡過</th><th></th></tr>${tr}</table>` : emptyHTML('今年的節都過完了。'));
+  const d = fjToday(), S0 = SHL_DATA.SEASONS, rows = fjCal();
+  const tr = rows.map(E => { const k = fjDoy(E) - d, on = k <= 0 && k + (E.days || 1) > 0, ny0 = E.id === 'fest_xinzheng' && !fjYear();   // 元年不過新正
+    const tag = ny0 ? '元年不過' : on ? '正在過' : k > 0 ? `還有 ${k} 天` : '今年已過';
+    return `<tr class="${on && !ny0 ? 'on' : k > 0 && !ny0 ? '' : 'past'}"><td>${S0[E.at[0]]}・第 ${E.at[1]} 日${(E.days || 1) > 1 ? `起 ${E.days} 天` : ''}${E.night ? '・入夜' : ''}</td><td><b>${esc(E.n)}</b></td><td>${esc(E.where || '')}</td><td>${tag}</td></tr>`; }).join('');
+  return `<p class="note">一年的節（第 ${fjYear() + 1} 年）。節前三天右上的日期旁會提醒（各地的節要人在那一帶才聽得到）；節慶當天去場子上看供桌、祭攤，各地的店照節早收或休市。說明（H）「歲時」頁有每個節能做的事。</p>`
+    + `<table class="fjcal"><tr><th>日子</th><th>節</th><th>在哪裡過</th><th></th></tr>${tr}</table>`;
 }
 document.head.insertAdjacentHTML('beforeend', `<style>
 .fac .fjcal { width: 100%; border-collapse: collapse; font: 14px var(--f-ui); } .fac .fjcal th { text-align: left; color: var(--muted); font-weight: 400; padding: 4px 8px; border-bottom: 1px solid var(--line); }
-.fac .fjcal td { padding: 5px 8px; border-bottom: 1px solid var(--line); } .fac .fjcal td:not(:nth-child(3)) { white-space: nowrap; } .fac .fjcal tr.on td { color: var(--accent); } .fac .fjcal td b { font: 700 15px var(--f-story); }
+.fac .fjcal td { padding: 5px 8px; border-bottom: 1px solid var(--line); } .fac .fjcal td:not(:nth-child(3)) { white-space: nowrap; } .fac .fjcal tr.on td { color: var(--accent); } .fac .fjcal tr.past td { color: var(--muted); } .fac .fjcal td b { font: 700 15px var(--f-story); }
 #c-date .fest.soon { color: #e6c84a; }
 </style>`);
 { const FP0 = facPanel; facPanel = function (tab, at) {
@@ -301,13 +303,13 @@ HELP_GROUP[1].splice(HELP_GROUP[1].indexOf('行會與節慶') + 1, 0, '歲時');
 HELP_LEAD['歲時'] = '一年的節：哪天、在哪裡過、能做什麼；按 J 的「歲時」頁看今年還剩哪些。';
 { const HP0 = helpPages; helpPages = function () {
   const p = HP0();
-  p.push(['歲時', kv([['日曆', '節前三天右上日期旁會寫「再 3 天是…」。按 J 打開勢力面板的「歲時」頁，列出今年剩下的節、哪一天、在哪裡過'],
+  p.push(['歲時', kv([['日曆', '節前三天右上日期旁會寫「再 3 天是…」（各地的節要人在那一帶）。按 J 打開勢力面板的「歲時」頁，列出今年剩下的節、哪一天、在哪裡過'],
     ['十二神祭', '每季第 15 日。灰窯在水井廣場、渡陰關在關市廣場、鎮西城在鐘鼓樓前（白虎營派衛兵上香），村子（枯柳村、鹽井村、瘴口村）只有一張小供桌。上供要線香；鎮上可以協助祭禮；祭攤賣祭糕。人都擠著看熱鬧，供品也有人順手摸走'],
     ['窯神祭、山神祭、關前祭', '灰窯冬 5 日、野徑岔口秋 8 日、渡陰關秋 22 日傍晚'],
     ['歲除', '冬第 30 日傍晚起，三鎮都過。廣場的流水席：年夜飯（暖身）、守歲、施捨，守歲的人擲骰小賭。店從傍晚休市到春 1 日'],
     ['新正', '春第 1–3 日（元年不過）。店休到春 1 日，春 2 日開市。跟熟人（好感 15 起）拜年好感 +1，每人一年一次，長輩會回紅封；祭攤賣紅封，給孩子當壓歲錢；鎮衙門口的賑米桶一年領一次'],
-    ['神墜日', '夏第 28 日，十二神墜落的那一天，全大陸靜默。白天店都不開、不奏樂；在鎮上動手罪加一等（通緝加倍）。入夜家家門口點白紙燈，在門燈下點素燭默哀（廣場的燈攤入夜才擺）。拜裂教這天最活躍：擾祭多、燈下有人傳教。這天的閒話能記進見聞錄'],
-    ['放燈夜', '秋第 15 日 19 時起（十二神祭・秋的晚上）。到河邊的放燈處買河燈：灰窯在鎮西的河邊、渡陰關在關外石橋北的河岸（寄魂鋪擺攤，最便宜）、鎮西城在東市後街的池塘。替死去的熟人放一盞，好感記在接他位子的同姓親屬身上'],
+    ['神墜日', '夏第 28 日，十二神墜落的那一天，全大陸靜默。白天店都不開（村裡的攤子也歇）、不奏樂；在鎮上動手罪加一等（通緝加倍）。入夜家家門口點白紙燈（村子也點），在門燈下點素燭默哀（鎮上廣場的燈攤入夜才擺；村子在村口供桌拿）。拜裂教這天最活躍：擾祭多、燈下有人傳教。這天的閒話能記進見聞錄'],
+    ['放燈夜', '秋第 15 日 19 時起（十二神祭・秋的晚上）。到河邊的放燈處買河燈：灰窯在鎮西的河邊、渡陰關在關外石橋北的河岸（寄魂鋪擺攤，最便宜）、鎮西城在南門外的小河邊。替死去的熟人放一盞，好感記在接他位子的同姓親屬身上'],
     ['溪口村', '新手村不過節']])]);
   return p;
 }; }

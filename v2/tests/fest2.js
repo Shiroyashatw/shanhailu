@@ -90,6 +90,20 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     ok(dw > 0 && Math.abs(dw - dw2 * 2) < 1e-6, `神墜日動手沒罪加一等 ${dw} / ${dw2}`);
     S.t = at(1, 29, 10); frame(); ok(!S.ents.some(e => e.def === 'fj_preach_wild') && !Object.keys(OB).some(k => OB[k] === O.FDOORLAMP), '神墜日過了沒收');
 
+    // 6b. 村子也過神墜日（V2-UD）：白天供桌、攤子歇市；入夜家家門燈（夜光照）；供桌拿素燭；閒話
+    go('xibei', 74, 62); S.t = at(1, 28, 12); frame();
+    ok(OB[K(75, 59)] === O.FTABLE && OB[K(30, 38)] === O.FTABLE && !Object.keys(OB).some(k => OB[k] === O.FDOORLAMP), '村子神墜日白天沒擺供桌，或白天就點門燈');
+    ok(!isOpen('xb_grain') && !isOpen('xb_salt') && isOpen('xb_grain', at(1, 27, 12)), '村攤神墜日沒歇市');
+    S.t = at(1, 28, 21); frame(); const cl = Object.keys(OB).filter(k => OB[k] === O.FDOORLAMP); out.cunLamps = cl.length;
+    ok(cl.length >= 10 && LIGHTS.filter(L => L.o === O.FDOORLAMP).length === cl.length, '枯柳村、鹽井村入夜沒點門燈 ' + cl.length);
+    ok(UD_DOORS.xibei().every(([x, y, dx, dy]) => OB[K(x + dx, y + dy)] !== O.FDOORLAMP), '門燈擋了門口');
+    ok(/村口/.test(objHint(+cl[0]).need), '村子的門燈沒說素燭在哪拿');
+    const c0 = countItem('fs_candle'); interactObj(75, 59); click(/素燭/); closePanel(); interactObj(75, 59); click(/素燭/); closePanel();
+    ok(countItem('fs_candle') === c0 + 1, '村口供桌的素燭不是一人一支');
+    let cunTalk = 0; for (let i = 0; i < 60; i++) if (UD_CUN_TALK.includes(festTalk())) cunTalk++; ok(cunTalk > 0, '村民沒有神墜日的話');
+    go('zhangze', 56, 12); S.t = at(1, 28, 21); frame(); ok(Object.keys(OB).filter(k => OB[k] === O.FDOORLAMP).length === 4 && !isOpen(ZZ_SHOP, at(1, 28, 12)), '瘴口村神墜日沒點門燈或沒歇市');
+    go('zhenxi', 101, 31); S.t = at(1, 28, 21); frame(); ok(BLD.filter(b => /^zx_s/.test(b.id)).every(b => DIRS.some(([dx, dy]) => [1, 2].some(r => OB[K(b.doors[0][0] + dx * r, b.doors[0][1] + dy * r + (b.doors[0][1] === b.y ? -1 : 1))] === O.FDOORLAMP))), '東郊棚屋沒點門燈');
+
     // 7. 放燈夜：替死去的熟人放燈，好感記在同姓親屬身上；漂燈；撈銅錢
     go('guandao', 51, 34); S.t = at(2, 15, 21); frame(); ok(OB[K(51, 33)] === O.FBANK, '渡陰關河邊沒有放燈處');
     const sid = 'np_qian', kinE = tyEnt(sid), sur = surOf(DEF[sid].n);
@@ -101,12 +115,26 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     const g0 = S.npc.graves.length; seatLeave('np_qian', 'death', 'old'); const ng = S.npc.graves[g0]; ok(ng && ng.sid === 'np_qian' && ng.aff !== undefined, '新的墳沒記下職位與熟識');
     frame(); out.floatOk = typeof FJ_WATER === 'object' && FJ_WATER && FJ_WATER.L.length > 20; ok(out.floatOk, '放燈夜沒有漂燈的水面');
 
+    // 7b. 鎮西城放燈在南門外的小河（V2-UD）：放燈處在北岸、漂燈在河上、岸邊有放燈的人，過了就走
+    go('zhenxi', 54, 74); S.t = at(2, 15, 21); frame();
+    ok(OB[K(54, 75)] === O.FBANK && GR[K(54, 76)] === G.WATER && GR[K(50, 76)] === G.BRIDGE && passable(50, 77), '南門外沒有小河、橋或放燈處');
+    ok(['ud_fd1', 'ud_fd2'].every(id => S.ents.some(e => e.def === id)), '岸邊沒有放燈的人');
+    frame(); ok(FJ_WATER.m === 'zhenxi' && FJ_WATER.L.length > 50 && FJ_WATER.L.every(([x, y]) => y >= 76), '鎮西城的漂燈不在小河上');
+    S.t = at(2, 16, 10); frame(); ok(!S.ents.some(e => e.udTemp), '放燈夜過了放燈的人沒走');
+
+    // 7c. 各地的節：同一片地區（那張圖、相鄰的戶外圖）節前三天、當天都看得到，滑鼠說明（V2-UD）
+    go('zhenxi', 60, 40); S.t = at(0, 9, 10); refreshHUD(); out.near = $('c-date').textContent; ok(/再 3 天是(開秤・鹽井村|祭旗・破曉營)/.test(out.near), '相鄰的圖沒提示各地的節：' + out.near);
+    go('xibei', 50, 60); S.t = at(0, 12, 10); refreshHUD(); out.today = $('c-date').textContent; ok(out.today.endsWith('・開秤') && !out.today.includes('是開秤'), '各地的節當天沒寫節名：' + out.today);
+    ok(/06:00–18:00/.test(statTip('fl:kaicheng')) && /粗鹽/.test(statTip('fl:kaicheng')), '各地的節沒有滑鼠說明');
+    go('nanhuang', 40, 2); S.t = at(0, 9, 10); refreshHUD(); ok(!/開秤|祭旗/.test($('c-date').textContent), '離很遠也看得到各地的節');
+
     // 8. 日曆提示、「歲時」頁、FEST_EXTRA（畫的當下才讀）
     FEST_EXTRA.push({ id: 'test_x', n: '測試節', where: '某處', map: 'wild', at: [2, 26], days: 3, night: false });   // 秋 20 是圍獵，挑一天沒有節的
     S.t = at(2, 23, 10); refreshHUD(); out.date = $('c-date').textContent; ok(out.date.includes('再 3 天是測試節'), '節前三天沒提示：' + out.date);
     S.t = at(1, 25, 10); refreshHUD(); ok($('c-date').textContent.includes('再 3 天是神墜日'), '神墜日前三天沒提示');
     S.t = at(2, 1, 10); facPanel(); PANEL.pg = FAC_TABS.indexOf('歲時'); renderPanel(); const html = panelEl.innerHTML;
-    ok(/歲時/.test(html) && html.includes('測試節') && html.includes('放燈夜') && html.includes('歲除') && !html.includes('十二神祭・夏'), '「歲時」頁沒列出今年剩下的節');
+    ok(/歲時/.test(html) && html.includes('測試節') && html.includes('放燈夜') && html.includes('歲除') && /十二神祭・夏<\/b><\/td><td>[^<]*<\/td><td>今年已過/.test(html) && /放燈夜<\/b><\/td><td>[^<]*<\/td><td>還有 14 天/.test(html)
+      && FL_IDS.every(id => html.includes(FLX[id].n)), '「歲時」頁沒列出全年的節、今年已過／還有幾天');
     closePanel(); FEST_EXTRA.length = 0;
     ok(helpPages().some(x => x[0] === '歲時' && /神墜日/.test(x[1])) && HELP_LEAD['歲時'] && helpCatOf('歲時') === 1, '說明沒有「歲時」頁');
 

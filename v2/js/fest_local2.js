@@ -29,7 +29,7 @@ const FL_KULIU = ['xb_grain', 'xb_wife', 'xb_f1', 'xb_f2', 'xb_f3', 'xb_old', 'x
 FLX.kaicheng = { n: '開秤', where: '鎮西北郊・鹽井村', map: 'xibei', at: [0, 12], days: 1, hours: [360, 1080], crowd: [33, 40, 3, 420, 1020], who: (d) => d.map === 'xibei' && d.pos[0] < 54 && !d.patrol,
   shut: { ids: ['xb_salt'], from: 0 },
   deco: [[35, 38, O.FL_SSCALE], [39, 39, O.FL_SALTLOAD], [40, 37, O.FL_SALTLOAD], [33, 37, O.FL_FLAG, 1], [37, 37, O.FL_FLAG, 1], [25, 39, O.FL_STALL, 4]] };
-FLX.qiyu = { n: '祈雨', where: '鎮西北郊・枯柳村', map: 'xibei', get at() { return flQyAt(); }, days: 1, hours: [420, 1080], crowd: [66, 63, 2, 480, 1020], who: (d) => FL_KULIU.includes(d.id),
+FLX.qiyu = { n: '祈雨', where: '鎮西北郊・枯柳村', map: 'xibei', get at() { return flQyAt(); }, days: 1, hours: [420, 1080], crowd: [66, 64, 2, 480, 1020], who: (d) => FL_KULIU.includes(d.id),
   shut: { ids: ['xb_grain'], from: 420 },
   deco: [[66, 59, O.FL_RALTAR], [64, 58, O.FL_FLAG, 2], [68, 58, O.FL_FLAG, 2], [62, 63, O.FL_STALL, 5]] };
 FLX.shougu = { n: '收骨祭', where: '南荒・撿骨師營地', map: 'nanhuang', at: [2, 28], days: 1, hours: [960, 1440], crowd: [78, 41, 2, 1020, 1440], who: (d) => d.id === 'np_bone',

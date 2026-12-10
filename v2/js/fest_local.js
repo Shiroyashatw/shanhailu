@@ -29,7 +29,7 @@ const FLX = {
   guishi: { n: '鬼市大開', where: '渡陰關後巷', map: 'guandao', at: [1, 10], days: 3, night: 1, hours: [1200, 300],
     shut: { ids: ['dy_market', 'dy_smith', 'dy_apoth'], from: 1080 },
     deco: [[28, 58, O.GMAT], [32, 58, O.GMAT], [14, 58, O.GMAT], [20, 57, O.GLANT], [34, 59, O.GLANT], [28, 57, O.GLANT]] },
-  baihu: { n: '白虎校閱', where: '鎮西城白虎營校場', map: 'zhenxi', at: [0, 20], days: 1, hours: [480, 720], crowd: [33, 25, 3, 480, 720],
+  baihu: { n: '白虎校閱', where: '鎮西城白虎營校場', map: 'zhenxi', at: [0, 20], days: 1, hours: [480, 720], crowd: [30, 27, 3, 480, 720], who: (d) => strH(d.id) % 2 === 0,   // 半城的人圍在校場東邊（以前聚在木欄與營房之間那條巷子，排成一長列）
     shut: { ids: ['zx_market', 'zx_apoth', 'zx_granary', 'zx_forge'], from: 480, to: 720 },
     deco: [[32, 23, O.FL_RAIL], [32, 28, O.FL_RAIL], [33, 30, O.FL_STALL, 3], [48, 38, O.BHFLAG], [52, 38, O.BHFLAG], [48, 42, O.BHFLAG], [52, 42, O.BHFLAG], [31, 38, O.BHFLAG]] },
   quzhang: { n: '驅瘴', where: '瘴澤・瘴口村', map: 'zhangze', at: [1, 5], days: 1, hours: [360, 1140], crowd: [57, 16, 3, 420, 1080],
@@ -39,7 +39,7 @@ const FLX = {
 };
 const FL_IDS = Object.keys(FLX);
 // at 用讀的：祈雨、祭旗的日子會跟著年份變（fest_local2.js）
-const flExtra = (id) => { const F = FLX[id]; if (typeof FEST_EXTRA !== 'undefined') FEST_EXTRA.push({ id, n: F.n, where: F.where, map: F.map, get at() { return FLX[id].at; }, days: F.days, night: !!F.night }); };
+const flExtra = (id) => { const F = FLX[id]; if (typeof FEST_EXTRA !== 'undefined') FEST_EXTRA.push({ id, local: 1, n: F.n, where: F.where, map: F.map, get at() { return FLX[id].at; }, days: F.days, night: !!F.night }); };
 FL_IDS.forEach(flExtra);
 
 /* ---------- 日期 ---------- */
@@ -70,11 +70,15 @@ function flDeco() {
   for (const [k, o, p, pv] of FL_KS) if (OB[k] === o) { OB[k] = p; if (pv === undefined) delete OVAR[k]; else OVAR[k] = pv; }
   for (let i = LIGHTS.length - 1; i >= 0; i--) if (LIGHTS[i].fl) LIGHTS.splice(i, 1);
   FL_KS = []; FL_KEY = key; if (!id) return;
-  for (const [x, y, o, v] of FLX[id].deco) {
-    const k = K(x, y); if (!FL_OVER.has(OB[k]) || NODE_AT[k] || entAt(x, y) || (P.x === x && P.y === y)) continue;
+  const free = (x, y, i) => { const k = K(x, y); return FL_OVER.has(OB[k]) && !NODE_AT[k] && !entAt(x, y) && !(P.x === x && P.y === y) && (!i || (passable(x, y) && !ROAD[k])); };
+  for (const [x0, y0, o, v] of FLX[id].deco) {
+    // 原位有人站著或長了採集點，就擺到旁邊一格（V2-UD：以前直接不擺）
+    const at = [[x0, y0], [x0, y0 + 1], [x0 - 1, y0], [x0 + 1, y0], [x0, y0 - 1]].find(([x, y], i) => free(x, y, i)); if (!at) continue;
+    const [x, y] = at, k = K(x, y);
     FL_KS.push([k, o, OB[k], OVAR[k]]); OB[k] = o; OVAR[k] = v !== undefined ? v : (x + y) % 3;
     if (FL_LIT.has(o)) LIGHTS.push({ x, y, r: FL_LIT.get(o), o, fl: 1 });
   }
+  if (FL_KS.length < FLX[id].deco.length) FL_KEY = '';   // 還有沒擺上的（剛換圖時站著的人還是上一張圖的），下一格再試
 }
 
 /* ---------- 人：節裡才來的（收注的把頭、燒窯的、秤手與獵戶、蒙面商人、點卯的校尉與列陣的兵、燒藥的老巫） ---------- */
@@ -136,7 +140,7 @@ function flShut(sh, t) {
 { const F0 = festShut; festShut = function (sh, t) { return F0(sh, t) || flShut(sh, t); }; }
 
 /* ---------- 日期卡、換日的日誌、閒話 ---------- */
-{ const H0 = hudClock; hudClock = function () { H0(); const id = S && flHere(); if (id) $('c-date').insertAdjacentHTML('beforeend', `<b class="fest">・${FLX[id].n}</b>`); }; }
+// 日期卡上的節名與節前提示在 fest3.js（同一片地區都看得到）
 const FL_STR = {
   today: { kaiyao: '今天是開窯日。窯場點今年的第一把火，窯口披了紅布；窯幫的人全到了。天星分號、皮匠鋪午後早收。',
     weilie: '圍獵開始了：野徑岔口插了合獸門的旗，秤手在秤架邊收獵物，連比三天，第三天傍晚唱名。',
@@ -437,6 +441,6 @@ HELP_GROUP[6].push('各地的節'); HELP_LEAD['各地的節'] = '各地自己過
     ['白虎校閱', '鎮西城白虎營校場，春第 20 日 08:00–12:00。白虎兵列陣、城裡掛旗，城裡的店這段時間休市。撞校場東邊的木欄圍觀（1 小時，見聞）；在白虎軍名冊上的人找點將台上的校尉點卯操演（2 小時，有賞錢與白虎軍聲望，表現好多給）；木欄南邊的攤子賣白虎小旗。暗路：這一整天東口關不盤查（重犯除外）'],
     ['驅瘴', '瘴口村，夏第 5 日。村外東西兩邊的蠱草叢採蠱草（半小時兩把），交給村口燒藥的老巫（一把 3 兩）；井邊的攤子賣避瘴香囊（25 兩，帶在身上瘴氣累積少兩成半）。這天瘴澤的瘴氣累積減半。村口雜貨 12:00 早收。暗路：家家門口掛的蠱草，摘了算偷'],
     ...(typeof FL_HELP2 !== 'undefined' ? FL_HELP2 : []),
-    ['怎麼知道', '節前一天、當天換日時有一句；當天日期卡上寫節名。鎮民閒話也會提']])]);
+    ['怎麼知道', '人在那一帶（那張圖或相鄰的圖）時，節前三天起日期旁寫「再 N 天是某節・某地」、當天寫節名，滑鼠移上去看時辰與能做的事。節前一天、當天換日時有一句；鎮民閒話也會提']])]);
   return p;
 }; }

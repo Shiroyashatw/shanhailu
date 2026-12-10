@@ -162,7 +162,7 @@ const url = 'file://' + path.resolve(__dirname, '../index.html'), SHOTS = path.r
     const o = {}; o.deco = FLX.baihu.deco.filter(([x, y, ob]) => OB[K(x, y)] === ob).length;
     o.npc = S.ents.filter(e => /^fl_b/.test(e.def)).length;
     o.shut = !isOpen('zx_market') && isOpen('zx_market', S.t + 240);
-    o.crowd = S.ents.filter(e => e.k === 'npc' && !/^fl_/.test(e.def) && Math.abs(e.x - 33) <= 4 && Math.abs(e.y - 25) <= 4).length;
+    o.crowd = S.ents.filter(e => e.k === 'npc' && !/^fl_/.test(e.def) && Math.abs(e.x - FLX.baihu.crowd[0]) <= 4 && Math.abs(e.y - FLX.baihu.crowd[1]) <= 4).length;
     P.x = 33; P.y = 23; const cx0 = (S.codex || []).length; interactObj(32, 23); o.lore = (S.codex || []).includes('c_bh_review') && S.codex.length === cx0 + 1;
     const e = S.ents.find(x => x.def === 'fl_bhoff'); P.x = e.x + 1; P.y = e.y; UI.interact(e); o.noRoll = HEAD.rows()[0].find(b => b.act === 'fl_roll').dis; headClose();
     milS().wr = 0; S.t = 19 * 1440 + 600; UI.interact(e); const g0 = P.gold; HEAD.on.fl_roll.call(HEAD); o.pay = P.gold - g0; headClose();
