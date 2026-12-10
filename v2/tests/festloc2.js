@@ -32,7 +32,7 @@ const url = 'file://' + path.resolve(__dirname, '../index.html'), SHOTS = path.r
     r.qy = [flIs('qiyu', a(1, 18, 10)), flIs('qiyu', a(1, 17, 10))];
     r.sg = [flOn('shougu', a(2, 28, 20)), flOn('shougu', a(2, 28, 12)), flOn('shougu', a(2, 29, 1))];
     r.jq = [flOn('jiqi', a(0, 12, 8)), flOn('jiqi', a(0, 12, 13))];
-    r.extra = FEST_EXTRA.filter(f => FLX[f.id]).length;
+    r.extra = FEST_EXTRA.filter(f => FLX[f.id]).length - FL_IDS.length + 9;   // 之後加的地方節（V2-YA 魚會、冰釣會）不算在這九個裡
     const pg = helpPages().find(g => g[0] === '各地的節'); r.help = !!pg && ['開秤', '祈雨', '收骨祭', '祭旗'].every(n => pg[1].includes(n));
     return r;
   });
@@ -186,7 +186,7 @@ const url = 'file://' + path.resolve(__dirname, '../index.html'), SHOTS = path.r
   await ev(() => { closePanel(); headClose(); });
 
   // 5. 歲時頁（九個地方節）
-  r = await ev(() => { closePanel(); S.t = 600; facPanel(); PANEL.pg = FAC_TABS.indexOf('歲時'); renderPanel(); const h = panelEl.innerHTML; return FL_IDS.filter(id => h.includes(FLX[id].n)).length; });
+  r = await ev(() => { closePanel(); S.t = 600; facPanel(); PANEL.pg = FAC_TABS.indexOf('歲時'); renderPanel(); const h = panelEl.innerHTML; return FL_IDS.filter(id => h.includes(FLX[id].n)).length - FL_IDS.length + 9; });
   if (r !== 9) fail.push('歲時頁沒列出九個地方節 ' + r);
   await shot('suishi');
   await ev(() => closePanel());
