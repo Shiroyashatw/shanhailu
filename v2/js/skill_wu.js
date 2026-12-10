@@ -46,8 +46,8 @@ skPk('dun', 25, 'dun_back', '反震', '持盾防禦時被打，回敬 2–4 傷�
 skHow('shan', '被攻擊（不論閃沒閃開）'); skHow('shan', '遊身');
 skTc('t_evade');
 skPk('shan', 25, 'shan_flee', '走為上', '撤退率 +8%：野獸看不到你之後放棄得早 8%；逃離差役的機會 +8%。');
-// 鴉影：鴉衛線人教（fac.js 原條件：鴉衛聲望 14）。第二段：規格門檻閃躲 30
-skDef({ id: 'yaying', prof: 'shan', lv: 0, kind: 'act', way: 'teach', n: SHL_DATA.SKILLS.yaying.name, d: SHL_DATA.SKILLS.yaying.desc, ic: SHL_DATA.SKILLS.yaying.ic, skill: 'yaying',
+// 鴉影：鴉衛線人教（fac.js 原條件：鴉衛聲望 14），門檻閃躲 30（規格 7.1）
+skDef({ id: 'yaying', prof: 'shan', lv: 30, kind: 'act', way: 'teach', n: SHL_DATA.SKILLS.yaying.name, d: SHL_DATA.SKILLS.yaying.desc, ic: SHL_DATA.SKILLS.yaying.ic, skill: 'yaying',
   teach: [{ who: 'yc_crow', why: () => (repOf('crow') < 14 ? '要鴉衛聲望 14' : '') }] });
 
 // ── 輕甲 qing ──

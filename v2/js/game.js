@@ -204,6 +204,7 @@ function attack(a, d) {
   if (d === P) gainProf('shan', 2, lv);
   if (rnd() >= hit) { UI.float(d.x, d.y, '閃開', '#cfd8dc'); if (d === P) log(`${an}的攻擊被${dn}躲開了。`); return 0; }
   const crit = rnd() < .08; let dmg;
+  if (crit && d === P && typeof wfCritIn === 'function') wfCritIn();   // 輕甲〈順勢卸〉認得會心（skx_wf.js）
   if (a.k === 'mon') { const m = FOE[a.mon]; dmg = ri(m.dmg[0], m.dmg[1]) * (crit ? 1.8 : 1); dmg = d === P ? dmg * hurtMult() : dmg - statOf(d).def; }
   else { dmg = statOf(a).atk * (.6 + rnd() * .6) * (crit ? 1.8 : 1); dmg = d === P ? dmg * HURT_SCALE * hurtMult() : dmg - statOf(d).def; }
   dmg = Math.max(1, Math.round(dmg)); if (asleep) dmg *= 2;
