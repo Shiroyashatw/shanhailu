@@ -147,12 +147,20 @@ const SND = (() => {
     open: [['triangle', 440, 620, 0.06, 0.3]],
     close: [['triangle', 620, 420, 0.06, 0.3]],
     thunder: [['noise', 140, 45, 1.8, 0.9], ['noise', 320, 90, 0.7, 0.45, 0.05], ['sine', 58, 34, 1.5, 0.5, 0.02]],   // 遠處滾過來的悶雷
-    bolt: [['noise', 2600, 500, 0.12, 1], ['noise', 200, 45, 1.6, 1, 0.06], ['square', 72, 38, 0.5, 0.4, 0.04]]          // 劈在身邊：先一聲脆響再滾
+    bolt: [['noise', 2600, 500, 0.12, 1], ['noise', 200, 45, 1.6, 1, 0.06], ['square', 72, 38, 0.5, 0.4, 0.04]],         // 劈在身邊：先一聲脆響再滾
+    // 做事擊中的那一下（anim.js 在動作的擊中格叫）：砍＝篤、敲礦打鐵＝叮、挖＝沙、割＝唰、採＝窸窣、剝＝輕刮、澆＝滴
+    chop: [['noise', 650, 260, 0.07, 0.7], ['triangle', 190, 95, 0.09, 0.5]],
+    clink: [['triangle', 2300, 2100, 0.14, 0.3], ['square', 3400, 3300, 0.05, 0.12], ['noise', 3000, 1600, 0.03, 0.35]],
+    dig: [['noise', 1300, 450, 0.13, 0.5]],
+    swish: [['noise', 3800, 1600, 0.11, 0.45]],
+    rustle: [['noise', 2800, 2000, 0.07, 0.25], ['noise', 2400, 1800, 0.05, 0.2, 0.06]],
+    tap: [['noise', 1800, 1200, 0.04, 0.25]],
+    drip: [['sine', 900, 1500, 0.06, 0.3], ['sine', 1100, 1700, 0.05, 0.2, 0.08]]
   };
-  let last = '';
+  let last = ''; const cnt = {};   // cnt：每種響過幾次（測試看）
   let noiseBuf = null;
   function sfx(name) {
-    const L = FX[name]; if (L) last = name; if (!L || !ctx || !unlocked || vol.muted || !vol.sfx) return;
+    const L = FX[name]; if (L) { last = name; cnt[name] = (cnt[name] || 0) + 1; } if (!L || !ctx || !unlocked || vol.muted || !vol.sfx) return;
     try {
       const t0 = ctx.currentTime + 0.005;
       for (const [w, f0, f1, d, v, dl] of L) {
@@ -199,7 +207,7 @@ const SND = (() => {
 .snd h4 { margin: 8px 0 2px; color: var(--accent); font-size: 13px; } .snd ul { margin: 0; padding-left: 18px; font-size: 12px; line-height: 1.6; } .snd a { color: #8ac8ff; }
 </style>`);
 
-  return { sfx, pageHTML, vol, state: () => ({ off: OFF, nopack: NOPACK, ctx: ctx ? ctx.state : null, unlocked, track: cur.id, playing: !!(cur.voice && !cur.voice.done), packs: Object.assign({}, packs), vol: Object.assign({}, vol), hist: hist.slice(), last, fx: Object.keys(FX) }) };
+  return { sfx, pageHTML, vol, state: () => ({ off: OFF, nopack: NOPACK, ctx: ctx ? ctx.state : null, unlocked, track: cur.id, playing: !!(cur.voice && !cur.voice.done), packs: Object.assign({}, packs), vol: Object.assign({}, vol), hist: hist.slice(), last, cnt: Object.assign({}, cnt), fx: Object.keys(FX) }) };
 })();
 const sfx = SND.sfx;
 { const HP0 = helpPages; helpPages = function () { return HP0().concat([['聲音', SND.pageHTML()]]); }; }

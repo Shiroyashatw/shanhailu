@@ -158,7 +158,7 @@ function variantOf(o, x, y, k) {
   }
 }
 function drawObj(o, x, y, k, fr) {
-  const sx = x * 16 - camx, sy = y * 16 - camy;
+  const sx = x * 16 - camx + taJolt(k), sy = y * 16 - camy;   // 被做動作的那一格擊中時晃一下（anim.js）
   if (o === O.DWALL) { drawDunWall(vg, sx, sy, x, y, k); return; }   // 地城窯磚牆（art_dun.js）
   if (o <= O.WALL_R || o === O.WIN_H || o === O.WIN_S) { vg.drawImage(wallSprite(o, x, y, k, y < MH - 1 && wallish(OB[k + MW]), !NIGHT ? 0 : LIT[BIN[k]] ? 1 : 2), sx, sy - 12); return; }
   if (o === O.DOOR) { const ds = S.doors[k], open = !!(ds && ds.o); const dd = DOORS[k], b = BLD[dd.b]; drawDoor(vg, sx, sy, open, x, y, b.wall, !open && lockFor(k) > 0, !dd.inner && BSIGN[b.id]); return; }
@@ -171,7 +171,7 @@ function drawObj(o, x, y, k, fr) {
     SPARKS.push(k);
     if (Math.abs(x - P.x) <= 2 && Math.abs(y - P.y) <= 2) { const e = edgeOf(im); for (const [dx, dy] of DIRS) vg.drawImage(e, sx + s.ox + dx, sy + s.oy + dy); }
   } else { const a = o === O.BIGKILN ? hintEdge(GY_MOUTH[0], GY_MOUTH[1], K(GY_MOUTH[0], GY_MOUTH[1])) : hintEdge(x, y, k); if (a) { const e = edgeOf(im); vg.globalAlpha = a; for (const [dx, dy] of DIRS) vg.drawImage(e, sx + s.ox + dx, sy + s.oy + dy); vg.globalAlpha = 1; } }   // 貼身、撞上去有事做的描黃邊、不閃星（hint.js）；窯口沒有自己的圖，描在大窯上
-  vg.drawImage(im, sx + s.ox, sy + s.oy);
+  vg.drawImage(im, sx + s.ox, sy + s.oy); taFlash(k, im, sx + s.ox, sy + s.oy);
 }
 // 牆一格畫一次就留著（一格要畫上百筆）；換圖、換季時 renderGround 清掉
 const WALLC = new Map();
@@ -201,21 +201,22 @@ function drawEnt(e, p, now) {
   const isP = e === P, sx = Math.round(p[0] * 16 - camx), sy = Math.round(p[1] * 16 - camy), look = isP ? PLOOK : eLook(e);
   if (!isP && e.down && OB[K(e.x, e.y)] !== O.BED) { vg.save(); R(vg, 'rgba(20,16,30,.28)', sx + 1, sy + 12, 14, 2); vg.translate(sx + 8, sy + 5); vg.rotate(-Math.PI / 2); vg.drawImage(charSprite(look), -8, -8); vg.restore(); return; }   // V2-I：被打倒的橫躺在地上
   if (!isP && e.st === 's' && (OB[K(e.x, e.y)] === O.BED || OB[K(e.x, e.y)] === O.BEDROLL || OB[K(e.x, e.y)] === O.MAT)) { vg.drawImage(charSprite(look), 0, 0, 16, 9, sx, sy + (OB[K(e.x, e.y)] === O.BED ? -5 : 1), 16, 9); return; }   // 睡著只露出頭（鋪蓋是 stall.js 的）
-  const spr = look.mist ? mistSprite(look.mist, now / 240 + (e._seed || 0)) : charSprite(look, e.up);   // 紅霧妖會飄（art_mist.js）
+  if (e._seed === undefined) e._seed = Math.random() * 1000;
+  const ap = taPose(e, now);   // 做事的動作：拿工具、前傾下蹲（anim.js）
+  const spr = look.mist ? mistSprite(look.mist, now / 240 + (e._seed || 0)) : charSprite(look, ap ? ap.t.up : e.up);   // 紅霧妖會飄（art_mist.js）
   if (!isP) seeRing(e, sx, sy, now);   // 腳下的敵意圈（see.js）
   R(vg, 'rgba(20,16,30,.28)', sx + 3, sy + 13, 10, 2); R(vg, 'rgba(20,16,30,.28)', sx + 4, sy + 15, 8, 1);
-  if (e._seed === undefined) e._seed = Math.random() * 1000;
-  const bob = !ANIM.has(e.id) && e.st !== 's' && (((now + e._seed * 7) / 480) | 0) % 2 ? 1 : 0;
+  const bob = !ap && !ANIM.has(e.id) && e.st !== 's' && (((now + e._seed * 7) / 480) | 0) % 2 ? 1 : 0;
   const fl = FLASH.get(e.id); if (fl) { if (fl < now) FLASH.delete(e.id); else if (((now / 55) | 0) % 2) return; }
   const dy = sy - 3 - Math.round(p[2]) - bob;
   if (isP && P.shadow > 0) vg.globalAlpha = .55;
   const mv = ANIM.get(e.id), L = spr.legs;
-  vg.save(); if (e.fx < 0) { vg.translate(sx + 16, dy); vg.scale(-1, 1); } else vg.translate(sx, dy);
+  vg.save(); if ((ap ? ap.t.fx : e.fx) < 0) { vg.translate(sx + 16, dy); vg.scale(-1, 1); } else vg.translate(sx, dy);
   if (L && mv && mv.type === 'move') {   // 走路:左右腳交替抬起
     const ph = ((now - mv.t0) / mv.dur < .5 ? 0 : 1) ^ ((e.x + e.y) & 1);
     vg.drawImage(spr, 0, 0, 16, L, 0, 0, 16, L);
     vg.drawImage(spr, 0, L, 8, 16 - L, 0, L - (ph ? 0 : 1), 8, 16 - L); vg.drawImage(spr, 8, L, 8, 16 - L, 8, L - (ph ? 1 : 0), 8, 16 - L);
-  } else vg.drawImage(spr, 0, 0);
+  } else if (ap && !look.mist && !look.spr) taDraw(spr, ap, look); else vg.drawImage(spr, 0, 0);
   vg.restore();
   vg.globalAlpha = 1;
   if (isP) return;
@@ -375,6 +376,7 @@ function draw(now) {
     for (let x = x0; x <= x1; x++) { const k = y * MW + x, o = OB[k]; if (o) drawObj(o, x, y, k, fr); }
     const r = rows[y - y0]; if (r) for (const [e, p] of r) (e.dead ? drawCorpse : drawEnt)(e, p, now);
   }
+  taFx(now);   // 做事飛出的碎屑（anim.js）
   if (dn) dunDark(now, pp, x0, y0, x1, y1);
   else { const M = MAPS[CUR_MAP]; critters(now, hh, na, wx); wxTint(wx); if (M.fx) M.fx(now, x0, y0, x1, y1, na, 0); stirFx(now, x0, y0, x1, y1); heroFx(now, x0, y0, x1, y1, na); lighting(now, pp); if (M.fx) M.fx(now, x0, y0, x1, y1, na, 1); wxParticles(now, na, wx); nightLife(now, hh, na, wx); mistFx(now, hh, na); }   // 紅霧潮（mist.js）   // M.fx：這張圖自己的特效，光影前、後各畫一次（腐骨沼的油光、磷火）
   drawSparks(now, dn);

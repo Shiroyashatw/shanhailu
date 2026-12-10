@@ -457,7 +457,7 @@ function ksPick(i, go) {
   if (S.over || S.arrest) return;
   if (dangerNear()) return log('附近有敵人，沒辦法專心。', 'bad');
   const [kind, what] = pk.pts[j], track = kind === 'track', h = track ? 1 : gatherHours(kind === 'ore' ? 'ore' : 'herb');
-  if (!go) return actRing(h * 60, track ? '追蹤' : kind === 'ore' ? '挖' : '採集', () => ksPick(i, 1));
+  if (!go) return actRing(h * 60, track ? '追蹤' : kind === 'ore' ? '挖' : '採集', () => ksPick(i, 1), { anim: kind === 'ore' ? 'mine' : '' });
   if (!passTime(h * 60, { fat: (track ? 3 : gatherFat(kind)) / h })) { if (!S.over && !S.arrest) log('你被打斷了。', 'bad'); return; }
   const X = ksX(), r = X.pk[pk.id] || (X.pk[pk.id] = []), per = ksPer(pk.pts[j]); if (!r[j] || r[j].p !== per) r[j] = { p: per, n: 0 }; r[j].n++;
   if (track) {

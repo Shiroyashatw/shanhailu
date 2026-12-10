@@ -196,15 +196,16 @@ function sayDrop(s) { s.el.remove(); SAYS.splice(SAYS.indexOf(s), 1); }
 // 動手要花的時間：關掉面板與選單，人物頭上一圈慢慢填滿（真實時間照遊戲時間分三檔），跑完才呼叫 done（出結果）。
 // 兩小時以內的：跑條期間遊戲時間一步步（2 分鐘）往前，別人照常走、時鐘跟著跳（game.js PT_PRE）；跑完 done 裡的 passTime 只補玩家那一半。
 // 期間按移動鍵或 Esc 放棄、有敵人靠近被打斷：已經過去的時間算數（世界真的動了），動作沒做成、不擲骰。開始時身邊就有敵人的、更長的照舊跑完才一次過時間。
-// o.crime：這是壞事，跑條時看得到你的人頭上有眼睛。o.still：實際花的時間跟跑條寫的不一樣（只花一手、照完成那一刻算到天黑…），不先演。測試用：window.ACT_FAST 為真時立刻跑完，回傳 done 的結果
+// o.crime：這是壞事，跑條時看得到你的人頭上有眼睛。o.anim：演哪一種動作（anim.js TA_ANIM），沒給照標籤推。o.still：實際花的時間跟跑條寫的不一樣（只花一手、照完成那一刻算到天黑…），不先演。測試用：window.ACT_FAST 為真時立刻跑完，回傳 done 的結果
 const ACT_STEP_MAX = 120;   // 超過兩小時（守夜、操練…）不一步步演：一秒半裡走六十步以上，看起來只是更快的瞬移
 let ACT_STEP = 0;            // 正在先演一步：這一步的移動補間要拉長到下一步（UI.anim）
 function actRing(mins, label, done, o) {
-  o = o || {}; closePanel(); headClose(); stopHold();
+  o = o || {}; const tgt = ACT_AT || (HEAD && (HEAD.kind === 'obj' ? HEAD.at : HEAD.e)); closePanel(); headClose(); stopHold();
   const steps = Math.round(mins / 2);
   ACT = { t0: performance.now(), dur: mins <= 10 ? 500 : mins <= 60 ? 1000 : 1500, label, done, crime: !!o.crime,
     pre: steps >= 2 && mins <= ACT_STEP_MAX && !o.still && !window.ACT_FAST && !dangerNear() ? { steps, n: 0, t0: S.t } : null };
   if (window.ACT_FAST) return actEnd();
+  ACT.ta = taStart(label, o, tgt);   // 拿工具朝對象做動作（anim.js）；ACT 一空就收
 }
 // 每一格：照跑條的進度把世界往前推到該到的那一步；中途死了、被抓、有敵人靠近就停
 function actStep(now) {
