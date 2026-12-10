@@ -1,6 +1,6 @@
 'use strict';
 /* 下方技能欄、瞄準、技能說明浮層、窯神廟請符。規則在 combat.js，這裡只畫和接輸入。 */
-let SK_NEW = null;   // 剛學會招式的那一格亮幾秒（techLearned）
+let SK_NEW = null;   // 剛學會招式的那一格亮幾秒（skill.js learnSk）
 let AIM = null;   // 瞄準中：{ i: 技能欄第幾格, cands: 可選的敵人 }
 const ICOURL = new Map();
 function icoURL(ic) {   // 舊版 SHL_ICONS 的圖（招式、防禦、待機）
@@ -14,10 +14,15 @@ for (const im of document.querySelectorAll('#status img[data-ic]')) im.src = ico
 /* ---------- 每一格 ---------- */
 function slotView(s) {
   if (s.k === 'spell' || s.k === 'skill') return magicSlotView(s);   // panel_magic.js
-  if (s.k === 'tech') {
-    const T = TECH[s.id], ok = profLv(T.prof) >= T.lv, cd = (P.cds || {})[T.id] || 0;
-    return { url: icoURL(T.id), name: T.name, lock: ok ? '' : T.lv, cd,
-      tip: `<b>${T.name}</b>　<small>${PROF[T.prof].name}${ok ? '' : ` ${T.lv} 才會`}</small>\n${T.desc}\n<small>疲累 +${T.cost}・冷卻 ${T.cd} 手・後搖 ${actW(T.id)}${cd ? `・還要 ${cd} 手` : ''}</small>` };
+  if (s.k === 'tech') {   // 手上兵器用不了的不消失：變暗，說明寫要拿什麼
+    const T = TECH[s.id], ok = hasSk(T.id), arm = techArmWhy(T), cd = (P.cds || {})[T.id] || 0;
+    return { url: icoURL(T.id), name: T.name, lock: ok ? '' : T.lv, cd, dim: !!arm,
+      tip: `<b>${T.name}</b>　<small>${PROF[T.prof].name}${ok ? '' : ` ${T.lv} 才會`}</small>\n${T.desc}\n<small>疲累 +${T.cost}・冷卻 ${T.cd} 手・後搖 ${actW(T.id)}${cd ? `・還要 ${cd} 手` : ''}</small>${arm ? `\n<small style="color:var(--danger)">${arm}</small>` : ''}` };
+  }
+  if (s.k === 'ben') {   // 登記表自帶 run 的主動本事（skill.js）
+    const D = SKT[s.id], why = skWhy(s.id), cd = (P.cds || {})[s.id] || 0;
+    return { url: icoURL(D.ic || 'ui_talk'), name: D.n, cd, dim: !!why && !cd,
+      tip: `<b>${D.n}</b>　<small>${PROF[D.prof].name}・${SK_USE[D.use]}</small>\n${D.d || ''}${D.use === 'field' ? '' : `\n<small>疲累 +${D.fat || 0}・冷卻 ${D.cd || 0} 手・後搖 ${D.hv || 100}</small>`}${why && !cd ? `\n<small style="color:var(--danger)">${why}</small>` : ''}` };
   }
   const n = countItem(s.id), i = invPick(s.id), it = P.inv[i] || { id: s.id }, I = itemOf(it);   // 按下去用的那一疊（game.js invPick：乾淨的、品級低的先用）
   return { url: itemIconURL(s.id), name: I.n, n, q: qCls(it), tip: `<b>${I.n}</b>　<small>${gradeName(gradeOf(it))}・${TYPE_NAME[I.t] || ''}・身上 ${n}</small>\n${I.desc || itemInfo(I)}\n<small>後搖 ${actW('item')}${I.fu === 'dingpo' ? '・對貼身的敵人' : ''}</small>` };
@@ -77,19 +82,7 @@ skEl.addEventListener('pointerdown', (ev) => { if (ev.pointerType === 'mouse') r
 for (const t of ['pointerup', 'pointercancel']) skEl.addEventListener(t, (ev) => { if (ev.pointerType === 'mouse') return; clearTimeout(lpT); if (lpDone) setTimeout(hideSkTip, 1600); });
 skEl.addEventListener('contextmenu', (ev) => ev.preventDefault());
 
-/* ---------- 學會招式（V2-RD）：熟練到了門檻，招式自己上技能列（combat.js barSlots 只列學會的），說在第幾格、按幾 ---------- */
-function techLearned(T) {
-  const i = barSlots().findIndex(s => s.k === 'tech' && s.id === T.id);
-  const t = i >= 0 ? `學會了〈${T.name}〉，在技能列第 ${i + 1} 格，按 ${i + 1} 使用。` : `學會了〈${T.name}〉。拿${PROF[T.prof].name}的兵器時會出現在技能列。`;
-  log(t, 'good'); if (typeof facBanner === 'function') facBanner(t); UI.float(P.x, P.y, `〈${T.name}〉`, '#f2b441');
-  if (i >= 0) SK_NEW = { i, until: performance.now() + 6000 };
-  refreshHUD();
-}
-{ const g0 = gainProf; gainProf = function (id) {
-  const lv0 = profLv(id), r = g0.apply(this, arguments), lv1 = profLv(id);
-  if (lv1 > lv0) for (const T of SHL_DATA.TECHS) if (T.prof === id && T.lv > lv0 && T.lv <= lv1) techLearned(T);
-  return r;
-}; }
+/* 學會招式時上技能列、日誌與橫幅（原本這裡的 techLearned 與 gainProf 包裝）併進 skill.js learnSk；SK_NEW 由它設 */
 
 /* ---------- 窯神廟請符（舊版 craft_fu.js SHOP） ---------- */
 // 跟買賣同一種格子（V2-LE）：價錢在右下角、今天剩幾份在右上角；點一格選、雙擊或 Shift＋點直接請

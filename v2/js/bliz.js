@@ -264,7 +264,7 @@ function bzClearPile(i) {
   const key = bzPileKey(); if (!key || S.over) return;
   const sh = countItem('shovel') || countItem('hoe'), m = BZ.DIG[sh ? 0 : 1];
   if (!passTime(m, { fat: BZ.DIG_FAT * 60 / m })) { log('鏟到一半有東西靠近，先停了手。', 'bad'); return; }
-  bzS().pile[key + ':' + i] = 1; bzSync(); gainProf('li', 2);
+  bzS().pile[key + ':' + i] = 1; bzSync(); gainProf('fuz', 2);
   log(`${sh ? '拿鏟子' : '徒手'}花了${m === 60 ? '一個時辰' : '半個時辰'}，把${(BZ_PILE_AT[CUR_MAP] || [])[i] || '路'}上的雪堆鏟開了。`, 'good'); UI.float(P.x, P.y, '路通了', '#9fe07f'); UI.refresh();
 }
 Object.assign(ODEF[O.BZ_PILE], {
@@ -504,7 +504,7 @@ Object.assign(STIR, {
       const sh = countItem('shovel') || countItem('hoe'), m = BZ.DIG[sh ? 0 : 1];
       actRing(m, '鏟雪', () => {
         if (!passTime(m, { fat: BZ.DIG_FAT * 60 / m })) return;
-        ev.d.left = ev.d.left.filter(j => j !== i); ev.d.ok = 1; P.gold += 6; gainProf('li', 2); stirSync();
+        ev.d.left = ev.d.left.filter(j => j !== i); ev.d.ok = 1; P.gold += 6; gainProf('fuz', 2); stirSync();
         stWin(null, `這一段鏟乾淨了，鎮衙給了 6 兩工錢${ev.d.left.length ? `（還有 ${ev.d.left.length} 段）` : '。街上的雪都鏟完了'}。`, '+6 兩');
         if (!ev.d.left.length) stEnd(ev, 'ok');
       });
@@ -517,7 +517,7 @@ Object.assign(STIR, {
     start(ev) { stSpawn(ev, 'bz_trap', 90, 33, { sr: 'lie', down: { how: 'frost' }, ko: 1e9 }); stSpawn(ev, 'bz_owner', 90, 30, { sr: 'stand' }); },
     want: () => [[89, 32, O.BZ_ROOF, 0], [91, 32, O.BZ_ROOF, 1], [92, 33, O.BZ_ROOF, 1]],   // 棚戶裡頭（門 90,31 → 90,32 → 壓著的人 90,33 留一條路）
     btn(ev, e) {
-      if (e.down) return [{ ic: 'w_hammer', label: '搬開樑救人', extra: '1 小時', fn: () => actRing(60, '救人', () => { passTime(60, { fat: 8 }); if (S.over) return; e.down = null; e.ko = 0; e.st = 'n'; e.sr = 'leave'; e.to = [90, 29]; ev.d.ok = 1; lawDeed('alms', true); gainProf('li', 3); stWin(e, '你把壓著他的樑撬開，把人拖了出來。腿傷了，命保住了。', '救出來了'); if (ev.d.goods) stEnd(ev, 'ok'); }) }];
+      if (e.down) return [{ ic: 'w_hammer', label: '搬開樑救人', extra: '1 小時', fn: () => actRing(60, '救人', () => { passTime(60, { fat: 8 }); if (S.over) return; e.down = null; e.ko = 0; e.st = 'n'; e.sr = 'leave'; e.to = [90, 29]; ev.d.ok = 1; lawDeed('alms', true); gainProf('fuz', 3); stWin(e, '你把壓著他的樑撬開，把人拖了出來。腿傷了，命保住了。', '救出來了'); if (ev.d.goods) stEnd(ev, 'ok'); }) }];
       if (e.def === 'bz_owner' && !ev.d.goods) return [{ ic: 'bag', label: '幫忙搬貨', extra: '1 小時・8 兩', fn: () => actRing(60, '搬貨', () => { passTime(60, { fat: 6 }); if (S.over) return; ev.d.goods = 1; P.gold += 8; stWin(e, '「多謝！屋裡的家當總算搶出來了。」他塞給你 8 兩。', '+8 兩'); if (ev.d.ok) stEnd(ev, 'ok'); }) }];
       return [];
     },

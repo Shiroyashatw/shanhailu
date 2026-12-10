@@ -212,6 +212,9 @@ function rumorDawn() {
 KILL_HOOKS.push((e) => { if (e.core) { e.inv.push({ id: 'beast_core', n: 1 }); log(`你從${eName(e)}的腹中剖出一顆${ITEMS.beast_core.n}。`, 'good'); } });
 // 客棧打聽（舊版 hearRumor）：一則 5 兩（熟面以上 3 兩、探聞 50 減半）；每天第一則請客的喝了就說（冷淡、仇視沒有），仇視不賣
 const rumorCost = () => { const b = perk('tan', 50) ? Math.ceil(RM.cost / 2) : RM.cost, c = fvHere(FV.RUMOR_COST); return c === undefined ? b : Math.min(b, c); };
+// 探聞 25 聽話聽音：傳聞後面多一句你自己的判斷（這幾類都是真的，判斷說得出為什麼像真的）
+const RUMOR_JUDGE = { vein: `聽著像真的——說的是哪一片、挖到什麼都對得上，${RM.days} 天內去還趕得上。`, beast: `聽著像真的——說得出在哪一帶出沒，${RM.days} 天內去還找得到。`, tide: '聽著像真的——山裡的獸這幾天確實躁。', people: '聽著像真的——衙門口貼過告示。' };
+const rumorJudge = (r) => (hasSk('tan_25') && RUMOR_JUDGE[r.kind] ? `（${RUMOR_JUDGE[r.kind]}）` : '');
 const rumorFree = () => !['cold', 'hate'].includes(favorTier()) && S.npc.rfree !== day();
 function hearRumor(e) {
   if (townHere() && favorTier() === 'hate') return log(FV_STR.noRumor.replace('{name}', eName(e)), 'bad');
@@ -220,13 +223,13 @@ function hearRumor(e) {
   const r = rumorNew(); if (!r) return log(`${eName(e)}：「這兩天沒什麼新鮮事。」`, 'npc');
   P.gold -= c; const sh = tillOf(e); S.cash[sh] = shopCash(sh) + c; if (free) S.npc.rfree = day();
   gainProf('tan', 6);
-  log((c ? `請了一輪酒（${c} 兩）。` : '') + `聽來一則${RUMOR_NAME[r.kind]}傳聞：${r.text}`, 'good');
+  log((c ? `請了一輪酒（${c} 兩）。` : '') + `聽來一則${RUMOR_NAME[r.kind]}傳聞：${r.text}${rumorJudge(r)}`, 'good');
   endTurn(30);
 }
 // 閒聊（對話面板「交談」）：一天最多聽到一則，一成機會
 function rumorChat() {
   if (S.npc.cday === day() || rnd() >= 0.1) return null;
   const r = rumorNew(); if (!r) return null;
-  S.npc.cday = day(); gainProf('tan', 3); log(`閒聊中聽到一則${RUMOR_NAME[r.kind]}傳聞：${r.text}`, 'good');
+  S.npc.cday = day(); gainProf('tan', 3); log(`閒聊中聽到一則${RUMOR_NAME[r.kind]}傳聞：${r.text}${rumorJudge(r)}`, 'good');
   return r.text;
 }

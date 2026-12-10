@@ -38,7 +38,7 @@ function newGame() {
   // 舊版 applyOrigin 開局是金創藥水 2、乾餅 2；乾餅 2 → 4：試玩一天吃掉約 3.7 個，2 個第二天就斷糧
   S = { v: 3, t: 480, turn: 0, uid: 1, player: { id: 'player', name: SHL_DATA.NAME_DEFAULT.sur + SHL_DATA.NAME_DEFAULT.given, x: START_POS[0], y: START_POS[1], hp: 80, sat: 80, gold: 60, karma: 0, wanted: 0, inv: [{ id: 'bread', n: 4 }, { id: 'pot_hp', n: 2 }, { id: 'pick', n: 1 }], shadow: 0, room: 0, stance: 0, fx: 1, tres: 0 },
     ents: [], doors: {}, cont: {}, plants: {}, gitems: [], log: [], flags: {}, stats: { stolen: 0, kills: 0, caught: 0 }, shops: {}, over: null, arrest: null };
-  P = Object.assign(S.player, newChar()); magicFix(); sickFix(); mistFix();
+  P = Object.assign(S.player, newChar()); magicFix(); sickFix(); mistFix(); skFix();
   for (const id of SHL_DATA.ORIGINS[0].gear) { addItem(id, 1); equip(id); }   // 平民開局的鏽刃、布衣
   S.log.length = 0;
   S.npc = null; npcFix();   // 職位與人（npcs.js）：DEF 換回開局那一班人
@@ -56,6 +56,7 @@ function loadState(o) { try { if (typeof o === 'string') o = JSON.parse(o); if (
   const W = onWild() ? S.ents : S.maps.wild.ents; for (const d of NPCS) if (!W.some(e => e.def === d.id)) W.push(mkNpc(d));   // 後來加的人（岔口黑攤的攤主），舊存檔沒有就補上
   for (const id in SHOPS) if (!S.shops[id]) S.shops[id] = SHOPS[id].stock.map(([i, n]) => ({ id: i, n }));
   npcFix(); questFix(); fireSync(); trapSync(); magicFix(); sickFix(); mistFix(); for (const p of SHL_DATA.PROFS) if (!P.prof[p.id]) P.prof[p.id] = { lv: 0, xp: 0 };   // 後來加的熟練（打造、製符、製皮），舊存檔補上
+  skFix();   // 本事（skill.js）：沒有 P.sk 的舊檔一次轉好、技能列定下來
   return true; } catch (e) { return false; } }
 
 /* ---------- 背包 ---------- */
@@ -424,9 +425,17 @@ function tryMove(dx, dy, atk) {
   }
   moveEnt(P, nx, ny);
   const lt = loadTier(); if (lt) gainProf('fuz', (lt === 1 ? 4 : 6) * STEP_H);   // 舊版：背重趕路每小時 4／6
+  jiaoStep();
   const here = S.gitems.filter(g => g.x === nx && g.y === ny);
   if (here.length) log(`地上有${here.map(g => g.id === 'gold' ? `銀子 ${g.n} 兩` : itemName(g)).join('、')}${here.some(g => g.z >= 0) ? '（別人的東西）' : ''}。`);
   passTime(stepMins(), { w: actW('attack') }); mapStepped(); return true;   // 窯口、樓梯（dun.js）
+}
+// 腳力：野外趕路每走滿 40 步長一次；泥、雪、涉水、大風雨（腳程變慢的地方）與夜路各算兩步（SPEC-V2-SKILL 4.3）
+const JIAO_STEPS = 40, JIAO_XP = 4;
+function jiaoStep() {
+  if (inTown(P.x, P.y) || !outdoors()) return;
+  P.jiaoN = (P.jiaoN || 0) + (wxPace() < 1 ? 2 : 1) + (isNight() ? 1 : 0);
+  if (P.jiaoN >= JIAO_STEPS) { P.jiaoN -= JIAO_STEPS; gainProf('jiao', JIAO_XP); }
 }
 function waitTurn() { if (S.over || S.arrest) return; endTurn(); }
 function rest(sit) {
@@ -454,7 +463,7 @@ function ptAhead() { S.t += 2; PT_PRE.n++; PT_LAST = false; worldStep(ATB.BEAT);
 function ptFlush(o) { if (PT_PRE && PT_PRE.i < PT_PRE.n) passTime((PT_PRE.n - PT_PRE.i) * 2, o || {}); PT_PRE = null; }   // 先演掉、還沒補玩家那一半的步數補完（放棄、被打斷、動作沒叫 passTime）
 function passTime(mins, o) {
   o = o || {}; const steps = Math.max(1, Math.round(mins / 2)); let ok = true;
-  const tk = o.w ? o.w / vOf(playerSpeed()) / steps : ATB.BEAT;
+  const tk = o.w ? o.w * (P._first ? (P._first = 0, FIRST_W) : 1) / vOf(playerSpeed()) / steps : ATB.BEAT;   // 長兵 25 先制：開打後第一手後搖 ×0.7（combat.js fightOpen）
   handStart(o, steps);
   for (let i = 0; i < steps; i++) {
     const pre = PT_PRE && PT_PRE.i < PT_PRE.n ? PT_PRE : null;

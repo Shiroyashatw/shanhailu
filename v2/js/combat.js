@@ -75,11 +75,10 @@ function foeAct(e) {
   if (k === 'chant') { e.charged = 'spell'; e._rt = 0; log(`${n}開始唸〈${E.spell.name}〉：下一手必定施術！打到失衡可以打斷。`, 'bad'); UI.float(e.x, e.y, '唸咒', '#c79bff'); UI.stopAuto(); return true; }
   gainProf('shan', 2, E.lv);
   if (P.evade >= 1 || rnd() < clamp(dodgeChance() + (P.evade || 0), 0, 0.95)) { log(`你閃過了${n}的攻擊。`); UI.float(P.x, P.y, '閃開', '#cfd8dc'); return true; }
-  const r = k === 'spell' ? E.spell.dmg : k === 'heavy' ? E.heavy || [E.dmg[0] * 2, E.dmg[1] * 2] : E.dmg, ar = armorVal(), ac = (eqItem('chest') || {}).ac;
-  let d = ri(r[0], r[1]) * (e.rage ? RAGE_MUL : 1) * (1 - ar / (ar + 30));
+  const r = k === 'spell' ? E.spell.dmg : k === 'heavy' ? E.heavy || [E.dmg[0] * 2, E.dmg[1] * 2] : E.dmg, ac = (eqItem('chest') || {}).ac;
+  let d = ri(r[0], r[1]) * (e.rage ? RAGE_MUL : 1) * hurtMult();   // 護甲與拳腳 25 卸力（char.js hurtMult；原本這裡又乘了一次卸力的式子，算法相同、只留一處）
   if (P.defend) { d *= hasShield() ? clamp(0.4 - profLv('dun') * 0.002, 0.2, 0.4) : 0.45; if (hasShield()) gainProf('dun', 4, E.lv); }
   if (k === 'heavy' && ac === 'heavy' && perk('zhong', 25)) d *= 0.85;
-  if (!P.eq.main && perk('quan', 25)) d *= 0.85;
   d = Math.max(1, Math.round(d));
   if (P.shield) {   // 護身符先扣（舊版 magic.js absorb）
     const t = Math.min(P.shield.v, d); P.shield.v -= t; d -= t; if (P.shield.v <= 0) P.shield = null;
@@ -106,6 +105,17 @@ function stagger(e) {
   const pk = FOE[e.mon].pat[e.pi % FOE[e.mon].pat.length], was = e.charged;
   if (e.charged) e.charged = 0; else if (pk === 'charge' || pk === 'chant') nextIntent(e);
   if (was || pk === 'charge' || pk === 'chant') foeBroke(e, was ? was === 'spell' : pk === 'chant');   // 光環碎掉、飄「打斷！」（mist.js）
+}
+
+/* ---------- 開打的那一刻（beast.js monTurn：野獸發覺你，或你先動手打了還沒發覺的；之前沒有別的在追你） ---------- */
+// 長兵 25 先制：第一手後搖 ×0.7（game.js passTime 讀 P._first）；弓弩 25 先射：牠還沒貼上來就先白射一箭；追蹤 50 伏擊：你先動手時，被驚動的同一群其他野獸條從 −40 起算
+const FIRST_W = 0.7, AMBUSH_B = -40;
+const foeChasing = () => S.ents.some(o => !o.dead && o.k === 'mon' && o.aw && !o.ret);
+function fightOpen(e, byYou) {
+  const wt = weaponType();
+  if (wt === 'qiang' && hasSk('qiang_first')) P._first = 1;
+  if (byYou && hasSk('zong_ambush') && e.lair !== undefined) for (const o of S.ents) if (o !== e && !o.dead && o.lair === e.lair && o.aw) o.bar = Math.min(o.bar || 0, AMBUSH_B);
+  if (!byYou && wt === 'gong' && hasSk('gong_first') && mdist(e, P) > 1 && mdist(e, P) <= BOW_RANGE && los(P.x, P.y, e.x, e.y)) { UI.bump(P, Math.sign(e.x - P.x), Math.sign(e.y - P.y)); strike(e, { mult: 1, label: '先射的一箭' }); }
 }
 
 /* ---------- 首領狂怒（舊版 game.js atbSettle、rollIntent）：生命掉到一半以下觸發一次，之後出手傷害 ×1.3 ---------- */
@@ -203,34 +213,34 @@ function buyFu(id) {
 }
 
 /* ---------- 技能欄 ---------- */
-// 自動排入：手上武器的招式、持盾的盾擊、遊身（舊版 techList 的順序），只列熟練到了、已經學會的（V2-RD：還不會的不佔格子）；
-// 後面是你放上去的符、藥、食物、術（sp:代號）、殘卷技能（sk:代號）
-const BAR_KIND = { sp: 'spell', sk: 'skill' };
-function barSlots() {
-  const wt = weaponType(), out = SHL_DATA.TECHS.filter(T => (T.prof === wt || (T.prof === 'dun' && hasShield()) || T.prof === 'shan') && profLv(T.prof) >= T.lv).map(T => ({ k: 'tech', id: T.id }));
-  for (const id of P.bar || []) { const m = /^(sp|sk):(.+)$/.exec(id); if (out.length < BAR_N) out.push(m ? { k: BAR_KIND[m[1]], id: m[2] } : { k: 'item', id }); }
-  return out;
-}
+// P.bar 是唯一的來源，最多八格，不再自動插隊（SPEC-V2-SKILL 6.3）：招式（tc:代號）、術（sp:）、殘卷技能（sk:）、登記表自帶 run 的本事（bn:，skill.js）、
+// 其餘是物品（符、藥、食物）。學會主動本事時有空格自動放上（skill.js learnSk）；手上兵器用不了的招式照樣佔格，變暗
+const BAR_KIND = { sp: 'spell', sk: 'skill', tc: 'tech', bn: 'ben' };
+function barSlots() { return (P.bar || []).slice(0, BAR_N).map(id => { const m = /^(sp|sk|tc|bn):(.+)$/.exec(id); return m ? { k: BAR_KIND[m[1]], id: m[2] } : { k: 'item', id }; }); }
+// 招式跟著兵器走：遊身什麼都行、盾擊要盾、拳腳要空手，其餘要拿那一類的兵器。回 '' 或理由
+const techArmWhy = (T) => T.prof === 'shan' || (T.prof === 'dun' ? hasShield() : weaponType() === T.prof) ? '' : `${T.name}${T.prof === 'quan' ? '要空手' : '要拿' + (T.prof === 'dun' ? '盾' : PROF[T.prof].name)}。`;
 const barable = (id) => { const I = ITEMS[id]; return !!(I.fu || I.t === 'food' || I.t === 'potion' || I.t === 'drug'); };
 const onBar = (id) => (P.bar || []).includes(id);
 function barToggle(id) {
   const b = P.bar || (P.bar = []);
   if (onBar(id)) { b.splice(b.indexOf(id), 1); return true; }
-  if (barSlots().length >= BAR_N) { log('技能欄滿了，先取下一樣。', 'bad'); return false; }
+  if (b.length >= BAR_N) { log('技能欄滿了，先取下一樣。', 'bad'); return false; }
   b.push(id); return true;
 }
 // 這一格現在能不能用：回 '' 或理由
 function slotWhy(s) {
   if (s.k === 'spell') return spellWhy(s.id);
   if (s.k === 'skill') return skillWhy(s.id);
+  if (s.k === 'ben') return skWhy(s.id);
   if (s.k === 'item') return countItem(s.id) ? '' : `身上沒有${ITEMS[s.id].n}。`;
   const T = TECH[s.id];
   if (wuMods().noHands) return MGS.wuLost.both + '，招式使不出來。';
-  if (profLv(T.prof) < T.lv) return `${PROF[T.prof].name} ${T.lv} 才會${T.name}。`;
+  if (!hasSk(T.id)) return `還沒學會${T.name}（${PROF[T.prof].name} ${T.lv}）。`;
+  const arm = techArmWhy(T); if (arm) return arm;
   if (P.cds && P.cds[T.id] > 0) return `${T.name}還要 ${P.cds[T.id]} 手。`;
   return '';
 }
-const slotNeedsFoe = (s) => s.k === 'spell' ? SP[s.id].target === 'foe' && inFight() : s.k === 'skill' ? true : s.k === 'tech' ? !TECH[s.id].evade : ITEMS[s.id].fu === 'dingpo' || !!ITEMS[s.id].throw;
+const slotNeedsFoe = (s) => s.k === 'ben' ? skNeedsFoe(s.id) : s.k === 'spell' ? SP[s.id].target === 'foe' && inFight() : s.k === 'skill' ? true : s.k === 'tech' ? !TECH[s.id].evade : ITEMS[s.id].fu === 'dingpo' || !!ITEMS[s.id].throw;
 const slotFoes = (s) => s.k === 'spell' ? (SP[s.id].school === 'wu' ? wuFoes(s.id) : spellFoes()) : s.k === 'item' && ITEMS[s.id].throw ? throwFoes() : foesInReach();
 // 用第 i 格；tgt 可給（瞄準選定），沒給時只有一個能打的就直接用，多個回 'aim'
 function useSlot(i, tgt) {
@@ -240,12 +250,13 @@ function useSlot(i, tgt) {
   if (slotNeedsFoe(s) && !tgt) {
     const fs = slotFoes(s);
     if (!fs.length) { log(isBow() ? `${BOW_RANGE} 格內沒有看得到的敵人。` : '身邊沒有敵人。'); return ''; }
-    if (fs.length > 1 && !(s.k === 'tech' && TECH[s.id].all)) return 'aim';
+    if (fs.length > 1 && !(s.k === 'tech' && TECH[s.id].all) && !(s.k === 'ben' && SKT[s.id].all)) return 'aim';
     tgt = fs[0];
   }
   if (s.k === 'tech') useTech(TECH[s.id], tgt || P);
   else if (s.k === 'spell') castSpell(s.id, tgt);
   else if (s.k === 'skill') useTech(SKILL_TECH[s.id], tgt);
+  else if (s.k === 'ben') skUse(s.id, tgt);
   else {
     const idx = invPick(s.id);   // 先用不是贓物的、品級低的那一疊（game.js）
     if (ITEMS[s.id].fu) useFu(idx, tgt); else if (ITEMS[s.id].throw) throwDrug(idx, tgt); else useItem(idx);

@@ -658,3 +658,95 @@ skDef({
 - 同伴、徒弟、把本事教給別人。
 - 即時制戰鬥。
 - 服丹（`SPEC-MAGIC.md` 6.3）。
+
+## 附錄 A：本事 id 表（V2-WA 第一段登記的 74 條）
+
+登記在 `v2/js/skill_wu.js`、`skill_ye.js`、`skill_gong.js`、`skill_xing.js`、`skill_shu.js`（格式見 `v2/js/skill.js` 檔頭）。第一段原有的學法一律照現狀：熟練到了自己會的都是「悟」，備註寫「第二段改成師」的由第二段改。
+
+**id 規則**
+- 既有的照原本：招式沿用 `TECHS` 的 id（`t_slash`…）、殘卷與勢力技能沿用 `SKILLS`（`beng`、`xi`、`pozhen`、`yaying`）、術沿用 `SPELLS`（`zhuhuo`…）。
+- 原本熟練 perk 的被動：有意思的名字用 `<熟練id>_<短字>`（`dao_bleed`、`qiang_first`…），一級多條、名字不好取的用 `<熟練id>_<門檻>`（`bo_25`、`diao_50`…）。
+- 隱藏本事一律 `<熟練id>_h1`（規格 0.1 那一條，累積型）與 `<熟練id>_h2`（0.2 新加的，探索或際遇型）。奇遇的計數鍵就是本事 id（`skLuck('dao_h1')`）。
+- 其餘新本事由第二段取 `<熟練id>_<拼音>`（例：`dao_jiedao` 借刀卸勢）。同一個 id 重複登記，`skDef` 直接丟錯。
+- 每項熟練在登記檔裡一個區塊（`// ── 刀劍 dao ──`），新本事加在自己那一塊的最後。
+
+**欄位補充（0.2）**
+- `luck: { kind: 'count'|'find'|'event', n, hint }`：`count` 累積 `n` 次；`find`（探索到某地某物）、`event`（動態事件／大事件裡做了某件事）固定 `n: 1`。碰到一次叫 `skLuck(id)`；熟練不夠先記在 `P.skp`，升到門檻那一刻領悟。`skHeard(id)` 記「聽人說過」（`P.skh`），之後 `skState` 不再是 `'unknown'`。
+- 主動本事的 `use: 'fight'|'field'|'both'|'ctx'`（預設 `fight`）。不是既有 `tech`／`spell`／`skill` 的主動本事帶 `run(ctx)`、`can()`、`cd`、`fat`、`hv`、`tgt:'self'`、`all:1` 直接登記，技能列鍵 `bn:<id>`；`ctx` 的內容見 `skill.js` 檔頭。`use:'ctx'` 不上技能列。
+
+| id | 名字 | 熟練 | 門檻 | 類 | 學法 | 對應 | 備註 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `t_slash` | 橫斬 | 刀劍 `dao` | 10 | 主動 | 悟 | 招式 t_slash |  |
+| `dao_bleed` | 流血刀法 | 刀劍 `dao` | 25 | 被動 | 悟 | perk dao 25 |  |
+| `t_execute` | 奪命 | 刀劍 `dao` | 30 | 主動 | 悟 | 招式 t_execute | 第二段改成師 |
+| `t_thrust` | 突刺 | 長兵 `qiang` | 10 | 主動 | 悟 | 招式 t_thrust |  |
+| `qiang_first` | 先制 | 長兵 `qiang` | 25 | 被動 | 悟 | perk qiang 25 | 補 |
+| `t_sweep` | 掃腿 | 長兵 `qiang` | 30 | 主動 | 悟 | 招式 t_sweep | 第二段改成師 |
+| `pozhen` | 破陣 | 長兵 `qiang` | 0 | 主動 | 師 | 技能 pozhen | mil.js 原條件；規格門檻長兵 35，第二段改 |
+| `t_cleave` | 重劈 | 斧錘 `fu` | 10 | 主動 | 悟 | 招式 t_cleave |  |
+| `fu_break` | 破甲 | 斧錘 `fu` | 25 | 被動 | 悟 | perk fu 25 |  |
+| `t_quake` | 震地 | 斧錘 `fu` | 30 | 主動 | 悟 | 招式 t_quake | 第二段改成師 |
+| `beng` | 崩岩擊 | 斧錘 `fu` | 0 | 主動 | 書 | 技能 beng | 殘卷照舊 |
+| `t_aim` | 瞄準 | 弓弩 `gong` | 10 | 主動 | 悟 | 招式 t_aim |  |
+| `gong_first` | 先射 | 弓弩 `gong` | 25 | 被動 | 悟 | perk gong 25 | 補 |
+| `t_volley` | 連珠 | 弓弩 `gong` | 30 | 主動 | 悟 | 招式 t_volley | 第二段改成師 |
+| `t_grapple` | 擒拿 | 拳腳 `quan` | 10 | 主動 | 悟 | 招式 t_grapple |  |
+| `quan_soft` | 卸力 | 拳腳 `quan` | 25 | 被動 | 悟 | perk quan 25 |  |
+| `t_inner` | 內勁 | 拳腳 `quan` | 30 | 主動 | 悟 | 招式 t_inner | 第二段改成師 |
+| `xi` | 調息 | 拳腳 `quan` | 0 | 被動 | 書 | 技能 xi | 殘卷照舊 |
+| `t_bash` | 盾擊 | 盾防 `dun` | 15 | 主動 | 悟 | 招式 t_bash |  |
+| `dun_back` | 反震 | 盾防 `dun` | 25 | 被動 | 悟 | perk dun 25 |  |
+| `t_evade` | 遊身 | 閃躲 `shan` | 15 | 主動 | 悟 | 招式 t_evade |  |
+| `shan_flee` | 走為上 | 閃躲 `shan` | 25 | 被動 | 悟 | perk shan 25 | 補 |
+| `yaying` | 鴉影 | 閃躲 `shan` | 0 | 主動 | 師 | 技能 yaying | fac.js 原條件；規格門檻閃躲 30，第二段改 |
+| `qing_light` | 輕裝 | 輕甲 `qing` | 25 | 被動 | 悟 | perk qing 25 |  |
+| `zhong_hard` | 硬扛 | 重甲 `zhong` | 25 | 被動 | 悟 | perk zhong 25 |  |
+| `cai_eye` | 辨異草 | 採藥 `cai` | 25 | 被動 | 悟 | perk cai 25 |  |
+| `cai_mush` | 認菇 | 採藥 `cai` | 30 | 被動 | 悟 | perk cai 30 | 原本藏在 season2.js |
+| `cai_double` | 一手雙株 | 採藥 `cai` | 50 | 被動 | 悟 | perk cai 50 |  |
+| `cai_bug` | 毒蟲不侵 | 採藥 `cai` | 75 | 被動 | 悟 | perk cai 75 | 第二段改成師 |
+| `kuang_rock` | 落石有數 | 挖礦 `kuang` | 25 | 被動 | 悟 | perk kuang 25 |  |
+| `kuang_more` | 多挖一塊 | 挖礦 `kuang` | 50 | 被動 | 悟 | perk kuang 50 |  |
+| `zong_trace` | 辨痕 | 追蹤 `zong` | 25 | 被動 | 悟 | perk zong 25 | 補 |
+| `zong_ambush` | 伏擊 | 追蹤 `zong` | 50 | 被動 | 悟 | perk zong 50 | 補 |
+| `bo_25` | 熟手 | 剝皮 `bo` | 25 | 被動 | 悟 | perk bo 25 |  |
+| `bo_50` | 整張皮 | 剝皮 `bo` | 50 | 被動 | 悟 | perk bo 50 |  |
+| `bo_75` | 取內丹 | 剝皮 `bo` | 75 | 被動 | 悟 | perk bo 75 |  |
+| `ying_drill` | 鑽木 | 野營 `ying` | 10 | 被動 | 悟 | perk ying 10 | 原本藏在 camp.js |
+| `ying_watch` | 警醒 | 野營 `ying` | 25 | 被動 | 悟 | perk ying 25 |  |
+| `ying_sleep` | 睡得踏實 | 野營 `ying` | 50 | 被動 | 悟 | perk ying 50 |  |
+| `tanyou_quiet` | 輕手輕腳 | 探幽 `tanyou` | 25 | 被動 | 悟 | perk tanyou 25 |  |
+| `tanyou_fast` | 探得快 | 探幽 `tanyou` | 50 | 被動 | 悟 | perk tanyou 50 |  |
+| `diao_25` | 看魚影 | 釣魚 `diao` | 25 | 被動 | 悟 | perk diao 25 |  |
+| `diao_50` | 一竿兩尾 | 釣魚 `diao` | 50 | 被動 | 悟 | perk diao 50 |  |
+| `diao_75` | 釣得起赤鱗 | 釣魚 `diao` | 75 | 被動 | 悟 | perk diao 75 |  |
+| `nong_25` | 多收一份 | 農事 `nong` | 25 | 被動 | 悟 | perk nong 25 |  |
+| `nong_50` | 看得出田缺什麼 | 農事 `nong` | 50 | 被動 | 悟 | perk nong 50 |  |
+| `nong_75` | 出良品 | 農事 `nong` | 75 | 被動 | 悟 | perk nong 75 |  |
+| `yao_save` | 省料 | 煉藥 `yao` | 25 | 被動 | 悟 | perk yao 25 |  |
+| `yao_dbl` | 一爐雙產 | 煉藥 `yao` | 50 | 被動 | 悟 | perk yao 50 |  |
+| `peng_25` | 一肉兩糧 | 烹食 `peng` | 25 | 被動 | 悟 | perk peng 25 |  |
+| `jian_25` | 識貨 | 鑑物 `jian` | 25 | 被動 | 悟 | perk jian 25 |  |
+| `jian_50` | 識寶 | 鑑物 `jian` | 50 | 被動 | 悟 | perk jian 50 |  |
+| `zhifu_10` | 臨摹 | 製符 `zhifu` | 10 | 被動 | 悟 | perk zhifu 10 |  |
+| `zhifu_25` | 一筆多張 | 製符 `zhifu` | 25 | 被動 | 悟 | perk zhifu 25 |  |
+| `zhifu_50` | 筆力 | 製符 `zhifu` | 50 | 被動 | 悟 | perk zhifu 50 | 第二版還沒有效果（舊字） |
+| `jiao_25` | 眼觀六路 | 腳力 `jiao` | 25 | 被動 | 悟 | perk jiao 25 | 補 |
+| `fuz_25` | 挑慣了 | 負重 `fuz` | 25 | 被動 | 悟 | perk fuz 25 |  |
+| `fuz_50` | 壓不垮 | 負重 `fuz` | 50 | 被動 | 悟 | perk fuz 50 |  |
+| `yi_25` | 會談價 | 議價 `yi` | 25 | 被動 | 悟 | perk yi 25 |  |
+| `tan_25` | 聽話聽音 | 探聞 `tan` | 25 | 被動 | 悟 | perk tan 25 | 補 |
+| `tan_50` | 熟門熟路 | 探聞 `tan` | 50 | 被動 | 悟 | perk tan 50 |  |
+| `shuo_25` | 好說話 | 說服 `shuo` | 25 | 被動 | 悟 | perk shuo 25 | 補 |
+| `zhangdeng` | 掌燈祝 | 祝法 `zhufa` | 0 | 主動 | 師 | 術 zhangdeng | magic.js 原教法 |
+| `zhuhuo` | 祝火 | 祝法 `zhufa` | 0 | 主動 | 師 | 術 zhuhuo | magic.js 原教法；書、師二擇一（祝火殘頁） |
+| `zhixue` | 止血祝 | 祝法 `zhufa` | 10 | 主動 | 師 | 術 zhixue | magic.js 原教法 |
+| `zhufa_15` | 定心 | 祝法 `zhufa` | 15 | 被動 | 悟 | perk zhufa 15 |  |
+| `zhufa_25` | 省氣 | 祝法 `zhufa` | 25 | 被動 | 悟 | perk zhufa 25 |  |
+| `zhufa_50` | 快吟 | 祝法 `zhufa` | 50 | 被動 | 悟 | perk zhufa 50 |  |
+| `yingui` | 引歸咒 | 祝法 `zhufa` | 20 | 主動 | 師 | 術 yingui | 還學不到（teach 空的） |
+| `liegu` | 裂骨咒 | 咒法 `zhoufa` | 0 | 主動 | 師 | 術 liegu | 還學不到 |
+| `jieming` | 借命咒 | 咒法 `zhoufa` | 10 | 主動 | 師 | 術 jieming | 還學不到 |
+| `zhoufa_15` | 壓得住 | 咒法 `zhoufa` | 15 | 被動 | 悟 | perk zhoufa 15 |  |
+| `zhoufa_25` | 扛得住 | 咒法 `zhoufa` | 25 | 被動 | 悟 | perk zhoufa 25 |  |
+| `zhoufa_50` | 門檻高 | 咒法 `zhoufa` | 50 | 被動 | 悟 | perk zhoufa 50 |  |

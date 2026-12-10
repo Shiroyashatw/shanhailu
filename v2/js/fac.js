@@ -199,7 +199,7 @@ function ycPanel(e) {
     yc_tell() { const rs = ycTold(); rs.forEach(r => (r.told = 1)); facRep('crow', 2 * rs.length, `回報 ${rs.length} 則查證過的見聞`); this.line = '「記下了。」他把一張紙條塞進鴉腿上的竹管。'; },
     yc_judge() { const r = S.npc.heard.filter(x => !x.judged).pop(); if (!r) { this.line = '「你最近沒聽到什麼。」'; return; } r.judged = 1; this.line = `「『${r.text.slice(0, 14)}…』——是真的。」`; },
     yc_wx() { this.line = `「明天${wx(1)}，後天${wx(2)}。」`; },
-    yc_learn() { P.skills.push('yaying'); if (!onBar('sk:yaying')) barToggle('sk:yaying'); log(`習得「${SHL_DATA.SKILLS.yaying.name}」：${SHL_DATA.SKILLS.yaying.desc}`, 'good'); this.line = '「看好了。影子往哪邊走，你就往另一邊。」'; UI.refresh(); } },
+    yc_learn() { learnSk('yaying', 'teach', `習得「${SHL_DATA.SKILLS.yaying.name}」：${SHL_DATA.SKILLS.yaying.desc}`); this.line = '「看好了。影子往哪邊走，你就往另一邊。」'; UI.refresh(); } },
   rows() {
     const c = repOf('crow'), n = ycTold().length;
     return [[{ act: 'yc_tell', label: '回報見聞', extra: n ? `${n} 則查證過的` : '還沒有查證過的傳聞', dis: !n },

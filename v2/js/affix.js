@@ -95,7 +95,7 @@ function identDone(it) {
 function selfIdent(idx) {
   const it = P.inv[idx]; if (!it || !it.u) return;
   const need = idNeed(it);
-  if (profLv('jian') < need) { log(`看不出門道（要鑑物 ${need}）。可到天星的店付 ${idFee(it)} 兩請掌櫃鑑。`, 'bad'); return UI.refresh(); }
+  if (need && !perk('jian', need)) { log(`看不出門道（要鑑物 ${need}）。可到天星的店付 ${idFee(it)} 兩請掌櫃鑑。`, 'bad'); return UI.refresh(); }
   actRing(ID_MINS, '鑑定', () => {
     if (!P.inv.includes(it) || !it.u) return;
     if (!passTime(ID_MINS, { safe: 1 })) { if (!S.over) log('你被打斷了，沒看出什麼。', 'bad'); return; }

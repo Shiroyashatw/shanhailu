@@ -274,7 +274,7 @@ const STIR = {
     },
     obj(ev, x, y, o) {
       if (o !== O.DUGUP) return false;
-      UI.choice('翻開的墳土', '土是從裡面翻開的。', [['收屍重埋（1 小時）', () => actRing(60, '重埋', () => { lawDeed('bury_corpse', true); gainProf('li', 2); STIR.corpse.hold(ev, '你把翻出來的屍骨重新埋好，壓上了石頭。'); passTime(60, {}); })]]);
+      UI.choice('翻開的墳土', '土是從裡面翻開的。', [['收屍重埋（1 小時）', () => actRing(60, '重埋', () => { lawDeed('bury_corpse', true); gainProf('fuz', 2); STIR.corpse.hold(ev, '你把翻出來的屍骨重新埋好，壓上了石頭。'); passTime(60, {}); })]]);
       return true;
     },
     neglect() { log('墳地鬧了三夜，鎮上人心惶惶。', 'bad'); },
@@ -357,7 +357,7 @@ const STIR = {
     obj(ev, x, y, o) {
       if (o !== O.FALLEN) return false;
       const axe = P.inv.find(it => ITEMS[it.id] && ITEMS[it.id].wtype === 'fu');
-      UI.choice('倒樹', axe ? '用斧頭把樹砍成幾段推到路邊。' : '要有斧頭（斧、鎚）才砍得開。旁邊的草地繞得過去。', [[axe ? '砍開（3 小時）' : '', axe ? () => actRing(180, '砍樹', () => { addItem('wood', 4); gainProf('li', 4); stWin(null, '路通了。鎮衙為清路付了你 15 兩。'); P.gold += 15; shift('O', 0.5); stEnd(ev, 'ok'); passTime(180, {}); }) : null]]);
+      UI.choice('倒樹', axe ? '用斧頭把樹砍成幾段推到路邊。' : '要有斧頭（斧、鎚）才砍得開。旁邊的草地繞得過去。', [[axe ? '砍開（3 小時）' : '', axe ? () => actRing(180, '砍樹', () => { addItem('wood', 4); gainProf('fuz', 4); stWin(null, '路通了。鎮衙為清路付了你 15 兩。'); P.gold += 15; shift('O', 0.5); stEnd(ev, 'ok'); passTime(180, {}); }) : null]]);
       return true;
     },
     btn() { return []; },

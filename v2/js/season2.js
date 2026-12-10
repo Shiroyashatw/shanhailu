@@ -283,7 +283,7 @@ if (MAPS.fuzhao && MAPS.fuzhao.layout.深沼) MAPS.fuzhao.layout.深沼.push([O.
 { const GY0 = gatherYield; gatherYield = function (d) { return d.seMush ? seMushYield() : GY0(d); }; }
 // 菌子：一次一兩朵，種類照權重擲；採藥熟練夠了直接認得，不夠就是「不認得的菌子」（混在一疊裡，記著各幾朵）
 function seMushYield() {
-  const n = ri(1, 2), know = profLv('cai') >= SE.MUSH.know, got = {};
+  const n = ri(1, 2), know = perk('cai', SE.MUSH.know), got = {};
   for (let i = 0; i < n; i++) { const k = pickWt(SE.MUSH.p); got[k] = (got[k] || 0) + 1; if (know) addItem('se_mush_' + k, 1); else seUnkAdd(k, 1); }
   gainProf('cai', 6);
   log(know ? `採得${Object.keys(got).map(k => ITEMS['se_mush_' + k].n + ' ×' + got[k]).join('、')}。` : `採得不認得的菌子 ×${n}。分不出能不能吃（採藥 ${SE.MUSH.know} 才認得，或拿給藥鋪的人看）。`, 'good');

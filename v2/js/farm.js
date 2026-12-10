@@ -76,7 +76,7 @@ CK.peng.recipes.push({ id: 'r_fm_mint_p', grade: 'fan', name: '薄荷水', g: '�
 if (!CK.duan.recipes.find(r => r.id === 'p_hoe')) CK.duan.recipes.push(Object.assign({}, CK.duan.recipes.find(r => r.id === 'p_pickaxe'), { id: 'p_hoe', name: '鋤頭', g: '鋤', outItem: 'hoe', ic: 'fm_hoe', val: 10, eff: '翻土、開荒' }));
 
 /* ---------- 熟練「農事」（野外組） ---------- */
-{ const NONG = { id: 'nong', grp: 'ye', attr: 'ti', name: '農事', how: '種田', perks: { 25: '三成多收一份；翻土疲累減半', 50: '地圖上標出缺水、長蟲的田；留種五成', 75: '收成有機會出良品以上' } };
+{ const NONG = { id: 'nong', grp: 'ye', attr: 'ti', name: '農事', how: '種田', perks: {} };   // 本事在 skill_ye.js
   if (!SHL_DATA.PROFS.find(p => p.id === 'nong')) SHL_DATA.PROFS.push(NONG); PROF.nong = SHL_DATA.PROFS.find(p => p.id === 'nong'); }
 
 /* ---------- 店：天星分號賣鋤頭與糧菜種子，老藥農賣藥草種子 ---------- */

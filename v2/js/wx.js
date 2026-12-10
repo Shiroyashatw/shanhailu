@@ -336,11 +336,11 @@ function wxLost() {
 skyRead = function () {
   wxForceSync(); const T = SHL_TIME, lv = profLv('ying'), m = T.minOfDay(S.t), now = { weather: T.weatherHere(S.t), wind: T.windAt(S.t), ev: T.wxEventAt(S.t) }, C = WXJ.SKY;
   const out = [wxFill(WXST.skyNow, { weather: SHL_DATA.TIME_STR.weather[now.weather], wind: wxWindName(now.wind) })];
-  if (lv < C.TOMORROW) out.push(wxFill(WXST.skyLow, { lv }));
+  if (!perk('ying', C.TOMORROW)) out.push(wxFill(WXST.skyLow, { lv }));
   else {
     const f = T.forecast(S.t, 1)[0], dusk = m >= C.DUSK || m < SHL_DATA.TIME.WX_DAY_START;
     out.push(dusk ? wxFill(WXST.skyTomorrow, { cat: WXST.skyCat[f.storm || WXJ.RAIN_KINDS.includes(f.weather) ? 'rain' : /snow|blizzard/.test(f.weather) ? 'snow' : 'dry'] }) : WXST.skyEarly);
-    if (lv >= C.OMEN) {
+    if (perk('ying', C.OMEN)) {
       if (dusk) out.push(wxFill(WXST.skyWind, { wind: wxWindName(f.wind) }));
       const e = now.ev, om = e && e.phase === 'omen' ? e.kind : dusk && f.event && f.event.phase === 'omen' ? f.event.kind : null;
       out.push(om ? wxFill(WXST.skyOmen[om], { kind: wxKind(om) }) : e && e.phase === 'strike' ? wxFill(WXST.skyStrike, { kind: wxKind(e.kind) }) : WXST.skyNone);

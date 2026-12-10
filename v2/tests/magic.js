@@ -26,13 +26,14 @@ const path = require('path');
     P.gold = 200; ok(teachZhu('zhuhuo') !== '' && !knows('zhuhuo'), '沒入窯幫不該學到祝火（V2-Y：祝火由窯幫把頭以上學）');
     gd('yaobang').rank = 1; ok(teachZhu('zhuhuo') === '' && knows('zhuhuo') && P.gold === 180, '窯幫把頭向老礦工學祝火（20 兩）失敗');
     ok(teachZhu('zhixue') !== '' && !knows('zhixue'), '祝法 0 不該學得到止血祝（門檻 10）');
-    out.max = maxQi(); ok(out.max === 30 && P.qi === 30, '氣上限應為 30 ' + out.max + ' ' + P.qi);
-    refreshHUD(); ok(!$('b-qi').classList.contains('off') && $('b-qi').textContent.includes('30/30'), '狀態卡氣條不對');
-    P.prof.zhufa.lv = 12; addItem('amulet', 1); equip('amulet'); ok(maxQi() === 36, '祝法 12、骨符：上限應 36 ' + maxQi());
+    // 學會本事主素質 +1（SPEC-V2-SKILL 5.1）：祝法靠心志，學會祝火心志 11
+    out.max = maxQi(); ok(attrVal('xin') === 11 && out.max === 31 && P.qi === 31, '氣上限應為 31（心志 11）' + out.max + ' ' + P.qi);
+    refreshHUD(); ok(!$('b-qi').classList.contains('off') && $('b-qi').textContent.includes('31/31'), '狀態卡氣條不對');
+    P.prof.zhufa.lv = 12; addItem('amulet', 1); equip('amulet'); ok(maxQi() === 37, '祝法 12、骨符：上限應 37 ' + maxQi());
     unequip('amulet'); P.prof.zhufa.lv = 0;
     // 回復：醒著 1 小時 +0.5；打坐 1 小時 +25%；待機 +2；睡床回滿
     P.qi = 10; passTime(60, {}); ok(Math.abs(P.qi - 10.5) < 0.01, '醒著一小時應 +0.5 ' + P.qi);
-    P.qi = 10; P.sat = 80; sitQi(); ok(Math.abs(P.qi - 17.5) < 0.1, '打坐一小時應 +7.5（30×25%）' + P.qi);
+    P.qi = 10; P.sat = 80; sitQi(); ok(Math.abs(P.qi - 17.75) < 0.1, '打坐一小時應 +7.75（31×25%）' + P.qi);
     P.qi = 10; idleTurn(); ok(P.qi >= 12 && P.qi < 12.1, '待機應 +2 ' + P.qi);
     P.qi = 0; sleepUntilMorning(); ok(P.qi === maxQi(), '睡床應回滿 ' + P.qi);
 

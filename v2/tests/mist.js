@@ -29,7 +29,7 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     for (let i = 0; i < 30 && !talk; i++) talk = mistTalk(np);
     ok(talk && /紅/.test(talk), '前兆時鎮民不提紅霧：' + talk);
     P.prof.ying.lv = 50; skyRead(); ok(/紅霧潮/.test(lastLog()), '野營 50 看天色說不出紅霧潮：' + lastLog());
-    P.prof.ying.lv = 10; skyRead(); ok(/看不出/.test(lastLog()), '野營 10 不該看得出：' + lastLog());
+    P.prof.ying.lv = 10; delete P.sk.ying_watch; delete P.sk.ying_sleep; skyRead();   // 學會的本事不會因為改回等級就忘（skill.js），要一起拿掉 ok(/看不出/.test(lastLog()), '野營 10 不該看得出：' + lastLog());
     force('strike'); ok(Object.keys(PED_LOCS).every(l => !peddlerAt(l)), '紅霧潮來襲貨郎還出門');
 
     // 3. 來襲時待在枯骨獸徑：每 4 小時侵蝕 +1，生命上限 −1；在別處不算

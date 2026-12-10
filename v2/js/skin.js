@@ -17,8 +17,7 @@ ITEMS.hunt_knife = { n: '獵刀', t: 'tool', v: 4, w: 1, ic: 'o_dagger', desc: S
 SHOPS.hy_market.stock.push(['hunt_knife', 2, 6]); SHOPS.liepeng_0.stock.push(['hunt_knife', 2, 6]);
 CK.duan.recipes.push({ id: 'p_hunt_knife', grade: 'fan', name: '獵刀', g: '刀', main: 'feng', min: 3, minCount: 1, items: null, lead: null, method: null, mats: { ore_fe: 1 }, use: {}, src: { start: true }, outItem: 'hunt_knife', ic: 'o_dagger', eff: '剝皮取肉用・行囊有就算' });
 
-// 熟練「剝皮」的門檻照這一版的實際效果改寫（舊版 data.js 的字只寫了皮）
-PROF.bo.perks = { 25: '剝得快一成半；五成多剝一張皮', 50: '快三成；剝得出完整獸皮（異獸必出），大型以上肉多一份', 75: '快四成半；取得出內丹（異獸必出，其他一成半）' };
+// 熟練「剝皮」的門檻照這一版的實際效果寫在本事表（skill_ye.js）
 PROF.bo.how = '剝皮取肉（不到 10 常剝壞皮）';
 
 /* ---------- 屍體 ---------- */

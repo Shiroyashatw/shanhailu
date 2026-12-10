@@ -20,7 +20,8 @@ function attrVal(id) { return P.attr[id]; }
 function attrNeed(id) { return Math.max(20, 50 + (P.attr[id] - 10) * 12); }
 function profLv(id) { return P.prof[id] ? P.prof[id].lv : 0; }
 function profNeed(lv) { return 4 + lv * 0.6; }
-function perk(id, th) { return profLv(id) >= th; }
+// 熟練的領悟：對得到本事表（skill.js SK_IX）就問會不會，對不到照舊看等級
+function perk(id, th) { const k = SK_IX[id + ':' + th]; return k ? hasSk(k) : profLv(id) >= th; }
 function attrUp(id, why) { P.attr[id]++; log(why || `${ATTR[id].name}增長至 ${P.attr[id]}。`, 'good'); }
 // base＝這次行為的基礎經驗；dl＝難度（熟練度高出 15 以上開始遞減，高出 40 歸零）
 function gainProf(id, base, dl) {
@@ -33,9 +34,8 @@ function gainProf(id, base, dl) {
   st.xp += xp;
   while (st.lv < 100 && st.xp >= profNeed(st.lv)) {
     st.xp -= profNeed(st.lv); st.lv++;
-    const pk = D.perks[st.lv];
-    if (pk) { log(`${D.name} ${st.lv}：領悟「${pk}」`, 'good'); UI.float(P.x, P.y, D.name + ' ↑', '#f2b441'); attrUp(D.attr, `${ATTR[D.attr].name} +1（${P.attr[D.attr] + 1}）`); }
-    else if (st.lv % 25 === 0) attrUp(D.attr, `${D.name} ${st.lv}，${ATTR[D.attr].name} +1（${P.attr[D.attr] + 1}）`);
+    const pk = skLvUp(id, st.lv);   // 門檻正好這一級的本事自己會了（skill.js learnSk：日誌、橫幅、主素質 +1）
+    if (!pk && st.lv % 25 === 0) attrUp(D.attr, `${D.name} ${st.lv}，${ATTR[D.attr].name} +1（${P.attr[D.attr] + 1}）`);
     if (!pk) UI.float(P.x, P.y, `${D.name} ${st.lv}`, '#8fd07f');   // 熟練升一級：頭上飄一行（V2-UA）
     else if (st.lv % 5 === 0) log(`${D.name}熟練度 ${st.lv}`, 'good');
   }
@@ -43,6 +43,9 @@ function gainProf(id, base, dl) {
   while (P.attrXp[D.attr] >= attrNeed(D.attr)) { P.attrXp[D.attr] -= attrNeed(D.attr); attrUp(D.attr); }
   return xp;
 }
+
+// 腳力 25 眼觀六路：野外遇險（埋伏、驚動毒蟲）的機率 ×0.8（gather.js、map_xibei.js）
+const jiaoRisk = () => (hasSk('jiao_25') ? 0.8 : 1);
 
 /* ---------- 裝備 ---------- */
 // P.eqq[格]：這一格裝的是哪個品級（沒有＝凡品；舊存檔沒有這欄）。數值、價錢照那個品級的實例（items.js itemOf）

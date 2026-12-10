@@ -207,7 +207,7 @@ function guardTurn(e) {
 }
 
 /* ---------- 盤查與逮捕的面板（舊版 openCheck、gate、choose） ---------- */
-const fleeP = () => { const F = LAW.CHECK.flee; return clamp(F.a + F.kShen * (attrVal('shen') - 10) + F.kShan * profLv('shan') + (TM.phaseOf(S.t) === 'night' ? F.night : 0), F.lo, F.hi); };
+const fleeP = () => { const F = LAW.CHECK.flee; return clamp(F.a + F.kShen * (attrVal('shen') - 10) + F.kShan * profLv('shan') + (TM.phaseOf(S.t) === 'night' ? F.night : 0) + (hasSk('shan_flee') ? 0.08 : 0), F.lo, F.hi); };   // 閃躲 25 走為上 +8%
 const talkP = (dw, felony) => { const T = LAW.CHECK.talk; return clamp(T.a + T.kShuo * profLv('shuo') + T.kKou * (attrVal('kou') - 10) - T.kW * dw - (felony ? T.felony : 0), T.lo, T.hi); };
 const fineOf = () => Math.round(LAW.GATE_FINE * BOUNTY(lawSt().w));
 // 盤查的賄賂：舊版是 1.5 × 這次的通緝值（偷竊 9 兩），比到鎮衙消同一筆案的罰金（2 兩）貴四倍多。

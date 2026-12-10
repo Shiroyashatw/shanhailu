@@ -43,10 +43,11 @@ const path = require('path');
     out.atkAvg = +(light / hits).toFixed(1);
     ok(out.heavyAvg > out.atkAvg * 1.8, '重擊沒有比一般攻擊重 ' + out.heavyAvg + ' / ' + out.atkAvg);
     clear();
-    // 3. 招式：倍率與冷卻。刀劍 30 學會橫斬、奪命
-    P.prof.dao.lv = 30; P.fat = 10; const w = foe('wolf', 1, 0); w.hp = w.mhp = 9999;
+    // 3. 招式：倍率與冷卻。刀劍 30 學會橫斬、奪命：照學會的先後放上技能列的空格（P.bar 是唯一來源，不插隊）
+    P.bar = []; P.prof.dao.lv = 30; for (const id of ['t_slash', 't_execute']) { delete P.sk[id]; learnSk(id, 'self'); }
+    P.fat = 10; const w = foe('wolf', 1, 0); w.hp = w.mhp = 9999;
     const sl = barSlots(); out.slots = sl.map(s => s.id);
-    ok(sl[0].id === 't_slash' && sl[1].id === 't_execute' && sl.some(s => s.id === 't_evade'), '技能欄自動排入不對 ' + out.slots);
+    ok(sl.length === 2 && sl[0].id === 't_slash' && sl[1].id === 't_execute', '技能欄放上的不對 ' + out.slots);
     const ex = sl.findIndex(s => s.id === 't_execute');
     ok(useSlot(ex) === 'done' && P.cds.t_execute === 4 && Math.round(P.fat) === 16, '奪命用完冷卻或疲累不對 ' + JSON.stringify(P.cds) + ' ' + P.fat);
     ok(useSlot(ex) === '' && P.cds.t_execute === 4, '冷卻中還能用');
@@ -61,7 +62,7 @@ const path = require('path');
     const h1 = w.hp, h2 = w2.hp; for (let i = 0; i < 6; i++) { P.cds = {}; useSlot(0); }
     ok(w.hp < h1 && w2.hp < h2, '橫斬沒打到兩隻');
     // 盾擊打斷蓄力
-    clear(); addItem('buckler', 1); equip('buckler'); P.prof.dun.lv = 15;
+    clear(); addItem('buckler', 1); equip('buckler'); P.prof.dun.lv = 15; delete P.sk.t_bash; learnSk('t_bash', 'self');
     const sb = foe('boar', 1, 0); sb.hp = 999; sb.charged = 1; const bi = barSlots().findIndex(s => s.id === 't_bash');
     ok(bi >= 0 && useSlot(bi) === 'done' && !sb.charged && sb.bar < 50, '盾擊沒打斷蓄力或沒失衡 ' + sb.bar);   // 沒失衡這一手後條會是 81
     // 4. 流血、中毒每拍結算（10 刻一拍；不是出手的一步，例如做事、休息，每步 10 刻）
@@ -88,7 +89,7 @@ const path = require('path');
     const far = foe('wolf', 5, 0), farHp = far.hp; ok(foesInReach().includes(far), '6 格內的敵人射不到'); for (let i = 0; i < 6 && far.hp === farHp; i++) shootNearest(); ok(far.hp < farHp, '射了沒中');
     far.dead = 1; const out7 = foe('wolf', 7, 0); ok(!foesInReach().includes(out7), '7 格外還射得到');
     // 5. 技能欄存讀檔
-    clear(); unequip('main'); takeItems('pot_hp', 9); addItem('pot_hp', 2); addItem('bread', 1);   // 開局帶 2 瓶，先拿掉
+    clear(); unequip('main'); takeItems('pot_hp', 9); addItem('pot_hp', 2); addItem('bread', 1); P.bar = [];   // 開局帶 2 瓶，先拿掉
     ok(barToggle('pot_hp') && barToggle('bread') && barToggle('fu_hushen'), '放不上技能欄');
     ok(barToggle('bread') && !onBar('bread'), '取不下');
     renderSkillBar(); out.barDom = $('skills').querySelectorAll('.sk:not(.empty)').length;

@@ -14,8 +14,9 @@ const spellOk = (id) => !!(SP[id] && SCHOOL_PROF[SP[id].school]);
 const SKILL_TECH = { beng: { id: 'beng', name: SHL_DATA.SKILLS.beng.name, cost: SHL_DATA.SKILLS.beng.cost, cd: SHL_DATA.SKILLS.beng.cd, mult: 1.7, pierce: true } };
 
 /* ---------- 會什麼、氣（舊版 4.1） ---------- */
-const knows = (id) => (P.spells || []).includes(id);
-const hasSkill = (k) => (P.skills || []).includes(k);
+// 會不會：登記在本事表上的問 hasSk（skill.js）；禁術、疾行這些不在表上的照舊看陣列。P.spells／P.skills 由 learnSk 一起寫
+const knows = (id) => (SKT[id] ? hasSk(id) : (P.spells || []).includes(id));
+const hasSkill = (k) => (SKT[k] ? hasSk(k) : (P.skills || []).includes(k));
 const qiOn = () => (P.spells || []).some(id => SCHOOL_PROF[SP[id].school]);   // 學會第一個祝或咒才有氣條
 function maxQi() {
   let v = MG.QI.base + MG.QI.attrs.reduce((s, a) => s + attrVal(a), 0) + Math.floor(Math.max(...MG.QI.profs.map(profLv)) / MG.QI.profDiv);
@@ -24,7 +25,7 @@ function maxQi() {
 }
 function addQi(n) { if (!qiOn()) return 0; const a = P.qi || 0; P.qi = Math.round(clamp(a + n, 0, maxQi()) * 1e4) / 1e4; return P.qi - a; }
 const spProf = (id) => SCHOOL_PROF[SP[id].school];
-const spPerk = (id, k) => { const p = MG.PERK[spProf(id)]; return p && p[k] && profLv(spProf(id)) >= p[k][0] ? p[k][1] : null; };
+const spPerk = (id, k) => { const p = MG.PERK[spProf(id)]; return p && p[k] && perk(spProf(id), p[k][0]) ? p[k][1] : null; };
 // 術力 = floor(熟練 ÷ 5) + (主素質 − 10)
 const spPower = (id) => Math.floor(profLv(spProf(id)) / 5) + attrVal(PROF[spProf(id)].attr) - 10;
 const spCost = (id, use) => Math.round(((use || SP[id].use).qi || 0) * (spPerk(id, 'qi') || 1));
@@ -39,7 +40,7 @@ function magicFix() {
 
 /* ---------- 咒的反噬（舊版 5.6） ---------- */
 const bkNow = () => P.curse ? P.curse.bk : 0;
-const burstAt = () => profLv('zhoufa') >= MG.PERK.zhoufa.burst[0] ? MG.PERK.zhoufa.burst[1] : CU.burst;
+const burstAt = () => perk('zhoufa', MG.PERK.zhoufa.burst[0]) ? MG.PERK.zhoufa.burst[1] : CU.burst;
 const curseTier = () => bkNow() >= CU.heavy ? 2 : bkNow() >= CU.light ? 1 : 0;
 const lendV = () => { const l = P.curse && P.curse.lend; return l && l.until > S.t ? l.v : 0; };
 // char.js 讀的三個掛點：輕起命中 −5%、疲累累積 ×1.15；重起生命上限 ×0.85；借命咒的暫時上限
@@ -238,10 +239,7 @@ function kindle(id, F) {
 /* ---------- 學（舊版 8.4） ---------- */
 function learnSpell(id, how) {
   if (knows(id)) return false;
-  const first = !qiOn(); P.spells.push(id); if (first) P.qi = maxQi();   // 學會第一個祝或咒：氣條出現、滿的
-  log(mtx(how === 'page' ? MGS.pageRead : MGS.learned, { name: SP[id].name }), 'good');
-  if (!onBar('sp:' + id)) barToggle('sp:' + id);
-  return true;
+  return learnSk(id, how === 'page' ? 'book' : 'teach', mtx(how === 'page' ? MGS.pageRead : MGS.learned, { name: SP[id].name }));   // 氣條、P.spells、上技能列都在 learnSk
 }
 // 行囊裡「研讀」殘頁（學術，要該派熟練到 lv）或殘卷（學技能，沒有門檻）。不花時間（照舊版）
 function readScroll(idx) {
@@ -256,8 +254,7 @@ function readScroll(idx) {
   } else if (D0.skill) {
     const k = D0.skill, Kd = SHL_DATA.SKILLS[k];
     if (hasSkill(k)) return log(`已習得「${Kd.name}」。`);
-    removeItem(idx, 1); P.skills.push(k); log(`研讀殘卷，習得「${Kd.name}」：${Kd.desc}`, 'good');
-    if (SKILL_TECH[k] && !onBar('sk:' + k)) barToggle('sk:' + k);
+    removeItem(idx, 1); learnSk(k, 'book', `研讀殘卷，習得「${Kd.name}」：${Kd.desc}`);
   } else return log(`${ITEMS[it.id].n}上的字看不清楚。`);
   UI.refresh();
 }

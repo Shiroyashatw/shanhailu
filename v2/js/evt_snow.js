@@ -155,7 +155,7 @@ WK_DRAW.push((e, p, now) => {
 function snDig(ev) {
   actRing(SN.DIG, '挖路', () => {
     if (!passTime(SN.DIG, { fat: 10 })) return; if (S.over) return;
-    const x = ev.d; x.dug++; gainProf('li', 3); favorAdd(1, 'snow', SN.TOWN);
+    const x = ev.d; x.dug++; gainProf('fuz', 3); favorAdd(1, 'snow', SN.TOWN);
     if (x.dug >= SN.DIG_N) { x.open = 'you'; evtLog('你帶著鎮上的人，把城門外的雪牆挖通了！驛站的糧可以運進城了。', 'good'); UI.float(P.x, P.y, '路通了', '#9fe07f'); }
     else log(`你跟著挖路的人挖了兩個時辰（${x.dug}/${SN.DIG_N}）。`, 'good');
     snSync(); UI.refresh();

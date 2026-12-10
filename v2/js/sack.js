@@ -50,10 +50,10 @@ SHOPS.dark_0.stock.push(['sack', 3, SACK.ITEM.price]);
 /* ---------- 代理物件：地上的袋子、停著的板車、交錢的人、埋伏的官差（都是 S.ents 裡的人物，e.sk 是鍵；規則看 S.sack） ---------- */
 const SK_LOOK = { head: 'short', hair: '#3a3028', skin: 1, body: 'tunic', cloth: '#6a5a44', pants: '#3a3430' };
 const SK_BU_LOOK = { head: 'short', hair: '#2a2622', skin: 2, body: 'armor', cloth: '#5f5040', pants: '#3a3430' };
-const skDef = (id, n, o) => (DEF[id] = Object.assign({ id, n, role: n, job: 'drifter', temper: 'quiet', lvl: 1, fence: 1, look: SK_LOOK, pos: [0, 0], sched: [[0, 0, 0, 0]], lines: ['……'] }, o));
-skDef('sk_bag', '麻布袋'); skDef('sk_cart', '板車', { role: '板車・你的' });
-skDef('sk_payer', '來交錢的人', { role: '交贖金的' });
-skDef('sk_bu', '官差', { role: '埋伏的官差', job: 'soldier', lvl: 6, fence: 0, guard: 1, brave: 1, look: SK_BU_LOOK, lines: ['「拿下！」'] });
+const sackDef = (id, n, o) => (DEF[id] = Object.assign({ id, n, role: n, job: 'drifter', temper: 'quiet', lvl: 1, fence: 1, look: SK_LOOK, pos: [0, 0], sched: [[0, 0, 0, 0]], lines: ['……'] }, o));
+sackDef('sk_bag', '麻布袋'); sackDef('sk_cart', '板車', { role: '板車・你的' });
+sackDef('sk_payer', '來交錢的人', { role: '交贖金的' });
+sackDef('sk_bu', '官差', { role: '埋伏的官差', job: 'soldier', lvl: 6, fence: 0, guard: 1, brave: 1, look: SK_BU_LOOK, lines: ['「拿下！」'] });
 
 /* ---------- 狀態 ---------- */
 function sackS() {
@@ -541,7 +541,7 @@ function sackSell(b) {
 /* ---------- 窮奇寨：路障問賣不賣、要抽成；入了夥的可以關在窩裡或交給寨裡當肉票（evil_qq.js 的路障與窩） ---------- */
 { const qt0 = qqTollHead; qqTollHead = function (g) {
   const b = sackShowing(); if (!b || !b.kind || qqFree() || g._skNo === day()) return qt0(g);
-  const fee = qqFee() * 3, one = b.bags[0];
+  const fee = qqToll() * 3, one = b.bags[0];
   headOpen({ kind: 'ent', e: g, atk: 0, line: `「喲，扛的是肉票吧？賣給寨裡 ${SACK.QQ_BUY} 兩；不賣，過路抽 ${fee} 兩。」`,
     rows() { return [[{ act: 'sk_qqsell', label: `賣給寨裡・${SACK.QQ_BUY} 兩`, extra: one.n, cls: 'crime', dis: !sackAdult(one.def) }, { act: 'sk_qqcut', label: `抽成過路・${fee} 兩`, dis: P.gold < fee }, { act: 'sk_qqno', label: '不賣', extra: '照常收買路錢' }]]; },
     on: {

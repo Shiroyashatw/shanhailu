@@ -57,7 +57,7 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     questClaim(wolf);
     out.wolfPay = P.gold - g0; ok(out.wolfPay === 44, '灰髯狼賞金 40 ×議價 1.1 應 44，得 ' + out.wolfPay);
     ok(wolf.status === 'claimed' && !boardQuests().includes(wolf), '交付後還在榜上');
-    P.prof.yi.lv = 0;
+    P.prof.yi.lv = 0; delete P.sk.yi_25;   // 本事學會了不會因為等級改回去就忘（skill.js），要一起拿掉
 
     // 4. 收集：地方好感熟面 ×1.02（接下時定價），交付扣物品，乾淨的先扣、贓物也收
     S.favor.v = 30; out.tier = favorTier();

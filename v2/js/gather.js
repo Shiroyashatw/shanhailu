@@ -163,7 +163,7 @@ function gatherMishap(area, kind) {
   const W = SHL_DATA.WILDS[AREA_ID[area]], A = W && W.ambush;
   if (!A || A.on !== kind) return;
   const mul = A.enemy ? (SHL_DATA.SEASON.REGION.default.AMBUSH[A.enemy] || [1, 1, 1, 1])[SHL_TIME.seasonOf(S.t)] : 1;
-  if (!(rnd() < A.p * mul) || (A.enemy && perk('cai', 75))) return;
+  if (!(rnd() < A.p * mul * (A.enemy ? jiaoRisk() : 1)) || (A.enemy && perk('cai', 75))) return;   // 腳力 25 眼觀六路：驚動毒蟲 −20%
   if (A.enemy) {
     const sp = DIRS.map(([dx, dy]) => [P.x + dx, P.y + dy]).find(([x, y]) => passable(x, y) && !entAt(x, y));
     if (!sp) return;

@@ -18,7 +18,7 @@ function lairOf(l) {
   const [loc, id] = l.src, p = SHL_DATA.WILDS[loc].points.find(q => q.id === id) || SHL_DATA.EXPLORE[loc].find(x => x.point && x.point.id === id).point;
   return Object.assign(l, { m: p.enemy, max: p.max, label: p.label });
 }
-const SEE = 6, HEAR = 2, LEASH = 14, LOST = 20;   // 白天看得到幾格、貼多近一定聽到、離窩幾格就放棄、看不到幾分鐘就放棄
+const SEE = 6, HEAR = 2, LEASH = 14, LOST = 20, SHAN_FLEE = 0.92;   // 白天看得到幾格、貼多近一定聽到、離窩幾格就放棄、看不到幾分鐘就放棄
 const THREAT = {
   deserter: ['把身上的東西都留下！', '別過來……我什麼都做得出來！', '餓了三天了，算你倒楣。'],
   bandit: ['站住！把銀子交出來！', '識相的，留下買路錢。']
@@ -76,14 +76,14 @@ function monTurn(e) {
   if (e.dun) return dunMonTurn(e);   // 地城的怪（dun.js）
   const hit = e.hp < (e._hp === undefined ? e.mhp : e._hp); e._hp = e.hp;
   if (hit && !e.aw) {   // 還沒察覺就挨打：伏擊，失衡一手
-    const back = e.ret; alertFoe(e, true);   // 正在回窩的不算伏擊
-    if (!back) { stagger(e); log(`${eName(e)}被打了個措手不及！`, 'good'); return; }   // 失衡：這一手沒了，條退到 −50（combat.js）
+    const back = e.ret, fresh = !foeChasing(); alertFoe(e, true);   // 正在回窩的不算伏擊
+    if (!back) { stagger(e); log(`${eName(e)}被打了個措手不及！`, 'good'); if (fresh) fightOpen(e, 1); return; }   // 失衡：這一手沒了，條退到 −50（combat.js）
   }
   if (e.trapW > 0) { e.trapW--; if (e.aw && !P._away) foeAct(e); return; }   // 被捕獸夾夾住：走不了，貼身的照樣咬（tools.js）
   const dh = Math.abs(e.x - e.hx) + Math.abs(e.y - e.hy), rad = e.lair !== undefined ? LAIRS[e.lair].rad : 4;
   if (e.aw) {
     if (playerOut() && mdist(e, P) <= seeRange() + 4 && los(e.x, e.y, P.x, P.y)) e.seen = S.t;
-    if (!playerOut() || dh > LEASH || S.t - e.seen > LOST) {   // 放棄，回窩
+    if (!playerOut() || dh > LEASH || S.t - e.seen > LOST * (hasSk('shan_flee') ? SHAN_FLEE : 1)) {   // 放棄，回窩；閃躲 25 走為上：早 8% 放棄
       e.aw = 0; e.ret = 1; e._path = null;
       if (!P._away && !S.over) { gainProf('jiao', 4); log(`你甩掉了${eName(e)}。`, 'good'); }   // 舊版：撤退成功 腳力 +4
       return;
@@ -93,7 +93,7 @@ function monTurn(e) {
     stepTo(e, P.x, P.y); return;
   }
   if (e.ret) { if (dh <= 1) { e.ret = 0; e.hp = e.mhp; e._hp = e.hp; } else stepTo(e, e.hx, e.hy); return; }   // 回到窩養好傷（舊版每場戰鬥的敵人都是滿血）
-  if (notices(e)) { alertFoe(e, true); return; }
+  if (notices(e)) { const fresh = !foeChasing(); alertFoe(e, true); if (fresh) fightOpen(e, 0); return; }
   if (dh > rad) { stepTo(e, e.hx, e.hy); return; }
   if (rnd() < .3) wander(e, e.hx, e.hy, rad);
 }
@@ -131,10 +131,19 @@ KILL_HOOKS.push((e) => {
 const COMPASS = ['東', '東南', '南', '西南', '西', '西北', '北', '東北'];
 function trackPrompt(x, y) {
   const i = LAIRS.findIndex(l => l.tr && l.tr[0] === x && l.tr[1] === y), l = LAIRS[i]; if (!l) return;
-  if (!countItem('trap')) return trackLair(i);   // 只有追蹤一件事：撞上去直接追（跑條）
+  const rd = trackRead(i);
+  if (!countItem('trap')) { if (rd) log(rd.trim(), 'good'); return trackLair(i); }   // 只有追蹤一件事：撞上去直接追（跑條）
   const o = [['追蹤（1 小時・疲累 +3）', () => trackLair(i)]];
   if (countItem('trap')) o.push([`先在獸跡旁下捕獸夾（身上 ${countItem('trap')} 個）`, () => trapLay(P.inv.findIndex(it => it.id === 'trap'), [x, y])]);   // 舊版追蹤時先下夾子
-  UI.choice(l.label, `地上有${FOE[l.m].name}的爪印和刨過的土，往四下散開。`, o.concat([['離開']]));
+  UI.choice(l.label, `地上有${FOE[l.m].name}的爪印和刨過的土，往四下散開。${rd}`, o.concat([['離開']]));
+}
+// 追蹤 25 辨痕：看一眼就知道往哪邊去、留下多久了（最近那一隻；走一步兩分鐘，換算成時辰）
+function trackRead(i) {
+  if (!hasSk('zong_trace')) return '';
+  const e = S.ents.filter(x => !x.dead && x.lair === i).sort((a, b) => mdist(a, P) - mdist(b, P))[0];
+  if (!e) return '\n（辨痕：痕跡是昨天的，這一帶今天沒有牠們。）';
+  const d = mdist(e, P), h = Math.max(1, Math.round(d * 2 / 60)), dir = COMPASS[(Math.round(Math.atan2(e.y - P.y, e.x - P.x) / (Math.PI / 4)) + 8) % 8];
+  return `\n（辨痕：往${dir}邊去的，${d <= 8 ? '還是新的，牠就在附近' : `留下約 ${h} 個時辰`}。）`;
 }
 function trackLair(i, go) {
   if (!go) return actRing(60, '追蹤', () => trackLair(i, 1));

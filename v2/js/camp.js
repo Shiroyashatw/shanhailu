@@ -84,7 +84,7 @@ const burnH = () => CP.BURN[wxHere()] * wxBurnMul();   // 風：大風 ×0.75、
 // 舊版 lightInfo：柴 ×2（乾柴先用，不夠補濕柴）＋火折子 ×1；野營 10 以上沒火折子可鑽木（多 0.5 小時）；用到濕柴多 0.5 小時；大雨沒遮蔽生不起火；
 // 大風以上多 0.5 小時、狂風沒遮蔽、颶風沒天然遮蔽生不起火（wx.js）
 function lightInfo() {
-  const L = CP.LIGHT, dry = countItem('wood'), wet = countItem('wood_wet'), useTinder = countItem('tinder') >= L.tinder, drill = !useTinder && profLv('ying') >= L.drillLv;
+  const L = CP.LIGHT, dry = countItem('wood'), wet = countItem('wood_wet'), useTinder = countItem('tinder') >= L.tinder, drill = !useTinder && perk('ying', L.drillLv);
   const lack = [];
   if (dry + wet < L.wood) lack.push(`柴 ${dry + wet}/${L.wood}`);
   if (!useTinder && !drill) lack.push('火折子');

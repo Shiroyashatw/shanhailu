@@ -1,0 +1,23 @@
+'use strict';
+/* 本事登記：術（SPEC-V2-SKILL 7.5）。格式見 skill.js 檔頭；id 規則見規格附錄 A。
+   每項熟練一個區塊，新本事加在自己那一塊的最後。術的 id 沿用 SP 的代號；禁術（霧焚等，forbid.js）不在表上，照舊只記在 P.spells。
+   三個祝維持 magic.js 的教法（ZHU_TEACH、zhuTeachPanel），學會時走 learnSk；裂骨咒、借命咒、引歸咒先登記，還沒有人教（第二段接）。 */
+const skSpell = (id, way, o) => skDef(Object.assign({ id, prof: SCHOOL_PROF[SP[id].school], lv: SP[id].lv || 0, kind: 'act', way, n: SP[id].name, d: SP[id].desc, ic: SP[id].ic, spell: id }, o));
+
+// ── 祝法 zhufa ──
+skHow('zhufa', '放祝（打鬥中、戰外都算）'); skHow('zhufa', '祈雨時幫忙唸');
+skSpell('zhangdeng', 'teach', { teach: [{ who: 'np_yabo', fee: 15, why: () => teachWhy('zhangdeng') }] });
+skSpell('zhuhuo', 'teach', { teach: [{ who: 'np_miner', fee: 20, why: () => teachWhy('zhuhuo') }], book: 'page_zhuhuo' });   // 書、師二擇一：祝火殘頁（magic.js readScroll）
+skSpell('zhixue', 'teach', { teach: [{ who: 'np_baizhu', fee: 20, why: () => teachWhy('zhixue') }] });
+skPk('zhufa', 15, 'zhufa_15', '定心', '吟唱被打斷的機率 −0.1。');
+skPk('zhufa', 25, 'zhufa_25', '省氣', '祝的氣耗 −20%。');
+skPk('zhufa', 50, 'zhufa_50', '快吟', '吟唱與戰外唸的步數 ×0.75。');
+skSpell('yingui', 'teach', { teach: [] });   // 還學不到；第二段：撿骨師（幫他安葬三具無名骨）
+
+// ── 咒法 zhoufa ──
+skHow('zhoufa', '放咒');
+skSpell('liegu', 'teach', { teach: [] });     // 還學不到；第二段：沼民寨主，或書《咒書殘頁》
+skSpell('jieming', 'teach', { teach: [] });   // 還學不到；第二段：同上，另要先會裂骨咒
+skPk('zhoufa', 15, 'zhoufa_15', '壓得住', '反噬值 ×0.8。');
+skPk('zhoufa', 25, 'zhoufa_25', '扛得住', '咒立刻的反噬減半。');
+skPk('zhoufa', 50, 'zhoufa_50', '門檻高', '反噬發作的門檻 100 → 120。');

@@ -22,6 +22,7 @@ function qqS() {
   return S.qq;
 }
 const qqFee = () => (twS().reg.B >= QQ.FLAG_B ? QQ.FEE_HI : QQ.FEE);
+const qqToll = () => (hasSk('shuo_25') ? Math.ceil(qqFee() / 2) : qqFee());   // 你過路要付的：說服 25 好說話減半（qqFee 是寨裡定的價，你收別人的照它）
 const qqCrew = () => twS().reg.crew >= 1;
 const qqBlockOn = () => qqCrew() && !(qqS().raze >= day()) && !qqS().fight.block;   // 路障有人守
 const qqDenOn = () => qqCrew() && !qqS().fight.den;
@@ -137,11 +138,11 @@ const qqSpotP = () => clamp(0.4 - 0.01 * profLv('qing'), 0.1, 0.4);   // 繞路�
 function qqTollHead(g) {
   if (mdist(g, P) > 1) { const sp = DIRS.map(([dx, dy]) => [P.x + dx, P.y + dy]).filter(([x, y]) => passable(x, y, g) && !entAt(x, y)).sort((a, b) => mdist({ x: a[0], y: a[1] }, g) - mdist({ x: b[0], y: b[1] }, g))[0]; if (sp) { g.x = sp[0]; g.y = sp[1]; g._path = null; } }   // 頭目跨上前擋在你面前
   g.fx = P.x < g.x ? -1 : 1;
-  const s = qqS(), fee = qqFee(), knows = !!evS().known.qq && !evIn();
-  headOpen({ kind: 'ent', e: g, atk: 0, line: qqFree() ? '「走吧。」' : `「路是窮奇寨的。買路錢 ${fee} 兩，給了就掀拒馬。」`,
+  const s = qqS(), fee = qqToll(), knows = !!evS().known.qq && !evIn();
+  headOpen({ kind: 'ent', e: g, atk: 0, line: qqFree() ? '「走吧。」' : `「路是窮奇寨的。買路錢 ${qqFee()} 兩，給了就掀拒馬。」`,
     rows() {
       if (qqFree()) return [[{ act: 'talk', label: '交談' }]];
-      const r = [{ act: 'qqpay', label: `給買路錢 ${fee} 兩`, extra: '今天之內再過不用給', dis: P.gold < fee },
+      const r = [{ act: 'qqpay', label: `給買路錢 ${fee} 兩`, extra: fee < qqFee() ? `好說話：講下來一半・今天之內再過不用給` : '今天之內再過不用給', dis: P.gold < fee },
         { act: 'qqround', label: '繞路', extra: `從坡上鑽過去・${QQ.DETOUR} 分・被看見 ${Math.round(qqSpotP() * 100)}%` },
         { act: 'attack', label: this.atk ? '確定要硬闖？再按一次' : '硬闖', extra: '跟守卡的動手', cls: 'danger' }];
       if (knows) r.push({ act: 'qqboss', label: '找當家', extra: '黑攤的人引薦的' });

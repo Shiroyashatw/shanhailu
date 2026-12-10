@@ -369,7 +369,7 @@ function tanPrompt() {
 // 戰外點符：製符 10 起、還不會這張符譜＝臨摹學會（符紙不消耗、花半小時；舊版 magic.js copyFu）。回 true＝處理掉了
 function fuCopy(id) {
   const T = CK.fu, R = T.recipes.find(x => x.out === id); if (!R || learned().includes(R.id) || dangerNear()) return false;
-  if (profLv('zhifu') < T.N.copyLv) { log(`${ITEMS[id].n}要在戰鬥中用；製符 ${T.N.copyLv} 起才能照著臨摹符譜。`); return true; }
+  if (!perk('zhifu', T.N.copyLv)) { log(`${ITEMS[id].n}要在戰鬥中用；製符 ${T.N.copyLv} 起才能照著臨摹符譜。`); return true; }
   passTime(T.N.copyH * 60, { fat: 2 }); if (S.over) return true;
   learned().push(R.id); gainProf('zhifu', T.N.xp.learn / 2); log(`你照著${ITEMS[id].n}臨摹了一張，記下符譜「${R.name}」。`, 'good'); UI.refresh(); return true;
 }

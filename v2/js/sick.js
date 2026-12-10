@@ -49,7 +49,7 @@ function sickChance(id, base) {
   p -= Math.max(0, attrVal('ti') - 10) * R.tiPer;
   if (P.sat >= R.fedAt && P.fat < R.tiredAt) p += R.fedOk;
   if (P.sat < R.hungryAt || P.fat >= R.exhaustAt) p += R.hungry;
-  if (SKL[id].camp && profLv('ying') >= R.campLv) p += R.camp;
+  if (SKL[id].camp && perk('ying', R.campLv)) p += R.camp;
   if (sickList().some(c => c.id !== id)) p += R.other;
   return clamp(p, R.min, R.max);
 }
@@ -154,7 +154,7 @@ function sickRaw(idx) {
   const f = Math.round(R.food * sickFx().eat);
   P.sat = Math.min(100, P.sat + f); log(sickTx(SKS.rawEat, { name: ITEMS[it.id].n, food: f }));
   removeItem(idx, 1); passTime(SKD.RAW_H * 60);
-  const p = R.p - (R.camp && profLv('ying') >= SKD.RESIST.campLv ? R.camp : 0);
+  const p = R.p - (R.camp && perk('ying', SKD.RESIST.campLv) ? R.camp : 0);
   if (p > 0 && !S.over) sickCatch('fuji', p, 'raw:' + it.id);
   return true;
 }

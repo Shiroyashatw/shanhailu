@@ -188,7 +188,7 @@ function xibeiTick(o) {
   if (st.pass) return; st.pass = 1;
   if (S.ents.some(e => e.xbAmb && !e.dead)) return;
   const r = typeof window.XIBEI_FORCE === 'number' ? window.XIBEI_FORCE : rnd();
-  if (r >= XB.amb) return;
+  if (r >= XB.amb * jiaoRisk()) return;   // 腳力 25 眼觀六路：被伏擊 −20%
   if (xbPatrolNear()) return log('坡上的人影動了一下，看見路上巡過來的白虎兵，又縮了回去。', 'sys');
   xbAmbush();
 }

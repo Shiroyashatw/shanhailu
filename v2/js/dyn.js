@@ -597,7 +597,7 @@ function dyEvPanel(e) {
     switch (ev.kind) {
       case 'trader': return won ? [{ act: 'dv_thanks', label: '收下謝禮', extra: '銀 20' }] : [{ act: 'dv_help', label: '先把劫匪打跑', extra: '打倒附近的劫匪' }, { act: 'dv_rob', label: '趁亂摸貨', extra: '惡事・劫道', cls: 'crime' }, { act: 'dv_leave', label: '退走', extra: '商隊被劫' }];
       case 'biao': return won ? [{ act: 'dv_thanks', label: '收下謝禮', extra: '銀 25・中善' }] : [{ act: 'dv_help', label: '助鏢', extra: '打倒三個劫匪' }, { act: 'dv_rob', label: '劫鏢', extra: '惡事・銀 25', cls: 'crime' }, { act: 'dv_leave', label: '旁觀', extra: '鏢車被劫' }];
-      case 'herb': return [{ act: 'dv_go', label: '護送到藥林口', extra: '他跟著你走' }, { act: 'dv_guide', label: '指路', extra: profLv('zong') >= 25 ? '追蹤 25：一定說得清楚' : `說服 ${Math.round(dyTalkP() * 100)}%` }, { act: 'dv_leave', label: '不管' }];
+      case 'herb': return [{ act: 'dv_go', label: '護送到藥林口', extra: '他跟著你走' }, { act: 'dv_guide', label: '指路', extra: perk('zong', 25) ? '追蹤 25：一定說得清楚' : `說服 ${Math.round(dyTalkP() * 100)}%` }, { act: 'dv_leave', label: '不管' }];
       case 'faint': return [{ act: 'dv_med', label: '給藥', extra: meds ? ITEMS[meds].n + ' ×1' : '身上沒有驅寒湯或金創藥水', dis: !meds }, { act: 'dv_carry', label: '背去鎮上', extra: '1 小時' }, { act: 'dv_leave', label: '不管' }];
       case 'picker': return won ? [{ act: 'dv_thanks', label: '扶他起來', extra: '輕善' }] : [{ act: 'dv_help', label: '救', extra: '打倒外頭的東西' }, { act: 'dv_leave', label: '不管' }];
       case 'deserter': return [{ act: 'dv_free', label: '放走並指路' }, { act: 'dv_seize', label: '押到南門', extra: '他跟著你走・10 兩' }, { act: 'dv_hit', label: '動手', cls: 'danger' }];
@@ -625,7 +625,7 @@ function dyEvPanel(e) {
       dv_leave() { if (ev.st === 'follow') { e.follow = 0; ev.st = 'wait'; this.line = '那……我自己想辦法。'; return; } dyEvEnd(ev, 'ignored'); headClose(); log('你沒停步。'); },
       dv_go() { ev.st = 'follow'; e.follow = 1; this.line = '好、好，我跟著你走。'; headClose(); },
       dv_guide() {
-        if (profLv('zong') >= 25 || rnd() < dyTalkP()) { lawDeed('alms', true); return done('你給他指了方向，他千恩萬謝走了。', 'good'); }
+        if (perk('zong', 25) || rnd() < dyTalkP()) { lawDeed('alms', true); return done('你給他指了方向，他千恩萬謝走了。', 'good'); }
         ev.st = 'follow'; e.follow = 1; this.line = '……您說的我實在聽不明白，能帶我走一段嗎？';
       },
       dv_med() { if (!meds) return; takeItems(meds, 1); lawDeed('give_potion', false); favorAdd(2, 'save'); e.down = null; done(`一碗藥灌下去，他緩過氣來，說是${TOWN_NAME}的人，一定回去替你說好話。`, 'good'); },

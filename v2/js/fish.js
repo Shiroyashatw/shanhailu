@@ -54,7 +54,7 @@ SHL_DATA.ITEM_CLASS.fish_eel = 'herb';   // 回春藥鋪收（藥材）
 SHOPS.hy_fish = { n: '魚攤', buys: ['x'], only: [...FISH_SELL, 'fish_red'], stock: [['river_fish', 4, 4], ['fish_small', 6, 2]] }; SHOP_CASH.hy_fish = 80;
 for (const d of [DEF.stall_fish, NPC_BASE.stall_fish]) if (d) d.shop = 'hy_fish';
 // 熟練「釣魚」：野外組，心志
-PROF.diao = { id: 'diao', grp: 'ye', attr: 'xin', name: '釣魚', how: '下竿、拉竿', perks: { 25: '看魚影：分得出大魚的水紋，拉竿時看得出魚下一步', 50: '一竿兩尾：小魚三成雙份，線多撐一格', 75: '釣得起赤鱗' } };
+PROF.diao = { id: 'diao', grp: 'ye', attr: 'xin', name: '釣魚', how: '下竿、拉竿', perks: {} };   // 本事在 skill_ye.js
 SHL_DATA.PROFS.push(PROF.diao);
 // 烹食的味性（規格 3.3b）、生吃鬧肚子（sick_data.js RAW 照河魚）
 Object.assign(CK.peng.mats, { fish_small: [['xian', 1]], fish_carp: [['bao', 2], ['xian', 3]], fish_eel: [['bu', 2], ['ni', 1]], fish_silver: [['xian', 3], ['bu', 1]], fish_red: [['xian', 4], ['bu', 3]] });

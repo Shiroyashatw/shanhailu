@@ -60,7 +60,7 @@ function devCtx() {
 }
 // 世界擲骰：同一輪、同一層、同一間、同一件事固定
 const devRoll = (x, rm, tag, i) => { let h = 0; for (const ch of tag) h = (h * 31 + ch.charCodeAt(0)) | 0; return h2(h + (i || 0) * 977, x.f * 131 + rm.y * 17 + rm.x, (x.seed | 0) + x.c * 7919); };
-const devKnown = (rs) => rs.met || profLv('tanyou') >= TR.eventLv;   // 探幽到了才看得出是哪一件，不到只是「異樣」
+const devKnown = (rs) => rs.met || perk('tanyou', TR.eventLv);   // 探幽到了才看得出是哪一件，不到只是「異樣」
 // 蓋地圖時把事件物件放上去（帶走的撿骨人、拿走的行囊不留在地上）
 function devPlace(x) {
   if (!x) return;

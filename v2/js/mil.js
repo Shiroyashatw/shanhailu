@@ -10,7 +10,7 @@ const MIL = {
   LINE: { waves: [['wolf', 'wolf'], ['boar', 'wolf'], ['wolf', 'wolf', 'boar']], reward: { 3: [5, 40], 2: [3, 20], 1: [1, 0], 0: [0, 0] }, def: [0, 0.05, 0.15, 0.25] },   // def：擊退判定加成（舊版 LINE.reward.def）
   NIGHT: { hours: 4, p: 0.25, foe: 'bandit' }, TAG_H: 1, PATROL_RISK: 0.7, ROB_P: 0.25,
   OP_REP: { patrol: 1, night: 1, convoy: 2, clear: 2, tag: 1 }, DESERT_W: 30,
-  DRILL: { cost: 15, h: 4, fat: 20, xp: 30, rep: 0.5 }, POZHEN: { cost: 30, rep: 10, h: 4, fat: 15 }, HEAL: 6, CLEANSE: 15, BUNK: 4,
+  DRILL: { cost: 15, h: 4, fat: 20, xp: 30, rep: 0.5, cap: 40 }, POZHEN: { cost: 30, rep: 10, h: 4, fat: 15 }, HEAL: 6, CLEANSE: 15, BUNK: 4,
   RANKS: ['協勇', '兵卒', '伍長', '什長'], WRANKS: ['民伕', '營兵', '伍長', '什長'], DISC: [1, 0.9, 0.85, 0.8], GRADE: ['無評', '下評', '中評', '上評']
 };
 const MIL_OPS = {
@@ -219,6 +219,7 @@ function milDrill(x, y) {
   const D = MIL.DRILL;
   if (P.gold < D.cost) return log(`操練一回 ${D.cost} 兩（教頭的工錢），銀兩不足。`, 'bad');
   const wt = weaponType(), name = PROF[wt] ? PROF[wt].name : '拳腳';
+  if (profLv(wt) >= D.cap) return log(`你的${name}已經 ${profLv(wt)}，木人樁練不出什麼了——教頭只教得了底子（${D.cap} 以下）。`);
   MIL_DRILL = [x, y];
   actRing(D.h * 60, '操練', () => {
     MIL_DRILL = null; P.gold -= D.cost; passTime(D.h * 60, { safe: 1 }); if (S.over) return;
@@ -234,8 +235,7 @@ function milPozhen() {
   if (P.gold < C.cost) return log('銀兩不足。', 'bad');
   actRing(C.h * 60, '學破陣', () => {
     P.gold -= C.cost; passTime(C.h * 60, { safe: 1 }); if (S.over) return; P.fat = clamp(P.fat + C.fat, 0, 100);
-    P.skills.push('pozhen'); if (!onBar('sk:pozhen')) barToggle('sk:pozhen');
-    log(`${DEF.np_huo.n}傳你〈破陣〉：${SHL_DATA.SKILLS.pozhen.desc}`, 'good'); UI.refresh();
+    learnSk('pozhen', 'teach', `${DEF.np_huo.n}傳你〈破陣〉：${SHL_DATA.SKILLS.pozhen.desc}`); UI.refresh();
   });
 }
 SKILL_TECH.pozhen = { id: 'pozhen', name: SHL_DATA.SKILLS.pozhen.name, cost: SHL_DATA.SKILLS.pozhen.cost, cd: SHL_DATA.SKILLS.pozhen.cd, mult: 0.9, all: 1 };
@@ -488,7 +488,7 @@ function allyTurn(e) {
 }
 
 /* ---------- 物件 ---------- */
-Object.assign(ODEF[O.DUMMY], { use(x, y) { milDrill(x, y); }, hint() { return { how: '撞上去', act: '操練', t: `${MIL.DRILL.h} 小時・${MIL.DRILL.cost} 兩`, st: P.gold < MIL.DRILL.cost ? '銀兩不足' : '', off: P.gold < MIL.DRILL.cost }; } });
+Object.assign(ODEF[O.DUMMY], { use(x, y) { milDrill(x, y); }, hint() { const top = profLv(weaponType()) >= MIL.DRILL.cap; return { how: '撞上去', act: '操練', t: `${MIL.DRILL.h} 小時・${MIL.DRILL.cost} 兩`, st: top ? `練到 ${MIL.DRILL.cap} 就練不出什麼了` : P.gold < MIL.DRILL.cost ? '銀兩不足' : '', off: top || P.gold < MIL.DRILL.cost }; } });
 Object.assign(ODEF[O.CAULDRON], { use() { milMeal(); }, hint() { return { how: '撞上去', act: '排隊打飯', t: '半小時', st: !dawnIn() ? '在役的兵才有' : !mealOpen() ? '08:00、18:00 開飯' : '', off: !dawnIn() || !mealOpen() }; } });
 Object.assign(ODEF[O.ORDERS], { use() { milBoard(); }, hint() { return { how: '撞上去', act: '看軍令', t: '', st: '', off: false }; } });
 Object.assign(ODEF[O.MSTOVE], { use() { UI.info('藥爐', `泥爐上的藥罐咕嘟咕嘟地響。${DEF.np_wen.n}說這一罐是給傷兵的，別碰。`); }, hint() { return { how: '撞上去', act: '看', t: '', st: '', off: false }; } });
