@@ -53,7 +53,7 @@ const path = require('path'), fs = require('fs');
     ok(up === 3, '刀劍 0→30 主素質 +1 應 3 次 ' + up);
     ok(/刀劍 25：領悟「流血刀法」/.test(S.log.map(l => l.t).join('｜')), '被動本事沒寫領悟');
     S.log.length = 0; n = 0; while (profLv('kuang') < 25 && n++ < 2000) gainProf('kuang', 30);
-    ok(S.log.filter(l => /膂力 \+1/.test(l.t)).length === 1 && 'kuang_rock' in P.sk, '挖礦 25 主素質 +1 不是一次 ' + logs());
+    ok(S.log.filter(l => /膂力 \+1/.test(l.t)).length === skOf('kuang').filter(D => D.way === 'self' && D.lv <= 25).length && 'kuang_rock' in P.sk, '挖礦 0→25 主素質 +1 不是每條悟一次 ' + logs());   // 第二段各項會補門檻 25 以下的悟
     S.log.length = 0; n = 0; while (profLv('yi') < 26 && n++ < 2000) gainProf('yi', 30);
     ok('yi_25' in P.sk && S.log.filter(l => /口才 \+1/.test(l.t)).length === 1, '議價 25 主素質 +1 不是一次');
 

@@ -77,7 +77,7 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     const n0 = S.ents.length; let tries = 0; while (S.ents.length === n0 && tries++ < 300) gatherMishap('青霧藥林', 'herb');
     const bug = S.ents[S.ents.length - 1]; out.bug = { tries, near: mdist(bug, P), mon: bug.mon };
     ok(S.ents.length === n0 + 1 && bug.mon === 'bug' && mdist(bug, P) === 1, '毒蟲沒冒出來 ' + JSON.stringify(out.bug));
-    S.ents.pop(); P.prof.cai.lv = 75; for (let i = 0; i < 300; i++) gatherMishap('青霧藥林', 'herb'); ok(S.ents.length === n0, '採藥 75 還會驚動毒蟲'); P.prof.cai.lv = 0;
+    S.ents.pop(); P.prof.cai.lv = 75; learnSk('cai_bug', 'teach'); for (let i = 0; i < 300; i++) gatherMishap('青霧藥林', 'herb'); ok(S.ents.length === n0, '採藥 75 還會驚動毒蟲'); P.prof.cai.lv = 0;
     P.hp = maxHp(); let falls = 0; for (let i = 0; i < 300; i++) { const h = P.hp; gatherMishap('赤石廢礦', 'ore'); if (P.hp < h) { falls++; ok(h - P.hp >= 5 && h - P.hp <= 9, '落石傷害 ' + (h - P.hp)); P.hp = maxHp(); } }
     out.rockfall = falls / 300; ok(falls > 15 && falls < 50, '落石機率不對 ' + falls);
 
