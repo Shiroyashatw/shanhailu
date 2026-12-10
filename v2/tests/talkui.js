@@ -55,9 +55,9 @@ const SHOT = '/tmp/v2rg'; fs.mkdirSync(SHOT, { recursive: true });
   await settle();   // 圓鈕彈出去的動畫
   const c1 = await ev(() => ({ cls: hmEl.className, hd: T.txt('.rgh'), nm: T.txt('.rgh b'), hearts: T.txt('.rgh .hearts'), card: T.txt('.rgc'), cardHidden: getComputedStyle(hmEl.querySelector('.rgc')).display === 'none',
     bub: T.txt('.rgt'), trade: T.txt('.hb[data-act="trade"] small'), aria: hmEl.querySelector('.hb[data-act="trade"]').getAttribute('aria-label'), gift: T.txt('.hb[data-act="gift"] small'),
-    ident: [T.txt('.hb[data-act="ident"] small'), hmEl.querySelector('.hb[data-act="ident"]').disabled], noPortrait: !hmEl.querySelector('.rgs img'),
+    ident: [T.txt('.hb[data-act="ident"] small'), hmEl.querySelector('.hb[data-act="ident"]').disabled], portrait: !!hmEl.querySelector('.rgs img.rgp'),
     kbd: [...hmEl.querySelectorAll('.hb')].map(x => [x.dataset.act, (x.querySelector('kbd') || {}).textContent]), active: headActive().map(o => o.act), img: [...hmEl.querySelectorAll('.hb img')].every(i => i.width === 32 && getComputedStyle(i).imageRendering === 'pixelated') }));
-  ok(/^rg/.test(c1.cls) && c1.nm === '錢四海' && /天星分號掌櫃/.test(c1.hd) && (c1.hearts.match(/♥/g) || []).length === 5 && c1.noPortrait, '泡泡的抬頭沒有名字、職位或五顆心 ' + JSON.stringify(c1));
+  ok(/^rg/.test(c1.cls) && c1.nm === '錢四海' && /天星分號掌櫃/.test(c1.hd) && (c1.hearts.match(/♥/g) || []).length === 5 && c1.portrait, '泡泡的抬頭沒有名字、職位、五顆心或半身像（SPEC-V2-LOOK 第 5 節：對話環上方放半身像） ' + JSON.stringify(c1));
   ok(/天星商會/.test(c1.card) && /\d/.test(c1.card) && c1.cardHidden && c1.bub, '細節小卡不對或平常就開著 ' + JSON.stringify(c1));
   ok(/收/.test(c1.trade) && /買賣/.test(c1.aria) && /現在好感 \d+/.test(c1.gift) && c1.ident[1] && /沒有未鑑定/.test(c1.ident[0]) && c1.img, '圓鈕的說明、灰掉的原因或圖示不對 ' + JSON.stringify(c1));
   ok(c1.active[c1.active.length - 1] === 'crime' && c1.kbd.every(([a, k]) => k === String((c1.active.indexOf(a) + 1) % 10)), '數字不照 headActive 的順序 ' + JSON.stringify(c1));

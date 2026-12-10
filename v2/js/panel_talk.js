@@ -3,7 +3,7 @@
 
 // 這三個面板自己的樣式（照工項約定 index.html 只加 script，樣式跟著本檔走）
 document.head.insertAdjacentHTML('beforeend', `<style>
-.who img { width: 72px; height: 72px; }
+.who img { width: 64px; height: 64px; }
 .panel h2 .who { font: 14px/1.5 var(--f-ui); }
 .who .rl .hearts { margin-left: 10px; }
 .opt em.shut { color: var(--danger); }
@@ -15,17 +15,8 @@ b.bump { display: inline-block; animation: bump .4s; }
 </style>`);
 
 /* ---------- 頭像與名牌 ---------- */
-// 固定角色用舊版 NPC 頭像（24×24 放大 3 倍），其他人用地圖上的小人（16×16 放大 4 倍、置中）
-function portraitURL(e) {
-  const id = e.k === 'npc' && /^np_/.test(e.def) && !DEF[e.def].pid && window.SHL_ICONS && SHL_ICONS.has(e.def) ? e.def : null, key = 'p' + (id || JSON.stringify(eLook(e)));
-  if (!ICONURL.has(key)) {
-    const [c, g] = mkc(72, 72); g.imageSmoothingEnabled = false;
-    if (id) { const raw = SHL_ICONS.raw(id), [s, sg] = mkc(raw.size, raw.size); PX(sg, raw.rows, raw.palette, 0, 0); g.drawImage(s, 0, 0, 72, 72); }
-    else g.drawImage(charSprite(eLook(e)), 4, 4, 64, 64);
-    ICONURL.set(key, c.toDataURL());
-  }
-  return ICONURL.get(key);
-}
+// 半身像（art_bust.js，64×64）；神情照當下（moodOf），清單類的傳 'calm'。固定角色也用半身像（舊版 24×24 頭像不再用在這裡）
+const portraitURL = (e, mood) => bustURL(eLook(e), mood || moodOf(e));
 function whoHTML(e) {
   const tp = e.k === 'npc' && typeof temperOf === 'function' ? temperOf(e) : '';
   const st = e.down ? '倒在地上' : e.st === 's' ? '睡著了' : e.follow ? '同伴' : '', hearts = clamp(Math.floor(e.aff / 20), 0, 5);

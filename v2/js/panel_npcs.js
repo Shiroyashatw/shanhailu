@@ -5,6 +5,7 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 .npc-seats div { font-size: 13px; padding: 3px 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; background: #111c22; border-left: 3px solid var(--line); }
 .npc-seats div.v { border-color: var(--danger); } .npc-seats div.a { border-color: #f0a04b; } .npc-seats div.f { border-color: var(--good); }
 .npc-seats b { font-weight: 500; color: var(--muted); margin-right: 6px; }
+.npc-seats img.npc-pt { width: 32px; height: 32px; image-rendering: pixelated; vertical-align: middle; margin: -6px 6px -6px -4px; }
 .npc-row { font-size: 13px; padding: 4px 8px; border-bottom: 1px solid #1c2a32; }
 .npc-row small { color: var(--muted); margin-right: 8px; font-variant-numeric: tabular-nums; }
 .npc-h { font: 700 14px var(--f-story); margin: 6px 0 4px; color: var(--accent); }
@@ -15,7 +16,7 @@ function chronTabHTML() {
   const N = S.npc, seatsOf = (town) => SEAT_DEFS.filter(d => !SEAT[d.id].kid && SEAT[d.id].town === town).map(d => {
     const st = N.seats[d.id], R = NPC_BASE[d.id].role;
     if (!st.p) { const a = st.act ? `${DEF[st.act].n}（${NPC_STR.acting}）` : NPC_STR.vacant; return `<div class="${st.act ? 'a' : 'v'}"><b>${esc(R)}</b>${esc(a)}</div>`; }
-    return `<div class="${seatFresh({ def: d.id }) ? 'f' : ''}"><b>${esc(R)}</b>${esc(d.n)}　<small>${ageOf(st.p)} 歲</small></div>`;
+    return `<div class="${seatFresh({ def: d.id }) ? 'f' : ''}"><img class="npc-pt" src="${bustURL(DEF[d.id].look, 'calm', 1)}" alt=""><b>${esc(R)}</b>${esc(d.n)}　<small>${ageOf(st.p)} 歲</small></div>`;
   }).join('');
   const towns = ['huiyao', 'duyin'].map(t => `<div class="npc-h">${townName(t)}的人</div><div class="npc-seats" data-testid="npc-seats${t === 'huiyao' ? '' : '-' + t}">${seatsOf(t)}</div>`).join('');   // V2-DA：渡陰關的六個位子另一欄
   const rows = N.chron.slice(-40).reverse().map(r => `<div class="npc-row"><small>第 ${r.d} 天</small>${esc(chronText(r))}</div>`).join('') || `<p class="note">${NPC_STR.empty}</p>`;

@@ -316,9 +316,9 @@ function hsLoanPanel(e) {
   openPanel({ live: 1, e,
     render() {
       const s = hsS(), off = hsOffers(), cell = (img, b, t, acts, cls) => `<div class="hsc${cls ? ' ' + cls : ''}"><img src="${img}" alt=""><div><b>${b}</b><span>${t}</span>${acts || ''}</div></div>`;
-      const offH = off.length ? off.map(o => cell(portraitURL({ k: 'npc', def: o.def }), hsWho(o.def), `${DEF[o.def].role}・${o.why}`,
+      const offH = off.length ? off.map(o => cell(portraitURL({ k: 'npc', def: o.def }, 'calm'), hsWho(o.def), `${DEF[o.def].role}・${o.why}`,
         `<p>${HSC.LOAN.amts.map(n => `<button class="opt" type="button" data-act="lend" data-arg="${o.def}|${n}"${P.gold < n || s.loans.length >= HSC.LOAN.cap ? ' disabled' : ''}><span>${n} 兩</span></button>`).join('')}</p>`)).join('') : '<p class="note">今天沒有人來借。</p>';
-      const mine = s.loans.length ? s.loans.map(l => cell(portraitURL({ k: 'npc', def: l.def }), `${hsWho(l.def)}・${l.n} 兩`, l.st === 'late' ? '到期沒還，見了你就躲・去找他' : `第 ${l.due} 天到期・本利 ${Math.round(l.n * (1 + HSC.LOAN.rate))} 兩`, '', l.st === 'late' ? 'bad' : '')).join('') : '<p class="note">還沒放出水票。</p>';
+      const mine = s.loans.length ? s.loans.map(l => cell(portraitURL({ k: 'npc', def: l.def }, 'calm'), `${hsWho(l.def)}・${l.n} 兩`, l.st === 'late' ? '到期沒還，見了你就躲・去找他' : `第 ${l.due} 天到期・本利 ${Math.round(l.n * (1 + HSC.LOAN.rate))} 兩`, '', l.st === 'late' ? 'bad' : '')).join('') : '<p class="note">還沒放出水票。</p>';
       return { title: `水票<small>${esc(eName(e))}</small>`, cls: 'wide hsp',
         body: `<h3>今天來借錢的</h3><div class="hsg">${offH}</div><h3>放出去的 ${s.loans.length}／${HSC.LOAN.cap}</h3><div class="hsg">${mine}</div>`
           + `<p class="note">十日兩成利，盟裡抽利息的三成。到期還不出來的人會躲你，去找他當面要。銀兩 <b>${P.gold}</b></p><div class="opts">${optHTML({ act: 'back', label: '返回' })}</div>` };
@@ -328,7 +328,7 @@ function hsLoanPanel(e) {
 document.head.insertAdjacentHTML('beforeend', `<style>
 .hsp .hsg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 6px 0 10px; }
 .hsp .hsc, .fac .hsc { border: 1px solid var(--line); padding: 6px 8px; display: grid; grid-template-columns: 36px 1fr; gap: 8px; align-items: center; font-size: 12px; }
-.hsp .hsc img { width: 36px; height: 36px; image-rendering: pixelated; } .hsp .hsc.bad { border-color: #b8463a; }
+.hsp .hsc img { width: 32px; height: 32px; image-rendering: pixelated; } .hsp .hsc.bad { border-color: #b8463a; }
 .hsp .hsc b { display: block; font: 700 13px var(--f-story); color: var(--paper); } .hsp .hsc span { color: var(--muted); }
 .hsp .hsc p { display: flex; gap: 4px; margin: 4px 0 0; } .hsp .hsc .opt { min-height: 26px; padding: 2px 8px; font-size: 13px; }
 </style>`);

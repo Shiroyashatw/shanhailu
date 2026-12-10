@@ -315,14 +315,14 @@ function yuMini(M) {
 document.head.insertAdjacentHTML('beforeend', `<style>
 #yu-mini { position: fixed; left: 12px; top: 12px; z-index: 5; padding: 6px 8px; background: rgba(13,20,26,.82); border: 1px solid #36505c; border-radius: 4px; font: 14px/1.2 var(--f-story); color: #efe6cf; pointer-events: none; display: grid; gap: 3px; min-width: 120px; }
 #yu-mini[hidden] { display: none; }
-#yu-mini img { width: 20px; height: 20px; image-rendering: pixelated; } #yu-mini img.fc { width: 24px; height: 24px; }
+#yu-mini img { width: 20px; height: 20px; image-rendering: pixelated; } #yu-mini img.fc { width: 32px; height: 32px; }
 #yu-mini .yt { display: flex; gap: 6px; align-items: center; color: #f2d45c; } #yu-mini .ym { display: flex; gap: 5px; align-items: center; } #yu-mini .ym b { width: 12px; color: #9fb0b8; } #yu-mini .ym.me em { color: #8fd07f; }
 .panel.yup { width: min(720px, 100%); }
 .yup h2 small { margin-left: 10px; font-size: 15px; color: var(--muted); }
 .yup .ycols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 .yup h3 { display: flex; gap: 6px; align-items: center; margin: 0 0 6px; font: 700 18px var(--f-story); } .yup img { width: 28px; height: 28px; image-rendering: pixelated; }
 .yup .yrow { display: grid; grid-template-columns: 18px 36px 1fr 30px 92px; gap: 6px; align-items: center; padding: 3px 6px; font: 16px var(--f-story); background: #0f1a20; margin-bottom: 3px; }
-.yup .yrow img.fc { width: 36px; height: 36px; } .yup .yrow b { color: #f2d45c; } .yup .yrow em { font-style: normal; text-align: right; white-space: nowrap; } .yup .yrow small { color: var(--muted); text-align: right; }
+.yup .yrow img.fc { width: 32px; height: 32px; } .yup .yrow b { color: #f2d45c; } .yup .yrow em { font-style: normal; text-align: right; white-space: nowrap; } .yup .yrow small { color: var(--muted); text-align: right; }
 .yup .yrow.me { box-shadow: inset 0 0 0 2px #8fd07f; }
 .yup .yprz, .yup .ygot { display: flex; gap: 10px; align-items: center; margin-top: 8px; color: var(--muted); } .yup .yprz span, .yup .ygot span { display: flex; align-items: center; gap: 2px; } .yup i { font-style: normal; font-size: 14px; }
 .yup .ygot { margin-top: 14px; padding: 8px 10px; background: #1a2a1a; color: #efe6cf; } .yup .ygot b { color: #8fd07f; margin-right: 6px; }

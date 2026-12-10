@@ -39,6 +39,8 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 .rgh .fd { margin-left: 4px; padding: 0 4px; font: 700 10.5px/15px var(--f-ui); color: #0d141a; background: var(--good); animation: fvd 1.2s ease-out; } .rgh .fd.dn { background: var(--danger); }
 @keyframes fvd { from { transform: translateY(-6px); opacity: 0; } 30% { transform: none; opacity: 1; } }
 .rgt { white-space: pre-line; }
+.rgs .rgp { float: left; width: 64px; height: 64px; margin: 2px 10px 0 -6px; image-rendering: pixelated; }   /* 半身像（art_bust.js），神情照當下 */
+.rgs .rgh, .rgs .rgt { overflow: hidden; }
 .rgc { position: absolute; left: 0; bottom: calc(100% + 6px); display: none; width: 230px; padding: 8px 10px; font: 12px/1.5 var(--f-ui); color: #b9c9c4; text-shadow: none; white-space: normal; background: rgba(10, 16, 20, .97); border: 1px solid #070b0e; box-shadow: inset 0 0 0 1px #4a6774, 3px 3px 0 rgba(0, 0, 0, .4); z-index: 4; }
 .rgs.dn .rgc { bottom: auto; top: calc(100% + 6px); }
 .rg .rgs.dn::after { bottom: auto; top: calc(-1 * var(--tl, 7px)); border-top-width: 0; border-bottom-width: var(--tl, 7px); }
@@ -111,7 +113,7 @@ function headRender() {
   const pop = now - HEAD._popT < 150;   // 剛打開或換了一圈：圓鈕從他身上彈出去（期間重畫也照演）
   hmEl.className = 'rg' + (HEAD.sub === 1 || HEAD.sub === 2 ? ' red' : '') + (pop ? ' pop' : '');
   HEAD._lay = lay; HEAD._pos = list.map(o => lay.items.find(p => p.o === o));
-  hmEl.innerHTML = `<div class="bub npc rgs">${talkCardWho(e)}<div class="rgt">${esc(HEAD.line || '……')}</div></div>`
+  hmEl.innerHTML = `<div class="bub npc rgs"><img class="rgp" src="${portraitURL(e)}" alt="">${talkCardWho(e)}<div class="rgt">${esc(HEAD.line || '……')}</div></div>`
     + list.map((o, k) => { const ic = hbIcon(o), n = seen[ic] = (seen[ic] || 0) + 1; return hbHTML(o, act.indexOf(o), e, HEAD._pos[k], k, n > 1 ? n : 0); }).join('');   // DOM 照數字的順序（Tab 也照這個走）
 }
 // 一圈的位置（相對他的中心，CSS px）：弧 220°（左上 → 腳下 → 右上），頭頂留給泡泡；鈕距 50px。半徑至少讓站在旁邊（或隔著櫃台）的玩家落在圈內；

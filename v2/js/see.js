@@ -74,7 +74,9 @@ function tagText(e) {
   const n = eName(e) || '';
   if (e.k !== 'npc') return [n, ''];   // 野獸與敵人：名字就好
   const r = eRole(e) || '鎮民';
-  return !n || n === r ? [r, ''] : [n, r];
+  if (n && n !== r) return [n, r];
+  if (!SEE_ALL) return [r, ''];
+  return /^(路人|鎮民|村民|看貨的|路倒的人)$/.test(r) ? [lookDesc(e), ''] : [r, lookDesc(e)];   // 叫不出名字的：按住 Alt 寫他的樣子（art_bust.js）
 }
 function tagSpr(name, sub, col) {
   const key = name + '|' + sub + '|' + col + '|' + dpr; let c = TAGC.get(key); if (c) return c;

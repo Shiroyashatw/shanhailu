@@ -34,10 +34,10 @@ function ctext(g, s, x, y, o) {
   if (o.sh !== false) { g.fillStyle = 'rgba(0,0,0,.75)'; g.fillText(s, x + 1, y + 1); }
   g.fillStyle = o.c || '#efe6cf'; g.fillText(s, x, y);
 }
-// 人像：charSprite 放大，底下一塊暗色圓台
-function portrait(g, look, x, y, sc, flip) {
-  g.fillStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.ellipse(x + 8 * sc, y + 15 * sc, 6 * sc, 1.6 * sc, 0, 0, 7); g.fill();
-  const im = charSprite(look); g.save(); if (flip) { g.translate(x + 16 * sc, y); g.scale(-1, 1); g.drawImage(im, 0, 0, 16 * sc, 16 * sc); } else g.drawImage(im, x, y, 16 * sc, 16 * sc); g.restore();
+// 人像：半身像（art_bust.js），佔原本 16×sc 見方那一格
+function portrait(g, look, x, y, sc, flip, mood) {
+  const im = bustCanvas(look, mood), w = 16 * sc; g.save(); g.imageSmoothingEnabled = false;
+  if (flip) { g.translate(x + w, y); g.scale(-1, 1); g.drawImage(im, 0, 0, w, w); } else g.drawImage(im, x, y, w, w); g.restore();
 }
 // 噴銀子：粒子
 function spray(A, x, y, n, now, up) {
@@ -314,7 +314,7 @@ function pitBetDraw(g, W, H, now) {
   const side = (q, x0, flip) => {
     const od = pitOdds(b, q), r = pitE(q);
     g.fillStyle = 'rgba(0,0,0,.4)'; g.fillRect(x0 - 120, 30, 240, 240);
-    portrait(g, pitLook(q), x0 - 64, 44, 8, flip);
+    portrait(g, pitLook(q), x0 - 64, 44, 8, flip, 'angry');
     ctext(g, pitWho(q), x0, 196, { al: 'center', b: 1, sz: 20 });
     ctext(g, r ? `${pitStars(r.s)}　${r.w} 勝` : '野獸', x0, 222, { al: 'center', sz: 13, c: '#e8c878' });
     ctext(g, `押 ${PBA.amt} 兩、贏了拿回 ${pitBack(PBA.amt, od.ret)} 兩`, x0, 250, { al: 'center', sz: 14, c: '#8fd07f' });

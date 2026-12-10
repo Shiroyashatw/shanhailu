@@ -449,6 +449,7 @@ function m2WindTxt() { const w = m2Wind(); return w.level ? `${WXW.NAMES[w.level
 document.head.insertAdjacentHTML('beforeend', `<style>
 .m2b .m2top { display: flex; align-items: center; gap: 10px; margin: 0 0 8px; color: var(--muted); } .m2b .m2top img { width: 32px; height: 32px; image-rendering: pixelated; }
 .m2b .m2top b { color: #f1e6cf; font-size: 16px; }
+.m2b img.m2f { width: 32px; height: 32px; image-rendering: pixelated; vertical-align: middle; margin: -8px 6px -8px 0; }   /* 半身像（art_bust.js） */
 .m2b table { border-collapse: collapse; width: 100%; } .m2b td, .m2b th { padding: 4px 6px; border-bottom: 1px solid rgba(255,255,255,.08); text-align: left; white-space: nowrap; }
 .m2b th { font-weight: 400; color: var(--muted); font-size: 12px; } .m2b tr.me td { background: rgba(242,180,65,.12); } .m2b .rk { font-size: 18px; width: 28px; text-align: center; }
 .m2b .sh { display: inline-block; width: 14px; height: 14px; border-radius: 50%; margin-right: 3px; vertical-align: middle; border: 2px solid #2a2620; }
@@ -467,7 +468,7 @@ function m2SlBoardHTML() {
   const rows = ord.map(x => ({ x, n: x === 'me' ? '你' : DEF['m2_sl' + x].n, sh: (c.sh && c.sh[x]) || [] })).map(r => Object.assign(r, { pts: m2SlPts(r.sh) }));
   const sorted = c.rank ? c.rank.map(x => rows.find(r => r.x === x)) : rows;
   const mark = (s) => (s ? `<span class="sh l${s[0]} ${s[1] < 0 ? 'rx' : 'r' + s[1]}" title="${M2L[s[0]].n}線・${s[1] < 0 ? '沒上場' : ['脫靶', '半中', '全中'][s[1]]}"></span>` : '<span class="sh rx"></span>');
-  const body = sorted.map((r, i) => `<tr class="${r.x === 'me' ? 'me' : ''}"><td class="rk">${c.rank && i < 3 ? M2_MEDAL[i] : c.rank ? i + 1 : ''}</td><td>${esc(r.n)}${up && up.who === r.x ? ' ◀' : ''}</td><td>${[0, 1, 2].map(g => [0, 1, 2].map(a => mark(r.sh[g * 3 + a])).join('')).join('<span class="gap"></span>')}</td><td class="tot">${r.pts}</td></tr>`).join('');
+  const body = sorted.map((r, i) => `<tr class="${r.x === 'me' ? 'me' : ''}"><td class="rk">${c.rank && i < 3 ? M2_MEDAL[i] : c.rank ? i + 1 : ''}</td><td><img class="m2f" src="${faceURL(r.x === 'me' ? PLOOK : DEF['m2_sl' + r.x].look)}" alt="">${esc(r.n)}${up && up.who === r.x ? ' ◀' : ''}</td><td>${[0, 1, 2].map(g => [0, 1, 2].map(a => mark(r.sh[g * 3 + a])).join('')).join('<span class="gap"></span>')}</td><td class="tot">${r.pts}</td></tr>`).join('');
   return { title: `射柳・名次牌`, cls: 'wide m2b', body: `<div class="m2top"><img src="${itemIconURL('bow')}" alt=""><b>${m2Off('sl') ? '今年停辦' : c.done ? '射完了' : c.ord ? `第 ${m2SlSlot(c, Math.min(c.q, m2SlTotal(c) - 1)).r + 1} 輪` : '九點開射'}</b><span>風：${w.level ? WXW.NAMES[w.level] + WXW.DIR_NAMES[w.dir] : '無'}</span></div>`
     + `<table><tr><th></th><th></th><th>第一輪　　　第二輪　　　第三輪</th><th>分</th></tr>${body}</table>`
     + `<div class="lg">小點近線・中點中線・大點遠線<span class="sh r2"></span>全中<span class="sh r1"></span>半中<span class="sh r0"></span>脫靶</div>` };
@@ -478,7 +479,7 @@ function m2ScBoardHTML() {
   const R = c.rank ? m2ScRank(c, L) : L.map((x, i) => ({ w: x.w, n: x.n, d: x.d, st: m2ScScore(c, x), i, pts: 0 }));
   const star = (n) => `<span class="st">${'★'.repeat(n)}<i>${'★'.repeat(5 - n)}</i></span>`;
   const body = R.map((x, k) => { const i = L.findIndex(q => q.w === x.w), on = c.rank || shown(x, i), up = c.jt || x.w === 'me';
-    return `<tr class="${x.w === 'me' ? 'me' : ''}"><td class="rk">${c.rank && k < 3 ? M2_MEDAL[k] : c.rank ? k + 1 : ''}</td><td>${esc(x.n)}</td><td class="dish">${up ? `<img src="${itemIconURL(x.d.id)}" alt="">${esc(itemName({ id: x.d.id, q: x.d.q }))}` : '<span class="st"><i>…</i></span>'}</td>`
+    return `<tr class="${x.w === 'me' ? 'me' : ''}"><td class="rk">${c.rank && k < 3 ? M2_MEDAL[k] : c.rank ? k + 1 : ''}</td><td><img class="m2f" src="${faceURL(x.w === 'me' ? PLOOK : DEF['m2_sc' + x.w].look)}" alt="">${esc(x.n)}</td><td class="dish">${up ? `<img src="${itemIconURL(x.d.id)}" alt="">${esc(itemName({ id: x.d.id, q: x.d.q }))}` : '<span class="st"><i>…</i></span>'}</td>`
       + js.map((j, q) => `<td>${on ? star(x.st[q]) : ''}</td>`).join('') + `<td class="tot">${on ? x.st.reduce((a, b) => a + b, 0) : ''}</td></tr>`; }).join('');
   const head = js.map(j => `<th>${esc(DEF[M2_SCJUDGE[j].id].n)}${kn[j] ? `・愛${M2_SCJUDGE[j].tag}` : ''}</th>`).join('');
   const sub = c.in && !c.sub ? (c.dish ? `<tr class="me"><td></td><td>你</td><td class="dish"><img src="${itemIconURL(c.dish.id)}" alt="">${esc(itemName(c.dish))}（還沒交）</td><td colspan="4"></td></tr>` : '<tr class="me"><td></td><td>你</td><td class="dish">（還在做）</td><td colspan="4"></td></tr>') : '';

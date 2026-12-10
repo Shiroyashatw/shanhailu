@@ -50,8 +50,5 @@ function itemIconURL(id) {
   if (!ICONURL.has(id)) { const [c, g] = mkc(48, 48); g.imageSmoothingEnabled = false; g.drawImage(itemIcon16(id), 0, 0, 48, 48); ICONURL.set(id, c.toDataURL()); }
   return ICONURL.get(id);
 }
-function faceURL(look) {
-  const key = 'f' + JSON.stringify(look);
-  if (!ICONURL.has(key)) { const [c, g] = mkc(64, 64); g.imageSmoothingEnabled = false; g.drawImage(charSprite(look), 0, 0, 64, 64); ICONURL.set(key, c.toDataURL()); }
-  return ICONURL.get(key);
-}
+// 人頭：半身像（art_bust.js），64×64、平常的神情
+const faceURL = (look) => bustURL(look, 'calm');

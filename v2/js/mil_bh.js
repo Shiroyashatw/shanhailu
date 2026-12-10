@@ -491,7 +491,7 @@ function bhPanel(e) {
       }
       let ord = '';
       if (o && !o.lead) {
-        const face = o.op === 'catch' ? `<img src="${faceURL(DEF['bh_des' + o.at].look)}" alt="" style="width:48px;height:48px;image-rendering:pixelated;float:left;margin-right:8px;border:1px solid var(--line)">` : '';
+        const face = o.op === 'catch' ? `<img src="${faceURL(DEF['bh_des' + o.at].look)}" alt="" style="width:64px;height:64px;image-rendering:pixelated;float:left;margin-right:8px;border:1px solid var(--line)">` : '';
         ord = `<div class="dt-h"><b>手上的白虎軍令：${BH_OPS[o.op][0]}</b></div><p class="note">${face}${esc(bhNote(o))}</p><div class="acts">${optHTML({ act: 'drop', label: '繳回軍令', cls: 'danger', extra: '不算數', dis: !!X.sh })}</div>`;
       } else if (r >= 0 && !X.wban) ord = '<div class="dt-h"><b>白虎軍令</b><small>一次一件，辦完當場交差</small></div><div class="acts">' + Object.keys(BH_OPS).map(op => { const w = bhOrdWhy(op); return optHTML({ act: 'take', arg: op, label: BH_OPS[op][0], extra: w || (op === 'tax' ? '東門外站一班・聲望 +1～3' : `聲望 +${BH.OP_REP[op]}・${BH_OPS[op][1].split('。')[0]}`), dis: !!w }); }).join('') + '</div>';
       const head = `<p class="note">${esc(DEF[e.def].n)}${e.def === 'np_zhou' ? '從公案底下抽出一本白虎軍的名冊。白虎軍在渡陰關，點卯在關樓前。' : '翻開白虎軍的名冊。'}用王法，不看善惡；正式兵只能在一邊。</p>`;

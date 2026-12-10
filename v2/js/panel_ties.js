@@ -20,7 +20,7 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 .tycand { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 10px; }
 .tycand > div { display: grid; justify-items: center; gap: 3px; padding: 8px 4px; background: #111c22; box-shadow: inset 0 0 0 1px var(--line); font: 13px/1.3 var(--f-ui); }
 .tycand > div.me { box-shadow: inset 0 0 0 2px var(--accent); }
-.tycand img.pt { width: 48px; height: 48px; image-rendering: pixelated; }
+.tycand img.pt { width: 64px; height: 64px; image-rendering: pixelated; }
 .tycand .k { color: var(--muted); font-size: 11.5px; }
 .tycand .opt { min-height: 26px; font-size: 12.5px; padding: 2px 6px; width: 100%; white-space: nowrap; }
 </style>`);
@@ -58,14 +58,14 @@ function spExamPanel(E, e) {
     render() {
       const seat = E.seats[0], iv = spIv(E), cs = spCands(E, seat), role = NPC_BASE[seat].role;
       const card = (c) => {
-        const ent = c.id && tyEnt(c.id), img = c.k === 'me' ? faceURL(PLOOK) : ent ? portraitURL(ent) : null, key = c.k === 'me' ? 'me' : c.id, add = spIvOf(iv, key);
+        const ent = c.id && tyEnt(c.id), img = c.k === 'me' ? faceURL(PLOOK) : ent ? portraitURL(ent, 'calm') : null, key = c.k === 'me' ? 'me' : c.id, add = spIvOf(iv, key);
         const btns = [];
         {
           btns.push(optHTML({ act: 'speak', arg: key, label: '請人說話', extra: spSpeakers(E, seat).length && (iv.sp[key] || 0) < SPL.SCORE.speakMax ? `花 1 份人情・+${TY_REL.SPEAK}` : '沒有人欠你人情', dis: !c.id && c.k !== 'me' || !spSpeakers(E, seat).length || (iv.sp[key] || 0) >= SPL.SCORE.speakMax }));
           if (E.gift) btns.push(optHTML({ act: 'gift', arg: key, label: '送禮', extra: `${SPL.SCORE.giftPer} 兩 +1・最多 +${SPL.SCORE.giftMax}`, dis: !c.id && c.k !== 'me' || P.gold < SPL.SCORE.giftPer }));
           if (E.elect) btns.push(optHTML({ act: 'canvass', arg: key, label: '拉票（2 小時）', extra: iv.cvd === day() ? '今天跑過了' : `成功率 ${Math.round(spCanvassP() * 100)}%・+2`, dis: iv.cvd === day() || !c.id && c.k !== 'me' }));
         }
-        return `<div class="${c.k === 'me' ? 'me' : ''}" data-testid="sp-cand">${img ? `<img class="pt" src="${img}" alt="">` : '<div style="height:48px"></div>'}<b>${esc(c.n)}</b><span class="k">${{ inc: '現任', chal: '挑戰者', rec: '你舉薦的', me: '你' }[c.k]}${add ? `・你替他加了 ${add} 分` : ''}</span>${btns.join('')}</div>`;
+        return `<div class="${c.k === 'me' ? 'me' : ''}" data-testid="sp-cand">${img ? `<img class="pt" src="${img}" alt="">` : '<div style="height:64px"></div>'}<b>${esc(c.n)}</b><span class="k">${{ inc: '現任', chal: '挑戰者', rec: '你舉薦的', me: '你' }[c.k]}${add ? `・你替他加了 ${add} 分` : ''}</span>${btns.join('')}</div>`;
       };
       const recs = iv.rec ? [] : tyRecCands(SEAT[seat].town).filter(w => !cs.some(c => c.id === w));
       const need = SP_OF[seat] ? spNeed(seat) : null;
