@@ -33,7 +33,7 @@ const url = 'file://' + path.resolve(__dirname, '../index.html'), SHOTS = proces
     GO(T(0, 1, 22, 10), 45, 39, 1); o.d3 = YU_NOTICE_AT.map(([x, y]) => OB[K(x, y)] === O.YU_NOTICE);
     o.date = $('c-date').textContent; o.hint = objHint(K(45, 37)); o.gossip = yuGossip();
     o.cal = fjCal().some(e => e.id === 'yuhui') && fjCal().some(e => e.id === 'binghui');
-    o.help = FL_HELP2.some(h => h[0].includes('魚會'));
+    o.help = helpPages().some(g => g[0] === '賽事' && String(g[1]).includes('魚會'));
     return o;
   });
   if (r.d4.some(Boolean)) fail.push('前四天就貼了告示');
