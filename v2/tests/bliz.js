@@ -207,7 +207,8 @@ const SHOT = require('path').resolve(__dirname, '../../shots');
     const b2 = bzS(), t2 = { m: 'wild', x: t.x + 4, y: t.y, st: 'dead', born: 0 }; b2.tr.push(t2); bzSync(); bzSync();
     const w = S.ents.find(e => e.k === 'npc' && !e.dead && !DEF[e.def].guard && !DEF[e.def].fence && e.st !== 's'); w.x = P.x + 1; w.y = P.y; w.st = 'n';
     T.ok(witnesses().includes(w), '找不到看見的人');
-    bzCorpse(K(t2.x, t2.y)); const k1 = P.karma; HEAD.opts[1].fn();
+    bzCorpse(K(t2.x, t2.y)); const k1 = P.karma;
+    { const pt0 = passTime; passTime = function () { const r = pt0.apply(this, arguments); w.x = P.x + 1; w.y = P.y; w.st = 'n'; return r; }; HEAD.opts[1].fn(); passTime = pt0; }   // 7N 之後鎮民整張圖找得到路，翻的那 20 分他會照作息走開；這裡要驗的是「被看見」，把他留在旁邊
     T.ok(t2.st === 'looted' && P.karma < k1 && k1 - P.karma <= DEED.bz_rifle.base + 0.01, '被看見翻屍沒記或扣太多 ' + (P.karma - k1));
     const t3 = { m: 'wild', x: t.x + 6, y: t.y, st: 'dead', born: 0 }; b2.tr.push(t3); bzSync(); bzSync(); P.karma = 0; T.rest();
     bzCorpse(K(t3.x, t3.y)); HEAD.opts[0].fn(); T.ok(t3.st === 'buried' && P.karma > 0, '收屍不算善行 ' + P.karma);

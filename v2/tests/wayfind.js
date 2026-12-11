@@ -154,6 +154,7 @@ const SHOT = process.env.SHOT || '/tmp/v2yb'; fs.mkdirSync(SHOT, { recursive: tr
     const fail = [], ok = (c, m) => { if (!c) fail.push(m); };
     window.NO_TUT = 0; newGame({ tut: 1 }); closePanel(); window.NO_TUT = 1; tutToVillage(); S.tut.i = tutAt('sell'); S.tut.ph = 'go'; UI.refresh();   // 溪口村「去找雜貨郎」那一步
     const e = tutNpc('xk_peddler'); ok(tutTargets().e === e, '教學找人那一步不是找雜貨郎');
+    P.x = Math.min(MW - 2, e.x + 40); P.y = e.y;   // 7Q 改過教學的站位：這裡要驗的是「人在畫面外（西邊）會指過去」，直接站到他東邊 40 格
     let a = await arrows(); const [px, py] = pscr();
     ok(a.length === 1 && Math.hypot(a[0][0] - px, a[0][1] - py) < 34 && a[0][2] < 0, '教學：雜貨郎（在西邊）在畫面外沒指過去 ' + JSON.stringify(a));
     P.x = e.x - 2; P.y = e.y; if (!passable(P.x, P.y)) P.x = e.x - 3; UI.refresh(); a = await arrows();

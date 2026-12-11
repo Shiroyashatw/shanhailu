@@ -170,7 +170,8 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     ok(sflSt('qiongqi').war === 1 && evIn() !== 'qq' && named('qiongqi') === 0, '動手後窮奇寨沒翻臉或你還在寨裡');
     const arc = S.ents.find(e => e.mon === 'qq3_archer' && !e.dead); P.hp = maxHp(); P.x = arc.x; P.y = arc.y + 4;
     out.arcLos = los(arc.x, arc.y, P.x, P.y);
-    arc.pi = 0; arc.charged = 0; const ah = P.hp; foeAct(arc);   // 弓手的第一手是冷箭（隔格放） out.arcHit = ah - P.hp;
+    arc.pi = 0; arc.charged = 0; const ah = P.hp; foeAct(arc); if (P.hp === ah) foeAct(arc);   // 7P：冷箭前面先舉弓瞄準一回合
+      // 弓手的第一手是冷箭（隔格放） out.arcHit = ah - P.hp;
     ok(!out.arcLos || P.hp < ah, '弓手隔著幾格射不到你');
     const chief = S.ents.find(e => e.sflBoss === 'qiongqi' && !e.dead); ok(chief && chief.mon === 'qq3_chief', '寨主沒變成首領');
     ok(fight(chief) && sflSt('qiongqi').razed === 1, '寨主打倒了窮奇洞沒端掉');

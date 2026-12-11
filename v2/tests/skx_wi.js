@@ -119,7 +119,7 @@ const path = require('path');
     // 大鍋、百家飯：送自己做的菜
     fresh(); const nb = S.ents.find(e => e.k === 'npc' && DEF[e.def].shop === 'hy_market'); nb.aff = 0;
     give('bread', 2); P.made.bread = 2; giveGift(nb, invPick('bread')); const g0 = nb.aff;
-    L('peng_guo'); L('peng_h2'); giveGift(nb, invPick('bread')); const g1 = nb.aff - g0;
+    L('peng_guo'); L('peng_h2'); delete nb.giftDay; /* 7N：同一天第二份只加 1，這裡要比的是兩份「頭一份」 */ giveGift(nb, invPick('bread')); const g1 = nb.aff - g0;
     ok(g1 === g0 * 2 && nb.wiFed === day(), `大鍋、百家飯：送菜好感 ${g0} → ${g1}、記下 ${nb.wiFed}`);
     const bp1 = buyPrice(nb, S.shops.hy_market[0].id); delete P.sk.peng_h2; const bp0 = buyPrice(nb, S.shops.hy_market[0].id);
     ok(bp1 <= bp0 && Math.abs(bp1 - bp0 * 0.95) <= 1, `百家飯：買價沒便宜 ${bp0} → ${bp1}`);
@@ -187,7 +187,7 @@ const path = require('path');
     // 落款：賣價 +20%、送人好感加倍
     const ls0 = sellPrice(sh, mi); L('duan_h1'); ok(sellPrice(sh, mi) > ls0 && /落了你的款/.test(itemTipHTML(mi)), `落款：賣價 ${ls0} → ${sellPrice(sh, mi)}`);
     give('ring', 1, null, { by: P.name }); sh.aff = 0; const ga = (() => { const it = P.inv[P.inv.length - 1]; giveGift(sh, P.inv.indexOf(it)); return sh.aff; })();
-    delete P.sk.duan_h1; give('ring', 1, null, { by: P.name }); sh.aff = 0; giveGift(sh, P.inv.length - 1); ok(ga === sh.aff * 2, `落款：送人好感沒加倍 ${sh.aff} → ${ga}`);
+    delete P.sk.duan_h1; give('ring', 1, null, { by: P.name }); sh.aff = 0; delete sh.giftDay; giveGift(sh, P.inv.length - 1); ok(ga === sh.aff * 2, `落款：送人好感沒加倍 ${sh.aff} → ${ga}`);
     // 回火：打壞了退一半
     wiRnd = () => 0.99; const cpl = craftPlan; craftPlan = (c) => Object.assign(cpl(c), { pOk: 0 });
     craftFill(cdn, 'p_blade_short'); const need = cdn.input.ore_fe; let o0 = countItem('ore_fe'); craftMake(cdn); const lostA = o0 - countItem('ore_fe');

@@ -13,3 +13,5 @@ ODEF[O.COUNTER].use = function (x, y, k) {
     } : null],
     ['不了']]);
 };
+// 提示列：客棧櫃台旁邊沒人顧時才寫（有人顧就是跟那人說話）
+ODEF[O.COUNTER].hint = (k, x, y) => (innOfCell(k) && !DIRS.some(([dx, dy]) => { const e = entAt(x + dx, y + dy); return e && e.k === 'npc' && !e.dead; }) ? { how: '撞上去', act: '自己舀一碗熱湯', t: '', st: INN.soup + ' 兩', off: false } : null);
