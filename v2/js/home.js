@@ -30,8 +30,8 @@ const HOME_TIER = {
 };
 // 牆與地：wall 是牆的五色（art.js WALLPAL 的格式；宅子的牆一律放 O.WALL_S、畫的時候換色，art_home.js），floor 屋裡地板，yard 院子的地
 const HOME_STYLE = {
-  plain: { wall: null, floor: G.WOOD, yard: G.DIRT },
-  kiln: { wall: { top: '#7a4638', top2: '#9a5d4c', top3: '#5a3028', face: '#b87461', face2: '#9a5d4c' }, floor: G.STONE, yard: G.DIRT }   // 灰窯鎮：窯磚牆、灰石地
+  plain: { wall: null, floor: G.WOOD, yard: G.PATH },
+  kiln: { wall: { top: '#7a4638', top2: '#9a5d4c', top3: '#5a3028', face: '#b87461', face2: '#9a5d4c' }, floor: G.STONE, yard: G.PATH }   // 灰窯鎮：窯磚牆、灰石地
 };
 
 /* ---------- 宅地表 ---------- */
@@ -52,6 +52,13 @@ function homeAdd(s) {
   HOME_SITES.push(s); HOME_BY[s.id] = s; homeGKeyHook(s.map); return s;
 }
 Object.assign(BUSE_COL, { 家: '#ffd27a', 售: '#d8a878' });
+
+// 採集點在各圖 build 的最後擺（placeNodes），宅子在 build 之後才蓋：先把這張圖每處宅地的外框標成它的地界，採集點才不會長進屋裡、院裡
+{ const PN0 = placeNodes; placeNodes = function () {
+  const id = ksMapNow() || 'wild';
+  for (const s of HOME_SITES) if (s.map === id) for (let y = s.y; y < s.y + s.h; y++) for (let x = s.x; x < s.x + s.w; x++) ZN[K(x, y)] = BIDX[s.bid];
+  return PN0.apply(this, arguments);
+}; }
 
 /* ---------- 讀 ---------- */
 const homeS = () => S.home || (S.home = { s: {} });

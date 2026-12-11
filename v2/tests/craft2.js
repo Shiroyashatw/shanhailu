@@ -135,6 +135,11 @@ const SHOT = process.env.SHOT || '/tmp/v2v/'; fs.mkdirSync(SHOT, { recursive: tr
     out.soup = { rotY, rotS, rotZ, rotW, rotK, tip, hp: countItem('cf_hp'), dregs: countItem('dregs'), log: S.log.slice(-4).map(l => l.t).join('／') };
     ok(rotY && rotY.rx === d0 + 3 && rotZ && !rotS && !rotW && !rotK && /還能放 3 天/.test(tip), '湯幾天壞的規則不對 ' + JSON.stringify(out.soup));
     ok(out.soup.hp === 1 && out.soup.dregs === 2 && /湯放壞了/.test(out.soup.log), '湯放了四天沒壞成藥渣 ' + JSON.stringify(out.soup));
+    // 湯放進箱子再拿出來，哪天壞照舊（原本放進去就不會壞了）
+    { const kb = K(P.x, P.y), rx1 = day() + 2; S.cont[kb] = { items: [], lock: 0, lock0: 0, z: -1, free: 1, holy: 0, evid: 0 };
+      addItem('cf_hp', 1, 0, undefined, 0, { rx: rx1 }); putInto(kb, P.inv.findIndex(i => i.rx === rx1));
+      const inBox = S.cont[kb].items.some(i => i.rx === rx1); takeFrom(kb, S.cont[kb].items.findIndex(i => i.rx === rx1));
+      ok(inBox && P.inv.some(i => i.id === 'cf_hp' && i.rx === rx1), '湯放進箱子再拿出來，哪天壞沒跟著'); delete S.cont[kb]; }
 
     // 10. 行腳藥爐在營火邊炸了（V2-LC）：地上那堆火旁看得到裂開的爐（jwStoveShown）、營火選單與爐的說明都寫炸壞；修好就沒了
     arena(); S.t = 10 * 1440 + 600; addItem('wood', 4); addItem('tinder', 1); campLight(); addItem('stove', 1); addItem('waterskin', 1); addItem('leech_gland', 2); addItem('vine_du', 3);

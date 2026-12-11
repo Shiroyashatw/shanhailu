@@ -292,8 +292,21 @@ function soupSpoil() {
   if (!n) return; fixEq(); log(`${n} 份湯放壞了，只剩藥渣。`, 'bad'); if (!P._away) UI.float(P.x, P.y, '湯壞了', '#b0a080'); UI.refresh();
 }
 { const TP0 = tickPlayer; tickPlayer = function (o) { TP0(o); if (S && P && P.inv.some((it) => it.rx && it.rx < day())) soupSpoil(); }; }
+// 湯放進箱櫃、再拿出來，哪天壞（rx）要跟著：原本一放進去就丟掉，放箱子裡的湯永遠不壞（第 38 批 8E 回報）
+let soupRxTake = 0;
+{ const P0 = putInto; putInto = function (k, idx) {
+  const it = P.inv[idx]; if (!it || !it.rx) return P0(k, idx);
+  const c = S.cont[k], f = c.items.find(x => x.id === it.id && x.rx === it.rx && !x.t0 && (x.st || 0) === (it.st || 0) && gradeOf(x) === gradeOf(it));
+  if (f) f.n += 1; else c.items.push(Object.assign({ id: it.id, n: 1, rx: it.rx }, it.st && { st: it.st }, it.q && { q: it.q }));
+  removeItem(idx, 1); UI.refresh();
+}; }
+{ const T0 = takeFrom; takeFrom = function (k, i, go) {
+  const c = S.cont[k], it = c && c.items[i]; if (!it || !it.rx) return T0(k, i, go);
+  soupRxTake = it.rx; try { return T0(k, i, go); } finally { soupRxTake = 0; }
+}; }
 // 店裡買的、撿的同名湯不併進會壞的那一疊（addItem 沒給 x 時照舊併：先把會壞的疊拿開再放回原位）
 { const AI0 = addItem; addItem = function (id, n, st, q, lk, x) {
+  if (!x && soupRxTake) x = { rx: soupRxTake };   // 從箱子拿回來的湯：哪天壞照舊
   if (x || !P || !P.inv || !P.inv.some((it) => it.rx && it.id === id)) return AI0(id, n, st, q, lk, x);
   const keep = []; P.inv.forEach((it, i) => { if (it.rx && it.id === id) keep.push([it, i]); }); P.inv = P.inv.filter((it) => !(it.rx && it.id === id));
   try { return AI0(id, n, st, q, lk, x); } finally { for (const [it, i] of keep) P.inv.splice(i, 0, it); }
