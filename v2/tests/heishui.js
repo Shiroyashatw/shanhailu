@@ -27,7 +27,8 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     ok(zh && zh.act === '搭渡船' && !zh.off, '瘴澤渡的船撞上去不是搭渡船 ' + JSON.stringify(zh));
     ok(/黑水西渡/.test(SIGNS[K(57, 74)] || ''), '瘴澤渡的牌子沒改');
     ok(acts(npc('zz_ferry')).includes('ferry'), '瘴澤渡的船工頭上沒有搭渡船');
-    ok(ferryNo('zz', 'hw') === '' && ferryNo('zz', 'hs') === '水路還沒通', '渡口能不能去不對 ' + ferryNo('zz', 'hw') + '/' + ferryNo('zz', 'hs'));
+    const shutS = ['hs', 'hn', 'he'].find(s => FERRY_STOPS[s].shut);   // 還沒通的黑水渡口（各區開通後會少，第 34 批招搖鎮開了南渡）
+    ok(ferryNo('zz', 'hw') === '' && (!shutS || ferryNo('zz', shutS) === '水路還沒通'), '渡口能不能去不對 ' + ferryNo('zz', 'hw') + '/' + (shutS && ferryNo('zz', shutS)));
     at(18); ok(/收船/.test(ferryNo('zz', 'hw')) && !ferryGo('zz', 'hw') && mapId() === 'zhangze', '收船了還開船');
     at(7); window.FERRY_FORCE = 'calm'; const t0 = S.t;
     ok(ferryGo('zz', 'hw'), '搭不上船');
@@ -42,7 +43,7 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     for (const id of M.spec) ok(ITEMS[id] && ITEMS[id].ic && (SHL_ICONS.raw(ITEMS[id].ic) || ICONS[ITEMS[id].ic]), id + ' 沒有圖示');
     out.region = [[50, 40], [26, 16], [88, 12], [93, 40], [70, 50], [58, 60], [18, 66]].map(([x, y]) => regionName(x, y).split('・')[1]);
     ok(out.region.join() === '黑水渡,黑水渡鬼市,黑水盟總壇,天星水路碼頭,異國人的角落,黑水渡碼頭,黑水灘', '地點名不對 ' + out.region);
-    const shut = objHint(K(61, 73)); ok(shut && shut.off && /沒通/.test(shut.st), '南渡沒說還沒通 ' + JSON.stringify(shut));
+    if (shutS) { const shut = objHint(K(...FERRY_STOPS[shutS].boat)); ok(shut && shut.off && /沒通/.test(shut.st), '還沒通的渡口沒說還沒通 ' + JSON.stringify(shut)); }
 
     // 3. 店：魚市買得到墨鱗魚；鬼市白天不開、晚潮開、去過算見過黑水盟的門路
     peace(); at(10, 'clear'); P.gold = 200;
