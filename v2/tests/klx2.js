@@ -151,7 +151,8 @@ const SHOTS = process.env.SHOTS || '/tmp/claude-0/s/256272881378/scratchpad/ue';
     const { ok } = T; for (const e of S.ents) if (e.k === 'mon') e.dead = 1;
     // 不管：第三夜沒守，過了少一個人
     const st = window.__rmStart; window.REVT_FORCE = null; S.t = (st + 3) * 1440 + 8 * 60; klxEvSettle();
-    const E = klxEv(); ok(E.lost.length === 1 && E.rm[st].done, '血月第三夜沒守，營裡沒少人'); T.out.lost = E.lost.slice();
+    // 只看這一場：測試跑到這裡之前有時已經自然來過一場血月、也少了一個人（原本寫死「總共只少一人」，偶爾錯）
+    const E = klxEv(); ok(E.rm[st].done && E.rm[st].lost && E.lost.includes(E.rm[st].lost), '血月第三夜沒守，營裡沒少人 ' + JSON.stringify([st, E.rm, E.lost])); T.out.lost = E.lost.slice();
     window.REVT_FORCE = { id: 'klx_bluebird', day: 1 }; KLXE_KEY = ''; festSync(); npcSync(); ok(!S.ents.some(e => e.def === E.lost[0]), '少了的人還在營裡');
     ok(T.deco(O.KLX_BAR) === 0 && !klxRm(), '血月過了拒馬還在');
     // 守了第三夜：不少人

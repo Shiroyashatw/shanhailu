@@ -72,13 +72,14 @@ const fishBaitId = () => FISH_BAITS.find(id => countItem(id)) || null;
 
 /* ---------- 魚影：這張圖今天的幾處 ---------- */
 let FS_C = null;
+// 岸邊要從這張圖的入口走得到（NODE_REACH）：原本隔著水、走不到的岸邊也會出魚影，看得到釣不到
 function fishSpots() {
   const id = mapId(), key = id + ':' + gday() + ':' + (S.seed || 0);
   if (FS_C && FS_C.key === key && CUR_MAP === id) return FS_C.list;
   const list = [];
   if (FISH_WATER[id] && CUR_MAP === id) {
     const cand = [];
-    for (let y = 1; y < MH - 1; y++) for (let x = 1; x < MW - 1; x++) if (fishWaterAt(x, y) && DIRS.some(([dx, dy]) => passable(x + dx, y + dy) && !fishWaterAt(x + dx, y + dy))) cand.push([x, y, wr('fish:' + id, gday(), K(x, y))]);
+    for (let y = 1; y < MH - 1; y++) for (let x = 1; x < MW - 1; x++) if (fishWaterAt(x, y) && DIRS.some(([dx, dy]) => passable(x + dx, y + dy) && !fishWaterAt(x + dx, y + dy) && (!NODE_REACH || NODE_REACH[K(x + dx, y + dy)]))) cand.push([x, y, wr('fish:' + id, gday(), K(x, y))]);
     cand.sort((a, b) => a[2] - b[2]);
     const n = FISH.SPOTS[0] + Math.floor(wr('fishn:' + id, gday(), 0) * (FISH.SPOTS[1] - FISH.SPOTS[0] + 1));
     for (const [x, y] of cand) {

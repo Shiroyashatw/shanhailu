@@ -28,6 +28,7 @@ let LAYOUT = {   // 換圖時換成那張圖的（maps.js）
   枯骨獸徑: [[O.GN_QX, 2], [O.GN_MUSH, 2], [O.GN_MAFEI, 2], [O.GN_CAI, 2], [O.GN_GURONG, 2]],
   亂葬古窯: []   // 採集點這批不做
 };
+let NODE_REACH = null;   // 這張圖從入口走得到的格子（placeNodes 每次重蓋圖都重算；fish.js 用它擋掉走不到岸邊的魚影）
 const NODE_AT = {};   // 格子 → { o, i 同地點同種第幾處, n 舊版上限, a 地點名, cliff 長在赤岩上 }
 
 /* ---------- 擺放（buildWorld 呼叫）：散在地點範圍內、走得到、不擋路 ---------- */
@@ -37,6 +38,7 @@ function placeNodes(from) {   // from：從哪一格算走得到（沒給＝灰�
   // 從南門走得到的格子（沒有人、門都當開著）
   const reach = new Uint8Array(MW * MH), q = [from ? K(from[0], from[1]) : K(GATE_X, TOWN[3] + 1)]; reach[q[0]] = 1;
   while (q.length) { const c = q.pop(), x = c % MW, y = (c / MW) | 0; for (const [dx, dy] of DIRS) { const nx = x + dx, ny = y + dy; if (walk(nx, ny) && !reach[K(nx, ny)]) { reach[K(nx, ny)] = 1; q.push(K(nx, ny)); } } }
+  NODE_REACH = reach;
   // 獸跡、破棚周圍半徑 2 格不擺（beast.js 的 LAIRS；窩就在獸跡旁一格）
   const spawn = new Set(), keep = (x, y, r) => { for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) spawn.add(K(x + dx, y + dy)); };
   for (const dx of [-1, 0, 1]) spawn.add(K(STALL[0] + dx, STALL[1] - 1));   // 岔口黑攤的棚下（攤主站的地方）與往鋪蓋的路（stall.js）
