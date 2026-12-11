@@ -158,34 +158,44 @@ const SW3_NPCS = (function () {
   return [
     P_('sw3_head', '鴉首・闕羽', '鴉衛之首', 'drifter', 'quiet', 14, { look: crow({ head: 'hood', hat: '#24202c', hair: '#c8c4c0', skin: 1, build: 'tall', hand: 'staff', patch: 1, beardStyle: 'long', wrinkle: 1, arm: 'sw3crow' }),
       pos: [9, 17], bed: [11, 15], sleep: [22, 5], sched: [[5, 9, 17, 1], [8, 8, 27, 1], [11, 9, 17, 1], [16, 10, 12, 2], [19, 9, 17, 1]], brave: 1,
-      lines: ['烏鴉不說謊，只是不說全。', '天裂那天，三青鳥一夜沒落地。我們從那天起記到今天。', '黑水盟賣消息，我們查消息。不是一回事。'] }),
+      warm: ['這回我說全：……我不知道。這也是一則消息。', '你帶來的消息，鴉都愛聽。', '卷宗洞裡有你一個竹筒了。不寫名字。'],
+      lines: ['烏鴉不說謊，只是不說全。', '天裂那天，三青鳥一夜沒落地。我們從那天起記到今天。', '黑水盟賣消息，我們查消息。不是一回事。', '鴉落在誰家屋頂，誰家就有事。我們只是先到。', '小鴉說了我眼睛的事？讓他說。說錯了，才有人來問。', '你問的那件，我知道一半。另一半，你拿什麼換？', '青蕪記得每一句話。在她面前，少說。', '霧宮的事查了二十年。查到的，都在這隻眼睛裡。'] }),
     P_('sw3_clerk', '司簡・青蕪', '管卷宗的', 'scholar', 'alert', 8, { look: crow({ head: 'bun', hair: '#2a2228', skin: 0, build: 'thin', hand: 'book', hairpin: '#8a7ab0' }),
       pos: [20, 7], bed: [24, 8], sleep: [23, 6], sched: [[6, 20, 7, 1]],
-      lines: ['一格一個竹筒，一筒一件事。', '消息換消息。你拿來一則，我給你一筒。'] }),
-    P_('sw3_keeper', '養鴉的老鷂', '養鴉人', 'trader', 'muddle', 7, { shop: 'sw3_crowshop', look: crow({ head: 'wild', hair: '#3a3430', skin: 2, build: 'stout', hand: 'bowl', beardStyle: 'stubble' }),
+      warm: ['你說過的話，我替你留了一筒。沒貼紅籤。', '我記得太多了。哪天你忘了什麼，來問我。', '你是我少數不想忘的人。……這句別記。'],
+      lines: ['一格一個竹筒，一筒一件事。', '消息換消息。你拿來一則，我給你一筒。', '你上回說「只是路過」。路過三危的人，不多。', '遠征軍那一卷缺一頁。缺的那頁，在崑崙營。', '侯窩頭記名字，不記日子。日子我記。', '說謊的話也換一筒。只是筒口貼紅籤。', '我記得每一個上山的人。記得，不一定想記。', '卯字第三筒：去年今天，雪。'] }),
+    P_('sw3_keeper', '老鷂', '養鴉人', 'trader', 'muddle', 7, { shop: 'sw3_crowshop', look: crow({ head: 'wild', hair: '#3a3430', skin: 2, build: 'stout', hand: 'bowl', beardStyle: 'stubble' }),
       pos: [9, 7], bed: [12, 8], sleep: [21, 5], sched: [[5, 9, 7, 1], [12, 14, 12, 2], [14, 9, 7, 1]],
-      lines: ['鴉記人臉，比人記得牢。', '餵牠三天，牠就認你一輩子。'] }),
-    P_('sw3_seer', '觀霧的星婆', '觀霧台', 'priest', 'mild', 6, { look: crow({ head: 'veil', hat: '#3a2e4a', hair: '#d8d4cc', skin: 1, build: 'stoop', hand: 'cane', wrinkle: 1 }),
+      warm: ['來，摸摸牠。牠讓你摸，是看得起你。', '你這人……也還行。跟斷翎差不多。', '牠歪頭看你。老黑小時候也這樣。'],
+      lines: ['鴉記人臉，比人記得牢。', '餵牠三天，牠就認你一輩子。', '你叫什麼？算了。這隻叫斷翎，記牠就好。', '小鴉那小子，比鴉笨三倍。鴉至少不頂嘴。', '老黑三天沒回來了。牠從不迷路。從不。', '黑旋逆風也飛得穩。人逆風就只會罵。'] }),
+    P_('sw3_seer', '星婆', '觀霧台', 'priest', 'mild', 6, { look: crow({ head: 'veil', hat: '#3a2e4a', hair: '#d8d4cc', skin: 1, build: 'stoop', hand: 'cane', wrinkle: 1 }),
       pos: [8, 26], bed: [17, 25], sleep: [23, 5], sched: [[5, 8, 26, 1], [12, 21, 26, 1], [13, 8, 26, 1]],
-      lines: ['霧是會說話的，一天一個樣。', '三十年的霧，我都記在冊子上。'] }),
-    P_('sw3_cook', '煮茶的老岑', '寮房', 'trader', 'frank', 5, { shop: 'sw3_mess', lodge: 0, look: crow({ head: 'kerchief', hat: '#3a3442', hair: '#8a847a', skin: 2, body: 'apron', cloth: '#3a3440', hand: 'ladle', beardStyle: 'full', arm: 0 }),
+      warm: ['這回說真的：明天晴。……好吧，一半一半。', '你問哪一半是真的？你在這裡，是真的。', '霧冊上，我給你留了一行。'],
+      lines: ['霧是會說話的，一天一個樣。', '三十年的霧，我都記在冊子上。', '明天霧淡。也可能是大後天。兩句裡有一句準。', '我年輕時是三危最好看的。這句真，下句不真。', '霧裡有人走路。不是人，也不全是霧。', '老岑的茶，是三危唯一不說謊的東西。', '霧冊第一頁是我娘寫的。第二頁起，我自己編。'] }),
+    P_('sw3_cook', '老岑', '寮房', 'trader', 'frank', 5, { shop: 'sw3_mess', lodge: 0, look: crow({ head: 'kerchief', hat: '#3a3442', hair: '#8a847a', skin: 2, body: 'apron', cloth: '#3a3440', hand: 'ladle', beardStyle: 'full', arm: 0 }),
       pos: [21, 25], bed: [24, 27], sleep: [21, 5], sched: [[5, 21, 25, 1]],
-      lines: ['雪茶要用雪水煮，三沸才出味。', '進得了岩縫的，寮房就有你一張鋪。'] }),
+      warm: ['來，坐。茶給你留了一盞熱的。', '你說話也不繞。好。', '你來了，這壺就喝得完。'],
+      lines: ['雪茶要用雪水煮，三沸才出味。', '進得了岩縫的，寮房就有你一張鋪。', '我說話不繞。這寨子裡，就我一個不繞。', '星婆的話信一半就好。哪一半，我也不知道。', '雪茶泡軍糧，窮人的吃法。我天天吃。', '崖耳燉雪豹，燉兩個時辰。燉爛了，人就暖了。', '石老漢的蜜賣人十兩，賣我八兩。別說出去。', '一壺茶，我一個人喝不完。喝不完就涼了。'] }),
     P_('sw3_young', '小鴉', '跑腿的鴉衛', 'drifter', 'hot', 4, { lively: 1, look: crow({ head: 'short', hair: '#1e1a1e', skin: 1, build: 'thin', back: 'pack' }),
       pos: [14, 13], bed: [17, 27], sleep: [21, 6], sched: [[6, 14, 13, 3], [9, 27, 46, 1], [11, 14, 13, 3], [15, 24, 14, 2]],
-      lines: ['我送信跑得比鴉慢，可我認得字。', '鴉首那隻眼睛，是查霧宮那年丟的。'] }),
-    P_('sw3_post', '守樁的烏七', '三危鴉樁', 'drifter', 'alert', 9, { look: crow({ head: 'hat', hat: '#2a2626', hair: '#2a2420', skin: 2, hand: 'spear', mask: 1 }),
+      warm: ['你要是聽到什麼，先跟我說，我替你送！', '其實鴉首那隻眼……我也不知道。我猜的。'],
+      lines: ['我送信跑得比鴉慢，可我認得字。', '鴉首那隻眼睛，是查霧宮那年丟的。', '老鷂又罵我笨！他罵鴉從不罵！', '告訴你一件事，你別說是我說的。', '我認得兩百個字。鴉認得兩百張臉。扯平。'] }),
+    P_('sw3_post', '烏七', '三危鴉樁', 'drifter', 'alert', 9, { look: crow({ head: 'hat', hat: '#2a2626', hair: '#2a2420', skin: 2, hand: 'spear', mask: 1 }),
       pos: [27, 46], sched: [[0, 27, 46, 0]], brave: 1,
-      lines: ['樹上看得遠，誰上山都看得見。', '要進去，先答話。答不出來，就下山。'] }),
-    P_('sw3_honey', '採蜜的石老漢', '石家石屋', 'trader', 'frank', 4, { shop: 'sw3_honeyshop', lodge: SW3.lodge, look: { head: 'band', hat: '#7a6a4a', hair: '#c8c4bc', skin: 3, body: 'vest', cloth: '#7a6a54', pants: '#4a4034', build: 'stout', hand: 'basket', beardStyle: 'full', wrinkle: 1 },
+      warm: ['十七隻，加你一個，十八。', '夜裡樁上冷。你路過，敲兩下樹。'],
+      lines: ['樹上看得遠，誰上山都看得見。', '要進去，先答話。答不出來，就下山。', '十七隻。今天樁上十七隻。昨天十九。', '上山的先答話。下山的，我不問。', '小鴉又來樁上偷懶？告訴他，我數到他了。'] }),
+    P_('sw3_honey', '石老漢', '石家石屋', 'trader', 'frank', 4, { shop: 'sw3_honeyshop', lodge: SW3.lodge, look: { head: 'band', hat: '#7a6a4a', hair: '#c8c4bc', skin: 3, body: 'vest', cloth: '#7a6a54', pants: '#4a4034', build: 'stout', hand: 'basket', beardStyle: 'full', wrinkle: 1 },
       pos: [34, 52], bed: [37, 50], sleep: [21, 5], sched: [[5, 34, 52, 1], [8, 58, 62, 3], [12, 34, 52, 1]],
-      lines: ['崖蜜要掛繩下去割，一年兩回。', '鴉衛的人不怎麼說話，付錢倒爽快。'] }),
-    P_('sw3_teag', '採茶的石家二妹', '雪茶寮', 'trader', 'mild', 3, { shop: 'sw3_teashop', look: { head: 'braid', hair: '#2a2018', skin: 1, body: 'short', cloth: '#6a8aa0', pants: '#3a4048', back: 'basket', flower: '#e8e8f0' },
+      warm: ['（小聲）鴉衛那兒的茶，比不上我閨女泡的。', '給你挑一塊帶蜂巢的，嚼著香。', '我那繩子，哪天傳給你也行。……說笑的。'],
+      lines: ['崖蜜要掛繩下去割，一年兩回。', '鴉衛的人不怎麼說話，付錢倒爽快。', '（他先往鴉樁看了一眼）……沒鴉。價錢好說。', '繩子是我爹傳的。爹的繩子，我的腿，都老了。', '二妹想下山。山下有什麼？沒蜜。', '鴉衛付錢爽快。可他們聽去的，比付的多。', '蜜一年割兩回。割第三回就是貪，崖蜂記仇。'] }),
+    P_('sw3_teag', '石二妹', '雪茶寮', 'trader', 'mild', 3, { shop: 'sw3_teashop', look: { head: 'braid', hair: '#2a2018', skin: 1, body: 'short', cloth: '#6a8aa0', pants: '#3a4048', back: 'basket', flower: '#e8e8f0' },
       pos: [44, 52], bed: [46, 51], sleep: [21, 6], sched: [[6, 52, 59, 2], [11, 44, 52, 1]],
-      lines: ['雪茶長在雪線上，一年只採一季。', '晚上別上鳥道。有披紅布的人上山。'] }),
+      warm: ['這把是頭採的，給你。別告訴爹。', '你下回下山，替我看看山下的河。'],
+      lines: ['雪茶長在雪線上，一年只採一季。', '晚上別上鳥道。有披紅布的人上山。', '山下的茶也長在雪線上嗎？……不是吧。', '爹說山下沒蜜。山下有糖，我聽說的。', '（她先看了看鴉樁）你是頭泡，澀。多來幾回就順了。'] }),
     P_('sw3_hunter', '獵戶阿岱', '獵雪豹的', 'hunter', 'quiet', 7, { look: { head: 'furcap', hair: '#2a2420', skin: 3, body: 'furcoat', cloth: '#8a7a64', pants: '#3a3430', build: 'tall', hand: 'bow', back: 'spear', beardStyle: 'stubble' },
       pos: [88, 57], bed: [31, 50], sleep: [21, 5], sched: [[6, 88, 57, 2], [18, 33, 52, 1]], brave: 1,
-      lines: ['雪豹的皮，一張抵半年。', '披蓑獸我不碰。那東西吃人。'] })
+      warm: ['東邊岩上有兩隻雪豹。母的別打。', '你走路輕了。像個獵戶了。', '這張皮給你看。不賣。我第一張。'],
+      lines: ['雪豹的皮，一張抵半年。', '披蓑獸我不碰。那東西吃人。', '雪豹肉我不吃，只賣。吃了牠，牠跟你上崖。', '鴟叼走我三回獵物了。三個身子，搶一個頭的。', '腳印新的，往東。舊的，別追。', '（他瞄了一眼樁上）……有鴉。今天不說了。'] })
   ];
 })();
 for (const d of SW3_NPCS) { DEF[d.id] = d; AFF_GIFT[d.id] = GIFT_JOB[d.job] || GIFT_JOB.drifter; }
@@ -402,7 +412,7 @@ function sw3Opts(e) {
 { const ip0 = interactPanel; interactPanel = function (e, line) {
   ip0(e, line); if (!HEAD || HEAD.e !== e || !HEAD.on) return;
   for (const a of ['sw3_rule', 'sw3_inv', 'sw3_badge', 'sw3_raven', 'sw3_seer', 'sw3_hunt']) HEAD.on[a] = function () { this.line = sw3Act(e, a); };
-  HEAD.on.sw3_code = function () { headClose(); UI.choice('守樁的烏七', SW3_CODE_Q, SW3_CODE_A.map((a, i) => [a, () => UI.info('守樁的烏七', sw3Answer(i))]).concat([['不答']])); };
+  HEAD.on.sw3_code = function () { headClose(); UI.choice(DEF.sw3_post.n, SW3_CODE_Q, SW3_CODE_A.map((a, i) => [a, () => UI.info(DEF.sw3_post.n, sw3Answer(i))]).concat([['不答']])); };
   HEAD.on.sw3_file = function () { headClose(); sw3FileOpen(); };
   HEAD.on.sw3_rep = function () { const i = sw3InvNow(); if (i === 2) { headClose(); UI.choice('鴉首・闕羽', '「紅霧上走路的，是什麼？」', SW3_C_ANS.map((a, k) => [a, () => UI.info('鴉首・闕羽', sw3Report(2, k))]).concat([['再想想']])); } else this.line = sw3Report(i); };
 }; }
@@ -569,6 +579,11 @@ function buildSanwei() {
   for (const [x, y, v] of [[57, 24, 0], [63, 23, 1], [56, 22, 1], [64, 25, 0]]) put(x, y, O.SW3_BFEATHER, v);
   // 望霧崖
   put(96, 63, O.SW3_LOOKOUT);
+  // 雪水溪：吊橋底下的雪融了往南流，到雪茶坡東邊滲進石縫（第 36 批 VE：魚在 klx_food.js）；路過的地方留成淺灘
+  { const pts = [[66, 33], [65, 40], [63, 46], [62, 52], [61, 58], [60, 64], [59, 67]];
+    for (let i = 1; i < pts.length; i++) { const [ax, ay] = pts[i - 1], [bx, by] = pts[i], n = Math.max(Math.abs(bx - ax), Math.abs(by - ay));
+      for (let j = 0; j <= n; j++) { const x = Math.round(ax + (bx - ax) * j / n), y = Math.round(ay + (by - ay) * j / n);
+        for (const xx of [x, x + 1]) { const k = K(xx, y); if (inb(xx, y) && !OB[k] && !ROAD[k] && ZN[k] < 0) GR[k] = G.WATER; } } } }
   // 矮松、石頭；聚落、路邊、祖地不長；圖邊
   for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) {
     const k = K(x, y), r = h2(x, y, 4394); if (OB[k] || ROAD[k] || ZN[k] >= 0 || GR[k] !== G.SW3_SNOW && GR[k] !== G.SW3_SCREE) continue;

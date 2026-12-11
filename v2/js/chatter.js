@@ -39,6 +39,7 @@ const CHAT = {
   sack: ['那麻布袋……怎麼鼓鼓的？', '（盯著你背上的袋子）', '袋子裡裝的是什麼，沉成那樣。']
 };
 // 一搭一唱：[情境, A 說, B 回, 誰說（行當、或 A 的 id、或 'A的id>B的id'；可省）, 只在哪（大區 id 或圖 id；可省）]
+// 「只在哪」跟某張圖同名時只算那張圖（kunlun 既是圖也是大區：寫 'kunlun' 只在崑崙營說）。
 // 情境另有 rv_<各區的事 id>（revt.js，進行中）。沒寫「只在哪」的 any 是西山的家常，外區與各家據點裡不說。
 const CHAT_DUO = [
   ['any', '今天生意怎樣？', '馬馬虎虎，餓不死。'],
@@ -90,7 +91,7 @@ function chatDuo(a, c, b) {
   const on = (c.fz || []).filter(f => f.st === 'on'), v = { fest: (c.fest && c.fest.name) || (on[0] && on[0].n) || c.festPre || c.festPost || '' };
   const has = (k) => (k === 'wanted' ? P.wanted : k === 'fest' ? c.fest || on.length : c[k] && (!Array.isArray(c[k]) || c[k].length));
   const ks = CH_DUO_ORD.flatMap(k => (k === 'fz' ? on.map(f => f.id) : k === 'ev_' ? (c.evt ? ['ev_' + c.evt[0]] : []).concat(c.rv && c.rv[1] === 'on' ? ['rv_' + c.rv[0]] : []) : has(k) ? [k] : []));
-  const tr = lnTrade(DEF[a.def]), rg = typeof regionOf === 'function' ? regionOf(mapId()) : '', pair = b ? a.def + '>' + b.def : '', fit = (k) => CHAT_DUO.filter(([q, , , t, w]) => q === k && (!t || t === tr || t === a.def || t === pair) && (t === pair || !(lnMute(a) || (b && lnMute(b)))) && (w ? w === rg || w === mapId() : k !== 'any' || !rg || (rg === FAR.HUB && !(typeof sflHere === 'function' && sflHere())))).map(([, l1, l2]) => [chQuote(chFill(l1, v)), chQuote(chFill(l2, v))]).filter(D => !chBusy(D[0]) && !chBusy(D[1]));
+  const tr = lnTrade(DEF[a.def]), rg = typeof lnRg === 'function' ? lnRg() : '', pair = b ? a.def + '>' + b.def : '', fit = (k) => CHAT_DUO.filter(([q, , , t, w]) => q === k && (!t || t === tr || t === a.def || t === pair) && (t === pair || !(lnMute(a) || (b && lnMute(b)))) && (w ? w === mapId() || (w === rg && !(MAPS[w] && w !== mapId())) : k !== 'any' || !rg || (rg === FAR.HUB && !(typeof sflHere === 'function' && sflHere())))).map(([, l1, l2]) => [chQuote(chFill(l1, v)), chQuote(chFill(l2, v))]).filter(D => !chBusy(D[0]) && !chBusy(D[1]));
   const top = ks.map(fit).find(L => L.length), L = top && chR() < 0.7 ? top : fit('any');
   return L.length ? chPick(L) : null;
 }

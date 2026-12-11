@@ -80,12 +80,12 @@ function wg3Sit(k) {
 
 /* ---------- 人：宗主、知客、釀霧師、收晶的、坐霧的師姊；兩個喝霧的霧客。外面霧客營四個 ---------- */
 const WG3_SAY = {
-  lord: ['「……外面……還是那一年嗎？」', '「霧是酒。喝醉了，就不老。」', '「別掀紗。掀了，你就看見你自己。」'],
-  host: ['「……客人……來了啊。」', '「喝一盞……就是自己人了。」', '「慢慢走。霧宮裡，沒有人趕路。」'],
-  brew: ['「霧晶兩顆、酒一壺……泡三天……三天是多久呢……」', '「霧釀只給熟客。生人喝了……會哭。」', '「……醉……不醒……」'],
-  gem: ['「霧晶……有多少，收多少。」', '「破曉的人點火盆……火，好吵。」', '「你身上……有霧的味道。好聞。」'],
-  sister: ['「我坐了……三十年？還是三天？」', '「坐霧，要先把自己倒空。」', '「拜裂教的人……只會跪……不會喝。」'],
-  out: ['（他站著，一動不動，像沒看見你。）', '（霧從他的袖口流進去，又從領口流出來。）']
+  lord: ['……外面……還是那一年嗎？', '霧是酒。喝醉了，就不老。', '別掀紗。掀了，你就看見你自己。', '你來晚了。……晚多少，我也記不得了。', '無夢坐得最久。她最乖。', '外頭的火盆……還點著嗎？點著，就有人怕。', '我不催。霧宮裡，等是最輕的事。', '你身上帶著時辰。放下吧。'],
+  host: ['……客人……來了啊。', '喝一盞……就是自己人了。', '慢慢走。霧宮裡，沒有人趕路。', '上回你來……也是穿這雙鞋啊。', '門口那四位……站了多久了呢。', '霧釀要等醉不醒醒著……很難得啊。', '你的位子……一直空著啊。'],
+  brew: ['霧晶兩顆、酒一壺……泡三天……三天是多久呢……', '霧釀只給熟客。生人喝了……會哭。', '……醉……不醒……', '沙棠果泡的酒……人喝了會浮起來……浮起來好嗎……', '霜葉嫌我泡得慢。晶在罈裡……也在睡。', '一罈……兩罈……第三罈是誰喝的……'],
+  gem: ['霧晶……有多少，收多少。', '破曉的人點火盆……火，好吵。', '你身上……有霧的味道。好聞。', '一顆二十二兩。成色好的……我多聞一下。', '醉不醒泡一罈要三天。我等得起，晶等不起。', '你走過血霧牆了？……讓我聞聞你的袖子。'],
+  sister: ['我坐了……三十年？還是三天？', '坐霧，要先把自己倒空。', '拜裂教的人……只會跪……不會喝。', '我以前也點過火盆。……在哪裡點的呢。', '有個姓謝的……縫旗縫得很歪。', '你坐下來……不用說話。霧會替你說。'],
+  out: []
 };
 const WG3_LOOK = {
   lord: { head: 'veil', hat: '#a01a2a', hair: '#1a1012', skin: 0, body: 'silk', cloth: '#a01a2a', trim: '#e8dce0', build: 'thin' },
@@ -102,17 +102,29 @@ const WG3_NPCS = [
   { id: 'wg3_brew', n: '釀霧師・醉不醒', role: '飲霧宗釀霧師', job: 'craft', temper: 'quiet', lvl: 6, look: WG3_LOOK.brew, pos: [8, 26], shop: 'wg3_sell', sched: [[0, 8, 26, 1]], lines: WG3_SAY.brew, foe: 'wg3_guard' },
   { id: 'wg3_gem', n: '收晶的・霜葉', role: '霧宮收霧晶的', job: 'trader', temper: 'stingy', lvl: 6, look: WG3_LOOK.gem, pos: [40, 23], shop: 'wg3_shou', jobs: ['blood'], sched: [[0, 40, 23, 0]], lines: WG3_SAY.gem, foe: 'wg3_guard' },
   { id: 'wg3_sister', n: '師姊・無夢', role: '飲霧宗坐霧的師姊', job: 'priest', temper: 'quiet', lvl: 8, look: WG3_LOOK.sister, pos: [46, 24], jobs: ['ash'], sched: [[0, 46, 24, 1]], lines: WG3_SAY.sister, foe: 'wg3_guard' }
-].concat([[1, 16, 14], [2, 40, 14]].map(([i, x, y]) => ({ id: 'wg3_g' + i, n: '霧客', role: '霧宮裡喝霧的人', job: 'none', temper: 'quiet', lvl: 6, look: WG3_LOOK.ghost, pos: [x, y], sched: [[0, x, y, 2]], lively: 1,
-  lines: ['……'], mute: '霧客沒看你。他捧著一盞紅霧，慢慢地喝。', foe: 'wg3_ghost' })));
+].concat([[1, 16, 14, ['……甜的。', '……再一盞。', '（他捧著盞。盞是空的，他還在喝。）']], [2, 40, 14, ['（他哼一支很舊的軍歌，只哼前兩句。）', '……那一年的雪，是白的。', '……我叫什麼來著。']]].map(([i, x, y, L]) => ({ id: 'wg3_g' + i, n: '霧客', role: '霧宮裡喝霧的人', job: 'none', temper: 'quiet', lvl: 6, look: WG3_LOOK.ghost, pos: [x, y], sched: [[0, x, y, 2]], lively: 1,
+  lines: L, mute: '霧客沒看你。他捧著一盞紅霧，慢慢地喝。', foe: 'wg3_ghost' })));
 for (const d of WG3_NPCS) { DEF[d.id] = Object.assign({ map: 'wugong', sfl: 'wugong', brave: 1, fence: 1, lookAsIs: 1 }, d); AFF_GIFT[d.id] = GIFT_JOB.drifter; }
+// 熟了之後：一樣溫柔，只是更近一點
+const WG3_WARM = { wg3_lord: ['孩子，坐近一點。', '你每回來，霧都溫一點。', '別走那麼快。外頭的你，會老。'],
+  wg3_host: ['熟客啊……你的盞，我替你溫著。', '你不在的時候……我也替你擺了一雙筷子。', '你喝過的那一盞……我記得是第七盞啊。'],
+  wg3_brew: ['你醒著的時候來……我也醒著。', '這罈……是替你泡的。三天……還是三年……', '你喝了不會哭。……你已經不是生人了。'],
+  wg3_gem: ['你的晶，我給你多算一兩。別說出去。', '你身上的霧……跟我的一樣了。好聞。', '下回帶濃一點的來。……我想聞那邊。'],
+  wg3_sister: ['你坐的樣子……像我剛來的時候。', '我想起來了……我點火盆的地方，叫崑崙營。', '你走了，我會記得你嗎……會的吧。'] };
+for (const id in WG3_WARM) DEF[id].warm = WG3_WARM[id];
 // 霧客營（崑崙丘上）：引路的霧客給霧引，其他三個只站著
 const WG3_GY = 64, WG3_GX = Math.ceil(klWallX(WG3_GY)), WG3_OUT = [WG3_GX + 1, WG3_GY];
 const WG3_CAMP = [[WG3_GX + 4, 61, 'thin', 'fan'], [WG3_GX + 6, 66, 'tall', ''], [WG3_GX + 8, 62, 'stout', ''], [WG3_GX + 5, 68, '', 'bowl']];
+// 霧客營四個人各一種不對勁：引路的像早就認識你、一個學你剛說的話、一個只在你走開以後開口（撞他只會讓開）、一個在數數
+const WG3_KL = [['……要進去？……拿一顆霧晶來換霧引。', '沒有霧引……霧會把你推回來的。', '……你上回也站在這裡。站得一樣。'],
+  ['……交談。', '……交談？……交談。', '（他動了動嘴，慢半拍，學你剛才的口型。）', '……只是路過。……只是路過。'],
+  ['……鞋帶鬆了。', '……左肩上有東西。別回頭。', '……你的影子，比你慢。'],
+  ['……三百九十九。', '……四百。', '……四百零一。', '……少了一個。三百九十八。']];
 WG3_CAMP.forEach(([x, y, build, hand], i) => {
   const look = { head: 'veil', hat: '#e8dce0', hair: '#1a1012', skin: 0, body: 'robe', cloth: ['#b8a0a4', '#e8dce0', '#a89094', '#c8b0b4'][i], trim: '#a01a2a' };
   if (build) look.build = build; if (hand) look.hand = hand;
   DEF['wg3_k' + i] = { id: 'wg3_k' + i, n: i ? '霧客' : '引路的霧客', role: '霧客營的霧客', job: 'drifter', temper: 'quiet', lvl: 8, per: 3, map: 'kunlun', lookAsIs: 1, brave: 1, look, pos: [x, y], sched: [[0, x, y, 0]],
-    lines: i ? WG3_SAY.out : ['「……要進去？……拿一顆霧晶來換霧引。」', '「沒有霧引……霧會把你推回來的。」'], mute: i ? '霧客一動不動，像沒看見你。' : undefined };
+    lines: WG3_KL[i], mute: i === 2 ? '霧客側身讓開，一個字也沒說。你走過去幾步，才聽見背後有聲音。' : undefined };
 });
 const wg3Pass = () => { const s = S && S.sfl && S.sfl.wugong; return !!(countItem('wg3_lead') || (s && !s.war && (s.join || repOf('yinwu') >= SFLC.regular))); };
 { const to0 = talkOpts; talkOpts = function (e, sub, atk) {

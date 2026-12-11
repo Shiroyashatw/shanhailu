@@ -8,7 +8,7 @@
  * 大朝聖（四天；崑崙丘）：拜裂教的朝聖隊插著幡從朝聖路往西走，一天走一段，第四天到霧牆。插手：幫校尉在丘口前架拒馬擋住（破曉聲望）、
  *   勸隊裡三個能勸的人回頭（各有各的理由，說對了才走）、或跟著走到底（看見霧裡的東西：見聞、侵蝕 +6）。不管：之後五天營裡有兩個走散的朝聖客，霧宮那邊多了一批人。
  * 路遇（崑崙丘、三危的野外，每天最多一件）：霧裡有人喊你的名字、還以為仗在打的亡卒來報告、鴉衛新人弄丟卷筒、背傷兵下山的人、跟著你的小鴉、賣「不侵蝕」護符的人。
- * 存檔 S.klx.ev { rm { 起日: { g [守過的夜], out 夜裡打散幾個, done } }, lost [少了的人], bb { 起日: { got, clue [], done } }, pg { 起日: { talk [], block, join, done } }, pgLost 到哪天 }、S.klx.enc { d 上回的日, seen {} }。
+ * 存檔 S.klx.ev { rm { 起日: { g [守過的夜], out 夜裡打散幾個, seen 你那幾天進過這一區, done } }, lost [少了的人], bb { 起日: { got, clue [], done } }, pg { 起日: { talk [], block, join, done } }, pgLost 到哪天 }、S.klx.enc { d 上回的日, seen {} }。
  * 測試鉤：window.KLX_FORCE = { enc: 路遇代號, bbAns: 0–2 }。 */
 const KLXE = { shadeAt: [42, 30], gate: [[65, 28], [65, 33]], bbAt: [62, 26], pgPath: [[100, 42], [84, 44], [62, 42], [40, 30]], pgBar: [[44, 29], [44, 30], [44, 31]], encP: 0.06 };
 const klxEv = () => { const e = klxS().ev; for (const k of ['rm', 'bb', 'pg']) if (!e[k]) e[k] = {}; if (!e.lost) e.lost = []; return e; };
@@ -89,12 +89,21 @@ function klxEvWant(id) {
   if (r.talk.includes(id)) return null;
   return klxPgSpot(pg);
 }
+const KLX_PIL_WALK = [['kl_pil2', 1, 1, 4], ['kl_pil1', -1, 2, 2]];   // [誰, 離幡的位置, 跟到第幾天]
+const KLX_PIL_HOME = {}; for (const [id] of KLX_PIL_WALK) if (DEF[id]) KLX_PIL_HOME[id] = { pos: DEF[id].pos.slice(), sched: DEF[id].sched.map(r => r.slice()) };
 function klxEvEnts() {
   for (const id in KLX_EVNPC) {
     const e = S.ents.find(x => x.def === id), w = klxEvWant(id);
     if (w && !e) { DEF[id].pos = w; DEF[id].sched = [[0, w[0], w[1], 2]]; const m = mkNpc(DEF[id]); placeNear(m, w[0], w[1]); S.ents.push(m); }
     else if (e && w && (DEF[id].pos[0] !== w[0] || DEF[id].pos[1] !== w[1])) { DEF[id].pos = w; DEF[id].sched = [[0, w[0], w[1], 2]]; }
     else if (e && !w && !(PANEL && PANEL.e === e) && !(HEAD && HEAD.e === e)) S.ents.splice(S.ents.indexOf(e), 1);
+  }
+  // 營裡那兩個朝聖的：嚴小路跟著隊伍走到底；戴安兒只跟頭兩天，之後回營邊等（見不到人，她不肯往霧裡去）
+  const pg = mapId() === 'kunlun' && klxPg(), pr = pg && klxRec('pg', pg);
+  for (const [id, dx, dy, last] of KLX_PIL_WALK) {
+    const D = DEF[id], H = KLX_PIL_HOME[id]; if (!D || !H) continue;
+    const w = pg && !(pr.join && day() > pr.join) && pg.day <= last ? klxPgSpot(pg) : null, at = w ? [w[0] + dx, w[1] + dy] : H.pos;
+    if (D.pos[0] !== at[0] || D.pos[1] !== at[1]) { D.pos = at; D.sched = w ? [[0, at[0], at[1], 2]] : H.sched; }
   }
   // 血月少了的人
   const lost = klxEv().lost; if (lost.length) for (let i = S.ents.length - 1; i >= 0; i--) if (lost.includes(S.ents[i].def) && !(PANEL && PANEL.e === S.ents[i])) S.ents.splice(i, 1);
@@ -113,7 +122,7 @@ function klxEvFx(now, post) {
 { const GY0 = gatherYield; gatherYield = function (d) { const n = GY0(d); if (d && d.item === 'kl_mistgem' && klxRm()) { addItem('kl_mistgem', n); log(`血月底下的霧晶結得密，多採了 ${n} 顆。`, 'good'); } return n; }; }
 { const BH0 = beastHour; beastHour = function () {
   BH0(); if (!S || !P || P._away) return;
-  const rm = klxRm();
+  const rm = klxRm(); klxRmSeen();
   if (rm && CUR_MAP === 'kunlun' && klxNight()) { const r = klxRec('rm', rm), n = klxNightN(rm);
     if (r.shade !== n && !S.ents.some(e => e.mon === 'klx_shade' && !e.dead)) { r.shade = n; const e = spawnFoe('klx_shade', ...KLXE.shadeAt); placeNear(e, ...KLXE.shadeAt); e.hx = e.x; e.hy = e.y; e.inv.push({ id: 'klx_moongem', n: 1 }); log('霧原那頭，一個紅的影子站了起來。', 'bad'); } }
   if (rm && CUR_MAP === 'kunlun' && hour() === 19) { log(`血月第 ${klxNightN(rm)} 夜。營西門架起了拒馬。`, 'bad'); loreAdd('c_klx_redmoon', '血月'); }
@@ -130,16 +139,21 @@ KILL_HOOKS.push((e) => {
 const klxGuardWhy = () => { const rm = klxRm(); if (!rm) return '沒有血月'; if (!klxNight()) return '入夜才守'; return klxRec('rm', rm).g.includes(klxNightN(rm)) ? '今夜守過了' : ''; };
 function klxGuard() {
   const w = klxGuardWhy(); if (w) { this.line = `「${w}。」`; return; }
-  const rm = klxRm(), r = klxRec('rm', rm), n = klxNightN(rm); r.g.push(n); facRep('dawn', 2, '血月夜守營');
+  const rm = klxRm(), r = klxRec('rm', rm), n = klxNightN(rm); r.g.push(n); r.seen = 1; facRep('dawn', 2, '血月夜守營');
   if (!S.ents.some(e => e.klRaid && !e.dead)) { klRaidStart(); for (let i = 0; i < 2; i++) { const e = spawnFoe(klxMist('kl_dead'), 57, 31 + i); placeNear(e, e.x, e.y); e.klRaid = 1; e.hx = 64; e.hy = 30; e.camp = 1; alertFoe(e, false); } }
   this.line = '「西門交給你。今夜的比平常兇。」'; log(`你站上了西門。血月第 ${n} 夜，霧裡的東西提早來了。`, 'bad'); UI.refresh();
 }
 // 事件過了：血月第三夜沒守，營裡少一個人；青鳥的東西沒撿，被叼走；朝聖沒插手，走散的人留在營裡
-const KLX_RM_WHO = ['kl_sol1', 'kl_sol2', 'kl_tower', 'kl_cook', 'kl_smith'];
+// 少的人只會是一般的兵（沒有心事、不是要角）；而且要你在血月那幾天進過崑崙或三危、知道這件事（r.seen）才算
+const KLX_RM_WHO = ['kl_sol1', 'kl_sol3', 'kl_sol4'];
+const klxRmPool = () => KLX_RM_WHO.filter(id => DEF[id] && !HEART[id] && !(typeof KLX_TIER !== 'undefined' && KLX_TIER[id] === 'main'));
+const klxRmSeen = () => { const rm = klxRm(); if (rm && (mapId() === 'kunlun' || mapId() === 'sanwei')) klxRec('rm', rm).seen = 1; };
+WK_SYNC.push(() => { if (S && P && !P._away) klxRmSeen(); });
 function klxEvSettle() {
   const E = klxEv(), d = day();
   for (const s in E.rm) { const r = E.rm[s]; if (r.done || d < +s + 3) continue; r.done = 1;
-    if (!r.g.includes(3)) { const left = KLX_RM_WHO.filter(id => !E.lost.includes(id)); if (left.length) { const id = left[Math.floor(wr('klx:rm', +s, 0) * left.length)]; E.lost.push(id); r.lost = id;
+    if (!r.g.includes(3) && !r.seen) { /* 那幾天你沒進過崑崙、三危：不知道這件事，營裡也不少人 */ }
+    else if (!r.g.includes(3)) { const left = klxRmPool().filter(id => !E.lost.includes(id)); if (left.length) { const id = left[Math.floor(wr('klx:rm', +s, 0) * left.length)]; E.lost.push(id); r.lost = id;
       log(`血月過了。營裡少了一個人：${DEF[id] ? DEF[id].n : '一個兵'}，第三夜沒守住，再也沒回來。`, 'bad'); } }
     else log('血月過了。第三夜你守住了西門，營裡一個人都沒少。', 'good'); }
   for (const s in E.bb) { const r = E.bb[s]; if (r.done || d < +s + 2) continue; if (!r.got) { r.done = 'lost'; log('三危的人說，青鳥掉在巢下的那件東西，被雪貂叼走了。', 'sys'); } else if (!countItem('klx_sheng')) r.done = r.done || 'keep'; }
@@ -159,11 +173,11 @@ Object.assign(ODEF[O.KLX_BBTHING], {
     log('雪地上一枚白玉的髮飾，兩頭翹起。青鳥銜來的。問問人，這是誰的東西。', 'good'); UI.refresh(); },
   hint() { return { how: '撞上去', act: '撿起來', t: '', st: '青鳥掉的', off: false }; }
 });
-const KLX_CLUE = {
-  kl_clerk: '「勝？戴在頭上的。名冊裡沒有戴這種東西的人。……西邊那位，聽說是戴勝的。」',
-  sw3_seer: '「三青鳥替西邊那位取食。牠銜的東西，都是從她那裡來的。」',
-  wg3_k0: '「霧宮的人拜霧，不拜她。可霧宮最老的那幅畫裡，畫的就是一個戴勝的影子。」',
-  bs3_keeper: '「豹尾虎齒，蓬髮戴勝——獸欄裡傳的老話，說的是崑崙那頭的主人。」'
+const KLX_CLUE = {   // 四個人照各自的口氣答：侯窩頭翻名冊、星婆一句真一句假、霧客像早就認識你、老鷂只誇鳥
+  kl_clerk: '「勝，戴在頭上的。名冊三千多行，沒有一個戴這個。……老兵說，西邊那位戴勝。」',
+  sw3_seer: '「三青鳥替西邊那位取食，這句是真的。下一句是假的：她在等你。」',
+  wg3_k0: '「你又拿著它來了。上回也是。霧宮最老的那幅畫裡，就是一個戴勝的影子。」',
+  sw3_keeper: '「青鳥飛得比我的鴉高。高到那裡的，只給西邊那座山的主人銜東西。好鳥。」'
 };
 const klxBbRec = () => { const s = klxEv().bb; let best = null; for (const k in s) if (s[k].got && !['arch', 'ret'].includes(s[k].done) && (!best || +k > +best)) best = k; return best ? s[best] : null; };
 function klxBbArch() {

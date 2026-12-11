@@ -245,3 +245,58 @@ const inKlxN = () => CUR_MAP === 'klxnest';
     if (typeof klxDiveWarn === 'function' && klxDiveWarn()) { const pq = rpos(P, now), cx = pq[0] * 16 + 8 - camx, cy = pq[1] * 16 + 8 - camy; vg.fillStyle = 'rgba(10,8,14,.45)'; vg.beginPath(); vg.ellipse(cx, cy + 4, 14 + Math.sin(now / 90) * 3, 5, 0, 0, Math.PI * 2); vg.fill(); }
   }
 }; }
+
+/* ---------- 第 36 批 VE：崑崙・三危的吃的（物件 6680–6683：採集點；圖示 14 樣，klx_food.js 用） ---------- */
+Object.assign(O, { GN_KLX_SHATANG: 6680, GN_KLX_PINCAO: 6681, GN_KLX_DANMU: 6682, GN_KLX_YAER: 6683 });
+(function () {
+  const d = (id, n, mini) => { ODEF[id] = { n, b: true, s: false, l: 0, t: '', mini }; };
+  d(O.GN_KLX_SHATANG, '沙棠樹', '#c84a2a'); d(O.GN_KLX_PINCAO, '薲草', '#7aa84a'); d(O.GN_KLX_DANMU, '丹木', '#d8402a'); d(O.GN_KLX_YAER, '崖耳', '#8a6a5a');
+})();
+{ const BR0 = buildRoadSprites; buildRoadSprites = function () { BR0();
+  const sh = (g, x, y, w) => { R(g, 'rgba(20,10,10,.22)', x + 1, y, w - 2, 1); R(g, 'rgba(20,10,10,.28)', x, y + 1, w, 1); };
+  // 沙棠：矮樹，黃花紅果；採過只剩葉
+  defObj(O.GN_KLX_SHATANG, 16, 24, 2, 1, (g, v) => { sh(g, 2, 21, 12); R(g, OUT, 7, 13, 3, 9); R(g, '#6a4a2e', 8, 14, 1, 8);
+    blob(g, 8, 9, 7, 6, 6680, ['#2a4a26', '#3a6a32', '#4e8a3e', '#6aa64e'], 1);
+    for (const [x, y] of [[4, 6], [11, 5], [9, 10]]) R(g, '#f0d050', x, y, 1, 1);
+    if (!v) for (const [x, y] of [[5, 9], [10, 7], [7, 12], [12, 11]]) { R(g, OUT, x - 1, y - 1, 3, 3); R(g, '#d8382a', x, y, 1, 1); } });
+  // 薲草：葵一樣的大圓葉，中間抽一根蔥樣的莖
+  defObj(O.GN_KLX_PINCAO, 16, 14, 2, 1, (g, v) => { sh(g, 2, 11, 12); blob(g, 8, 9, 6, 3.5, 6681, ['#2a4a1e', '#3e6a2a', '#5a8a3a', '#7aa84a']);
+    if (v) return; R(g, OUT, 7, 1, 3, 8); R(g, '#8ac86a', 8, 2, 1, 7); R(g, '#e8f0c0', 8, 1, 1, 1); for (const [x, y] of [[4, 8], [11, 8]]) R(g, '#a8d070', x, y, 2, 1); });
+  // 丹木：紅幹圓葉，果子赤紅；稀有，一天不一定結
+  defObj(O.GN_KLX_DANMU, 16, 26, 2, 1, (g, v) => { sh(g, 2, 23, 12); R(g, OUT, 7, 12, 3, 12); R(g, '#a8321e', 8, 13, 1, 11);
+    blob(g, 8, 8, 7, 6.5, 6682, ['#3a2a1a', '#5a4a26', '#7a6a2e', '#9a8a3e'], 1);
+    if (!v) for (const [x, y] of [[4, 7], [11, 6], [8, 10], [6, 4]]) { R(g, OUT, x - 1, y - 1, 3, 3); R(g, '#e83a2a', x, y, 1, 1); } });
+  // 崖耳：灰岩縫裡一疊褐色的耳朵菌
+  defObj(O.GN_KLX_YAER, 16, 16, 2, 1, (g, v) => { sh(g, 1, 13, 14); blob(g, 8, 10, 7, 5, 6683, ['#4a4e58', '#5c606a', '#6e727c', '#82868e']); R(g, '#2a2a30', 6, 6, 1, 8);
+    if (v) return; for (const [x, y, w] of [[3, 7, 4], [8, 9, 5], [4, 11, 4]]) { R(g, OUT, x - 1, y - 1, w + 2, 3); R(g, '#7a5a42', x, y, w, 1); R(g, '#b88a62', x, y, w - 1, 1); R(g, '#4a3424', x, y + 1, w, 1); } });
+}; }
+Object.assign(ICON_FIX, {
+  // 霧鱒：灰綠背、身上一排白點
+  klx_wuzun: klxIc((g) => { R(g, OUT, 2, 6, 11, 5); R(g, OUT, 12, 5, 3, 7); R(g, '#7a9a8a', 3, 7, 9, 3); R(g, '#a8c0b0', 3, 9, 9, 1); R(g, '#5a7a6a', 13, 6, 1, 5); for (const x of [5, 7, 9]) R(g, '#f0f4f0', x, 7, 1, 1); R(g, '#1a1a1a', 4, 8, 1, 1); R(g, '#d8e8e0', 2, 8, 1, 1); }),
+  // 冷水石斑：粗短、褐身黑斑
+  klx_banyu: klxIc((g) => { R(g, OUT, 2, 5, 11, 7); R(g, OUT, 12, 4, 3, 9); R(g, '#a88a5a', 3, 6, 9, 5); R(g, '#d8c090', 3, 10, 9, 1); R(g, '#8a6a3a', 13, 5, 1, 7); for (const [x, y] of [[5, 7], [8, 6], [10, 8], [7, 9]]) R(g, '#3a2a1a', x, y, 2, 1); R(g, '#f0e0c0', 4, 7, 1, 1); }),
+  // 鰠魚：細長像鱣，青黑，鬚
+  klx_sao: klxIc((g) => { for (let i = 0; i < 12; i++) { const y = 8 + Math.round(Math.sin(i / 2) * 1.5); R(g, OUT, 2 + i, y - 1, 1, 4); R(g, '#2a3a44', 2 + i, y, 1, 2); R(g, '#5a7a8a', 2 + i, y, 1, 1); } R(g, '#c8d0d8', 3, 8, 1, 1); R(g, '#a8b0b8', 1, 10, 2, 1); R(g, '#a8b0b8', 1, 6, 2, 1); }),
+  // 土螻肉：帶骨的大塊，紅肉白筋
+  klx_tulou: klxIc((g) => { R(g, OUT, 3, 4, 9, 9); R(g, '#a83a2e', 4, 5, 7, 7); R(g, '#d85a4a', 4, 5, 3, 3); R(g, '#f0e0d0', 5, 9, 5, 1); R(g, OUT, 11, 9, 4, 3); R(g, '#ece4d4', 12, 10, 3, 1); R(g, '#ece4d4', 14, 9, 1, 3); }),
+  // 雪豹肉：淡色細肉，一撮白毛
+  klx_bao: klxIc((g) => { R(g, OUT, 2, 5, 12, 8); R(g, '#c86a5a', 3, 6, 10, 6); R(g, '#e89a8a', 3, 6, 4, 2); R(g, '#f4f0ea', 9, 6, 4, 2); R(g, '#3a3a3a', 10, 7, 1, 1); R(g, '#3a3a3a', 12, 6, 1, 1); R(g, '#8a3a30', 4, 11, 8, 1); }),
+  // 披蓑獸肉：厚厚一塊肥膘
+  klx_ao: klxIc((g) => { R(g, OUT, 2, 4, 12, 10); R(g, '#f0e4c8', 3, 5, 10, 3); R(g, '#9a2e24', 3, 8, 10, 5); R(g, '#c84a3a', 3, 8, 4, 2); R(g, '#e0d0b0', 3, 11, 10, 1); R(g, '#d8c8a8', 11, 5, 2, 1); }),
+  // 沙棠果：紅果、黃蒂、一片葉
+  klx_shatang: klxIc((g) => { R(g, OUT, 3, 5, 10, 10); R(g, '#c8281e', 4, 6, 8, 8); R(g, '#f05a3a', 5, 7, 3, 3); R(g, '#ffd0b0', 5, 7, 1, 1); R(g, '#8a1a14', 10, 10, 2, 3); R(g, OUT, 7, 2, 2, 4); R(g, '#e8c040', 7, 4, 2, 1); R(g, '#4a8a3a', 9, 2, 4, 2); }),
+  // 薲草：葵葉一片，蔥白的莖
+  klx_pincao: klxIc((g) => { R(g, OUT, 2, 2, 10, 8); R(g, '#4e8a3a', 3, 3, 8, 6); R(g, '#7ab858', 3, 3, 4, 2); R(g, '#2e5a22', 7, 4, 1, 5); R(g, OUT, 7, 9, 3, 6); R(g, '#e8f0d0', 8, 9, 1, 5); R(g, '#a8d070', 8, 13, 1, 1); }),
+  // 丹木實：兩粒紅實，像糖
+  klx_danmu: klxIc((g) => { for (const [x, y] of [[3, 6], [8, 8]]) { R(g, OUT, x, y, 6, 6); R(g, '#e8402a', x + 1, y + 1, 4, 4); R(g, '#ffb070', x + 1, y + 1, 2, 1); R(g, '#a81e14', x + 4, y + 3, 1, 2); } R(g, OUT, 6, 3, 1, 3); R(g, '#6a4a2a', 6, 3, 1, 2); R(g, '#d8b040', 5, 2, 3, 1); }),
+  // 崖耳：一疊褐色耳朵菌
+  klx_yaer: klxIc((g) => { for (const [x, y, w] of [[3, 4, 7], [6, 8, 8], [2, 11, 7]]) { R(g, OUT, x - 1, y - 1, w + 2, 4); R(g, '#8a6044', x, y, w, 2); R(g, '#c8926a', x, y, w - 2, 1); R(g, '#4a3022', x + 1, y + 2, w - 2, 1); } }),
+  // 薲草土螻湯：粗碗、綠葉浮著、帶骨肉
+  r_klx_tang: klxIc((g) => { R(g, OUT, 1, 7, 14, 7); R(g, '#8a6a4a', 2, 8, 12, 5); R(g, '#c8a070', 2, 8, 12, 1); R(g, '#d8b878', 3, 7, 10, 2); R(g, '#a83a2e', 5, 7, 3, 2); R(g, '#5a9a3a', 9, 7, 3, 1); R(g, '#ece4d4', 7, 5, 1, 3); R(g, 'rgba(240,240,240,.7)', 5, 2, 1, 3); R(g, 'rgba(240,240,240,.7)', 10, 3, 1, 3); }),
+  // 沙棠蜜餞：小碟上一堆裹蜜的紅果
+  r_klx_mijian: klxIc((g) => { R(g, OUT, 1, 11, 14, 3); R(g, '#d8dccc', 2, 11, 12, 2); for (const [x, y] of [[3, 8], [6, 6], [9, 8], [6, 9], [11, 9]]) { R(g, OUT, x - 1, y - 1, 4, 4); R(g, '#b8301e', x, y, 2, 2); R(g, '#f0a848', x, y, 1, 1); } }),
+  // 崖耳燉雪豹：黑陶罐，菌與肉
+  r_klx_dun: klxIc((g) => { R(g, OUT, 2, 5, 12, 10); R(g, '#3a3036', 3, 6, 10, 8); R(g, '#5a4a50', 3, 6, 10, 1); R(g, '#b07850', 4, 6, 8, 2); R(g, '#8a6044', 5, 6, 2, 1); R(g, '#c86a5a', 9, 6, 2, 1); R(g, OUT, 1, 7, 2, 2); R(g, OUT, 13, 7, 2, 2); R(g, 'rgba(240,240,240,.7)', 7, 1, 1, 4); }),
+  // 雪茶泡軍糧：碗裡泡開的炒米，茶色
+  r_klx_paofan: klxIc((g) => { R(g, OUT, 1, 7, 14, 7); R(g, '#e8ece0', 2, 8, 12, 5); R(g, '#a8ae9e', 2, 12, 12, 1); R(g, '#b89a5a', 3, 7, 10, 2); for (const [x, y] of [[4, 7], [7, 8], [10, 7], [6, 7]]) R(g, '#f4ecd0', x, y, 1, 1); R(g, '#5a8a4a', 9, 8, 2, 1); R(g, 'rgba(240,240,240,.7)', 6, 3, 1, 3); })
+});

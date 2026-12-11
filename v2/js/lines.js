@@ -755,7 +755,7 @@ function lnCtx() {
   const w = S.tide;
   if (w && !tideOn()) { if (!w.end && w.next - day() >= 1 && w.next - day() <= 2) c.tidePre = 1; else if (w.start && day() - (w.start + SHL_DATA.TIDE.days - 1) >= 1 && day() - (w.start + SHL_DATA.TIDE.days - 1) <= 4) c.tidePost = 1; }
   // 這一區的事（revt.js）：兩天內要來、正在、過去三天內
-  if (typeof revtAt === 'function') { const rg = regionOf(mapId()), D = day(), at = (k) => revtAt(rg, D + k), on = at(0), pre = !on && (at(1) || at(2)), post = !on && !pre && (at(-1) || at(-2) || at(-3));
+  if (typeof revtAt === 'function') { const rg = lnRg(), D = day(), at = (k) => revtAt(rg, D + k), on = at(0), pre = !on && (at(1) || at(2)), post = !on && !pre && (at(-1) || at(-2) || at(-3));
     if (on || pre || post) c.rv = [(on || pre || post).id, on ? 'on' : pre ? 'pre' : 'post']; }
   // 節慶與賽事
   c.fz = lnFests(); const fp = c.fz.find(f => f.st === 'pre'), fq = c.fz.find(f => f.st === 'post');
@@ -823,7 +823,7 @@ function lnLayers(e, c) {
   if (c.dusk) time.push(lnSlot(d.shop ? ['close', 'dusk'] : ['dusk']));
   if (c.night) time.push(lnSlot(c.late ? ['late', 'night'] : ['night']));
   const hs = typeof heartSt === 'function' ? heartSt(e.def) : ''; if (hs === 'wait' || hs === 'done') time.push(Object.assign(lnSlot(['heart.' + hs], null, null, 2), { own: 1 }));   // 心事（heart.js）：放著、了結之後多出來的話
-  const far = typeof regionOf === 'function' && regionOf(mapId()) !== FAR.HUB;   // 別的大區（終年雪、終年紅葉…）不講西山這套季節話（化雪泥路、乘黃車誤點），各區自己的話在各自的檔
+  const far = typeof regionOf === 'function' && (lnRg() !== FAR.HUB || !!(typeof sflHere === 'function' && sflHere()));   // 據點是室內，也不講西山的季節   // 別的大區（終年雪、終年紅葉…）不講西山這套季節話（化雪泥路、乘黃車誤點），各區自己的話在各自的檔
   return [['you', you], ['evt', evt], ['fest', fest], ['wx', MAPS[mapId()] && MAPS[mapId()].noWxTalk ? [] : wx], ['ssn', far ? ssn.slice(-1).map(x => Object.assign(x, { own: 1 })) : ssn], ['time', time]].map(([cat, slots]) => ({ cat, slots }));
 }
 
@@ -849,7 +849,9 @@ const lnFill = (s, f) => String(s).replace(/\{(\w+)\}/g, (m, k) => (f[k] !== und
 /* 各大區、各張圖自己的話（第 36 批）：LN_REG.<大區 id 或圖 id> = lnBook({ 情境: 'a|b' })，那一區（那張圖）的住戶都可能說，份量 2。
    外區的季節話只看這裡和 LN_NP（西山那套化雪泥路、秋收不適用）；各區的事（revt.js）的鍵是 revt.<id>.pre／on／post，沒寫的退到 revt.pre／on／post。 */
 const LN_REG = {};
-const lnReg = (ch) => lnFirst(LN_REG[mapId()], ch) || lnFirst(LN_REG[regionOf(mapId())], ch);
+// 說話算哪個大區：圖自己的大區；各家據點（室內、沒有大區）跟門外那張圖
+const lnRg = () => { const sf = typeof sflHere === 'function' && sflHere(); return regionOf(sf && SFL[sf].out ? SFL[sf].out[0] : mapId()); };
+const lnReg = (ch) => lnFirst(LN_REG[mapId()], ch) || lnFirst(LN_REG[lnRg()], ch);
 const lnFirst = (book, ch) => { if (!book) return null; for (const k of ch) if (book[k]) return book[k]; return null; };
 const lnKid = (e) => isKid(e) || !!(DEF[e.def].look && DEF[e.def].look.kid);
 // 臨時的人（事件、節、賽事、上門、行醫的病人…）有自己的固定話，不套情境話；有招牌話的照樣說
