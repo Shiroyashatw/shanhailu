@@ -32,8 +32,8 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     ok(mapId() === 'fusang' && S.t - t0 >= 8 * 60 && P.x <= 2, '沒走到扶桑坡 ' + mapId() + ' ' + [P.x, P.y]);
     out.arrive = [P.x, P.y, regionName(P.x, P.y)];
     ok(MAPS.fusang.exits.some(e => e.to === 'miaoqun' && e.hours === 8 && OB[K(e.x, e.y)] === O.EXIT), '扶桑坡西緣沒有回廢廟群的出口');
-    // 東緣往鎮東城：拒馬，不通
-    ok(OB[K(109, 42)] === O.FSG_BARRIER && !MAPS.fusang.exits.some(e => e.x > 100), '東緣往鎮東城沒有拒馬或居然通了');
+    // 東緣往鎮東城：TC 開了路（map_zhendong.js 把拒馬挪到路邊、加出口）
+    ok(OB[K(109, 42)] !== O.FSG_BARRIER && OB[K(109, 40)] === O.FSG_BARRIER && MAPS.fusang.exits.some(e => e.to === 'zhendong' && e.x > 100), '東緣往鎮東城沒開或拒馬沒挪');
 
     // 2. 人、地點
     at(10); outBack(S.t); peace();
