@@ -35,6 +35,7 @@ const { chromium } = require('playwright'); const path = require('path');
     o.wenyao = countItem('nsb_wenyao'); window.FISH_FORCE = null; if (PANEL) { PANEL.locked = 0; closePanel(); }
     ok(o.fight && o.wenyao === 1, '文鰩魚沒拉竿或沒上來 ' + JSON.stringify({ f: o.fight, n: o.wenyao }));
     // ---------- 打：長右剝出長右肉（剝皮的真流程） ----------
+    for (let i = S.ents.length - 1; i >= 0; i--) if (S.ents[i].k === 'mon') S.ents.splice(i, 1);   // 旁邊的活獸會打斷剝皮
     keep(); const m = mkMon('zn_changyou', P.x, P.y, 999); m.hp = 0; m.dead = 1; m.cp = 1; m.deadT = S.t; S.ents.push(m); const sk0 = countItem('nsb_cymeat');
     try { skinAt(m, 1); } catch (e) { fail.push('剝皮出錯 ' + e.message); }
     o.skin = lastLog(); S.ents.splice(S.ents.indexOf(m), 1); ok(countItem('nsb_cymeat') > sk0, '長右沒剝出長右肉 ' + o.skin);
