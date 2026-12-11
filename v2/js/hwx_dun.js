@@ -726,9 +726,11 @@ Object.assign(WK_ON, {
   hwx_wq(e) { this.line = hwxWQ(e); }, hwx_give(e) { this.line = hwxGive(e); }, hwx_brace() { this.line = hwxBraceMake(); }, hwx_lamp() { this.line = hwxLampMake(); }
 });
 // 樓主：井底的結局之後，他說的話不同
+// 交談插話用自己的骰子（時間加次數的雜湊），不抽規則那條亂數：tests/lines.js 規定交談這一路抽規則亂數的次數不能因為多了情境話而變
+const hwxTR = () => h2(S.t, (hwxTR.n = (hwxTR.n | 0) + 1), 6599), hwxTP = (a) => a[Math.floor(hwxTR() * a.length)];
 { const TL0 = talkLine; talkLine = function (e) {
   const end = S && S.hwx && S.hwx.well && S.hwx.well.end;
-  if (end && e && e.def === 'ss3_lord' && !P.wanted && rnd() < .6) return end === 'rest' ? pick(['「你叫了他的名字？……我自己都忘了他叫什麼。」', '「季鳴的手，是我換的第一雙。謝謝你讓他歇著。」']) : pick(['「井底那個，你替我收拾了。……也好，他早就不認得我了。」', '「第一個換的人倒下了。我以為我會難過。」']);
+  if (end && e && e.def === 'ss3_lord' && !P.wanted && hwxTR() < .6) return end === 'rest' ? hwxTP(['「你叫了他的名字？……我自己都忘了他叫什麼。」', '「季鳴的手，是我換的第一雙。謝謝你讓他歇著。」']) : hwxTP(['「井底那個，你替我收拾了。……也好，他早就不認得我了。」', '「第一個換的人倒下了。我以為我會難過。」']);
   return TL0(e);
 }; }
 // 東西的用法：讀筆記、點銅鏡燈

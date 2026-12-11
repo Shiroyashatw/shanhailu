@@ -23,8 +23,8 @@ Object.assign(NSB_ITEMS, {
   nsb_xiang: { n: '頭香香包', t: 'valuable', v: 20, w: 0, gift: 8, desc: '開洋祭搶到頭香的人才有的紅香包，裡頭裝著那一爐的香灰。船家見了都讓三分。' }
 });
 for (const id of ['nsb_huadeng', 'nsb_qlamp', 'nsb_dscale', 'nsb_xiang']) { const I = NSB_ITEMS[id]; ITEMS[id] = Object.assign({ ic: id }, I); SHL_DATA.ITEMS[id] = { name: I.n, g: I.n[0], wt: I.w, type: I.t, desc: I.desc }; }
-ITEMS.nsb_yuanxiao = { n: '湯圓', t: 'food', v: 2, w: 0, ic: 'zn_candy', sat: 15, desc: '燈會的湯圓，芝麻餡，燙口。' };
-ITEMS.nsb_xiabing = { n: '蝦餅', t: 'food', v: 2, w: 0, ic: 'zy_scallop', sat: 18, desc: '開洋祭碼頭邊炸的蝦餅，又脆又鹹。' };
+ITEMS.nsb_yuanxiao = { n: '湯圓', t: 'food', v: 2, w: 0, ic: 'nsb_yuanxiao', sat: 15, desc: '燈會的湯圓，芝麻餡，燙口。' };
+ITEMS.nsb_xiabing = { n: '蝦餅', t: 'food', v: 2, w: 0, ic: 'nsb_xiabing', sat: 18, desc: '開洋祭碼頭邊炸的蝦餅，又脆又鹹。' };
 for (const id of ['nsb_yuanxiao', 'nsb_xiabing']) { SHL_DATA.ITEMS[id] = { name: ITEMS[id].n, g: ITEMS[id].n[0], wt: 0, type: 'food', desc: ITEMS[id].desc }; }
 const nsbFS = () => { const s = nsbS(); for (const [k, v] of [['rd', {}], ['drag', {}], ['race', {}]]) if (!s.fl[k]) s.fl[k] = v; return s.fl; };
 const nsbYear = () => flYear(S.t);

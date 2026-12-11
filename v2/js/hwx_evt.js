@@ -307,9 +307,9 @@ const hwxBits = (v) => { let n = 0; v = v || 0; while (v) { n += v & 1; v >>= 1;
 { const TL0 = talkLine; talkLine = function (e) {
   if (e && S && S.hwx) {
     const fl = S.hwx.ev.hwx_flee, hay = hwxEvAfter('hwx_haywire', 5);
-    if (e.def === 'ss3_old' && fl && fl.vil && rnd() < .5) return '「長屋門口那件……是我的舊腿。走了這麼遠回來。」他把白布掀開一角，又蓋上。';
-    if (e.def === 'ss3_lord' && fl && fl.back && rnd() < .3) return '「廢料場的料，一件都不能流出去。謝謝你。」';
-    if (e.def === 'qg_boss' && hay && !(hay.st && hay.st.done) && rnd() < .6) return pick(['「柱子的主發條，換下來一看，是斷的。斷了兩天，全城跟著亂。」', '「試機場那兩個壞木人，誰有空誰收。」']);
+    if (e.def === 'ss3_old' && fl && fl.vil && hwxTR() < .5) return '「長屋門口那件……是我的舊腿。走了這麼遠回來。」他把白布掀開一角，又蓋上。';
+    if (e.def === 'ss3_lord' && fl && fl.back && hwxTR() < .3) return '「廢料場的料，一件都不能流出去。謝謝你。」';
+    if (e.def === 'qg_boss' && hay && !(hay.st && hay.st.done) && hwxTR() < .6) return hwxTP(['「柱子的主發條，換下來一看，是斷的。斷了兩天，全城跟著亂。」', '「試機場那兩個壞木人，誰有空誰收。」']);
     if (e.def === 'qg_plan' && hwxOn('hwx_haywire') && !hwxEvSt('hwx_haywire').done) { hwxEvSt('hwx_haywire').clue = 1; return '「木人亂走，燈一明一滅——不是木人的毛病，是總閣大齒輪柱的主發條在打滑。誰帶個發條去換一下就好了。」'; }
     if (HWX_THUGS.includes(e.def) && hwxEvSt('hwx_feud').done === 'stole') return '「就是你！」';
   }

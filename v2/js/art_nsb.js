@@ -316,6 +316,11 @@ const NSB_ICON = {
   nsb_xiang: [['................', '......oooo......', '.....oRRRRo.....', '....oRYYYYRo....', '....oRRRRRRo....', '....oRYkkYRo....', '....oRYYYYRo....', '....oRYkkYRo....', '....oRYYYYRo....',
     '....oRRRRRRo....', '.....oooooo.....', '......o..o......', '.....YY..YY.....', '................', '................', '................'], { R: '#c83a2a', Y: '#f0c040', k: '#2a1a14' }],
   nsb_fakemap: [['................', '..oooooooooooo..', '.oPPPPPPPPPPPPo.', '.oPbbPPPPPrPPPo.', '.oPbPPPPPPPrPPo.', '.oPPPPgPPPPPrPo.', '.oPPPPggPPPPPPo.', '.oPPPPPPPPPPPPo.', '.oPPPPPPPPPPPPo.',
-    '.oPPPPPPPPPPPPo.', '..oooooooooooo..', '................', '................', '................', '................', '................'], { P: '#f0e8d0', b: '#8ab0d0', r: '#d86a5a', g: '#8ab07a' }]
+    '.oPPPPPPPPPPPPo.', '..oooooooooooo..', '................', '................', '................', '................', '................'], { P: '#f0e8d0', b: '#8ab0d0', r: '#d86a5a', g: '#8ab07a' }],
+  // 主線補：兩樣節攤吃食原本借別人的圖示（借來的鍵查不到，湯圓掉成通用替代圖）
+  nsb_yuanxiao: [['................', '................', '................', '....WW...WW.....', '...WWWW.WWWW....', '...WWwW.WWwW....', '..oooooooooooo..', '..oBBBBBBBBBBo..', '..oBbBBBBBBbBo..',
+    '...oBBBBBBBBo...', '....oBBBBBBo....', '.....oooooo.....', '................', '................', '................', '................'], { W: '#f4f0e4', w: '#c8c0b0', B: '#5a8ab0', b: '#8ab0d0' }],
+  nsb_xiabing: [['................', '................', '.....oooooo.....', '...ooYYYYYYoo...', '..oYYyYYRYYYYo..', '..oYYYYRRYyYYo..', '.oYyYYRRYYYYYYo.', '.oYYYYYYYYRYYYo.', '.oYYYyYYYRRYyYo.',
+    '..oYYYYYRRYYYo..', '..oYyYYYYYYYYo..', '...ooYYYYYYoo...', '.....oooooo.....', '................', '................', '................'], { Y: '#e8b050', y: '#c88a30', R: '#e86a5a' }]
 };
 for (const id in NSB_ICON) ICON_FIX[id] = () => fixPX(NSB_ICON[id][0].map(r => r.slice(0, 16)), Object.assign({ o: '#0d0c0a' }, NSB_ICON[id][1]));

@@ -267,9 +267,9 @@ const HWX_MKC = new WeakMap();
 }; }
 // 戴著面具：本地人把你當自己人
 { const TL0 = talkLine; talkLine = function (e) {
-  if (hwxSame() && e && e.k === 'npc' && DEF[e.def] && DEF[e.def].map === 'sanshen' && !P.wanted && rnd() < .7) {
+  if (hwxSame() && e && e.k === 'npc' && DEF[e.def] && DEF[e.def].map === 'sanshen' && !P.wanted && hwxTR() < .7) {
     const m = S.hwx && S.hwx.mask && countItem('hwx_mask');
-    return pick(m ? ['「今天大家都一樣，真好。」', '「你也來了。坐，喝碗白粥。」', '「戴上面具就不用想自己少了哪一塊。」', '「換過的、沒換過的，今天都一樣。」']
+    return hwxTP(m ? ['「今天大家都一樣，真好。」', '「你也來了。坐，喝碗白粥。」', '「戴上面具就不用想自己少了哪一塊。」', '「換過的、沒換過的，今天都一樣。」']
       : ['「外面的人？今天別盯著我們的臉看。」', '「今天我們不說自己是誰。」', '「面具在面具架那裡買。」']);
   }
   return TL0(e);
