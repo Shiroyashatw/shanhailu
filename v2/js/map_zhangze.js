@@ -71,16 +71,19 @@ SHOP_CASH[ZZ_SHOP] = 80;
 const ZZ_NPCS = (function () {
   const FL = SHL_DATA.FOLK.LINES, jl = (job) => [].concat(...Object.values(FL.job[job] || {}));
   return [
-    { id: 'zz_aiwife', n: '掛艾的老婦', role: '瘴口村', job: 'herb', temper: 'stingy', lvl: 3, per: 5, shop: ZZ_SHOP, brave: 1,
+    { id: 'zz_aiwife', n: '蒙阿蕎', role: '掛艾的老婦',  job: 'herb', temper: 'stingy', lvl: 3, per: 5, shop: ZZ_SHOP, brave: 1,
       look: { head: 'bun', hair: '#a8a296', skin: 1, body: 'dress', cloth: '#5a6a4a' }, pos: [59, 12], bed: [45, 14], sleep: [21, 5], sched: [[5, 59, 12, 0], [19, 47, 15, 1]],
-      lines: ['蒙面巾八兩一條，戴上了瘴氣吸進去少一半。', '艾我也收，別的藥草也收。', '柵外頭那股味道，聞慣了就聞不到了——聞不到才要命。', '霧起的日子別往南走，瘴氣比平常重一半。'].concat(jl('herb')) },
-    { id: 'zz_chief', n: '瘴口村村長', role: '瘴口村', job: 'drifter', temper: 'frank', lvl: 5, per: 6, lodge: 5,
+      lines: ['蒙面巾八兩一條，戴上了瘴氣吸進去少一半。', '艾我也收，別的藥草也收。', '柵外頭那股味，聞慣了就聞不到了。聞不到才要命。', '霧起的日子別往南走，瘴氣比平常重一半。', '瘴鱧艾湯十二兩一碗，進澤前喝。', '村長那人心軟，價錢都讓人砍光了。', '聞聞，這艾曬了三天，香吧？'],
+      warm: ['巾給你十兩，別說我讓了價。', '你身上的瘴味淡了，聞得出來。', '我男人也愛霧天出去，跟你一樣傻。'] },
+    { id: 'zz_chief', n: '覃老根', role: '瘴口村村長', job: 'drifter', temper: 'frank', lvl: 5, per: 6, lodge: 5,
       look: { head: 'beard', hair: '#8a847a', skin: 2, body: 'robe', cloth: '#6a5a44', trim: '#8a7860', pants: '#3a3630' }, pos: [57, 10], bed: [64, 5], sleep: [22, 5], sched: [[6, 57, 10, 2], [12, 61, 15, 1], [17, 57, 10, 2]],
-      lines: ['要過夜就睡我屋裡的通鋪，五兩。', '鎮西城的懸壺總社賣祛瘴丸，一顆頂四個時辰。', '東邊那座宅子，誰也別去敲門。', '南邊渡口的船，好幾年沒開了。'] },
-    { id: 'zz_smoker', n: '燻艾的村漢', role: '瘴口村', job: 'hunter', temper: 'quiet', lvl: 5, per: 5,
+      lines: ['要過夜就睡我屋裡的通鋪，五兩。', '鎮西城的懸壺總社賣祛瘴丸，一顆頂四個時辰。', '東邊那座宅子，誰也別去敲門。', '我們這村子，井要煮三遍才喝。', '我們這村子十一戶，走了四戶。', '石頭那孩子，整天往澤裡鑽。', '水生補船那筆錢，我借的。'],
+      warm: ['我們這村子，你算半個村裡人了。', '我們這村子缺人手，你要是肯留下……算了。', '石頭那孩子跟你提過想出去吧？我知道。'] },
+    { id: 'zz_smoker', n: '覃石頭', role: '燻艾的村漢', job: 'hunter', temper: 'quiet', lvl: 5, per: 5,
       look: { head: 'hat', hair: '#2a2622', skin: 2, body: 'tunic', cloth: '#4a5a4a', hat: '#a8955c', pants: '#3e3a2e', scarf: 1 }, pos: [60, 8], bed: [67, 14], sleep: [21, 5], sched: [[6, 60, 8, 1], [10, 53, 17, 2], [15, 60, 8, 1]],
-      lines: ['瘴蟾的窩在澤裡，泥堆上一圈黃卵的就是。', '蠱蟲成群地飛，聽見嗡嗡聲就往回走。', '亂葬崗那邊天一黑就有東西站起來。'].concat(jl('hunter')) },
-    { id: 'zz_ferry', n: '撐篙的老船工', role: '瘴澤渡', job: 'trader', temper: 'mild', lvl: 4, per: 5, tea: 1,
+      lines: ['瘴蟾的窩在澤裡，泥堆上一圈黃卵的就是。', '蠱蟲成群地飛，聽見嗡嗡聲就往回走。', '亂葬崗那邊天一黑就有東西站起來。', '泥上這是蟾的腳印，剛過去。', '蟾腿燻過才能吃。', '我爹不讓我出澤。'],
+      warm: ['跟我來。蟾窩，我帶你看。', '鎮西城什麼樣？你跟我說說。', '腿燻好了，拿兩條。'] },
+    { id: 'zz_ferry', n: '韋水生', role: '撐篙的老船工', job: 'trader', temper: 'mild', lvl: 4, per: 5, tea: 1,
       look: { head: 'hat', hair: '#9a948a', skin: 1, body: 'apron', cloth: '#5a5a4a', hat: '#a8955c' }, pos: [55, 71], bed: [50, 71], sleep: [21, 5], sched: [[5, 55, 71, 1]],
       lines: ['渡船要等對岸開。對岸不開，我這棚子就只賣茶。', '船底爛了一半，修好也沒人渡。', '對岸是誰的地盤？這幾年換了三回旗。', '喝碗茶吧，這口水是煮過三遍的。'] }
   ];

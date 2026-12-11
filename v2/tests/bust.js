@@ -79,9 +79,10 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     P.x = e.x; P.y = e.y + 1; e.st = 'n'; interactPanel(e);
     ok(!!document.querySelector('.rgs img.rgp'), '對話環上方沒有半身像'); headClose(); closePanel();
     charPanel(); PANEL.tab = 'chron'; renderPanel(); out.roster = document.querySelectorAll('.npc-seats img.npc-pt').length; ok(out.roster >= 6, '名冊沒有人頭：' + out.roster); closePanel();
-    const pj = S.ents.find(x => x.def === 'np_pijiang'); SEE_ALL = true; out.alt = tagText(pj); SEE_ALL = false;
+    const pj = S.ents.find(x => x.def === 'np_pijiang'), pn = DEF.np_pijiang.n; DEF.np_pijiang.n = DEF.np_pijiang.role;   // 皮匠第 36 批取了名（龐六），借他裝回沒名字的
+    SEE_ALL = true; out.alt = tagText(pj); SEE_ALL = false;
     ok(out.alt[0] === '皮匠' && out.alt[1] && out.alt[1] === lookDesc(pj), 'Alt 時沒名字的第二行不是樣子：' + out.alt);
-    ok(!tagText(pj)[1], '沒按 Alt 也寫了樣子');
+    ok(!tagText(pj)[1], '沒按 Alt 也寫了樣子'); DEF.np_pijiang.n = pn;
     return { fail, out };
   });
   console.log(JSON.stringify(r.out));

@@ -37,18 +37,22 @@ const FZ_NPCS = (function () {
   const FL = SHL_DATA.FOLK.LINES, jl = (job) => [].concat(...Object.values(FL.job[job] || {}));
   const hat = (cloth, hair, skin, o) => Object.assign({ head: 'hat', hair, skin, body: 'tunic', cloth, hat: '#a8955c', pants: '#3e3a2e' }, o);
   return [
-    { id: 'fz_keeper', n: '沼民寨主', role: '沼民水寨', job: 'trader', temper: 'stingy', lvl: 6, per: 5, shop: FZ_SHOP, brave: 1,
+    { id: 'fz_keeper', n: '郁長堤', role: '沼民寨主', job: 'trader', temper: 'stingy', lvl: 6, per: 5, shop: FZ_SHOP, brave: 1,
       look: hat('#5a6a4a', '#3a3028', 2, { head: 'beard' }), pos: [46, 42], bed: [44, 40], sleep: [22, 5], sched: [[5, 46, 42, 0]],
-      lines: ['解毒丸、蛭腺，就這兩樣。要不要？', '沼鐵我收，別的拿去灰窯鎮賣。', '棧道斷了三處，沒人肯修。', '標竿上那條紅布泡到水裡，就別往深處走。'].concat(jl('trader')) },
-    { id: 'fz_daughter', n: '寨主的女兒', role: '沼民水寨', job: 'herb', temper: 'mild', lvl: 3, per: 6, lodge: 6,
+      lines: ['解毒丸、蛭腺，就這兩樣。要不要？', '沼鐵我收，別的拿去灰窯鎮賣。', '棧道斷了三處，沒人肯修。', '標竿上那條紅布泡到水裡，就別往深處走。', '價錢不還。沼裡的東西，命換的。', '我那閨女心太好，白給人藥。'],
+      warm: ['你要的，我算你九成。別讓人知道。', '棧道的繩子，你幫過一回，我記著。', '寨裡的酒，你喝一碗再走。'] },
+    { id: 'fz_daughter', n: '郁荇', role: '寨主的女兒', job: 'herb', temper: 'mild', lvl: 3, per: 6, lodge: 6,
       look: { head: 'long', hair: '#2a2420', skin: 2, body: 'dress', cloth: '#6a7a5a' }, pos: [57, 44], bed: [62, 38], sleep: [21, 5], sched: [[6, 57, 44, 3], [18, 61, 39, 1]],
-      lines: ['腿上貼了蛭子別硬拔，拿火燎一下就掉了。', '起霧那幾天，深沼的泥脊上會冒出鬼面蕈。', '水別喝生的，寨裡的水都煮過。'].concat(jl('herb')) },
-    { id: 'fz_poler', n: '撐篙的沼民', role: '沼民水寨', job: 'hunter', temper: 'frank', lvl: 5, per: 6,
+      lines: ['腿上貼了蛭子別硬拔，拿火燎一下就掉了。', '起霧那幾天，深沼的泥脊上會冒出鬼面蕈。', '水別喝生的，寨裡的水都煮過。', '記得，鞋要綁緊，泥會吸鞋。', '烏三姑懂蠱，我偷偷學了一點。', '爹嘴硬，藥錢其實常給人免。'],
+      warm: ['記得來換藥，傷口別碰水。', '這包解毒的你拿著，別告訴我爹。', '你上回帶的話，烏三姑聽了。'] },
+    { id: 'fz_poler', n: '卞二', role: '撐篙的沼民', job: 'hunter', temper: 'frank', lvl: 5, per: 6,
       look: hat('#4a5a5a', '#2a2622', 1), pos: [55, 39], bed: [56, 50], sleep: [22, 5], sched: [[6, 54, 39, 2], [12, 66, 44, 1], [17, 55, 47, 2]],
-      lines: ['骨丘那邊晚上有東西爬出來，別一個人去。', '深沼的泥脊踩實了再走，踩空就上不來了。', '南邊那個洞口，封了比我爺爺的歲數還久。'].concat(jl('hunter')) },
-    { id: 'fz_netter', n: '補網的老婦', role: '沼民水寨', job: 'drifter', temper: 'timid', lvl: 2, per: 4,
+      lines: ['骨丘那邊晚上有東西爬出來，別一個人去。', '深沼的泥脊踩實了再走，踩空就上不來了。', '南邊那個洞口，封了比我爺爺的歲數還久。', '我爺爺一篙能撐過整片深沼。', '祁阿桑說我嘴大，我嘴是大，篙也長。', '打個賭？我閉著眼撐到骨丘。'],
+      warm: ['你膽子不小，跟我爺爺一樣。', '下回帶你撐一趟，不收錢。', '我爺爺說過，肯幫人的，沼不收。'] },
+    { id: 'fz_netter', n: '祁阿桑', role: '補網的老婦', job: 'drifter', temper: 'timid', lvl: 2, per: 4,
       look: { head: 'bun', hair: '#9a948a', skin: 1, body: 'dress', cloth: '#5a4a3a' }, pos: [67, 45], bed: [58, 50], sleep: [20, 6], sched: [[7, 67, 45, 1], [16, 58, 47, 2]],
-      lines: ['網裡撈上來的，十回有八回是骨頭。', '夜裡水上那些綠火，別跟著走。', '這沼底下埋的不是人，是比人大得多的東西。'] }
+      lines: ['網裡撈上來的，十回有八回是骨頭。', '夜裡水上那些綠火，別跟著走。', '這沼底下埋的不是人，是比人大得多的東西。', '小聲點……沼會聽見。', '卞二那張嘴，早晚把東西招來。', '這網破了，是蛭咬的。'],
+      warm: ['你衣裳破了，我給你補。小聲點。', '你身上乾淨，沼不找你。', '卞二那孩子，其實篙撐得穩。別跟他說。'] }
   ];
 })();
 for (const d of FZ_NPCS) { DEF[d.id] = d; AFF_GIFT[d.id] = d.shop ? ['antidote', 1] : GIFT_JOB[d.job] || GIFT_JOB.drifter; }
@@ -182,9 +186,10 @@ function fuzhaoTick(o) {
 }
 
 // 水寨竹樓借宿（舊版 sites_data.js FZ-06：6 兩一夜、照客棧的規矩不收兇名與通緝、睡法同通鋪不清侵蝕）：就地睡到天亮
+// 了了寨主的心事（xsa_heart.js）之後，在郁荇那裡借宿不收錢
 function fzLodge(e) {
   const no = lawRefuse(e); if (no) { log(no, 'npc'); return false; }
-  const c = lodgeCost(DEF[e.def].lodge); if (P.gold < c) { log('銀兩不足。', 'bad'); return false; }
+  const c = e.def === 'fz_daughter' && typeof heartSt === 'function' && heartSt('fz_keeper') === 'done' ? 0 : lodgeCost(DEF[e.def].lodge); if (P.gold < c) { log('銀兩不足。', 'bad'); return false; }
   P.gold -= c; log(`你付了 ${c} 兩，在竹樓的通鋪上找了個位子躺下。`, 'sys'); sleepUntilMorning({ bunk: 1 }); return true;
 }
 

@@ -42,10 +42,11 @@ const NH_RIM = [38, nhRimN(38)];   // 撿骨師清晨揹籃子去的裂口邊
 
 /* ---------- 撿骨師 ---------- */
 const NH_LOOK = { head: 'hood', hair: '#8a847a', skin: 1, body: 'robe', cloth: '#6e5a44', trim: '#8a7860', pants: '#3a3630' };
-const NH_PICKER = { id: 'np_bone', n: '撿骨師', role: '撿骨師營地', job: 'drifter', temper: 'quiet', lvl: 7, per: 6, shop: NH_SHOP, lodge: 6, brave: 1, look: NH_LOOK,
+const NH_PICKER = { id: 'np_bone', n: '計長生', role: '撿骨師', job: 'drifter', temper: 'quiet', lvl: 7, per: 6, shop: NH_SHOP, lodge: 6, brave: 1, look: NH_LOOK,
   pos: [72, 33], bed: NH_CAMP.bed, sleep: [21, 5],
   sched: [[5, NH_RIM[0], NH_RIM[1], 2], [9, 74, 33, 1]].concat(NH_CAMP.kneel.map(([x, y], i) => [11 + i, x, y, 0])).concat([[16, NH_CAMP.seat[0], NH_CAMP.seat[1], 0]]),
-  lines: SHL_LORE.NPC.np_bone.chat.slice() };
+  lines: SHL_LORE.NPC.np_bone.chat.concat(['三十七塊木牌，今天寫完二十塊。', '灰窯義莊的季長庚，送來的客我都收。', '別問我叫什麼。牌子上沒有我。']),
+  warm: ['你來。這塊牌，你幫我刻。刻深一點。', '四千一百二十。你那天撿回來的，算在裡頭。', '坐。不要數。今天我數就好。'] };
 DEF.np_bone = NH_PICKER; AFF_GIFT.np_bone = GIFT_JOB.drifter;
 const nhPicker = () => S.ents.find(e => e.def === 'np_bone' && !e.dead);
 // 畫面上的樣子：清晨揹籃子、中午跪著排骨頭、傍晚坐在火邊

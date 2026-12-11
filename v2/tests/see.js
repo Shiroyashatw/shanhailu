@@ -36,7 +36,8 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
 
     // 2. 名牌文字
     out.tq = tagText(qian); ok(out.tq.join('／') === '錢四海／天星分號掌櫃', '錢四海的名牌：' + out.tq);
-    const pj = S.ents.find(e => e.def === 'np_pijiang'); out.tp = tagText(pj); ok(out.tp[0] === '皮匠' && !out.tp[1], '沒名字的只寫職位：' + out.tp);
+    const pj = S.ents.find(e => e.def === 'np_pijiang'), pn = DEF.np_pijiang.n; DEF.np_pijiang.n = DEF.np_pijiang.role;   // 皮匠第 36 批取了名（龐六），借他裝回沒名字的
+    out.tp = tagText(pj); DEF.np_pijiang.n = pn; ok(out.tp[0] === '皮匠' && !out.tp[1], '沒名字的只寫職位：' + out.tp);
     ok(tagText(wolf).join() === '灰髯狼,', '野獸只寫名字：' + tagText(wolf));
     ok(S.ents.filter(e => e.k === 'npc' && !e.dead).every(e => tagText(e)[0]), '有人名牌是空的');
 

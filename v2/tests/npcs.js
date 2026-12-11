@@ -63,7 +63,7 @@ const SHOT = '/tmp/v2bb'; fs.mkdirSync(SHOT, { recursive: true });
     const g0 = S.npc.graves.length; P.x = 60; P.y = 50; toDawn();
     SHL_DATA.NPC.RATE = { field: 0, mid: 0, head: 0, street: 0 }; SHL_DATA.NPC.CAUSE = C0; SHL_DATA.NPC.AGE_MULT = N0.AGE_MULT;
     const gp = S.npc.graves[S.npc.graves.length - 1];
-    ok(S.npc.graves.length === g0 + 1 && gp.n === '皮匠' && gp.cause === 'old' && npc('np_pijiang').dead, '老皮匠沒病故立墳');
+    ok(S.npc.graves.length === g0 + 1 && gp.n === '龐六' && gp.cause === 'old' && npc('np_pijiang').dead, '老皮匠沒病故立墳');
     ok(S.npc.graves.filter(g => g.cause === 'old').length === 1, '不該死的人也死了');
     npcSync(); ok(OB[K(gp.x, gp.y)] === O.TOMB && graveText(graveAt(K(gp.x, gp.y))).includes('享年 95 歲'), '墳地上沒有那座墳');
     out.grave = graveText(gp);
