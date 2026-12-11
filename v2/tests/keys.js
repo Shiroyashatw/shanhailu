@@ -111,7 +111,7 @@ async function useItem(p, name, verb) {
     const DRAW = /\/(render|art_\w+|sound|panel_casino|audio_config|icons\w*)\.js:/;
     Math.random = function () { return DRAW.test((new Error().stack || '').split('\n')[2] || '') ? draw() : rule(); };
     window.NO_TUT = 1;   // 開新局的溪口村教學另有 keys5.js
-  }, +process.env.KEYS_SEED || 12347);   // 種子要挑開局榜上有「獵殺山豬」的：新內容多抽幾次亂數榜單就換一組（第 33 批從 12345 換成 12347）
+  }, +process.env.KEYS_SEED || 2024);   // 種子要挑開局榜上有「獵殺山豬」、打完附近有樹可撿柴的：新內容多抽幾次亂數榜單就換一組（第 33 批從 12345 換成 2024；4242 也過）
   p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
   await p.goto(URL); await p.waitForTimeout(800);
 
