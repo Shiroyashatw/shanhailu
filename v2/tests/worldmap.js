@@ -27,6 +27,13 @@ const SHOT = process.env.SHOT_DIR || '/tmp/claude-0/s/256272881378/scratchpad/wm
   ok(r.includes('wild+') && r.includes('guandao+') && r.includes('zhenxi+') && r.includes('xibei-') && r.includes('zhangze-'), '到鎮西城後 ' + r);
   r = await p.evaluate(() => { WM.LINKS.push(['zhangze', 'wild', '水路 8 小時']); const G = wmGraph(); WM.LINKS.pop(); return G.links.filter(l => l[3]).length; });
   ok(r === 1, '另外登記的水路沒畫出來');
+  // 打聽「更遠的地方」：隔一張圖以外、沒去過的；問到的在天下圖上暗著出現
+  r = await p.evaluate(() => { S.heard = {}; const e = S.ents.find(q => q.k === 'npc' && !q.dead && DEF[q.def] && DEF[q.def].shop);
+    const far = wmFar(3).map(x => x.id), L = tcFar(e), G = wmGraph();
+    return { far, t: L.map(x => x.t), go: L.some(x => x.go), heard: Object.keys(S.heard), dim: G.nodes.filter(n => !n.been).map(n => n.id), near: far.includes('xibei') || far.includes('guandao') }; });
+  ok(r.far.includes('danhu') && r.far.includes('heishui') && !r.near && !r.heard.includes('wild'), '遠方該是隔一張圖以外、沒去過的 ' + r.far + '｜' + r.heard);
+  ok(r.t.length >= 2 && r.t.every(t => /個時辰/.test(t)) && r.go && r.heard.length === r.t.length && r.heard.every(id => r.dim.includes(id)), '打聽遠方：' + JSON.stringify(r));
+  await p.evaluate(() => { S.heard = {}; });
   // 新五區都擺在圖上；全去過之後每一區都連得到，黑水渡走水路（虛線）
   r = await p.evaluate(() => { for (const id in WM.POS) if (MAPS[id]) S.maps[id] = S.maps[id] || { left: 0 }; const G = wmGraph(); return { n: G.nodes.map(n => n.id), l: G.links.map(l => l[0] + '>' + l[1] + (l[3] ? '~' : '')) }; });
   for (const id of ['danhu', 'qingqiu', 'miaoqun', 'kunlun', 'heishui']) ok(r.n.includes(id) && r.l.some(l => l.includes(id)), '天下圖上沒有 ' + id + ' 或沒連線');

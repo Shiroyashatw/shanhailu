@@ -197,6 +197,18 @@ function tcItem(e, id) {
   const a = MAPS[mapId()].areas.find(q => q[0] === x.a), gn = Object.values(GN).find(q => q.item === id);
   return { t: `「${n}？${x.a}有，${tcDir(P, { x: a[1], y: a[2] })}，找到了撞上去${gn && gn.kind === 'ore' ? '挖' : '採'}就是。」`, go: { a: x.a } };
 }
+// 更遠的地方：隔一張圖以外、還沒去過的（跑外頭的人、開店住店的人知道得遠）。問到的記進 S.heard，天下圖上會暗著出現
+function tcFar(e) {
+  if (typeof wmFar !== 'function' || !outdoors()) return [{ t: '「遠處的事我不清楚。」' }];
+  const k = tcKnow(e), L = wmFar(k.wild || k.shop || k.law ? 3 : 2).filter(x => !wmBeen(x.id)).sort((a, b) => a.hours - b.hours).slice(0, Math.max(2, k.place - 1));
+  if (!L.length) return [{ t: '「再遠的地方你都去過了，該我問你才對。」' }];
+  S.heard = S.heard || {};
+  return L.map(x => {
+    const M = MAPS[x.id], sp = (M.spec || []).filter(id => ITEMS[id]).slice(0, 2).map(id => ITEMS[id].n), ex = (MAPS[mapId()].exits || []).find(q => q.to === x.via);
+    S.heard[x.id] = 1;
+    return { t: `「${M.name}？先到${MAPS[x.via].name}再往前${x.water ? '，有一段要搭船' : ''}，前後約 ${x.hours} 個時辰。${sp.length ? `聽說那邊出${sp.join('、')}，帶回來好賣。` : ''}」`, go: ex ? { m: mapId(), x: ex.x, y: ex.y, n: '往' + MAPS[x.via].name } : null };
+  });
+}
 function tcNews(e) {
   const k = tcKnow(e), out = [], d = day();
   const ev = typeof evtNow === 'function' && evtNow(); if (ev) out.push({ t: `「大事：${evtDef(ev).tag(ev)}。」` });
@@ -211,7 +223,7 @@ function tcNews(e) {
 function tcAboutPanel(e) {
   openPanel({ live: 1, e, line: '「想打聽什麼？」', ans: [], mode: '',
     render() {
-      const top = [['place', '附近有什麼地方'], ['item', '哪裡找得到…'], ['news', '最近有什麼事']].map(([a, l]) => optHTML({ act: a, label: l, cls: this.mode === a ? 'on' : '' })).join('');
+      const top = [['place', '附近有什麼地方'], ['far', '更遠的地方'], ['item', '哪裡找得到…'], ['news', '最近有什麼事']].map(([a, l]) => optHTML({ act: a, label: l, cls: this.mode === a ? 'on' : '' })).join('');
       const items = this.mode === 'item' ? `<div class="opts">${Object.keys(tcGoods()).slice(0, 18).map(id => optHTML({ act: 'it', arg: id, label: ITEMS[id].n })).join('')}</div>` : '';
       const ans = this.ans.map((x, i) => `<div class="npc-row">${esc(x.t)}${x.go ? ` ${optHTML({ act: 'mark', arg: i, label: '標在地圖上' })}` : ''}</div>`).join('');
       return { title: '打聽', cls: 'wide tcask', body: `${whoHTML(e)}<p class="say">${hl(this.line)}</p><div class="opts">${top}${optHTML({ act: 'back', label: '返回' })}</div>${items}<div class="list">${ans}</div>` };
@@ -220,6 +232,7 @@ function tcAboutPanel(e) {
       place() { this.mode = 'place'; this.show(tcPlaces(e)); },
       item() { this.mode = 'item'; this.ans = []; this.line = '「你要找什麼？」'; },
       it(id) { this.show([tcItem(e, id)]); },
+      far() { this.mode = 'far'; this.show(tcFar(e)); },
       news() { this.mode = 'news'; this.show(tcNews(e)); },
       mark(i) { const x = this.ans[+i]; if (x && x.go) gdSetTgt(x.go); },
       back() { interactPanel(e, '……'); }
@@ -233,7 +246,7 @@ function tcAboutPanel(e) {
 document.head.insertAdjacentHTML('beforeend', '<style>.tcask .npc-row { display: flex; align-items: center; gap: 8px; justify-content: space-between; } .tcask .npc-row .opt { flex: none; padding: 2px 8px; } .tcask .opt.on { border-color: var(--accent); color: var(--accent); }</style>');
 WK_TALK.push((e) => {
   if (isHostile(e) || e.follow || isKid(e) || e.down || S.tut) return [];   // 新手村裡不打聽：答案是照灰窯鎮算的
-  const o = [{ act: 'tc_q', label: '打聽', extra: '地方・東西・最近的事' }];
+  const o = [{ act: 'tc_q', label: '打聽', extra: '地方・遠方・東西・最近的事' }];
   const ts = tcOf(e); if (ts.length) o.unshift({ act: 'tc_ask', label: '請教', extra: ts.map(id => GW[id].t).join('・') });
   return o;
 });

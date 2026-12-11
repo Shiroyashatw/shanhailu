@@ -3,12 +3,22 @@
    位置是手擺的格子（欄, 列）；沒擺的圖不畫。牌子的框色是大區（farprice.js 的 regionOf）。 */
 const WM = {
   POS: { danhu: [2, 0], zhenbei: [3.2, 0], kunlun: [1, 1], xibei: [2, 1], front: [1, 2.3], zhenxi: [2, 2], guandao: [3, 2], wild: [4, 2], miaoqun: [5.1, 2], fusang: [6.2, 2],
-    zhangze: [1.5, 3], nanhuang: [3.4, 3], fuzhao: [4.6, 3], heishui: [1, 4], qingqiu: [2.5, 4], ganyuan: [3.7, 4.3], qigong: [0.7, 5], yanzhou: [2.5, 5], xikou: [5.3, 0.9], xishan: [5.3, 0.1] },
+    zhangze: [1.5, 3], nanhuang: [3.4, 3], fuzhao: [4.6, 3], heishui: [1, 4], qingqiu: [2.5, 4], ganyuan: [3.9, 4], qigong: [0.7, 5], yanzhou: [2.5, 5], xikou: [5.3, 0.9], xishan: [5.3, 0.1] },
   COL: { xishan: '#c9a45a', beishan: '#9fc4dc', nanshan: '#e07a52', dongshan: '#8fb48a', kunlun: '#c2506a', haine: '#56a3a8', haiwai: '#b08ad0' },
   LINKS: [],
 };
 const wmBeen = (id) => id === mapId() || !!(S.maps && S.maps[id]);
 // 畫得出來的牌子：{ id, x, y, been }；links：[甲, 乙, 字, 虛線]（兩頭都有牌子、至少一頭去過）
+const wmHeard = (id) => !!(S.heard && S.heard[id]);
+// 從這張圖往外數：隔一張圖以外、最多隔 max 張的地方（陸路照出口、水路照通了的航線），附總路程與第一步往哪走
+function wmFar(max) {
+  const adj = {}, add = (a, b, h, w) => (adj[a] = adj[a] || []).push([b, h, w]);
+  for (const id in MAPS) for (const e of MAPS[id].exits || []) if (MAPS[e.to] && MAPS[e.to].out) add(id, e.to, e.hours, 0);
+  if (typeof FERRY_LEGS !== 'undefined') for (const k in FERRY_LEGS) { const [x, y] = k.split('-').map(q => FERRY_STOPS[q]); if (x && y && !x.shut && !y.shut && x.map !== y.map) { add(x.map, y.map, FERRY_LEGS[k][1], 1); add(y.map, x.map, FERRY_LEGS[k][1], 1); } }
+  const seen = new Set([mapId()]), out = []; let cur = [[mapId(), 0, null, 0]];
+  for (let d = 1; d <= max; d++) { const nx = []; for (const [id, h, via, w] of cur) for (const [to, hh, ww] of adj[id] || []) if (!seen.has(to)) { seen.add(to); const o = [to, h + hh, via || to, w || ww]; nx.push(o); if (d >= 2) out.push({ id: to, hours: o[1], via: o[2], water: o[3] }); } cur = nx; }
+  return out;
+}
 function wmGraph() {
   const ids = Object.keys(WM.POS).filter(id => MAPS[id] && MAPS[id].out), raw = [];
   for (const a of ids) for (const e of MAPS[a].exits || []) if (WM.POS[e.to] && !raw.some(l => l[0] === e.to && l[1] === a)) raw.push([a, e.to, `${e.hours} 小時`, 0]);
@@ -16,6 +26,8 @@ function wmGraph() {
   if (typeof FERRY_LEGS !== 'undefined') for (const k in FERRY_LEGS) { const [x, y] = k.split('-').map(s => FERRY_STOPS[s]); if (x && y && !x.shut && !y.shut && x.map !== y.map) water.push([x.map, y.map, `水路 ${FERRY_LEGS[k][1]} 小時`]); }
   for (const [a, b, t] of water) if (WM.POS[a] && WM.POS[b]) raw.push([a, b, t, 1]);
   const links = raw.filter(l => wmBeen(l[0]) || wmBeen(l[1])), show = new Set(ids.filter(wmBeen)); for (const l of links) { show.add(l[0]); show.add(l[1]); }
+  // 打聽來的遠方（S.heard，teach.js tcFar）：也畫成暗的，接得上已經畫出來的就連線
+  for (const l of raw) if (!links.includes(l) && (wmHeard(l[0]) || wmHeard(l[1])) && (show.has(l[0]) || wmHeard(l[0])) && (show.has(l[1]) || wmHeard(l[1]))) { links.push(l); show.add(l[0]); show.add(l[1]); }
   return { nodes: [...show].map(id => ({ id, x: (WM.POS[id][0] - .6) * 104 + 48, y: WM.POS[id][1] * 76 + 44, been: wmBeen(id) })), links };
 }
 function worldMapURL() {
