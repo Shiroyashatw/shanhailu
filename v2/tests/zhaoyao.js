@@ -39,7 +39,7 @@ const SHOT = process.argv[2];
     // 2. 圖：十四個人、大區、特產有圖示、地點名、第一次來記見聞、屋子、西緣的路
     const ids = S.ents.filter(e => e.k === 'npc' && /^zy_/.test(e.def)).map(e => e.def);
     out.npcs = ids.length; ok(ids.length === 14, '招搖鎮的人數不對 ' + ids);
-    const M = MAPS.zhaoyao; ok(M.region === 'nanshan' && M.exits.length === 0 && M.spec.length === 7 && M.spec[0] === 'zy_gui', '圖的設定不對');
+    const M = MAPS.zhaoyao; ok(M.region === 'nanshan' && M.exits.length === 1 && M.exits[0].to === 'zhennan' && M.spec.length === 7 && M.spec[0] === 'zy_gui', '圖的設定不對');
     const all = ['zy_gui', 'zy_wine', 'zy_zhuyu', 'zy_migu', 'zy_salt', 'zy_scallop', 'zy_shell', 'zy_mane', 'zy_copper', 'zy_hook', 'zy_sachet'];
     for (const id of all) ok(ITEMS[id] && ITEMS[id].ic && SHL_ICONS.raw(ITEMS[id].ic), id + ' 沒有圖示');
     out.region = [[90, 44], [60, 41], [79, 63], [12, 12], [25, 14], [34, 18], [40, 7], [80, 13], [30, 25], [52, 70]].map(([x, y]) => regionName(x, y).split('・')[1] || regionName(x, y));
@@ -152,6 +152,9 @@ const SHOT = process.argv[2];
     ok(acts(hstar).includes('zy_take'), '黑水的天星管事頭上沒有取貨');
     zyShipTake('heishui'); ok(countItem('zy_salt') === 6 && S.zy.ship.length === 1, '在黑水渡取不到託運的鹽 ' + countItem('zy_salt'));
     at(7, 'clear'); ok(ferryGo('hs', 'zy') && mapId() === 'zhaoyao', '搭不回招搖');
+    // 陸路：西緣 ↔ 鎮南城南門，來回各 6 小時（主線接的）
+    { const t0 = S.t; exitGo(exitAt(0, 40)); ok(mapId() === 'zhennan' && S.t - t0 >= 360 && P.x === 56 && P.y >= MH - 3, '走不到鎮南城南門 ' + [mapId(), P.x, P.y]);
+      exitGo(exitAt(56, MH - 1)); ok(mapId() === 'zhaoyao' && P.x <= 2 && P.y === 40, '從鎮南城回不來 ' + [mapId(), P.x, P.y]); }
     window.FERRY_FORCE = null; peace(); go(54, 47); save();
     return { fail, out };
   });

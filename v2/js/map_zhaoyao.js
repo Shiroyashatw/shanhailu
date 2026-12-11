@@ -1,6 +1,6 @@
 'use strict';
 /* V2-TB 南山・招搖鎮（圖代號 zhaoyao，大區 nanshan）：南山沿海的貿易港，船桅如林；鎮後就是山海經第一座山——招搖之山（桂、祝餘、迷穀、狌狌）。
- * 從黑水渡的南渡搭海船約十二個時辰到招搖港（ferry.js 的渡口），再搭回去；西緣 (0,40) 一條路鋪到圖邊、立「往鎮南城」的路牌（出口等鎮南城做好再接）。
+ * 從黑水渡的南渡搭海船約十二個時辰到招搖港（ferry.js 的渡口），再搭回去；西緣 (0,40) 一條路鋪到圖邊、立「往鎮南城」的路牌（出口接鎮南城南門，6 小時）。
  * 地點：招搖港（長棧橋、大船、吊貨架、魚市、朱雀軍的稅關）、招搖鎮（聚落：行情牌樓、天星貨棧、船行、桂酒香料鋪、客店、招搖驛）、
  *   後碼頭倉房（白天鎖著，晚潮後是南山鬼市）、招搖山（桂林、祝餘草坡、迷穀林與林口、鹿蜀谷、望海石）、長右村（漁網、曬魚架、曬鹽盤）、南灘（旋龜）。
  * 招牌：跑船做買賣——行情牌樓（各大區特產今天在這裡的收價：farprice 的價差 × 牌樓的 1.2 × 每天各區浮動）、天星託運（貨託給商船，隔幾天到黑水渡、奇肱國的天星管事那裡取）、
@@ -135,7 +135,7 @@ const ZY_NPCS = (function () {
     p('zy_qgx', '奇肱來的客商', '奇肱客商', 'trader', 'mild', { qgx: 'arm', look: { head: 'topknot', hair: '#3a3028', skin: 1, body: 'apron', cloth: '#6a4a32', pants: '#3a3430', hand: 'fan' }, pos: [68, 41], bed: [53, 49], sleep: [22, 6], sched: [[6, 68, 41, 2], [12, 82, 44, 2], [17, 66, 41, 1]],
       lines: ['我們島上的齒輪，在這裡也有人收。', '我會說你們的話，學了三年。'] }),
     p('zy_post', '招搖驛的驛丞', '驛丞', 'trader', 'mild', { look: { head: 'cap', hat: '#2a2a2a', hair: '#222', skin: 1, body: 'gown', cloth: '#5a6a5a', hand: 'flag' }, pos: [43, 35], bed: [45, 34], sleep: [22, 6], sched: [[6, 43, 35, 1]],
-      lines: ['驛馬往鎮南城的路還沒修好。', '公文從北門出，海上的信從船行走。'] })
+      lines: ['往鎮南城的官道通了，走路六個時辰。', '公文走官道，海上的信從船行走。'] })
   ];
 })();
 for (const d of ZY_NPCS) { DEF[d.id] = d; AFF_GIFT[d.id] = GIFT_JOB[d.job] || GIFT_JOB.drifter; }
@@ -461,7 +461,7 @@ function buildZhaoyao() {
   wide(55, 36, O.ZY_BOARD, 0, 3);
   wide(40, 30, O.ZY_STABLE, 0, 3);
   sign(59, 39, '「招搖鎮」\n東：港、魚市、稅關、渡船（往黑水）\n北：長右村；西北：招搖山（祝餘、迷穀林、望海石）\n南：天星貨棧、後碼頭倉房\n西：往鎮南城');
-  sign(2, 39, '「往鎮南城」\n沿海的官道往西北。\n（路還沒修通，驛丞說再等等。）');
+  sign(2, 39, '「往鎮南城」\n沿海的官道往西北，約 6 個時辰。\n朱雀軍的治所，夜裡才熱鬧。');
   for (const [x, y] of [[50, 39], [60, 39], [70, 39], [77, 42], [86, 41], [80, 43], [50, 42], [66, 42], [52, 30], [77, 55], [88, 40], [84, 58]]) if (free(x, y)) put(x, y, O.ZY_LAMP);
   // 招搖山：桂樹撒滿林子；迷穀林是密密的迷穀樹，挖一條彎路到鹿蜀谷；狌狌石、望海石
   rect(0, 0, 54, 30, (x, y) => { const k = K(x, y); if (GR[k] !== G.ZY_FOREST || OB[k] || ROAD[k]) return; const h = h2(x, y, 3896); if (h < .14) put(x, y, O.ZY_GUI, (h2(x, y, 3897) * 3) | 0); else if (h < .18) put(x, y, O.ZY_ROCK, (h2(x, y, 3898) * 2) | 0); });
@@ -491,6 +491,7 @@ function buildZhaoyao() {
   placeNodes(ZY_ENTRY);
   LIGHTS.length = 0;
   for (let k = 0; k < MW * MH; k++) { const o = OB[k]; if (o && ODEF[o].l) LIGHTS.push({ x: k % MW, y: (k / MW) | 0, r: ODEF[o].l, o }); }
+  exitPlace('zhaoyao');
 }
 
 /* ---------- 渡口：黑水南渡開船，招搖港來回 ---------- */
@@ -517,7 +518,7 @@ MAPS.zhaoyao = {
   out: 1, name: '招搖鎮', region: 'nanshan', entry: ZY_ENTRY, wx: 'zhaoyao', cold: -1,
   desc: '南山海邊的港，船桅如林。鎮後是招搖之山：滿山的桂，吃了不餓的祝餘，帶著不迷路的迷穀。',
   dawn: '天亮了。海霧從港口退出去，一根根船桅露出來，魚市的吆喝聲順著石階往上傳。',
-  areas: ZY_AREAS, lairs: ZY_LAIRS, layout: ZY_LAYOUT, exits: [],
+  areas: ZY_AREAS, lairs: ZY_LAIRS, layout: ZY_LAYOUT, exits: [{ to: 'zhennan', x: 0, y: 40, hours: 6 }],
   marks: [['行情牌樓', 56, 34], ['天星貨棧', 67, 53], ['客店', 54, 52], ['船行', 73, 31], ['稅關', 82, 31], ['魚市', 83, 55], ['驛', 43, 28], ['鬼市', 78, 67], ['狌狌石', 34, 28], ['往鎮南城', 4, 37]],
   spec: ['zy_gui', 'zy_wine', 'zy_zhuyu', 'zy_migu', 'zy_salt', 'zy_scallop', 'zy_shell'],
   ground: zhaoyaoGround, fx: zhaoyaoFx, tick: zhaoyaoTick, build: buildZhaoyao,
@@ -528,7 +529,7 @@ MAPS.zhaoyao = {
 HELP_LEAD['招搖鎮'] = '南山海邊的貿易港：從黑水南渡搭海船來。看行情牌樓賣外地貨、託天星運貨、上招搖山採祝餘與迷穀花、晚潮逛鬼市、引狌狌、找鹿蜀。';
 { const HP0 = helpPages; helpPages = function () {
   const p = HP0(); p.push(['招搖鎮', kv([
-    ['怎麼去', `黑水渡南邊的黑水南渡搭海船，約 ${FERRY_LEGS['hs-zy'][1]} 個時辰、${FERRY_LEGS['hs-zy'][0]} 兩，到招搖港；${FERRY_CFG.hours[0]}–${FERRY_CFG.hours[1]} 點開船。西邊的官道往鎮南城還沒通`],
+    ['怎麼去', `黑水渡南邊的黑水南渡搭海船，約 ${FERRY_LEGS['hs-zy'][1]} 個時辰、${FERRY_LEGS['hs-zy'][0]} 兩，到招搖港；${FERRY_CFG.hours[0]}–${FERRY_CFG.hours[1]} 點開船。西邊的官道走到鎮南城南門，約 6 個時辰`],
     ['行情牌樓', `鎮中央的大牌：各大區特產今天在這裡的收價（比別處多 ${Math.round((ZYC.board - 1) * 100)}%，每天每區再上下浮動；離產地越遠越值錢）。找唱價的范老三賣，只收外地的特產`],
     ['天星託運', '天星貨棧的沈掌櫃：挑好貨、付運費，黑水渡三天、奇肱國五天到，去那邊天星的管事取。最多三批在路上；裝備、贓物不託'],
     ['祝餘、迷穀', `祝餘草坡一天只長幾株，吃一株一整天不餓；老石頭收 ${ZYC.herb.n} 株換 ${ZYC.herb.pay} 兩。迷穀花長在迷穀林口：帶著它，迷穀林不會把你轉回林口，大霧、暴雪也不迷路`],
