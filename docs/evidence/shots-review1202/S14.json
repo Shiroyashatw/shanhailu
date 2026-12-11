@@ -1,0 +1,70 @@
+{
+  "item": "S14",
+  "env": {
+    "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+    "webdriver": false,
+    "cores": 4,
+    "dpr": 1,
+    "viewport": [
+      1280,
+      720
+    ],
+    "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "search": "?seed=20261202&fresh=1&origin=drifter"
+  },
+  "note": "剛開局（只認識破曉軍團、天星商會、鴉衛 3 個）。點左欄「勢力 3　點開看全部」打開勢力頁；預設分頁「往來」，另一個分頁「勢力總覽」。",
+  "tabs": [
+    "往來 3",
+    "勢力總覽 65"
+  ],
+  "defaultTab": {
+    "tab": "rep",
+    "factionCardsListed": 3,
+    "names": [
+      "破曉軍團　聲望 0",
+      "天星商會　聲望 0",
+      "鴉衛　聲望 0"
+    ],
+    "unknownHintText": "還有 2 個勢力你還不知道。多聽、多看、多探查。",
+    "uncontactedListedByName": false,
+    "file": "S14_factions_default.png"
+  },
+  "allTab": {
+    "rowsListed": 65,
+    "groups": [
+      "大勢力 9",
+      "中勢力 21",
+      "小勢力 35"
+    ],
+    "rowsWithReputation": 5,
+    "uncontactedShownWithFullNameAndDesc": 60,
+    "first8": [
+      "中立 四象軍 四座軍、四種脾氣，名義上同盟，實際各據一山。",
+      "正派 破曉軍團 亡國殘兵、傭兵、冒險者拼成的護民軍，旗是三面舊旗縫成。 聲望 0",
+      "中立 天星商會 天裂前就壟斷經濟，一張貨單走遍天下，沒寫經過哪一道關。 聲望 0",
+      "偏正 鴉衛 賣情報、查異象的暗樁網，自稱三青鳥使者之後。 聲望 0",
+      "邪 拜裂教 不拜十二神，拜裂口；沉淵祭窟的火盆一直有炭。 聲望 0",
+      "偏邪 黑水盟 守規矩的黑市：一單一認，錢貨兩清。",
+      "中立 天工盟 射日宗、千機閣、換骨樓三個機關門派的聯盟：弓、機、身各出一技。",
+      "正派 萬神教 天裂後的新教，信奉各路神明，講「立格」：人扶人，就替神明立一分格。"
+    ],
+    "rowFont": "12px",
+    "descFont": "11px",
+    "file": "S14_factions_all.png"
+  },
+  "detailOfUncontacted": {
+    "id": "fdet-sixiang",
+    "rows": [
+      "立場 中立・領土型・大勢力",
+      "附屬 白虎軍、朱雀軍、玄武軍、青龍軍",
+      "地盤或據點 四山各一軍、各一座鎮城（鎮西城、鎮南城、鎮北城、鎮東城）；灰窯原官道帶屬白虎軍",
+      "營生 收稅、養兵、屯田、守關",
+      "友好 萬神教（青龍軍友好）",
+      "合作／競爭 天工盟（買砲台與弩）",
+      "暗中往來 天星商會（暗中勾結（貨過關不查））、黑水盟（暗收保護費）",
+      "敵對 破曉軍團（互相提防（稅對護民））",
+      "玩家往來 領軍帖過關、接軍中差事、投軍；犯法時被該軍通緝。"
+    ],
+    "file": "S14_faction_detail_uncontacted.png"
+  }
+}

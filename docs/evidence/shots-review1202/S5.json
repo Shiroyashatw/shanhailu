@@ -1,0 +1,2707 @@
+{
+  "item": "S5",
+  "note": "灰窯鎮→赤石廢礦（3 段，3 小時，過路費 3 兩）。選單「趕路演出」＝完整（預設值；S5_menu_trip_mode.png）。時間 0＝按下「前往」（btn-travel 的 click 事件），之後每個 rAF 取樣。totalMs＝按下到趕路演出結束（SHL_TRIP.playing() 變 false；有事件時是事件後走完剩下的路才算）；firstStopMs＝第一次停下（遇事／抵達）；bangMs／eventCardMs＝「！」（.trip-bang.on）／事件卡（[data-testid=event]）第一次出現；rightColumn.*.firstShowsFinalMs＝右欄那個數值第一次顯示成終點值的時刻（beforeClick＝按下前的值、atClickFrame＝按下後第一幀的值）。",
+  "full": {
+    "key": "full",
+    "seed": 20261202,
+    "wx": "（照種子，晴）",
+    "menuTripMode": "趕路演出：完整",
+    "tripMode": "full",
+    "weather": " 晴",
+    "departBar": "赤石廢礦 經 野徑岔口・過路費 3 兩 路程 3 小時 飽食 −12 疲累 +9 風險 中 腳程 輕快 ×1.00 前往",
+    "clipFrom": 10.269,
+    "afterFirstStop": {
+      "scene": "wild",
+      "loc": "chishi",
+      "event": null,
+      "opts": []
+    },
+    "clipTo": 15.732,
+    "m": {
+      "frames": 236,
+      "firstFrameAfterClickMs": 27,
+      "walkStartMs": 27,
+      "firstStopMs": 4680,
+      "totalMs": 4680,
+      "bangMs": null,
+      "eventCardMs": null,
+      "bangToCardMs": null,
+      "bangAtRouteFrac": null,
+      "rightColumn": {
+        "loc": {
+          "beforeClick": "灰窯鎮",
+          "atClickFrame": "赤石廢礦",
+          "final": "赤石廢礦",
+          "firstShowsFinalMs": 27,
+          "changes": 0,
+          "firstChanges": [],
+          "lastChange": null
+        },
+        "clock": {
+          "beforeClick": "第 1 日・白天 08:00 晴",
+          "atClickFrame": "第 1 日・白天 11:00 晴",
+          "final": "第 1 日・白天 11:00 晴",
+          "firstShowsFinalMs": 27,
+          "changes": 181,
+          "firstChanges": [
+            [
+              42,
+              "第 1 日・白天 08:00 晴"
+            ],
+            [
+              60,
+              "第 1 日・白天 08:01 晴"
+            ],
+            [
+              73,
+              "第 1 日・白天 08:02 晴"
+            ]
+          ],
+          "lastChange": [
+            4680,
+            "第 1 日・白天 11:00 晴"
+          ]
+        },
+        "phase": {
+          "beforeClick": "白天",
+          "atClickFrame": "白天",
+          "final": "白天",
+          "firstShowsFinalMs": 27,
+          "changes": 0,
+          "firstChanges": [],
+          "lastChange": null
+        },
+        "hp": {
+          "beforeClick": "80/80",
+          "atClickFrame": "80/80",
+          "final": "80/80",
+          "firstShowsFinalMs": 27,
+          "changes": 0,
+          "firstChanges": [],
+          "lastChange": null
+        },
+        "food": {
+          "beforeClick": "80/100",
+          "atClickFrame": "68/100",
+          "final": "68/100",
+          "firstShowsFinalMs": 27,
+          "changes": 0,
+          "firstChanges": [],
+          "lastChange": null
+        },
+        "fat": {
+          "beforeClick": "10/100",
+          "atClickFrame": "19/100",
+          "final": "19/100",
+          "firstShowsFinalMs": 27,
+          "changes": 0,
+          "firstChanges": [],
+          "lastChange": null
+        },
+        "silver": {
+          "beforeClick": "60",
+          "atClickFrame": "57",
+          "final": "57",
+          "firstShowsFinalMs": 27,
+          "changes": 0,
+          "firstChanges": [],
+          "lastChange": null
+        },
+        "date": {
+          "beforeClick": "元年春",
+          "atClickFrame": "元年春",
+          "final": "元年春",
+          "firstShowsFinalMs": 27,
+          "changes": 0,
+          "firstChanges": [],
+          "lastChange": null
+        }
+      },
+      "maxFrameGapMs": 1356,
+      "maxFrameGapAtMs": 3324,
+      "maxFrameGapWhile": "趕路結束、換成到達畫面的那一幀",
+      "longFramesOver50ms": 3
+    },
+    "log": [
+      "點建築進去辦事，點路人交談。離鎮後每個地點都能探查。",
+      "過卡繳了過路費 3 兩（岔口路障）。",
+      "自灰窯鎮出發，經野徑岔口，3 小時後抵達赤石廢礦。",
+      "岩壁是紅的，像是燒過。坑口的支架歪了一半，地上丟著斷掉的鎬和一隻鞋。你往裡走了幾步，頭頂有細灰落下來。"
+    ],
+    "trip": {
+      "from": "huiyao",
+      "to": "chishi",
+      "hours": 3,
+      "t0": 480,
+      "t1": 660,
+      "segments": 3
+    },
+    "samples": [
+      {
+        "t": 27,
+        "play": true,
+        "s": 0,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 11:00 晴",
+        "food": "68/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 123,
+        "play": true,
+        "s": 0.026,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 08:05 晴",
+        "food": "68/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 223,
+        "play": true,
+        "s": 0.057,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 08:10 晴",
+        "food": "68/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 323,
+        "play": true,
+        "s": 0.087,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 08:16 晴",
+        "food": "68/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 423,
+        "play": true,
+        "s": 0.117,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 08:21 晴",
+        "food": "68/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 524,
+        "play": true,
+        "s": 0.148,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 08:27 晴",
+        "food": "68/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 623,
+        "play": true,
+        "s": 0.178,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 08:32 晴",
+        "food": "68/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 723,
+        "play": true,
+        "s": 0.208,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 08:37 晴",
+        "food": "68/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 823,
+        "play": true,
+        "s": 0.238,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 08:43 晴",
+        "food": "68/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 923,
+        "play": true,
+        "s": 0.269,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 08:48 晴",
+        "food": "68/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 1023,
+        "play": true,
+        "s": 0.299,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 08:54 晴",
+        "food": "68/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 1123,
+        "play": true,
+        "s": 0.329,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 08:59 晴",
+        "food": "68/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 1224,
+        "play": true,
+        "s": 0.36,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 09:05 晴",
+        "food": "68/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 1323,
+        "play": true,
+        "s": 0.39,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 09:10 晴",
+        "food": "68/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 1424,
+        "play": true,
+        "s": 0.42,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 09:16 晴",
+        "food": "68/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 1524,
+        "play": true,
+        "s": 0.451,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 09:21 晴",
+        "food": "68/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 1623,
+        "play": true,
+        "s": 0.481,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 09:27 晴",
+        "food": "68/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 1723,
+        "play": true,
+        "s": 0.511,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 09:32 晴",
+        "food": "68/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 1823,
+        "play": true,
+        "s": 0.542,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 09:37 晴",
+        "food": "68/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 1923,
+        "play": true,
+        "s": 0.572,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 09:43 晴",
+        "food": "68/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 2024,
+        "play": true,
+        "s": 0.602,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 09:48 晴",
+        "food": "68/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 2123,
+        "play": true,
+        "s": 0.632,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 09:54 晴",
+        "food": "68/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 2223,
+        "play": true,
+        "s": 0.663,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 09:59 晴",
+        "food": "68/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 2323,
+        "play": true,
+        "s": 0.693,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 10:05 晴",
+        "food": "68/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 2423,
+        "play": true,
+        "s": 0.723,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 10:10 晴",
+        "food": "68/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 2523,
+        "play": true,
+        "s": 0.754,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 10:16 晴",
+        "food": "68/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 2630,
+        "play": true,
+        "s": 0.784,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 10:21 晴",
+        "food": "68/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 2723,
+        "play": true,
+        "s": 0.814,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 10:27 晴",
+        "food": "68/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 2823,
+        "play": true,
+        "s": 0.845,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 10:32 晴",
+        "food": "68/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 2924,
+        "play": true,
+        "s": 0.875,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 10:37 晴",
+        "food": "68/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 3024,
+        "play": true,
+        "s": 0.905,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 10:43 晴",
+        "food": "68/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 3123,
+        "play": true,
+        "s": 0.935,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 10:48 晴",
+        "food": "68/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 3223,
+        "play": true,
+        "s": 0.966,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 10:54 晴",
+        "food": "68/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 3324,
+        "play": true,
+        "s": 0.996,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 10:59 晴",
+        "food": "68/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 4680,
+        "play": false,
+        "s": null,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 11:00 晴",
+        "food": "68/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 4924,
+        "play": false,
+        "s": null,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 11:00 晴",
+        "food": "68/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 5040,
+        "play": false,
+        "s": null,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 11:00 晴",
+        "food": "68/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 5140,
+        "play": false,
+        "s": null,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 11:00 晴",
+        "food": "68/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 5240,
+        "play": false,
+        "s": null,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 11:00 晴",
+        "food": "68/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 5340,
+        "play": false,
+        "s": null,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 11:00 晴",
+        "food": "68/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 5439,
+        "play": false,
+        "s": null,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 11:00 晴",
+        "food": "68/100",
+        "loc": "赤石廢礦"
+      }
+    ],
+    "video": {
+      "file": "S5_trip_full.mp4",
+      "bytes": 244314,
+      "seconds": 6.3
+    }
+  },
+  "event": {
+    "key": "event",
+    "seed": 20261203,
+    "wx": "（照種子，晴）",
+    "tripMode": "full",
+    "weather": " 晴",
+    "departBar": "赤石廢礦 經 野徑岔口・過路費 3 兩 路程 3 小時 飽食 −12 疲累 +9 風險 中 腳程 輕快 ×1.00 前往",
+    "clipFrom": 9.169,
+    "afterFirstStop": {
+      "scene": "event",
+      "loc": "chishi",
+      "event": {
+        "id": "tracks"
+      },
+      "opts": [
+        "ev-hunt:追蹤狩獵・入戰",
+        "ev-detour:繞路耗時 +1 小時"
+      ]
+    },
+    "eventChoice": "ev-detour:繞路耗時 +1 小時",
+    "afterEvent": {
+      "scene": "wild",
+      "loc": "chishi"
+    },
+    "clipTo": 17.529,
+    "m": {
+      "frames": 413,
+      "firstFrameAfterClickMs": 20,
+      "walkStartMs": 20,
+      "firstStopMs": 2700,
+      "totalMs": 7565,
+      "bangMs": 2299,
+      "eventCardMs": 2700,
+      "bangToCardMs": 401,
+      "bangAtRouteFrac": 0.685,
+      "rightColumn": {
+        "loc": {
+          "beforeClick": "灰窯鎮",
+          "atClickFrame": "赤石廢礦",
+          "final": "赤石廢礦",
+          "firstShowsFinalMs": 20,
+          "changes": 0,
+          "firstChanges": [],
+          "lastChange": null
+        },
+        "clock": {
+          "beforeClick": "第 1 日・白天 08:00 晴",
+          "atClickFrame": "第 1 日・白天 11:00 晴",
+          "final": "第 1 日・白天 12:00 晴",
+          "firstShowsFinalMs": 4266,
+          "changes": 138,
+          "firstChanges": [
+            [
+              35,
+              "第 1 日・白天 08:00 晴"
+            ],
+            [
+              55,
+              "第 1 日・白天 08:01 晴"
+            ],
+            [
+              67,
+              "第 1 日・白天 08:03 晴"
+            ]
+          ],
+          "lastChange": [
+            4266,
+            "第 1 日・白天 12:00 晴"
+          ]
+        },
+        "phase": {
+          "beforeClick": "白天",
+          "atClickFrame": "白天",
+          "final": "白天",
+          "firstShowsFinalMs": 20,
+          "changes": 0,
+          "firstChanges": [],
+          "lastChange": null
+        },
+        "hp": {
+          "beforeClick": "80/80",
+          "atClickFrame": "80/80",
+          "final": "80/80",
+          "firstShowsFinalMs": 20,
+          "changes": 0,
+          "firstChanges": [],
+          "lastChange": null
+        },
+        "food": {
+          "beforeClick": "80/100",
+          "atClickFrame": "68/100",
+          "final": "64/100",
+          "firstShowsFinalMs": 4266,
+          "changes": 1,
+          "firstChanges": [
+            [
+              4266,
+              "64/100"
+            ]
+          ],
+          "lastChange": [
+            4266,
+            "64/100"
+          ]
+        },
+        "fat": {
+          "beforeClick": "10/100",
+          "atClickFrame": "19/100",
+          "final": "21/100",
+          "firstShowsFinalMs": 4266,
+          "changes": 1,
+          "firstChanges": [
+            [
+              4266,
+              "21/100"
+            ]
+          ],
+          "lastChange": [
+            4266,
+            "21/100"
+          ]
+        },
+        "silver": {
+          "beforeClick": "60",
+          "atClickFrame": "57",
+          "final": "57",
+          "firstShowsFinalMs": 20,
+          "changes": 0,
+          "firstChanges": [],
+          "lastChange": null
+        },
+        "date": {
+          "beforeClick": "元年春",
+          "atClickFrame": "元年春",
+          "final": "元年春",
+          "firstShowsFinalMs": 20,
+          "changes": 0,
+          "firstChanges": [],
+          "lastChange": null
+        }
+      },
+      "maxFrameGapMs": 1282,
+      "maxFrameGapAtMs": 6283,
+      "maxFrameGapWhile": "趕路結束、換成到達畫面的那一幀",
+      "longFramesOver50ms": 2
+    },
+    "log": [
+      "過卡繳了過路費 3 兩（岔口路障）。",
+      "自灰窯鎮出發，經野徑岔口，3 小時後抵達赤石廢礦。",
+      "繞路多走了 1 小時。",
+      "岩壁是紅的，像是燒過。坑口的支架歪了一半，地上丟著斷掉的鎬和一隻鞋。你往裡走了幾步，頭頂有細灰落下來。"
+    ],
+    "trip": {
+      "from": "huiyao",
+      "to": "chishi",
+      "hours": 3,
+      "t0": 480,
+      "t1": 660,
+      "segments": 3
+    },
+    "samples": [
+      {
+        "t": 20,
+        "play": true,
+        "s": 0,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 11:00 晴",
+        "food": "68/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 116,
+        "play": true,
+        "s": 0.026,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 08:07 晴",
+        "food": "68/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 217,
+        "play": true,
+        "s": 0.056,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 08:15 晴",
+        "food": "68/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 317,
+        "play": true,
+        "s": 0.086,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 08:23 晴",
+        "food": "68/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 417,
+        "play": true,
+        "s": 0.117,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 08:31 晴",
+        "food": "68/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 516,
+        "play": true,
+        "s": 0.147,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 08:39 晴",
+        "food": "68/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 616,
+        "play": true,
+        "s": 0.177,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 08:47 晴",
+        "food": "68/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 716,
+        "play": true,
+        "s": 0.208,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 08:55 晴",
+        "food": "68/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 816,
+        "play": true,
+        "s": 0.238,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 09:03 晴",
+        "food": "68/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 916,
+        "play": true,
+        "s": 0.268,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 09:11 晴",
+        "food": "68/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 1016,
+        "play": true,
+        "s": 0.299,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 09:18 晴",
+        "food": "68/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 1116,
+        "play": true,
+        "s": 0.329,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 09:26 晴",
+        "food": "68/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 1216,
+        "play": true,
+        "s": 0.359,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 09:34 晴",
+        "food": "68/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 1317,
+        "play": true,
+        "s": 0.389,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 09:42 晴",
+        "food": "68/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 1417,
+        "play": true,
+        "s": 0.42,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 09:50 晴",
+        "food": "68/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 1517,
+        "play": true,
+        "s": 0.45,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 09:58 晴",
+        "food": "68/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 1616,
+        "play": true,
+        "s": 0.48,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 10:06 晴",
+        "food": "68/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 1716,
+        "play": true,
+        "s": 0.511,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 10:14 晴",
+        "food": "68/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 1817,
+        "play": true,
+        "s": 0.541,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 10:22 晴",
+        "food": "68/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 1917,
+        "play": true,
+        "s": 0.571,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 10:30 晴",
+        "food": "68/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 2016,
+        "play": true,
+        "s": 0.602,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 10:38 晴",
+        "food": "68/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 2116,
+        "play": true,
+        "s": 0.632,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 10:46 晴",
+        "food": "68/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 2217,
+        "play": true,
+        "s": 0.662,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 10:54 晴",
+        "food": "68/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 2299,
+        "play": true,
+        "s": 0.685,
+        "bang": true,
+        "card": false,
+        "clock": "第 1 日・白天 11:00 晴",
+        "food": "68/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 2316,
+        "play": true,
+        "s": 0.685,
+        "bang": true,
+        "card": false,
+        "clock": "第 1 日・白天 11:00 晴",
+        "food": "68/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 2416,
+        "play": true,
+        "s": 0.685,
+        "bang": true,
+        "card": false,
+        "clock": "第 1 日・白天 11:00 晴",
+        "food": "68/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 2516,
+        "play": true,
+        "s": 0.685,
+        "bang": true,
+        "card": false,
+        "clock": "第 1 日・白天 11:00 晴",
+        "food": "68/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 2617,
+        "play": true,
+        "s": 0.685,
+        "bang": true,
+        "card": false,
+        "clock": "第 1 日・白天 11:00 晴",
+        "food": "68/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 2700,
+        "play": false,
+        "s": null,
+        "bang": false,
+        "card": true,
+        "clock": "第 1 日・白天 11:00 晴",
+        "food": "68/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 2716,
+        "play": false,
+        "s": null,
+        "bang": false,
+        "card": true,
+        "clock": "第 1 日・白天 11:00 晴",
+        "food": "68/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 2817,
+        "play": false,
+        "s": null,
+        "bang": false,
+        "card": true,
+        "clock": "第 1 日・白天 11:00 晴",
+        "food": "68/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 2917,
+        "play": false,
+        "s": null,
+        "bang": false,
+        "card": true,
+        "clock": "第 1 日・白天 11:00 晴",
+        "food": "68/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 3016,
+        "play": false,
+        "s": null,
+        "bang": false,
+        "card": true,
+        "clock": "第 1 日・白天 11:00 晴",
+        "food": "68/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 3117,
+        "play": false,
+        "s": null,
+        "bang": false,
+        "card": true,
+        "clock": "第 1 日・白天 11:00 晴",
+        "food": "68/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 3216,
+        "play": false,
+        "s": null,
+        "bang": false,
+        "card": true,
+        "clock": "第 1 日・白天 11:00 晴",
+        "food": "68/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 3317,
+        "play": false,
+        "s": null,
+        "bang": false,
+        "card": true,
+        "clock": "第 1 日・白天 11:00 晴",
+        "food": "68/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 3417,
+        "play": false,
+        "s": null,
+        "bang": false,
+        "card": true,
+        "clock": "第 1 日・白天 11:00 晴",
+        "food": "68/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 3516,
+        "play": false,
+        "s": null,
+        "bang": false,
+        "card": true,
+        "clock": "第 1 日・白天 11:00 晴",
+        "food": "68/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 3616,
+        "play": false,
+        "s": null,
+        "bang": false,
+        "card": true,
+        "clock": "第 1 日・白天 11:00 晴",
+        "food": "68/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 3716,
+        "play": false,
+        "s": null,
+        "bang": false,
+        "card": true,
+        "clock": "第 1 日・白天 11:00 晴",
+        "food": "68/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 3816,
+        "play": false,
+        "s": null,
+        "bang": false,
+        "card": true,
+        "clock": "第 1 日・白天 11:00 晴",
+        "food": "68/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 3916,
+        "play": false,
+        "s": null,
+        "bang": false,
+        "card": true,
+        "clock": "第 1 日・白天 11:00 晴",
+        "food": "68/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 4016,
+        "play": false,
+        "s": null,
+        "bang": false,
+        "card": true,
+        "clock": "第 1 日・白天 11:00 晴",
+        "food": "68/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 4116,
+        "play": false,
+        "s": null,
+        "bang": false,
+        "card": true,
+        "clock": "第 1 日・白天 11:00 晴",
+        "food": "68/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 4217,
+        "play": false,
+        "s": null,
+        "bang": false,
+        "card": true,
+        "clock": "第 1 日・白天 11:00 晴",
+        "food": "68/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 4316,
+        "play": false,
+        "s": null,
+        "bang": false,
+        "card": true,
+        "clock": "第 1 日・白天 12:00 晴",
+        "food": "64/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 4416,
+        "play": false,
+        "s": null,
+        "bang": false,
+        "card": true,
+        "clock": "第 1 日・白天 12:00 晴",
+        "food": "64/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 4517,
+        "play": false,
+        "s": null,
+        "bang": false,
+        "card": true,
+        "clock": "第 1 日・白天 12:00 晴",
+        "food": "64/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 4616,
+        "play": false,
+        "s": null,
+        "bang": false,
+        "card": true,
+        "clock": "第 1 日・白天 12:00 晴",
+        "food": "64/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 4716,
+        "play": false,
+        "s": null,
+        "bang": false,
+        "card": true,
+        "clock": "第 1 日・白天 12:00 晴",
+        "food": "64/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 4816,
+        "play": false,
+        "s": null,
+        "bang": false,
+        "card": true,
+        "clock": "第 1 日・白天 12:00 晴",
+        "food": "64/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 4916,
+        "play": false,
+        "s": null,
+        "bang": false,
+        "card": true,
+        "clock": "第 1 日・白天 12:00 晴",
+        "food": "64/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 5016,
+        "play": false,
+        "s": null,
+        "bang": false,
+        "card": true,
+        "clock": "第 1 日・白天 12:00 晴",
+        "food": "64/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 5116,
+        "play": false,
+        "s": null,
+        "bang": false,
+        "card": true,
+        "clock": "第 1 日・白天 12:00 晴",
+        "food": "64/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 5216,
+        "play": false,
+        "s": null,
+        "bang": false,
+        "card": true,
+        "clock": "第 1 日・白天 12:00 晴",
+        "food": "64/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 5234,
+        "play": true,
+        "s": 0.685,
+        "bang": true,
+        "card": false,
+        "clock": "第 1 日・白天 12:00 晴",
+        "food": "64/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 5251,
+        "play": true,
+        "s": 0.685,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 12:00 晴",
+        "food": "64/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 5267,
+        "play": true,
+        "s": 0.69,
+        "bang": true,
+        "card": false,
+        "clock": "第 1 日・白天 12:00 晴",
+        "food": "64/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 5283,
+        "play": true,
+        "s": 0.695,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 12:00 晴",
+        "food": "64/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 5303,
+        "play": true,
+        "s": 0.7,
+        "bang": true,
+        "card": false,
+        "clock": "第 1 日・白天 12:00 晴",
+        "food": "64/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 5316,
+        "play": true,
+        "s": 0.705,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 12:00 晴",
+        "food": "64/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 5333,
+        "play": true,
+        "s": 0.71,
+        "bang": true,
+        "card": false,
+        "clock": "第 1 日・白天 12:00 晴",
+        "food": "64/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 5349,
+        "play": true,
+        "s": 0.715,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 12:00 晴",
+        "food": "64/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 5366,
+        "play": true,
+        "s": 0.721,
+        "bang": true,
+        "card": false,
+        "clock": "第 1 日・白天 12:00 晴",
+        "food": "64/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 5382,
+        "play": true,
+        "s": 0.726,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 12:00 晴",
+        "food": "64/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 5399,
+        "play": true,
+        "s": 0.731,
+        "bang": true,
+        "card": false,
+        "clock": "第 1 日・白天 12:00 晴",
+        "food": "64/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 5417,
+        "play": true,
+        "s": 0.736,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 12:00 晴",
+        "food": "64/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 5433,
+        "play": true,
+        "s": 0.741,
+        "bang": true,
+        "card": false,
+        "clock": "第 1 日・白天 12:00 晴",
+        "food": "64/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 5450,
+        "play": true,
+        "s": 0.746,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 12:00 晴",
+        "food": "64/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 5466,
+        "play": true,
+        "s": 0.751,
+        "bang": true,
+        "card": false,
+        "clock": "第 1 日・白天 12:00 晴",
+        "food": "64/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 5483,
+        "play": true,
+        "s": 0.756,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 12:00 晴",
+        "food": "64/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 5500,
+        "play": true,
+        "s": 0.761,
+        "bang": true,
+        "card": false,
+        "clock": "第 1 日・白天 12:00 晴",
+        "food": "64/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 5516,
+        "play": true,
+        "s": 0.766,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 12:00 晴",
+        "food": "64/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 5533,
+        "play": true,
+        "s": 0.771,
+        "bang": true,
+        "card": false,
+        "clock": "第 1 日・白天 12:00 晴",
+        "food": "64/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 5553,
+        "play": true,
+        "s": 0.776,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 12:00 晴",
+        "food": "64/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 5566,
+        "play": true,
+        "s": 0.781,
+        "bang": true,
+        "card": false,
+        "clock": "第 1 日・白天 12:00 晴",
+        "food": "64/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 5583,
+        "play": true,
+        "s": 0.786,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 12:00 晴",
+        "food": "64/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 5600,
+        "play": true,
+        "s": 0.791,
+        "bang": true,
+        "card": false,
+        "clock": "第 1 日・白天 12:00 晴",
+        "food": "64/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 5616,
+        "play": true,
+        "s": 0.796,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 12:00 晴",
+        "food": "64/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 5632,
+        "play": true,
+        "s": 0.801,
+        "bang": true,
+        "card": false,
+        "clock": "第 1 日・白天 12:00 晴",
+        "food": "64/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 5649,
+        "play": true,
+        "s": 0.806,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 12:00 晴",
+        "food": "64/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 5666,
+        "play": true,
+        "s": 0.811,
+        "bang": true,
+        "card": false,
+        "clock": "第 1 日・白天 12:00 晴",
+        "food": "64/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 5682,
+        "play": true,
+        "s": 0.817,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 12:00 晴",
+        "food": "64/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 5699,
+        "play": true,
+        "s": 0.822,
+        "bang": true,
+        "card": false,
+        "clock": "第 1 日・白天 12:00 晴",
+        "food": "64/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 5717,
+        "play": true,
+        "s": 0.827,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 12:00 晴",
+        "food": "64/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 5733,
+        "play": true,
+        "s": 0.832,
+        "bang": true,
+        "card": false,
+        "clock": "第 1 日・白天 12:00 晴",
+        "food": "64/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 5750,
+        "play": true,
+        "s": 0.837,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 12:00 晴",
+        "food": "64/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 5766,
+        "play": true,
+        "s": 0.842,
+        "bang": true,
+        "card": false,
+        "clock": "第 1 日・白天 12:00 晴",
+        "food": "64/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 5782,
+        "play": true,
+        "s": 0.847,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 12:00 晴",
+        "food": "64/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 5800,
+        "play": true,
+        "s": 0.852,
+        "bang": true,
+        "card": false,
+        "clock": "第 1 日・白天 12:00 晴",
+        "food": "64/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 5816,
+        "play": true,
+        "s": 0.857,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 12:00 晴",
+        "food": "64/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 5833,
+        "play": true,
+        "s": 0.862,
+        "bang": true,
+        "card": false,
+        "clock": "第 1 日・白天 12:00 晴",
+        "food": "64/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 5850,
+        "play": true,
+        "s": 0.867,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 12:00 晴",
+        "food": "64/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 5866,
+        "play": true,
+        "s": 0.872,
+        "bang": true,
+        "card": false,
+        "clock": "第 1 日・白天 12:00 晴",
+        "food": "64/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 5883,
+        "play": true,
+        "s": 0.877,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 12:00 晴",
+        "food": "64/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 5900,
+        "play": true,
+        "s": 0.882,
+        "bang": true,
+        "card": false,
+        "clock": "第 1 日・白天 12:00 晴",
+        "food": "64/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 5916,
+        "play": true,
+        "s": 0.887,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 12:00 晴",
+        "food": "64/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 5933,
+        "play": true,
+        "s": 0.892,
+        "bang": true,
+        "card": false,
+        "clock": "第 1 日・白天 12:00 晴",
+        "food": "64/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 5949,
+        "play": true,
+        "s": 0.897,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 12:00 晴",
+        "food": "64/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 5966,
+        "play": true,
+        "s": 0.902,
+        "bang": true,
+        "card": false,
+        "clock": "第 1 日・白天 12:00 晴",
+        "food": "64/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 5983,
+        "play": true,
+        "s": 0.907,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 12:00 晴",
+        "food": "64/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 5999,
+        "play": true,
+        "s": 0.912,
+        "bang": true,
+        "card": false,
+        "clock": "第 1 日・白天 12:00 晴",
+        "food": "64/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 6016,
+        "play": true,
+        "s": 0.918,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 12:00 晴",
+        "food": "64/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 6035,
+        "play": true,
+        "s": 0.923,
+        "bang": true,
+        "card": false,
+        "clock": "第 1 日・白天 12:00 晴",
+        "food": "64/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 6050,
+        "play": true,
+        "s": 0.928,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 12:00 晴",
+        "food": "64/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 6066,
+        "play": true,
+        "s": 0.933,
+        "bang": true,
+        "card": false,
+        "clock": "第 1 日・白天 12:00 晴",
+        "food": "64/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 6083,
+        "play": true,
+        "s": 0.938,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 12:00 晴",
+        "food": "64/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 6099,
+        "play": true,
+        "s": 0.943,
+        "bang": true,
+        "card": false,
+        "clock": "第 1 日・白天 12:00 晴",
+        "food": "64/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 6117,
+        "play": true,
+        "s": 0.948,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 12:00 晴",
+        "food": "64/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 6133,
+        "play": true,
+        "s": 0.953,
+        "bang": true,
+        "card": false,
+        "clock": "第 1 日・白天 12:00 晴",
+        "food": "64/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 6150,
+        "play": true,
+        "s": 0.958,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 12:00 晴",
+        "food": "64/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 6166,
+        "play": true,
+        "s": 0.963,
+        "bang": true,
+        "card": false,
+        "clock": "第 1 日・白天 12:00 晴",
+        "food": "64/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 6183,
+        "play": true,
+        "s": 0.968,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 12:00 晴",
+        "food": "64/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 6199,
+        "play": true,
+        "s": 0.973,
+        "bang": true,
+        "card": false,
+        "clock": "第 1 日・白天 12:00 晴",
+        "food": "64/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 6216,
+        "play": true,
+        "s": 0.978,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 12:00 晴",
+        "food": "64/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 6233,
+        "play": true,
+        "s": 0.983,
+        "bang": true,
+        "card": false,
+        "clock": "第 1 日・白天 12:00 晴",
+        "food": "64/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 6250,
+        "play": true,
+        "s": 0.988,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 12:00 晴",
+        "food": "64/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 6266,
+        "play": true,
+        "s": 0.993,
+        "bang": true,
+        "card": false,
+        "clock": "第 1 日・白天 12:00 晴",
+        "food": "64/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 6283,
+        "play": true,
+        "s": 0.998,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 12:00 晴",
+        "food": "64/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 7565,
+        "play": false,
+        "s": null,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 12:00 晴",
+        "food": "64/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 7721,
+        "play": false,
+        "s": null,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 12:00 晴",
+        "food": "64/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 7833,
+        "play": false,
+        "s": null,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 12:00 晴",
+        "food": "64/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 7950,
+        "play": false,
+        "s": null,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 12:00 晴",
+        "food": "64/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 8066,
+        "play": false,
+        "s": null,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 12:00 晴",
+        "food": "64/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 8166,
+        "play": false,
+        "s": null,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 12:00 晴",
+        "food": "64/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 8266,
+        "play": false,
+        "s": null,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 12:00 晴",
+        "food": "64/100",
+        "loc": "赤石廢礦"
+      }
+    ],
+    "video": {
+      "file": "S5_trip_event.mp4",
+      "bytes": 383531,
+      "seconds": 9.2
+    }
+  },
+  "lost": {
+    "key": "lost",
+    "seed": 20261203,
+    "wx": "heavyfog",
+    "tripMode": "full",
+    "weather": " 大霧",
+    "departBar": "赤石廢礦 經 野徑岔口・過路費 3 兩・大霧可能迷路 路程 4 小時 飽食 −16 疲累 +12 風險 高 腳程 平常 ×0.85 前往",
+    "clipFrom": 9.809,
+    "afterFirstStop": {
+      "scene": "wild",
+      "loc": "chishi",
+      "event": null,
+      "opts": []
+    },
+    "clipTo": 16.979,
+    "m": {
+      "frames": 338,
+      "firstFrameAfterClickMs": 26,
+      "walkStartMs": 26,
+      "firstStopMs": 6398,
+      "totalMs": 6398,
+      "bangMs": null,
+      "eventCardMs": null,
+      "bangToCardMs": null,
+      "bangAtRouteFrac": null,
+      "rightColumn": {
+        "loc": {
+          "beforeClick": "灰窯鎮",
+          "atClickFrame": "赤石廢礦",
+          "final": "赤石廢礦",
+          "firstShowsFinalMs": 26,
+          "changes": 0,
+          "firstChanges": [],
+          "lastChange": null
+        },
+        "clock": {
+          "beforeClick": "第 1 日・白天 08:00 大霧",
+          "atClickFrame": "第 1 日・白天 13:00 大霧",
+          "final": "第 1 日・白天 13:00 大霧",
+          "firstShowsFinalMs": 26,
+          "changes": 257,
+          "firstChanges": [
+            [
+              42,
+              "第 1 日・白天 08:00 大霧"
+            ],
+            [
+              48,
+              "第 1 日・白天 08:01 大霧"
+            ],
+            [
+              61,
+              "第 1 日・白天 08:02 大霧"
+            ]
+          ],
+          "lastChange": [
+            6398,
+            "第 1 日・白天 13:00 大霧"
+          ]
+        },
+        "phase": {
+          "beforeClick": "白天",
+          "atClickFrame": "白天",
+          "final": "白天",
+          "firstShowsFinalMs": 26,
+          "changes": 0,
+          "firstChanges": [],
+          "lastChange": null
+        },
+        "hp": {
+          "beforeClick": "80/80",
+          "atClickFrame": "80/80",
+          "final": "80/80",
+          "firstShowsFinalMs": 26,
+          "changes": 0,
+          "firstChanges": [],
+          "lastChange": null
+        },
+        "food": {
+          "beforeClick": "80/100",
+          "atClickFrame": "60/100",
+          "final": "60/100",
+          "firstShowsFinalMs": 26,
+          "changes": 0,
+          "firstChanges": [],
+          "lastChange": null
+        },
+        "fat": {
+          "beforeClick": "10/100",
+          "atClickFrame": "24/100",
+          "final": "24/100",
+          "firstShowsFinalMs": 26,
+          "changes": 0,
+          "firstChanges": [],
+          "lastChange": null
+        },
+        "silver": {
+          "beforeClick": "60",
+          "atClickFrame": "57",
+          "final": "57",
+          "firstShowsFinalMs": 26,
+          "changes": 0,
+          "firstChanges": [],
+          "lastChange": null
+        },
+        "date": {
+          "beforeClick": "元年春",
+          "atClickFrame": "元年春",
+          "final": "元年春",
+          "firstShowsFinalMs": 26,
+          "changes": 0,
+          "firstChanges": [],
+          "lastChange": null
+        }
+      },
+      "maxFrameGapMs": 1370,
+      "maxFrameGapAtMs": 5028,
+      "maxFrameGapWhile": "趕路結束、換成到達畫面的那一幀",
+      "longFramesOver50ms": 3
+    },
+    "log": [
+      "過卡繳了過路費 3 兩（岔口路障）。",
+      "大霧裡走岔了路，多繞了 1 小時。",
+      "自灰窯鎮出發，經野徑岔口，4 小時後抵達赤石廢礦。",
+      "岩壁是紅的，像是燒過。坑口的支架歪了一半，地上丟著斷掉的鎬和一隻鞋。你往裡走了幾步，頭頂有細灰落下來。"
+    ],
+    "trip": {
+      "from": "huiyao",
+      "to": "chishi",
+      "hours": 4,
+      "t0": 480,
+      "t1": 780,
+      "segments": 3
+    },
+    "samples": [
+      {
+        "t": 26,
+        "play": true,
+        "s": 0,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 13:00 大霧",
+        "food": "60/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 112,
+        "play": true,
+        "s": 0.018,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 08:05 大霧",
+        "food": "60/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 212,
+        "play": true,
+        "s": 0.041,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 08:12 大霧",
+        "food": "60/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 311,
+        "play": true,
+        "s": 0.065,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 08:19 大霧",
+        "food": "60/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 411,
+        "play": true,
+        "s": 0.088,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 08:27 大霧",
+        "food": "60/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 511,
+        "play": true,
+        "s": 0.112,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 08:34 大霧",
+        "food": "60/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 611,
+        "play": true,
+        "s": 0.135,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 08:41 大霧",
+        "food": "60/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 711,
+        "play": true,
+        "s": 0.159,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 08:48 大霧",
+        "food": "60/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 811,
+        "play": true,
+        "s": 0.182,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 08:55 大霧",
+        "food": "60/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 911,
+        "play": true,
+        "s": 0.206,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 09:02 大霧",
+        "food": "60/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 1012,
+        "play": true,
+        "s": 0.23,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 09:09 大霧",
+        "food": "60/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 1112,
+        "play": true,
+        "s": 0.253,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 09:16 大霧",
+        "food": "60/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 1212,
+        "play": true,
+        "s": 0.277,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 09:23 大霧",
+        "food": "60/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 1312,
+        "play": true,
+        "s": 0.3,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 09:30 大霧",
+        "food": "60/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 1411,
+        "play": true,
+        "s": 0.324,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 09:37 大霧",
+        "food": "60/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 1511,
+        "play": true,
+        "s": 0.347,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 09:44 大霧",
+        "food": "60/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 1611,
+        "play": true,
+        "s": 0.371,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 09:51 大霧",
+        "food": "60/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 1711,
+        "play": true,
+        "s": 0.394,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 09:58 大霧",
+        "food": "60/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 1811,
+        "play": true,
+        "s": 0.418,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 10:05 大霧",
+        "food": "60/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 1911,
+        "play": true,
+        "s": 0.441,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 10:12 大霧",
+        "food": "60/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 2011,
+        "play": true,
+        "s": 0.465,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 10:19 大霧",
+        "food": "60/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 2111,
+        "play": true,
+        "s": 0.471,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 10:21 大霧",
+        "food": "60/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 2211,
+        "play": true,
+        "s": 0.471,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 10:21 大霧",
+        "food": "60/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 2311,
+        "play": true,
+        "s": 0.471,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 10:21 大霧",
+        "food": "60/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 2411,
+        "play": true,
+        "s": 0.471,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 10:21 大霧",
+        "food": "60/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 2511,
+        "play": true,
+        "s": 0.471,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 10:21 大霧",
+        "food": "60/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 2611,
+        "play": true,
+        "s": 0.471,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 10:21 大霧",
+        "food": "60/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 2711,
+        "play": true,
+        "s": 0.471,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 10:21 大霧",
+        "food": "60/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 2811,
+        "play": true,
+        "s": 0.477,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 10:23 大霧",
+        "food": "60/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 2911,
+        "play": true,
+        "s": 0.5,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 10:30 大霧",
+        "food": "60/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 3011,
+        "play": true,
+        "s": 0.524,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 10:37 大霧",
+        "food": "60/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 3111,
+        "play": true,
+        "s": 0.547,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 10:44 大霧",
+        "food": "60/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 3211,
+        "play": true,
+        "s": 0.571,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 10:51 大霧",
+        "food": "60/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 3312,
+        "play": true,
+        "s": 0.594,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 10:58 大霧",
+        "food": "60/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 3411,
+        "play": true,
+        "s": 0.618,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 11:05 大霧",
+        "food": "60/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 3513,
+        "play": true,
+        "s": 0.641,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 11:12 大霧",
+        "food": "60/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 3612,
+        "play": true,
+        "s": 0.665,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 11:19 大霧",
+        "food": "60/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 3711,
+        "play": true,
+        "s": 0.688,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 11:26 大霧",
+        "food": "60/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 3812,
+        "play": true,
+        "s": 0.712,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 11:34 大霧",
+        "food": "60/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 3911,
+        "play": true,
+        "s": 0.735,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 11:41 大霧",
+        "food": "60/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 4011,
+        "play": true,
+        "s": 0.759,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 11:48 大霧",
+        "food": "60/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 4111,
+        "play": true,
+        "s": 0.782,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 11:55 大霧",
+        "food": "60/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 4211,
+        "play": true,
+        "s": 0.806,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 12:02 大霧",
+        "food": "60/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 4311,
+        "play": true,
+        "s": 0.829,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 12:09 大霧",
+        "food": "60/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 4411,
+        "play": true,
+        "s": 0.853,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 12:16 大霧",
+        "food": "60/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 4511,
+        "play": true,
+        "s": 0.877,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 12:23 大霧",
+        "food": "60/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 4611,
+        "play": true,
+        "s": 0.9,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 12:30 大霧",
+        "food": "60/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 4711,
+        "play": true,
+        "s": 0.924,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 12:37 大霧",
+        "food": "60/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 4811,
+        "play": true,
+        "s": 0.947,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 12:44 大霧",
+        "food": "60/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 4915,
+        "play": true,
+        "s": 0.971,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 12:51 大霧",
+        "food": "60/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 5011,
+        "play": true,
+        "s": 0.994,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 12:58 大霧",
+        "food": "60/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 6398,
+        "play": false,
+        "s": null,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 13:00 大霧",
+        "food": "60/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 6629,
+        "play": false,
+        "s": null,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 13:00 大霧",
+        "food": "60/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 6744,
+        "play": false,
+        "s": null,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 13:00 大霧",
+        "food": "60/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 6844,
+        "play": false,
+        "s": null,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 13:00 大霧",
+        "food": "60/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 6945,
+        "play": false,
+        "s": null,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 13:00 大霧",
+        "food": "60/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 7044,
+        "play": false,
+        "s": null,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 13:00 大霧",
+        "food": "60/100",
+        "loc": "赤石廢礦"
+      },
+      {
+        "t": 7151,
+        "play": false,
+        "s": null,
+        "bang": false,
+        "card": false,
+        "clock": "第 1 日・白天 13:00 大霧",
+        "food": "60/100",
+        "loc": "赤石廢礦"
+      }
+    ],
+    "video": {
+      "file": "S5_trip_lost.mp4",
+      "bytes": 218930,
+      "seconds": 8
+    }
+  }
+}

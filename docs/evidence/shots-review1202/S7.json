@@ -1,0 +1,827 @@
+{
+  "item": "S7",
+  "note": "地點立體場景 FPS。同一頁依序：灰窯鎮白天→灰窯鎮夜→腐骨沼雨→亂葬古窯（用 page.evaluate 直接設 S.loc／S.scene／S.t 與 SHL_TIME._force({wx})，不經趕路）。每一處先等 2.5 秒，閒置 10 秒（idle），再點場景裡一個小地點／出口讓主角走一段（walk）。avgFps／minFps＝頁內 rAF 間隔（上限是螢幕更新率 60）；sceneDrawsPerSec＝這段時間立體場景實際重畫的次數÷秒（場景閒置時不是每一幀都重畫）。renderer.info.render.calls／triangles＝每次重畫時 three.js 的累計（一次重畫＝場景＋後製數個 pass 的總和；量的時候把 renderer.info.autoReset 關掉、每個 rAF 自己歸零，量完改回）。snapshot：level、probe（開局在灰窯鎮自動量的那一次，ms／幀）、bench(draw,20)（此場景連畫 20 幀、每幀 readPixels 同步的平均 ms）、memory.textures／geometries（同一頁累計，走過的場景都還在）。fx_on＝預設、不錄影（主要數字）；fx_off＝?fx=0 對照（fx=0 不開動畫迴圈、走路不演）；recorded＝錄短片那一趟（對照）。",
+  "fx_on": {
+    "fx": true,
+    "env": {
+      "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+      "webdriver": false,
+      "cores": 4,
+      "dpr": 1,
+      "viewport": [
+        1280,
+        720
+      ],
+      "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "search": "?seed=20261202&fresh=1&origin=drifter"
+    },
+    "atBoot": {
+      "level": 0,
+      "status": "ready"
+    },
+    "huiyao_day": {
+      "label": "灰窯鎮・白天 10:00 晴",
+      "clipFrom": 0,
+      "idle": {
+        "durationMs": 9966,
+        "rafFrames": 452,
+        "avgFps": 45.4,
+        "minFps1sWindow": 41.3,
+        "minFpsInstant": 20,
+        "maxFrameMs": 50.1,
+        "longFramesOver50ms": 1,
+        "sceneDraws": 209,
+        "sceneDrawsPerSec": 21,
+        "renderer.info.render.calls(perDrawnFrame,median)": 276,
+        "calls(max)": 277,
+        "renderer.info.render.triangles(perDrawnFrame,median)": 9635,
+        "triangles(max)": 9637
+      },
+      "walkTarget": "o3-spot-gd11",
+      "walkTargetLabel": "",
+      "walk": {
+        "durationMs": 1683,
+        "rafFrames": 36,
+        "avgFps": 21.4,
+        "minFps1sWindow": 14.8,
+        "minFpsInstant": 3.5,
+        "maxFrameMs": 283.3,
+        "longFramesOver50ms": 8,
+        "sceneDraws": 26,
+        "sceneDrawsPerSec": 15.4,
+        "renderer.info.render.calls(perDrawnFrame,median)": 255,
+        "calls(max)": 430,
+        "renderer.info.render.triangles(perDrawnFrame,median)": 10494,
+        "triangles(max)": 17128,
+        "clickToStandMs": 2807
+      },
+      "clipTo": 0,
+      "snapshot": {
+        "SHL_STAGE3D.level()": 0,
+        "status": "ready",
+        "probe(ms, 開局第一個場景量的)": 44,
+        "bench(draw,20)": {
+          "avgMs": 28.4,
+          "maxMs": 41.5,
+          "size": [
+            796,
+            480
+          ]
+        },
+        "renderer.info.memory.textures": 217,
+        "renderer.info.memory.geometries": 294,
+        "programs": 41,
+        "area": "huiyao",
+        "here": "gd11",
+        "mood": [
+          "day",
+          "clear",
+          10.5
+        ],
+        "clock": "第 1 日・白天 10:30 晴"
+      }
+    },
+    "huiyao_night": {
+      "label": "灰窯鎮・黑夜 22:00 晴",
+      "clipFrom": 0,
+      "idle": {
+        "durationMs": 9983,
+        "rafFrames": 489,
+        "avgFps": 49,
+        "minFps1sWindow": 41,
+        "minFpsInstant": 20,
+        "maxFrameMs": 50,
+        "longFramesOver50ms": 0,
+        "sceneDraws": 208,
+        "sceneDrawsPerSec": 20.8,
+        "renderer.info.render.calls(perDrawnFrame,median)": 272,
+        "calls(max)": 276,
+        "renderer.info.render.triangles(perDrawnFrame,median)": 10047,
+        "triangles(max)": 10055
+      },
+      "walkTarget": "o3-spot-gd11",
+      "walkTargetLabel": "",
+      "walk": {
+        "durationMs": 1400,
+        "rafFrames": 38,
+        "avgFps": 27.1,
+        "minFps1sWindow": 25,
+        "minFpsInstant": 15,
+        "maxFrameMs": 66.6,
+        "longFramesOver50ms": 2,
+        "sceneDraws": 31,
+        "sceneDrawsPerSec": 22.1,
+        "renderer.info.render.calls(perDrawnFrame,median)": 253,
+        "calls(max)": 422,
+        "renderer.info.render.triangles(perDrawnFrame,median)": 10440,
+        "triangles(max)": 17012,
+        "clickToStandMs": 1351
+      },
+      "clipTo": 0,
+      "snapshot": {
+        "SHL_STAGE3D.level()": 0,
+        "status": "ready",
+        "probe(ms, 開局第一個場景量的)": 44,
+        "bench(draw,20)": {
+          "avgMs": 23.3,
+          "maxMs": 30.2,
+          "size": [
+            796,
+            480
+          ]
+        },
+        "renderer.info.memory.textures": 239,
+        "renderer.info.memory.geometries": 299,
+        "programs": 41,
+        "area": "huiyao",
+        "here": "gd11",
+        "mood": [
+          "night",
+          "clear",
+          22.5
+        ],
+        "clock": "第 1 日・黑夜 22:30 晴"
+      }
+    },
+    "fuzhao_rain": {
+      "label": "腐骨沼（甲・北岸與水寨）・白天 10:00 雨",
+      "clipFrom": 0,
+      "idle": {
+        "durationMs": 9966,
+        "rafFrames": 496,
+        "avgFps": 49.8,
+        "minFps1sWindow": 38,
+        "minFpsInstant": 4.3,
+        "maxFrameMs": 233.3,
+        "longFramesOver50ms": 2,
+        "sceneDraws": 87,
+        "sceneDrawsPerSec": 8.7,
+        "renderer.info.render.calls(perDrawnFrame,median)": 209,
+        "calls(max)": 209,
+        "renderer.info.render.triangles(perDrawnFrame,median)": 29610,
+        "triangles(max)": 29610
+      },
+      "walkTarget": "o3-spot-fz03",
+      "walkTargetLabel": "",
+      "walk": {
+        "durationMs": 1683,
+        "rafFrames": 29,
+        "avgFps": 17.2,
+        "minFps1sWindow": 16.9,
+        "minFpsInstant": 4,
+        "maxFrameMs": 250,
+        "longFramesOver50ms": 13,
+        "sceneDraws": 22,
+        "sceneDrawsPerSec": 13.1,
+        "renderer.info.render.calls(perDrawnFrame,median)": 181,
+        "calls(max)": 346,
+        "renderer.info.render.triangles(perDrawnFrame,median)": 29006,
+        "triangles(max)": 57556,
+        "clickToStandMs": 1645
+      },
+      "clipTo": 0,
+      "snapshot": {
+        "SHL_STAGE3D.level()": 0,
+        "status": "ready",
+        "probe(ms, 開局第一個場景量的)": 44,
+        "bench(draw,20)": {
+          "avgMs": 35,
+          "maxMs": 43.3,
+          "size": [
+            796,
+            480
+          ]
+        },
+        "renderer.info.memory.textures": 304,
+        "renderer.info.memory.geometries": 527,
+        "programs": 60,
+        "area": "fuzhao",
+        "here": "fz03",
+        "mood": [
+          "day",
+          "rain",
+          10.5
+        ],
+        "clock": "第 1 日・白天 10:30 雨"
+      }
+    },
+    "guyao": {
+      "label": "亂葬古窯（窯口外景）・白天 10:00 晴",
+      "clipFrom": 0,
+      "idle": {
+        "durationMs": 9916,
+        "rafFrames": 425,
+        "avgFps": 42.9,
+        "minFps1sWindow": 40.7,
+        "minFpsInstant": 12,
+        "maxFrameMs": 83.4,
+        "longFramesOver50ms": 37,
+        "sceneDraws": 87,
+        "sceneDrawsPerSec": 8.8,
+        "renderer.info.render.calls(perDrawnFrame,median)": 74,
+        "calls(max)": 76,
+        "renderer.info.render.triangles(perDrawnFrame,median)": 19114,
+        "triangles(max)": 19118
+      },
+      "walkTarget": "exit-fenchang",
+      "walkTargetLabel": "窯外墳場 →亂葬古窯外的墳場・不花時間點＝走過去",
+      "walk": {
+        "durationMs": 2217,
+        "rafFrames": 33,
+        "avgFps": 14.9,
+        "minFps1sWindow": 11.5,
+        "minFpsInstant": 1.2,
+        "maxFrameMs": 816.7,
+        "longFramesOver50ms": 10,
+        "sceneDraws": 25,
+        "sceneDrawsPerSec": 11.3,
+        "renderer.info.render.calls(perDrawnFrame,median)": 78,
+        "calls(max)": 663,
+        "renderer.info.render.triangles(perDrawnFrame,median)": 19122,
+        "triangles(max)": 103778,
+        "clickToStandMs": 2039
+      },
+      "clipTo": 0,
+      "snapshot": {
+        "SHL_STAGE3D.level()": 0,
+        "status": "ready",
+        "probe(ms, 開局第一個場景量的)": 44,
+        "bench(draw,20)": {
+          "avgMs": 35.7,
+          "maxMs": 39.9,
+          "size": [
+            796,
+            480
+          ]
+        },
+        "renderer.info.memory.textures": 408,
+        "renderer.info.memory.geometries": 713,
+        "programs": 66,
+        "area": "fenchang",
+        "here": "fenchang",
+        "mood": [
+          "day",
+          "clear",
+          10
+        ],
+        "clock": "第 1 日・白天 10:00 晴"
+      }
+    }
+  },
+  "fx_off": {
+    "fx": false,
+    "env": {
+      "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+      "webdriver": false,
+      "cores": 4,
+      "dpr": 1,
+      "viewport": [
+        1280,
+        720
+      ],
+      "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "search": "?seed=20261202&fresh=1&origin=drifter&fx=0"
+    },
+    "atBoot": {
+      "level": 1,
+      "status": "ready"
+    },
+    "huiyao_day": {
+      "label": "灰窯鎮・白天 10:00 晴",
+      "clipFrom": 0,
+      "idle": {
+        "durationMs": 9966,
+        "rafFrames": 598,
+        "avgFps": 60,
+        "minFps1sWindow": 60,
+        "minFpsInstant": 59.5,
+        "maxFrameMs": 16.8,
+        "longFramesOver50ms": 0,
+        "sceneDraws": 0,
+        "sceneDrawsPerSec": 0,
+        "renderer.info.render.calls(perDrawnFrame,median)": 0,
+        "calls(max)": 0,
+        "renderer.info.render.triangles(perDrawnFrame,median)": 0,
+        "triangles(max)": 0
+      },
+      "walkTarget": "o3-spot-gd11",
+      "walkTargetLabel": "",
+      "walk": {
+        "durationMs": 550,
+        "rafFrames": 18,
+        "avgFps": 32.7,
+        "minFps1sWindow": null,
+        "minFpsInstant": 3.7,
+        "maxFrameMs": 266.7,
+        "longFramesOver50ms": 1,
+        "sceneDraws": 0,
+        "sceneDrawsPerSec": 0,
+        "renderer.info.render.calls(perDrawnFrame,median)": 0,
+        "calls(max)": 0,
+        "renderer.info.render.triangles(perDrawnFrame,median)": 0,
+        "triangles(max)": 0,
+        "clickToStandMs": 1428
+      },
+      "clipTo": 0,
+      "snapshot": {
+        "SHL_STAGE3D.level()": 1,
+        "status": "ready",
+        "probe(ms, 開局第一個場景量的)": 29,
+        "bench(draw,20)": {
+          "avgMs": 22.6,
+          "maxMs": 63.1,
+          "size": [
+            796,
+            480
+          ]
+        },
+        "renderer.info.memory.textures": 176,
+        "renderer.info.memory.geometries": 293,
+        "programs": 52,
+        "area": "huiyao",
+        "here": "gd11",
+        "mood": [
+          "day",
+          "clear",
+          10.5
+        ],
+        "clock": "第 1 日・白天 10:30 晴"
+      }
+    },
+    "huiyao_night": {
+      "label": "灰窯鎮・黑夜 22:00 晴",
+      "clipFrom": 0,
+      "idle": {
+        "durationMs": 9966,
+        "rafFrames": 598,
+        "avgFps": 60,
+        "minFps1sWindow": 60,
+        "minFpsInstant": 59.5,
+        "maxFrameMs": 16.8,
+        "longFramesOver50ms": 0,
+        "sceneDraws": 0,
+        "sceneDrawsPerSec": 0,
+        "renderer.info.render.calls(perDrawnFrame,median)": 0,
+        "calls(max)": 0,
+        "renderer.info.render.triangles(perDrawnFrame,median)": 0,
+        "triangles(max)": 0
+      },
+      "walkTarget": "o3-spot-gd11",
+      "walkTargetLabel": "",
+      "walk": {
+        "durationMs": 567,
+        "rafFrames": 30,
+        "avgFps": 52.9,
+        "minFps1sWindow": null,
+        "minFpsInstant": 20,
+        "maxFrameMs": 50,
+        "longFramesOver50ms": 0,
+        "sceneDraws": 0,
+        "sceneDrawsPerSec": 0,
+        "renderer.info.render.calls(perDrawnFrame,median)": 0,
+        "calls(max)": 0,
+        "renderer.info.render.triangles(perDrawnFrame,median)": 0,
+        "triangles(max)": 0,
+        "clickToStandMs": 392
+      },
+      "clipTo": 0,
+      "snapshot": {
+        "SHL_STAGE3D.level()": 1,
+        "status": "ready",
+        "probe(ms, 開局第一個場景量的)": 29,
+        "bench(draw,20)": {
+          "avgMs": 19.3,
+          "maxMs": 23,
+          "size": [
+            796,
+            480
+          ]
+        },
+        "renderer.info.memory.textures": 179,
+        "renderer.info.memory.geometries": 294,
+        "programs": 52,
+        "area": "huiyao",
+        "here": "gd11",
+        "mood": [
+          "night",
+          "clear",
+          22.5
+        ],
+        "clock": "第 1 日・黑夜 22:30 晴"
+      }
+    },
+    "fuzhao_rain": {
+      "label": "腐骨沼（甲・北岸與水寨）・白天 10:00 雨",
+      "clipFrom": 0,
+      "idle": {
+        "durationMs": 9983,
+        "rafFrames": 599,
+        "avgFps": 60,
+        "minFps1sWindow": 60,
+        "minFpsInstant": 59.5,
+        "maxFrameMs": 16.8,
+        "longFramesOver50ms": 0,
+        "sceneDraws": 0,
+        "sceneDrawsPerSec": 0,
+        "renderer.info.render.calls(perDrawnFrame,median)": 0,
+        "calls(max)": 0,
+        "renderer.info.render.triangles(perDrawnFrame,median)": 0,
+        "triangles(max)": 0
+      },
+      "walkTarget": "o3-spot-fz03",
+      "walkTargetLabel": "",
+      "walk": {
+        "durationMs": 283,
+        "rafFrames": 16,
+        "avgFps": 56.5,
+        "minFps1sWindow": null,
+        "minFpsInstant": 29.9,
+        "maxFrameMs": 33.4,
+        "longFramesOver50ms": 0,
+        "sceneDraws": 0,
+        "sceneDrawsPerSec": 0,
+        "renderer.info.render.calls(perDrawnFrame,median)": 0,
+        "calls(max)": 0,
+        "renderer.info.render.triangles(perDrawnFrame,median)": 0,
+        "triangles(max)": 0,
+        "clickToStandMs": 409
+      },
+      "clipTo": 0,
+      "snapshot": {
+        "SHL_STAGE3D.level()": 1,
+        "status": "ready",
+        "probe(ms, 開局第一個場景量的)": 29,
+        "bench(draw,20)": {
+          "avgMs": 31.7,
+          "maxMs": 37.7,
+          "size": [
+            796,
+            480
+          ]
+        },
+        "renderer.info.memory.textures": 241,
+        "renderer.info.memory.geometries": 522,
+        "programs": 78,
+        "area": "fuzhao",
+        "here": "fz03",
+        "mood": [
+          "day",
+          "rain",
+          10.5
+        ],
+        "clock": "第 1 日・白天 10:30 雨"
+      }
+    },
+    "guyao": {
+      "label": "亂葬古窯（窯口外景）・白天 10:00 晴",
+      "clipFrom": 0,
+      "idle": {
+        "durationMs": 9966,
+        "rafFrames": 598,
+        "avgFps": 60,
+        "minFps1sWindow": 60,
+        "minFpsInstant": 59.5,
+        "maxFrameMs": 16.8,
+        "longFramesOver50ms": 0,
+        "sceneDraws": 0,
+        "sceneDrawsPerSec": 0,
+        "renderer.info.render.calls(perDrawnFrame,median)": 0,
+        "calls(max)": 0,
+        "renderer.info.render.triangles(perDrawnFrame,median)": 0,
+        "triangles(max)": 0
+      },
+      "walkTarget": "exit-fenchang",
+      "walkTargetLabel": "窯外墳場 →亂葬古窯外的墳場・不花時間點＝走過去",
+      "walk": {
+        "durationMs": 1383,
+        "rafFrames": 32,
+        "avgFps": 23.1,
+        "minFps1sWindow": 9,
+        "minFpsInstant": 1.2,
+        "maxFrameMs": 833.3,
+        "longFramesOver50ms": 1,
+        "sceneDraws": 1,
+        "sceneDrawsPerSec": 0.7,
+        "renderer.info.render.calls(perDrawnFrame,median)": 189,
+        "calls(max)": 189,
+        "renderer.info.render.triangles(perDrawnFrame,median)": 32112,
+        "triangles(max)": 32112,
+        "clickToStandMs": 1115
+      },
+      "clipTo": 0,
+      "snapshot": {
+        "SHL_STAGE3D.level()": 1,
+        "status": "ready",
+        "probe(ms, 開局第一個場景量的)": 29,
+        "bench(draw,20)": {
+          "avgMs": 28.8,
+          "maxMs": 32.5,
+          "size": [
+            796,
+            480
+          ]
+        },
+        "renderer.info.memory.textures": 338,
+        "renderer.info.memory.geometries": 701,
+        "programs": 84,
+        "area": "fenchang",
+        "here": "fenchang",
+        "mood": [
+          "day",
+          "clear",
+          10
+        ],
+        "clock": "第 1 日・白天 10:00 晴"
+      }
+    }
+  },
+  "recorded": {
+    "fx": true,
+    "env": {
+      "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+      "webdriver": false,
+      "cores": 4,
+      "dpr": 1,
+      "viewport": [
+        1280,
+        720
+      ],
+      "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "search": "?seed=20261202&fresh=1&origin=drifter"
+    },
+    "atBoot": {
+      "level": 0,
+      "status": "ready"
+    },
+    "huiyao_day": {
+      "label": "灰窯鎮・白天 10:00 晴",
+      "clipFrom": 7.7,
+      "idle": {
+        "durationMs": 9950,
+        "rafFrames": 403,
+        "avgFps": 40.5,
+        "minFps1sWindow": 34.4,
+        "minFpsInstant": 15,
+        "maxFrameMs": 66.6,
+        "longFramesOver50ms": 3,
+        "sceneDraws": 195,
+        "sceneDrawsPerSec": 19.6,
+        "renderer.info.render.calls(perDrawnFrame,median)": 276,
+        "calls(max)": 277,
+        "renderer.info.render.triangles(perDrawnFrame,median)": 9635,
+        "triangles(max)": 9637
+      },
+      "walkTarget": "o3-spot-gd11",
+      "walkTargetLabel": "",
+      "walk": {
+        "durationMs": 3017,
+        "rafFrames": 31,
+        "avgFps": 10.3,
+        "minFps1sWindow": 0.7,
+        "minFpsInstant": 0.7,
+        "maxFrameMs": 1349.9,
+        "longFramesOver50ms": 13,
+        "sceneDraws": 21,
+        "sceneDrawsPerSec": 7,
+        "renderer.info.render.calls(perDrawnFrame,median)": 256,
+        "calls(max)": 430,
+        "renderer.info.render.triangles(perDrawnFrame,median)": 10496,
+        "triangles(max)": 17128,
+        "clickToStandMs": 2758
+      },
+      "clipTo": 20.842,
+      "snapshot": {
+        "SHL_STAGE3D.level()": 0,
+        "status": "ready",
+        "probe(ms, 開局第一個場景量的)": 39,
+        "bench(draw,20)": {
+          "avgMs": 26.9,
+          "maxMs": 36.5,
+          "size": [
+            796,
+            480
+          ]
+        },
+        "renderer.info.memory.textures": 219,
+        "renderer.info.memory.geometries": 294,
+        "programs": 41,
+        "area": "huiyao",
+        "here": "gd11",
+        "mood": [
+          "day",
+          "clear",
+          10.5
+        ],
+        "clock": "第 1 日・白天 10:30 晴"
+      }
+    },
+    "huiyao_night": {
+      "label": "灰窯鎮・黑夜 22:00 晴",
+      "clipFrom": 24.155,
+      "idle": {
+        "durationMs": 9933,
+        "rafFrames": 410,
+        "avgFps": 41.3,
+        "minFps1sWindow": 38,
+        "minFpsInstant": 20,
+        "maxFrameMs": 50.1,
+        "longFramesOver50ms": 3,
+        "sceneDraws": 197,
+        "sceneDrawsPerSec": 19.8,
+        "renderer.info.render.calls(perDrawnFrame,median)": 272,
+        "calls(max)": 276,
+        "renderer.info.render.triangles(perDrawnFrame,median)": 10047,
+        "triangles(max)": 10055
+      },
+      "walkTarget": "o3-spot-gd11",
+      "walkTargetLabel": "",
+      "walk": {
+        "durationMs": 1533,
+        "rafFrames": 34,
+        "avgFps": 22.2,
+        "minFps1sWindow": 18.4,
+        "minFpsInstant": 8.6,
+        "maxFrameMs": 116.7,
+        "longFramesOver50ms": 9,
+        "sceneDraws": 25,
+        "sceneDrawsPerSec": 16.3,
+        "renderer.info.render.calls(perDrawnFrame,median)": 251,
+        "calls(max)": 422,
+        "renderer.info.render.triangles(perDrawnFrame,median)": 10436,
+        "triangles(max)": 17012,
+        "clickToStandMs": 1421
+      },
+      "clipTo": 35.966,
+      "snapshot": {
+        "SHL_STAGE3D.level()": 0,
+        "status": "ready",
+        "probe(ms, 開局第一個場景量的)": 39,
+        "bench(draw,20)": {
+          "avgMs": 26.7,
+          "maxMs": 79.5,
+          "size": [
+            796,
+            480
+          ]
+        },
+        "renderer.info.memory.textures": 241,
+        "renderer.info.memory.geometries": 299,
+        "programs": 41,
+        "area": "huiyao",
+        "here": "gd11",
+        "mood": [
+          "night",
+          "clear",
+          22.5
+        ],
+        "clock": "第 1 日・黑夜 22:30 晴"
+      }
+    },
+    "fuzhao_rain": {
+      "label": "腐骨沼（甲・北岸與水寨）・白天 10:00 雨",
+      "clipFrom": 42.448,
+      "idle": {
+        "durationMs": 9983,
+        "rafFrames": 509,
+        "avgFps": 51,
+        "minFps1sWindow": 49.4,
+        "minFpsInstant": 20,
+        "maxFrameMs": 50,
+        "longFramesOver50ms": 0,
+        "sceneDraws": 87,
+        "sceneDrawsPerSec": 8.7,
+        "renderer.info.render.calls(perDrawnFrame,median)": 209,
+        "calls(max)": 209,
+        "renderer.info.render.triangles(perDrawnFrame,median)": 29610,
+        "triangles(max)": 29610
+      },
+      "walkTarget": "o3-spot-fz03",
+      "walkTargetLabel": "",
+      "walk": {
+        "durationMs": 1533,
+        "rafFrames": 22,
+        "avgFps": 14.3,
+        "minFps1sWindow": 13,
+        "minFpsInstant": 6.7,
+        "maxFrameMs": 150,
+        "longFramesOver50ms": 15,
+        "sceneDraws": 18,
+        "sceneDrawsPerSec": 11.7,
+        "renderer.info.render.calls(perDrawnFrame,median)": 180,
+        "calls(max)": 346,
+        "renderer.info.render.triangles(perDrawnFrame,median)": 29006,
+        "triangles(max)": 57556,
+        "clickToStandMs": 1651
+      },
+      "clipTo": 54.416,
+      "snapshot": {
+        "SHL_STAGE3D.level()": 0,
+        "status": "ready",
+        "probe(ms, 開局第一個場景量的)": 39,
+        "bench(draw,20)": {
+          "avgMs": 34.7,
+          "maxMs": 56.7,
+          "size": [
+            796,
+            480
+          ]
+        },
+        "renderer.info.memory.textures": 305,
+        "renderer.info.memory.geometries": 527,
+        "programs": 60,
+        "area": "fuzhao",
+        "here": "fz03",
+        "mood": [
+          "day",
+          "rain",
+          10.5
+        ],
+        "clock": "第 1 日・白天 10:30 雨"
+      }
+    },
+    "guyao": {
+      "label": "亂葬古窯（窯口外景）・白天 10:00 晴",
+      "clipFrom": 58.463,
+      "idle": {
+        "durationMs": 9966,
+        "rafFrames": 417,
+        "avgFps": 41.8,
+        "minFps1sWindow": 39,
+        "minFpsInstant": 12,
+        "maxFrameMs": 83.4,
+        "longFramesOver50ms": 41,
+        "sceneDraws": 88,
+        "sceneDrawsPerSec": 8.8,
+        "renderer.info.render.calls(perDrawnFrame,median)": 74,
+        "calls(max)": 76,
+        "renderer.info.render.triangles(perDrawnFrame,median)": 19114,
+        "triangles(max)": 19118
+      },
+      "walkTarget": "exit-fenchang",
+      "walkTargetLabel": "窯外墳場 →亂葬古窯外的墳場・不花時間點＝走過去",
+      "walk": {
+        "durationMs": 2517,
+        "rafFrames": 28,
+        "avgFps": 11.1,
+        "minFps1sWindow": 8.1,
+        "minFpsInstant": 1.2,
+        "maxFrameMs": 849.9,
+        "longFramesOver50ms": 13,
+        "sceneDraws": 21,
+        "sceneDrawsPerSec": 8.3,
+        "renderer.info.render.calls(perDrawnFrame,median)": 193,
+        "calls(max)": 663,
+        "renderer.info.render.triangles(perDrawnFrame,median)": 32120,
+        "triangles(max)": 103778,
+        "clickToStandMs": 2298
+      },
+      "clipTo": 71.144,
+      "snapshot": {
+        "SHL_STAGE3D.level()": 0,
+        "status": "ready",
+        "probe(ms, 開局第一個場景量的)": 39,
+        "bench(draw,20)": {
+          "avgMs": 34.2,
+          "maxMs": 83.6,
+          "size": [
+            796,
+            480
+          ]
+        },
+        "renderer.info.memory.textures": 408,
+        "renderer.info.memory.geometries": 713,
+        "programs": 66,
+        "area": "fenchang",
+        "here": "fenchang",
+        "mood": [
+          "day",
+          "clear",
+          10
+        ],
+        "clock": "第 1 日・白天 10:00 晴"
+      }
+    }
+  },
+  "videos": {
+    "huiyao_day": {
+      "file": "S7_huiyao_day.mp4",
+      "bytes": 655199,
+      "seconds": 13.6
+    },
+    "huiyao_night": {
+      "file": "S7_huiyao_night.mp4",
+      "bytes": 380327,
+      "seconds": 12.3
+    },
+    "fuzhao_rain": {
+      "file": "S7_fuzhao_rain.mp4",
+      "bytes": 597388,
+      "seconds": 12.5
+    },
+    "guyao": {
+      "file": "S7_guyao.mp4",
+      "bytes": 412978,
+      "seconds": 13.2
+    }
+  }
+}

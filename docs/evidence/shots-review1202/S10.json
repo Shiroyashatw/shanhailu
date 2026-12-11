@@ -1,0 +1,1155 @@
+{
+  "item": "S10",
+  "env": {
+    "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+    "webdriver": false,
+    "cores": 4,
+    "dpr": 1,
+    "viewport": [
+      1280,
+      720
+    ],
+    "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "search": "?seed=20261202&fresh=1&origin=drifter"
+  },
+  "note": "接 S9 同一局（死刑、待決 120 小時＝5 天；main 的王法待決期只有兩種：死刑 120 小時、押前線 48 小時，沒有剛好 3 天的，所以拍到行刑為止，並另外列出前 72 小時的統計）。只用滑鼠按「等到下一件事」，每按一次截一張（JPEG）。停下的原因由這次新增的日誌行與時刻判斷。飽食／生命的最低值用唯讀的 SHL_TIME.on(\"time.hour\") 每個遊戲小時取樣（不改任何值），另外也記每次按完當下的值。",
+  "presses": [
+    {
+      "n": 1,
+      "file": "S10_wait_01.jpg",
+      "clockAfter": "第 1 日・黃昏 18:00 晴",
+      "hoursPassed": 10,
+      "hoursSinceArrest": 10,
+      "hoursLeft": 110,
+      "stoppedBecause": [
+        "送牢飯"
+      ],
+      "newLogLines": [
+        "牢飯送來了。飽食 +35。"
+      ],
+      "food": 75,
+      "hp": 80,
+      "fat": 30,
+      "scene": "law",
+      "dead": false
+    },
+    {
+      "n": 2,
+      "file": "S10_wait_02.jpg",
+      "clockAfter": "第 1 日・黑夜 20:00 晴",
+      "hoursPassed": 2,
+      "hoursSinceArrest": 12,
+      "hoursLeft": 108,
+      "stoppedBecause": [
+        "20:00 入夜（可以試逃獄）"
+      ],
+      "newLogLines": [],
+      "food": 67,
+      "hp": 80,
+      "fat": 34,
+      "scene": "law",
+      "dead": false
+    },
+    {
+      "n": 3,
+      "file": "S10_wait_03.jpg",
+      "clockAfter": "第 2 日・白天 08:00 霧",
+      "hoursPassed": 12,
+      "hoursSinceArrest": 24,
+      "hoursLeft": 96,
+      "stoppedBecause": [
+        "送牢飯",
+        "探監時刻"
+      ],
+      "newLogLines": [
+        "第 2 日 00:00，新的一天：採集點與貨架已回補。",
+        "山裡的獸群躁動不安，城裡人說明天怕有獸潮。",
+        "乞兒把消息傳開了：軍規也記下「殺良」。",
+        "乞兒把消息傳開了：軍規也記下「殺良」。",
+        "牢飯送來了。飽食 +35。",
+        "今天沒有人來看你。",
+        "一生走過的路・活過第一夜"
+      ],
+      "food": 81,
+      "hp": 80,
+      "fat": 6,
+      "scene": "law",
+      "dead": false
+    },
+    {
+      "n": 4,
+      "file": "S10_wait_04.jpg",
+      "clockAfter": "第 2 日・黃昏 18:00 晴",
+      "hoursPassed": 10,
+      "hoursSinceArrest": 34,
+      "hoursLeft": 86,
+      "stoppedBecause": [
+        "送牢飯"
+      ],
+      "newLogLines": [
+        "牢飯送來了。飽食 +35。"
+      ],
+      "food": 76,
+      "hp": 80,
+      "fat": 26,
+      "scene": "law",
+      "dead": false
+    },
+    {
+      "n": 5,
+      "file": "S10_wait_05.jpg",
+      "clockAfter": "第 2 日・黑夜 20:00 晴",
+      "hoursPassed": 2,
+      "hoursSinceArrest": 36,
+      "hoursLeft": 84,
+      "stoppedBecause": [
+        "20:00 入夜（可以試逃獄）"
+      ],
+      "newLogLines": [],
+      "food": 68,
+      "hp": 80,
+      "fat": 30,
+      "scene": "law",
+      "dead": false
+    },
+    {
+      "n": 6,
+      "file": "S10_wait_06.jpg",
+      "clockAfter": "第 3 日・白天 08:00 晴",
+      "hoursPassed": 12,
+      "hoursSinceArrest": 48,
+      "hoursLeft": 72,
+      "stoppedBecause": [
+        "送牢飯",
+        "探監時刻"
+      ],
+      "newLogLines": [
+        "第 3 日 00:00，新的一天：採集點與貨架已回補。",
+        "獸潮來了，直撲渡陰關！為期 2 天：獸跡變多、野徑更險、藥水漲價。殺滿 4 頭野獸可領賞。",
+        "鎮上在傳：官道驛站一帶來了遊方市集，擺 3 天。",
+        "牢飯送來了。飽食 +35。",
+        "今天沒有人來看你。"
+      ],
+      "food": 82,
+      "hp": 80,
+      "fat": 6,
+      "scene": "law",
+      "dead": false
+    },
+    {
+      "n": 7,
+      "file": "S10_wait_07.jpg",
+      "clockAfter": "第 3 日・黃昏 18:00 晴",
+      "hoursPassed": 10,
+      "hoursSinceArrest": 58,
+      "hoursLeft": 62,
+      "stoppedBecause": [
+        "送牢飯"
+      ],
+      "newLogLines": [
+        "牢飯送來了。飽食 +35。"
+      ],
+      "food": 77,
+      "hp": 80,
+      "fat": 26,
+      "scene": "law",
+      "dead": false
+    },
+    {
+      "n": 8,
+      "file": "S10_wait_08.jpg",
+      "clockAfter": "第 3 日・黑夜 20:00 晴",
+      "hoursPassed": 2,
+      "hoursSinceArrest": 60,
+      "hoursLeft": 60,
+      "stoppedBecause": [
+        "20:00 入夜（可以試逃獄）"
+      ],
+      "newLogLines": [],
+      "food": 69,
+      "hp": 80,
+      "fat": 30,
+      "scene": "law",
+      "dead": false
+    },
+    {
+      "n": 9,
+      "file": "S10_wait_09.jpg",
+      "clockAfter": "第 4 日・白天 08:00 晴",
+      "hoursPassed": 12,
+      "hoursSinceArrest": 72,
+      "hoursLeft": 48,
+      "stoppedBecause": [
+        "送牢飯",
+        "探監時刻"
+      ],
+      "newLogLines": [
+        "第 4 日 00:00，新的一天：採集點與貨架已回補。",
+        "牢飯送來了。飽食 +35。",
+        "今天沒有人來看你。"
+      ],
+      "food": 83,
+      "hp": 80,
+      "fat": 6,
+      "scene": "law",
+      "dead": false
+    },
+    {
+      "n": 10,
+      "file": "S10_wait_10.jpg",
+      "clockAfter": "第 4 日・黃昏 18:00 晴",
+      "hoursPassed": 10,
+      "hoursSinceArrest": 82,
+      "hoursLeft": 38,
+      "stoppedBecause": [
+        "送牢飯"
+      ],
+      "newLogLines": [
+        "牢飯送來了。飽食 +35。"
+      ],
+      "food": 78,
+      "hp": 80,
+      "fat": 26,
+      "scene": "law",
+      "dead": false
+    },
+    {
+      "n": 11,
+      "file": "S10_wait_11.jpg",
+      "clockAfter": "第 4 日・黑夜 20:00 晴",
+      "hoursPassed": 2,
+      "hoursSinceArrest": 84,
+      "hoursLeft": 36,
+      "stoppedBecause": [
+        "20:00 入夜（可以試逃獄）"
+      ],
+      "newLogLines": [],
+      "food": 70,
+      "hp": 80,
+      "fat": 30,
+      "scene": "law",
+      "dead": false
+    },
+    {
+      "n": 12,
+      "file": "S10_wait_12.jpg",
+      "clockAfter": "第 5 日・白天 08:00 大霧",
+      "hoursPassed": 12,
+      "hoursSinceArrest": 96,
+      "hoursLeft": 24,
+      "stoppedBecause": [
+        "送牢飯",
+        "探監時刻",
+        "倒數通知"
+      ],
+      "newLogLines": [
+        "第 5 日 00:00，新的一天：採集點與貨架已回補。",
+        "獸潮沖進了渡陰關。城鎮受創 1 天：貨架剩一半、客棧漲價。",
+        "牢飯送來了。飽食 +35。",
+        "今天沒有人來看你。",
+        "距行刑還有 24 小時。"
+      ],
+      "food": 84,
+      "hp": 80,
+      "fat": 6,
+      "scene": "law",
+      "dead": false
+    },
+    {
+      "n": 13,
+      "file": "S10_wait_13.jpg",
+      "clockAfter": "第 5 日・黃昏 18:00 大霧",
+      "hoursPassed": 10,
+      "hoursSinceArrest": 106,
+      "hoursLeft": 14,
+      "stoppedBecause": [
+        "送牢飯"
+      ],
+      "newLogLines": [
+        "牢飯送來了。飽食 +35。"
+      ],
+      "food": 79,
+      "hp": 80,
+      "fat": 26,
+      "scene": "law",
+      "dead": false
+    },
+    {
+      "n": 14,
+      "file": "S10_wait_14.jpg",
+      "clockAfter": "第 5 日・黑夜 20:00 大霧",
+      "hoursPassed": 2,
+      "hoursSinceArrest": 108,
+      "hoursLeft": 12,
+      "stoppedBecause": [
+        "20:00 入夜（可以試逃獄）"
+      ],
+      "newLogLines": [],
+      "food": 71,
+      "hp": 80,
+      "fat": 30,
+      "scene": "law",
+      "dead": false
+    },
+    {
+      "n": 15,
+      "file": "S10_wait_15.jpg",
+      "clockAfter": "第 6 日・黑夜 02:00 大霧",
+      "hoursPassed": 6,
+      "hoursSinceArrest": 114,
+      "hoursLeft": 6,
+      "stoppedBecause": [
+        "倒數通知"
+      ],
+      "newLogLines": [
+        "第 6 日 00:00，新的一天：採集點與貨架已回補。",
+        "距行刑還有 6 小時。"
+      ],
+      "food": 65,
+      "hp": 80,
+      "fat": 0,
+      "scene": "law",
+      "dead": false
+    },
+    {
+      "n": 16,
+      "file": "S10_wait_16.jpg",
+      "clockAfter": "第 6 日・清晨 07:00 陰",
+      "hoursPassed": 5,
+      "hoursSinceArrest": 119,
+      "hoursLeft": 1,
+      "stoppedBecause": [
+        "倒數通知"
+      ],
+      "newLogLines": [
+        "距行刑還有 1 小時。"
+      ],
+      "food": 54,
+      "hp": 80,
+      "fat": 4,
+      "scene": "law",
+      "dead": false
+    },
+    {
+      "n": 17,
+      "file": "S10_wait_17.jpg",
+      "clockAfter": "第 6 日・白天 08:00 陰",
+      "hoursPassed": 1,
+      "hoursSinceArrest": 120,
+      "hoursLeft": 0,
+      "stoppedBecause": [
+        "送牢飯",
+        "探監時刻",
+        "待決期滿・執行判決"
+      ],
+      "newLogLines": [
+        "牢飯送來了。飽食 +35。",
+        "今天沒有人來看你。",
+        "沈衡死於灰窯鎮：伏法"
+      ],
+      "food": 85,
+      "hp": 80,
+      "fat": 6,
+      "scene": "dead",
+      "dead": true
+    }
+  ],
+  "start": {
+    "t": 480,
+    "clock": "第 1 日・白天 08:00 晴",
+    "food": 80,
+    "hp": 80,
+    "maxHp": 80,
+    "fat": 10,
+    "scene": "law",
+    "dead": false,
+    "hasCase": true,
+    "left": 120,
+    "countdown": "行刑倒數 120 小時",
+    "logN": 12,
+    "logTail": [
+      "沈衡（平民）在灰窯鎮醒來。鎮衙的「灰髯狼 ×3」已揭下。",
+      "點建築進去辦事，點路人交談。離鎮後每個地點都能探查。",
+      "善惡段：常人 → 惡名。",
+      "殺良：善惡 −50（有人看見）。",
+      "有人報了官：王法記下「殺良」。",
+      "王法：你成了「嫌疑」。守衛多看了你兩眼。",
+      "灰窯鎮好感 −30（被看見殺人）",
+      "灰窯鎮的人現在當你是外人。",
+      "善惡段：惡名 → 兇名。",
+      "殺良：善惡 −50（有人看見）。",
+      "有人報了官：王法記下「殺良」。",
+      "你被押進灰窯鎮。判決：死刑。"
+    ],
+    "canWaitNext": true
+  },
+  "summary": {
+    "verdict": "death",
+    "pendHours": 120,
+    "pressesToVerdictExecution": 17,
+    "pressesWithinFirst72h": 9,
+    "whole": {
+      "hourlySamples": 120,
+      "foodMin": 44,
+      "foodMinAtHour": 9,
+      "foodMax": 84,
+      "hpMin": 80,
+      "hpStart": 80,
+      "lostHp": false
+    },
+    "first72h": {
+      "hourlySamples": 73,
+      "foodMin": 44,
+      "foodMinAtHour": 9,
+      "foodMax": 83,
+      "hpMin": 80,
+      "hpStart": 80,
+      "lostHp": false
+    },
+    "stopReasonsCount": {
+      "送牢飯": 10,
+      "20:00 入夜（可以試逃獄）": 5,
+      "探監時刻": 5,
+      "倒數通知": 3,
+      "待決期滿・執行判決": 1
+    },
+    "end": {
+      "scene": "dead",
+      "dead": true,
+      "lastLog": [
+        "距行刑還有 1 小時。",
+        "牢飯送來了。飽食 +35。",
+        "今天沒有人來看你。",
+        "沈衡死於灰窯鎮：伏法"
+      ]
+    }
+  },
+  "hourly": [
+    {
+      "hour": 0,
+      "food": 80,
+      "hp": 80,
+      "fat": 10
+    },
+    {
+      "hour": 1,
+      "food": 76,
+      "hp": 80,
+      "fat": 12
+    },
+    {
+      "hour": 2,
+      "food": 72,
+      "hp": 80,
+      "fat": 14
+    },
+    {
+      "hour": 3,
+      "food": 68,
+      "hp": 80,
+      "fat": 16
+    },
+    {
+      "hour": 4,
+      "food": 64,
+      "hp": 80,
+      "fat": 18
+    },
+    {
+      "hour": 5,
+      "food": 60,
+      "hp": 80,
+      "fat": 20
+    },
+    {
+      "hour": 6,
+      "food": 56,
+      "hp": 80,
+      "fat": 22
+    },
+    {
+      "hour": 7,
+      "food": 52,
+      "hp": 80,
+      "fat": 24
+    },
+    {
+      "hour": 8,
+      "food": 48,
+      "hp": 80,
+      "fat": 26
+    },
+    {
+      "hour": 9,
+      "food": 44,
+      "hp": 80,
+      "fat": 28
+    },
+    {
+      "hour": 10,
+      "food": 75,
+      "hp": 80,
+      "fat": 30
+    },
+    {
+      "hour": 11,
+      "food": 71,
+      "hp": 80,
+      "fat": 32
+    },
+    {
+      "hour": 12,
+      "food": 67,
+      "hp": 80,
+      "fat": 34
+    },
+    {
+      "hour": 13,
+      "food": 65.8,
+      "hp": 80,
+      "fat": 27.8
+    },
+    {
+      "hour": 14,
+      "food": 64.8,
+      "hp": 80,
+      "fat": 21.8
+    },
+    {
+      "hour": 15,
+      "food": 63.8,
+      "hp": 80,
+      "fat": 15.8
+    },
+    {
+      "hour": 16,
+      "food": 62.8,
+      "hp": 80,
+      "fat": 9.8
+    },
+    {
+      "hour": 17,
+      "food": 61.8,
+      "hp": 80,
+      "fat": 3.8
+    },
+    {
+      "hour": 18,
+      "food": 60.8,
+      "hp": 80,
+      "fat": 0
+    },
+    {
+      "hour": 19,
+      "food": 59.8,
+      "hp": 80,
+      "fat": 0
+    },
+    {
+      "hour": 20,
+      "food": 58.8,
+      "hp": 80,
+      "fat": 0
+    },
+    {
+      "hour": 21,
+      "food": 57.8,
+      "hp": 80,
+      "fat": 0
+    },
+    {
+      "hour": 22,
+      "food": 54,
+      "hp": 80,
+      "fat": 2
+    },
+    {
+      "hour": 23,
+      "food": 50,
+      "hp": 80,
+      "fat": 4
+    },
+    {
+      "hour": 24,
+      "food": 81,
+      "hp": 80,
+      "fat": 6
+    },
+    {
+      "hour": 25,
+      "food": 77,
+      "hp": 80,
+      "fat": 8
+    },
+    {
+      "hour": 26,
+      "food": 73,
+      "hp": 80,
+      "fat": 10
+    },
+    {
+      "hour": 27,
+      "food": 69,
+      "hp": 80,
+      "fat": 12
+    },
+    {
+      "hour": 28,
+      "food": 65,
+      "hp": 80,
+      "fat": 14
+    },
+    {
+      "hour": 29,
+      "food": 61,
+      "hp": 80,
+      "fat": 16
+    },
+    {
+      "hour": 30,
+      "food": 57,
+      "hp": 80,
+      "fat": 18
+    },
+    {
+      "hour": 31,
+      "food": 53,
+      "hp": 80,
+      "fat": 20
+    },
+    {
+      "hour": 32,
+      "food": 49,
+      "hp": 80,
+      "fat": 22
+    },
+    {
+      "hour": 33,
+      "food": 45,
+      "hp": 80,
+      "fat": 24
+    },
+    {
+      "hour": 34,
+      "food": 76,
+      "hp": 80,
+      "fat": 26
+    },
+    {
+      "hour": 35,
+      "food": 72,
+      "hp": 80,
+      "fat": 28
+    },
+    {
+      "hour": 36,
+      "food": 68,
+      "hp": 80,
+      "fat": 30
+    },
+    {
+      "hour": 37,
+      "food": 66.8,
+      "hp": 80,
+      "fat": 23.8
+    },
+    {
+      "hour": 38,
+      "food": 65.8,
+      "hp": 80,
+      "fat": 17.8
+    },
+    {
+      "hour": 39,
+      "food": 64.8,
+      "hp": 80,
+      "fat": 11.8
+    },
+    {
+      "hour": 40,
+      "food": 63.8,
+      "hp": 80,
+      "fat": 5.8
+    },
+    {
+      "hour": 41,
+      "food": 62.8,
+      "hp": 80,
+      "fat": 0
+    },
+    {
+      "hour": 42,
+      "food": 61.8,
+      "hp": 80,
+      "fat": 0
+    },
+    {
+      "hour": 43,
+      "food": 60.8,
+      "hp": 80,
+      "fat": 0
+    },
+    {
+      "hour": 44,
+      "food": 59.8,
+      "hp": 80,
+      "fat": 0
+    },
+    {
+      "hour": 45,
+      "food": 58.8,
+      "hp": 80,
+      "fat": 0
+    },
+    {
+      "hour": 46,
+      "food": 55,
+      "hp": 80,
+      "fat": 2
+    },
+    {
+      "hour": 47,
+      "food": 51,
+      "hp": 80,
+      "fat": 4
+    },
+    {
+      "hour": 48,
+      "food": 82,
+      "hp": 80,
+      "fat": 6
+    },
+    {
+      "hour": 49,
+      "food": 78,
+      "hp": 80,
+      "fat": 8
+    },
+    {
+      "hour": 50,
+      "food": 74,
+      "hp": 80,
+      "fat": 10
+    },
+    {
+      "hour": 51,
+      "food": 70,
+      "hp": 80,
+      "fat": 12
+    },
+    {
+      "hour": 52,
+      "food": 66,
+      "hp": 80,
+      "fat": 14
+    },
+    {
+      "hour": 53,
+      "food": 62,
+      "hp": 80,
+      "fat": 16
+    },
+    {
+      "hour": 54,
+      "food": 58,
+      "hp": 80,
+      "fat": 18
+    },
+    {
+      "hour": 55,
+      "food": 54,
+      "hp": 80,
+      "fat": 20
+    },
+    {
+      "hour": 56,
+      "food": 50,
+      "hp": 80,
+      "fat": 22
+    },
+    {
+      "hour": 57,
+      "food": 46,
+      "hp": 80,
+      "fat": 24
+    },
+    {
+      "hour": 58,
+      "food": 77,
+      "hp": 80,
+      "fat": 26
+    },
+    {
+      "hour": 59,
+      "food": 73,
+      "hp": 80,
+      "fat": 28
+    },
+    {
+      "hour": 60,
+      "food": 69,
+      "hp": 80,
+      "fat": 30
+    },
+    {
+      "hour": 61,
+      "food": 67.8,
+      "hp": 80,
+      "fat": 23.8
+    },
+    {
+      "hour": 62,
+      "food": 66.8,
+      "hp": 80,
+      "fat": 17.8
+    },
+    {
+      "hour": 63,
+      "food": 65.8,
+      "hp": 80,
+      "fat": 11.8
+    },
+    {
+      "hour": 64,
+      "food": 64.8,
+      "hp": 80,
+      "fat": 5.8
+    },
+    {
+      "hour": 65,
+      "food": 63.8,
+      "hp": 80,
+      "fat": 0
+    },
+    {
+      "hour": 66,
+      "food": 62.8,
+      "hp": 80,
+      "fat": 0
+    },
+    {
+      "hour": 67,
+      "food": 61.8,
+      "hp": 80,
+      "fat": 0
+    },
+    {
+      "hour": 68,
+      "food": 60.8,
+      "hp": 80,
+      "fat": 0
+    },
+    {
+      "hour": 69,
+      "food": 59.8,
+      "hp": 80,
+      "fat": 0
+    },
+    {
+      "hour": 70,
+      "food": 56,
+      "hp": 80,
+      "fat": 2
+    },
+    {
+      "hour": 71,
+      "food": 52,
+      "hp": 80,
+      "fat": 4
+    },
+    {
+      "hour": 72,
+      "food": 83,
+      "hp": 80,
+      "fat": 6
+    },
+    {
+      "hour": 73,
+      "food": 79,
+      "hp": 80,
+      "fat": 8
+    },
+    {
+      "hour": 74,
+      "food": 75,
+      "hp": 80,
+      "fat": 10
+    },
+    {
+      "hour": 75,
+      "food": 71,
+      "hp": 80,
+      "fat": 12
+    },
+    {
+      "hour": 76,
+      "food": 67,
+      "hp": 80,
+      "fat": 14
+    },
+    {
+      "hour": 77,
+      "food": 63,
+      "hp": 80,
+      "fat": 16
+    },
+    {
+      "hour": 78,
+      "food": 59,
+      "hp": 80,
+      "fat": 18
+    },
+    {
+      "hour": 79,
+      "food": 55,
+      "hp": 80,
+      "fat": 20
+    },
+    {
+      "hour": 80,
+      "food": 51,
+      "hp": 80,
+      "fat": 22
+    },
+    {
+      "hour": 81,
+      "food": 47,
+      "hp": 80,
+      "fat": 24
+    },
+    {
+      "hour": 82,
+      "food": 78,
+      "hp": 80,
+      "fat": 26
+    },
+    {
+      "hour": 83,
+      "food": 74,
+      "hp": 80,
+      "fat": 28
+    },
+    {
+      "hour": 84,
+      "food": 70,
+      "hp": 80,
+      "fat": 30
+    },
+    {
+      "hour": 85,
+      "food": 68.8,
+      "hp": 80,
+      "fat": 23.8
+    },
+    {
+      "hour": 86,
+      "food": 67.8,
+      "hp": 80,
+      "fat": 17.8
+    },
+    {
+      "hour": 87,
+      "food": 66.8,
+      "hp": 80,
+      "fat": 11.8
+    },
+    {
+      "hour": 88,
+      "food": 65.8,
+      "hp": 80,
+      "fat": 5.8
+    },
+    {
+      "hour": 89,
+      "food": 64.8,
+      "hp": 80,
+      "fat": 0
+    },
+    {
+      "hour": 90,
+      "food": 63.8,
+      "hp": 80,
+      "fat": 0
+    },
+    {
+      "hour": 91,
+      "food": 62.8,
+      "hp": 80,
+      "fat": 0
+    },
+    {
+      "hour": 92,
+      "food": 61.8,
+      "hp": 80,
+      "fat": 0
+    },
+    {
+      "hour": 93,
+      "food": 60.8,
+      "hp": 80,
+      "fat": 0
+    },
+    {
+      "hour": 94,
+      "food": 57,
+      "hp": 80,
+      "fat": 2
+    },
+    {
+      "hour": 95,
+      "food": 53,
+      "hp": 80,
+      "fat": 4
+    },
+    {
+      "hour": 96,
+      "food": 84,
+      "hp": 80,
+      "fat": 6
+    },
+    {
+      "hour": 97,
+      "food": 80,
+      "hp": 80,
+      "fat": 8
+    },
+    {
+      "hour": 98,
+      "food": 76,
+      "hp": 80,
+      "fat": 10
+    },
+    {
+      "hour": 99,
+      "food": 72,
+      "hp": 80,
+      "fat": 12
+    },
+    {
+      "hour": 100,
+      "food": 68,
+      "hp": 80,
+      "fat": 14
+    },
+    {
+      "hour": 101,
+      "food": 64,
+      "hp": 80,
+      "fat": 16
+    },
+    {
+      "hour": 102,
+      "food": 60,
+      "hp": 80,
+      "fat": 18
+    },
+    {
+      "hour": 103,
+      "food": 56,
+      "hp": 80,
+      "fat": 20
+    },
+    {
+      "hour": 104,
+      "food": 52,
+      "hp": 80,
+      "fat": 22
+    },
+    {
+      "hour": 105,
+      "food": 48,
+      "hp": 80,
+      "fat": 24
+    },
+    {
+      "hour": 106,
+      "food": 79,
+      "hp": 80,
+      "fat": 26
+    },
+    {
+      "hour": 107,
+      "food": 75,
+      "hp": 80,
+      "fat": 28
+    },
+    {
+      "hour": 108,
+      "food": 71,
+      "hp": 80,
+      "fat": 30
+    },
+    {
+      "hour": 109,
+      "food": 69.8,
+      "hp": 80,
+      "fat": 23.8
+    },
+    {
+      "hour": 110,
+      "food": 68.8,
+      "hp": 80,
+      "fat": 17.8
+    },
+    {
+      "hour": 111,
+      "food": 67.8,
+      "hp": 80,
+      "fat": 11.8
+    },
+    {
+      "hour": 112,
+      "food": 66.8,
+      "hp": 80,
+      "fat": 5.8
+    },
+    {
+      "hour": 113,
+      "food": 65.8,
+      "hp": 80,
+      "fat": 0
+    },
+    {
+      "hour": 114,
+      "food": 64.8,
+      "hp": 80,
+      "fat": 0
+    },
+    {
+      "hour": 115,
+      "food": 63.8,
+      "hp": 80,
+      "fat": 0
+    },
+    {
+      "hour": 116,
+      "food": 62.8,
+      "hp": 80,
+      "fat": 0
+    },
+    {
+      "hour": 117,
+      "food": 61.8,
+      "hp": 80,
+      "fat": 0
+    },
+    {
+      "hour": 118,
+      "food": 58,
+      "hp": 80,
+      "fat": 2
+    },
+    {
+      "hour": 119,
+      "food": 54,
+      "hp": 80,
+      "fat": 4
+    },
+    {
+      "hour": 120,
+      "food": 85,
+      "hp": 80,
+      "fat": 6
+    }
+  ]
+}

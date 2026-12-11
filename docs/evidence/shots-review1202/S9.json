@@ -1,0 +1,132 @@
+{
+  "item": "S9",
+  "env": {
+    "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+    "webdriver": false,
+    "cores": 4,
+    "dpr": 1,
+    "viewport": [
+      1280,
+      720
+    ],
+    "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "search": "?seed=20261202&fresh=1&origin=drifter"
+  },
+  "note": "通緝中進城→城門盤查卡→束手就擒→判決書（待決）。捷徑：開局後用 page.evaluate 呼叫遊戲自己的統一入口 SHL_LAW.act(\"kill_innocent\", {seen:true, detected:true, victim:[\"innocent\"], loc:\"huiyao\"}) 兩次（＝兩件被看見且報官的殺良：善惡、通緝值、罪名都由規則算出；通緝值 80、重罪），再把 S.wanted.wang.tier 直接設成 4（死罪檔；照規則每 12 小時升一檔，36 小時後本來就會到，這裡跳過等待）。之後全用滑鼠：鎮上「離開・地圖」→「進入此地」→盤查卡→「束手就擒」。",
+  "setup": {
+    "wanted": {
+      "wang": {
+        "w": 80,
+        "tier": 4,
+        "tierT": 480,
+        "felony": true,
+        "charges": [
+          {
+            "id": "kill_innocent",
+            "t": 480,
+            "dw": 40,
+            "noble": false
+          },
+          {
+            "id": "kill_innocent",
+            "t": 480,
+            "dw": 40,
+            "noble": false
+          }
+        ],
+        "lastT": 480,
+        "hideT": 0,
+        "massacre": false,
+        "noble": false,
+        "spreadW": 0,
+        "fugitive": false,
+        "killDawn": false
+      }
+    },
+    "karma": [
+      -100,
+      "xiong"
+    ]
+  },
+  "gateCard": {
+    "title": "城門盤查・灰窯鎮",
+    "text": [
+      "灰窯鎮",
+      "城門盤查・灰窯鎮",
+      "守衛一眼認出你：「死罪犯人！拿下！」",
+      "潛入",
+      "成功率 13%",
+      "束手就擒",
+      "入牢候審",
+      "拒捕",
+      "入戰・守衛 ×2",
+      "逃跑",
+      "成功率 60%"
+    ],
+    "options": [
+      "潛入成功率 13%",
+      "束手就擒入牢候審",
+      "拒捕入戰・守衛 ×2",
+      "逃跑成功率 60%"
+    ],
+    "rect": [
+      401,
+      107,
+      500,
+      312
+    ],
+    "lawstrip": "兇名 王法死罪",
+    "file": "S9_gate_check.png"
+  },
+  "verdict": {
+    "hasJFormula": true,
+    "jLineText": "判決分數 J 7：Jk +3、Jcrime +2、Jsponsor +2（≥5 死刑）",
+    "jLineFontPx": "13px",
+    "title": "沈衡　死刑",
+    "when": "行刑：第 6 日 08:00　行刑倒數 120 小時",
+    "fullText": [
+      "判決書・王法",
+      "沈衡　死刑",
+      "罪名：殺良",
+      "判決分數 J 7：Jk +3、Jcrime +2、Jsponsor +2（≥5 死刑）",
+      "行刑：第 6 日 08:00　行刑倒數 120 小時",
+      "等一小時",
+      "等到下一件事",
+      "逃獄",
+      "黑夜才能試・成功率 10%",
+      "買通獄卒",
+      "320 兩・成功率 70%",
+      "贖罪",
+      "非兇名、非屠殺、近 30 天有善行"
+    ],
+    "buttons": [
+      "等一小時",
+      "等到下一件事",
+      "逃獄黑夜才能試・成功率 10%（不能按）",
+      "買通獄卒320 兩・成功率 70%",
+      "贖罪非兇名、非屠殺、近 30 天有善行（不能按）"
+    ],
+    "case": {
+      "verdict": "death",
+      "J": 7,
+      "Jparts": {
+        "Jk": 3,
+        "Jcrime": 2,
+        "Jvictim": 0,
+        "Jsponsor": 2,
+        "Jself": 0,
+        "Jfight": 0,
+        "Jrenlu": 0,
+        "Jjur": 0,
+        "Jfug": 0
+      },
+      "pendHours": 120,
+      "charges": [
+        "kill_innocent"
+      ],
+      "nKill": 2,
+      "karmaTier": "xiong"
+    },
+    "file": "S9_verdict.png"
+  }
+}
