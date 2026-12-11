@@ -572,7 +572,7 @@ function buildFusang() {
     put(82, 33, O.BED); put(82, 35, O.BED); put(85, 32, O.FSG_HERBS); put(85, 36, O.FSG_MEDBOX); sign(87, 38, '「醫棚」\n受過一碗的才進。藥粥只賣自己人。'); }
   wide(84, 27, O.FSG_BELLT);
   // 神木：樹幹（看不見的實心格擋住），樹洞、樹根、布條繩
-  { const [tx, ty] = FSG_TREE_AT; rect(92, 15, 100, 19, (x, y) => put(x, y, O.BLOCK)); put(tx, ty, O.FSG_TRUNK); put(...FSG_HOLLOW_AT, O.FSG_HOLLOW);
+  { const [tx, ty] = FSG_TREE_AT; rect(92, 15, 100, 19, (x, y) => put(x, y, O.WIDE)); put(tx, ty, O.FSG_TRUNK); put(...FSG_HOLLOW_AT, O.FSG_HOLLOW);
     for (const [x, y, v] of [[91, 20, 0], [101, 20, 1], [93, 21, 2], [99, 21, 3], [90, 18, 1], [102, 17, 0], [91, 15, 3], [101, 14, 2]]) put(x, y, O.FSG_ROOT, v);
     const s = S && S.fsg && S.fsg.strip; for (const [x, y] of FSG_STRIPS) put(x, y, O.FSG_STRIP, s && s.x === x && s.y === y ? 1 : 0);
     sign(87, 25, '「扶桑神木」\n五點鐘響，全坡的人在這裡站一刻。\n布條繩上可以繫一條自己的願，兩兩。\n樹下不許生火。'); }

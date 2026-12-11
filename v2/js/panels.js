@@ -272,7 +272,7 @@ function helpPages() {
 // 說明面板兩層（V2-HC；V2-LE 重排成七類）：上面一排大類，各類底下是頁。頁放哪一類、排第幾照 HELP_GROUP；
 // 不在表裡的頁照別檔設的 HELP_CAT（舊的五類數字）對到新的大類，沒設的放「身分與門路」（別項包 helpPages 加的頁不用改這裡也看得到）。
 // 別類的頁籤還在（hidden），用頁名找頁籤點的寫法照舊能用；HELP_ON：別檔放進說明頁裡的按鈕（data-act）的處理
-const HELP_CATS = ['開始', '過日子', '野外', '打鬥與險地', '身分與門路', '暗路', '各地'];
+const HELP_CATS = ['開始', '過日子', '野外', '打鬥與險地', '身分與門路', '暗路', '各地', '遠方'];   // 遠方：西山以外各大區的圖（有 region 的），頁名就是圖名
 const HELP_GROUP = [
   ['基本操作', '引導', '聲音'],
   ['生活', '製作與術', '天候', '鎮上的事', '大事', '行會與節慶', '大會'],
@@ -304,7 +304,8 @@ const HELP_LEAD = {
   官道與乘黃車: '往西的官道、驛站、渡陰關與乘黃車；從灰窯原西邊走過去。', 渡陰關的日子: '渡陰關的委託、好感、入關查稅、私鹽道、鬼市。',
   鎮西城: '鎮西城怎麼去、城裡有什麼；從官道石橋西頭往北。', 鎮西的規矩: '鎮西城的王法、城門、牢、行情與山會。', 鎮西北郊: '枯柳村、鹽井村與北口關；從鎮西城北門出去。' };
 const HELP_ON = {};
-const helpCatOf = (name) => { const g = HELP_GROUP.findIndex(l => l.includes(name)); return g >= 0 ? g : HELP_CAT[name] === undefined ? 4 : HELP_OLD[HELP_CAT[name]]; };
+const helpFar = (name) => Object.values(MAPS).some(m => m.region && m.name === name);
+const helpCatOf = (name) => { if (helpFar(name)) return 7; const g = HELP_GROUP.findIndex(l => l.includes(name)); return g >= 0 ? g : HELP_CAT[name] === undefined ? 4 : HELP_OLD[HELP_CAT[name]]; };
 // 頁的順序：先照大類、同類照 HELP_GROUP 的順序（不在表裡的排在後面，照原本的順序）；方向鍵照這個順序換頁
 const helpRank = (name) => { const g = HELP_GROUP.find(l => l.includes(name)); return g ? g.indexOf(name) : 99; };
 const helpOrder = (pages) => pages.map((p, i) => i).sort((a, b) => helpCatOf(pages[a][0]) - helpCatOf(pages[b][0]) || helpRank(pages[a][0]) - helpRank(pages[b][0]) || a - b);
