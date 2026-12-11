@@ -79,13 +79,13 @@ Object.assign(ITEMS, {
 
 /* ---------- 節裡才來的人 ---------- */
 Object.assign(FL_NPC, {
-  hwx_fcoff: ['hwx_feiche', '飛車會的司令', '發號令的', 'smith', 'frank', [17, 14], flL({ head: 'topknot', hair: '#3a2e26', skin: 2, body: 'robe', cloth: '#d84a3a', trim: '#e0a868' }), ['「報名競速找我！五道門，穿過越多越好。」', '「誰栽進海裡，自己游回來。」']],
-  hwx_fc1: ['hwx_feiche', '肱九斤', '飛車匠・穩', 'smith', 'stingy', [19, 13], flL({ head: 'band', hair: '#5a5048', skin: 3, body: 'apron', cloth: '#8a6a44', build: 'stout' }), ['「快不快不要緊，不栽就是贏。」', '「我的飛車，連續九年沒掉下來過。」']],
-  hwx_fc2: ['hwx_feiche', '肱十三', '飛車匠・快', 'smith', 'hot', [20, 14], flL({ head: 'wild', hair: '#d84a3a', skin: 1, body: 'vest', cloth: '#3a5a9a' }), ['「今年翅膀加長三寸！」', '「去年那是風的錯！」']],
-  hwx_fc3: ['hwx_feiche', '老銅匠肱伯', '飛車匠・精', 'smith', 'quiet', [21, 14], flL({ head: 'bald', hair: '#c8c2b8', skin: 2, body: 'robe', cloth: '#2e6a5e' }), ['「門要穿正中，貼邊的都是傻子。」', '「……你那台，左翼鬆了。」']],
-  hwx_lmk: ['hwx_lamp', '糊燈的老船工', '放水燈', 'trader', 'mild', [53, 60], flL({ head: 'douli', hair: '#8a847a', skin: 2, body: 'suoyi', cloth: '#7a6a44' }), ['「一盞燈兩兩，名字自己寫。」', '「寫不出名字的，就寫不知名的。水裡的人不挑。」']],
-  hwx_tmask: ['hwx_same', '？', '賣面具的', 'trader', 'mild', [51, 34], flL({ head: 'bun', hair: '#e0e0d8', skin: 0, body: 'robe', cloth: '#f6f6f2', mask: 1 }), ['「一張十二兩。每一張都一樣。」', '「戴上了，你就是我們。」']],
-  hwx_task: ['hwx_same', '？', '託人的', 'drifter', 'quiet', [46, 34], flL({ head: 'short', hair: '#c8c8c0', skin: 1, body: 'robe', cloth: '#e8e8e0', mask: 1 }), ['「今天誰也認不出誰。……可我有東西要交給一個人。」']]
+  hwx_fcoff: ['hwx_feiche', '飛車會的司令', '發號令的', 'smith', 'frank', [17, 14], flL({ head: 'topknot', hair: '#3a2e26', skin: 2, body: 'robe', cloth: '#d84a3a', trim: '#e0a868' }), ['「報名競速找我！五道門，穿過越多越好。」', '「誰栽進海裡，自己游回來。」', '「起飛看我的旗，旗子不倒別動。」']],
+  hwx_fc1: ['hwx_feiche', '肱九斤', '飛車匠・穩', 'smith', 'stingy', [19, 13], flL({ head: 'band', hair: '#5a5048', skin: 3, body: 'apron', cloth: '#8a6a44', build: 'stout' }), ['「快不快不要緊，不栽就是贏。」', '「我的飛車，連續九年沒掉下來過。」', '「翅膀比別人短三寸，穩。」']],
+  hwx_fc2: ['hwx_feiche', '肱十三', '飛車匠・快', 'smith', 'hot', [20, 14], flL({ head: 'wild', hair: '#d84a3a', skin: 1, body: 'vest', cloth: '#3a5a9a' }), ['「今年翅膀加長三寸！」', '「去年那是風的錯！」', '「栽了就游回來，再飛一次！」']],
+  hwx_fc3: ['hwx_feiche', '老銅匠肱伯', '飛車匠・精', 'smith', 'quiet', [21, 14], flL({ head: 'bald', hair: '#c8c2b8', skin: 2, body: 'robe', cloth: '#2e6a5e' }), ['「門要穿正中，貼邊的都是傻子。」', '「……你那台，左翼鬆了。」', '「我飛了四十年，掉下來兩回。」']],
+  hwx_lmk: ['hwx_lamp', '糊燈的老船工', '放水燈', 'trader', 'mild', [53, 60], flL({ head: 'douli', hair: '#8a847a', skin: 2, body: 'suoyi', cloth: '#7a6a44' }), ['「一盞燈兩兩，名字自己寫。」', '「寫不出名字的，就寫不知名的。水裡的人不挑。」', '「燈芯短的漂得遠，長的半路就滅。」']],
+  hwx_tmask: ['hwx_same', '？', '賣面具的', 'trader', 'mild', [51, 34], flL({ head: 'bun', hair: '#e0e0d8', skin: 0, body: 'robe', cloth: '#f6f6f2', mask: 1 }), ['「一張十二兩。每一張都一樣。」', '「戴上了，你就是我們。」', '「你戴上，我就看不出你是外人。」']],
+  hwx_task: ['hwx_same', '？', '託人的', 'drifter', 'quiet', [46, 34], flL({ head: 'short', hair: '#c8c8c0', skin: 1, body: 'robe', cloth: '#e8e8e0', mask: 1 }), ['「今天誰也認不出誰。……可我有東西要交給一個人。」', '「他說話的樣子，我閉著眼都認得。」', '「你幫我找找。他不會躲的。」']]
 });
 for (const id of ['hwx_fcoff', 'hwx_fc1', 'hwx_fc2', 'hwx_fc3', 'hwx_lmk', 'hwx_tmask', 'hwx_task']) flDefNpc(id);
 
@@ -223,10 +223,14 @@ function hwxNoteGive(e) {
 
 /* ==================== 同面日 ==================== */
 const hwxSame = () => !!(S && CUR_MAP === 'sanshen' && flOn('hwx_same'));
+// 認人的線索是說話的習慣（面具一樣、名字都是「？」，聽他開口才認得出；他們在同面日說的話寫在 hwx_talk.js 的 fest.hwx_same.on）
 const HWX_TMT = [
-  { id: 'ss3_herb', d: '走路右腳有一點拖，身上一股藥味，白天都在藥局門口曬藥。' },
-  { id: 'ss3_bath', d: '個子矮、兩條手臂特別粗，整天待在藥浴堂，身上冒著熱氣。' },
-  { id: 'ss3_inn', d: '說話很輕，站在客棧櫃台後頭，一整天幾乎不走動。' }
+  { id: 'ss3_herb', d: '他一開口就問人痛不痛，還說痛是好事。' },
+  { id: 'ss3_bath', d: '她三句話不離水溫，幾分熱都說得出來。' },
+  { id: 'ss3_inn', d: '她說話很輕，見了誰都先問睡得好不好。' },
+  { id: 'ss3_doc', d: '他跟誰說話都像在哄小孩，一句一個「乖」。' },
+  { id: 'ss3_pawn', d: '他話短，什麼都說「什麼都」。' },
+  { id: 'ss3_check', d: '他見人就數，數你身上帶了幾條命。' }
 ];
 const hwxTmT = () => HWX_TMT[Math.floor(wr('hwx:tm', flYear(S.t), 0) * HWX_TMT.length)];
 // 名字顯示成「？」：節裡把這張圖的人的名字換掉，過了換回來
@@ -267,6 +271,9 @@ const HWX_MKC = new WeakMap();
 }; }
 // 戴著面具：本地人把你當自己人
 { const TL0 = talkLine; talkLine = function (e) {
+  // 面具底下，說話的習慣還在：有自己同面日的話的人，多半照自己的習慣說
+  const own = hwxSame() && e && e.k === 'npc' && !P.wanted && typeof LN_NP !== 'undefined' && LN_NP[e.def] && LN_NP[e.def]['fest.hwx_same.on'];
+  if (own && hwxTR() < .6) { const l = hwxTP(own); return l.startsWith('（') ? l : `「${l}」`; }
   if (hwxSame() && e && e.k === 'npc' && DEF[e.def] && DEF[e.def].map === 'sanshen' && !P.wanted && hwxTR() < .7) {
     const m = S.hwx && S.hwx.mask && countItem('hwx_mask');
     return hwxTP(m ? ['「今天大家都一樣，真好。」', '「你也來了。坐，喝碗白粥。」', '「戴上面具就不用想自己少了哪一塊。」', '「換過的、沒換過的，今天都一樣。」']
@@ -365,11 +372,13 @@ function hwxBoutEnd(B) {
   log(`機關鬥：你贏了 ${B.won} 場${pay ? `，拿了 ${pay} 兩` : ''}${B.won >= 3 ? '、一枚機關鬥的銅章' : ''}。`, B.won ? 'good' : 'sys'); UI.refresh();
 }
 DEF.hwx_bhost = { id: 'hwx_bhost', n: '肱大嗓', role: '機關鬥的主事', job: 'smith', temper: 'frank', lvl: 4, per: 4, map: 'qigong', look: flL({ head: 'band', hair: '#3a2e26', skin: 2, body: 'vest', cloth: '#d84a3a', build: 'stout' }),
-  pos: HWX_BT.host, sched: [[0, HWX_BT.host[0], HWX_BT.host[1], 0]], lines: ['「押！押！鐵牛今天腿換了履帶！」', '「自己組一隻上來也行，齒輪三個、發條一個！」', '「別吵！誰再吵誰上台！」'] };
+  pos: HWX_BT.host, sched: [[0, HWX_BT.host[0], HWX_BT.host[1], 0]], lines: ['「押！押！鐵牛今天腿換了履帶！」', '「自己組一隻上來也行，齒輪三個、發條一個！」', '「別吵！誰再吵誰上台！」', '「台下退後三尺，零件會飛。」'] };
 AFF_GIFT.hwx_bhost = GIFT_JOB.smith || GIFT_JOB.drifter;
-const HWX_FANS = [['hwx_bf1', '肱阿木', [61, 59]], ['hwx_bf2', '肱老三', [66, 59]], ['hwx_bf3', '小肱妹', [65, 55]]];
-for (const [id, n, pos] of HWX_FANS) { DEF[id] = { id, n, role: '看機關鬥的匠人', job: 'smith', temper: 'hot', lvl: 3, per: 4, map: 'qigong', look: flL({ head: 'short', hair: '#3a2e26', skin: 1 + (n.length % 3), body: 'apron', cloth: ['#8a6a44', '#4a9a8a', '#b87a44'][n.length % 3] }), pos, sched: [[0, pos[0], pos[1], 0]],
-  lines: ['「錘臂打盾！打盾啊！」', '「你懂什麼，水輪芯撐得久！」', '「去年鐵牛就是腿配錯才輸的！」', '「吵什麼吵，看！」'] }; AFF_GIFT[id] = GIFT_JOB.smith || GIFT_JOB.drifter; }
+const HWX_FANS = [['hwx_bf1', '肱阿木', [61, 59], 'hot', ['「鐵牛！履帶壓過去！」', '「青蜂那對剪子，鬆動得跟爛牙似的。」', '「我押鐵牛三年了，輸了也押。」']],
+  ['hwx_bf2', '肱老三', [66, 59], 'stingy', ['「水輪芯撐得久，第六回合見真章。」', '「去年鐵牛腿配錯才輸的，差兩分。」', '「年輕人看熱鬧，我看齒數。」']],
+  ['hwx_bf3', '小肱妹', [65, 55], 'frank', ['「青蜂！快繞！繞到後面去！」', '「我也要組一隻，叫小青蜂。」', '「吵什麼吵，看！牠要出剪了！」']]];   // 三個看客：押鐵牛的、算齒數的老匠人、捧青蜂的小姑娘
+for (const [id, n, pos, temper, lines] of HWX_FANS) { DEF[id] = { id, n, role: '看機關鬥的匠人', job: 'smith', temper, lvl: 3, per: 4, map: 'qigong', look: flL({ head: 'short', hair: '#3a2e26', skin: 1 + (n.length % 3), body: 'apron', cloth: ['#8a6a44', '#4a9a8a', '#b87a44'][n.length % 3] }), pos, sched: [[0, pos[0], pos[1], 0]],
+  lines }; AFF_GIFT[id] = GIFT_JOB.smith || GIFT_JOB.drifter; }
 function hwxBoutSync() {
   if (CUR_MAP !== 'qigong') return; const on = hwxBoutOn();
   hwxObjs('bout', on ? [[HWX_BT.at[0], HWX_BT.at[1], O.HWX_ARENA], [HWX_BT.at[0] + 1, HWX_BT.at[1], O.WIDE]] : null);

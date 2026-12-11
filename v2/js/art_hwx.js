@@ -339,3 +339,53 @@ const HWX_ICONS = {
 };
 { const RAW0 = SHL_ICONS.raw; SHL_ICONS.raw = (id) => HWX_ICONS[id] ? { rows: HWX_ICONS[id].map(r => r.slice(0, 16)), palette: Object.assign({}, HWX_ICP), size: 16 } : RAW0(id);
   const HAS0 = SHL_ICONS.has; SHL_ICONS.has = (id) => !!HWX_ICONS[id] || HAS0(id); }
+
+/* ---------- 第 36 批 VF：海內・海外的食材與菜（16×16 圖示）、四種採集點（物件 6700–6703） ---------- */
+Object.assign(HWX_ICP, { d: '#2a2a22', D: '#5a5a3a', n: '#2e5a2e', N: '#6aa04a', a: '#c86a1a', A: '#f6a840', v: '#4a3050', V: '#7a5a8a', e: '#8a2a20', E: '#c84a3a' });
+Object.assign(HWX_ICONS, {
+  hwx_eel: ['................', '...........oo...', '..........oDDo..', '.........oDdko..', '........oDddo...', '.......oDddo....', '......oDddo.....', '.....oDddo......', '....oDddo.......', '...oDddo........', '..oDddo.........', '.oDddo..........', '.oddo...........', '..oo............', '................', '................'],
+  hwx_puffer: ['................', '.....o.o.o......', '....oooooooo....', '..o.oAAAAAAoo.o.', '..ooAAyAAyAAAo..', '.oAAAAkAAAAAAAo.', 'o.oAAAAAAAoAyAo.', '.oAyAAAAAAAAAAoo', '.oAAAAAyAAAyAAo.', 'o.oAAWWWWWWAAo.o', '..oAWWWWWWWWAo..', '..ooWWWWWWWWoo..', '....oooooooo....', '....o.o..o.o....', '................', '................'],
+  hwx_flyfish: ['................', '................', '......o.........', '.....oLo........', '....oLLLo.......', '...oLLLLLo......', '..ooooooooooo...', '.oLllllllllllo.o', 'okWllllllllllLoL', '.oWWWWWWWWWWWo.o', '..ooooooooooo...', '....oLLLo.......', '.....oLo........', '......o.........', '................', '................'],
+  hwx_squid: ['................', '.......oo.......', '......oRRo......', '.....oRRRRo.....', '....oRRWRRRo....', '....oRRRRRRo....', '....oRkRRkRo....', '....oRRRRRRo....', '....oooooooo....', '...oRoRooRoRo...', '...oRoRooRoRo...', '..oRo.oRRo.oRo..', '..oo..oRRo..oo..', '.......oo.......', '................', '................'],
+  hwx_bfmeat: ['................', '................', '....ooooooo.....', '...oeEEEEEEo....', '..oeEEEWEEEEo...', '..oEEWWWEEEEEo..', '.oeEEEWEEEEWEo..', '.oeEEEEEEEWWEEo.', '.oeEWEEEEEEWEEo.', '.oeWWWEEEEEEEo..', '..oeWEEEEWEEEo..', '...oeeEEEEEeo...', '....ooooooooo...', '................', '................', '................'],
+  hwx_crab: ['................', '..oo........oo..', '.oEEo......oEEo.', '.oEo........oEo.', '..oEo.oooo.oEo..', '...oooEEEEooo...', '....oEEkkEEo....', '..ooEEEEEEEEoo..', '.oEoEEEREEEEoEo.', '..ooEEEEEEEEoo..', '..oEoEEEEEEoEo..', '..o..oooooo..o..', '................', '................', '................', '................'],
+  hwx_turtle: ['................', '................', '.....oooooo.....', '....onnnnnno....', '...onNNnnNNno...', '..oneEEEEEEeno..', '..oeEEEWEEEEeo..', '..oeEEEEEEWEeo..', '..oeEWEEEEEEeo..', '..oeEEEEEWEEeo..', '...oeEEEEEEeo...', '....oeeeeeeo....', '.....oooooo.....', '................', '................', '................'],
+  hwx_caltrop: ['................', '................', '.o............o.', '.ovo........ovo.', '..oVvo....ovVo..', '...ovvooooovvo..', '....ovVVVVVvo...', '...ovVvvvvvvVo..', '...ovvvVvvvvvo..', '....ovvvvvvvo...', '.....ovvvvvo....', '......ovvvo.....', '.......ovo......', '........o.......', '................', '................'],
+  hwx_kelp: ['................', '.....o....o.....', '....oNo..oNo....', '....onNo.onNo...', '...onNo..oNno...', '...oNno.onNo....', '....onNo.oNno...', '....oNno..onNo..', '...onNo...oNno..', '...oNno..onNo...', '....onNo.oNno...', '....oNnooonNo...', '.....onnnnno....', '......ooooo.....', '................', '................'],
+  hwx_orange: ['................', '.......oo.......', '......onNo......', '.....onNNNo.....', '....ooooooo.....', '...oaAAAAAAao...', '..oaAAYAAAAAao..', '..oaAYAAAAAAao..', '..oaAAAAAAAAao..', '..oaAAAAAAAAao..', '..oaaAAAAAAaao..', '...oaaaAAaaao...', '....ooooooo.....', '................', '................', '................'],
+  hwx_bitter: ['................', '.......o........', '......oNo.......', '..o...oNo...o...', '.oNo.onNno.oNo..', '.onNoonNnooNno..', '..onNoonnoNno...', '...onNNnnNno....', '....onnnnno.....', '.....ooBoo......', '.......oBo......', '.......oBo......', '......ooBoo.....', '.....obbbbbo....', '......ooooo.....', '................'],
+  hwx_puffpot: ['................', '....o..o..o.....', '.....o..o..o....', '...oooooooooo...', '..oGGGGGGGGGGo..', '.okyyAyyyyyAyko.', '.okyAAyyNyyyyko.', '.okyyyyyyyAAyko.', '.okkkkkkkkkkkko.', '.okkkkkkkkkkkko.', '..okkkkkkkkkko..', '...okkkkkkkko...', '....oooooooo....', '................', '................', '................'],
+  hwx_eelstew: ['................', '.....o...o......', '......o...o.....', '..oooooooooooo..', '.oBBBBBBBBBBBBo.', '.obDDdDDvDDbDbo.', '.obDvDDdDDDvDbo.', '..obDDDDddDDbo..', '..obbbbbbbbbbo..', '...obbbbbbbbo...', '....obbbbbbo....', '.....oooooo.....', '................', '................', '................', '................'],
+  hwx_roast: ['................', '................', '..............o.', '.............oc.', '....oooooooooc..', '..ooAAAAAAAAco..', '.oAyyAAAAAAcAAo.', 'okAAAAAAAAcAAAAo', '.oaaaaaaaacaaao.', '..oooooooocooo..', '........oc......', '.......oc.......', '......oc........', '.....oc.........', '....oo..........', '................'],
+  hwx_glj: ['................', '................', '................', '...oooooooooo...', '..oWWWWWWWWWWo..', '.okkkkkkkkkkkko.', '.okdkkkkkkkdkko.', '.okkkkdkkkkkkko.', '.oWkkkkkkkkkkWo.', '.oWWkkkkkkkkWWo.', '..oWWWWWWWWWWo..', '...oWWWWWWWWo...', '....oooooooo....', '................', '................', '................']
+});
+{ const BR1 = buildRoadSprites; buildRoadSprites = function () { BR1(); buildHwxFoodSprites(); }; }
+Object.assign(O, { HWX_GN_CALTROP: 6700, HWX_GN_KELP: 6701, HWX_GN_ORANGE: 6702, HWX_GN_BITTER: 6703 });
+(function () {
+  const d = (id, n) => { ODEF[id] = { n, b: true, s: false, l: 0, t: '' }; };
+  d(O.HWX_GN_CALTROP, '水菱'); d(O.HWX_GN_KELP, '海藻'); d(O.HWX_GN_ORANGE, '酸橘樹'); d(O.HWX_GN_BITTER, '苦浴草');
+})();
+function buildHwxFoodSprites() {
+  // 水菱：淺水上一叢菱葉，葉下吊著紫黑的菱角；採過剩幾片葉
+  defObj(O.HWX_GN_CALTROP, 16, 14, 2, 1, (g, v) => {
+    for (const [x, y] of [[2, 5], [8, 3], [7, 8]]) { R(g, OUT, x, y, 6, 5); R(g, '#3a6a3a', x + 1, y + 1, 4, 3); R(g, '#6aa04a', x + 1, y + 1, 4, 1); }
+    if (v) return; for (const [x, y] of [[4, 10], [10, 8]]) { R(g, OUT, x - 1, y, 4, 3); R(g, '#4a3050', x, y + 1, 2, 1); R(g, '#7a5a8a', x, y, 1, 1); }
+  });
+  // 海藻：礁上一叢綠帶子，隨浪擺；採過只剩根
+  defObj(O.HWX_GN_KELP, 16, 14, 2, 1, (g, v) => {
+    R(g, OUT, 2, 11, 12, 3); R(g, '#5a5c58', 3, 12, 10, 1);
+    if (v) { R(g, '#2e5a2e', 5, 10, 1, 2); R(g, '#2e5a2e', 9, 10, 1, 2); return; }
+    for (const x of [4, 7, 10]) for (let y = 2; y < 11; y++) { const s = (y + x) % 3 === 0 ? 1 : 0; R(g, OUT, x + s - 1, y, 3, 1); R(g, y % 2 ? '#6aa04a' : '#2e5a2e', x + s, y, 1, 1); }
+  });
+  // 酸橘樹：矮樹，綠葉裡掛著幾顆橘；採過只剩葉
+  defObj(O.HWX_GN_ORANGE, 16, 14, 2, 1, (g, v) => {
+    R(g, OUT, 7, 9, 3, 5); R(g, '#6a4a2a', 8, 10, 1, 4);
+    R(g, OUT, 2, 1, 12, 9); R(g, '#2e5a2e', 3, 2, 10, 7); R(g, '#4a8a3a', 3, 2, 8, 3);
+    if (v) return; for (const [x, y] of [[4, 4], [9, 3], [7, 6], [11, 6]]) { R(g, '#c86a1a', x, y, 2, 2); R(g, '#f6a840', x, y, 1, 1); }
+  });
+  // 苦浴草：一叢灰綠的硬草，頂上淡白的小花；採過剩短茬
+  defObj(O.HWX_GN_BITTER, 16, 14, 2, 1, (g, v) => {
+    if (v) { for (const x of [5, 8, 11]) R(g, '#5a6a4a', x, 11, 1, 2); return; }
+    for (const [x, h] of [[4, 8], [6, 10], [8, 9], [10, 11], [12, 7]]) { R(g, OUT, x - 1, 13 - h, 3, h); R(g, '#6a7a5a', x, 13 - h, 1, h); R(g, '#e8e8d8', x, 12 - h, 1, 1); }
+  });
+}

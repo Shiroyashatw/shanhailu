@@ -39,7 +39,7 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     // 2. 圖：十四個人、大區、出口（沒有路，只有船）、特產有圖示、地點名
     const ids = S.ents.filter(e => e.k === 'npc' && /^hs2_/.test(e.def)).map(e => e.def);
     out.npcs = ids.length; ok(ids.length === 14, '黑水渡的人數不對 ' + ids);
-    const M = MAPS.heishui; ok(M.region === 'haine' && M.exits.length === 0 && M.spec.length === 8, '圖的設定不對');
+    const M = MAPS.heishui; ok(M.region === 'haine' && M.exits.length === 0 && M.spec.length >= 8, '圖的設定不對');
     for (const id of M.spec) ok(ITEMS[id] && ITEMS[id].ic && (SHL_ICONS.raw(ITEMS[id].ic) || ICONS[ITEMS[id].ic]), id + ' 沒有圖示');
     out.region = [[50, 40], [26, 16], [88, 12], [93, 40], [70, 50], [58, 60], [18, 66]].map(([x, y]) => regionName(x, y).split('・')[1]);
     ok(out.region.join() === '黑水渡,黑水渡鬼市,黑水盟總壇,天星水路碼頭,異國人的角落,黑水渡碼頭,黑水灘', '地點名不對 ' + out.region);

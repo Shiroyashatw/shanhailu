@@ -1,7 +1,8 @@
 /* 海內・海外的事（V2-UF）：黑水渡的「兩家火併」「大潮」、奇肱國的「機關失控」、三身國的「逃亡夜」，外加六件路遇。
    事件排程用 revt.js（REVT.<id>）；這裡只管當地看得到的樣子、能插手的地方、沒人管的後果。
    玩家做了什麼記在 S.hwx.ev[id]（用 ev.start 分辨是哪一次）。測試：window.REVT_FORCE = { id, day }；路遇 window.HWX_FORCE = { enc: 'id' }。
-   三身國的「逃亡夜」只有換下來的骨機關殘件在夜裡自己走；沒有人被抓、被賣。 */
+   三身國的「逃亡夜」：外村有人不想再換了、想走（老鍾傍晚到碼頭問船錢，沒有人攔他，也沒有人逼他），夜裡換下來的骨機關殘件自己走；沒有人被抓、被賣。
+   第 36 批 VF：事情裡的人站到該站的地方（hwxAnchor 包 fest.js 的 festAnchor）、大潮後灘上撿得到海味、事後的話照結果說。 */
 
 Object.assign(REVT, {
   hwx_feud: { n: '兩家火併', region: 'haine', maps: ['heishui'], len: 3, tag: (e) => { const s = hwxEvSt('hwx_feud', e); return s.done ? '火併（' + HWX_FEUD_END[s.done] + '）' : '黑水盟、天星搶一筆貨'; },
@@ -10,8 +11,8 @@ Object.assign(REVT, {
     what: '大潮來了，低棧橋全泡在水裡，碼頭上的貨沒人搬。', rumor: '黑水渡起了大潮' },
   hwx_haywire: { n: '機關失控', region: 'haiwai', maps: ['qigong'], len: 2, tag: (e) => hwxEvSt('hwx_haywire', e).done ? '機關失控（柱子修好了）' : '機關失控・木人亂走',
     what: '奇肱國的木人一個個亂走，燈也一明一滅；聽說是總閣大齒輪柱的毛病。', rumor: '奇肱國的機關全亂了套' },
-  hwx_flee: { n: '逃亡夜', region: 'haiwai', maps: ['sanshen'], len: 2, tag: () => '逃亡夜・廢料場的殘件夜裡自己走',
-    what: '換骨樓廢料場裡換下來的骨機關，夜裡上了殘弦自己往外走。樓衛提著燈在找。', rumor: '三身國夜裡有東西從廢料場走出來' }
+  hwx_flee: { n: '逃亡夜', region: 'haiwai', maps: ['sanshen'], len: 2, tag: () => '逃亡夜・有人不想再換了',
+    what: '外村有人說不想再換了、想走，傍晚到碼頭問船期；夜裡廢料場換下來的骨機關也上了殘弦自己往外走。沒有人攔誰，樓衛只提燈找那些殘件。', rumor: '三身國有人不想再換了，想搭船走' }
 });
 // 測試（ACT_FAST）時，照種子排到的事不上場，免得舊測試碰上大潮停船、火併堵橋；要看就用 REVT_FORCE，或 HWX_FORCE.live（照 bliz.js 的 bzLive）
 const hwxLive = () => !window.ACT_FAST || !!window.REVT_FORCE || !!hwxForce('live');
@@ -51,10 +52,10 @@ const HWX_FEUD = { barri: [[40, 62], [41, 62], [66, 62], [67, 62]], box: [57, 60
 const HWX_FEUD_END = { hs: '黑水盟贏了', star: '天星贏了', peace: '說和了', stole: '貨被人摸走了' };
 const hwxThug = (id, n, role, side, pos, look, lines) => ({ id, n, role, job: side === 'hs' ? 'miner' : 'trader', temper: 'hot', lvl: 5, per: 3, map: 'heishui', hwxSide: side, brave: 1, look, pos, sched: [[0, pos[0], pos[1], 1]], lines });
 Object.assign(DEF, {
-  hwx_fh1: hwxThug('hwx_fh1', '黑水盟的打手', '火併', 'hs', [44, 60], { head: 'band', hair: '#222', skin: 3, body: 'bare', pants: '#1a1a1a', hand: 'club' }, ['「那箱貨是我們先看見的。」', '「天星的人再往前一步試試。」']),
-  hwx_fh2: hwxThug('hwx_fh2', '黑水盟的打手', '火併', 'hs', [43, 61], { head: 'bald', skin: 2, body: 'bare', pants: '#1a1a1a', hand: 'club' }, ['「盟裡說了，今天誰也別讓。」']),
-  hwx_fs1: hwxThug('hwx_fs1', '天星的護船', '火併', 'star', [72, 60], { head: 'futou', hair: '#222', skin: 0, body: 'robe', cloth: '#3a5a9a', trim: '#f2d040', hand: 'sword' }, ['「貨單上寫的是天星。」', '「黑水盟那幫苦力，嗓門大而已。」']),
-  hwx_fs2: hwxThug('hwx_fs2', '天星的護船', '火併', 'star', [73, 61], { head: 'topknot', hair: '#222', skin: 1, body: 'robe', cloth: '#3a5a9a', trim: '#f2d040', hand: 'sword' }, ['「管事說了，等。」'])
+  hwx_fh1: hwxThug('hwx_fh1', '黑水盟的打手・大頭', '火併', 'hs', [44, 60], { head: 'band', hair: '#222', skin: 3, body: 'bare', pants: '#1a1a1a', hand: 'club' }, ['「那箱貨是我們先看見的。」', '「天星的人再往前一步試試。」', '「苦力頭說了，誰先動手誰請酒。」', '「我這根棍子，昨天才換的新。」']),
+  hwx_fh2: hwxThug('hwx_fh2', '黑水盟的打手・阿蠻', '火併', 'hs', [43, 61], { head: 'bald', skin: 2, body: 'bare', pants: '#1a1a1a', hand: 'club' }, ['「盟裡說了，今天誰也別讓。」', '「站了一夜，腿都麻了。誰來替我？」', '「對面那個護船，上個月還跟我喝過酒。」', '「打起來別往水邊退，我不會游。」']),
+  hwx_fs1: hwxThug('hwx_fs1', '天星的護船・丁四', '火併', 'star', [72, 60], { head: 'futou', hair: '#222', skin: 0, body: 'robe', cloth: '#3a5a9a', trim: '#f2d040', hand: 'sword' }, ['「貨單上寫的是天星。」', '「黑水盟那幫苦力，嗓門大而已。」', '「劍是拿來嚇人的，管事說別出鞘。」', '「封條撕了誰賠？你賠？」']),
+  hwx_fs2: hwxThug('hwx_fs2', '天星的護船・瘦猴', '火併', 'star', [73, 61], { head: 'topknot', hair: '#222', skin: 1, body: 'robe', cloth: '#3a5a9a', trim: '#f2d040', hand: 'sword' }, ['「管事說了，等。」', '「等到天黑換班，我數著時辰。」', '「我南邊來的，不懂你們這兒的規矩。」', '「真打起來，我先護貨，不護人。」'])
 });
 const HWX_THUGS = ['hwx_fh1', 'hwx_fh2', 'hwx_fs1', 'hwx_fs2'];
 // 說和：三輪，每輪一邊放一句話，挑一句傳過去（不能添油、不能壓人）；錯兩次就談崩
@@ -129,7 +130,7 @@ function hwxFeudSync() {
 }
 
 /* ==================== 黑水渡：大潮（2 天） ==================== */
-const HWX_TIDE = { piers: [], crates: [[40, 64], [51, 65], [67, 63]], pay: 8, flot: [[10, 60, 0], [18, 66, 1], [26, 70, 2], [8, 74, 1], [30, 62, 0]], fade: [10, 13, 15, 17, 19] };
+const HWX_TIDE = { piers: [], crates: [[40, 64], [51, 65], [67, 63]], pay: 8, flot: [[10, 60, 2], [18, 66, 1], [26, 70, 1], [8, 74, 1], [30, 62, 1]], fade: [10, 13, 15, 17, 19] };
 for (const x of [40, 41, 50, 51, 66, 67, 76, 77]) for (let y = 62; y <= 66; y++) HWX_TIDE.piers.push([x, y]);
 let HWX_TK = false, HWX_TKG = null;
 function hwxTideGround(redraw) {
@@ -154,11 +155,13 @@ Object.assign(ODEF[O.HWX_HCRATE], {
   },
   hint() { return hwxHint('扛上岸', HWX_TIDE.pay + ' 兩'); }
 });
-const HWX_FLOT = [['hs2_rope', 2, '一捆泡過水的繩子'], ['hwx_oldpart', 1, '一節白漆的鐵件，像是從海那邊漂過來的'], ['hs2_pearl', 1, '一顆黑珍珠，卡在破網裡']];
+// 五處各撿得到什麼（照灘上的位置，不照畫）：大潮把水底的東西翻上來
+const HWX_FLOT = [['hwx_oldpart', 1, '一節白漆的鐵件，像是從海那邊漂過來的'], ['hwx_eel', 1, '一條困在水窪裡的黑水鱔'], ['hs2_pearl', 1, '一顆黑珍珠，卡在破網裡'],
+  ['hwx_puffer', 1, '一條擱在泥上、鼓成球的鼓氣魚'], ['hwx_caltrop', 3, '一把連根沖上來的水菱']];
 Object.assign(ODEF[O.HWX_FLOT], {
   use(x, y) {
     const st = hwxEvSt('hwx_tide'), i = HWX_TIDE.flot.findIndex(([a, b]) => a === x && b === y); if (i < 0) return;
-    st.fl = (st.fl || 0) | (1 << i); const [id, n, t] = HWX_FLOT[OVAR[K(x, y)] || 0]; addItem(id, n); passTime(5, {});
+    st.fl = (st.fl || 0) | (1 << i); const [id, n, t] = HWX_FLOT[i]; addItem(id, n); passTime(5, {});
     log(`你在灘上撿到${t}。`, 'good'); UI.refresh();
   },
   hint() { return hwxHint('撿起來'); }
@@ -259,10 +262,10 @@ function hwxHaySync() {
 // 廢料場裡換下來的骨機關殘件，殘弦沒放乾淨，夜裡自己往灘上走。樓衛要收回去回爐；外村的人想留著（那是他們身上換下來的舊東西）。
 const HWX_FLEE = { hours: [20, 4], path: [[22, 47], [26, 52], [31, 57], [36, 62], [42, 66]], n: 3, back: 6, rag: 3 };
 Object.assign(DEF, {
-  hwx_lw1: { id: 'hwx_lw1', n: '樓衛', role: '提燈找東西的', job: 'drifter', temper: 'alert', lvl: 6, per: 5, map: 'sanshen', look: hwxLoc({ head: 'cap', hair: '#e8e8e0', body: 'robe', cloth: '#e8e6de', trim: '#8e96a0', hand: 'lantern' }),
-    pos: [24, 49], sched: [[0, 24, 49, 2]], lines: ['「看見蓋著布在走的東西沒有？那是樓裡的。」', '「回爐的料，一件都不能少。」'] },
-  hwx_lw2: { id: 'hwx_lw2', n: '樓衛', role: '提燈找東西的', job: 'drifter', temper: 'quiet', lvl: 6, per: 5, map: 'sanshen', look: hwxLoc({ head: 'cap', hair: '#e8e8e0', body: 'robe', cloth: '#e8e6de', trim: '#8e96a0', hand: 'lantern' }),
-    pos: [33, 58], sched: [[0, 33, 58, 2]], lines: ['「殘弦沒放乾淨，走到天亮就停了。」', '「別碰它們，交給我們。」'] }
+  hwx_lw1: { id: 'hwx_lw1', n: '樓衛九號', role: '提燈找東西的', job: 'drifter', temper: 'alert', lvl: 6, per: 5, map: 'sanshen', look: hwxLoc({ head: 'cap', hair: '#e8e8e0', body: 'robe', cloth: '#e8e6de', trim: '#8e96a0', hand: 'lantern' }),
+    pos: [24, 49], sched: [[0, 24, 49, 2]], lines: ['「看見蓋著布在走的東西沒有？那是樓裡的。」', '「回爐的料，一件都不能少。」', '「燈別晃，會嚇著它們。」'] },
+  hwx_lw2: { id: 'hwx_lw2', n: '樓衛十四號', role: '提燈找東西的', job: 'drifter', temper: 'quiet', lvl: 6, per: 5, map: 'sanshen', look: hwxLoc({ head: 'cap', hair: '#e8e8e0', body: 'robe', cloth: '#e8e6de', trim: '#8e96a0', hand: 'lantern' }),
+    pos: [33, 58], sched: [[0, 33, 58, 2]], lines: ['「殘弦沒放乾淨，走到天亮就停了。」', '「別碰它們，交給我們。」', '「我值夜十年，它們從不回頭。」'] }
 });
 const hwxNight = () => { const h = hour(); return h >= HWX_FLEE.hours[0] || h < HWX_FLEE.hours[1]; };
 // 每一件殘件現在走到哪：照夜裡過了多久沿路往灘上挪
@@ -312,9 +315,66 @@ const hwxBits = (v) => { let n = 0; v = v || 0; while (v) { n += v & 1; v >>= 1;
     if (e.def === 'qg_boss' && hay && !(hay.st && hay.st.done) && hwxTR() < .6) return hwxTP(['「柱子的主發條，換下來一看，是斷的。斷了兩天，全城跟著亂。」', '「試機場那兩個壞木人，誰有空誰收。」']);
     if (e.def === 'qg_plan' && hwxOn('hwx_haywire') && !hwxEvSt('hwx_haywire').done) { hwxEvSt('hwx_haywire').clue = 1; return '「木人亂走，燈一明一滅——不是木人的毛病，是總閣大齒輪柱的主發條在打滑。誰帶個發條去換一下就好了。」'; }
     if (HWX_THUGS.includes(e.def) && hwxEvSt('hwx_feud').done === 'stole') return '「就是你！」';
+    const post = hwxPostLine(e.def); if (post && hwxTR() < .5) return post;
   }
   return TL0(e);
 }; }
+/* ---------- 事情裡的人站到哪（festAnchor 回 [0, x, y, 走動範圍]） ---------- */
+// 火併：馬小雀、蕭阿拴、巢長生站黑水那頭，尉遲渡岸站天星那頭；大潮第一天：甄綺羅的魚攤搬上大街，巢長生在泡水的貨邊吆喝；
+// 機關失控：肱鐵守在亂走的木人那條街；逃亡夜兩天的傍晚：老鍾到碼頭問船錢，啞姑跟在後頭
+const HWX_PIN = {
+  hwx_feud: { hs2_thug: [42, 59], hs2_gate: [46, 61], hs2_porter: [47, 59], hs2_star: [70, 59] },
+  hwx_tide: { hs2_fish: [60, 40], hs2_porter: [51, 62] },
+  hwx_haywire: { qg_test: [80, 37] },
+  hwx_flee: { ss3_old: [57, 9], ss3_mute: [59, 10] }
+};
+const HWX_PIN_MAP = { hwx_feud: 'heishui', hwx_tide: 'heishui', hwx_haywire: 'qigong', hwx_flee: 'sanshen' };
+function hwxAnchor(d) {
+  if (!S || !d) return null;
+  for (const id in HWX_PIN) {
+    const p = HWX_PIN[id][d.id]; if (!p || CUR_MAP !== HWX_PIN_MAP[id]) continue; const e = hwxOn(id); if (!e) continue;
+    if (id === 'hwx_feud' && hwxEvSt(id, e).done) continue;
+    if (id === 'hwx_tide' && e.day !== 1) continue;
+    if (id === 'hwx_haywire' && hwxEvSt(id, e).done) continue;
+    if (id === 'hwx_flee' && !(hour() >= 16 && hour() < 20)) continue;
+    return [0, p[0], p[1], 1];
+  }
+  return null;
+}
+{ const FA0 = festAnchor; festAnchor = function (d) { return hwxAnchor(d) || FA0(d); }; }
+// 老鍾在碼頭：陪他坐一會（不勸、不攔、不付錢——他自己決定）
+Object.assign(HB, { hwx_sit: ['ui_talk', '陪他坐'] });
+WK_TALK.push((e) => e.def === 'ss3_old' && CUR_MAP === 'sanshen' && hwxAnchor(DEF.ss3_old) && mdist(e, { x: 57, y: 9 }) <= 3 ? [{ act: 'hwx_sit', label: '陪他坐一會', extra: '一個時辰', dis: !!hwxEvSt('hwx_flee').sat }] : []);
+WK_ON.hwx_sit = function () {
+  const st = hwxEvSt('hwx_flee'); st.sat = 1; passTime(60, {});
+  log('你在碼頭的纜樁邊陪老鍾坐了一個時辰。韓不留說船錢四十兩，問他走不走；他數了三遍錢，又忘了數到哪。天黑了，他自己站起來，回外村去了。', 'sys');
+  this.line = '「船上的人……都一個樣子。我想看清楚自己是哪一個，再走。今天先不走。」';
+};
+// 事後的話：照結果說（火併三天、大潮三天、機關失控五天、逃亡夜三天內）
+function hwxPostLine(d) {
+  const fd = hwxEvAfter('hwx_feud', 3), w = fd && hwxFeudWin(fd);
+  if (w) {
+    const L = { hs2_porter: { hs: '「那箱貨進了我們的棧！今晚杜家酒肆，我請。」', star: '「輸了就輸了，下回貨單我也抄三份。」', peace: '「看貨的工錢拿到了。說和……也不壞。」', stole: '「貨讓人摸了，兩家都丟臉。誰幹的我記著。」' },
+      hs2_star: { hs: '「照規矩，貨單在我們手上。……規矩輸給了拳頭。」', star: '「照規矩辦，貨進了天星的棧。」', peace: '「工錢照算，貨歸天星。這才叫規矩。」', stole: '「封條撕了，貨少了一包。這筆記在帳上。」' },
+      hs2_thug: { hs: '「我站在最前面！……真的，你問蕭大哥。」', star: '「我沒退。是大家一起退的。」', peace: '「沒打起來。……我其實鬆了口氣。」', stole: '「那天有人趁亂摸了貨，我差點被當成賊。」' },
+      hs2_wine: { hs: '「押黑水的都醉了三天，酒帳一筆沒還。」', star: '「押天星的贏了，喝的是我的酒。」', peace: '「押說和的那個賭鬼，一賠五，發了。」', stole: '「兩家都輸了，就我這酒肆贏。」' } }[d];
+    if (L && L[w]) return L[w];
+  }
+  const td = hwxEvAfter('hwx_tide', 3);
+  if (td) { const all = !!(td.st && td.st.cr === 7);
+    if (d === 'hs2_porter') return all ? '「大潮那天你扛的三箱，盟裡一文都沒扣我。」' : '「大潮泡壞了三箱，盟裡扣了我工錢。他娘的。」';
+    if (d === 'hs2_fish') return all ? '「潮退了，攤子搬回來了。灘上撿的鱔，好賣。」' : '「碼頭的貨泡壞了，這幾天什麼都貴一成。」'; }
+  const hy = hwxEvAfter('hwx_haywire', 5);
+  if (hy) { const ok = !!(hy.st && hy.st.done);
+    if (d === 'qg_test') return ok ? '「柱子的主發條是你換的？好手，合榫。」' : '「柱子到現在還慢半拍。壞木人堆在試機場等我修。」';
+    if (d === 'qg_scribe') return ok ? '「據肱文說，換發條的是個外人。我照記了。」' : '「這回失控，到今天還沒人去換發條。照記。」'; }
+  const fl = hwxEvAfter('hwx_flee', 3);
+  if (fl) { const sat = !!(fl.st && fl.st.sat);
+    if (d === 'ss3_old') return sat ? '「那晚你陪我坐著。我沒走。……我記得這件事，很難得。」' : '「我那晚去了碼頭？……韓船老大說我去了。」';
+    if (d === 'ss3_boat') return sat ? '「那老頭數了三遍船錢，自己走回去了。我沒催。」' : '「想走的人問了船期，又不來了。我照樣開船。」';
+    if (d === 'ss3_check') return '「那兩夜出島的，簿子上一筆一筆都記著。留下的，也記著。」'; }
+  return null;
+}
 // 頭上按鈕：苦力頭、天星管事那裡站隊
 Object.assign(HB, { hwx_side: ['hs2_ic_cargo', '站這一邊'] });
 WK_TALK.push((e) => {
@@ -324,8 +384,8 @@ WK_TALK.push((e) => {
 WK_ON.hwx_side = function (e) { this.line = hwxFeudSide(e.def === 'hs2_porter' ? 'hs' : 'star'); };
 
 /* ==================== 路遇（各一次） ==================== */
-DEF.hwx_epass = { id: 'hwx_epass', n: '錯過船的客人', role: '路遇', job: 'trader', temper: 'mild', lvl: 2, per: 2, map: 'heishui', look: { head: 'futou', hair: '#3a3028', skin: 1, body: 'robe', cloth: '#7a6a5a', hand: 'bundle' }, pos: [0, 0], sched: [], lines: ['「船走了，我的包還在船上。」'] };
-DEF.hwx_esame = { id: 'hwx_esame', n: '外村的人', role: '路遇', job: 'drifter', temper: 'quiet', lvl: 2, per: 2, map: 'sanshen', look: hwxLoc({ head: 'wild', hair: '#a8a8a0', body: 'robe', cloth: '#d0d0c8', build: 'thin' }), pos: [0, 0], sched: [], lines: ['「……」'] };
+DEF.hwx_epass = { id: 'hwx_epass', n: '錯過船的客人', role: '路遇', job: 'trader', temper: 'mild', lvl: 2, per: 2, map: 'heishui', look: { head: 'futou', hair: '#3a3028', skin: 1, body: 'robe', cloth: '#7a6a5a', hand: 'bundle' }, pos: [0, 0], sched: [], lines: ['「船走了，我的包還在船上。」', '「明天那班船幾點來？你知道嗎？」', '「我在這兒一個人都不認識。」'] };
+DEF.hwx_esame = { id: 'hwx_esame', n: '外村的人', role: '路遇', job: 'drifter', temper: 'quiet', lvl: 2, per: 2, map: 'sanshen', look: hwxLoc({ head: 'wild', hair: '#a8a8a0', body: 'robe', cloth: '#d0d0c8', build: 'thin' }), pos: [0, 0], sched: [], lines: ['「……」', '「今天的我，跟昨天一樣嗎？」', '「你記得我嗎？……記得就好。」'] };
 Object.assign(ITEMS, {
   hwx_shoes: { n: '自己走的鞋', t: 'armor', v: 25, w: 1, slot: 'boots', armor: 1, ac: 'light', ic: 'hwx_shoes', desc: '奇肱國路邊買的：鞋跟裡藏一根小發條，上了弦會自己往前邁半步。穿著走路省一點力，停下來時要記得踩住。' }
 });

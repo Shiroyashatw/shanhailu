@@ -38,7 +38,7 @@ const SHOT = process.argv[2];
     // 2. 圖：十四個人、大區、特產有圖示、地點名、第一次來記見聞
     const ids = S.ents.filter(e => e.k === 'npc' && /^qg_/.test(e.def)).map(e => e.def);
     out.npcs = ids.length; ok(ids.length === 14, '奇肱國的人數不對 ' + ids);
-    const M = MAPS.qigong; ok(M.region === 'haiwai' && M.exits.length === 0 && M.spec.length === 8, '圖的設定不對');
+    const M = MAPS.qigong; ok(M.region === 'haiwai' && M.exits.length === 0 && M.spec.length >= 8, '圖的設定不對');
     for (const id of M.spec) ok(ITEMS[id] && ITEMS[id].ic && SHL_ICONS.raw(ITEMS[id].ic), id + ' 沒有圖示');
     out.region = [[96, 40], [60, 17], [62, 41], [78, 35], [24, 12], [22, 50], [66, 70], [82, 14]].map(([x, y]) => regionName(x, y).split('・')[1]);
     ok(out.region.join() === '奇肱碼頭,天工盟議事廳,千機總閣,奇肱工坊,飛車場,機關林,奇肱南灘,奇肱島', '地點名不對 ' + out.region);

@@ -37,7 +37,7 @@ const SHOT = process.argv[2];
     // 2. 圖：十三個人、大區、特產有圖示、地點名、屋子
     const ids = S.ents.filter(e => e.k === 'npc' && /^ss3_/.test(e.def)).map(e => e.def);
     out.npcs = ids.length; ok(ids.length === 13, '三身國的人數不對 ' + ids);
-    const M = MAPS.sanshen; ok(M.region === 'haiwai' && M.exits.length === 0 && M.spec.length === 6, '圖的設定不對');
+    const M = MAPS.sanshen; ok(M.region === 'haiwai' && M.exits.length === 0 && M.spec.length >= 6, '圖的設定不對');
     for (const id of Object.keys(SS3_ITEMS)) ok(ITEMS[id] && ITEMS[id].ic && SHL_ICONS.raw(ITEMS[id].ic), id + ' 沒有圖示');
     out.region = [[56, 8], [56, 34], [56, 46], [95, 36], [20, 37], [56, 68]].map(([x, y]) => regionName(x, y).split('・').pop());
     ok(out.region.join() === '三身國碼頭,三身城,換骨工坊,外村,工坊廢料場,海外荒灘', '地點名不對 ' + out.region);

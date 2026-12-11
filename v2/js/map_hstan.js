@@ -44,26 +44,39 @@ const HST_LOOK = {
 };
 LW_REG.hstan = { c: ['#18181c', '#1e2a24', '#2a2a30', '#24302c'], p: ['#18181c', '#2a2622'], y: ['#3a6a5a', '#b88a3a'], h: [], b: [], neat: 1 };
 const HST_SAY = {
-  lord: ['「黑水的規矩只有一條：說了的，就做到。」', '「一諾，一諾。我這名字是這麼來的。」', '「坐。茶是溫的，話慢慢說。」'],
-  acct: ['「一筆一筆，對得上，才睡得著。」', '「鬼市的價，三天一變。賬上記著。」', '「別碰算盤牆。那是三十年的賬。」'],
-  ya: ['「箱子不拆、不問、不落地。」', '「水上盤查，看運氣，也看你的嘴。」', '「天星那幫人，盯著我們的船。」'],
-  gui: ['「各處鬼市收什麼，我比牙郎先知道。」', '「路引是真印，名字是假的。」', '「燈不點亮，是規矩。」'],
-  host: ['「客人先喝茶。渡主見不見，看緣分。」', '「生人只到前廳。屏門後頭，熟客才進。」', '「黑水的茶，苦，可是醒腦。」'],
-  boat: ['「跳板窄，看著腳下。」', '「渡主的船，三十年沒離過這池子。」'],
-  g: ['「看什麼？」', '「這裡不是碼頭。說話小聲點。」']
+  lord: ['「黑水的規矩只有一條：說了的，就做到。」', '「一諾，一諾。我這名字是這麼來的。」', '「坐。茶是溫的，話慢慢說。」', '「秦九珠算帳，我算人。差不多。」',
+    '「沙三篙吹的牛，三成是真的。夠用了。」', '「我三十年沒上過岸。岸上的人說話不算。」', '「你答應過的事，我都記著。」'],
+  acct: ['「一筆一筆，對得上，才睡得著。」', '「鬼市的價，三天一變。賬上記著。」', '「別碰算盤牆。那是三十年的賬。」', '「魚市的甄綺羅，上月差了二兩。」',
+    '「沙三篙報的船錢，我打七折入賬。」', '「賭桌上贏的錢不入賬。輸的入。」'],
+  ya: ['「箱子不拆、不問、不落地。」', '「水上盤查，看運氣，也看你的嘴。」', '「天星那幫人，盯著我們的船。」', '「我一篙撐過三道關卡，關吏還在打呵欠。」',
+    '「柳半燈那套鬼市見不得光。我是走水的。」', '「上回水賊劫我，三個下水，一個沒上來。」'],
+  gui: ['「各處鬼市收什麼，我比牙郎先知道。」', '「路引是真印，名字是假的。」', '「燈不點亮，是規矩。」', '「沙三篙嫌我見不得光。他白天也看不清。」',
+    '「郎貨通是我帶出來的，手腳乾淨。」', '「暗格行囊的縫線，是我自己挑的。」'],
+  host: ['「客人先喝茶。渡主見不見，看緣分。」', '「生人只到前廳。屏門後頭，熟客才進。」', '「黑水的茶，苦，可是醒腦。」', '「茶要第三泡，才喝得出黑水的味。」',
+    '「打手們賭輸了，就來我這兒討茶。」', '「渡主愛吃鼓氣魚鍋，廚子不敢做。」'],
+  boat: ['「跳板窄，看著腳下。」', '「渡主的船，三十年沒離過這池子。」', '「池子的水，是從黑水底下引上來的。」', '「我撐了三十年，只撐這二十丈。」'],
+  g1: ['「看什麼？」', '「這裡不是碼頭。說話小聲點。」', '「昨晚擲骰輸了半個月工錢。別惹我。」'],
+  g2: ['「站那兒。手放外面。」', '「我在總壇站了八年，沒讓過一個人。」', '「牛二又輸了，他今天脾氣不好。」']
+};
+const HST_WARM = {
+  lord: ['「你說了的都做到了。在黑水，這就夠了。」', '「坐近點。茶換熱的。」', '「哪天你要一句話，我說給你。」'],
+  acct: ['「你那筆，我用紅筆圈了：清。」', '「坐。算盤聲吵，你忍忍。」', '「渡主問起你，我說你的賬乾淨。」'],
+  ya: ['「下回走水，你跟我那條，穩。」', '「你的嘴緊。在水上，這比刀快。」', '「真話只說給你：上回那三個，是自己跳的。」'],
+  gui: ['「這盞燈，為你多點半寸。」', '「你的名字，我不寫進路引。」', '「下回各處收什麼，我先告訴你。」'],
+  host: ['「這杯是第三泡，留給你的。」', '「屏門後頭今天沒事，你自己進去。」', '「你來了，渡主的茶就換新的。」'],
+  boat: ['「你上跳板的腳步穩。」', '「池子裡有魚，渡主不讓撈。」']
 };
 const HST_NPCS = [
-  { id: 'hst_lord', n: '渡主・崔一諾', role: '黑水盟渡主', job: 'trader', temper: 'proud', lvl: 10, look: HST_LOOK.lord, pos: [28, 17], sched: [[0, 28, 17, 0]], lines: HST_SAY.lord, gone: '崔一諾放下茶盞，往後一仰，翻進池裡。水面一圈漣漪，人沒了。' },
-  { id: 'hst_acct', n: '大賬房・秦九珠', role: '黑水盟大賬房', job: 'trader', temper: 'stingy', lvl: 6, look: HST_LOOK.acct, pos: [6, 14], sched: [[0, 6, 14, 0]], lines: HST_SAY.acct, gone: '秦九珠抱起一摞賬本，從賬架後頭的暗門走了。' },
-  { id: 'hst_ya', n: '押貨的・沙三篙', role: '黑水盟押貨的', job: 'trader', temper: 'hot', lvl: 8, look: HST_LOOK.ya, pos: [44, 18], sched: [[0, 44, 18, 1]], lines: HST_SAY.ya, foe: 'hst_hook' },
-  { id: 'hst_gui', n: '管鬼市的・柳半燈', role: '黑水盟管鬼市的', job: 'trader', temper: 'quiet', lvl: 6, look: HST_LOOK.gui, pos: [28, 2], shop: 'hst_shop', sched: [[0, 28, 2, 1]], lines: HST_SAY.gui, gone: '柳半燈吹熄了燈。等你看清楚，水榭裡已經沒有人了。' },
-  { id: 'hst_host', n: '知客・阿蘅', role: '總壇的知客', job: 'trader', temper: 'mild', lvl: 4, look: HST_LOOK.host, pos: [26, 35], shop: 'hst_teah', sched: [[0, 26, 35, 1]], lines: HST_SAY.host, gone: '阿蘅一聲不吭地退進屏門後頭。' },
-  { id: 'hst_boat', n: '船工・老槳', role: '渡主的船工', job: 'drifter', temper: 'quiet', lvl: 5, look: HST_LOOK.boat, pos: [31, 26], sched: [[0, 31, 26, 0]], lines: HST_SAY.boat, foe: 'hst_hook' },
-  { id: 'hst_g1', n: '黑水打手', role: '總壇的打手', job: 'drifter', temper: 'hot', lvl: 8, look: HST_LOOK.g1, pos: [31, 34], sched: [[0, 31, 34, 1]], lines: HST_SAY.g, foe: 'hst_thug', mute: '打手抱著手臂，往旁邊讓了半步，眼睛沒離開你。' },
-  { id: 'hst_g2', n: '黑水打手', role: '總壇的打手', job: 'soldier', temper: 'alert', lvl: 8, look: HST_LOOK.g2, pos: [40, 26], sched: [[0, 40, 26, 2]], lines: HST_SAY.g, foe: 'hst_thug', mute: '打手抱著手臂，往旁邊讓了半步，眼睛沒離開你。' }
+  { id: 'hst_lord', n: '渡主・崔一諾', role: '黑水盟渡主', job: 'trader', temper: 'proud', lvl: 10, look: HST_LOOK.lord, pos: [28, 17], sched: [[0, 28, 17, 0]], lines: HST_SAY.lord, warm: HST_WARM.lord, gone: '崔一諾放下茶盞，往後一仰，翻進池裡。水面一圈漣漪，人沒了。' },
+  { id: 'hst_acct', n: '大賬房・秦九珠', role: '黑水盟大賬房', job: 'trader', temper: 'stingy', lvl: 6, look: HST_LOOK.acct, pos: [6, 14], sched: [[0, 6, 14, 0]], lines: HST_SAY.acct, warm: HST_WARM.acct, gone: '秦九珠抱起一摞賬本，從賬架後頭的暗門走了。' },
+  { id: 'hst_ya', n: '押貨的・沙三篙', role: '黑水盟押貨的', job: 'trader', temper: 'hot', lvl: 8, look: HST_LOOK.ya, pos: [44, 18], sched: [[0, 44, 18, 1]], lines: HST_SAY.ya, warm: HST_WARM.ya, foe: 'hst_hook' },
+  { id: 'hst_gui', n: '管鬼市的・柳半燈', role: '黑水盟管鬼市的', job: 'trader', temper: 'quiet', lvl: 6, look: HST_LOOK.gui, pos: [28, 2], shop: 'hst_shop', sched: [[0, 28, 2, 1]], lines: HST_SAY.gui, warm: HST_WARM.gui, gone: '柳半燈吹熄了燈。等你看清楚，水榭裡已經沒有人了。' },
+  { id: 'hst_host', n: '知客・阿蘅', role: '總壇的知客', job: 'trader', temper: 'mild', lvl: 4, look: HST_LOOK.host, pos: [26, 35], shop: 'hst_teah', sched: [[0, 26, 35, 1]], lines: HST_SAY.host, warm: HST_WARM.host, gone: '阿蘅一聲不吭地退進屏門後頭。' },
+  { id: 'hst_boat', n: '船工・老槳', role: '渡主的船工', job: 'drifter', temper: 'quiet', lvl: 5, look: HST_LOOK.boat, pos: [31, 26], sched: [[0, 31, 26, 0]], lines: HST_SAY.boat, warm: HST_WARM.boat, foe: 'hst_hook' },
+  { id: 'hst_g1', n: '打手・牛二', role: '總壇的打手', job: 'drifter', temper: 'hot', lvl: 8, look: HST_LOOK.g1, pos: [31, 34], sched: [[0, 31, 34, 1]], lines: HST_SAY.g1, foe: 'hst_thug', mute: '打手抱著手臂，往旁邊讓了半步，眼睛沒離開你。' },
+  { id: 'hst_g2', n: '打手・韓疤', role: '總壇的打手', job: 'soldier', temper: 'alert', lvl: 8, look: HST_LOOK.g2, pos: [40, 26], sched: [[0, 40, 26, 2]], lines: HST_SAY.g2, foe: 'hst_thug', mute: '打手抱著手臂，往旁邊讓了半步，眼睛沒離開你。' }
 ];
 for (const d of HST_NPCS) { DEF[d.id] = Object.assign({ map: 'hstan', sfl: 'hstan', brave: 1, fence: 1, lookAsIs: 1 }, d); AFF_GIFT[d.id] = GIFT_JOB.trader; }
-if (DEF.hs2_gate) DEF.hs2_gate.lines = ['生人只到前廳。', '進門小聲。總壇裡不許動手。', '黑水規矩：一單一認，錢貨兩清。'];
 
 /* ---------- 店：管鬼市的（柳半燈）、知客的茶 ---------- */
 SHOPS.hst_shop = { n: '水榭暗櫃', buys: [], stock: [['hst_pass', 2, 40], ['hst_bag', 1, 70], ['hst_tea', 6, 6]], sflNeed: { hst_pass: 1, hst_bag: 2 } };
