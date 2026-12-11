@@ -324,3 +324,79 @@ const NSB_ICON = {
     '..oYYYYYRRYYYo..', '..oYyYYYYYYYYo..', '...ooYYYYYYoo...', '.....oooooo.....', '................', '................', '................'], { Y: '#e8b050', y: '#c88a30', R: '#e86a5a' }]
 };
 for (const id in NSB_ICON) ICON_FIX[id] = () => fixPX(NSB_ICON[id][0].map(r => r.slice(0, 16)), Object.assign({ o: '#0d0c0a' }, NSB_ICON[id][1]));
+
+/* ---------- 第 36 批 VC：本地食材與菜（nsb_food.js）——採集點 6640–6644、16×16 圖示、菜的 8×8 ---------- */
+Object.assign(O, { GN_NSB_OYSTER: 6640, GN_NSB_HAICAI: 6641, GN_NSB_JIAO: 6642, GN_NSB_JIANG: 6643, GN_NSB_CANE: 6644 });
+(function () {
+  const d = (id, n) => { ODEF[id] = { n, b: true, s: false, l: 0, t: '' }; };
+  d(O.GN_NSB_OYSTER, '海蠣'); d(O.GN_NSB_HAICAI, '海菜'); d(O.GN_NSB_JIAO, '芭蕉'); d(O.GN_NSB_JIANG, '南薑'); d(O.GN_NSB_CANE, '甘蔗');
+})();
+{ const BR0 = buildRoadSprites; buildRoadSprites = function () { BR0();
+  // 海蠣：灘上一塊灰石，石面上一片片疙瘩殼
+  defObj(O.GN_NSB_OYSTER, 16, 13, 2, 1, (g, v) => {
+    R(g, 'rgba(20,16,30,.25)', 2, 11, 12, 2); R(g, OUT, 1, 3, 14, 9); R(g, '#6e6a62', 2, 4, 12, 7); R(g, '#8a867c', 2, 4, 12, 1);
+    for (const [x, y] of [[3, 6], [7, 5], [10, 7], [5, 8]]) { R(g, OUT, x + v, y, 4, 3); R(g, '#b8b2a4', x + v, y, 3, 2); R(g, '#e8e4da', x + 1 + v, y, 1, 1); }
+  });
+  // 海菜：礁石上垂著一縷縷深綠帶紫的海菜
+  defObj(O.GN_NSB_HAICAI, 16, 15, 2, 1, (g, v) => {
+    R(g, OUT, 2, 8, 12, 6); R(g, '#5a5650', 3, 9, 10, 4); R(g, '#76726a', 3, 9, 10, 1);
+    for (let i = 0; i < 5; i++) { const x = 3 + i * 2 + (v && i % 2), h = 6 + ((i * 5 + v) % 3); R(g, OUT, x, 9 - h + 3, 2, h); R(g, i % 2 ? '#2e5a3a' : '#4a3a5a', x, 10 - h + 3, 1, h - 1); }
+  });
+  // 芭蕉：一株大葉，葉下吊一串青黃的芭蕉
+  defObj(O.GN_NSB_JIAO, 16, 22, 2, 1, (g, v) => {
+    R(g, 'rgba(20,16,30,.22)', 4, 20, 8, 2); R(g, OUT, 7, 8, 3, 13); R(g, '#7a8a3a', 8, 9, 1, 11);
+    R(g, OUT, 0, 2, 8, 5); R(g, '#3e7a32', 1, 3, 6, 3); R(g, '#5a9a42', 1, 3, 6, 1); R(g, OUT, 8, 0, 8, 5); R(g, '#3e7a32', 9, 1, 6, 3); R(g, '#5a9a42', 9, 1, 6, 1);
+    R(g, OUT, 9, 8, 5, 6); for (let i = 0; i < 3; i++) R(g, v ? '#e8d050' : '#b8c850', 10 + i, 9 + (i % 2), 1, 4);
+  });
+  // 南薑：一叢長葉，根頭露出土，粉紅帶節
+  defObj(O.GN_NSB_JIANG, 16, 16, 2, 1, (g, v) => {
+    for (let i = 0; i < 5; i++) { const x = 3 + i * 2, h = 8 + ((i * 3 + v) % 3); R(g, OUT, x, 12 - h, 2, h); R(g, '#4a8a3a', x, 13 - h, 1, h - 1); }
+    R(g, OUT, 2, 11, 12, 4); R(g, '#d8a090', 3, 12, 10, 2); R(g, '#f0c8b8', 3, 12, 10, 1); for (const x of [5, 8, 11]) R(g, '#9a6050', x, 12, 1, 2);
+  });
+  // 甘蔗：田邊幾根紫皮的甘蔗，一節一節
+  defObj(O.GN_NSB_CANE, 16, 24, 2, 1, (g, v) => {
+    R(g, 'rgba(20,16,30,.22)', 2, 22, 12, 2);
+    for (let i = 0; i < 4; i++) { const x = 2 + i * 3 + (v && i === 2 ? 1 : 0), top = 4 + (i * 3) % 5; R(g, OUT, x, top, 3, 23 - top); R(g, '#6a3a5a', x + 1, top + 1, 1, 22 - top); for (let y = top + 3; y < 22; y += 4) R(g, '#c8b8a0', x + 1, y, 1, 1);
+      R(g, OUT, x - 1, top - 3, 5, 3); R(g, '#5a9a42', x, top - 2, 3, 1); }
+  });
+}; }
+const NSB_FOOD_ICON = {
+  nsb_wenyao: [['................', '.....oo.........', '....oWWo........', '...oWwWWo.......', '...oWWwWWo......', '....oWWwWWoooo..', '.oo..oooBBBBBBo.', 'oSSoooBBBBBBkBBo',
+    '.oSSBBbBbBbBBBBo', 'oSSoooBBBBBBBBo.', '.oo..oooBBBBoo..', '....oWWwWWo.....', '...oWWwWWo......', '...oWwWWo.......', '....oWWo........', '.....oo.........'], { W: '#e8eef4', w: '#a8b8c8', B: '#4a7aa8', b: '#2a4a78', S: '#7aa0c8', k: '#f8f0d0' }],
+  nsb_banyu: [['................', '................', '................', '........oooo....', '.o....ooRRRRoo..', 'oRo..oRRRRRRRRo.', 'oRRooRrRRrRRRkRo', '.oRRRRRRRRRRRRRo', '.oRRRrRRrRRrRRo.', 'oRRooRRRRRRRRo..',
+    'oRo..ooRRRRoo...', '.o.....oooo.....', '................', '................', '................', '................'], { R: '#a8704a', r: '#4a2a1a', k: '#f8e8c0' }],
+  nsb_oyster: [['................', '................', '.....oooooo.....', '...ooGGgGGGoo...', '..oGgGGGGgGGGo..', '.oGGGooooooGGGo.', '.oGGoWWWWWWoGGo.', '.oGoWWwWWwWWoGo.', '.oGoWWWwWWWWoGo.', '.oGGoWWWWWWoGGo.',
+    '..oGGoooooooGo..', '...ooGGgGGGoo...', '.....oooooo.....', '................', '................', '................'], { G: '#7a766a', g: '#5a564c', W: '#f0ece0', w: '#c8c0a8' }],
+  nsb_seasnake: [['................', '................', '................', '..oooo..........', '.oBWBWo.oooo....', '.oBWBWooBWBWo...', '..oooo.oBWBWo...', '........oooo....', '.....oooo.......', '....oBWBWo..oooo',
+    '....oBWBWo.oBWBW', '.....oooo..oBWBW', '............oooo', '................', '................', '................'], { B: '#2a4a7a', W: '#e8e8f0' }],
+  nsb_cymeat: [['................', '................', '....ooooooo.....', '...oRRRRRRRoo...', '..oRRrRRRRRRRo..', '..oRRRRRrRRRRRo.', '.oRRRrRRRRRrRRo.', '.oRRRRRRRRRRRRo.', '.oFFFFFFFFFFFFo.', '..oFfFFfFFfFFo..',
+    '...ooooooooooo..', '................', '................', '................', '................', '................'], { R: '#a83a30', r: '#e88070', F: '#8a8478', f: '#5a5650' }],
+  nsb_hhmeat: [['................', '....k.k.k.k.....', '...okkkkkkkko...', '..oPPPPPPPPPPo..', '.oPPPpPPPPpPPPo.', '.oPPPPPPPPPPPPo.', '.oPpPPPPpPPPPPo.', '.oWWWWWWWWWWWWo.', '.oPPPPPPPPPPPPo.', '..oPPPpPPPPPPo..',
+    '...oooooooooo...', '................', '................', '................', '................', '................'], { P: '#d88a7a', p: '#a85a4a', W: '#f4e8e0', k: '#2a2420' }],
+  nsb_shed: [['................', '...............o', '..............oS', '.............oSo', '...oooo.....oSo.', '..oRYRYo...oSo..', '..oRYRYo..oSo...', '...oooooooSo....', '....oRYRYoo.....', '....oRYRYo......',
+    '.....oooo.......', '................', '................', '................', '................', '................'], { R: '#c83a2a', Y: '#e8a040', S: '#c8a870' }],
+  nsb_haicai: [['................', '.....o....o.....', '....oGo..oPo....', '....oGo.oPPo....', '...oGGo.oPo..o..', '...oGo.oPPo.oGo.', '..oGGo.oPo.oGGo.', '..oGo.oPPo.oGo..', '..oGGooPo.oGGo..', '...oGGoPPoGGo...',
+    '....oGGPPGGo....', '....oooooooo....', '................', '................', '................', '................'], { G: '#2e6a42', P: '#5a3a6a' }],
+  nsb_jiao: [['................', '.......oo.......', '......oGGo......', '......oGGo......', '....ooyYYoo.....', '...oyYYoyYYo....', '..oyYYo.oyYYo...', '..oYYo..oYYYo...', '.oyYYo..oyYYo...', '.oYYo....oYYo...',
+    '.oYYo....oYYo...', '..oo......oo....', '................', '................', '................', '................'], { G: '#4a7a32', Y: '#e8d050', y: '#a8b040' }],
+  nsb_jiang: [['................', '......o..o......', '.....oGooGo.....', '.....oGooGo.....', '......oGGo......', '...ooooGGoooo...', '..oPPPpPPPpPPo..', '.oPPpPPPPpPPPPo.', '.oPPPPoooPPPpo..', '..oPPo...oPPo...',
+    '...oo.....oo....', '................', '................', '................', '................', '................'], { G: '#4a8a3a', P: '#e0b0a0', p: '#9a6050' }],
+  nsb_cane: [['............oGo.', '...........oGGo.', '..........oPPo..', '.........oPWo...', '........oPPo....', '.......oPPo.....', '......oWPo......', '.....oPPo.......', '....oPPo........', '...oPWo.........',
+    '..oPPo..........', '.oPPo...........', 'oPPo............', 'ooo.............', '................', '................'], { P: '#6a3a5a', W: '#d8c8a8', G: '#5a9a42' }],
+  r_nsb_fan: [['................', '................', '.......oo.......', '......oWWo......', '.....oWWWWo.....', '....oWWWWWWo....', '...oWWWBWWWWo...', '...oWWGGGWWWo...', '..oWWGGGGGWWWo..', '..oWWWGGGWWWWo..',
+    '.oWWWWWWWWWWWWo.', '.oooooooooooooo.', '................', '................', '................', '................'], { W: '#f4f0e6', G: '#4a9a5a', B: '#6ac8f0' }],
+  r_nsb_zheng: [['................', '................', '................', '...oooooooooo...', '..oWWWWWWWWWWo..', '.oWWoooooooWWWo.', '.oWoBBBBBBBoWWo.', '.oWoBByByBBkoWo.', '.oWoBBBBByBBoWo.', '.oWWoooooooWWWo.',
+    '..oWWWWWWWWWWo..', '...oooooooooo...', '................', '................', '................', '................'], { W: '#e8eef0', B: '#8ab0c8', y: '#e8c060', k: '#2a2a2a' }],
+  r_nsb_shemen: [['................', '......oooo......', '.....oKKKKo.....', '...oooooooooo...', '..oCRRYRRYRRCo..', '.oCCRRRRRRRRCCo.', '.oCCCRYRRRYCCCo.', '.oCCCCCCCCCCCCo.', '.oCcCCCCCCCcCCo.', '..oCCCCCCCCCCo..',
+    '...oooooooooo...', '................', '................', '................', '................', '................'], { C: '#8a4a2a', c: '#5a2e1a', K: '#6a3a24', R: '#a83a20', Y: '#e8a040' }],
+  r_nsb_zhou: [['................', '................', '......w..w......', '.......w..w.....', '...oooooooooo...', '..oWWYWWWWYWWo..', '.oWWWWWYWWWWWWo.', '.oBoWWWWWWYWoBo.', '..oBoooooooooBo.', '...oBBBBBBBBBo..',
+    '....ooooooooo...', '................', '................', '................', '................', '................'], { W: '#f4f0e6', Y: '#e8b040', B: '#3a6a9a', w: '#d8e0e8' }]
+};
+for (const id in NSB_FOOD_ICON) ICON_FIX[id] = () => fixPX(NSB_FOOD_ICON[id][0].map(r => r.padEnd(16, '.').slice(0, 16)), Object.assign({ o: '#0d0c0a' }, NSB_FOOD_ICON[id][1]));
+// 菜的 8×8（地上、鍋子面板；照 cook.js 的 ck_ 那幾個）
+Object.assign(ICONS, {
+  nsb_fan: [['...oo...', '..oWWo..', '.oWBWWo.', '.oGGGWo.', 'oWGGGWWo', 'oWWWWWWo', 'oooooooo', '........'], { W: '#f4f0e6', G: '#4a9a5a', B: '#6ac8f0' }],
+  nsb_zheng: [['........', '.oooooo.', 'oWoooooW', 'oWBByBkW', 'oWBBBByW', 'oWoooooW', '.oooooo.', '........'], { W: '#e8eef0', B: '#8ab0c8', y: '#e8c060', k: '#2a2a2a' }],
+  nsb_shemen: [['..oooo..', '.oKKKKo.', 'oooooooo', 'oCRYRYCo', 'oCRRRRCo', 'oCCCCCCo', '.oooooo.', '........'], { C: '#8a4a2a', K: '#6a3a24', R: '#a83a20', Y: '#e8a040' }],
+  nsb_zhou: [['..w..w..', '...w..w.', '.oooooo.', 'oWYWWYWo', 'oBWWYWBo', '.oBBBBo.', '..oooo..', '........'], { W: '#f4f0e6', Y: '#e8b040', B: '#3a6a9a', w: '#d8e0e8' }]
+});

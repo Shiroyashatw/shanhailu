@@ -323,7 +323,12 @@ Object.assign(ODEF[O.NSB_MARK], {
 });
 KILL_HOOKS.push((e) => {
   if (e.k !== 'mon' || nsbKd(mapId()) !== 'cu') return; const st = nsbDS('cu');
-  if (e.mon === 'zn_smug' && !st.know) { st.know = 1; log('販子倒在地上，喘著求饒：「牆上畫圈的地方……一個圈、三道槓，往右推……別殺我。」你記住了暗門的認法。', 'good'); }
+  // 販子倒下不一定招：照威嚇的成功率（hand.js threatP）擲一次；不招的話袖口的粉筆灰指到夜市賣銅件的那裡
+  if (e.mon === 'zn_smug' && !st.know) {
+    if (rnd() < threatP()) { st.know = 1; log('販子倒在地上，喘著求饒：「牆上畫圈的地方……一個圈、三道槓，往右推……別殺我。」你記住了暗門的認法。', 'good'); }
+    else if (!st.chalk) { st.chalk = 1; log('販子咬緊了牙，一個字都不吐。他袖口沾著白粉筆灰——夜市賣銅件的那個攤上，也擺著一盒這種粉筆。', 'sys'); }
+    else log('販子把臉埋進土裡，不吭聲。', 'sys');
+  }
   if (e.mon === 'nsb_rat') { st.cleared = (st.cleared || 0) + 1; log('銅老鼠倒下了。賬匣子摔開，銅錢撒了一地。通城裡的兩道梯子，頂上的蓋子從此推得開了。', 'good'); for (const p of nsbLayout('cu', 1).ladders) if (mapId() === 'nsbcu1') OVAR[K(...p.at)] = 1; loreAdd('c_nsb_cu', '清了私銅地道'); }
 });
 KILL_HOOKS.push((e) => { if (e.k === 'mon' && e.boss && nsbKd(e.clear)) fameSrc('boss_m'); });

@@ -111,7 +111,7 @@ WK_TALK.push((e) => {
 Object.assign(WK_ON, {
   nsb_prize() { const n = countItem('nsb_huadeng');
     UI.choice('花燈換獎', `你有 ${n} 盞花燈。`, NSB_PRIZE.map(([id, c, nm]) => [`${nm}（${c} 盞）`, () => { if (countItem('nsb_huadeng') < c) return log('花燈不夠。', 'bad'); takeItems('nsb_huadeng', c); addItem(id, 1); log(`你用 ${c} 盞花燈換了${nm}。`, 'good'); UI.refresh(); }]).concat([['再攢攢']])); this.line = '「看看想要什麼。」'; },
-  nsb_race() { nsbRaceStart(); this.line = '「香爐在望海石下！跑——」老舵公一敲鑼，三個漁家小夥子已經衝出去了。'; },
+  nsb_race() { nsbRaceStart(); this.line = '「香爐在望海石下！跑——」老舵公一敲鑼，漲水生、何小舵、阿貝已經衝出去了。'; },
   nsb_boat() { closePanel(); headClose(); nsbRow(); }
 });
 
@@ -147,21 +147,47 @@ PRICE_MULTS.push((e) => { const x = S && mapId() === 'zhennan' && e && nsbDragX(
     else if (F.drag.n) log('火龍收在街尾了。你沒跟緊，舞龍的人沒把你算進去。', 'sys');
   }
 }; }
+// 火龍：前面一顆龍珠，龍頭（角、眼、鬚、張開的嘴），十節身子一節一節起伏、每節一根竿子，尾巴一節比一節細，最後一撮火尾
+const NSB_DRAG_N = 12;
 WK_FX.push((now, x0, y0, x1, y1) => {
   if (mapId() !== 'zhennan') return; const x = nsbDragX(); if (x === null) return;
-  const dir = nsbDragDir();
-  for (let i = 11; i >= 0; i--) {
-    const sx = (x - dir * i * 0.7) * 16 - camx + 8, sy = NSB_DRAG.y * 16 - camy + 4 + Math.sin(now / 160 + i * .8) * 4;
-    R(vg, 'rgba(255,140,40,.25)', sx - 9, sy - 9, 18, 18);
-    R(vg, OUT, sx - 6, sy - 5, 12, 10); R(vg, i % 2 ? '#e8402a' : '#f08a2e', sx - 5, sy - 4, 10, 8); R(vg, '#f6d04a', sx - 5, sy - 4, 10, 2);
-    if (!i) { R(vg, OUT, sx + dir * 5 - 4, sy - 8, 9, 12); R(vg, '#e8402a', sx + dir * 5 - 3, sy - 7, 7, 10); R(vg, '#fff1b0', sx + dir * 6, sy - 5, 2, 2); R(vg, '#f6d04a', sx + dir * 8, sy - 1, 3, 1);
-      for (let j = 0; j < 3; j++) R(vg, '#ffd070', sx + dir * (10 + j * 2) + ((now / 60 + j) % 3), sy - 6 + j * 3, 1, 1); }
-    R(vg, '#5a3a24', sx - 1, sy + 4, 2, 8);   // 舉龍的竿子
+  const dir = nsbDragDir(), base = NSB_DRAG.y * 16 - camy + 4;
+  const at = (i) => [(x - dir * i * 0.75) * 16 - camx + 8, base + Math.sin(now / 170 - i * .7) * 5];
+  // 龍珠（舉珠的人跑在最前頭，珠子一跳一跳）
+  { const [px] = at(-1.6), py = base - 6 + Math.abs(Math.sin(now / 120)) * -5;
+    R(vg, 'rgba(255,200,80,.3)', px - 7, py - 7, 14, 14); R(vg, OUT, px - 4, py - 4, 8, 8); R(vg, '#ffd040', px - 3, py - 3, 6, 6); R(vg, '#fff4c0', px - 2, py - 2, 2, 2); R(vg, '#5a3a24', px - 1, py + 4, 2, 10); }
+  for (let i = NSB_DRAG_N; i >= 0; i--) {
+    const [sx, sy] = at(i), tail = Math.max(0, i - 8), h = i ? 10 - tail * 2 : 12, w = i ? 12 - tail * 2 : 14;
+    R(vg, 'rgba(255,140,40,.22)', sx - w / 2 - 3, sy - h / 2 - 3, w + 6, h + 6);
+    R(vg, '#5a3a24', sx - 1, sy + h / 2, 2, 12 - (sy - base));   // 舉龍的竿子，竿腳落在街上
+    if (i === NSB_DRAG_N) {   // 火尾：三撮往後飄的火苗
+      for (let j = 0; j < 3; j++) R(vg, j ? '#f6a030' : '#ffe080', sx - dir * (3 + j * 3) - 1, sy - 3 + j * 2 + Math.round(Math.sin(now / 90 + j) * 1), 3, 2);
+      R(vg, OUT, sx - 3, sy - 3, 6, 6); R(vg, '#e8402a', sx - 2, sy - 2, 4, 4); continue;
+    }
+    if (i) {   // 身子：外框、紅金相間的鱗、背上一排鰭、肚子一條淡金
+      R(vg, OUT, sx - w / 2, sy - h / 2, w, h); R(vg, i % 2 ? '#d8382a' : '#e8582a', sx - w / 2 + 1, sy - h / 2 + 1, w - 2, h - 2);
+      for (let j = 0; j < w - 4; j += 3) R(vg, '#f6d04a', sx - w / 2 + 2 + j, sy - h / 2 + 2 + (j % 2), 2, 1);
+      R(vg, '#ffe8a0', sx - w / 2 + 1, sy + h / 2 - 3, w - 2, 1);
+      R(vg, '#2a8a5a', sx - 1, sy - h / 2 - 3, 3, 3); R(vg, OUT, sx - 1, sy - h / 2 - 3, 3, 1);
+      continue;
+    }
+    // 龍頭
+    const hx = sx + dir * 2, hy = sy - 2;
+    R(vg, OUT, hx - 7, hy - 6, 15, 13); R(vg, '#e8402a', hx - 6, hy - 5, 13, 11);
+    R(vg, '#f6d04a', hx - 6, hy - 5, 13, 2);   // 額頭金邊
+    R(vg, OUT, hx - dir * 3 - 1, hy - 11, 2, 6); R(vg, OUT, hx - dir * 6 - 1, hy - 10, 2, 5);   // 兩支角
+    R(vg, '#fff1b0', hx - dir * 3 - 1, hy - 11, 1, 1); R(vg, '#fff1b0', hx - dir * 6 - 1, hy - 10, 1, 1);
+    R(vg, '#fff1b0', hx + dir * 2 - 1, hy - 3, 3, 3); R(vg, OUT, hx + dir * 3 - (dir > 0 ? 0 : 1), hy - 2, 1, 1);   // 眼
+    const jaw = Math.round(1 + Math.abs(Math.sin(now / 200)) * 2);   // 嘴一開一合
+    R(vg, OUT, hx + dir * 5 - (dir > 0 ? 0 : 5), hy + 2, 6, 2 + jaw); R(vg, '#f6d04a', hx + dir * 5 - (dir > 0 ? 0 : 4), hy + 2, 4, 1);
+    R(vg, '#a82020', hx + dir * 5 - (dir > 0 ? -1 : 3), hy + 3, 3, jaw);
+    for (let j = 0; j < 2; j++) R(vg, '#ffd070', hx + dir * (8 + j * 2 + ((now / 80 + j) % 2)), hy + 1 + j * 3, 2, 1);   // 鬚
+    R(vg, '#5a3a24', sx - 1, sy + 6, 2, 12 - (sy - base));
   }
 });
 
 /* ---------- 開洋祭：搶頭香 ---------- */
-const NSB_RACE = { from: [84, 46], to: [44, 9], rope: [51, 30], top: [45, 12], runners: [['阿漲的大兒子', 0.85], ['船行的小夥計', 0.95], ['魚婆的孫子', 1.05]] };
+const NSB_RACE = { from: [84, 46], to: [44, 9], rope: [51, 30], top: [45, 12], runners: [['漲水生', 0.85, '阿漲的大兒子'], ['何小舵', 0.95, '船行的小夥計'], ['阿貝', 1.05, '海婆的孫子']] };   // 三個人真的在路上跑（nsb_evt.js nsbRunSync）
 function nsbRaceLen() { const p = findPath(null, NSB_RACE.from[0], NSB_RACE.from[1], NSB_RACE.to[0], NSB_RACE.to[1], 40000); return p ? p.length : 90; }
 function nsbRaceStart() {
   const F = nsbFS(), L = nsbRaceLen(); F.race = { y: nsbYear(), t0: S.t, L, done: 0, win: 0, told: 0 };
@@ -170,7 +196,7 @@ function nsbRaceStart() {
 const nsbRaceT = (i) => { const F = nsbFS(); return F.race.t0 + Math.round(F.race.L * 2 * NSB_RACE.runners[i][1]); };
 { const MT0 = mapTick; mapTick = function (o) {
   MT0(o); const F = S && S.nsb && S.nsb.fl; if (!F || !F.race || F.race.y !== nsbYear() || F.race.done) return;
-  for (let i = F.race.told || 0; i < 3 && S.t >= nsbRaceT(i); i++) { F.race.told = i + 1; if (mapId() === 'zhaoyao') log(`遠遠聽見鑼響：${NSB_RACE.runners[i][0]}到香爐了。`, i ? 'sys' : 'bad'); }
+  for (let i = F.race.told || 0; i < 3 && S.t >= nsbRaceT(i); i++) { F.race.told = i + 1; if (mapId() === 'zhaoyao') log(`遠遠聽見鑼響：${NSB_RACE.runners[i][2]}${NSB_RACE.runners[i][0]}到香爐了。`, i ? 'sys' : 'bad'); }
   if (F.race.told >= 3) { F.race.done = 1; log('三個人都到了。今年的頭香不是你的。', 'bad'); }
 }; }
 Object.assign(ODEF[O.NSB_INCENSE], {
@@ -288,21 +314,32 @@ function nsbAuOpen() {
   // 你出了價：還出得起的買家裡挑一個跟
   const answer = () => { const nx = cur.p + nsbStep(cur.p), cand = cur.caps.map((c, i) => [c, i]).filter(([c, i]) => c >= nx && i !== cur.lead); if (!cand.length) return false;
     const [, i] = cand.sort((a, b) => b[0] - a[0])[Math.floor(rnd() * Math.min(2, cand.length))]; cur.p = nx; cur.lead = i; msg = `${NSB_AU.buyers[i].n}舉牌：${NSB_AU.buyers[i].say}（${nx} 兩）`; return true; };
-  const sell = (who, p) => { A.sold.push(cur.i); if (who < 0) { P.gold -= p; addItem(cur.id, 1); msg = `木槌落下：「${ITEMS[cur.id].n}，${p} 兩，歸這位客官！」`; log(`你在海市拍賣標下了${ITEMS[cur.id].n}（${p} 兩）。`, 'good'); } else msg = `木槌落下：${ITEMS[cur.id].n}讓${NSB_AU.buyers[who].n}以 ${p} 兩標走了。`; cur = null; UI.refresh(); };
+  const sell = (who, p) => { A.sold.push(cur.i); if (who < 0) { P.gold -= p; addItem(cur.id, 1); msg = `木槌落下：「${ITEMS[cur.id].n}，${p} 兩，歸這位客官！」`; log(`你在海市拍賣標下了${ITEMS[cur.id].n}（${p} 兩）。`, 'good'); } else msg = `木槌落下：${ITEMS[cur.id].n}讓${NSB_AU.buyers[who].n}以 ${p} 兩標走了。`; cur = null; nextLot(); UI.refresh(); };
+  const nextLot = () => { for (let k = 1; k <= lots.length; k++) { const j = (pick + k) % lots.length; if (!A.sold.includes(j)) { pick = j; return; } } };   // 落槌之後游標跳到下一件沒拍的（鍵盤連著拍）
   openPanel({ render() {
     const left = lots.map((id, i) => ({ ic: itemIconURL(id), n: ITEMS[id].n, br: A.sold.includes(i) ? '已拍' : '約' + nsbVal(id), act: 'lot', arg: i, sel: cur ? cur.i === i : pick === i, dim: A.sold.includes(i), tip: ITEMS[id].desc }));
     const buyers = NSB_AU.buyers.map((b, i) => `<span class="nsb-buyer${cur && cur.lead === i ? ' lead' : ''}${cur && !cur.caps[i] ? ' dim' : ''}" title="${b.n}">${face(b)}<small>${b.s}</small></span>`).join('');
     let mid = '';
     if (cur) mid = `<div class="nsb-bid"><img src="${itemIconURL(cur.id)}" width="48" height="48" alt=""><b>${ITEMS[cur.id].n}</b><span class="big">${cur.p} 兩</span><span>${cur.lead < 0 ? (cur.mine ? '你領先' : '還沒人出') : NSB_AU.buyers[cur.lead].n + '領先'}</span></div>`
-      + `<div class="acts"><button class="btn" type="button" data-act="bid"${P.gold < cur.p + nsbStep(cur.p) || cur.mine ? ' disabled' : ''}>⬆ 出 ${cur.p + nsbStep(cur.p)} 兩</button><button class="btn ghost" type="button" data-act="pass">${cur.mine ? '✔ 等落槌' : '✋ 不跟了'}</button></div>`;
-    else mid = `<div class="acts"><button class="btn" type="button" data-act="open"${A.sold.includes(pick) || A.sold.length >= lots.length ? ' disabled' : ''}>🔨 開拍：${ITEMS[lots[pick]].n}</button><button class="btn ghost" type="button" data-act="consign"${A.mine ? ' disabled' : ''}>📦 交一件上拍${A.mine ? '（這場交過了）' : '（抽一成）'}</button></div>`;
+      + `<div class="acts"><button class="btn" type="button" data-act="bid"${P.gold < cur.p + nsbStep(cur.p) || cur.mine ? ' disabled' : ''}>⬆ 出 ${cur.p + nsbStep(cur.p)} 兩（空白鍵）</button><button class="btn ghost" type="button" data-act="pass">${cur.mine ? '✔ 等落槌' : '✋ 不跟了'}（X）</button></div>`;
+    else mid = `<div class="acts"><button class="btn" type="button" data-act="open"${A.sold.includes(pick) || A.sold.length >= lots.length ? ' disabled' : ''}>🔨 開拍：${ITEMS[lots[pick]].n}（空白鍵・←→ 換一件）</button><button class="btn ghost" type="button" data-act="consign"${A.mine ? ' disabled' : ''}>📦 交一件上拍${A.mine ? '（這場交過了）' : '（抽一成・C）'}</button></div>`;
     return { title: '海市拍賣<small>天星貨棧前・每旬一場</small>', cls: 'wide nsb-au', body: `<div class="nsb-buyers">${buyers}</div>${cellsHTML(left, 1)}${mid}${msg ? `<p class="say">${esc(msg)}</p>` : ''}<p class="note">你身上 ${P.gold} 兩。</p>` };
-  }, on: {
+  },
+  // 鍵盤：←→ 挑貨、空白／Enter 開拍或出價、X 不跟了（領先時＝等落槌）、C 交一件上拍
+  key(code) {
+    const go = (a, arg) => { const b = panelEl.querySelector(`[data-act="${a}"]`); if (b && b.disabled) return true; this.on[a].call(this, arg); renderPanel(); return true; };
+    if ((code === 'ArrowLeft' || code === 'ArrowRight') && !cur) { pick = (pick + (code === 'ArrowLeft' ? lots.length - 1 : 1)) % lots.length; renderPanel(); return true; }
+    if (code === 'Space' || code === 'Enter') return go(cur ? 'bid' : 'open');
+    if (code === 'KeyX' && cur) return go('pass');
+    if (code === 'KeyC' && !cur) return go('consign');
+    return false;
+  },
+  on: {
     lot(i) { if (!cur) pick = +i; },
     open() { if (cur || A.sold.includes(pick)) return; start(pick); },
     bid() { if (!cur || cur.mine) return; const p = cur.p + nsbStep(cur.p); if (P.gold < p) return; cur.p = p; cur.lead = -1; cur.mine = 1; msg = `你舉牌：${p} 兩。`;
       if (answer()) { cur.mine = 0; return; } sell(-1, cur.p); },
-    pass() { if (!cur) return; if (cur.mine) { sell(-1, cur.p); return; } const r = nsbAuSettle(cur.caps.map((c, i) => (i === cur.lead ? Math.max(c, cur.p) : c)), cur.p); if (r) sell(r.i, r.p); else { A.sold.push(cur.i); msg = `沒人要，${ITEMS[cur.id].n}流拍了。`; cur = null; } },
+    pass() { if (!cur) return; if (cur.mine) { sell(-1, cur.p); return; } const r = nsbAuSettle(cur.caps.map((c, i) => (i === cur.lead ? Math.max(c, cur.p) : c)), cur.p); if (r) sell(r.i, r.p); else { A.sold.push(cur.i); msg = `沒人要，${ITEMS[cur.id].n}流拍了。`; cur = null; nextLot(); } },
     consign() { if (A.mine) return; const inv = P.inv.map((it, i) => [it, i]).filter(([it]) => ITEMS[it.id] && it.id !== 'gold' && ['valuable', 'goods', 'material'].includes(ITEMS[it.id].t) && !it.eq);
       if (!inv.length) { msg = '身上沒有能拍的東西（寶物、貨物、材料）。'; renderPanel(); return; }
       UI.choice('交一件上拍', '天星抽一成。買家看貨出價，沒人要就退給你。', inv.slice(0, 8).map(([it]) => [`${ITEMS[it.id].n}（行情約 ${nsbVal(it.id)} 兩）`, () => nsbConsign(it.id)]).concat([['算了']])); }

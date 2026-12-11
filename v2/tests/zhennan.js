@@ -45,7 +45,7 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     out.region = [regionName(13, 13), regionName(19, 41), regionName(100, 37), regionName(56, 34), regionName(56, 47), regionName(20, 60), regionName(64, 72)];
     ok(out.region.join() === '鎮南城・柢山,鎮南城・鎮南義莊,鎮南城・東門外・成山村,擂台,夜市街,鎮南城・紅土坡,朱雀營房', '地點名不對 ' + out.region);
     ok(regionName(39, 18) === '鎮南將軍府' && regionName(64, 64) === '朱雀營火器庫', '屋子名不對 ' + [regionName(39, 18), regionName(64, 64)]);
-    ok(MAPS.zhennan.region === 'nanshan' && MAPS.zhennan.spec.length === 7 && MAPS.zhennan.cold === -3 && MAPS.zhennan.exits.map(e => e.to).join() === 'yanzhou,zhaoyao', 'MAPS.zhennan 欄位不齊');
+    ok(MAPS.zhennan.region === 'nanshan' && MAPS.zhennan.spec.length >= 7 && MAPS.zhennan.cold === -3 && MAPS.zhennan.exits.map(e => e.to).join() === 'yanzhou,zhaoyao', 'MAPS.zhennan 欄位不齊');
     go(56, 40); ok(townHere() && townHere().id === 'zhennan', '城裡不算鎮南城');
     ok(!passable(30, 20) && !passable(56, 3) && passable(56, 12) && passable(56, 78), '城牆、北邊拒馬或南邊的路不對');
     ok(SIGNS[K(58, 77)] && /招搖/.test(SIGNS[K(58, 77)]), '南緣沒有往招搖鎮的路牌');

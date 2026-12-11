@@ -225,3 +225,28 @@ function nsbRbGo(i) {
   add('招搖鎮', [['沉船灣', '南灘外，退潮才進得去，潮回來低處先淹'], ['開洋祭', '春 3 日：頭香、龍舟、送船'], ['海市拍賣', '每旬第 5 天 16–18 點，天星貨棧前']]);
   return pg;
 }; }
+
+/* ---------- 開洋祭：搶頭香的三個人真的在路上跑 ----------
+   照 nsb_fest.js 的 nsbRaceT 時間表：第 i 個人每 2×快慢 分走一格，沿大路（findPath）從祭海台跑到望海石下；到了站在香爐前，鑼響後兩個時辰散。 */
+const NSB_RUN_LOOK = [{ head: 'band', hat: '#c8402e', hair: '#1e1a16', skin: 3, body: 'bare', cloth: '#c8402e', pants: '#3a6a9a' },
+  { head: 'kerchief', hat: '#3a6a9a', hair: '#2a2420', skin: 2, body: 'short', cloth: '#f2eee2', pants: '#3a3028' },
+  { head: 'short', hair: '#2a2420', skin: 3, body: 'short', cloth: '#e0b040', pants: '#5a4a3a' }];
+const NSB_RUN_LINES = [['「讓讓！頭香是我爹的，今年是我的！」', '「別拉我，我在跑！」'], ['「船行的面子，我扛著呢！」', '「何老大說輸了扣工錢……」'], ['「奶奶說跑贏了給我乾貝吃！」', '「我腿短，可我不累！」']];
+NSB_RACE.runners.forEach(([n, , role], i) => { nsbTmpDef('nsb_run' + i, n, role, 'drifter', NSB_RACE.from, NSB_RUN_LOOK[i], NSB_RUN_LINES[i], { nsbRun: i }); });
+let NSB_RUNP = null;   // 這一趟的大路（反向的格子 key），換圖就重算
+function nsbRunPos(i, p) {
+  const F = nsbFS(), k = NSB_RACE.runners[i][1], L = p.length, step = Math.min(L - 1 - i, Math.floor((S.t - F.race.t0) / (2 * k)));
+  if (step <= 0) return NSB_RACE.from; const c = p[L - step]; return [c % MW, (c / MW) | 0];
+}
+function nsbRunSync() {
+  const F = S.nsb && S.nsb.fl, R = F && F.race, on = mapId() === 'zhaoyao' && !!R && R.y === nsbYear() && flIs('nsb_kaiy') && S.t < nsbRaceT(2) + 120;
+  if (!on) { NSB_RUNP = null; for (let i = 0; i < 3; i++) nsbTmpSync('nsb_run' + i, false); return; }
+  if (!NSB_RUNP || NSB_RUNP.t0 !== R.t0) { NSB_RUNP = findPath(null, NSB_RACE.from[0], NSB_RACE.from[1], NSB_RACE.to[0], NSB_RACE.to[1], 40000) || []; NSB_RUNP.t0 = R.t0; }
+  if (NSB_RUNP.length < 4) return;
+  for (let i = 0; i < 3; i++) {
+    nsbTmpSync('nsb_run' + i, true); const e = S.ents.find(x => x.def === 'nsb_run' + i); if (!e || (HEAD && HEAD.e === e)) continue;
+    const [x, y] = nsbRunPos(i, NSB_RUNP); if (x !== e.x || y !== e.y) { if (x !== e.x) e.fx = x > e.x ? 1 : -1; e.x = x; e.y = y; }
+  }
+}
+{ const MT0 = mapTick; mapTick = function (o) { MT0(o); if (S && !S.over) nsbRunSync(); }; }
+{ const NT0 = npcTurn; npcTurn = function (e) { const d = DEF[e.def]; if (d && d.nsbRun !== undefined) return; return NT0(e); }; }

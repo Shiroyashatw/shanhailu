@@ -39,7 +39,7 @@ const SHOT = process.argv[2];
     // 2. 圖：十四個人、大區、特產有圖示、地點名、第一次來記見聞、屋子、西緣的路
     const ids = S.ents.filter(e => e.k === 'npc' && /^zy_/.test(e.def)).map(e => e.def);
     out.npcs = ids.length; ok(ids.length === 14, '招搖鎮的人數不對 ' + ids);
-    const M = MAPS.zhaoyao; ok(M.region === 'nanshan' && M.exits.length === 1 && M.exits[0].to === 'zhennan' && M.spec.length === 7 && M.spec[0] === 'zy_gui', '圖的設定不對');
+    const M = MAPS.zhaoyao; ok(M.region === 'nanshan' && M.exits.length === 1 && M.exits[0].to === 'zhennan' && M.spec.length >= 7 && M.spec[0] === 'zy_gui', '圖的設定不對');
     const all = ['zy_gui', 'zy_wine', 'zy_zhuyu', 'zy_migu', 'zy_salt', 'zy_scallop', 'zy_shell', 'zy_mane', 'zy_copper', 'zy_hook', 'zy_sachet'];
     for (const id of all) ok(ITEMS[id] && ITEMS[id].ic && SHL_ICONS.raw(ITEMS[id].ic), id + ' 沒有圖示');
     out.region = [[90, 44], [60, 41], [79, 63], [12, 12], [25, 14], [34, 18], [40, 7], [80, 13], [30, 25], [52, 70]].map(([x, y]) => regionName(x, y).split('・')[1] || regionName(x, y));
