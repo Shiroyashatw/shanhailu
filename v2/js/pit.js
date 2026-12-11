@@ -20,8 +20,8 @@ casBuilders.push((put) => {
   }
   put(PIT.gate[0], PIT.gate[1], O.PGATE, 0);
   put(PIT.board[0], PIT.board[1], O.ROSTERB); put(PIT.desk[0], PIT.desk[1], O.BETDESK);
-  for (const [x, y] of PIT.cage) put(x, y, O.CAGE, 0);
-  for (let y = PIT.dais[1]; y <= PIT.dais[3]; y++) for (let x = PIT.dais[0]; x <= PIT.dais[2]; x++) put(x, y, O.DAIS, x === PIT.dais[2] ? 1 : 0);
+  for (const [x, y] of PIT.cage) put(x, y, O.PIT_CAGE, 0);
+  for (let y = PIT.dais[1]; y <= PIT.dais[3]; y++) for (let x = PIT.dais[0]; x <= PIT.dais[2]; x++) put(x, y, O.PIT_DAIS, x === PIT.dais[2] ? 1 : 0);
   put(30, 62, O.BARREL); put(19, 66, O.OLAMP); put(30, 74, O.OLAMP, 1);
 });
 
@@ -362,8 +362,8 @@ KILL_HOOKS.push((e) => { if (e.pitMe) pitWin(e); });
 Object.assign(ODEF[O.ROSTERB], { use() { if (typeof pitPanelRoster === 'function') pitPanelRoster(); }, hint() { return { how: '撞上去', act: '看名冊', t: '十個鬥士與今晚的場', st: '', off: false }; } });
 Object.assign(ODEF[O.BETDESK], { use() { const w = pitWhyNot(); if (w) return log(w, 'bad'); if (typeof pitPanelBet === 'function') pitPanelBet(); }, hint() { return { how: '撞上去', act: '押注', t: '收注的桌子', st: pitWhyNot(), off: !!pitWhyNot() }; } });
 Object.assign(ODEF[O.PGATE], { use() { if (inPitFloor(P.x, P.y)) return; const w = pitWhyNot(); if (w) return log(w, 'bad'); if (typeof pitPanelBoss === 'function') pitPanelBoss(); }, hint() { if (inPitFloor(P.x, P.y)) return null; return { how: '撞上去', act: '下場', t: '找坑主排場', st: pitWhyNot(), off: !!pitWhyNot() }; } });
-ODEF[O.CAGE].hint = () => null; ODEF[O.PITF].hint = () => null; ODEF[O.PTORCH].hint = () => null; ODEF[O.DAIS].hint = () => null; ODEF[O.PFENCE].hint = () => null;
-ODEF[O.CAGE].t = '鐵條籠子，裡頭一股腥臊味。'; ODEF[O.DAIS].t = '坑主坐的木台，鋪著一塊褪色的紅氈。';
+ODEF[O.PIT_CAGE].hint = () => null; ODEF[O.PITF].hint = () => null; ODEF[O.PTORCH].hint = () => null; ODEF[O.PIT_DAIS].hint = () => null; ODEF[O.PFENCE].hint = () => null;
+ODEF[O.PIT_CAGE].t = '鐵條籠子，裡頭一股腥臊味。'; ODEF[O.PIT_DAIS].t = '坑主坐的木台，鋪著一塊褪色的紅氈。';
 // 坑主、收注的：頭上多一個按鈕
 { const to1 = talkOpts; talkOpts = function (e, sub, atk) {
   const o = to1(e, sub, atk); if (sub || e.k !== 'npc') return o;

@@ -150,7 +150,7 @@ const isDanger = (o) => DANGER_ACTS.includes(o.act) || /danger/.test(o.cls || ''
 // 數字鍵對到哪幾顆：物件是選單；人是展開的那一圈（下手、人情…），沒展開就是一般的在前、動手的在後
 function headActive(r) { r = r || headRows(); return HEAD.kind === 'obj' || r.length > 1 ? r[r.length - 1] : r[0].filter(o => !isDanger(o)).concat(r[0].filter(isDanger)); }
 // 沒寫說明的動作補一句
-const HB_DESC = { talk: () => '閒聊幾句', gift: (e) => `現在好感 ${Math.round(e.aff || 0)}`, pet: (e) => `現在好感 ${Math.round(e.aff || 0)}`, back: () => '回上一圈', wake: () => '他睡得正熟' };
+const HB_DESC = { talk: (e) => (e.talkDay === day() ? '今天聊過了' : '閒聊幾句'), gift: (e) => `現在好感 ${Math.round(e.aff || 0)}${e.giftDay === day() ? '・今天送過了' : ''}`, pet: (e) => `現在好感 ${Math.round(e.aff || 0)}`, back: () => '回上一圈', wake: () => '他睡得正熟' };
 const hbIcon = (o) => (HB[o.act] || ['ui_talk'])[0];
 // 一顆圓鈕：圖示、角落的數字；名字與小字（extra、做不了的原因）收在 .lb 裡，滑過、聚焦、按住 Alt 才看得到。dup：同一圈第幾次用到這張圖（角上一個色點分開）
 const RG_DUP = ['', '', '#5fb0e0', '#9ad06a', '#e0a050'];
@@ -206,7 +206,7 @@ UI.choice = (title, text, opts) => {
 UI.info = (title, text) => say(ACT_AT || [P.x, P.y], text, { info: 1 });
 UI.lockPrompt = (kind, k, L) => {
   const n = countItem('pick'), cur = kind === 'door' ? lockFor(k) : S.cont[k].lock, owned = kind === 'door' || S.cont[k].z >= 0;
-  headOpen({ kind: 'obj', at: [k % MW, (k / MW) | 0], crime: owned, title: (kind === 'door' ? '上鎖的門' : '上鎖的箱子') + `（鎖 ${cur} 級）`,
+  headOpen({ kind: 'obj', at: [k % MW, (k / MW) | 0], crime: owned, title: (kind === 'door' ? (DOORS[k] && BLD[DOORS[k].b] && SHOPS[BLD[DOORS[k].b].id] && !isOpen(BLD[DOORS[k].b].id) ? `${BLD[DOORS[k].b].n}${closedTag(BLD[DOORS[k].b].id)}・` : '') + '上鎖的門' : '上鎖的箱子') + `（鎖 ${cur} 級）`,
     text: owned ? '撬鎖被人看見是犯罪；失手可能折斷開鎖針。' : '失手可能折斷開鎖針。',
     opts: [{ label: n ? `撬鎖・成功率 ${lockChance(cur)}%` : `撬鎖（${needItem('pick', '鎮上的店沒得買')}）`, cls: owned ? 'crime' : '', dis: !n, fn: () => pickLock(kind, k) }] });
 };

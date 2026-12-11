@@ -6,12 +6,12 @@
  * 屋子與鬥坑（pit.js）都是從渡陰關地圖南崖往下挖的 BLD（map_guandao.js DY_BLD），不另開地圖；門開時崖上那格換成 O.EBDOOR，人走得過去。
  * 大贏（一晚淨贏 ≥ 150 或開累積獎）：傳聞一則、骰爺熟識 +5；之後三日身上 ≥ 100 兩待在關裡，一天擲一次，兩個人遠遠跟著，出了關才圍上來（打、交兩成、或在關裡甩掉）。
  * 存檔 S.eb.cas { wd 計數屬於哪一夜, n 今晚幾把, sn 今晚幾拉, seats[三家], hand, pot, potWd, net, big, watch, tailD, tail }，缺了補。物件 280–294。 */
-Object.assign(O, { EBDOOR: 280, CURTAIN: 281, CTABLE: 282, STOOL: 283, SLOTM: 284, OLAMP: 285, PITF: 287, PFENCE: 288, PGATE: 289, PTORCH: 290, ROSTERB: 291, DAIS: 292, CAGE: 293, BETDESK: 294 });
+Object.assign(O, { EBDOOR: 280, CURTAIN: 281, CTABLE: 282, STOOL: 283, SLOTM: 284, OLAMP: 285, PITF: 287, PFENCE: 288, PGATE: 289, PTORCH: 290, ROSTERB: 291, PIT_DAIS: 292, PIT_CAGE: 293, BETDESK: 294 });
 (function () {
   const d = (id, n, b, l, t) => { ODEF[id] = { n, b: !!b, s: false, l: l || 0, t: t || '' }; };
   d(O.EBDOOR, '後巷的門', 0); d(O.CURTAIN, '破布簾', 0); d(O.CTABLE, '牌桌', 1); d(O.STOOL, '凳子', 1); d(O.SLOTM, '搖錢匣', 1); d(O.OLAMP, '油燈', 1, 0, '一盞豆油燈，燈芯剪得很短。');
   d(O.PITF, '坑底', 0); d(O.PFENCE, '木柵', 1, 0, '一圈齊胸的木柵，柵頭被人抓得發亮。'); d(O.PGATE, '閘門', 1); d(O.PTORCH, '火把', 1, 0, '插在柵角的火把，油脂滋滋作響。');
-  d(O.ROSTERB, '名冊牌', 1); d(O.DAIS, '高台', 0); d(O.CAGE, '獸籠', 1); d(O.BETDESK, '收注的桌子', 1);
+  d(O.ROSTERB, '名冊牌', 1); d(O.PIT_DAIS, '高台', 0); d(O.PIT_CAGE, '獸籠', 1); d(O.BETDESK, '收注的桌子', 1);
 })();
 const CASD = SHL_DATA.CASINO.dy, CSTR = SHL_DATA.CASINO_STR, BJ = CASD.bj, SL = CASD.slot, WT = CASD.watch;
 const casR = () => window.CAS_ROLL ?? rnd();

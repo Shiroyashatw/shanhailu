@@ -93,7 +93,8 @@ function tipText(x, y) {
     let n = ODEF[o].n;
     if (o === O.DOOR) {
       const ds = S.doors[k], L = lockFor(k), b = BLD[DOORS[k].b];
-      if (!(ds && ds.o) && L > 0) n += ` <small>上鎖（撬鎖 ${L}）</small>`;
+      if (!DOORS[k].inner && SHOPS[b.id] && !isOpen(b.id)) n += ` <small>${esc(b.n)} · ${esc(closedTag(b.id))}${!(ds && ds.o) && L > 0 ? ` · 撬鎖 ${L}` : ''}</small>`;   // 店關著：門鎖著也先寫幾點開（7N）
+      else if (!(ds && ds.o) && L > 0) n += ` <small>上鎖（撬鎖 ${L}）</small>`;
       else if (!DOORS[k].inner && SHOPS[b.id]) n += ` <small>${esc(b.n)} · ${isOpen(b.id) ? '營業中' : esc(closedTag(b.id))}</small>`;   // 店門：打烊時寫開門時間
     } else { const h = objHint(k); if (h) n += `\n<small>${esc(hintLine(h))}</small>`; }   // 能做什麼與現在的狀態（hint.js）
     out.push(n);

@@ -52,7 +52,7 @@ function favorRow(e) {
   const named = typeof tyNamed === 'function' && tyNamed(e), lo = TY_TIER.find(([, v]) => a >= v);
   const word = named ? tyMood(e.def) : e.k === 'ani' ? (a >= 20 ? '跟你親近' : '還不熟') : a <= -20 ? '反感' : a < 0 ? '冷淡' : TY_STR.tier[lo ? lo[0] : 'none'], d = a - AFF0.v;
   return `<div class="fv"${named ? ` data-tip="tief:${e.def}"` : ''}><span class="hearts">${'♥'.repeat(n)}<i>${'♥'.repeat(5 - n)}</i></span>${a < 0 ? `<span class="bad">${a}</span>` : `<span>${a}</span>`}${d ? `<b class="${d > 0 ? 'up' : 'dn'}">${d > 0 ? '+' : '−'}${Math.abs(d)}</b>` : ''}</div>`
-    + `<div class="fv2">${esc(word.split('・')[0])}${word.includes('・') ? '<br>' + esc(word.split('・').slice(1).join('・')) : ''}</div>`;
+    + `<div class="fv2">${esc(word.split('・')[0])}${word.includes('・') ? '<br>' + esc(word.split('・').slice(1).join('・')) : ''}${e.k === 'npc' && a >= 0 && affNext(a) ? '<br><small>' + affNext(a) + '</small>' : ''}</div>`;
 }
 function talkCardWho(e) {
   const tp = e.k === 'npc' && typeof temperOf === 'function' ? temperOf(e) : '', af = e.k === 'npc' ? affilOf(e) : '';

@@ -651,3 +651,13 @@ function lawRefuse(e) {
   }
   return '';
 }
+
+// 握著兵器撞到鎮上的人（第 37 批 7N）：頭一下只是撞到、他喊你收刀，給一個回頭的機會；十分鐘內再撞同一個人才算動手
+{ const TM0 = tryMove; tryMove = function (dx, dy, atk) {
+  const e = !atk && P.stance && S && !S.over && !S.arrest && entAt(P.x + dx, P.y + dy);
+  if (e && e.k === 'npc' && !e.follow && !e.down && !isHostile(e) && inTown(P.x, P.y) && !(e._armW > S.t)) {
+    e._armW = S.t + 10; if (dx) P.fx = dx; say(e, '「欸！刀收起來！」'); stopHold();
+    log(`你握著兵器撞到了${eName(e)}。再撞一次就是動手；按 Q 收起兵器。`, 'bad'); return false;
+  }
+  return TM0(dx, dy, atk);
+}; }

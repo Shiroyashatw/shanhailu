@@ -119,3 +119,22 @@ function favorGreet(L, line) {
   const c = FV_STR.call[t];
   return FV_ORDER.indexOf(t) < 2 ? `（打量你）${c}……${line}` : `${c}，${line}`;
 }
+
+/* ---------- 個人交情：下一階、送禮（第 37 批 7N）---------- */
+// 離下一階還差多少（點頭 5、熟人 15 肯說心事、老交情 30 說熟了的話；npcb_data.js REL.TIERS）
+function affNext(a) {
+  const T = REL.TIERS, nx = [['nod', T.nod], ['known', T.known], ['old', T.old]].find(([, v]) => a < v);
+  return nx ? `再 ${Math.ceil(nx[1] - a)} 到${REL_STR_TIER()[nx[0]]}` : '';
+}
+const REL_STR_TIER = () => SHL_DATA.REL_STR.tier;
+// 送禮：訊息寫好感加了多少；同一個人同一天第二份起只算 +1（一次送十個餅衝到熟人）
+{ const GG0 = giveGift; giveGift = function (e, idx) {
+  const it = P.inv[idx], n0 = it && it.n, a0 = e.aff || 0, again = e.k === 'npc' && e.giftDay === day();
+  const r = GG0(e, idx);
+  if (!it || e.k !== 'npc' || (P.inv[idx] === it && it.n === n0)) return r;   // 沒送出去
+  if (again && e.aff - a0 > 1) e.aff = a0 + 1;
+  e.giftDay = day();
+  const nm = ITEMS[it.id].n, g = Math.round(e.aff - a0), m = S.log.slice().reverse().find(x => x.t.startsWith(`你把${nm}送給了`));
+  if (m) { m.t = again ? `你把${nm}送給了${DEF[e.def].n}。今天已經收過你的禮，客氣地收下了（好感 +${g}）。` : m.t.replace(/。?$/, `（好感 +${g}）。`); UI.log(); }
+  return r;
+}; }

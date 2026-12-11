@@ -64,7 +64,7 @@ const path = require('path');
     // 面板：開得起來，鍵盤可選
     invPanel(); dispatchEvent(new KeyboardEvent('keydown', { code: 'ArrowDown' }));
     ok(panelEl.querySelectorAll('.slot').length === 10 && panelEl.querySelector('.gc.sel') && panelEl.querySelector('.gbar .opt'), '背包面板不完整');
-    closePanel(); charPanel(); ok(panelEl.querySelectorAll('.attr').length === 7 && panelEl.querySelectorAll('.tabs .tab').length === 9, '角色面板不完整');   // 7 → 8：多了「田」分頁（V2-QC）；→ 9：「術」一開始就在（V2-WB）
+    closePanel(); charPanel(); ok(panelEl.querySelectorAll('.attr').length === 7 && panelEl.querySelectorAll('.tabs .tab').length === 10, '角色面板不完整');   // 7 → 8：多了「田」分頁（V2-QC）；→ 9：「術」一開始就在（V2-WB）；→ 10：人物誌（V2-7N）
     closePanel();
     // 斷糧（飽食 0）：坐著休息、睡床都不回生命，餓的扣血照舊；吃飽睡床照樣回滿（V2-AB）
     newGame(); closePanel(); S.t = 1440 + 600; P.hp = 40; P.sat = 0; rest(1); out.hungry = [Math.round(P.hp)];

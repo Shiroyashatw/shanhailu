@@ -71,7 +71,7 @@ function seatEntReset(e, keep) {
   else if (entAt(e.x, e.y) || (P.x === e.x && P.y === e.y)) { const n = DIRS.map(([dx, dy]) => [e.x + dx, e.y + dy]).find(([x, y]) => passable(x, y, e) && !entAt(x, y) && !(P.x === x && P.y === y)); if (n) { e.x = n[0]; e.y = n[1]; } }
   refreshBag(e);
 }
-const PERSON_KEYS = ['aff', 'know', 'gifted', 'talkDay', 'tradeDay'];
+const PERSON_KEYS = ['aff', 'know', 'gifted', 'talkDay', 'tradeDay', 'giftDay'];
 
 /* ---------- 世間誌、墳 ---------- */
 function chron(id, ev, cause, seat) {
@@ -233,3 +233,22 @@ function rumorChat() {
   S.npc.cday = day(); gainProf('tan', 3); log(`閒聊中聽到一則${RUMOR_NAME[r.kind]}傳聞：${r.text}${rumorJudge(r)}`, 'good');
   return r.text;
 }
+
+/* ---------- 共用走位（第 37 批 7N）---------- */
+// 鎮民找路改成整張圖找：原本的 3000 步在大圖上不夠（扶桑一趟要一百多格，空地一展開就超過），人就站在半路一整個時辰。
+// 下一步躺著睡覺的人（換不了位）：繞開他找路；繞不過去就算了，等下一回合。
+{ const ST0 = stepTo; stepTo = function (e, tx, ty, maxN) {
+  if (e.k !== 'npc' || maxN) return ST0(e, tx, ty, maxN);
+  const nk = e._path && e._path.length && e._pt === K(tx, ty) ? e._path[e._path.length - 1] : -1, o = nk >= 0 && entAt(nk % MW, (nk / MW) | 0);
+  if (o && o !== e && o.st === 's') { FP_AVOID = nk; const alt = findPath(e, e.x, e.y, tx, ty, MW * MH); FP_AVOID = -1; if (alt && alt.length) e._path = alt; }
+  return ST0(e, tx, ty, MW * MH);
+}; }
+// 床被別人先躺了（兩個人登記同一張床、或床邊擠著人）：走到床邊三格內就地睡下，不在屋裡站一整夜
+{ const NT0 = npcTurn; npcTurn = function (e) {
+  const d = DEF[e.def];
+  if (e.k === 'npc' && !e.follow && !e.down && e.st !== 'h' && e.st !== 'f' && d && d.sleep && !d.road && !(d.stir) && inHours(hour(), d.sleep) && !(e.awake > S.t)) {
+    const b = d.bed || d.pos, o = entAt(b[0], b[1]), k = K(e.x, e.y);
+    if (o && o !== e && Math.abs(e.x - b[0]) + Math.abs(e.y - b[1]) <= 3 && OB[k] !== O.DOOR && !ROAD[k]) { e.st = 's'; return; }
+  }
+  return NT0(e);
+}; }
