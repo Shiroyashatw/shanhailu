@@ -73,6 +73,7 @@ const { chromium } = require('playwright'); const path = require('path');
     let sx = 30, sy = 40; while (!(passable(sx, sy) && passable(sx + 1, sy) && !entAt(sx + 1, sy))) sx++;
     for (const [m, meat] of [['ds_cong', 'dsx_congrou'], ['fsg_qiuyu', 'dsx_qiurou'], ['zd_ling', 'dsx_lingrou']]) {
       P.x = sx; P.y = sy; const e = spawnFoe(m, sx + 1, sy); killEnt(e, P); ok(isCorpse(e), FOE[m].name + ' 沒留屍體');
+      S.ents = S.ents.filter(x => x === e || x.k !== 'mon' || x.dead);   // 旁邊的活獸會打斷剝皮
       const n0 = countItem(meat), m0 = countItem('meat'); skinAt(e, 1);
       ok(countItem(meat) > n0 && countItem('meat') === m0, FOE[m].name + ' 剝不出' + ITEMS[meat].n + ' ' + lastLog()); S.ents = S.ents.filter(x => x !== e); T.keep();
     }

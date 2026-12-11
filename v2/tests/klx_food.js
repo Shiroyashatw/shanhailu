@@ -39,6 +39,7 @@ const SHOTS = process.argv.includes('--shots'), DIR = '/tmp/claude-0/s/256272881
       gotoMap(mp, mp === 'kunlun' ? 104 : 40, mp === 'kunlun' ? 44 : 36); T.clear(); T.keep();   // 離獸窩遠一點：血腥味引來的會打斷剝皮
       const e = spawnFoe(foe, P.x + 2, P.y); placeNear(e, P.x + 2, P.y); killEnt(e, P); P.x = e.x - 1; P.y = e.y; if (!passable(P.x, P.y)) { P.x = e.x; P.y = e.y - 1; }
       const got = () => countItem(meat) + S.gitems.filter(g => g.id === meat).reduce((t, g) => t + g.n, 0);   // 拿不動的留在地上
+      S.ents = S.ents.filter(x => x === e || x.k !== 'mon' || x.dead);   // 旁邊的活獸會打斷剝皮
       const n0 = got(), m0 = countItem('meat'); for (let i = 0; i < 5 && got() === n0; i++) { if (!isCorpse(e)) break; skinAt(e); }
       ok(got() > n0 && countItem('meat') === m0, foe + ' 剝下來不是 ' + meat + '：' + S.log.slice(-2).map(l => l.t));
     }

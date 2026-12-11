@@ -48,7 +48,7 @@ const heartMark = (e) => e.k === 'npc' && !e.dead && (HEART[e.def] ? htOpen(e) |
 // 右欄：委託下面接著列（panel_quest.js renderQuestHUD）
 function heartHUD() {
   const L = Object.keys(htS()).filter(k => htCur(k) && htCur(k).s);
-  return (L.length ? '<div class="qhh">心事</div>' : '') + L.map(k => `<div class="qh${htReady(k) ? ' ok' : ''}"><span>${esc(DEF[k].n)}：${esc(htCur(k).H.t)}</span><b>${esc(htHint(k))}</b></div>`).join('');
+  return (L.length ? '<div class="qhh">心事</div>' : '') + L.map(k => `<div class="qh ht${htReady(k) ? ' ok' : ''}"><span>${esc(DEF[k].n)}：${esc(htCur(k).H.t)}</span><b>${esc(htHint(k))}</b></div>`).join('');
 }
 
 /* ---------- 頭上的選項 ---------- */

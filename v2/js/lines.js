@@ -824,7 +824,7 @@ function lnLayers(e, c) {
   if (c.night) time.push(lnSlot(c.late ? ['late', 'night'] : ['night']));
   const hs = typeof heartSt === 'function' ? heartSt(e.def) : ''; if (hs === 'wait' || hs === 'done') time.push(Object.assign(lnSlot(['heart.' + hs], null, null, 2), { own: 1 }));   // 心事（heart.js）：放著、了結之後多出來的話
   const far = typeof regionOf === 'function' && (lnRg() !== FAR.HUB || !!(typeof sflHere === 'function' && sflHere()));   // 據點是室內，也不講西山的季節   // 別的大區（終年雪、終年紅葉…）不講西山這套季節話（化雪泥路、乘黃車誤點），各區自己的話在各自的檔
-  return [['you', you], ['evt', evt], ['fest', fest], ['wx', MAPS[mapId()] && MAPS[mapId()].noWxTalk ? [] : wx], ['ssn', far ? ssn.slice(-1).map(x => Object.assign(x, { own: 1 })) : ssn], ['time', time]].map(([cat, slots]) => ({ cat, slots }));
+  return [['you', you], ['evt', evt], ['fest', fest], ['wx', MAPS[mapId()] && MAPS[mapId()].noWxTalk ? wx.map(x => Object.assign(x, { own: 1 })) : wx], ['ssn', far ? ssn.slice(-1).map(x => Object.assign(x, { own: 1 })) : ssn], ['time', time]].map(([cat, slots]) => ({ cat, slots }));
 }
 
 /* ---------- 句子從哪裡來 ---------- */

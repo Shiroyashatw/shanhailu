@@ -332,6 +332,7 @@ button.gc:hover { border-color: var(--accent); background: #16252d; }
 .qh { display: flex; justify-content: space-between; gap: 6px; font-size: 12px; line-height: 1.35; }
 .qh span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .qh b { flex: none; color: var(--muted); font-weight: 500; font-variant-numeric: tabular-nums; } .qh.ok b { color: var(--good); }
+.qh.ht { display: block; } .qh.ht span, .qh.ht b { display: block; } .qh.ht b { font-size: 11px; padding-left: 8px; }   /* 心事：名字一行、去哪做什麼另起一行，不擠成點點點 */
 .qb { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 14px; } .qb .detail { margin-top: 0; }
 .qb .stats { grid-template-columns: 1fr; } .qb .stats b { font-weight: 500; text-align: right; }
 .it .qa { color: var(--accent); font: 11px var(--f-ui); border: 1px solid; padding: 0 4px; margin-left: 6px; }
