@@ -24,7 +24,7 @@ const DY_SLOTS = [
   { x: 12, y: 31, b: 'yj', n: '西路北邊的荒地', k: ['camp', 'den', 'altar'] },   // 原本在 (10,38)，V2-CA 往官道的路從那裡過
   { x: 40, y: 50, b: 'yj', n: '溪東的林地', k: ['camp', 'den', 'relic'] },
   { x: 12, y: 20, b: 'yk', n: '西北的荒原', k: ['camp', 'den', 'relic'] },
-  { x: 52, y: 36, b: 'gd', n: '古窯南路旁', k: ['camp', 'den', 'altar'] }
+  { x: 41, y: 26, b: 'gd', n: '墳場西邊的荒地', k: ['camp', 'den', 'altar'] }   // 原本在 (52,36) 古窯南路旁，那塊地第 38 批圈進鎮裡蓋了待售的宅子
 ];
 const DY_NAME = { camp: '流寇營', den: '獸巢', src: '獸潮源頭', fair: '遊方市集', relic: '遺跡', ruin: '災後廢墟', altar: '野壇' };
 // 數字（舊版 dyn_data.js）

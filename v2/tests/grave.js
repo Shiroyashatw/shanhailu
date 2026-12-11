@@ -21,7 +21,9 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     const recs = graveRecs().filter(r => r.kind !== 'bb');
     ok(recs.length === 16 && recs.every(r => [O.GWOOD, O.GSTONE, O.GKID].includes(OB[K(r.x, r.y)])), '舊墳沒立好');
     ok(S.ents.some(e => e.def === GK), '守墓人沒出現');
-    const lost = recs.map(r => [r.x, r.y + 1]).concat([[57, 17], [47, 24], [50, 17], [53, 33]]).filter(q => !findPath(W, GATE_X, TOWN[3] + 1, q[0], q[1], 40000));
+    const go = (q) => findPath(W, GATE_X, TOWN[3] + 1, q[0], q[1], 40000);
+    // 墳：身邊有一格空地走得到（最南一排的墳，南邊就是矮籬；第 38 批鎮的木柵推到籬外之後，不能再從籬外算）
+    const lost = recs.filter(r => !DIRS.some(([dx, dy]) => !OB[K(r.x + dx, r.y + dy)] && go([r.x + dx, r.y + dy]))).map(r => [r.x, r.y]).concat([[57, 17], [47, 24], [50, 17], [53, 33]].filter(q => !go(q)));
     ok(!lost.length, '墳場走不到：' + lost.join(' '));
     ok(regionName(52, 25) === '窯外墳場' && regionName(57, 15) === '窯邊廬', '地名不對');
     ok(SHOPS.hy_smith.stock.some(s => s[0] === 'shovel' && s[2] === 20) && SHOPS.dy_smith.stock.some(s => s[0] === 'shovel' && s[2] === 20), '鐵鏟沒在兩家鋪子賣 20 兩');
