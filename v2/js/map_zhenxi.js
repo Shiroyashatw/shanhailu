@@ -12,6 +12,7 @@
 const ZX_ENTRY = [110, 40];
 const zxS = () => S.zx || (S.zx = { paid: -1, inn: 'inn', zhou: -1, warn: 0 });
 const ZX_WALL = [14, 4, 90, 74];   // 城牆外框（兩格厚）
+const ZX_EXT = [[0, 55, 15, 74]];   // 第 38 批 8C：南城的西牆往外推出去的一塊（含牆），大宅在裡面（home_xishan.js）
 const ZX_GATES = { e: [[89, 39], [89, 40], [89, 41]], s: [[49, 73], [50, 73], [51, 73]], n: [[49, 5], [50, 5], [51, 5]] };   // 門扇（關門時擺 O.ZX_GATE）
 const ZX_SHUT = [22, 5];   // 夜閉：22:00–05:00（舊版 region_zz.js:149）
 const ZX = { toll: 2, bribe: 5, jiao: 4, inn: 10, heal: 6, gruel: 25 };   // 過路費、塞給門卒、東郊借宿、西城客棧、破曉分營包紮（同破曉營）、一碗粥的飽食
@@ -348,6 +349,12 @@ function buildZhenxi() {
     if (Math.abs(y - 40) <= 2 && x > X1) continue;
     if (r < .04) put(x, y, h2(x, y, 761) < .4 ? O.TREE : O.DEADTREE); else if (r < .075) put(x, y, O.BUSH); else if (r < .09) put(x, y, O.ROCK);
   }
+  // 第 38 批 8C：南城西牆往外推（ZX_EXT）：北、南兩格厚接原本的城牆，西面 x0–1（宅子那幾排由宅子的西牆當第二層）；原本西牆 y57–72 拆掉。
+  // 宅子（x1–15、y57–68）南邊鋪兩格寬的巷子接回南城的後巷（y69–72）；靠牆擺井、晾衣繩、柴堆，巷口一盞燈
+  { const [x0, y0, x1, y1] = ZX_EXT[0];
+    rect(x0, y0, x1, y1, (x, y) => { OB[K(x, y)] = 0; gset(x, y, G.TAMP); if (y <= y0 + 1 || y >= y1 - 1 || x === x0 || (x === x0 + 1 && y > 68)) put(x, y, O.WALL_T); });
+    wide(0, 74, O.ZX_GTOWER, 2, 1, 1); wide(0, 55, O.ZX_GTOWER, 2, 1, 1);   // 西南角樓挪到推出去那塊的角上（原本 (14,74) 那座跟著拆）
+    put(2, 69, O.LAMP); put(4, 72, O.WELL); for (const x of [9, 10, 11]) put(x, 72, O.ZX_LINE, 0); put(14, 72, O.WOODPILE); }
   if (typeof coachPlace === 'function') coachPlace('zhenxi');   // 東口關外的驛站（map_guandao.js、mount.js）
   // 人站的格子清空
   for (const d of ZX_NPCS) for (const p of [d.pos].concat(d.sched.map(s => [s[1], s[2]]))) { const k = K(p[0], p[1]); if (OB[k] && OB[k] !== O.BED && OB[k] !== O.MAT && !isWallObj(OB[k]) && OB[k] !== O.WIDE) OB[k] = 0; }
@@ -627,7 +634,7 @@ MAPS.zhenxi = {
   areas: [['東郊雜居巷', 102, 31, 9, 6, { nocamp: '巷子裡擠得連躺的地方都沒有。借宿四兩，找二房東。' }], ['東口關', 94, 40, 3, 3, { nocamp: '稅卡前面不許躺。' }]],
   lairs: [], layout: { 東郊雜居巷: [], 東口關: [] },
   get exits() { return ZX_EXITS.filter(e => typeof MAPS[e.to] !== 'undefined'); },
-  town: { id: 'zhenxi', name: '鎮西城', rect: ZX_RECT, gates: ZX_GATES.e.concat(ZX_GATES.s, ZX_GATES.n), jail: { pos: ZX_JAIL, b: 'zx_jail', evid: ZX_EVID }, get inn() { return ZX_INNS[(S && S.zx && S.zx.inn) || 'inn']; }, label: [52, 30], where: zxWhere },
+  town: { id: 'zhenxi', name: '鎮西城', rect: ZX_RECT, ext: ZX_EXT, gates: ZX_GATES.e.concat(ZX_GATES.s, ZX_GATES.n), jail: { pos: ZX_JAIL, b: 'zx_jail', evid: ZX_EVID }, get inn() { return ZX_INNS[(S && S.zx && S.zx.inn) || 'inn']; }, label: [52, 30], where: zxWhere },
   marks: [],
   ground: roadGround, fx: zxFx, build: buildZhenxi, tick: zxTick,
   init() {

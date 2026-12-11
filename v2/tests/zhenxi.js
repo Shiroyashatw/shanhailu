@@ -37,7 +37,7 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     const zb = BLD.filter(x => x.map === 'zhenxi');
     ok(zb.length >= 30, '鎮西的房子太少 ' + zb.length);
     for (const bd of zb) {
-      if (bd.house) continue;
+      if (bd.house || bd.home) continue;   // 待售的宅子本來就是空的（第 38 批）
       let n = 0; for (let y = bd.y + 1; y < bd.y + bd.h - 1; y++) for (let x = bd.x + 1; x < bd.x + bd.w - 1; x++) if (OB[K(x, y)] && !isWallObj(OB[K(x, y)])) n++;
       ok(n >= 3 || bd.id === 'zx_ghost' || bd.id === 'zx_yizhuang', bd.n + ' 是空屋');
     }

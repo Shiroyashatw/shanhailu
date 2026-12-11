@@ -30,6 +30,7 @@ const DY_BLD = [
 ];
 for (const b of DY_BLD) { b.map = 'guandao'; if (!b.n) b.n = D0[b.id].name; BIDX[b.id] = BLD.length; BLD.push(b); }
 const DY_RECT = [8, 18, 36, 60];   // 渡陰關（含北、南的山壁與東牆）
+const DY_EXT = [[36, 22, 46, 34]];   // 第 38 批 8C：東牆往外推出去的一塊（含牆），關市廣場東邊、往鎮西的岔路西邊；中宅在裡面（home_xishan.js）
 const DY_JAIL = [15, 21], DY_ROOM = [31, 21], DY_BED = [32, 20], DY_EVID = K(22, 23);
 
 /* ---------- 店（貨表照舊版 BUILDINGS；賣價照渡陰關行情 PRICES.duyin） ---------- */
@@ -363,6 +364,13 @@ function buildGuandao() {
     if (r < .045) put(x, y, x > 88 && h2(x, y, 721) < .5 ? O.TREE : O.DEADTREE); else if (r < .08) put(x, y, O.BUSH); else if (r < .1) put(x, y, O.ROCK);
   }
   for (let y = 0; y < MH; y++) for (let x = 0; x <= 4; x++) if (h2(x, y, 722) < .25) put(x, y, O.ROCK); else if (h2(x, y, 723) < .04) put(x, y, O.BONES);
+  // 第 38 批 8C：東牆往外推（DY_EXT）：北、東、南三面夯土色的 WALL_S 接回原本的東牆；原本東牆 x36 的 y31–33 拆開，關市廣場的石板往東鋪成三排的巷子到宅子門前；
+  // 巷底靠南牆一盞燈、一個木桶
+  { const [x0, y0, x1, y1] = DY_EXT[0];
+    rect(x0 + 1, y0, x1, y1, (x, y) => { gset(x, y, G.TAMP); put(x, y, x === x1 || y === y0 || y === y1 ? O.WALL_S : 0); });
+    rect(x0, y1 - 3, x1 - 1, y1 - 1, (x, y) => { gset(x, y, G.FLAG); put(x, y, 0); });
+    rect(x0 + 1, 18, x1, y0 - 1, (x, y) => put(x, y, O.CLIFF));   // 北牆外跟山壁之間的那一條填成山壁（不留死角）
+    put(x1 - 1, y1 - 1, O.LAMP); put(x1 - 2, y1 - 1, O.BARREL); }   // 南牆外 (42,35) 是黑水盯稅卡的土堆（evil_hs.js），牆不壓到
   // 窩、人站的格子清空
   for (const l of LAIRS) for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const k = K(l.x + dx, l.y + dy); if (OB[k] === O.RUBBLE || OB[k] === O.TREE || OB[k] === O.BUSH) OB[k] = 0; }
   for (const d of GD_NPCS) if (d.map === 'guandao') for (const p of [d.pos].concat(d.sched.map(s => [s[1], s[2]]))) { const k = K(p[0], p[1]); if (OB[k] && OB[k] !== O.MAT && OB[k] !== O.BED && !isWallObj(OB[k])) OB[k] = 0; }
@@ -376,7 +384,7 @@ MAPS.guandao = {
   out: 1, name: '官道西段', desc: SHL_LORE.VISIT.yizhan, wx: 'duyin', entry: GD_ENTRY,
   dawn: '天亮了，關樓上換了哨，驛站的茶爐已經冒煙。',
   areas: GD_AREAS, lairs: GD_LAIRS, layout: GD_LAYOUT, exits: [{ to: 'wild', x: 111, y: 39, hours: 1 }],
-  town: { id: 'duyin', name: '渡陰關', rect: DY_RECT, gates: [[36, 37], [36, 38], [36, 39], [36, 40]], jail: { pos: DY_JAIL, b: 'dy_camp', evid: DY_EVID }, inn: { pos: DY_ROOM, bed: DY_BED }, label: [22, 28],
+  town: { id: 'duyin', name: '渡陰關', rect: DY_RECT, ext: DY_EXT, gates: [[36, 37], [36, 38], [36, 39], [36, 40]], jail: { pos: DY_JAIL, b: 'dy_camp', evid: DY_EVID }, inn: { pos: DY_ROOM, bed: DY_BED }, label: [22, 28],
     where: (x, y) => (x >= 25 && y >= 30 && y <= 36 ? '關市廣場' : y >= 37 && y <= 40 ? '關城主街' : x <= 12 && y <= 29 ? '難民棚' : '') },
   marks: [['十里亭', 96, 26], ['關牆', 6, 66]],   // 地點的名字大地圖自己標（areas）
   ground: roadGround, fx: roadFx, build: buildGuandao,
