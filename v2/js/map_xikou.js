@@ -116,7 +116,6 @@ function buildXikou() {
   rect(53, 22, 53, 37, road);   // 往北林
   rect(49, 40, 49, 41, road); rect(37, 40, 37, 41, road);   // 客店、村長家門前
   rect(44, 36, 44, 37, road); rect(61, 36, 61, 37, road); rect(33, 36, 33, 37, road);   // 雜貨棚、藥婆、獵戶門前
-  rect(25, 36, 25, 37, road);   // 第 38 批 8C：獵戶木屋西邊待售的小屋（home_xishan.js，外框 x22–28、y30–35）門前
   rect(43, 40, 43, 49, road); rect(43, 49, 44, 56, road); rect(43, 49, 58, 49, road);   // 往菜地、雞舍
   rect(48, 30, 57, 37, (x, y) => gset(x, y, G.PATH));   // 槐樹下的空場
   // 房子
@@ -168,7 +167,6 @@ function buildXikou() {
     if (nearR) return;
     if (r < .05) put(x, y, O.FLOWER); else if (r < .07) put(x, y, O.BUSH); else if (r < .08 && (x < 30 || x > 66 || y > 56)) put(x, y, O.TREE);
   });
-  rect(22, 36, 28, 37, (x, y) => { if ([O.BUSH, O.FLOWER, O.TREE, O.PINE].includes(OB[K(x, y)])) OB[K(x, y)] = 0; });   // 第 38 批 8C：待售小屋門前不長樹叢（村口路牌在 (23,37)，待售木牌立在門右邊 (26,36)）
   // 人站的、教學要用的格子清空；屋與屋、籬笆之間別留一格寬的死巷（tests/reach.js、town.js）
   for (const d of XK_NPCS.concat(XK_HENS)) for (const p of [d.pos].concat((d.sched || []).map(s => [s[1], s[2]]))) { const k = K(p[0], p[1]); if (OB[k] && OB[k] !== O.MAT && OB[k] !== O.BED && !isWallObj(OB[k])) OB[k] = 0; }
   for (const [x, y] of [XK_FIRE, XK_WOLF]) rect(x - 1, y - 1, x + 1, y + 1, (a, b) => { const k = K(a, b); if (OB[k] === O.TREE || OB[k] === O.PINE || OB[k] === O.BUSH || OB[k] === O.FLOWER) OB[k] = 0; });

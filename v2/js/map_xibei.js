@@ -296,6 +296,7 @@ function buildXibei() {
   at('S1', 1, 1, O.BED); at('S1', 3, 1, O.TABLE); at('S1', 4, 1, O.CHAIR); at('S1', 5, 1, O.CRATE); at('S1', 5, 2, O.CRATE); at('S1', 1, 4, O.STOVE); at('S1', 5, 4, O.BARREL);
   at('S2', 1, 1, O.BED); at('S2', 5, 1, O.BED); at('S2', 3, 1, O.STOVE); at('S2', 1, 4, O.XB_TOOLS); at('S2', 5, 4, O.BARREL);
   for (const dx of [1, 2, 3, 4]) at('S3', dx, 4, O.MAT); at('S3', 5, 1, O.BED); at('S3', 1, 1, O.STOVE); at('S3', 2, 1, O.BARREL);
+  rect(7, 37, 15, 45, (x, y) => { put(x, y, 0); if (y >= 44 || x === 15) gset(x, y, G.TAMP); });   // 第 38 批 8C：S2 西邊待售的小屋（home_xishan.js，外框 x8–14、y38–43），S2、S3 中間那條巷往西接到它門口
   // 北口關：兩面軍旗、關房（三張床、桌、兵器架、水缸）
   put(53, 5, O.XB_ARMYFLAG, 0); put(59, 5, O.XB_ARMYFLAG, 1);
   at('K', 1, 1, O.BED); at('K', 6, 1, O.BED); at('K', 3, 1, O.BED); at('K', 6, 4, O.RACK); at('K', 1, 4, O.TABLE); at('K', 2, 4, O.CHAIR); at('K', 4, 1, O.BARREL);
