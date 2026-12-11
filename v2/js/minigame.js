@@ -10,7 +10,7 @@ const MGAME_NAME = { 好: '得心應手', 普: '普通', 差: '手忙腳亂' };
 const MGAME_ACE = 3;     // 同一張配方得心應手幾次之後，多一顆「照老手感做」（直接用普通那一檔）
 const MGAME_LIMIT = 5;   // 秒：沒做完就算手忙腳亂
 const MGAME_KIND = { yao: 'fire', peng: 'flip', duan: 'hammer', pi: 'cut', fu: 'stroke' };
-const MGAME_TITLE = { fire: '看火候', flip: '翻面起鍋', hammer: '三錘', cut: '照著裁', stroke: '筆順' };
+const MGAME_TITLE = { fire: '看火候', flip: '看熟度起鍋', hammer: '三錘', cut: '照著裁', stroke: '筆順' };
 const MGAME_HINT = { fire: '游標擺到綠區時按空白鍵', flip: '熟度環走到綠段時按空白鍵起鍋：早了生、晚了焦', hammer: '白圈縮到綠色靶圈時按空白鍵，連打三錘',
   cut: '照亮起來的箭頭，依序按方向鍵', stroke: '先記住符上的筆順，蓋住之後照順序按方向鍵' };
 let MGAME = null, MGAME_CUR = null;   // MGAME：正在玩的那一局；MGAME_CUR：做的那一刻套用哪一檔（craftPlan 看）
