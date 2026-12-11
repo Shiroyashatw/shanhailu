@@ -28,6 +28,7 @@ const { chromium } = require('playwright'); const path = require('path');
     const sp = fishSpots()[0]; ok(sp, '甘淵沒有釣點');
     if (sp) {
       const st = [[0, 1], [0, -1], [1, 0], [-1, 0]].map(([dx, dy]) => [sp.x + dx, sp.y + dy, -dx, -dy]).find(([x, y]) => passable(x, y));
+      S.ents = S.ents.filter(x => x.k !== 'mon' || x.dead);   // 旁邊的活獸會讓人下不了竿
       P.x = st[0]; P.y = st[1]; window.FISH_FORCE = { bite: 1, id: 'nsa_riban' }; const n0 = countItem('nsa_riban'); fishCast(st[2], st[3], 1); window.FISH_FORCE = null;
       ok(countItem('nsa_riban') === n0 + 1, '下竿沒釣到日斑魚');
     }

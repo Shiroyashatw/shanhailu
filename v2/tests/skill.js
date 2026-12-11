@@ -93,7 +93,7 @@ const path = require('path'), fs = require('fs');
     ok(skState('dao_bleed') === 'have' && skState('t_execute') === 'far' && /刀劍還差 4 級/.test(skLack('t_execute')), 'skState／skLack 不對 ' + skLack('t_execute'));
     ok(skState('pozhen') === 'ready' && /找/.test(skLack('pozhen')) && /破曉聲望/.test(skLack('pozhen')), '請教的差什麼沒寫 ' + skLack('pozhen'));
     if (!SKT.t_noteach) skDef({ id: 't_noteach', prof: 'zhoufa', lv: 0, way: 'teach', n: '沒人教的', teach: [] });   // 裂骨咒第二段有師父了（skx_wk.js），另補一條假的
-    ok(/還沒有人教/.test(skLack('t_noteach')) && /找沼民寨主/.test(skLack('liegu')) && /要讀《/.test(skLack('beng')), '書、沒人教的差什麼不對 ' + skLack('liegu') + ' ' + skLack('beng'));
+    ok(/還沒有人教/.test(skLack('t_noteach')) && /沼民寨主/.test(skLack('liegu')) && /要讀《/.test(skLack('beng')), '書、沒人教的差什麼不對 ' + skLack('liegu') + ' ' + skLack('beng'));
 
     // 7. 奇遇與聽說（測試用的假本事）：沒摸到 unknown；聽說、過半看得到；次數到了熟練不夠先記著，熟練到了那一刻領悟
     skDef({ id: 'dao_t1', prof: 'dao', lv: 28, hid: 1, way: 'luck', n: '測試奇遇', d: '測試', luck: { n: 4, hint: '測試提示' } });

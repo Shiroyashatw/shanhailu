@@ -156,6 +156,8 @@ GY2_SPEC.push('nsa_riban', 'nsa_jiaorou', 'nsa_goose', 'nsa_rzsun');
 const NSA_STOVE = { qq2_inn: 'qq2_inn', yzu_inn: 'yzu_inn', gy2_innb: 'gy2_inn' };   // 屋子 → 店
 const nsaStoveShop = (x, y, o) => { if (o !== O.STOVE) return null; const z = ZN[K(x, y)], b = BLD[z]; return b && NSA_STOVE[b.id] || null; };
 for (const sh of Object.values(NSA_STOVE)) PLACE_ST.peng[sh] = 'inn';
+// 提示列（hint.js）拿屋子的 id 來問灶：屋子跟店不同名的（甘淵客店）在這裡換成店
+{ const CS0 = craftStation; craftStation = function (c) { return CS0(c.sk === 'peng' && NSA_STOVE[c.place] && NSA_STOVE[c.place] !== c.place ? Object.assign({}, c, { place: NSA_STOVE[c.place] }) : c); }; }
 { const SK0 = craftSkAt; craftSkAt = function (x, y, o) { return nsaStoveShop(x, y, o) ? 'peng' : SK0(x, y, o); }; }
 { const CO0 = craftObj; craftObj = function (x, y, o) { const sh = nsaStoveShop(x, y, o); if (!sh) return CO0(x, y, o); craftPanel('peng', sh); return true; }; }
 { const CS0 = craftStation; craftStation = function (c) {
