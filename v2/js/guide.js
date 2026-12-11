@@ -53,9 +53,13 @@ function gdMapAt(go) {
   const f = wmFirst(w.m); return f ? [f[0], f[1], f[2] + (w.n && w.n !== MAPS[w.m].name ? '（' + w.n + '）' : '')] : null;   // 隔好幾張圖也指第一步（worldmap.js）
 }
 const gdNearB = (kind) => {
-  if (kind === 'inn') { const d = (b) => mdist({ x: b.doors[0][0], y: b.doors[0][1] }, P), bs = BLD.filter(b => (b.map || 'wild') === mapId() && /_inn$/.test(b.id) && b.doors && b.doors[0]).sort((a, b) => d(a) - d(b)); if (bs.length) return bs[0].id; }   // V2-7A：外區有客店的指這張圖最近的那間（原本一律指灰窯老窯客棧）；這張圖沒有才照鎮別
+  if (kind === 'inn' || kind === 'eat') { const d = (b) => mdist({ x: b.doors[0][0], y: b.doors[0][1] }, P), bs = BLD.filter(b => (b.map || 'wild') === mapId() && /_innb?$/.test(b.id) && b.doors && b.doors[0]).sort((a, b) => d(a) - d(b)); if (bs.length) return bs[0].id; }   // V2-7A：外區有客店的指這張圖最近的那間（原本一律指灰窯老窯客棧）；這張圖沒有才照鎮別
   const T = townHere(); return (GDATA.NEAR[T ? T.id : 'huiyao'] || GDATA.NEAR.huiyao)[kind];
 };
+// 第 37 批 7M：外區（沒有鎮、沒有客棧的圖）指借宿的人家，沒人家回 null（字後面接「搭營」那句，guide_data.js NEAR）
+const gdNearGo = (kind) => { const sp = outdoors() && !townHere() && !BLD.some(b => (b.map || 'wild') === mapId() && /_innb?$/.test(b.id)) && (kind === 'eat' ? [] : GDATA.NEAR.sleep[mapId()]);
+  if (!sp) return { b: gdNearB(kind) }; const e = S.ents.filter(x => sp.includes(x.def) && !x.dead).sort((a, b) => mdist(a, P) - mdist(b, P))[0]; return e ? { who: e.def } : null; };
+const gdNearT = (t, go, kind) => (go ? t : t + (kind === 'eat' ? GDATA.NEAR.eat : GDATA.NEAR.camp));
 function gdSetTgt(go) {
   const w = gdWhere(go); if (!w) return;
   gX().tgt = { go, n: w.n }; UI.refresh();
@@ -127,13 +131,14 @@ function gdNow() {
   if (!gdNowOn()) return [];
   const g = gX(), out = [];
   const wk = Object.keys(GDATA.WARN).find(k => g.rm[k] > 0);
-  if (wk) out.push({ k: 'w' + wk, text: GDATA.WARN[wk].text, go: { b: gdNearB(GDATA.WARN[wk].near) }, warn: 1, ic: { food: 'ui_food', cold: 'ui_fire', bed: 'bedroll', money: 'ui_coin' }[wk] });
+  const wgo = wk && gdNearGo(GDATA.WARN[wk].near);
+  if (wk) out.push({ k: 'w' + wk, text: gdNearT(GDATA.WARN[wk].text, wgo, GDATA.WARN[wk].near), go: wgo, warn: 1, ic: { food: 'ui_food', cold: 'ui_fire', bed: 'bedroll', money: 'ui_coin' }[wk] });
   const rq = S.quests.find(q => q.status !== 'claimed' && feelReady(q));
   const rqL = rq && { k: 'q' + rq.id, text: `交「${rq.title.replace(/ ×\d+/, '')}」${rq.giver || boardOpen() ? '' : `・${hhmm(Q_HOURS[0])}開榜`}`,   // V2-7A：榜收了說幾點開（原本照著去，撞榜才知道交不了）
     go: rq.giver && DEF[rq.giver] ? { who: rq.giver } : { b: Q_BOARD[qTown(rq)] || 'hy_board' }, ic: 'ui_quest' }, rqWait = rqL && !rq.giver && !boardOpen();
   if (rqL && !rqWait) out.push(rqL);   // 私人委託回去找交代的人
   const gd = g.gd, d = day(), goals = [], late = hour() >= 18;   // 18 點以後才睡得到天亮（更早住店，睡八個時辰半夜就醒）
-  const goal = (i) => { const L = GDATA.GOALS[i - 1]; out.push({ k: 'g' + i, text: L.text, tip: L.tip, go: L.near ? { b: gdNearB(L.near) } : null, ic: ['bedroll', 'ui_coin', 'wood', 'ui_fire'][i - 1] }); };
+  const goal = (i) => { const L = GDATA.GOALS[i - 1]; const go = L.near ? gdNearGo(L.near) : null; out.push({ k: 'g' + i, text: L.near ? gdNearT(L.text, go, L.near) : L.text, tip: L.tip, go, ic: ['bedroll', 'ui_coin', 'wood', 'ui_fire'][i - 1] }); };
   if (gd[1] === undefined && late) goal(1);   // V2-7A：「找地方睡」傍晚排在人交代的小事前面，白天排最後（先賺錢、做手上的事）
   if (typeof tcNowLines === 'function') out.push(...tcNowLines());   // 有人教的小目標（teach.js）
   if (gd[2] === undefined && (gd[1] !== undefined || g.plan === undefined) && !activeQuests().length) goals.push(2);   // V2-7A：頭一天就說錢從哪來（挑了打算的，打算就是那條路）

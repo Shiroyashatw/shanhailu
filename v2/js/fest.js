@@ -192,13 +192,14 @@ function festAnchor(d) {
 }
 
 /* ---------- 獸潮（舊版 worldTick：首次第 3–4 日、間隔 5–7 日 × 季節倍率、為期 2 日） ---------- */
+const TIDE_GAP_X = 2;   // 第 37 批 7M：舊版每 5–7 天一次（兩年 91 次、61 次破城，訊息列三成是獸潮），間隔加倍成 10–14 天
 const tideOn = (d) => { const w = S && S.tide; d = d === undefined ? day() : d; return !!(w && w.end && d >= w.start && d <= w.end); };
 // beast.js lairCap：獸潮期間每個野獸窩多一隻（當季沒有的獸不出來：冬天的獸潮沒有山豬，SPEC-SEASON 6.2）
 const tideAdd = (l) => tideOn() && FOE[l.m].beast && onWild() ? 1 : 0;   // 獸潮只在灰窯原
 function tideDawn(d, say) {
   const T = SHL_DATA.TIDE, w = S.tide || (S.tide = { next: d + ri(1, 2), start: 0, end: 0 });   // 開局第 2 天清晨排第一次：第 3–4 日
   if (w.end && d > w.end) {
-    const g = ri(T.gap[0], T.gap[1]), gm = SD.REGION.default.TIDE_GAP[SHL_TIME.seasonOf(S.t)];
+    const g = ri(T.gap[0], T.gap[1]) * TIDE_GAP_X, gm = SD.REGION.default.TIDE_GAP[SHL_TIME.seasonOf(S.t)];
     w.end = 0; w.next = d + (gm === 1 ? g : Math.max(3, Math.round(g * gm)));
     if (say) log(STR.tideEnd, 'good');
   }
@@ -209,7 +210,7 @@ function tideDawn(d, say) {
 /* ---------- 換日（game.js dawn 在 beastDawn 之前呼叫；不在灰窯原時錯過的由 outBack 補跑） ---------- */
 function festDawn() {
   const d = day(), say = !P._away;
-  tideDawn(d, say);
+  tideDawn(d, say && regionOf(mapId()) === 'xishan');   // 第 37 批 7M：獸潮只在灰窯原，人在別的大區不報
   if (!say) return;
   const td = SHL_TIME.dayOfSeason(S.t), s = SHL_TIME.seasonOf(S.t);
   if (td === 1) log(seasonLine(s), 'sys');

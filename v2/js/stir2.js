@@ -345,7 +345,7 @@ const STIR2 = {
     btn(ev, e) {
       if (e.def !== 'je_stew') return [];
       return [{ ic: 'bag', label: `押貨送灰窯・${JE.FAIR.pay} 兩`, extra: `${JE.FAIR.h} 小時・一天一趟（押過 ${ev.d.runs} 趟）`, dis: ev.d.run === day(), fn: () => actRing(JE.FAIR.h * 60, '押貨', () => {
-        passTime(JE.FAIR.h * 60, {}); ev.d.run = day(); ev.d.runs++; P.gold += JE.FAIR.pay; favorAdd(1, 'stir');
+        passTime(JE.FAIR.h * 60, {}); ev.d.run = day(); ev.d.runs++; P.gold += JE.FAIR.pay; favorAdd(1, 'ev');
         stWin(e, `貨平安送到灰窯。管事點過數，付了你 ${JE.FAIR.pay} 兩。`, '+' + JE.FAIR.pay + ' 兩'); }) }];
     },
     over(ev) { if (ev.d.runs) { jeX().fairP = day() + JE.FAIR.off - 1; log('天星大集散了。貨一車車送進灰窯，鎮上這幾天熱鬧了些。', 'good'); } else log('天星大集散了，攤子收了。', 'sys'); return 'quiet'; },

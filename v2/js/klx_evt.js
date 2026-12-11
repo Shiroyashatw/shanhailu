@@ -156,9 +156,9 @@ function klxEvSettle() {
     else if (!r.g.includes(3)) { const left = klxRmPool().filter(id => !E.lost.includes(id)); if (left.length) { const id = left[Math.floor(wr('klx:rm', +s, 0) * left.length)]; E.lost.push(id); r.lost = id;
       log(`血月過了。營裡少了一個人：${DEF[id] ? DEF[id].n : '一個兵'}，第三夜沒守住，再也沒回來。`, 'bad'); } }
     else log('血月過了。第三夜你守住了西門，營裡一個人都沒少。', 'good'); }
-  for (const s in E.bb) { const r = E.bb[s]; if (r.done || d < +s + 2) continue; if (!r.got) { r.done = 'lost'; log('三危的人說，青鳥掉在巢下的那件東西，被雪貂叼走了。', 'sys'); } else if (!countItem('klx_sheng')) r.done = r.done || 'keep'; }
+  for (const s in E.bb) { const r = E.bb[s]; if (r.done || d < +s + 2) continue; if (!r.got) { r.done = 'lost'; if (regionOf(mapId()) === 'kunlun') log('三危的人說，青鳥掉在巢下的那件東西，被雪貂叼走了。', 'sys'); } else if (!countItem('klx_sheng')) r.done = r.done || 'keep'; }
   for (const s in E.pg) { const r = E.pg[s]; if (r.done || d < +s + 4) continue; r.done = 1;
-    if (!r.block && !r.join && r.talk.length < 3) { E.pgLost = d + 5; log('大朝聖過了。有兩個走散的朝聖客留在破曉營裡；霧宮那邊聽說多了一批人。', 'sys'); } }
+    if (!r.block && !r.join && r.talk.length < 3) { E.pgLost = d + 5; if (regionOf(mapId()) === 'kunlun') log('大朝聖過了。有兩個走散的朝聖客留在破曉營裡；霧宮那邊聽說多了一批人。', 'sys'); } }
 }
 // 沒進過那一區也要算：開始時人不在，就補一筆紀錄（只看已經開始的）
 { const D0 = dawn; dawn = function () {

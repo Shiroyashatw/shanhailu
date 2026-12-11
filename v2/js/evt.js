@@ -7,7 +7,7 @@
  * 告知：傳聞（包 rumorNew）、委託榜置頂一張告示（包 boardPanel）、進鎮橫幅（facBanner）、勢力面板多一頁「大事」、狀態牌。
  * 存檔 S.evt = { day 結算到哪天, cur 進行中的 { key, id, town, born, st, sd 這階段第一天, d: {…} }, hist[], log[], gap 隨機大事件最早哪天, seq, x: {各事件自己的長期資料} }。
  * 測試鉤：window.EVT_OFF 關掉隨機；ACT_FAST 底下預設不隨機，除非 window.EVT_RAND；window.EVT_FORCE = 'huiyao' 下一個清晨直接在那鎮開（第一個登記的事件）。 */
-const EVT_DEFS = {}, EVT_GAP = 20, EVT_HIST = 40;
+const EVT_DEFS = {}, EVT_GAP = 20, EVT_HIST = 40, EVT_FIRST = 8;   // 第 37 批 7M：頭七天不擲隨機大事（新玩家還在學）
 function evtS() {
   const X = S.evt || (S.evt = {});
   if (X.day === undefined) X.day = day();
@@ -17,7 +17,15 @@ function evtS() {
 }
 const evtNow = () => (S && S.evt && S.evt.cur) || null;
 function evtBusy(town) { const e = evtNow(); return !!e && (!town || EVT_DEFS[e.key].towns(e).includes(town)); }
-function evtLog(text, cls) { const X = evtS(); X.log.unshift({ d: day(), t: text }); X.log.length = Math.min(X.log.length, EVT_HIST); if (cls !== false) log(text, cls || 'sys'); }
+// 人在西山以外（北山、南山…）：西山的大事只在開始時講一句「聽說」，其餘照樣記進「大事」頁、不進訊息列（第 37 批 7M）
+const evtTownN = (t) => TW_NAME[t] || (MAPS[t] && MAPS[t].town ? MAPS[t].town.name : t);   // 鎮西城不在 TW_NAME
+const evtFar = () => !!S && regionOf(mapId()) !== 'xishan';
+let EVT_SAID = null;
+function evtLog(text, cls) {
+  const X = evtS(); X.log.unshift({ d: day(), t: text }); X.log.length = Math.min(X.log.length, EVT_HIST); if (cls === false) return;
+  if (!evtFar()) return log(text, cls || 'sys');
+  const e = evtNow(); if (e && e.st === 0 && e.sd === day() && EVT_SAID !== e.id) { EVT_SAID = e.id; log(`【大事】聽說${evtTownN(e.town)}那邊出了事：${evtDef(e).n}。`, 'sys'); }
+}
 const evtDef = (e) => EVT_DEFS[e.key];
 const evtStage = (e) => evtDef(e).stages[e.st];
 const evtLeft = (e) => e.sd + evtStage(e).days - day();   // 這階段還有幾天（含今天）
@@ -37,12 +45,12 @@ function evtEnd(ev, d) {
   const X = evtS(), r = evtDef(ev).end(ev, d);
   X.hist.unshift({ key: ev.key, town: ev.town, d0: ev.born, d1: d, res: r.res, name: r.name, line: r.line }); X.hist.length = Math.min(X.hist.length, EVT_HIST);
   X.cur = null; X.gap = d + EVT_GAP; evtLog(`【大事】${r.line}`, r.res === 'grim' ? 'bad' : 'sys');
-  if (typeof facBanner === 'function') facBanner(`${TW_NAME[ev.town] || ev.town}・${evtDef(ev).n}落幕・${r.name}`);
+  if (typeof facBanner === 'function' && !evtFar()) facBanner(`${evtTownN(ev.town)}・${evtDef(ev).n}落幕・${r.name}`);
 }
 // 換階段時：橫幅（人在這張圖的鎮上）、傳聞重新可以講一次
 function evtNews(ev) {
   const D = evtDef(ev), s = D.stages[ev.st], here = townHere() && D.towns(ev).includes(townHere().id);
-  if (here && typeof facBanner === 'function') facBanner(`【大事】${TW_NAME[ev.town]}・${D.n}・${s.n}`);
+  if (here && typeof facBanner === 'function') facBanner(`【大事】${evtTownN(ev.town)}・${D.n}・${s.n}`);
 }
 // 一個清晨：先換階段（滿天數的往下走），再跑當天；沒事件就擲隨機（大會期間不開）
 function evtDay(d) {
@@ -50,8 +58,8 @@ function evtDay(d) {
   const e = X.cur;
   if (e) { while (X.cur === e && d - e.sd >= evtStage(e).days) evtNext(e, d); if (X.cur === e) evtDef(e).day(e, d); return; }
   const f = window.EVT_FORCE; if (f) { window.EVT_FORCE = null; evtStart(Object.keys(EVT_DEFS)[0], f, d); return; }
-  if (d < X.gap || evtRandOff() || (typeof tournOn === 'function' && tournOn())) return;
-  for (const k in EVT_DEFS) { const t = EVT_DEFS[k].roll(d); if (t) { evtStart(k, t, d); return; } }
+  if (d < Math.max(X.gap, EVT_FIRST) || evtRandOff() || (typeof tournOn === 'function' && tournOn())) return;
+  for (const k in EVT_DEFS) { const t = EVT_DEFS[k].roll(d); if (t && festsOf(S.t, t).length) return; if (t) { evtStart(k, t, d); return; } }   // 第 37 批 7M：那鎮今天過節，大事讓節（明天再擲）
 }
 function evtDawn() { const X = evtS(); for (let n = 0; X.day < day() && n < 60; n++) evtDay(++X.day); X.day = Math.max(X.day, day()); }
 { const D0 = dawn; dawn = function () { D0(); if (S && !S.over) evtDawn(); }; }
@@ -63,7 +71,7 @@ function evtDawn() { const X = evtS(); for (let n = 0; X.day < day() && n < 60; 
 }; }
 TIPS.evt = () => {
   const e = evtNow(); if (!e) return { t: '大事', what: '這件事已經過去了。' };
-  const D = evtDef(e); return { t: `大事：${TW_NAME[e.town]}${D.n}`, what: D.what(e), now: '按 J 看「大事」頁：階段、病人、死者與你做過的事。' };
+  const D = evtDef(e); return { t: `大事：${evtTownN(e.town)}${D.n}`, what: D.what(e), now: '按 J 看「大事」頁：階段、病人、死者與你做過的事。' };
 };
 RUMOR_NAME.evt = '大事';
 { const R0 = rumorNew; rumorNew = function () {
@@ -102,7 +110,7 @@ function evtPanelHTML() {
   let h = '';
   if (e) {
     const D = evtDef(e);
-    h += `<h3 style="margin:0;font:700 16px var(--f-story)">${TW_NAME[e.town]}・${D.n}<small style="color:var(--muted);font:12px var(--f-ui);margin-left:8px">第 ${e.born} 日起・第 ${e.st + 1}/${D.stages.length} 階段・還有 ${evtLeft(e)} 天</small></h3>`
+    h += `<h3 style="margin:0;font:700 16px var(--f-story)">${evtTownN(e.town)}・${D.n}<small style="color:var(--muted);font:12px var(--f-ui);margin-left:8px">第 ${e.born} 日起・第 ${e.st + 1}/${D.stages.length} 階段・還有 ${evtLeft(e)} 天</small></h3>`
       + `<div class="evst">${D.stages.map((s, i) => `<div class="${i === e.st ? 'on' : i < e.st ? 'past' : ''}">${s.n}<br><small>${s.days} 日</small></div>`).join('')}</div>` + D.view(e);
   } else h += '<p class="note">近來沒有大事。</p>';
   if (X.log.length) h += `<div class="sec" style="margin-top:8px">記下的事</div><ul class="evhist">${X.log.slice(0, 8).map(l => `<li>第 ${l.d} 日：${esc(l.t)}</li>`).join('')}</ul>`;

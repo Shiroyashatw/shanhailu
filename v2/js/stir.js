@@ -410,8 +410,8 @@ function stirStart(id, o) {
 function stirEnd(ev, res, keep) {
   const x = stS(), D = STIR[ev.id]; if (!x.ev.includes(ev)) return;
   x.ev.splice(x.ev.indexOf(ev), 1);
-  if (res === 'ok') favorAdd(FV.EV[D.tier], 'stir');
-  else if (res === 'neglect' || res === 'let') { if (res === 'neglect') favorAdd(FV.NEGLECT, 'stir'); D.neglect(ev); }
+  if (res === 'ok') favorAdd(FV.EV[D.tier], 'ev');   // 第 37 批 7M：原本記 'stir'，訊息列直接印出「（stir）」
+  else if (res === 'neglect' || res === 'let') { if (res === 'neglect') favorAdd(FV.NEGLECT, D.n + '沒人管'); D.neglect(ev); }
   for (const e of S.ents) if (e.sev === ev.key) { if (e.k === 'mon') { if (!e.dead) e.gone = e.dead = 1; } else if (!keep && e.sr !== 'leave' && !e.gone) { e.sr = 'leave'; e.down = null; e.ko = 0; e.st = 'n'; } }
   S.gitems = S.gitems.filter(g => g.stir !== ev.key);
   for (const f of STIR_END) f(ev, res);

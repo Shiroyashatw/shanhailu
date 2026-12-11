@@ -50,7 +50,7 @@ const m2Off = (k) => m2S().off[k] === flYear(S.t);
 const m2Busy = (k) => !!M2F().busy || (typeof evtBusy === 'function' && evtBusy(M2[k].town)) || (k === 'sl' && typeof tideOn === 'function' && tideOn());
 function m2CheckOff(k) {
   const s = m2S(), c = m2Cur(k); if (s.off[k] === flYear(S.t) || m2Until(k) > 3 || c.ord || c.jt || !m2Busy(k)) return;
-  s.off[k] = flYear(S.t); if (!P._away) log(M2_STR.off[k], 'sys');
+  s.off[k] = flYear(S.t); if (!P._away && regionOf(mapId()) === 'xishan') log(M2_STR.off[k], 'sys');   // 第 37 批 7M：人在別的大區不報
 }
 
 /* ---------- 擺設：寫回地圖；當天才擺，過了還原（照 fest_local.js flDeco） ---------- */

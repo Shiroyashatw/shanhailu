@@ -10,6 +10,15 @@ const WM = {
   MARKS: [],   // 牌子右上角的小記號：push((圖代號) => [{ c 顏色, t 一個字, n 圖底下那行說明 }])；各地的節在下面登記，各大區的事在 revt.js
 };
 const wmMarks = (id) => WM.MARKS.flatMap(f => f(id));
+// 第 37 批 7M：騎著馬走路口，跨圖路程打七折（四捨五入、至少 1 小時）；渡船、乘黃車不是出口，不算。
+// 出口的 hours 換成照「現在騎不騎」算的值，出口選單、提示列、天下圖、路程說明、真的走（maps.js exitGo）都讀同一個數
+const WM_RIDE = 0.7, wmRideH = (h) => (typeof mountRiding === 'function' && mountRiding() ? Math.max(1, Math.round(h * WM_RIDE)) : h);
+function wmRideExits() {
+  for (const id in MAPS) for (const e of MAPS[id].exits || []) if (!(Object.getOwnPropertyDescriptor(e, 'hours') || { get: 1 }).get) {
+    let h = e.hours; Object.defineProperty(e, 'hours', { get: () => wmRideH(h), set: (v) => { h = v; }, enumerable: true, configurable: true });
+  }
+}
+addEventListener('DOMContentLoaded', wmRideExits);   // 各張圖的出口在後面的檔才登記
 // 各地的節（fest_local.js 的 FLX）：今天在節期裡的圖標一個「節」
 WM.MARKS.push((m) => typeof FL_IDS === 'undefined' ? [] : FL_IDS.filter(id => FLX[id].map === m && flDayOf(FLX[id], S.t) >= 0).map(id => ({ c: '#e6c15a', t: '節', n: `${MAPS[m].name}：${FLX[id].n}` })));
 const wmBeen = (id) => id === mapId() || !!(S.maps && S.maps[id]);

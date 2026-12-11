@@ -47,12 +47,18 @@ const GDATA = {
     { text: '活過第一個冬天。', done: '第一個冬天過去了。' }
   ],
   WARN: {
-    food: { text: '肚子空了，身上沒吃的。', near: 'inn' },
+    food: { text: '肚子空了，身上沒吃的。', near: 'eat' },
     cold: { text: '冷得發抖，得生火或進屋。', near: 'inn' },
     bed: { text: '天快黑了，今晚睡哪？', near: 'inn' },
     money: { text: '錢快見底了。', near: 'board' }
   },
-  NEAR: { huiyao: { inn: 'hy_inn', board: 'hy_board', market: 'hy_market' }, duyin: { inn: 'dy_inn', board: 'dy_board', market: 'dy_market' } },
+  NEAR: { huiyao: { inn: 'hy_inn', eat: 'hy_inn', board: 'hy_board', market: 'hy_market' }, duyin: { inn: 'dy_inn', eat: 'dy_inn', board: 'dy_board', market: 'dy_market' },
+    zhenxi: { inn: 'zx_inn', eat: 'zx_inn', board: 'zx_fu', market: 'zx_market' },
+    // 第 37 批 7M：外區過夜。這張圖有客棧的房子先指那間（guide.js gdNearB）；沒有的指這裡列的借宿人家（挑最近的）；列 [] 的沒有人家，要搭營
+    sleep: { fuzhao: ['fz_daughter'], nanhuang: ['np_bone'], xibei: ['xb_wife', 'xb_saltold'], zhangze: ['zz_chief'], kunlun: ['kl_cook'], miaoqun: ['ds_tea'], heishui: ['hs2_inn'],
+      fusang: ['fsg_guest'], ganyuan: ['gy2_inn'], zhaoyao: ['zy_inn'], sanshen: ['ss3_inn'], sanwei: ['sw3_honey'], front: [], xishan: [] },
+    camp: '這一帶沒有人家：撿柴生火，搭營過夜。',
+    eat: '這一帶買不到熱食：吃背包裡的，或生火烤點東西。' },   // 外區沒有客棧的圖，餓了指不到地方買
   // 里程碑：達成時日誌一行、出橫幅；門路頁每組寫走到哪
   MILE: {
     live_1: { n: '活過第一夜', ok: () => day() >= 2 },

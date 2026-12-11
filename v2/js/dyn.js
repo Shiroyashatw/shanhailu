@@ -502,12 +502,14 @@ function dyEvDawn() {
   if (!DYN_ON) return;
   const u = wr('dyn:evn', day(), 0), n = u < .4 ? 0 : u < .85 ? 1 : 2;   // 自訂：每天 0–2 件
   for (let i = 0; i < n; i++) {
-    const ks = Object.keys(DYE).filter(k => !X.ev.some(e => e.kind === k)).map(k => [k, dyEvW(k).w]);
+    const rec = X.evr || (X.evr = {});   // 第 37 批 7M：每種路上的事最後哪天出過；隔 DY_EV_GAP 天才再來（舊存檔沒有就補）
+    const ks = Object.keys(DYE).filter(k => !X.ev.some(e => e.kind === k) && !(day() - (rec[k] || -99) < DY_EV_GAP)).map(k => [k, dyEvW(k).w]);
     if (!ks.length) break;
     let r = wr('dyn:evk', day(), i) * ks.reduce((a, b) => a + b[1], 0), kind = ks[ks.length - 1][0]; for (const [k, w] of ks) { r -= w; if (r < 0) { kind = k; break; } }
-    dynEvent(kind);
+    if (dynEvent(kind)) rec[kind] = day();
   }
 }
+const DY_EV_GAP = 3;
 // 放一件路上的事（測試也直接叫）：at 不給就在該區塊的路上挑一格，離你 10 格以上
 function dynEvent(kind, at) {
   const X = dynX(), R = dyRoads(), bs = dyEvW(kind).b;
@@ -537,7 +539,7 @@ function dyEvEnd(ev, why) {
     if (ev.kind === 'trader') { townShift('P', -.5); X.mods.push({ k: 'fair', v: .5, until: d + 9 }); if (wr('dyn:ev:ruin:' + ev.id, d, 0) < .3) dynSpawn('ruin', { block: ev.b, why: 'robbed' }); log('聽說官道上一隊天星的騾車被劫了。', 'bad'); }
     if (ev.kind === 'biao') { const c = dySites().find(s => s.kind === 'camp' && s.st === 'on' && s.b === ev.b); if (c) { c.men = Math.min(5, c.men + 1); c.big = c.men >= 4; } else if (wr('dyn:ev:camp:' + ev.id, d, 0) < .5) dynSpawn('camp', { block: ev.b }); if (wr('dyn:ev:ruin:' + ev.id, d, 0) < .3) dynSpawn('ruin', { block: ev.b, why: 'robbed' }); log('聽說一輛鏢車在路上被劫了。', 'bad'); }
     if (ev.kind === 'herb' && wr('dyn:ev:herb:' + ev.id, d, 0) < .3) { X.mods.push({ k: 'price:herb_zx', v: 1.2, until: d + 2 }); townShift('herb_zx', .2); }   // 藥鋪的價錢在 PRICE_MULTS 讀 dyMod
-    if (ev.kind === 'faint') { if (wr('dyn:ev:seen:' + ev.id, d, 0) < .5) favorAdd(-1, 'neglect'); if (wr('dyn:ev:dead:' + ev.id, d, 0) < .3) X.graves.push({ d, why: 'world' }); }
+    if (ev.kind === 'faint') { if (wr('dyn:ev:seen:' + ev.id, d, 0) < .5) favorAdd(-1, '路邊昏倒的人沒人管'); if (wr('dyn:ev:dead:' + ev.id, d, 0) < .3) X.graves.push({ d, why: 'world' }); }
   }
   ev.st = 'gone';
   S.ents = S.ents.filter(x => x.ev !== ev.id || (x.k === 'mon' && !x.dead && x.aw));

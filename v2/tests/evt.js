@@ -25,7 +25,7 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
       towns: (ev) => [ev.town], tag: (ev) => `試驗・${evtStage(ev).n}`, what: () => '試驗', rumor: (ev) => `試驗${evtStage(ev).n}`, notice: () => null, view: () => '<p>試驗頁</p>' };
     window.TST_ROLL = 1;
     // ACT_FAST：擲中了也不開
-    let d = day(); go(d + 3); ok(!evtNow(), 'ACT_FAST 下隨機開了大事');
+    let d = Math.max(day(), EVT_FIRST); go(d + 3); ok(!evtNow(), 'ACT_FAST 下隨機開了大事');   // 第 37 批 7M：頭七天不擲
     ok(S.evt && Array.isArray(S.evt.hist) && S.evt.day === day(), 'S.evt 沒建好');
     // EVT_OFF 蓋過 EVT_RAND
     window.EVT_RAND = 1; window.EVT_OFF = 1; go(day() + 1); ok(!evtNow(), 'EVT_OFF 沒擋住');

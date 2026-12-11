@@ -198,7 +198,7 @@ function kaTideStart(w) {
   const T = SHL_DATA.TIDE;
   S.quests = S.quests.filter(q => q.kind !== 'tide');
   S.quests.push({ id: 'tide' + w.start, town: 'huiyao', kind: 'tide', g: '潮', enemy: 'wolf', title: '擊退獸潮', need: T.need, reward: T.reward, due: w.end, fixed: false, prog: 0, status: 'active', taken: day(), fm: 1, where: '灰窯原・期間打倒任何野獸' });
-  questMark(); log(`鎮衙門口的榜上貼出一張紅紙：「擊退獸潮」——期間在灰窯原打倒 ${T.need} 頭野獸，賞 ${T.reward} 兩。`, 'bad');
+  questMark(); if (regionOf(mapId()) === 'xishan') log(`鎮衙門口的榜上貼出一張紅紙：「擊退獸潮」——期間在灰窯原打倒 ${T.need} 頭野獸，賞 ${T.reward} 兩。`, 'bad');
 }
 // 打倒野獸：fac.js 先數（打滿 4 頭當場由鎮衙發 50 兩、破曉 +5），這裡把榜上那張的進度跟上
 KILL_HOOKS.push((e) => {
@@ -214,10 +214,10 @@ function kaTideEnd(w0, d) {
   if (!held) {   // 沒殺滿：守軍自衛（P_DEF[駐軍]＋守線加成＋通敵 −0.3＋拆箱流到斷路幫 −0.1／箱，最多 −0.2）
     const p = Math.min(0.95, SHL_DATA.WORLD.P_DEF[clamp(t.Geff, 0, 3)] + (X.lineFor === w0.start ? X.ldef : 0) + (tr ? KA.TREASON.def : 0) + Math.max(KA.EMB.cap, KA.EMB.jun * X.emb));
     held = kaF().def !== undefined ? !!kaF().def : wr('ka-tide', d, 0) < p;
-    if (held) { W.repel = d - 1; log('守軍擋下了獸潮。', 'good'); twNews('huiyao', '守軍擋下了這一波獸潮。'); }
+    if (held) { W.repel = d - 1; if (regionOf(mapId()) === 'xishan') log('守軍擋下了獸潮。', 'good'); twNews('huiyao', '守軍擋下了這一波獸潮。'); }
     else {
       const n = t.Geff >= 2 ? SHL_DATA.WORLD.HURT_DAYS_G2 : SHL_DATA.TIDE.hurtDays; kaS().hurt = d + n - 1; kaHalve();
-      log(`獸潮沖進了灰窯鎮。城鎮受創 ${n} 天：貨架剩一半、客棧漲價。`, 'bad'); twNews('huiyao', '獸潮沖進了鎮子，南門一帶砸得稀爛。');
+      if (regionOf(mapId()) === 'xishan') log(`獸潮沖進了灰窯鎮。城鎮受創 ${n} 天：貨架剩一半、客棧漲價。`, 'bad'); twNews('huiyao', '獸潮沖進了鎮子，南門一帶砸得稀爛。');
       if (onWild()) { facBanner('獸潮破城・灰窯鎮受創'); edgeFlash('rgba(160,60,30,.5)'); }
     }
   }

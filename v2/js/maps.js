@@ -93,7 +93,7 @@ function exitDesc(e) {
 function exitAsk(x, y) {
   const e = exitAt(x, y); if (!e) return;
   const T = MAPS[e.to];
-  UI.choice(`往${T.name}`, exitDesc(e) + `往${T.name}（約 ${e.hours} 小時）。`, [[`動身（約 ${e.hours} 小時）`, () => exitGo(e)], ['留下']]);
+  UI.choice(`往${T.name}`, exitDesc(e) + `往${T.name}（約 ${e.hours} 小時${mountRiding() ? '，騎馬快三成' : ''}）。`, [[`動身（約 ${e.hours} 小時）`, () => exitGo(e)], ['留下']]);
 }
 function exitGo(e) {
   if (S.over || S.arrest) return;
@@ -112,7 +112,7 @@ function miniExits(g) {
     for (let i = 1; i <= 2; i++) { g.fillRect(e.x - dx * i + dy * i, e.y - dy * i + dx * i, 1, 1); g.fillRect(e.x - dx * i - dy * i, e.y - dy * i - dx * i, 1, 1); }
   }
   // 小地圖底下寫出口通哪（第 37 批 7F）：箭頭照出口在哪一邊
-  const el = $('c-exits'), t = MAPS[CUR_MAP].out ? (MAPS[CUR_MAP].exits || []).map(e => `<span>${exitArrow(e)}${MAPS[e.to].name}</span>`).join('') : '';
+  const el = $('c-exits'), t = MAPS[CUR_MAP].out ? (MAPS[CUR_MAP].exits || []).map(e => `<span>${exitArrow(e)}${MAPS[e.to].name} ${e.hours}時</span>`).join('') : '';
   if (el && el.innerHTML !== t) el.innerHTML = t;
 }
 const exitSide = (e) => (e.y <= 0 ? '北' : e.y >= MH - 1 ? '南' : e.x <= 0 ? '西' : '東');

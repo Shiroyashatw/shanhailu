@@ -12,7 +12,7 @@ const revtOff = (region) => Math.floor(wr('revt:' + region, 0, 9) * REVT_CFG.slo
 function revtSlot(region, k) {
   const key = wseed() + ':' + region + ':' + k; if (_rvC.has(key)) return _rvC.get(key);
   let r = null; const ids = Object.keys(REVT).filter(id => REVT[id].region === region);
-  if (k >= 0 && ids.length && wr('revt:' + region, k, 0) < REVT_CFG.p) {
+  if (k >= 0 && ids.length && (wr('revt:' + region, k, 0) < REVT_CFG.p || (k > 0 && !revtSlot(region, k - 1)))) {   // 第 37 批 7M：不連著兩個空檔都沒事（原本最長四五十天一件都沒有）
     const base = k * REVT_CFG.slot + revtOff(region) + 1, prev = k > 0 ? revtSlot(region, k - 1) : null;
     let ok = ids.filter(id => !REVT[id].season || REVT[id].season.includes(SHL_TIME.seasonOf((base - 1) * 1440)));
     if (ok.length > 1 && prev) ok = ok.filter(id => id !== prev.id);   // 不連著來同一件

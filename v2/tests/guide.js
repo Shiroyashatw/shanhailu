@@ -50,7 +50,7 @@ const SHOT = '/tmp/v2hc';
   r = await ev(() => { const g = gX(), plan = g.plan; delete g.plan; const t0 = S.t; S.t = S.t - S.t % 1440 + 9 * 60;
     const L1 = gdNow(), w = gdWhere(L1.find(x => x.k === 'g2').go), board = OB[K(w.x, w.y)] === O.BOARD, k1 = L1.map(x => x.k);
     const q = { id: 'z7a', town: 'huiyao', kind: 'collect', item: 'herb_zx', need: 4, title: '收購止血草 ×4', reward: 28, due: day() + 3, status: 'active', prog: 0, fixed: false }; S.quests.push(q);
-    const L2 = gdNow().map(x => [x.k, x.text, x.go && x.go.a]); S.t += 10 * 60; const k3 = gdNow().map(x => x.k); const h0 = countItem('herb_zx'); addItem('herb_zx', 4); const L4 = gdNow().map(x => [x.k, x.text]); takeItems('herb_zx', countItem('herb_zx') - h0);
+    const L2 = gdNow().map(x => [x.k, x.text, x.go && x.go.a]); S.t += 10 * 60; const k3 = gdNow().map(x => x.k); const h0 = countItem('herb_zx'); addItem('herb_zx', 4); S.t = Math.floor(S.t / 1440) * 1440 + Q_HOURS[1] + 30; const L4 = gdNow().map(x => [x.k, x.text]); takeItems('herb_zx', countItem('herb_zx') - h0);
     S.quests.splice(S.quests.indexOf(q), 1); g.plan = plan; S.t = t0; return { k1, board, n: w.n, L2, k3, L4 }; });
   ok(r.k1.indexOf('g2') >= 0 && (r.k1.indexOf('g1') < 0 || r.k1.indexOf('g2') < r.k1.indexOf('g1')) && r.board && /委託榜/.test(r.n), '早上眼下先說揭委託、指到榜那一格 ' + JSON.stringify(r));
   const lq = r.L2.find(x => x[0] === 'qz7a');

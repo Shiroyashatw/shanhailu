@@ -7,7 +7,7 @@ const QG = SHL_DATA.QUEST_GEN, QL = SHL_DATA.TIME.LONGQUEST;
 const Q_BOARD = { huiyao: 'hy_board', duyin: 'dy_board' }, Q_TOWNS = Object.keys(Q_BOARD);   // 有榜的鎮、榜在哪棟
 const qTown = (q) => q.town || 'huiyao';
 const hereTown = () => (townHere() || MAPS.wild.town).id;   // 人在哪個鎮的圖（沒有鎮的圖算灰窯）
-const Q_HOURS = SHL_DATA.TIME.HOURS.board;   // 舊版委託板跟著鎮衙 08:00–17:00 開門
+const Q_HOURS = [SHL_DATA.TIME.HOURS.board[0], 20 * 60];   // 舊版委託板跟著鎮衙 08:00–17:00；第 37 批 7M 開到 20:00（白天採齊了天黑前交得到）
 // 第二版拿得到的：採集點的產物（gather.js）、剝皮掉的獸皮與肉（beast.js）；打得到的：野外的窩（beast.js LAIRS）
 // 每張戶外圖的窩都算（MAPS 在 maps.js，比這裡晚載入：第一次生成委託時才算）
 let Q_ITEMS, Q_FOES, Q_POOL = null;
