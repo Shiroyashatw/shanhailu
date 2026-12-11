@@ -495,17 +495,19 @@ function wxFrame(now) {
   wxForceSync(); wxLogSync();
   const w = SHL_TIME.windAt(S.t), on = outdoors();
   WXR.on = on; WXR.L = on ? w.level : 0; WXR.s = w.dir === 'W' ? 1 : w.dir === 'E' ? -1 : w.dir === 'N' ? 1 : -1; WXR.now = now;
-  WXR.snow = !on ? 0 : wxPackShow() ? 1 : wxIs('drought', 'strike') ? 2 : 0;   // 1 積雪、2 熱旱曬黃的草
+  WXR.snow = !on ? 0 : wxPackShow() ? 1 : wxIs('drought', 'strike') && wxDroughtLook() ? 2 : 0;   // 1 積雪、2 熱旱曬黃的草
   WXR.fr = ((now / [900, 500, 260, 140][WXR.L]) | 0) % 2;
   for (let i = LIGHTS.length - 1; i >= 0; i--) if (LIGHTS[i].wxb) LIGHTS.splice(i, 1);
   const b = S.wx && S.wx.blaze;
   if (b && b.m === CUR_MAP && S.t < b.until) b.c.forEach(([x, y], i) => { if (i % 3 === 0) LIGHTS.push({ x, y, r: 3.4, o: O.CAMPFIRE, wxb: 1 }); });
 }
 { const D0 = draw; draw = function (now) { wxFrame(now); D0(now); }; }
+// 熱旱的畫面（曬黃、熱浪）：當地是晴天、又不是冰天雪地的圖才畫（第 37 批 7I：北山的雪原、下雪天不會被染成黃的）
+const wxDroughtLook = () => { const e = SHL_TIME.wxEventAt(S.t); return !!(e && e.kind === 'drought' && e.phase === 'strike' && !MAPS[CUR_MAP].cold && wxNow() === 'clear'); };
 { const T0 = wxTint; wxTint = function (wx) {
   T0(wx);
-  const e = SHL_TIME.wxEventAt(S.t), day = SHL_TIME.phaseOf(S.t) === 'day';
-  if (e && e.kind === 'drought' && e.phase === 'strike') { vg.globalCompositeOperation = 'multiply'; R(vg, day ? '#f2d494' : '#f0e2c8', 0, 0, VW, VH); vg.globalCompositeOperation = 'source-over'; }
+  const day = SHL_TIME.phaseOf(S.t) === 'day';
+  if (wxDroughtLook()) { vg.globalCompositeOperation = 'multiply'; R(vg, day ? '#f2d494' : '#f0e2c8', 0, 0, VW, VH); vg.globalCompositeOperation = 'source-over'; }
 }; }
 // 雨絲、雪片的斜度（render.js wxParticles 乘上）：東西風往下風處斜，越大越斜；無風、南北風幾乎直落
 function wxSlant() {
@@ -574,7 +576,7 @@ function wxSnowDraw(dry) {
   wxBlazeDraw(now);
   // 熱浪：熱旱來襲的白天，畫面上半截一條條左右抖
   const e = SHL_TIME.wxEventAt(S.t);
-  if (e && e.kind === 'drought' && e.phase === 'strike' && SHL_TIME.phaseOf(S.t) === 'day') {
+  if (wxDroughtLook() && SHL_TIME.phaseOf(S.t) === 'day') {
     for (let y = 0; y < VH * .4; y += 3) { const d = Math.round(Math.sin(now / 160 + y / 4) * (1 - y / (VH * .4)) * 1.6); if (d) vg.drawImage(view, 0, y, VW, 3, d, y, VW, 3); }
   }
   wxBoltDraw(now, e);

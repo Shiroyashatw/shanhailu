@@ -12,7 +12,7 @@ function wuBlob(x, y, r, col, a) {
 }
 function wuFxDraw(now) {
   for (let i = WU_FX.length - 1; i >= 0; i--) {
-    const f = WU_FX[i], t = (now - f.t0) / WU_FX_MS[f.id]; if (t >= 1) { WU_FX.splice(i, 1); continue; }
+    const f = WU_FX[i], t = (now - f.t0) / WU_FX_MS[f.id]; if (t >= 1) { WU_FX.splice(i, 1); continue; } if (t < 0) continue;   // 這一幀的時間戳比放招那一刻早（機器忙時）：下一幀再畫，不然半徑會是負的
     const pp = rpos(P, now), [px, py] = wuScr(pp[0], pp[1]), W = cv.width, H = cv.height, fade = Math.sin(Math.PI * t);
     ctx.save(); ctx.globalCompositeOperation = 'lighter';
     if (f.id === 'wufen') {   // 一整片紅霧從你身後往前捲過整個畫面

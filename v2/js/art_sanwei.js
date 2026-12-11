@@ -65,7 +65,7 @@ function sanweiGround(g) {
       const band = vnoise(X * .9 + Y * .5, Y * 2.6, 4305); if (band > .64 && band < .68) c = '#9aa0aa';
       if (vnoise(X / 1.8, Y / 1.8, 4306) > (winter ? .45 : .62)) c = n > .5 ? '#fafcfe' : '#eef2f6';
     } else if (t === G.SW3_SCREE) {
-      c = SW3C.scree[n < .3 ? 0 : n < .55 ? 1 : n < .8 ? 2 : 3]; if (h2(px >> 1, py >> 1, 4307) > .93) c = '#5e636c'; if (winter && h2(px, py, 4308) > .7) c = '#e8ecf0';
+      c = SW3C.scree[n < .3 ? 0 : n < .55 ? 1 : n < .8 ? 2 : 3]; if (h2(px >> 1, py >> 1, 4307) > .93) c = '#5e636c'; if (winter && vnoise(X / 1.1, Y / 1.1, 4308) > .48 && c !== '#5e636c') c = n > .6 ? '#eef2f6' : '#dfe3ea';   // 冬天碎石坡上一塊塊積雪（原本逐點撒白，看起來像雜訊）
     } else if (t === G.SW3_SEA) {   // 紅雲海：一團一團的紅霧，亮處偏橘
       const v = vnoise(X / 2.6, Y / 1.6, 4309) * .7 + vnoise(X / .9, Y / .7, 4310) * .3; c = SW3C.sea[v < .3 ? 0 : v < .48 ? 1 : v < .66 ? 2 : v < .84 ? 3 : 4];
     } else if (t === G.SW3_CHASM) {   // 深谷：黑裡透紅，往下看是霧

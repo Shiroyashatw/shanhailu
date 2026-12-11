@@ -38,6 +38,13 @@ const SHOT = process.env.SHOT_DIR || '/tmp/claude-0/s/256272881378/scratchpad/wm
   r = await p.evaluate(() => { for (const id in WM.POS) if (MAPS[id]) S.maps[id] = S.maps[id] || { left: 0 }; const G = wmGraph(); return { n: G.nodes.map(n => n.id), l: G.links.map(l => l[0] + '>' + l[1] + (l[3] ? '~' : '')) }; });
   for (const id of ['danhu', 'qingqiu', 'miaoqun', 'kunlun', 'heishui']) ok(r.n.includes(id) && r.l.some(l => l.includes(id)), '天下圖上沒有 ' + id + ' 或沒連線');
   ok(r.l.some(l => l.endsWith('~') && l.includes('heishui') && l.includes('zhangze')), '瘴澤到黑水渡的水路沒畫 ' + r.l);
+  // 第 37 批 7I：路程字（含水路）不壓到地名牌子，也不出圖
+  r = await p.evaluate(() => { for (const k in FERRY_STOPS) delete FERRY_STOPS[k].shut; const got = [], mk0 = mkc;
+    mkc = function () { const a = mk0.apply(this, arguments), g = a[1], f0 = g.fillText; g.fillText = function (t, x, y) { if (/小時/.test(t)) got.push([t, x, y, g.measureText(t).width]); return f0.apply(this, arguments); }; return a; };
+    try { worldMapURL(); } finally { mkc = mk0; }
+    const nodes = wmGraph().nodes, bad = got.filter(([t, x, y, w]) => x - w / 2 < 0 || x + w / 2 > 700 || nodes.some(n => Math.abs(x - n.x) < 42 + w / 2 && Math.abs(y - n.y) < 13 + 6));
+    return { n: got.length, bad: bad.map(b => b[0] + '@' + Math.round(b[1]) + ',' + Math.round(b[2])) }; });
+  ok(r.n > 20 && !r.bad.length, '天下圖的路程字壓到牌子或出圖 ' + JSON.stringify(r));
   await p.evaluate(() => mapPanel(1));
   await p.waitForTimeout(200); await p.screenshot({ path: `${SHOT}/world.png` });
   await p.evaluate(() => { for (const id in S.maps) if (S.maps[id].left === 0 && Object.keys(S.maps[id]).length === 1) delete S.maps[id]; closePanel(); });

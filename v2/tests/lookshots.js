@@ -12,12 +12,20 @@ const SPOTS = [
   ['zhenxi', '城中', 52, 30], ['zhenxi', '東郊', 102, 31],
   ['zhangze', '瘴口村', 56, 11], ['zhangze', '毒沼', 20, 64], ['zhangze', '亂葬崗', 95, 41],
   ['xibei', '鹽井村', 32, 41], ['xibei', '劫道口', 56, 19], ['xibei', '枯柳村', 76, 64],
-  ['front', '營', 58, 32], ['front', '紅霧牆', 55, 10]
+  ['front', '營', 58, 32], ['front', '紅霧牆', 55, 10],
+  // 第 37 批 7I：溪口、西山道、北山、崑崙
+  ['xikou', '村裡', 53, 40], ['xikou', '北林', 53, 24], ['xishan', '西山道', 50, 40],
+  ['danhu', '單狐', 31, 59], ['danhu', '邊春村', 94, 66], ['danhu', '冰湖漁場', 58, 34], ['danhu', '冰牆下', 56, 12],
+  ['zhenbei', '城中', 56, 35], ['zhenbei', '鼓樓', 56, 30], ['zhenbei', '義莊', 91, 45], ['zhenbei', '牆根雪原', 40, 68],
+  ['hanyuan', '寒淵祭壇', 54, 24], ['hanyuan', '蔓聯村', 34, 56], ['hanyuan', '冰部營帳', 78, 54], ['hanyuan', '冰窟口', 101, 48],
+  ['kunlun', '破曉最前線', 78, 30], ['kunlun', '崑崙丘口', 36, 21], ['kunlun', '崑崙遺址', 40, 68], ['kunlun', '亡卒霧原', 48, 44],
+  ['sanwei', '鴉衛祖地', 15, 18], ['sanwei', '石屋坪', 39, 53], ['sanwei', '三青鳥巢', 60, 24], ['sanwei', '望霧崖', 96, 62]
 ];
-const CONDS = [['白天', 12, 'clear'], ['黃昏', 18.6, 'clear'], ['夜晚', 23, 'clear'], ['起霧', 7, 'fog'], ['下雨', 13, 'rain']];
+const CONDS = [['白天', 12, 'clear'], ['黃昏', 18.6, 'clear'], ['夜晚', 23, 'clear'], ['起霧', 7, 'fog'], ['下雨', 13, 'rain'], ['下雪', 13, 'snow']];
 // 特別要看的：瘴澤冬天的雪、整日大霧
 const EXTRA = [['wild', '鎮內', 84, 20], ['fuzhao', '水寨', 56, 44], ['zhangze', '毒沼', 20, 64], ['zhangze', '瘴口村', 56, 11], ['zhangze', '亂葬崗', 95, 41]], EXCONDS = [['冬雪', 3, 12, 'snow'], ['冬大雪', 3, 12, 'blizzard'], ['冬大霧正午', 3, 12, 'heavyfog'], ['冬大霧夜', 3, 23, 'heavyfog'], ['夏大霧正午', 1, 12, 'heavyfog']];
 const INSIDE = [['wild', '店', 67, 12], ['wild', '客棧', 99, 14], ['wild', '牢', 79, 10], ['guandao', '骰坊', 13, 65], ['guandao', '鬥坑', 25, 68], ['guandao', '營帳', 76, 15], ['front', '傷兵帳', 67, 30],
+  ['sfl:yangzhai', '殃宅'], ['sfl:guchao', '蠱巢'], ['sfl:qiongqi', '窮奇洞'], ['sfl:baishou', '百獸窟'], ['sfl:wugong', '霧宮'], ['sfl:hyn_cave', '冰窟'],
   ['guyao', '亂葬古窯'], ['jiku', '沉淵祭窟'], ['tomb', '無名古塚'], ['rift', '酉神裂口'], ['dynd', '遺跡地底']];
 (async () => {
   fs.mkdirSync(OUT, { recursive: true });
@@ -36,6 +44,7 @@ const INSIDE = [['wild', '店', 67, 12], ['wild', '客棧', 99, 14], ['wild', '�
         else if (id === 'jiku') { gotoMap('fuzhao', JK_OUTAT[0], JK_OUTAT[1]); jkEnter(); }
         else if (id === 'tomb') { gotoMap('fuzhao', 56, 1); tombEnter(1); }
         else if (id === 'rift') { gotoMap('nanhuang', 40, 1); rkEnter(); }
+        else if (id.startsWith('sfl:')) { const k = id.slice(4), f = Object.keys(SFL).find(n => SFL[n].map === k); const o = SFL[f].out; gotoMap(o[0], o[1], o[2]); sflEnter(f); }
         else if (id === 'dynd') { gotoMap('wild', 84, 30); const s = dynSpawn('relic', {}); if (s) dyEnter(s); }
         else { if (mapId() !== id) gotoMap(id, x, y); P.x = x; P.y = y; P._path = null; }
         __L.calm(); hover = null;
@@ -62,7 +71,7 @@ const INSIDE = [['wild', '店', 67, 12], ['wild', '客棧', 99, 14], ['wild', '�
     const r = await p.evaluate(([m, x, y, n, CONDS]) => {
       __L.go(m, x, y); const cells = [], frames = [];
       for (let s = 0; s < 4; s++) for (const [cn, h, wx] of CONDS) { const f = __L.frame(s, h, wx); const t = '春夏秋冬'[s] + cn; cells.push([f, t]); frames.push([t, f.toDataURL()]); }
-      return { sheet: __L.sheet(cells, 5, `${MAPS[m].name}・${n}（${x},${y}）`), frames };
+      return { sheet: __L.sheet(cells, CONDS.length, `${MAPS[m].name}・${n}（${x},${y}）`), frames };
     }, [m, x, y, n, CONDS]);
     const base = `${m}_${n}`; save(`sheet_${base}.png`, r.sheet); sheets.push(`sheet_${base}.png`);
     for (const [t, d] of r.frames) save(`f_${base}_${t}.png`, d);

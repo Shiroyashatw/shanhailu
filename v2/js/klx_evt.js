@@ -114,8 +114,7 @@ WK_SYNC.push(() => { if (!S || !P || !outdoors()) return; if (mapId() === 'kunlu
 function klxEvFx(now, post) {
   if (!post || !klxRm() || !klxNight()) return;
   R(vg, 'rgba(150,12,10,.2)', 0, 0, VW, VH);
-  const mx = VW - 120, my = 70, g = vg.createRadialGradient(mx, my, 10, mx, my, 70); g.addColorStop(0, 'rgba(220,40,30,.45)'); g.addColorStop(1, 'rgba(220,40,30,0)'); vg.fillStyle = g; vg.fillRect(mx - 70, my - 70, 140, 140);
-  vg.fillStyle = '#c8281e'; vg.beginPath(); vg.arc(mx, my, 16, 0, Math.PI * 2); vg.fill(); vg.fillStyle = 'rgba(255,120,90,.5)'; vg.beginPath(); vg.arc(mx - 4, my - 4, 7, 0, Math.PI * 2); vg.fill();
+  const g = vg.createLinearGradient(0, 0, 0, VH * .4); g.addColorStop(0, 'rgba(220,40,30,.3)'); g.addColorStop(1, 'rgba(220,40,30,0)'); vg.fillStyle = g; vg.fillRect(0, 0, VW, VH * .4);   // 俯視看不到月亮：只從畫面上緣透下紅光（第 37 批 7I）
 }
 { const FX0 = MAPS.sanwei.fx; MAPS.sanwei.fx = function (now, x0, y0, x1, y1, na, post) { FX0(now, x0, y0, x1, y1, na, post); klxEvFx(now, post); }; }
 { const MS0 = klMarchSpawn; klMarchSpawn = function () { MS0(); if (klxRm()) MS0(); }; }   // 亡卒多一倍

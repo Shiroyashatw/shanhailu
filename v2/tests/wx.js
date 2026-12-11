@@ -125,6 +125,9 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     // 9. 熱旱：消耗 ×1.15、藥叢 −1、熱症、野火
     field(); at(10); F({}); const fm0 = sickFx().fatMult; F({ event: 'drought', phase: 'strike' }); ok(Math.abs(sickFx().fatMult / fm0 - 1.15) < 1e-9, '熱旱疲累沒有 ×1.15');
     F({}); const hd = herbCap(3); F({ event: 'drought', phase: 'strike' }); ok(herbCap(3) === hd - 1, '熱旱藥叢沒有 −1');
+    { const m0 = mapId(), x0 = P.x, y0 = P.y; WXT = -1; ok(wxDroughtLook(), '熱旱晴天在灰窯原沒有曬黃的畫面');   // 第 37 批 7I：北山雪原、下雪天不染黃
+      F({ event: 'drought', phase: 'strike', kind: 'snow' }); WXT = -1; ok(!wxDroughtLook(), '熱旱下雪天還是染黃');
+      gotoMap('zhenbei', 2, 35); F({ event: 'drought', phase: 'strike' }); WXT = -1; ok(!wxDroughtLook(), '熱旱把鎮北城的雪原染黃'); gotoMap(m0, x0, y0); F({ event: 'drought', phase: 'strike' }); WXT = -1; }
     sickCure('re'); P.sick.imm = {}; const sr0 = sickRoll; sickRoll = () => 0; at(8); passTime(390, { safe: 1 }); peace(); sickRoll = sr0;
     ok(sickHas('re'), '熱旱白天在野外 6 小時沒有中暑');
     sickCure('re'); P.hp = maxHp();

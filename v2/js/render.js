@@ -381,6 +381,7 @@ function draw(now) {
     for (let x = x0; x <= x1; x++) { const k = y * MW + x, o = OB[k]; if (o) drawObj(o, x, y, k, fr); }
     const r = rows[y - y0]; if (r) for (const [e, p] of r) (e.dead ? drawCorpse : drawEnt)(e, p, now);
   }
+  { const ox = Math.round(pp[0]), oy = Math.ceil(pp[1] - .001) + 1; if (inb(ox, oy) && OB[K(ox, oy)] && !(dn && !VIS[K(ox, oy)])) { vg.globalAlpha = .45; drawEnt(P, pp, now); vg.globalAlpha = 1; } }   // 走到樹、牆後面：人再淡淡疊一層在上面，不會整個不見（第 37 批 7I）
   taFx(now);   // 做事飛出的碎屑（anim.js）
   if (dn) dunDark(now, pp, x0, y0, x1, y1);
   else { const M = MAPS[CUR_MAP]; critters(now, hh, na, wx); wxTint(wx); if (M.fx) M.fx(now, x0, y0, x1, y1, na, 0); stirFx(now, x0, y0, x1, y1); heroFx(now, x0, y0, x1, y1, na); lighting(now, pp); if (M.fx) M.fx(now, x0, y0, x1, y1, na, 1); wxParticles(now, na, wx); nightLife(now, hh, na, wx); mistFx(now, hh, na); }   // 紅霧潮（mist.js）   // M.fx：這張圖自己的特效，光影前、後各畫一次（腐骨沼的油光、磷火）

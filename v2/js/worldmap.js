@@ -83,10 +83,20 @@ function worldMapURL(sel) {
   g.fillStyle = '#121a21'; g.fillRect(0, 0, 700, 480);
   const txt = (t, x, y, size, col, bold) => { g.font = `${bold ? 700 : 500} ${size}px "Noto Sans TC", sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 3; g.strokeStyle = '#121a21'; g.strokeText(t, x, y); g.fillStyle = col; g.fillText(t, x, y); };
   if (r) for (const st of r.steps) { const A = at(st.from), B = at(st.to); if (!A || !B) continue; g.strokeStyle = '#ffd84a'; g.lineWidth = 7; g.beginPath(); g.moveTo(A.x, A.y); g.lineTo(B.x, B.y); g.stroke(); }   // 選的那條路：墊在線底下，路程的字照樣看得到
-  for (const [a, b, t, dash] of links) {
+  // 第 37 批 7I：路程字從線段中點往兩頭找，避開牌子（含上面「你」的字與記號）與已經寫上去的字；線上放不下再試線的兩旁
+  const boxes = nodes.map(n => [n.x - 44, n.y - (n.id === mapId() || wmMarks(n.id).length ? 24 : 15), n.x + 44, n.y + 15]), hit = (r) => r[0] < 2 || r[2] > 698 || boxes.some(q => r[0] < q[2] && r[2] > q[0] && r[1] < q[3] && r[3] > q[1]);
+  for (const [a, b, , dash] of links) {
     const A = at(a), B = at(b); g.strokeStyle = dash ? '#56a3a8' : '#6b5d43'; g.lineWidth = 2; g.setLineDash(dash ? [5, 4] : []);
     g.beginPath(); g.moveTo(A.x, A.y); g.lineTo(B.x, B.y); g.stroke(); g.setLineDash([]);
-    txt(t, (A.x + B.x) / 2, (A.y + B.y) / 2 - (Math.abs(A.y - B.y) < 20 ? 21 : 0), 11, dash ? '#8fd0d4' : '#b9a57c');   // 橫的線牌子之間太窄，字寫在上面
+  }
+  const len = (l) => Math.hypot(at(l[0]).x - at(l[1]).x, at(l[0]).y - at(l[1]).y);
+  for (const [a, b, t, dash] of links.slice().sort((p, q) => len(p) - len(q))) {   // 短的線可以放字的地方少，先放
+    const A = at(a), B = at(b), L = Math.hypot(B.x - A.x, B.y - A.y) || 1, nx = (A.y - B.y) / L, ny = (B.x - A.x) / L, up = ny > 0 ? -1 : 1;   // 往線的上方（或右方）讓
+    g.font = '500 11px "Noto Sans TC", sans-serif'; const hw = g.measureText(t).width / 2 + 3;
+    let best = null;
+    seek: for (const o of [0, 23 * up, -23 * up, 40 * up, -40 * up]) for (const f of [.5, .4, .6, .3, .7, .2, .8, .15, .85]) { const x = A.x + (B.x - A.x) * f + nx * o, y = A.y + (B.y - A.y) * f + ny * o, r = [x - hw, y - 8, x + hw, y + 8]; if (!hit(r)) { best = [x, y, r]; break seek; } }
+    const [x, y, r] = best || [(A.x + B.x) / 2, (A.y + B.y) / 2, null]; if (r) boxes.push(r);
+    txt(t, x, y, 11, dash ? '#8fd0d4' : '#b9a57c');
   }
   for (const n of nodes) {
     const col = WM.COL[regionOf(n.id)] || WM.COL.xishan, here = n.id === mapId(), w = 84, h = 26, x = Math.round(n.x - w / 2), y = Math.round(n.y - h / 2);
