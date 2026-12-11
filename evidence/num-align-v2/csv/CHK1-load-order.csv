@@ -1,0 +1,13 @@
+item,value
+law_data_line,29
+law_data_ord,4
+npcb2_line,105
+npcb2_ord,80
+browser_npc_guard_eq_patrol,true
+npc_guard_hp,32
+npc_guard_name,巡邏兵
+npc_guard_law,undefined
+deserter_hp,30
+resource_index_law_data,15
+resource_index_npcb2,92
+page_errors,0
