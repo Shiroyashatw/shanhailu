@@ -13,7 +13,11 @@ const HOME_N = {
   PRICE: { small: 300, mid: 900, big: 2400 },   // 宅地沒寫 price 時的房價（兩，總設計）
   DISC_MIN: 0.8,   // 房價最多打八折
   FAC_REP: 10, FAC_DISC: 0.9,   // 宅地寫了 fac：那個勢力的聲望到 10 打九折（再乘好感的折扣，合起來不低於八折）
-  HEAT_R: 3   // 暖爐（家具 warm）：身邊幾格內算數
+  HEAT_R: 3,   // 暖爐（家具 warm）：身邊幾格內算數
+  // 8B：床越好，「睡得好」越久——睡哪張床，REST 的小時再加這麼多（沒列的床看家具表的 restH，再沒有就 0）
+  BED_H: { bed_old: 0, bed_wood: 2, bed_carve: 4 },
+  // 8B：同一樣家具擺第二件只算一半舒適（無條件捨去），第三件起不算（不然擺十盞油燈就滿了）
+  DIM: [1, 0.5]
 };
 
 /* ---------- 樣板：等級決定外框尺寸與格局。座標都相對外框左上角（外框含牆） ---------- */
@@ -72,7 +76,10 @@ function homeCells(s, where) {
 function homeDoors(s) { const T = homeTier(s); return [T.door].concat(T.gate ? [T.gate] : []).map(([dx, dy]) => ({ x: s.x + dx, y: s.y + dy, ix: s.x + dx, iy: s.y + dy - 1 })); }
 
 /* ---------- 舒適 ---------- */
-function homeComfort(sid) { const R = homeRec(sid); return R ? R.f.reduce((n, f) => n + ((HOME_FURN[f[0]] && HOME_FURN[f[0]].comfort) || 0), 0) : 0; }
+function homeComfort(sid) {
+  const R = homeRec(sid), seen = {}; if (!R) return 0;
+  return R.f.reduce((n, f) => { const c = (HOME_FURN[f[0]] && HOME_FURN[f[0]].comfort) || 0, i = seen[f[0]] = (seen[f[0]] || 0) + 1; return n + Math.floor(c * (HOME_N.DIM[i - 1] || 0)); }, 0);
+}
 function homeLevel(sid) { const s = HOME_BY[sid], c = homeComfort(sid); let lv = 0; HOME_N.LV.forEach(([, lo], i) => { if (c >= lo) lv = i; }); return Math.min(lv, homeTier(s).cap); }
 const homeLvName = (lv) => HOME_N.LV[lv][0];
 
@@ -175,17 +182,24 @@ function homeBuy(sid) {
 }
 
 /* ---------- 睡：撞自己家的床（家具表 sleep），走現成的 sleepUntilMorning，不收錢；醒來給「睡得好」 ---------- */
-let HM_ASK = null;   // 撞第一下先說要睡多久（跟 act.js bumpAsk 一樣：同一格、同一刻、人沒動，再撞一下才睡；F 與點旁邊那格直接睡）
+let HM_ASK = null;   // 撞第一下先說要做什麼（跟 act.js bumpAsk 一樣：同一格、同一刻、人沒動，再撞一下才做；F 與點旁邊那格直接做）
+// 要花時間的家具（睡、坐）：第一下只說明，回傳 true；再撞一下回傳 false（照做）
+function homeAsk(k, x, y, t) {
+  const a = HM_ASK; HM_ASK = null;
+  if (BUMP_F || (a && a.k === k && a.t === S.t && a.x === P.x && a.y === P.y)) return false;
+  HM_ASK = { k, t: S.t, x: P.x, y: P.y }; stopHold(); say([x, y], '再撞一下或按 F：' + t, { info: 1 }); return true;
+}
+// 睡得好的小時：舒適級別的 h，加上這張床自己帶的（HOME_N.BED_H，8B）
+const homeBedH = (D) => (D ? HOME_N.BED_H[D.id] ?? D.restH ?? 0 : 0);
 function homeSleep(x, y, k) {
   const s = homeSiteAt(x, y); if (!s || !homeMine(s.id)) return log('這不是你的床。');
   if (dangerNear()) return log('附近有敵人，睡不著。', 'bad');
-  const a = HM_ASK; HM_ASK = null;
-  if (!BUMP_F && !(a && a.k === k && a.t === S.t && a.x === P.x && a.y === P.y)) { HM_ASK = { k, t: S.t, x: P.x, y: P.y }; stopHold(); say([x, y], '再撞一下或按 F：在家睡到天亮', { info: 1 }); return; }
-  const lv = homeLevel(s.id), R = HOME_N.REST[lv];
+  if (homeAsk(k, x, y, '在家睡到天亮')) return;
+  const lv = homeLevel(s.id), R = HOME_N.REST[lv], a = HM_AT.get(k), bed = a && homeFurnDef(a), h = R.h + homeBedH(bed);
   for (const q of SAYS.slice()) sayDrop(q);   // 「再撞一下」的泡泡不要留到天亮
   sleepUntilMorning();
-  homeS().rest = { lv, until: S.t + R.h * 60 };
-  log(`在自己家裡睡得踏實（${homeLvName(lv)}）：接下來 ${R.h} 小時，疲累累積少 ${R.fat}%。`, 'good'); UI.refresh();
+  homeS().rest = { lv, until: S.t + h * 60 };
+  log(`在自己家裡睡得踏實（${homeLvName(lv)}${homeBedH(bed) ? `，${bed.n}多睡好 ${homeBedH(bed)} 小時` : ''}）：接下來 ${h} 小時，疲累累積少 ${R.fat}%。`, 'good'); UI.refresh();
 }
 const homeRest = () => { const r = S && S.home && S.home.rest; return r && r.until > S.t ? r : null; };
 { const AS0 = affixSum; affixSum = function (k) { const v = AS0(k), r = k === 'fatred' && homeRest(); return r ? v + HOME_N.REST[r.lv].fat : v; }; }
@@ -207,7 +221,7 @@ function homeCraftDef(place, sk) { const s = HOME_SITES.find(q => q.bid === plac
 { const c0 = craftStation; craftStation = function (c) {
   if (!/^home_/.test(c.place || '')) return c0(c);
   const D = homeCraftDef(c.place, c.sk), base = CK[c.sk].stations.find(s => s.id === (D && D.station)) || CK[c.sk].stations[0];
-  const st = Object.assign({}, base, { name: '自家的' + ((D && D.n) || '灶'), why: D ? '' : '家裡沒有這樣的製作檯', fee: 0 });
+  const st = Object.assign({}, base, { name: '自家的' + ((D && D.n) || '製作檯'), why: D ? '' : '家裡沒有這樣的製作檯', fee: 0 });
   if (st.methods) st.methods = st.methods.filter(m => m !== 'yan');   // 醃要醃缸（客棧才有）
   if (typeof guildStation === 'function') guildStation(c, st); return st;
 }; }
@@ -227,11 +241,17 @@ HELP_GROUP[1].push('自己的家'); HELP_LEAD['自己的家'] = '在鎮上買一
   p.push(['自己的家', kv([
     ['哪裡買', '待售的宅子門口有一塊貼著紅紙「售」的木牌，撞木牌看等級、幾間、屋裡幾格與房價，按「買下」。那個地方的人對你越好，房價越低（自己人九五折、恩人九折）；該地勢力的聲望高也打折，最多八折。小地圖上的「售」就是待售的宅子，買了變成「家」（天下圖也標）'],
     ['地界', '屋裡只有你進得去：鎮民不進來，你在裡面不算擅闖，箱子裡的東西是你的，放進拿出都不算偷。沒買之前門是鎖著的'],
-    ['睡', '撞自己家的床睡到天亮，不收錢。醒來「睡得好」：接下來一段時間疲累累積變少，家裡越舒服越好（簡陋 −5%、像樣 −10%、舒服 −15%、講究 −25%）'],
+    ['睡', `撞自己家的床睡到天亮，不收錢。醒來「睡得好」：接下來一段時間疲累累積變少，家裡越舒服越好（簡陋 −5%、像樣 −10%、舒服 −15%、講究 −25%）；床越好睡得好越久（木床多 ${HOME_N.BED_H.bed_wood} 小時、雕花大床多 ${HOME_N.BED_H.bed_carve} 小時）`],
     ['佈置', '在自己家裡按 P（或右下的「佈置」鈕）。時間不走。下面一排是家具：「有的」是庫房裡的，「買新的」是這裡買得到的，Tab 換頁，數字鍵或 Q、E 挑一樣。方向鍵或滑鼠移框，Enter 或點一下放下（買新的在放下時才收錢）、R 轉向。框指著擺好的家具時：X 收回庫房（箱櫃要先清空）、R 轉向。Esc 放下手上那樣；再按一次離開'],
     ['放不下', '紅框就是放不下，提示列寫原因：擋門、疊到別的、超出屋子、會封死屋裡的路（屋裡每一格空地都要從門走得到）、只能放屋裡或院子、這一等的宅子放不下'],
-    ['舒適', '每樣家具有舒適分，加起來分四級：簡陋、像樣（8）、舒服（18）、講究（30）。小屋最多到舒服。級別寫在佈置那一排的最左邊'],
-    ['家具', '舊床、舊箱是買宅子附的。木床、木箱、桌、椅、油燈（夜裡亮）、地毯、灶（自己的灶，烹食不收借用費）各地都買得到；各地還有只在當地買得到的兩樣，例如灰窯鎮的窯變瓷瓶、小窯爐暖爐（身邊三格更暖和）']
+    ['舒適', '每樣家具有舒適分，加起來分四級：簡陋、像樣（8）、舒服（18）、講究（30）。同一樣家具第二件只算一半，第三件起不算。小屋最多到舒服。級別寫在佈置那一排的最左邊，每一格右上角是那樣家具的舒適分'],
+    ['家具', '舊床、舊箱是買宅子附的。「買新的」分五類（床櫃、製作、桌椅、燈、擺設），Tab 換類；各地還有只在當地買得到的兩樣，例如灰窯鎮的窯變瓷瓶、小窯爐暖爐（身邊三格更暖和）'],
+    ['在家做東西', '灶（烹食）、藥爐（煉藥）、鍛爐與鐵砧（打造，中宅、大宅才放得下）、鞣皮架（製皮）、工作桌（畫符）：撞上去就是鎮上那些檯子，不收借用費。曬架照野外的曬架掛肉魚，放在家裡沒有野獸來叼'],
+    ['收', '木箱、大櫃（格子多）、藥櫃（只收藥材與藥）：撞上去放東西。收起來前要清空'],
+    ['坐', '椅、長凳、矮榻：撞上去坐下歇一小時（照鎮上的歇腳），疲累 −10'],
+    ['架子', '兵器架、甲架、書架：撞上去出一張小卡，點背包裡的東西擺上去、點架上的拿下來。擺著的不佔背包，兵器、甲看得到掛在架上，書架看得到書脊。收起架子前要先拿空'],
+    ['盆栽與田', '盆栽一盆種一株藥草（止血草、薄荷這類），照種田的規矩下種、澆水、收成（家裡沒有水，帶水囊）。大宅院子裡的田買了就是你的，不用租'],
+    ['獸首', '打倒過的頭目才買得到牠的獸首：諸懷、蜚、旋龜王、禍斗。只加舒適']
   ])]);
   return p;
 }; }

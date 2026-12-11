@@ -11,6 +11,9 @@ const HOME_FURN = {};
 // 作用（選填，可以同時有幾樣）：sleep 床（在家睡）；cont 箱櫃（打開放東西，收起來前要清空）；craft 製作的種類＋station 用 CK[種類].stations 的哪一座（自家的…）；
 //   warm 取暖（身邊三格寒意再降這麼多）；light 光的半徑（夜裡亮，ODEF l）；floor 鋪在地上（地面種類 G.xxx，不擋路、上面還能擺別的）；
 //   t 一句話說明（提示列、撞上去寫）；use(x, y, k) / hint(k, x, y) 自己的用法與提示（蓋過上面的預設）
+// 8B 加的欄位（home_furn2.js）：sit 椅凳（撞了坐下歇一小時，照 rest）；show 架子擺得下幾件＋showKind 'weapon'／'armor'／'book'／'any'；
+//   plant 盆栽（farm.js 的一畦，只種藥草）；dry 曬架（dry.js 的一座）；slots 箱櫃的格數（沒給不限）、only 'med' 只收藥材與藥；
+//   restH 床自己帶的睡得好小時（HOME_N.BED_H 沒列時用）；need() 回 false 就不列在「買新的」（獸首：沒打過那個頭目）
 function homeFurn(d) {
   d = Object.assign({ size: [1, 1], rot: false, price: 0, comfort: 0, cat: 'decor', where: 'in', tiers: null, local: false, t: '' }, d);
   HOME_FURN[d.id] = d;
@@ -20,21 +23,30 @@ function homeFurn(d) {
 // 擺著的那件：HM_AT 的一筆 → 家具表那一筆
 const homeFurnDef = (a) => { const R = a && homeRec(a.sid), f = R && R.f[a.i]; return f ? HOME_FURN[f[0]] : null; };
 const homeFurnAt = (k) => { const a = HM_AT.get(k); return a ? Object.assign({ def: homeFurnDef(a) }, a) : null; };
-const homeFurnFx = (D) => [D.sleep ? '在家睡到天亮' : '', D.cont ? '放東西' : '', D.craft ? '烹食' : '', D.warm ? '身邊更暖和' : '', D.light ? '夜裡亮' : '', D.floor ? '鋪在地上' : ''].filter(Boolean).join('、');
+const HM_CRAFTW = { peng: '烹食', yao: '煉藥', duan: '打造', fu: '畫符', pi: '製皮' };
+const homeFurnFx = (D) => [D.sleep ? '在家睡到天亮' : '', D.cont ? (D.only === 'med' ? '放藥材與藥' : '放東西') + (D.slots ? ` ${D.slots} 格` : '') : '', D.craft ? HM_CRAFTW[D.craft] || '做東西' : '', D.dry ? '掛肉魚風乾' : '', D.sit ? '坐下歇著' : '',
+  D.show ? `擺 ${D.show} 件${HM_SHOWW[D.showKind] || '東西'}` : '', D.plant ? '種一株藥草' : '', D.warm ? '身邊更暖和' : '', D.light ? '夜裡亮' : '', D.floor ? '鋪在地上' : ''].filter(Boolean).join('、');
+const HM_SHOWW = { weapon: '兵器', armor: '甲', book: '書', any: '東西' };
 function homeContOf(k) { return S.cont[k] || (S.cont[k] = { items: [], lock: 0, lock0: 0, z: -1, free: 0, holy: 0, evid: 0 }); }   // 你的箱子：沒有主人（z −1），拿放都不算偷
 function homeFurnUse(D, x, y, k) {
   if (D.use) return D.use(x, y, k);
   if (D.sleep) return homeSleep(x, y, k);
   if (D.cont) { homeContOf(k); return UI.container(k); }
   if (D.craft && craftObj(x, y, OB[k])) return;
+  if (D.sit) return homeSit(D, x, y, k);
+  if (D.show) return homeShowCard(D, x, y, k);
+  if (D.plant) return homePot(x, y);
   log(`${D.n}：${D.t || '擺著好看'}（舒適 +${D.comfort}）。`);
 }
 function homeFurnHint(D, k, x, y) {
   if (D.hint) return D.hint(k, x, y);
   const H = (act, t) => ({ how: '撞上去', act, t: t || '', st: '', off: false });
   if (D.sleep) return H('在家睡到天亮', '到天亮');
-  if (D.cont) return H('打開');
-  if (D.craft) return H('烹食（自家的灶，不收借用費）');
+  if (D.cont) return H('打開', D.only === 'med' ? '只收藥材與藥' : '');
+  if (D.craft) return H(`${HM_CRAFTW[D.craft] || '做東西'}（自家的，不收借用費）`);
+  if (D.sit) return H('坐下歇著', '1 小時');
+  if (D.show) return homeShowHint(D, k);
+  if (D.plant) return homePotHint(k, x, y);
   return null;
 }
 // 寬的家具：其餘格（O.HM_PART）當成本體那格（提示列、互動、撞）
@@ -42,15 +54,15 @@ function homeFurnHint(D, k, x, y) {
 { const b0 = objBump; objBump = function (x, y) { if (OB[K(x, y)] === O.HM_PART) { const r = wideRoot(K(x, y)); x = r % MW; y = (r / MW) | 0; } return b0(x, y); }; }
 
 homeFurn({ id: 'bed_old', n: '舊床', o: O.HM_BED_OLD, price: 0, comfort: 1, cat: 'bed', sleep: 1, t: '一張睡得人的舊床' });
-homeFurn({ id: 'bed_wood', n: '木床', o: O.HM_BED_WOOD, size: [1, 2], rot: true, price: 60, comfort: 6, cat: 'bed', sleep: 1, t: '厚褥子、新被，躺得舒服' });
-homeFurn({ id: 'box_old', n: '舊箱', o: O.HM_BOX_OLD, price: 0, comfort: 0, cat: 'box', cont: 1, t: '放東西' });
-homeFurn({ id: 'box_wood', n: '木箱', o: O.HM_BOX_WOOD, price: 35, comfort: 2, cat: 'box', cont: 1, t: '包鐵的木箱，放東西' });
-homeFurn({ id: 'table', n: '桌', o: O.HM_TABLE, price: 25, comfort: 3, cat: 'table', t: '一張方桌' });
-homeFurn({ id: 'chair', n: '椅', o: O.HM_CHAIR, price: 12, comfort: 2, cat: 'seat', t: '一把木椅' });
-homeFurn({ id: 'lamp', n: '油燈', o: O.HM_LAMP, price: 15, comfort: 2, cat: 'light', light: 3.5, t: '夜裡屋裡亮' });
-homeFurn({ id: 'rug', n: '地毯', o: O.HM_RUG, size: [2, 1], rot: true, price: 40, comfort: 4, cat: 'floor', floor: G.CARPET, where: 'any', t: '暗紅底的地毯，鋪在地上' });
+homeFurn({ id: 'bed_wood', n: '木床', o: O.HM_BED_WOOD, size: [1, 2], rot: true, price: 60, comfort: 5, cat: 'bed', sleep: 1, t: '厚褥子、新被，躺得舒服' });
+homeFurn({ id: 'box_old', n: '舊箱', o: O.HM_BOX_OLD, price: 0, comfort: 0, cat: 'box', cont: 1, slots: 16, t: '放東西' });
+homeFurn({ id: 'box_wood', n: '木箱', o: O.HM_BOX_WOOD, price: 40, comfort: 1, cat: 'box', cont: 1, slots: 24, t: '包鐵的木箱，放東西' });
+homeFurn({ id: 'table', n: '桌', o: O.HM_TABLE, price: 25, comfort: 2, cat: 'table', t: '一張方桌' });
+homeFurn({ id: 'chair', n: '椅', o: O.HM_CHAIR, price: 20, comfort: 2, cat: 'seat', sit: 1, t: '一把木椅，坐下歇一會兒' });
+homeFurn({ id: 'lamp', n: '油燈', o: O.HM_LAMP, price: 15, comfort: 1, cat: 'light', light: 3.5, t: '夜裡屋裡亮' });
+homeFurn({ id: 'rug', n: '地毯', o: O.HM_RUG, size: [2, 1], rot: true, price: 40, comfort: 3, cat: 'floor', floor: G.CARPET, where: 'any', t: '暗紅底的地毯，鋪在地上' });
 homeFurn({ id: 'stove', n: '灶', o: O.HM_STOVE, price: 80, comfort: 1, cat: 'craft', craft: 'peng', station: 'inn', t: '自己的灶：烹食不收借用費' });
-homeFurn({ id: 'hy_vase', n: '窯變瓷瓶', o: O.HM_HY_VASE, price: 90, comfort: 8, cat: 'decor', local: true, t: '灰窯一窯只出幾件的窯變釉，天青流到窯紅' });
+homeFurn({ id: 'hy_vase', n: '窯變瓷瓶', o: O.HM_HY_VASE, price: 90, comfort: 6, cat: 'decor', local: true, t: '灰窯一窯只出幾件的窯變釉，天青流到窯紅' });
 homeFurn({ id: 'hy_heater', n: '小窯爐暖爐', o: O.HM_HY_HEATER, price: 70, comfort: 3, cat: 'warm', local: true, warm: 4, light: 2, t: '縮小的饅頭窯，燒著炭，身邊三格更暖和' });
 
 /* ---------- 擺放的規則 ---------- */
@@ -95,7 +107,10 @@ function homePlace(sid, fid, x, y, r, from) {
 function homeTake(sid, i) {
   const s = HOME_BY[sid], R = homeRec(sid), f = R && R.f[i], D = f && HOME_FURN[f[0]]; if (!D) return '那裡沒有家具';
   const root = homeRoot(homeFoot(D, s.x + f[1], s.y + f[2], f[3]));
-  if (D.cont) { const c = S.cont[root]; if (c && c.items.length) return `${D.n}裡還有東西，先清空才收得起來`; delete S.cont[root]; }
+  if (D.cont) { const c = S.cont[root]; if (c && c.items.length) return `${D.n}裡還有東西，先清空才收得起來`; }
+  const busy = homeBusy(s, D, f, root); if (busy) return busy;   // 架子、盆栽、曬架（home_furn2.js）
+  if (D.cont) delete S.cont[root];
+  homeFree(s, D, f, root);
   R.f.splice(i, 1); R.st[f[0]] = (R.st[f[0]] || 0) + 1; homeSync(); return '';
 }
 // 轉向：照原來的左上格轉，轉過去放不下就不轉
@@ -108,12 +123,16 @@ function homeTurn(sid, i) {
   f[3] = r; homeSync(); return '';
 }
 // 這裡買得到的：通用的＋這處宅地 local 寫的
-const homeShop = (s) => Object.values(HOME_FURN).filter(D => D.price > 0 && (!D.local || s.local.includes(D.id)) && (!D.tiers || D.tiers.includes(s.tier)));
+const homeShop = (s) => Object.values(HOME_FURN).filter(D => D.price > 0 && (!D.local || s.local.includes(D.id)) && (!D.tiers || D.tiers.includes(s.tier)) && (!D.need || D.need()));
 
 /* ---------- 佈置模式 ---------- */
-let HM_ED = null;   // { sid, page 0 有的／1 買新的, sel 選中第幾格（null 沒選）, cx, cy 框的位置, r 影子的轉向, msg 上一個動作的結果 }
+let HM_ED = null;   // { sid, page 0 有的／1 起是「買新的」的第幾類（HM_TABS）, sel 選中第幾格（null 沒選）, cx, cy 框的位置, r 影子的轉向, msg 上一個動作的結果 }
 const hmSite = () => HM_ED && HOME_BY[HM_ED.sid];
-function hmList() { const s = hmSite(), R = homeRec(s.id); return HM_ED.page ? homeShop(s).map(D => D.id) : Object.keys(R.st).filter(id => R.st[id] > 0 && HOME_FURN[id]); }
+// 「買新的」分類（8B）：照家具的 cat 分；沒列到的 cat（擺看、地上、取暖、架子、盆栽、各地自己的）都進最後一類「擺設」
+const HM_TABS = [['有的'], ['床櫃', ['bed', 'box']], ['製作', ['craft']], ['桌椅', ['table', 'seat']], ['燈', ['light']], ['擺設', null]];
+const hmTabOf = (D) => { const i = HM_TABS.findIndex((t, j) => j && t[1] && t[1].includes(D.cat)); return i > 0 ? i : HM_TABS.length - 1; };
+function hmList() { const s = hmSite(), R = homeRec(s.id); return HM_ED.page ? homeShop(s).filter(D => hmTabOf(D) === HM_ED.page).map(D => D.id) : Object.keys(R.st).filter(id => R.st[id] > 0 && HOME_FURN[id]); }
+function hmTab(p) { const n = HM_TABS.length; HM_ED.page = ((p % n) + n) % n; HM_ED.sel = null; HM_ED.msg = ''; HM_ED.off = 0; hmBarRender(); }
 const hmSelDef = () => { const id = HM_ED && HM_ED.sel !== null && hmList()[HM_ED.sel]; return id ? HOME_FURN[id] : null; };
 function homeEdit(on) {
   if (on) {
@@ -142,7 +161,7 @@ function hmDo(c) {
 function hmKey(c) {
   const E = HM_ED;
   if (KEYDIR[c]) return hmMove(...KEYDIR[c]);
-  if (c === 'Tab') { E.page = E.page ? 0 : 1; E.sel = null; E.msg = ''; return hmBarRender(); }
+  if (c === 'Tab') return hmTab(E.page + (HM_SHIFT ? -1 : 1));
   if (/^(Digit|Numpad)[1-8]$/.test(c)) { const i = (E.off || 0) + +c.slice(-1) - 1; if (i < hmList().length) hmPick(i); return; }
   if (c === 'KeyQ' || c === 'KeyE') return hmPick(E.sel === null ? (c === 'KeyE' ? 0 : -1) : E.sel + (c === 'KeyE' ? 1 : -1));
   if (c === 'Enter' || c === 'NumpadEnter' || c === 'Space' || c === 'KeyF') return hmDo('place');
@@ -151,6 +170,7 @@ function hmKey(c) {
   if (c === 'Escape') { if (E.sel !== null) { E.sel = null; E.msg = ''; return hmBarRender(); } return homeEdit(0); }
   if (c === 'KeyP') return homeEdit(0);
 }
+let HM_SHIFT = false;   // Shift+Tab 往回換類
 // 鍵盤：佈置中所有的鍵都歸這裡（時間不走、人不動）；沒在佈置時 P 進佈置
 addEventListener('keydown', (ev) => {
   if (ev.ctrlKey || ev.metaKey || ev.altKey || !S || (ev.target && /INPUT|TEXTAREA/.test(ev.target.tagName))) return;
@@ -159,21 +179,23 @@ addEventListener('keydown', (ev) => {
     ev.preventDefault(); ev.stopImmediatePropagation(); if (!ev.repeat) homeEdit(1); return;
   }
   if (PANEL) return;   // 佈置中打開的說明、箱子：照面板的鍵
-  ev.preventDefault(); ev.stopImmediatePropagation();
+  ev.preventDefault(); ev.stopImmediatePropagation(); HM_SHIFT = ev.shiftKey;
   if (ev.repeat && !KEYDIR[ev.code]) return; hmKey(ev.code);
 }, true);
 // 滑鼠：框跟著游標（只在宅子裡），點一下放下
 cv.addEventListener('pointermove', (ev) => { if (!HM_ED || ev.pointerType !== 'mouse') return; const t = tileAt(ev), s = hmSite(); if (t && homeIn(s, t[0], t[1]) && (t[0] !== HM_ED.cx || t[1] !== HM_ED.cy)) { HM_ED.cx = t[0]; HM_ED.cy = t[1]; HM_ED.msg = ''; } }, true);
 cv.addEventListener('pointerdown', (ev) => {
   if (!HM_ED || PANEL) return; ev.stopImmediatePropagation(); ev.preventDefault();
+  if (ev.button === 2) { if (HM_ED.sel !== null) { HM_ED.sel = null; HM_ED.msg = ''; hmBarRender(); } return; }   // 右鍵：放下手上那樣（跟 Esc 一樣）
   const t = tileAt(ev), s = hmSite(); if (!t || !homeIn(s, t[0], t[1]) || ev.button > 0) return;
   HM_ED.cx = t[0]; HM_ED.cy = t[1]; if (hmSelDef()) hmDo('place');
 }, true);
+cv.addEventListener('contextmenu', (ev) => { if (HM_ED) ev.preventDefault(); }, true);
 
 /* ---------- 下面那一排（換掉技能列）：最左舒適級別、兩頁、一格一樣家具 ---------- */
 const hmBar = (() => { const el = document.createElement('nav'); el.id = 'hmbar'; el.hidden = true; el.setAttribute('aria-label', '佈置'); $('skills').after(el);
   el.addEventListener('click', (ev) => { const b = ev.target.closest('[data-hm]'); if (!b || !HM_ED) return; const a = b.dataset.hm; b.blur();
-    if (a === 'p0' || a === 'p1') { HM_ED.page = +a[1]; HM_ED.sel = null; HM_ED.msg = ''; hmBarRender(); } else hmPick(+a.slice(1)); });
+    if (a[0] === 'p') hmTab(+a.slice(1)); else hmPick(+a.slice(1)); });
   return el; })();
 const HM_VIS = 8;   // 一次露幾格（跟技能列一樣寬）；多的用 Q、E 捲
 function hmBarRender() {
@@ -181,11 +203,11 @@ function hmBarRender() {
   const E = HM_ED, s = hmSite(), R = homeRec(s.id), lv = homeLevel(s.id), pg = E.page, L = hmList();
   E.off = clamp(E.sel === null ? (E.off || 0) : clamp(E.off || 0, E.sel - HM_VIS + 1, E.sel), 0, Math.max(0, L.length - HM_VIS));
   const cells = L.slice(E.off, E.off + HM_VIS).map((id, j) => { const i = E.off + j, D = HOME_FURN[id], dim = pg && P.gold < D.price;
-    return `<button type="button" class="gc${E.sel === i ? ' sel' : ''}${dim ? ' dim' : ''}" data-hm="c${i}"${tipAt('home:f-' + id)} aria-label="${D.n}"><img src="${hmIconURL(D.o)}" alt=""><i class="tr">${j + 1}</i><i class="br${dim ? ' no' : ''}">${pg ? D.price : '×' + R.st[id]}</i></button>`; }).join('');
+    return `<button type="button" class="gc${E.sel === i ? ' sel' : ''}${dim ? ' dim' : ''}" data-hm="c${i}"${tipAt('home:f-' + id)} aria-label="${D.n}"><img src="${hmIconURL(D.o)}" alt=""><i class="tr">${j + 1}</i>${D.comfort ? `<i class="cf">+${D.comfort}</i>` : ''}<i class="br${dim ? ' no' : ''}">${pg ? D.price : '×' + R.st[id]}</i></button>`; }).join('');
   const more = L.length > HM_VIS ? `<i class="hm-more">${E.off ? '‹' : ''}${E.off + HM_VIS < L.length ? '›' : ''}</i>` : '';
   hmBar.innerHTML = `<div class="hm-lv"${tipAt('home:lv')}><small>舒適</small><b>${homeLvName(lv)}</b><i>${homeComfort(s.id)} 分</i></div>`
-    + `<div class="hm-tabs"><button type="button" class="hm-tab${pg ? '' : ' on'}" data-hm="p0">有的</button><button type="button" class="hm-tab${pg ? ' on' : ''}" data-hm="p1">買新的</button></div>`
-    + `<span class="cellrow">${cells || `<span class="hm-none">${pg ? '這裡沒有家具賣' : '庫房是空的：Tab 換到「買新的」'}</span>`}</span>${more}`;
+    + `<div class="hm-tabs">${HM_TABS.map(([n], i) => `<button type="button" class="hm-tab${pg === i ? ' on' : ''}" data-hm="p${i}"${i ? ` title="買新的：${n}"` : ''}>${n}</button>`).join('')}</div>`
+    + `<span class="cellrow">${cells || `<span class="hm-none">${pg ? '這一類這裡沒得買' : '庫房是空的：Tab 換到「買新的」那幾類'}</span>`}</span>${more}`;
 }
 { const T0 = TIPS.home; TIPS.home = (w) => {
   if (w === 'lv' && HM_ED) { const s = hmSite(), cap = homeTier(s).cap;
@@ -198,9 +220,9 @@ function hmBarRender() {
 /* ---------- 提示列 ---------- */
 function hmHint() {
   const E = HM_ED, D = hmSelDef(), at = homeFurnAt(K(E.cx, E.cy)) || homeFurnAt(-K(E.cx, E.cy) - 1), pre = E.msg ? E.msg + '　｜　' : '';
-  if (D) { const why = hmWhyNow(); return pre + `${D.n}${E.page ? `（${D.price} 兩）` : ''}：` + (why ? `⟦${why}⟧` : '放得下') + `　Enter 放下${D.rot ? '　R 轉向' : ''}　Esc 放回去`; }
+  if (D) { const why = hmWhyNow(); return pre + `${D.n}${E.page ? `（${D.price} 兩）` : ''}：` + (why ? `⟦${why}⟧` : '放得下') + `　Enter 或點一下放下${D.rot ? '　R 轉向' : ''}　Esc 或右鍵放回去`; }
   if (at) { const A = at.def; return pre + `${A.n}：${A.t || '擺著'}（舒適 +${A.comfort}）　X 收起來${A.rot ? '　R 轉向' : ''}　｜　Esc 離開`; }
-  return pre + '方向鍵移框　數字鍵或 Q、E 挑家具　Tab 換頁　Esc 離開';
+  return pre + `${E.page ? '買新的・' + HM_TABS[E.page][0] : '有的（庫房）'}　方向鍵或滑鼠移框　數字鍵、Q、E 或點圖示挑家具　Tab 換類　Esc 離開`;
 }
 { const h0 = hintText; hintText = function () { if (HM_ED) return hmHint(); const t = h0(); return homeHere() ? t + (t ? '　｜　' : '') + 'P 佈置' : t; }; }
 
