@@ -94,7 +94,12 @@ const LW_REG = {
   xikou: { c: '#b89868 #9a6a42 #c8a878 #8a5a3a #a8784a', p: '#5a4a3a #4a3a2e', y: '#e6dcc4 #b89868 #8a5a3a', h: 'turban furcap', b: 'furcoat' },
   nanhuang: { c: '#2e4a7a #8a3a2a #3a5a8a #a8482a #24406a', p: '#8a3a2a #2e4a7a #5a2a22', y: '#2e4a7a #8a3a2a', h: 'braid', paint: '#c8402a #3a5a9a #e0b040', ear: .6 },
   zhangze: { c: '#5a6a3a #6a6a5a #4a5a3a #7a7a62 #4e5a46', p: '#3a3a30 #4a4a3a', y: '#6a7a4a #5a5a48 #8a8a6a', h: 'veil', b: 'suoyi' },
-  fuzhao: { c: '#5a6a3a #6a6a5a #4a5a3a #7a7a62', p: '#3a3a30 #4a4a3a', y: '#6a7a4a #5a5a48', b: 'suoyi' }
+  fuzhao: { c: '#5a6a3a #6a6a5a #4a5a3a #7a7a62', p: '#3a3a30 #4a4a3a', y: '#6a7a4a #5a5a48', b: 'suoyi' },
+  // 世界拓展的各區（東山在 map_miaoqun.js）：北山皮毛的褐與灰白、青丘紅葉的朱與金、崑崙丘拼湊的舊軍色、黑水渡濕冷的青黑
+  danhu: { c: '#8a7a66 #6a5a4a #a89a84 #5a4a3e #c8bca4 #74685a', p: '#4a3e34 #3a3430 #5a4e42', y: '#e6dcc4 #8a7a66 #5a4a3e', h: 'furcap', b: 'furcoat' },
+  qingqiu: { c: '#b8452e #d8a24a #8a3a2a #e0c89a #a85a3a #c87a3a', p: '#4a3430 #5a3a2e #3e3230', y: '#e0c89a #b8452e #d8a24a', h: 'bun' },
+  kunlun: { c: '#6a5a4a #4a5a6a #7a4a3a #5a5a52 #8a7a5a #3e4a44', p: '#3a3430 #2e2a2c', y: '#c8c0b0 #7a3a2e #4a5a6a', h: 'band', dirty: .4 },
+  heishui: { c: '#3a4a52 #2e3a44 #4a5a5a #5a4a3a #24303a #46544a', p: '#2e2a2c #3a3a34', y: '#3a4a52 #6a6a5a #8a8a70', h: 'douli', b: 'suoyi' }
 };
 // 勢力色（看名字與職位）：蓋過地方色
 const LW_FAC = [
@@ -122,7 +127,8 @@ function lwRegion(d) {
 // 同一張圖、同一種職業：照代號排好給序號，序號換成「頭×持物×背×身形」的一種組合，兩個人一定有一樣不同（開局就有的人；之後才加進 DEF 的照雜湊）
 const LW_IDS = Object.keys(DEF).sort(); let LW_GRP = null; const LW_MEM = {};
 function lwIdx(d) {
-  if (!LW_GRP) { LW_GRP = {}; for (const id of LW_IDS) { const x = DEF[id]; if (!x || !x.look || x.look.spr || x.look.mist || x.look.zz || x.look.fd || x.look.head === 'skull' || LW_SKIP.test(id) || LOOK_SIG[id]) continue; const g = lwRegion(x) + ':' + lwOcc(x), L = LW_MEM[g] || (LW_MEM[g] = []); LW_GRP[id] = { g, i: L.length }; L.push(id); } }
+  // 排在這支之後才登記的人（世界拓展各區）接在後面排序號，不然只能照雜湊、同圖會撞樣子
+  if (!LW_GRP) { LW_GRP = {}; const old = new Set(LW_IDS); for (const id of LW_IDS.concat(Object.keys(DEF).filter(id => !old.has(id)).sort())) { const x = DEF[id]; if (!x || !x.look || x.look.spr || x.look.mist || x.look.zz || x.look.fd || x.look.head === 'skull' || LW_SKIP.test(id) || LOOK_SIG[id]) continue; const g = lwRegion(x) + ':' + lwOcc(x), L = LW_MEM[g] || (LW_MEM[g] = []); LW_GRP[id] = { g, i: L.length }; L.push(id); } }
   return LW_GRP[d.id] ? LW_GRP[d.id].i : lwH(d.id) % 997;
 }
 const lwSil = (f) => [f.head, f.build || '', f.hand || '', f.back || ''].join('/');

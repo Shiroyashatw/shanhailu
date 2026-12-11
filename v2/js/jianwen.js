@@ -50,7 +50,7 @@ const JW_CROCK = { hy_inn: ['wild', 94, 15], dy_inn: ['guandao', 26, 20] };
 function jwS() { const j = S.jw || (S.jw = {}); for (const [k, v] of [['found', {}], ['caches', []], ['pts', []], ['pk', []], ['broken', {}]]) if (!j[k]) j[k] = v; return j; }
 
 /* ---------- 見聞錄 ---------- */
-const JW_CATS = SHL_DATA.CODEX_CATS;   // 天裂、勢力、地理、人物、異象
+const JW_CATS = SHL_DATA.CODEX_CATS.concat('異獸');   // 天裂、勢力、地理、人物、異象；世界拓展後各區的山海異獸另成一類（舊版的表不動）
 const jwCx = () => S.codex || (S.codex = []);
 let JW_SEEN = null;   // { s: 哪一局, n: 已經報過幾條 }
 // 有人往 S.codex 加了東西：補橫幅（換局、讀檔只記下現況，不報）
@@ -315,7 +315,7 @@ HELP_CAT['見聞與探查'] = 1;
   const p = HP0(), m = p.find(x => x[0] === '製作與術');
   if (m) m[1] = m[1].replace(/<\/div>$/, `<b>藥性</b><span>材料只看得出第一種藥性，其餘寫「？」：煉過、嚐一口（耗一件；毒傷身、迷會睡著、煞加侵蝕）或在藥鋪請教（${CK.yao.N.teachCost} 兩）才認得。熟練 ${CK.yao.N.hintLv[0]} 起，配錯會說差在哪；毒和化毒都多又差不多時會炸爐，爐要修</span><b>醃</b><span>客棧的灶選「醃」：半小時，一次三份，隔天到灶邊的醃缸取</span><b>湯會壞</b><span>用水煎的藥湯、用煮的湯，放三天就壞成藥渣（滑鼠停上去看還能放幾天）；加鹽、做成丸散、照封存的方子（金創藥水之類）不會壞</span></div>`);
   const i = p.findIndex(x => x[0] === '野外') + 1 || p.length;
-  p.splice(i, 0, ['見聞與探查', kv([['見聞錄', `按 J 開勢力面板的「見聞錄」頁：天裂、勢力、地理、人物、異象五類，共 ${Object.keys(SHL_LORE.CODEX).length} 條，沒記下的寫「？？？」`],
+  p.splice(i, 0, ['見聞與探查', kv([['見聞錄', `按 J 開勢力面板的「見聞錄」頁：天裂、勢力、地理、人物、異象、異獸六類，共 ${Object.keys(SHL_LORE.CODEX).length} 條，沒記下的寫「？？？」`],
     ['怎麼記', '跟鎮民閒談（有些人講到某句就記下）、在野外探查、細看地城壁上的刻痕、看南荒的編號木牌、北郊的營碑'],
     ['E 探查', `在野外的地點按 E（或動作列「探查」）：花 ${JW_N.hours} 小時、疲累 +${JW_N.fat}，頭上一圈填滿才算；中途走開就作罷`],
     ['找得到什麼', '每個地點有一到三樣，照順序一樣一樣找到：見聞、藏著的東西（地上一個包，過去打開）、新的採集點（亮星）、新地方、埋伏的人。找完了大多落空'],

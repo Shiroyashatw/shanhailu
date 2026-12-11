@@ -543,14 +543,14 @@ MAPS.miaoqun = {
 };
 
 /* ---------- 灰窯原：野徑岔口往東鋪一段官道，東緣灰礦坡稅卡 ---------- */
-const DS_WILD_Y = 58;
+const DS_WILD_Y = 65;   // 接在往沼地那條路的岔口往東（原本排在 y=58，壓到 dyn.js 兩個動態地點的空位）
 MAPS.wild.exits.push({ to: 'miaoqun', x: MW - 1, y: DS_WILD_Y, hours: 12 });
 function dsWildRoad() {
   const nat = (o) => [O.TREE, O.PINE, O.BUSH, O.ROCK, O.FLOWER, O.HERB, O.BERRY, O.DEADTREE].includes(o);
-  for (let x = 85; x < MW; x++) for (const y of [DS_WILD_Y, DS_WILD_Y + 1]) { const k = K(x, y); if (NODE_AT[k] || (OB[k] && !nat(OB[k]))) continue; OB[k] = 0; if (GR[k] !== G.WATER) GR[k] = G.PATH; ROAD[k] = 1; }
-  for (const [x, y] of [[104, 56], [105, 56], [104, 61], [102, 57]]) { const k = K(x, y); if (OB[k] && nat(OB[k])) OB[k] = 0; }
-  OB[K(104, 56)] = O.DS_TOLL; OB[K(105, 56)] = O.WIDE; OB[K(104, 61)] = O.DS_BOOTH;
-  OB[K(102, 57)] = O.SIGN; SIGNS[K(102, 57)] = '「灰礦坡稅卡」\n往東：東山官道，到東山驛約十二個時辰。帶夠乾糧。\n過卡每人三兩，貨物十抽其二。\n東段官道斷了兩年，今春修通。\n—— 白虎軍';
+  for (let x = 97; x < MW; x++) for (const y of [DS_WILD_Y, DS_WILD_Y + 1]) { const k = K(x, y); if (NODE_AT[k] || (OB[k] && !nat(OB[k]))) continue; OB[k] = 0; if (GR[k] !== G.WATER) GR[k] = G.PATH; ROAD[k] = 1; }
+  const Y = DS_WILD_Y; for (const [x, y] of [[104, Y - 2], [105, Y - 2], [104, Y + 3], [102, Y - 1]]) { const k = K(x, y); if (OB[k] && nat(OB[k])) OB[k] = 0; }
+  OB[K(104, Y - 2)] = O.DS_TOLL; OB[K(105, Y - 2)] = O.WIDE; OB[K(104, Y + 3)] = O.DS_BOOTH;
+  OB[K(102, Y - 1)] = O.SIGN; SIGNS[K(102, Y - 1)] = '「灰礦坡稅卡」\n往東：東山官道，到東山驛約十二個時辰。帶夠乾糧。\n過卡每人三兩，貨物十抽其二。\n東段官道斷了兩年，今春修通。\n—— 白虎軍';
   OB[K(MW - 1, DS_WILD_Y)] = O.EXIT;
 }
 { const B0 = buildWorld; buildWorld = function () { const r = B0.apply(this, arguments); dsWildRoad(); return r; }; }   // 開局直接叫 buildWorld
@@ -560,7 +560,7 @@ function dsWildRoad() {
 HELP_CAT['東山・廢廟群'] = 2; HELP_LEAD['東山・廢廟群'] = '灰窯原往東十二個時辰的山裡：六座荒廟、祀社總壇、竹山村。每月一位神，對了月份上香有庇佑。';
 { const HP0 = helpPages; helpPages = function () {
   const p = HP0(); p.push(['東山・廢廟群', kv([
-    ['怎麼去', `灰窯鎮南門外的野徑岔口往東，官道走到東緣的灰礦坡稅卡，約 12 個時辰。稅卡：每人 ${DSC.toll} 兩、貨物十抽其二；不交就繞小路，多 ${DSC.detour} 個時辰，常有劫匪`],
+    ['怎麼去', `灰窯鎮南門外往沼地的路，到岔口往東走到東緣的灰礦坡稅卡，約 12 個時辰。稅卡：每人 ${DSC.toll} 兩、貨物十抽其二；不交就繞小路，多 ${DSC.detour} 個時辰，常有劫匪`],
     ['東山驛', `西緣第一站。茶棚喝茶、小睡；老闆娘的驛舍通鋪 ${DSC.lodge} 兩`],
     ['竹山村', '西南的竹林裡。竹器攤賣竹箭、箭竹；村婦賣祭餅、神牌。林子邊能砍箭竹'],
     ['祭品坊', `做線香的作坊。香師賣線香、香草，${DSC.learn} 兩教你做香：香案上用香草 2、箭竹 1 做兩支東山線香；做滿五回會做沉山香`],

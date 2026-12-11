@@ -127,7 +127,7 @@ const KL_NPCS = (function () {
       lines: ['……門裡頭，夜裡有腳步聲。整齊的。'] }),
     mk('kl_tower', '哨兵', 'soldier', 'f', 'alert', { lookAsIs: 1, look: SOL('#7a3a2e', 1, { hand: 'bow' }), pos: [68, 36], sched: [[0, 68, 36, 0]], lvl: 9, brave: 1,
       lines: ['西邊霧一翻紅，我就敲鑼。', '看見霧裡有人走路，別喊。他們不是活人。'] }),
-    mk('kl_sol1', '巡營的兵', 'soldier', 'm', 'frank', { lookAsIs: 1, look: SOL('#3a5a7a', 3, { blood: 1 }), pos: [74, 30], bed: [85, 25], sleep: [22, 6],
+    mk('kl_sol1', '巡營的兵', 'soldier', 'm', 'frank', { lookAsIs: 1, look: SOL('#3a5a7a', 3, { blood: 1, build: 'tall' }), pos: [74, 30], bed: [85, 25], sleep: [22, 6],
       sched: [[6, 70, 30, 1], [9, 84, 31, 1], [12, 78, 38, 1], [15, 70, 30, 1], [18, 84, 31, 1]], lvl: 9, brave: 1,
       lines: ['在這裡守了一年，命還在，算我賺的。', '破曉的旗是三面舊旗縫的。誰也不問誰以前替誰打仗。'] }),
     mk('kl_sol2', '纏著繃帶的兵', 'soldier', 'm', 'quiet', { lookAsIs: 1, look: SOL('#6a6a3a', 2, { head: 'wild', hand: 0 }), pos: [77, 33], bed: [86, 25], sleep: [21, 6], sched: [[6, 77, 33, 1]], lvl: 7,

@@ -38,7 +38,7 @@ const SHOT = '/tmp/v2jd/'; fs.mkdirSync(SHOT, { recursive: true });
     facPanel(); const tabs = [...panelEl.querySelectorAll('.tabs .tab')].map(e => e.textContent); out.tabs = tabs.join(',');
     ok(tabs.includes(`見聞錄 1／${N}`) && tabs[tabs.length - 1] === '門派', '分頁不對 ' + out.tabs);
     panelEl.querySelectorAll('.tabs .tab')[tabs.indexOf(`見聞錄 1／${N}`)].click();
-    const tx = panelEl.textContent; ok(['天裂', '勢力', '地理', '人物', '異象'].every(c => tx.includes(c)) && panelEl.querySelectorAll('.jwcx .gc.dim').length === N - 1 && tx.includes('血雨'), '見聞錄頁內容不對');
+    const tx = panelEl.textContent; ok(['天裂', '勢力', '地理', '人物', '異象', '異獸'].every(c => tx.includes(c)) && panelEl.querySelectorAll('.jwcx .gc.dim').length === N - 1 && tx.includes('血雨'), '見聞錄頁內容不對');
     document.dispatchEvent(new KeyboardEvent('keydown', { code: 'ArrowRight', bubbles: true })); ok(panelEl.textContent.includes('門派') && !panelEl.querySelector('.jwcx'), '方向鍵換頁不對');
     closePanel(); facPanel('evt'); ok(panelEl.querySelector('.evst') || panelEl.textContent.includes('近來沒有大事'), '大事頁壞了'); closePanel();
 
