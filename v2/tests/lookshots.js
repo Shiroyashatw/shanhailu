@@ -21,6 +21,7 @@ const SPOTS = [
   ['kunlun', '破曉最前線', 78, 30], ['kunlun', '崑崙丘口', 36, 21], ['kunlun', '崑崙遺址', 40, 68], ['kunlun', '亡卒霧原', 48, 44],
   ['sanwei', '鴉衛祖地', 15, 18], ['sanwei', '石屋坪', 39, 53], ['sanwei', '三青鳥巢', 60, 24], ['sanwei', '望霧崖', 96, 62]
 ];
+if (process.env.LOOK_SPOTS) SPOTS.splice(0, SPOTS.length, ...require(path.resolve(process.env.LOOK_SPOTS)));   // 別的清單（例如 lookspots_7j.json）
 const CONDS = [['白天', 12, 'clear'], ['黃昏', 18.6, 'clear'], ['夜晚', 23, 'clear'], ['起霧', 7, 'fog'], ['下雨', 13, 'rain'], ['下雪', 13, 'snow']];
 // 特別要看的：瘴澤冬天的雪、整日大霧
 const EXTRA = [['wild', '鎮內', 84, 20], ['fuzhao', '水寨', 56, 44], ['zhangze', '毒沼', 20, 64], ['zhangze', '瘴口村', 56, 11], ['zhangze', '亂葬崗', 95, 41]], EXCONDS = [['冬雪', 3, 12, 'snow'], ['冬大雪', 3, 12, 'blizzard'], ['冬大霧正午', 3, 12, 'heavyfog'], ['冬大霧夜', 3, 23, 'heavyfog'], ['夏大霧正午', 1, 12, 'heavyfog']];

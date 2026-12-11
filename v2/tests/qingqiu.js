@@ -36,6 +36,7 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     out.region = [regionName(56, 30), regionName(18, 31), regionName(93, 49), regionName(30, qq2Cy(30)), regionName(56, 9), regionName(45, 23)];
     ok(out.region.join() === '青丘・青丘鎮,青丘・九尾石,青丘・堂庭村,青丘・英水,青丘・北口紅葉道,青丘客店', '地點名不對 ' + out.region);
     ok(GR.includes(G.QK_LEAF) && GR.includes(G.QK_SLATE) && GR.includes(G.QK_MOSS) && OB.includes(O.QK_STONE9) && OB.includes(O.QK_MAPLE), '地或物件不齊');
+    ok([55, 56].every(x => [-1, 0, 1].every(d => GR[K(x, qq2Cy(x) + d)] === G.BRIDGE)), '苔徑過英水那段不是橋（V2-7J：路蓋掉了河，橋沒補上）');
     ok(MAPS.qingqiu.region === 'nanshan' && MAPS.qingqiu.cold < 0 && MAPS.qingqiu.spec.length >= 6 && MAPS.qingqiu.spec.every(id => ITEMS[id]), '大區、寒意或特產沒記');
     for (const id of MAPS.qingqiu.spec) { const c = itemIcon16(id); ok(c && c.width === 16, id + ' 沒有 16×16 圖示'); }
     ok(!OB.includes(O.QK_STALL) && !S.ents.some(e => e.qqFox), '白天空場上有攤子');

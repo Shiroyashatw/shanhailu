@@ -91,6 +91,7 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     setT(1, 15, 12); passTime(2, {}); sync(); ok(cnt(O.NSA_HJLAN) === 0, '節後十天紅燈還在');
 
     // 2. 祝火節
+    { const z0 = S.nsa.zh; S.nsa.zh = {}; setT(3, 17, 12); gotoMap('yanzhou', 62, 42); let e = ''; try { festSync(); } catch (x) { e = x.message; } ok(!e, '沒參加過祝火節，節後在炎州每格丟錯（V2-7J）' + e); S.nsa.zh = z0; }
     setT(3, 15, 18, 10); gotoMap('yanzhou', 62, 42); passTime(2, {}); sync();
     ok(flIs('nsa_zhuhuo') && nsaZhDark() && cnt(O.NSA_ZBRAZ) === NSA_ZH_BRAZ.length, '祝火節熄火的時辰或火盆不對 ' + cnt(O.NSA_ZBRAZ));
     ok(ent('nsa_zhap0'), '祝火學徒沒來');

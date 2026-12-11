@@ -358,7 +358,7 @@ function buildQingqiu() {
   rect(55, 0, 56, 26, road(G.QK_MOSS)); rect(40, 27, 75, 35, road(G.QK_SLATE)); rect(55, 36, 56, 77, road(G.QK_MOSS));
   rect(20, 32, 39, 33, road(G.QK_MOSS)); rect(57, 46, 80, 47, road(G.QK_MOSS)); rect(81, 46, 105, 47, road(G.QK_MOSS)); rect(104, 48, 105, 50, road(G.QK_MOSS)); rect(106, 49, 110, 50, road(G.QK_MOSS));
   rect(50, 72, 61, 79, (x, y) => { if (((x - 55.5) / 6) ** 2 + ((y - 78) / 6) ** 2 + (vnoise(x / 2, y / 2, 2291) - .5) * .5 < 1) gset(x, y, G.SAND); });
-  for (let x = 55; x <= 56; x++) for (let y = 55; y < 72; y++) if (GR[K(x, y)] === G.WATER) gset(x, y, G.BRIDGE);
+  for (let x = 55; x <= 56; x++) for (let y = qq2Cy(x) - 1; y <= qq2Cy(x) + 1; y++) gset(x, y, G.BRIDGE);   // 苔徑先蓋掉了河，這三格補回橋
   // 堂庭村：籬笆裡是苔地
   rect(81, 40, 105, 57, (x, y) => { if (!ROAD[K(x, y)]) gset(x, y, G.QK_MOSS); });
   // 建築
@@ -385,7 +385,7 @@ function buildQingqiu() {
   // 九尾石、供品
   put(17, 30, O.QK_STONE9); put(18, 30, O.WIDE); put(19, 31, O.QK_OFFER); rect(14, 29, 22, 35, (x, y) => { if (!ROAD[K(x, y)] && GR[K(x, y)] === G.QK_LEAF && h2(x, y, 2292) < .5) gset(x, y, G.QK_MOSS); });
   // 堂庭村：竹籬笆（西、東各留缺口給路）、棪木果樹
-  rect(80, 39, 106, 58, (x, y) => { if ((x === 80 || x === 106 || y === 39 || y === 58) && !ROAD[K(x, y)]) put(x, y, O.QK_FENCE, (x + y) % 2); });
+  rect(80, 39, 106, 58, (x, y) => { if ((x === 80 || x === 106 || y === 39 || y === 58) && !ROAD[K(x, y)]) put(x, y, O.QK_FENCE, (x + y) % 2 + (y > 39 && y < 58 ? 2 : 0)); });
   for (let y = 50; y <= 56; y += 3) for (let x = 84; x <= 102; x += 3) put(x, y, O.QK_YAN, (x + y) % 2);
   sign(79, 45, '「堂庭村」\n棪木果三兩。\n夜裡莫翻籬笆——白猿也翻。');
   // 封路：南端火山灰、東邊甘淵

@@ -48,8 +48,15 @@ function sanshenGround(g) {
   const pick = (arr, n) => col(arr[n < .3 ? 0 : n < .55 ? 1 : n < .8 ? 2 : 3]);
   const SEA = [col('#2c5664'), col('#36626e')], SHA = [col('#5e8e94'), col('#7aa4a6')];
   const dry = SEASON === 1 ? .1 : SEASON === 3 ? .18 : 0;   // 夏、冬鹽草更淡；四季變化小（海外）
+  const soft = (v) => v === G.SS3_SAND || v === G.SS3_GRASS, EDGE = new Uint8Array(MW * MH);   // 只有挨著別種軟地的格子才逐像素偏移取地（省時間）
+  for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) { const t = GR[K(x, y)]; if (soft(t)) for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const u = inb(x + dx, y + dy) ? GR[K(x + dx, y + dy)] : t; if (u !== t && soft(u)) EDGE[K(x, y)] = 1; } }
   for (let py = 0; py < H; py++) for (let px = 0; px < W; px++) {
-    const tx = px >> 4, ty = py >> 4, k = K(tx, ty), t = GR[k], o = (py * W + px) * 4, i = px & 15, j = py & 15;
+    const tx = px >> 4, ty = py >> 4, k = K(tx, ty), o = (py * W + px) * 4, i = px & 15, j = py & 15;
+    let t = GR[k];
+    if (EDGE[k]) {   // 沙與鹽草的交界照雜訊咬進去，不是方塊
+      const tj = GR[K(clamp((px + Math.round((vnoise(px / 10, py / 10, 4040) - .5) * 26)) >> 4, 0, MW - 1), clamp((py + Math.round((vnoise(px / 10, py / 10, 4041) - .5) * 26)) >> 4, 0, MH - 1))];
+      if (soft(tj)) t = tj;
+    }
     const n = vnoise(px / 9, py / 9, 4011) * .6 + vnoise(px / 3, py / 3, 4012) * .3 + h2(px, py, 4013) * .1;
     if (t === G.DEEP) {   // 灰藍、很靜的海：大片的深淺，偶爾一道細浪
       let c = mix(SEA[0], SEA[1], vnoise(px / 48, py / 30, 4014));

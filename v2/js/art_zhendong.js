@@ -59,7 +59,9 @@ function zdGround(g) {
     if (t === G.ZD_PADDY) {   // 水田：春水汪汪插秧、夏綠、秋黃、冬剩稻茬
       const row = j % 4; let c = pd[row < 2 ? (n < .5 ? 0 : 1) : (n < .5 ? 2 : 3)];
       if (SEASON === 0 && row >= 2 && (i % 4) !== 1) c = pd[n < .5 ? 0 : 1];
-      if (i === 0 || j === 0) c = SEASON === 3 ? '#5a5240' : '#5a6a3a';   // 田埂
+      const pdN = (dx, dy) => GR[K(clamp(tx + dx, 0, MW - 1), clamp(ty + dy, 0, MH - 1))] === G.ZD_PADDY;   // 田埂只圍在一塊田的四邊（每四格一塊），不是每一格都畫成磚縫
+      const bund = (i <= 1 && (tx % 4 === 0 || !pdN(-1, 0))) || (i >= 14 && !pdN(1, 0)) || (j <= 1 && (ty % 4 === 0 || !pdN(0, -1))) || (j >= 14 && !pdN(0, 1));
+      if (bund) c = (i === 1 || j === 1 || i === 14 || j === 14) ? (SEASON === 3 ? '#4a4434' : '#4a5a30') : (SEASON === 3 ? '#6a6250' : '#6e7e48');
       put(o, col(c)); continue;
     }
     if (t === G.ZD_ARCH) {   // 石拱橋：橫鋪的條石，兩邊石欄

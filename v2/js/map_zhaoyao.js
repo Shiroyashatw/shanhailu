@@ -444,6 +444,7 @@ function buildZhaoyao() {
   put(55, 49, O.TABLE); put(56, 49, O.CHAIR); put(81, 17, O.ZY_NET, 1);
   // 倉房（鬼市）：攤子、貨箱、私銅
   wide(73, 60, O.ZY_STALL, 1); wide(81, 60, O.ZY_STALL, 1); put(77, 63, O.ZY_CRATE, 2); put(74, 63, O.ZY_CRATE, 1); put(83, 63, O.ZY_CRATE, 2); put(84, 64, O.BED);
+  for (const [x, y, o, v] of [[74, 59, O.SHELF], [76, 59, O.SHELF], [81, 59, O.SHELF], [83, 59, O.SHELF], [73, 64, O.BARREL], [76, 64, O.ZY_CRATE, 0], [75, 64, O.ZY_CRATE, 1], [82, 64, O.BARREL], [84, 62, O.ZY_CRATE, 1]]) if (free(x, y)) put(x, y, o, v);   // 倉房白天也是倉房：靠牆的貨架、角落的桶與箱
   sign(77, 57, '「後碼頭倉房」\n白天鎖著。\n晚潮（20:00–02:00）才開：南山鬼市。來路不問，生面孔看不到好貨（黑水聲望）。');
   // 私銅道・招搖鎮段：碼頭邊一排貨箱
   for (let x = 71; x <= 88; x += 2) if (free(x, 56) && x !== 78 && x !== 79) put(x, 56, O.ZY_CRATE, (x >> 1) % 3);

@@ -45,8 +45,15 @@ function zhaoyaoGround(g) {
   const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
   const pick4 = (n, a) => col(a[n < .3 ? 0 : n < .55 ? 1 : n < .8 ? 2 : 3]);
   const fall = SEASON === 2, win = SEASON === 3;
+  const soft = (v) => v === G.ZY_GRASS || v === G.ZY_FOREST, EDGE = new Uint8Array(MW * MH);   // 只有挨著別種軟地的格子才逐像素偏移取地（省時間）
+  for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) { const t = GR[K(x, y)]; if (soft(t)) for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const u = inb(x + dx, y + dy) ? GR[K(x + dx, y + dy)] : t; if (u !== t && soft(u)) EDGE[K(x, y)] = 1; } }
   for (let py = 0; py < H; py++) for (let px = 0; px < W; px++) {
-    const tx = px >> 4, ty = py >> 4, k = K(tx, ty), t = GR[k], o = (py * W + px) * 4, i = px & 15, j = py & 15;
+    const tx = px >> 4, ty = py >> 4, k = K(tx, ty), o = (py * W + px) * 4, i = px & 15, j = py & 15;
+    let t = GR[k];
+    if (EDGE[k]) {   // 草地與林地的交界照雜訊咬進去，不是方塊
+      const tj = GR[K(clamp((px + Math.round((vnoise(px / 10, py / 10, 3870) - .5) * 26)) >> 4, 0, MW - 1), clamp((py + Math.round((vnoise(px / 10, py / 10, 3871) - .5) * 26)) >> 4, 0, MH - 1))];
+      if (soft(tj)) t = tj;
+    }
     const n = vnoise(px / 9, py / 9, 3850) * .6 + vnoise(px / 3, py / 3, 3851) * .3 + h2(px, py, 3852) * .1;
     if (t === G.DEEP) {   // 亮藍的海：大塊深淺、橫的浪線
       let c = mix(col(ZY_SEA[0]), col(ZY_SEA[1]), vnoise(px / 46, py / 30, 3853));

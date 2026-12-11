@@ -221,7 +221,7 @@ Object.assign(ODEF[O.NSA_ZBRAZ], {
     z.lit.push(k); passTime(2, {}); nsaZhLights(); log(`火盆「轟」地點著了。（已點 ${z.lit.length}／${NSA_ZH_BRAZ.length}）`, 'good'); UI.float(x, y, '點著了', '#ffb04a');
     if (z.lit.length >= NSA_ZH_BRAZ.length) nsaZhSettle(); UI.refresh();
   },
-  hint(k) { const z = S && S.nsa && S.nsa.zh, lit = z && z.y === nsaYear() && z.lit.includes(k); return { how: '撞上去', act: lit ? (nsaZhRelay() ? '續火' : '看') : '點火', t: '', st: lit ? '點著了' : nsaTorchOn() ? '手上有火' : '要火把', off: !flIs('nsa_zhuhuo') && !lit }; }
+  hint(k) { const z = S && S.nsa && S.nsa.zh, lit = z && z.y === nsaYear() && !!z.lit && z.lit.includes(k); return { how: '撞上去', act: lit ? (nsaZhRelay() ? '續火' : '看') : '點火', t: '', st: lit ? '點著了' : nsaTorchOn() ? '手上有火' : '要火把', off: !flIs('nsa_zhuhuo') && !lit }; }
 });
 // 長明火也能續火
 { const E = ODEF[O.YZU_ETERNAL]; if (E) { const U0 = E.use, H0 = E.hint;
@@ -229,7 +229,7 @@ Object.assign(ODEF[O.NSA_ZBRAZ], {
   E.hint = function (k, x, y) { if (mapId() === 'yanzhou' && nsaZhRelay()) return { how: '撞上去', act: '接火把', t: '', st: '祝火節', off: false }; return H0 ? H0.call(this, k, x, y) : { how: '撞上去', act: '看', t: '', st: '', off: true }; };
 } }
 // 點著的盆照亮；節後三天還燒著
-function nsaZhLights() { for (let i = LIGHTS.length - 1; i >= 0; i--) if (LIGHTS[i].nsa === 'zhl') LIGHTS.splice(i, 1); const z = S.nsa && S.nsa.zh; if (!z || mapId() !== 'yanzhou') return; for (const k of z.lit) if (OB[k] === O.NSA_ZBRAZ) { OVAR[k] = 1; LIGHTS.push({ x: k % MW, y: (k / MW) | 0, r: 3.4, o: O.NSA_ZBRAZ, nsa: 'zhl' }); } }
+function nsaZhLights() { for (let i = LIGHTS.length - 1; i >= 0; i--) if (LIGHTS[i].nsa === 'zhl') LIGHTS.splice(i, 1); const z = S.nsa && S.nsa.zh; if (!z || !z.lit || mapId() !== 'yanzhou') return; for (const k of z.lit) if (OB[k] === O.NSA_ZBRAZ) { OVAR[k] = 1; LIGHTS.push({ x: k % MW, y: (k / MW) | 0, r: 3.4, o: O.NSA_ZBRAZ, nsa: 'zhl' }); } }
 function nsaZhSettle() {
   const z = nsaZh(); if (z.done) return; z.done = 1; const n = z.lit.length; takeItems('nsa_torch', countItem('nsa_torch'));
   if (!n) return log('祝火節的火一盆也沒傳出去。', 'sys');
@@ -413,10 +413,10 @@ function nsaFestSync() {
   nsaYsSync();
   if (mapId() !== 'yanzhou' && LIGHTS.some(L => L.nsa === 'zhl')) nsaZhLights();
   const m = mapId(), after = (id) => { const d = flDoy(S.t) - flStart(FLX[id]) - (FLX[id].night && nsaMin() < FLX[id].hours[1] ? 1 : 0); return flYear(S.t) === nsaYear() && d >= 0 && d <= NSA_ZH.keep && !flIs(id); };
-  // 節後三天：喜宴的紅燈還掛著；點著的火盆還燒；最後一個紙日還在
+  // 節後三天：喜宴的紅燈還掛著；點著的火盆還燒；最後一個紙日還在（S.nsa.zh 開檔時是 {}，沒有 lit：沒參加過祝火節的人節後三天在炎州會每格丟錯）
   nsaDeco('hjafter', m === 'qingqiu' && after('nsa_huj') ? [[88, 31, O.NSA_HJLAN, 1, 1.6], [92, 31, O.NSA_HJLAN, 1, 1.6]] : null);
   const z = S.nsa && S.nsa.zh;
-  nsaDeco('zhafter', m === 'yanzhou' && after('nsa_zhuhuo') && z && z.lit.length ? NSA_ZH_BRAZ.filter(([x, y]) => z.lit.some(k => Math.abs((k % MW) - x) <= 1 && Math.abs(((k / MW) | 0) - y) <= 1)).map(([x, y]) => [x, y, O.NSA_ZBRAZ, 1, 3]) : null);
+  nsaDeco('zhafter', m === 'yanzhou' && after('nsa_zhuhuo') && z && z.lit && z.lit.length ? NSA_ZH_BRAZ.filter(([x, y]) => z.lit.some(k => Math.abs((k % MW) - x) <= 1 && Math.abs(((k / MW) | 0) - y) <= 1)).map(([x, y]) => [x, y, O.NSA_ZBRAZ, 1, 3]) : null);
   nsaDeco('srafter', m === 'ganyuan' && after('nsa_sheri') ? [[83, 13, O.NSA_PSUN, 0]] : null);
   if (m === 'ganyuan' && flIs('nsa_sheri')) { const n = nsaSrDown(); nsaSunKs().forEach((k, i) => { OVAR[k] = i < n ? 1 : 0; }); }
   if (m === 'yanzhou' && z && z.y === nsaYear() && flIs('nsa_zhuhuo')) { for (const k of z.lit) if (OB[k] === O.NSA_ZBRAZ && OVAR[k] !== 1) { OVAR[k] = 1; nsaZhLights(); } }

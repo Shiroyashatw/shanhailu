@@ -64,9 +64,14 @@ function fsgGround(g) {
   const W = MW * 16, img = g.getImageData(0, 0, W, MH * 16), dd = img.data, col = {}, C = (h) => col[h] || (col[h] = rgb(h));
   const put = (o, c) => { const v = C(c); dd[o] = v[0]; dd[o + 1] = v[1]; dd[o + 2] = v[2]; dd[o + 3] = 255; };
   for (let ty = 0; ty < MH; ty++) for (let tx = 0; tx < MW; tx++) {
-    const t = GR[K(tx, ty)], own = FSGG[t];
+    const t0 = GR[K(tx, ty)];
+    const pri = (v) => (v === G.FSG_ROOTG ? 2 : v === G.FSG_SHADE ? 1 : v === G.GRASS || v === G.DGRASS ? 0 : -9), p0 = pri(t0);   // 草＜樹蔭＜樹根地：交界照雜訊咬進低的那一邊，不是方塊
+    const edge = p0 >= 0 && DIRS.some(([dx, dy]) => inb(tx + dx, ty + dy) && pri(GR[K(tx + dx, ty + dy)]) > p0);
     for (let j = 0; j < 16; j++) for (let i = 0; i < 16; i++) {
       const px = tx * 16 + i, py = ty * 16 + j, o = (py * W + px) * 4;
+      let t = t0;
+      if (edge) for (const [dx, dy] of DIRS) { const tn = inb(tx + dx, ty + dy) ? GR[K(tx + dx, ty + dy)] : t0; if (pri(tn) <= pri(t)) continue; const d = dy < 0 ? j : dy > 0 ? 15 - j : dx < 0 ? i : 15 - i, a = dy ? px : py; if (d < vnoise(a / 11, dy ? ty * 2 + dy : tx * 2 + dx + 500, 3417) * 22 - 4) t = tn; }
+      const own = FSGG[t];
       if (t === G.FSG_SHADE) {   // 樹蔭：暗綠，光從葉縫漏下來是金斑；秋天整片金黃落葉
         const pal = FSG_SH[SEASON], n = vnoise(px / 5, py / 5, 3401), sp = vnoise(px / 9 + 3, py / 9, 3402);
         let q = n < .3 ? 0 : n < .55 ? 1 : n < .8 ? 2 : 3;
@@ -413,7 +418,7 @@ const FSG_ICON = {
 for (const id in FSG_ICON) ICON_FIX[id] = () => fixPX(FSG_ICON[id][0], FSG_ICON[id][1]);
 
 /* ---------- 畫面特效：神木的樹冠罩在上頭（人走到底下就淡）、秋天飄金葉、清早坡上的薄霧 ---------- */
-const FSG_CROWN = { cx: 96, cy: 9, rx: 17, ry: 11 };
+const FSG_CROWN = { cx: 96, cy: 8, rx: 17, ry: 9 };   // 下緣停在樹幹腰上，樹根、樹洞露出來
 const fsgUnderCrown = (x, y) => ((x + .5 - FSG_CROWN.cx) / FSG_CROWN.rx) ** 2 + ((y + .5 - FSG_CROWN.cy) / FSG_CROWN.ry) ** 2 < 1;
 const FSG_CROWNC = {};
 function fsgCrownCanvas() {
@@ -427,10 +432,10 @@ function fsgCrownCanvas() {
     let q = r > .94 ? 0 : v > .78 ? 3 : v > .52 ? 2 : v > .3 ? 1 : 0;
     g.fillStyle = LV[q]; g.fillRect(x, y, 1, 1);
   }
-  // 枝：從樹幹往外的幾條大枝（冬天只剩這些）
+  // 枝：從樹幹往外的幾條大枝（冬天只剩這些；有葉子時不畫，零星的枝段看起來像磚）
   const trunkX = cx, trunkY = H - 4;
   for (let i = 0; i < 11; i++) { const a = -Math.PI * (.12 + .76 * i / 10), len = (.75 + h2(i, 0, 3473) * .25), ex = cx + Math.cos(a) * rx * len, ey = cy + Math.sin(a) * ry * len * 1.3 + ry * .3;
-    const n = 40; for (let s = 0; s <= n; s++) { const x = trunkX + (ex - trunkX) * s / n, y = trunkY + (ey - trunkY) * s / n - Math.sin(s / n * Math.PI) * 6; if (LV && s > 10 && h2(x | 0, y | 0, 3474) > .25) continue; g.fillStyle = s < 14 ? '#3a2a1a' : '#5a4434'; g.fillRect(x | 0, y | 0, s < 14 ? 3 : 2, 2); } }
+    const n = 40; for (let s = 0; s <= n; s++) { const x = trunkX + (ex - trunkX) * s / n, y = trunkY + (ey - trunkY) * s / n - Math.sin(s / n * Math.PI) * 6; if (LV) continue; g.fillStyle = s < 14 ? '#3a2a1a' : '#5a4434'; g.fillRect(x | 0, y | 0, s < 14 ? 3 : 2, 2); } }
   // 布條與小鈴：滿樹都是，下緣最多
   for (let i = 0; i < 70; i++) { const x = (cx + (h2(i, 1, 3475) - .5) * 2 * rx * .85) | 0, y = (cy + ry * (.15 + h2(i, 2, 3475) * .7)) | 0, dx = (x - cx) / rx, dy = (y - cy) / ry;   // 布條與小鈴：掛在下半圈
     if (dx * dx + dy * dy > .8) continue;
