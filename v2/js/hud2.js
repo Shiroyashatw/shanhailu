@@ -110,3 +110,65 @@ function btnDress(b) {
   ms0(); const b = $('a-mount'); if (!b.querySelector('small')) return;
   b.dataset.n = b.textContent.replace(/V$/, ''); btnDress(b);
 }; }
+
+/* ---------- 左下訊息列（V2-7D）：三級、連續一樣的合併「×2」、一次進來很多行只留最要緊的三行 ----------
+ * 要緊（bad、good、crime：受傷、拿到、失去、被發現）｜一般（npc、sys、沒分類的）｜背景（bg：撞到擺設的說明、腳下有什麼；泡泡已經講過了）。
+ * 收著時：背景的只在它是最新一行時出現；同一批（log 同一下進來的，game.js LOG_BATCH）超過三行只留最要緊的三行，其餘按 L 看紀錄。
+ * 放不下的舊行整行拿掉，不切半行。紀錄（展開）照全部，只合併連續一樣的。 */
+const LOG_LV = (c) => (/^(bad|good|crime)$/.test(c) ? 2 : c === 'bg' ? 0 : 1);
+function logRows(arr) {
+  const out = [];
+  for (const m of arr) { const r = out[out.length - 1]; if (r && r.t === m.t && r.c === m.c) { r.n++; r.m = m; } else out.push({ t: m.t, c: m.c, n: 1, m }); }
+  return out;
+}
+const logLine = (r) => (r.c === 'npc' ? sayPages(r.t).map(t => hl(t, r.c)).join('<br>') : hl(r.t, r.c)) + (r.n > 1 ? `<b class="x2">×${r.n}</b>` : '');   // 人說的話一句一行（act.js sayPages）
+UI.log = () => {
+  if (!S) return; const open = logEl.classList.contains('open');
+  let rows = logRows(S.log.slice(open ? -90 : -40)), more = 0;
+  if (!open && rows.length) {
+    const b = LOG_BATCH.get(rows[rows.length - 1].m); let i = rows.length;
+    while (b && i > 0 && LOG_BATCH.get(rows[i - 1].m) === b) i--;
+    const bat = rows.slice(i);
+    if (bat.length > 3) {
+      const keep = new Set(bat.map((r, k) => [r, k]).sort((x, y) => LOG_LV(y[0].c) - LOG_LV(x[0].c) || y[1] - x[1]).slice(0, 3).map(x => x[0]));
+      more = bat.length - 3; rows = rows.slice(0, i).concat(bat.filter(r => keep.has(r)));
+    }
+    rows = rows.filter((r, k) => r.c !== 'bg' || k === rows.length - 1).slice(-6);
+  }
+  const old = open ? 0 : rows.length - 3;
+  logEl.innerHTML = rows.map((r, k) => (more && k === Math.max(0, rows.length - 3) ? `<p class="more">（這一下還有 ${more} 行，按 L 看紀錄）</p>` : '') + `<p class="${r.c}${k < old ? ' old' : ''}"${open ? ` title="${esc(r.t)}"` : ''}>${logLine(r)}</p>`).join('');
+  if (open) { shPlace(); logEl.scrollTop = logEl.scrollHeight; return; }
+  if (logEl.style.maxHeight) shPlace();   // 剛收起來：照原本的位置排回去
+  const top = logEl.getBoundingClientRect().top + 4;   // 放不下：最舊的整行拿掉
+  while (logEl.children.length > 1 && logEl.firstElementChild.getBoundingClientRect().top < top) logEl.firstElementChild.remove();
+};
+
+/* ---------- 正上方的橫幅（panel_fac.js facBanner）：同一句還掛著就不再出；進鎮的城況只留最新一條（換了圖，上一個鎮的不再掛著）（7D） ---------- */
+{ const fb0 = facBanner; facBanner = function (text, kind) {
+  const box = $('facban');
+  if (box) {
+    const same = [...box.children].find(el => el._t === text && !el.classList.contains('out')); if (same) return same;
+    if (kind === 'town') for (const el of [...box.children]) if (el.classList.contains('town')) el.remove();
+  }
+  const el = fb0(text, kind); el._t = text; return el;
+}; }
+
+/* ---------- 右欄的委託（panel_quest.js renderQuestHUD） ---------- */
+// 一列指上去（或 Tab 到）：誰給的、去哪、做什麼、給什麼（當面給的委託不上榜，只看得到這裡；7D）
+const qhFoe = (id) => ((typeof FOE !== 'undefined' && FOE[id]) || SHL_DATA.ENEMIES[id] || { name: '目標' }).name;
+TIPS.qh = (id) => {
+  const q = S.quests.find(x => String(x.id) === id); if (!q) return null;
+  const what = (q.kind === 'collect' ? '收' + (ITEMS[q.item] ? ITEMS[q.item].n : q.item) : q.kind === 'deliver' ? '送包裹' : q.kind === 'clear' ? '清掉裡頭的' + qhFoe(q.enemy) : q.enemy ? '打' + qhFoe(q.enemy) : Q_KIND[q.kind] || '委託') + ` ${questHave(q)}／${q.need}`;
+  return { t: q.title, rows: [['誰給的', q.giver && DEF[q.giver] ? `${DEF[q.giver].n}（${townName(qTown(q))}）` : `${townName(qTown(q))}的委託榜`], ['去哪', questWhere(q)], ['做什麼', what],
+    ['給什麼', questReward(q) + ' 兩' + (q.deposit ? `，押金 ${q.deposit} 兩一起退` : '')], ['期限', questDueText(q)]],
+    fix: questReady(q) ? `可以交了：回去找${q.giver && DEF[q.giver] ? DEF[q.giver].n : '委託榜'}。` : '' };
+};
+
+/* ---------- 右下動作鈕：眼下不能用的變暗，提示框寫原因（7D）；按了照舊由各自的函式說那句話。只列查得到的 ---------- */
+const BTN_WHY = {
+  explore: () => (typeof jwWhy === 'function' ? jwWhy() : ''),   // jianwen.js
+  rest: () => (S.over || S.arrest || !inTown(P.x, P.y) || (typeof inCell === 'function' && inCell()) ? '' : dangerNear() ? '附近有敵人，沒辦法休息。' : '')   // 鎮外是露宿選單（camp.js 自己說行不行）、牢裡照樣能睡
+};
+function btnState() { for (const a in BTN_WHY) { const b = document.querySelector(`#bar [data-a="${a}"]`); if (!b) continue; const w = S ? BTN_WHY[a]() : ''; b.classList.toggle('no', !!w); b.dataset.why = w; } }
+{ const tb0 = TIPS.btn; TIPS.btn = (a) => { const r = tb0(a), b = document.querySelector(`#bar [data-a="${a}"]`); if (r && b && b.dataset.why) r.rows = [['不能用', b.dataset.why]]; return r; }; }
+{ const rh1 = refreshHUD; refreshHUD = function () { rh1(); btnState(); }; }

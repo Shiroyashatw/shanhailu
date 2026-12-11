@@ -125,7 +125,7 @@ function hintText() {
     const x = P.x + dx, y = P.y + dy; if (!inb(x, y)) continue;
     const e = entAt(x, y), k = K(x, y);
     if (e) { if (!isHostile(e) && !e.follow) front.push(`${eName(e)}（${e.st === 's' ? '睡著了' : e.down ? '倒在地上' : '交談'}）`); continue; }
-    const h = objHint(k); if (h && (!h.off || h.need) && h.how !== '站上去按 F') front.push(`${ODEF[OB[wideRoot(k)]].n}（${h.need ? NEED_MK(h.need) : h.act}）`);
+    const h = objHint(k); if (h && (!h.off || h.need) && h.how !== '站上去按 F') front.push(`${ODEF[OB[wideRoot(k)]].n}（${h.act}${h.need ? '：' + NEED_MK(h.need) : ''}）`);   // 做什麼也寫：「樹（撿柴：附近有敵人…）」才看得出是哪件事做不了（7D）
     else if (!h && typeof fishWaterAt === 'function' && fishWaterAt(x, y) && fishSpotAt(x, y, dx, dy)) { const w = fishWhy(); front.push(`魚影（${w && w !== '-' ? NEED_MK(fishNeed()) : '釣魚'}）`); }
   }
   const pk = fRest ? 'G' : 'F';

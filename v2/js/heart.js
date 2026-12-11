@@ -45,10 +45,19 @@ function htHint(def) {
   return c.H.hint || (w.give ? `${ITEMS[w.give].n} ${countItem(w.give)}/${n}` : w.kill ? `${FOE[w.kill].name} ${c.s.k || 0}/${n}` : w.tell ? '帶話給' + DEF[w.tell].n : '去' + MAPS[w.at[0]].name + '看一眼');
 }
 const heartMark = (e) => e.k === 'npc' && !e.dead && (HEART[e.def] ? htOpen(e) || htReady(e.def) : false) || (e.k === 'npc' && !!htTellFor(e.def));   // 頭上的小紅心（act.js actMarks）
+// 右欄一列指上去：誰的心事、去哪、做什麼、給什麼（7D）
+TIPS.ht = (k) => {
+  const c = htCur(k); if (!c || !c.s) return null; const w = c.H.want, g = c.H.gift || {}, n = w.n || 1;
+  const what = w.give ? `交給他 ${ITEMS[w.give].n} ×${n}（身上 ${countItem(w.give)}）` : w.kill ? `打 ${FOE[w.kill].name} ×${n}（${c.s.k || 0}／${n}）` : w.tell ? '帶話給' + DEF[w.tell].n : w.at ? '去' + MAPS[w.at[0]].name + '看一眼' : htHint(k);
+  const gift = [g.gold ? g.gold + ' 兩' : '', g.item ? `${ITEMS[g.item[0]].n} ×${g.item[1] || 1}` : ''].filter(Boolean).join('、');
+  return { t: c.H.t, rows: [['誰的', DEF[k].n + (DEF[k].role ? '・' + DEF[k].role : '')], ['去哪', w.at ? MAPS[w.at[0]].name : w.tell ? '找' + DEF[w.tell].n : w.give ? '東西帶齊回去找他' : '在外頭打'],
+    ['做什麼', what], ['給什麼', (gift ? gift + '，' : '') + '交情加深']], fix: htReady(k) ? '可以回報了：回去找' + DEF[k].n + '。' : '' };
+};
+{ const q = $('qhud'); q.addEventListener('focusin', (ev) => { const el = ev.target.closest('[data-tip]'); if (el) stipShow(el); }); q.addEventListener('focusout', () => stipHide()); }   // 鍵盤 Tab 到右欄一列也出說明
 // 右欄：委託下面接著列（panel_quest.js renderQuestHUD）
 function heartHUD() {
   const L = Object.keys(htS()).filter(k => htCur(k) && htCur(k).s);
-  return (L.length ? '<div class="qhh">心事</div>' : '') + L.map(k => `<div class="qh ht${htReady(k) ? ' ok' : ''}"><span>${trkBox(trkHGo(k) ? 'h' + k : null)}${esc(DEF[k].n)}：${esc(htCur(k).H.t)}</span><b>${esc(htHint(k) + trkAway(trkHGo(k)))}</b></div>`).join('');
+  return (L.length ? '<div class="qhh">心事</div>' : '') + L.map(k => `<div class="qh ht${htReady(k) ? ' ok' : ''}" tabindex="0"${tipAt('ht:' + k)}><span>${trkBox(trkHGo(k) ? 'h' + k : null)}${esc(DEF[k].n)}：${esc(htCur(k).H.t)}</span><b>${esc(htHint(k) + trkAway(trkHGo(k)))}</b></div>`).join('');
 }
 
 /* ---------- 頭上的選項 ---------- */

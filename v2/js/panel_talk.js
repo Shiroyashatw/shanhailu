@@ -60,7 +60,7 @@ function talkCardWho(e) {
   const st = [doing, tp && (SHL_DATA.FOLK.TEMPER[tp] || tp)].filter(Boolean).join('・'), fv = favorRow(e), rl = e.k === 'ani' ? '' : eRole(e);
   const n = clamp(Math.floor((e.aff || 0) / 20), 0, 5), d = /<b class="(up|dn)">([^<]+)<\/b>/.exec(fv);   // 這次見面以來的變化（+1）也掛在抬頭上
   const hearts = e.k === 'mon' ? '' : `<span class="hearts" aria-label="好感 ${Math.round(e.aff || 0)}">${'♥'.repeat(n)}<i>${'♥'.repeat(5 - n)}</i></span>${(e.aff || 0) <= -20 ? '<em class="bad">反感</em>' : ''}${d ? `<span class="fd ${d[1]}">${d[2]}</span>` : ''}`;
-  return `<div class="rgh" tabindex="0"><b>${esc(eName(e))}</b>${rl ? `<span>・${esc(rl)}</span>` : ''}${hearts}</div>`
+  return `<div class="rgh" tabindex="0"><b>${esc(eName(e))}</b>${rl && rl !== eName(e) ? `<span>・${esc(rl)}</span>` : ''}${hearts}</div>`
     + `<div class="rgc">${af ? `<div class="af">${esc(af)}</div>` : ''}${fv}${st ? `<div class="st">${esc(st)}</div>` : ''}</div>`;
 }
 // 開口第一句：固定角色抽舊版 greet、路人照 talkLine，再照灰窯鎮的好感換招呼或加稱呼（favor.js）；被通緝或名聲太差時照 talkLine

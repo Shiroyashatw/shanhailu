@@ -152,7 +152,7 @@ const TIPS = {
 function statTip(key) {
   if (!S || !P) return ''; const [k, a] = String(key).split(':'), f = TIPS[k], r = f && f(a); if (!r) return '';
   const row = (h, v) => v ? `<div><span>${h}</span>${esc(v)}</div>` : '';
-  return `${r.who ? `<small>${esc(r.who)}</small>` : ''}<b>${esc(r.t)}</b>${row('是什麼', r.what)}${row('影響', r.now)}${row('還剩', r.left)}${row('解除', r.fix)}`;
+  return `${r.who ? `<small>${esc(r.who)}</small>` : ''}<b>${esc(r.t)}</b>${row('是什麼', r.what)}${(r.rows || []).map(([h, v]) => row(h, v)).join('')}${row('影響', r.now)}${row('還剩', r.left)}${row('解除', r.fix)}`;
 }
 const stipEl = $('stip'); let STIP = null;
 function stipShow(el) {

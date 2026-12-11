@@ -26,7 +26,8 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 .rg .hb.danger .lb b, .rg .hb.crime .lb b, .rg.red .hb .lb b { color: #ff9a8c; }
 .rg .hb:disabled .lb b { color: #8d9b9e; } .rg .hb:disabled .lb small { color: #e0a080; }
 .rg .hb:hover .lb, .rg .hb:focus-visible .lb, .rg .hb.on .lb { display: block; }
-.rg.alt .hb .lb { display: block; padding: 1px 6px 2px; } .rg.alt .hb .lb small { display: none; }
+.rg.alt .hb .lb, .rg .hb.new .lb { display: block; padding: 1px 6px 2px; } .rg.alt .hb .lb small, .rg .hb.new .lb small { display: none; }
+.rg .hb.new:hover .lb small, .rg .hb.new:focus-visible .lb small { display: block; }
 .rg.alt .hb:hover .lb small, .rg.alt .hb:focus-visible .lb small { display: block; }
 .rg.pop .hb { animation: rgPop .12s ease-out backwards; animation-delay: calc(min(var(--i), 8) * 12ms); }
 @keyframes rgPop { from { transform: translate(calc(var(--x) * -1px), calc(var(--y) * -1px)) scale(.3); opacity: 0; } }
@@ -99,7 +100,7 @@ const untag = (s) => String(s || '').replace(/<[^>]+>/g, '');
 function headOpen(def) {
   def.px = P.x; def.py = P.y; def.sub = def.sub || 0; HEAD = def; PICKDIR = 0; stopHold(); tipEl.style.display = 'none'; headRender();
 }
-function headClose() { HEAD = null; hmEl.innerHTML = ''; hmEl.className = ''; hmEl.style.width = hmEl.style.height = ''; }
+function headClose() { if (HEAD && HEAD.kind === 'ent' && S && HEAD._seen) { const f = S.flags.hbSeen || (S.flags.hbSeen = {}); for (const a of HEAD._seen) f[a] = 1; } HEAD = null; hmEl.innerHTML = ''; hmEl.className = ''; hmEl.style.width = hmEl.style.height = ''; }
 function headRows() { return HEAD.kind === 'obj' ? [HEAD.opts] : HEAD.rows(); }
 function headRender() {
   if (!HEAD) return headClose();
@@ -159,7 +160,8 @@ function hbHTML(o, i, e, p, k, dup) {
   if (!lb.includes(name) || /？/.test(lb)) ds = lb + (ds ? '・' + ds : '');   // 「住一晚」補在說明前面；「打聽傳聞」已經有「傳聞」就不重複
   const on = (o.act === 'crime' && (HEAD.sub === 1 || HEAD.sub === 2)) || (o.act === 'ties' && HEAD.sub === 3) || (o.act === 'attack' && HEAD.atk);
   const L = HEAD._lay, ox = p.x - L.x0, oy = p.y - L.y0;
-  return `<button class="hb ${o.cls || ''}${on ? ' on' : ''}" type="button" data-act="${o.act}"${o.arg !== undefined ? ` data-arg="${o.arg}"` : ''} data-tip="${esc(ds.startsWith(lb) ? ds : lb + (ds ? '・' + ds : ''))}"`
+  const nw = !(S.flags.hbSeen || {})[o.act]; if (nw) (HEAD._seen || (HEAD._seen = new Set())).add(o.act);   // 頭一回見到的鈕直接帶字（收起來才記成見過，7D）
+  return `<button class="hb ${o.cls || ''}${on ? ' on' : ''}${nw ? ' new' : ''}" type="button" data-act="${o.act}"${o.arg !== undefined ? ` data-arg="${o.arg}"` : ''} data-tip="${esc(ds.startsWith(lb) ? ds : lb + (ds ? '・' + ds : ''))}"`
     + ` aria-label="${esc(name + (ds ? '・' + ds : ''))}" style="left:${ox - 22}px;top:${oy - 22}px;--c:${p.c};--s:${p.s};--x:${p.x};--y:${p.y};--i:${k}"${o.dis ? ' disabled' : ''}>`
     + `<img src="${icoURL(hbIcon(o))}" alt="">${dup ? `<i class="dup" style="--dc:${RG_DUP[Math.min(dup, 4)]}"></i>` : ''}${i >= 0 && i < 10 ? `<kbd>${(i + 1) % 10}</kbd>` : ''}`
     + `<span class="lb"><b>${esc(name)}</b>${ds ? `<small>${esc(ds)}</small>` : ''}</span></button>`;
@@ -370,6 +372,7 @@ function dodge(x, y, w, h, obs, W, H, hOnly) {
 const placeAt = (at, now) => { if (at.length) return scrOf(at[0], at[1]); const p = rpos(at, now); return scrOf(p[0], p[1]); };
 function actPost(now) {
   const W = app.clientWidth, H = app.clientHeight, fit = (v, w, max) => clamp(v, 8, max - w - 8);
+  { const fb = $('facban'); if (fb) fb.style.zIndex = HEAD ? 3 : ''; }   // 跟人說話時橫幅退到對話卡底下，不蓋住他的話（7D）
   if (HEAD) {
     const at = HEAD.kind === 'obj' ? HEAD.at : HEAD.e, [sx, sy, ts] = placeAt(at, now), w = hmEl.offsetWidth, h = hmEl.offsetHeight;
     if (HEAD.kind === 'obj') {   // 物件旁邊：右邊，玩家站右邊或放不下就左邊
@@ -491,7 +494,7 @@ function objBump(x, y) {
   ACT_AT = null;
   if (h && S.log[S.log.length - 1] === l0 && S.t === t0 && !PANEL && !HEAD && !ACT && !S.over && q0 === [SAY_N, FLOATS.length, mapId(), P.x, P.y].join()) log(needLine(ODEF[OB[K(x, y)]].n, h.st || '現在沒有什麼能做的'));   // 看起來能互動的，撞了至少有一句話
   const l1 = S.log[S.log.length - 1];
-  if (l1 !== l0 && S.t === t0 && !PANEL && !HEAD && !ACT) { say([x, y], l1.t, { info: 1 }); if (l0 && l0.t === l1.t) { S.log.pop(); UI.log(); } }   // 連撞同一樣：泡泡照出，日誌不重複記同一句   // 撞了只是說明：照說明泡泡的規矩（只留一個、走開就收）
+  if (l1 !== l0 && S.t === t0 && !PANEL && !HEAD && !ACT) { say([x, y], l1.t, { info: 1 }); if (!l1.c) { l1.c = 'bg'; UI.log(); } if (l0 && l0.t === l1.t) { S.log.pop(); UI.log(); } }   // 連撞同一樣：泡泡照出，日誌不重複記同一句；只是說明的降成背景（訊息列不洗版，hud2.js）   // 撞了只是說明：照說明泡泡的規矩（只留一個、走開就收）
 }
 
 /* ---------- F：互動 ---------- */

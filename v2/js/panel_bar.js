@@ -27,7 +27,11 @@ function shPlace() {
   const x = clamp(W / 2 - w * s / 2, lo, hi - w * s), y = mode === 'up' ? bar.offsetHeight + 12 + SH_HINT : 12;
   ss.left = x + 'px'; ss.bottom = y + 'px'; ss.transform = s < 1 ? `scale(${s})` : '';
   ls.width = Math.min(470, mode === 'side' ? x - SH_GAP - 12 : mode === 'stack' ? room : W - 24) + 'px';
-  ls.bottom = mode === 'side' ? '' : (y + (h + SH_HINT) * s + 4) + 'px';
+  ls.bottom = mode === 'side' ? '' : (y + (h + SH_HINT) * s + 4) + 'px'; ls.maxHeight = '';
+  if (logEl.classList.contains('open')) {   // 按 L 展開的紀錄（7D）：寬約 560、往上長；整個擺在狀態條・技能列的上緣之上，不蓋它們，也不蓋右下的動作鈕
+    const a = app.getBoundingClientRect(), top = Math.min(st.getBoundingClientRect().top, ...[...document.querySelectorAll('#hintbar:not([hidden])')].map(e => e.getBoundingClientRect().top)) - a.top;
+    ls.width = Math.min(560, bar.offsetLeft - 24) + 'px'; ls.bottom = (app.clientHeight - top + 6) + 'px'; ls.maxHeight = Math.max(160, Math.min(520, top - 64)) + 'px';
+  }
 }
 addEventListener('resize', () => { if (S) shPlace(); });
 
@@ -45,7 +49,7 @@ function slotView(s) {
       tip: `<b>${D.n}</b>　<small>${PROF[D.prof].name}・${SK_USE[D.use]}</small>\n${D.d || ''}${D.use === 'field' ? '' : `\n<small>疲累 +${D.fat || 0}・冷卻 ${D.cd || 0} 手・後搖 ${D.hv || 100}</small>`}${why && !cd ? `\n<small style="color:var(--danger)">${why}</small>` : ''}` };
   }
   const n = countItem(s.id), i = invPick(s.id), it = P.inv[i] || { id: s.id }, I = itemOf(it);   // 按下去用的那一疊（game.js invPick：乾淨的、品級低的先用）
-  return { url: itemIconURL(s.id), name: I.n, n, q: qCls(it), tip: `<b>${I.n}</b>　<small>${gradeName(gradeOf(it))}・${TYPE_NAME[I.t] || ''}・身上 ${n}</small>\n${I.desc || itemInfo(I)}\n<small>後搖 ${actW('item')}${I.fu === 'dingpo' ? '・對貼身的敵人' : ''}</small>` };
+  return { url: itemIconURL(s.id), name: I.n, n, q: qCls(it), tip: `<b>${I.n}</b>　<small>${gradeName(gradeOf(it))}・${TYPE_NAME[I.t] || ''}・身上 ${n}</small>\n${I.desc || itemInfo(I)}\n<small>後搖 ${actW('item')}${I.fu === 'dingpo' ? '・對貼身的敵人' : ''}</small>${n ? '' : '\n<small style="color:var(--danger)">身上沒有了：補到貨才能用（拖出技能列就拿掉）</small>'}` };
 }
 const FIXED = {
   z: () => ({ url: hasShield() ? itemIconURL(P.eq.off) : icoURL('a_defend'), name: '防禦', tip: `<b>防禦</b>\n${hasShield() ? '舉盾：受傷大減' : '架開：受傷減半以上'}（到你下次出手前），不會流血、中毒。\n<small>後搖 ${actW('defend')}</small>` }),
@@ -62,6 +66,7 @@ function renderSkillBar() {
   if (!S) return;
   const sl = barSlots(); let h = '';
   for (let i = 0; i < BAR_N; i++) h += cellHTML(sl[i] && slotView(sl[i]), i + 1, i);
+  if (!sl.some(Boolean)) h += '<span class="sk-hint">把背包裡的藥、吃的拖上來，按 1–8 就能用</span>';   // 全空：一行淡字說能放什麼（7D）
   h += '<span class="sk-gap"></span>' + cellHTML(FIXED.z(), 'Z', 'z') + cellHTML(FIXED.x(), 'X', 'x');
   htmlIf($('skills'), h); shPlace();
 }
@@ -77,7 +82,7 @@ function barPut(id, j) {
   const b = P.bar || (P.bar = []), i = b.indexOf(id);
   if (i >= 0) { j = Math.min(j, b.length - 1); [b[i], b[j]] = [b[j], b[i]]; } else if (j < b.length) b[j] = id; else b.push(id);
 }
-function tipFor(i) { if (i === 'z' || i === 'x') return FIXED[i]().tip; const s = barSlots()[+i]; return s ? slotView(s).tip : ''; }
+function tipFor(i) { if (i === 'z' || i === 'x') return FIXED[i]().tip; const s = barSlots()[+i]; return s ? slotView(s).tip : `<b>空格 ${+i + 1}</b>\n打開背包（I），把藥、吃的、符拖到這一格；學會的招式也會自己放上來。`; }
 function showSkTip(b) {
   if (DRAG && DRAG.on) return;
   const t = tipFor(b.dataset.i); if (!t) return hideSkTip();
@@ -109,7 +114,7 @@ function qKey() { if (isBow()) { if (canAct()) { lastAct = performance.now(); sh
 
 const skEl = $('skills'); let lpT = 0, lpDone = false;
 skEl.addEventListener('click', (ev) => { const b = ev.target.closest('.sk'); if (!b || b.classList.contains('empty')) return; b.blur(); if (lpDone) { lpDone = false; return; } const i = b.dataset.i; skillPress(i === 'z' || i === 'x' ? i : +i); });
-skEl.addEventListener('mouseover', (ev) => { const b = ev.target.closest('.sk'); if (b && !b.classList.contains('empty')) showSkTip(b); });
+skEl.addEventListener('mouseover', (ev) => { const b = ev.target.closest('.sk'); if (b) showSkTip(b); });
 skEl.addEventListener('mouseleave', hideSkTip);
 // 手機：長按出說明，放開後不算點
 skEl.addEventListener('pointerdown', (ev) => { if (ev.pointerType === 'mouse') return; const b = ev.target.closest('.sk'); if (!b || b.classList.contains('empty')) return; lpDone = false; clearTimeout(lpT); lpT = setTimeout(() => { lpDone = true; showSkTip(b); }, 450); });

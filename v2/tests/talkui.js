@@ -25,6 +25,7 @@ const SHOT = '/tmp/v2rg'; fs.mkdirSync(SHOT, { recursive: true });
   const shot = async (n) => { await p.waitForTimeout(150); await p.screenshot({ path: `${SHOT}/${n}.png` }); };
   await ev(() => {
     closePanel(); S.ents = S.ents.filter(e => e.k !== 'mon'); S.t = 10 * 1440 + 10 * 60; SHL_TIME._force({ ev: null });
+    S.flags.hbSeen = Object.fromEntries(Object.keys(HB).map(a => [a, 1]));   // 第 37 批 7D：頭一回見到的圓鈕會帶字；這支測的是見過之後的樣子
     window.T = {
       who: (id) => S.ents.find(e => e.def === id),
       skip: () => { while (headWait()) headNext(); },   // 第 31 批 PA：話超過一句要一句一句翻完，圓鈕才出來（等於多按幾下空白）

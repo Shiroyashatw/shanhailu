@@ -55,6 +55,7 @@ function renderQuestHUD() {
   const L = activeQuests();
   htmlIf($('qhud'), (L.length ? '<div class="qhh">委託</div>' : '') + L.map(q => {
     const r = questReady(q), n = questLeft(q), sub = r ? '可交付' : `${questHave(q)}/${q.need}・${n === null ? '長期' : n <= 0 ? '今日截止' : `剩 ${n} 天`}`;
-    return `<div class="qh${r ? ' ok' : ''}">${trkBox(trkQGo(q) ? 'q' + q.id : null)}<span>${esc(q.title)}</span><b>${sub}</b></div>`;
+    return `<div class="qh${r ? ' ok' : ''}" tabindex="0"${tipAt('qh:' + q.id)}>${trkBox(trkQGo(q) ? 'q' + q.id : null)}<span>${esc(q.title)}</span><b>${sub}</b></div>`;
   }).join('') + (typeof heartHUD === 'function' ? heartHUD() : ''));
 }
+

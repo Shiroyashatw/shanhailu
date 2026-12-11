@@ -107,10 +107,13 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .bigmap { display: block; margin: 0 auto; max-width: 100%; image-rendering: pixelated; box-shadow: 0 0 0 1px var(--line); }
 
 /* 左下:訊息 */
-#log { position: absolute; left: 12px; bottom: 12px; width: min(470px, calc(50% - 300px)); max-height: 172px; padding: 8px 12px; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; font: 15px/1.55 var(--f-story); background: linear-gradient(to top, rgba(9, 14, 18, .82), rgba(9, 14, 18, .5)); border-left: 3px solid var(--accent); cursor: pointer; }
+#log { position: absolute; left: 12px; bottom: 12px; width: min(470px, calc(50% - 300px)); max-height: 172px; padding: 8px 12px; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; font: 15px/1.55 var(--f-story); background: rgba(9, 14, 18, .86); border-left: 3px solid var(--accent); cursor: pointer; }   /* 底要夠深：舊行在淺色地面上也讀得到（7D） */
 #log.open { max-height: min(60%, 460px); overflow-y: auto; justify-content: flex-start; background: rgba(9, 14, 18, .94); }
+#log.open p { flex-shrink: 0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }   /* 展開時一句最多兩行，整句在滑鼠提示（7D） */
 #log p { margin: 0; text-shadow: 0 1px 0 #000; }
-#log p.old { opacity: .55; }
+#log p.old { opacity: .72; }
+#log .bg { color: #b3c0c0; font-size: 14px; } #log .x2 { margin-left: 6px; padding: 0 4px; font: 700 11px/16px var(--f-ui); color: #0d141a; background: #c9b98f; border-radius: 3px; vertical-align: 1px; }
+#log p.more { font: 12px/1.6 var(--f-ui); color: var(--muted); }
 #log .good { color: var(--good); } #log .bad { color: var(--danger); } #log .crime { color: var(--crime); } #log .npc { color: var(--npc); } #log .sys { color: var(--accent); }
 /* V2-ZF 文字上色（hl.js）：只有人（暖黃）、地（青綠）兩色；東西提亮，良品以上照品級色。五類全上色太花，製作人說看得吃力，收成這樣（2026-12-10）。
    前面加 #app：面板裡「span 一律灰」那類規則（.stats div span）蓋不掉 */
@@ -126,6 +129,7 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 #tutbox .th small { white-space: nowrap; margin-left: 6px; }   /* 教學框標題長時，人名別一字一行地折（tut.js 的框；樣式補在這裡） */
 #bar button:hover { box-shadow: inset 0 0 0 1px var(--accent), 3px 3px 0 rgba(0, 0, 0, .35); }
 #bar button:active { transform: translate(2px, 2px); box-shadow: inset 0 0 0 1px var(--accent); }
+#bar button.no img { filter: grayscale(1) brightness(.55); } #bar button.no kbd { color: #8d9b9e; }   /* 眼下不能用（hud2.js btnState），提示框寫原因 */
 #bar button.on { background: #5a221d; box-shadow: inset 0 0 0 1px var(--danger), 3px 3px 0 rgba(0, 0, 0, .35); }
 #bar button.ctx { background: #3e3216; box-shadow: inset 0 0 0 1px #e8a860, 3px 3px 0 rgba(0, 0, 0, .35); }   /* 情境鈕：有事才出現，排最左 */
 #bar #a-yield { background: #7a1f19; box-shadow: inset 0 0 0 1px #ff8a7a, 3px 3px 0 rgba(0, 0, 0, .35); display: none; }
@@ -137,7 +141,8 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 @media (pointer: coarse) { #dpad { display: grid; } }
 
 /* 下方技能欄（panel_bar.js）：八格＋防禦、待機；在 #status 那一組的中間 */
-#skills { display: flex; gap: 4px; }
+#skills { position: relative; display: flex; gap: 4px; }
+.sk-hint { position: absolute; left: 174px; top: 20px; transform: translate(-50%, -50%); width: max-content; padding: 2px 9px; font: 12.5px var(--f-ui); color: #b3c0c0; background: rgba(9, 14, 18, .92); border-radius: 3px; pointer-events: none; }   /* 技能列全空時的一行字（panel_bar.js） */
 .sk { position: relative; width: 40px; height: 40px; padding: 0; display: grid; place-items: center; background: color-mix(in srgb, var(--panel) 94%, transparent); border: 2px solid #070b0e; box-shadow: inset 0 0 0 1px var(--line), 3px 3px 0 rgba(0, 0, 0, .35); }
 .sk img { width: 32px; height: 32px; image-rendering: pixelated; }
 .sk kbd { position: absolute; left: 2px; top: 0; font: 700 10px/1.2 var(--f-ui); color: var(--muted); text-shadow: 0 1px 0 #000; }
@@ -145,8 +150,8 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .sk .cd { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(6, 10, 13, .68); font: 700 17px var(--f-ui); color: #fff; }
 .sk small { position: absolute; left: 0; right: 0; bottom: 0; font: 700 9.5px/1.3 var(--f-ui); color: var(--accent); background: rgba(6, 10, 13, .75); }
 .sk.lock img, .sk.none img { filter: grayscale(1) brightness(.55); }
-.sk.empty { background: rgba(13, 20, 26, .45); box-shadow: inset 0 0 0 1px #24343c; cursor: default; }
-.sk.empty kbd { color: #3f5965; text-shadow: none; }
+.sk.empty { background: rgba(13, 20, 26, .8); box-shadow: inset 0 0 0 1px #2c3f48; cursor: default; }   /* 底夠深：後面的地圖不透上來（7D） */
+.sk.empty kbd { color: #6f8790; text-shadow: none; }
 .sk:not(.empty):hover { box-shadow: inset 0 0 0 1px var(--accent), 3px 3px 0 rgba(0, 0, 0, .35); }
 .sk:not(.empty):active { transform: translate(2px, 2px); }
 .sk.on { box-shadow: inset 0 0 0 2px var(--accent), 3px 3px 0 rgba(0, 0, 0, .35); }

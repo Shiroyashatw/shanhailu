@@ -11,7 +11,9 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const mdist = (a, b) => Math.abs(a.x - b.x) + Math.abs(a.y - b.y);
 const DIRS = [[0, -1], [1, 0], [0, 1], [-1, 0]];
 
-function log(t, c) { S.log.push({ t, c: c || '' }); if (S.log.length > 90) S.log.shift(); UI.log(); }
+// 同一下（同一段程式，例如一手、睡一覺）進來的幾行算一批（訊息列只留最要緊的三行，hud2.js）；不存檔
+const LOG_BATCH = new WeakMap(); let LOG_B = 0, LOG_BQ = false;
+function log(t, c) { const m = { t, c: c || '' }; if (!LOG_BQ) { LOG_BQ = true; LOG_B++; queueMicrotask(() => { LOG_BQ = false; }); } LOG_BATCH.set(m, LOG_B); S.log.push(m); if (S.log.length > 90) S.log.shift(); UI.log(); }
 const hour = () => Math.floor(S.t / 60) % 24, day = () => Math.floor(S.t / 1440) + 1;
 const isNight = () => { const h = hour(); return h >= 21 || h < 6; };
 // shortcut: 霧鈴鎮七技能已換成舊版熟練度，賄賂的公式還用 1 級起的刻度，這裡把熟練度每 10 點折成 1 級；換成舊版算式後刪（扒竊、潛行、開鎖已改用 hand.js 的舊版算式，採集用採藥熟練）
@@ -447,7 +449,7 @@ function tryMove(dx, dy, atk) {
   const lt = loadTier(); if (lt) gainProf('fuz', (lt === 1 ? 4 : 6) * STEP_H / 2);   // 舊版：背重趕路每小時 4／6（一步 1 分鐘）
   jiaoStep();
   const here = S.gitems.filter(g => g.x === nx && g.y === ny);
-  if (here.length) log(`地上有${here.map(g => g.id === 'gold' ? `銀子 ${g.n} 兩` : itemName(g)).join('、')}${here.some(g => g.z >= 0) ? '（別人的東西）' : ''}。`);
+  if (here.length) log(`地上有${here.map(g => g.id === 'gold' ? `銀子 ${g.n} 兩` : itemName(g)).join('、')}${here.some(g => g.z >= 0) ? '（別人的東西）' : ''}。`, 'bg');   // 背景：提示列也寫了（hint.js）
   const sm = stepMins(); NPC_HOLD = sm > 2 && !dangerNear() ? sm / 2 - 1 : 0;   // 腳程慢多花的那幾刻：附近沒危險時鎮民不跟著多走（V2-PH）
   passTime(sm, { w: actW('attack'), half: 1 }); NPC_HOLD = 0; mapStepped(); return true;   // 窯口、樓梯（dun.js）
 }
