@@ -49,12 +49,12 @@ const path = require('path');
     ok(poor.includes('銀子不夠') && P.gold === g && countItem('saber') === 1, '店家沒錢還收');
     S.cash.hy_smith = 999; ok(sell(smith, 0) === '' && P.gold > g && S.cash.hy_smith < 999, '店家有錢還不收');
     // 交易面板：選一列、Enter 買一件、買不起變紅、不收變淡
-    P.gold = 20; P.inv = []; addItem('bread', 2); addItem('pot_hp', 1, 1);
+    P.gold = 100; P.inv = []; addItem('bread', 2); addItem('pot_hp', 1, 1);
     go(smith); tradePanel(smith);
     ok(panelEl.querySelectorAll('.gc .br.no').length > 0, '買不起沒變紅');
     const stc = [...panelEl.querySelectorAll('.gc.dim')].find(x => x.querySelector('.mk s')); stc.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
     ok(panelEl.querySelectorAll('.gc.dim').length === 2 && panelEl.querySelector('.gbar').textContent.includes('不收贓'), '不收沒變暗或說明區沒寫不收贓');
-    panelEl.querySelector('[data-arg="b3"]').click();   // 盾 18 兩，買得起
+    panelEl.querySelector('[data-arg="b3"]').click();   // 盾 90 兩（7G 兵甲 ×5），買得起
     const pb = buyPrice(smith, 'buckler'); g = P.gold;
     document.dispatchEvent(new KeyboardEvent('keydown', { code: 'Enter', bubbles: true }));
     ok(P.gold === g - pb && countItem('buckler') === 1, 'Enter 沒買到');

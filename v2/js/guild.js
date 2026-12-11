@@ -106,12 +106,12 @@ function guildMade(id, n) { if (id) (P.made || (P.made = {}))[id] = ((P.made || 
 
 /* ---------- 差事 ---------- */
 const gPrice = (id) => SHL_DATA.BASES[id] ? Math.floor(ITEMS[id].v * 0.6) : SHL_DATA.PRICES[hereTown() === 'zhenxi' ? 'zhenxi' : 'huiyao'][id] || ITEMS[id].v;   // 當地收購價（裝備六成）：在鎮西照鎮西行情（舊版 route.js priceAt 看行會的人在哪個鎮）
-// 報酬（舊版 D.ROUTE.PAY）：供料 round(價 × 數 × 1.4) + 4、稀少材料聲望 +2；訂製 × 1.5 + 4、聲望 +2（本行教的方子 +3）；獵殺照外勤 20 兩 +2；幫工每小時 2 兩、聲望 0.25
+// 報酬（舊版 D.ROUTE.PAY）：供料 round(價 × 數 × 1.4) + 4、稀少材料聲望 +2；訂製 × 1.5 + 4、聲望 +2（本行教的方子 +3）；獵殺照外勤 20 兩 +2；幫工每小時 3 兩（舊版 2 兩；第 37 批：四小時才 8 兩，連一晚通鋪加兩碗湯都不夠）、聲望 0.25
 function jobPay(f, j) {
   if (j.kind === 'supply') return { g: Math.round(gPrice(j.item) * j.n * 1.4) + 4, rep: ((SHL_DATA.ITEMS[j.item] || {}).dl || 0) >= 15 ? 2 : 1 };
   if (j.kind === 'order') { const own = GUILD[f].perks.some(lv => lv.some(p => p.learn && p.learn.some(r => guildRecOut(r) === j.item))); return { g: Math.round(gPrice(j.item) * j.n * 1.5) + 4, rep: own ? 3 : 2 }; }
   if (j.kind === 'kill') return { g: 20, rep: 2 };
-  return { g: 2 * j.n, rep: 0.25 * j.n };
+  return { g: 3 * j.n, rep: 0.25 * j.n };
 }
 function guildRecOut(rid) { for (const sk in CK) { const R = CK[sk].recipes.find(x => x.id === rid); if (R) return craftOut(sk, R); } return null; }
 function jobTitle(j) {

@@ -37,12 +37,13 @@ function buysMult(sh, it) {
   return b.includes(SHL_DATA.ITEM_CLASS[it.id]) ? 1.15 : 0;
 }
 // 賣價：行情 × 品級倍率（舊版 RARITY.mult）× 議價 × 收購倍率；裝備六成；黑攤照渡陰關行情（SHOPS.prices）。
-// 店裡自己也賣的貨，收價不超過買價的八成（舊版 resaleCap；架上是凡品，品級比基本品級高的不受限）。店裡的貨一律是基本品級（大多凡品）
+// 這張圖上哪家店也賣的貨，收價不超過那家買價的八成（舊版 resaleCap 只看這一家；第 37 批擴到同一張圖：甲店便宜賣、乙店高價收，議價口才一高就能在鎮上來回刷）。
+// 架上是凡品，品級比基本品級高的不受限；贓物不是買來的，也不受限。店裡的貨一律是基本品級（大多凡品）
 function sellPrice(e, it) {
   const sh = shopOf(e), m = buysMult(sh, it); if (!m) return 0;
   const eq = SHL_DATA.BASES[it.id], pr = SHOPS[sh].prices, v0 = (!eq && pr && pr[it.id]) || ITEMS[it.id].v;
   let v = Math.floor(v0 * gradeMult(it) * (eq ? 0.6 : 1) * priceBonus() * m * seasonMult(it.id) * SELL_MULTS.reduce((x, f) => x * f(e, it), 1));   // 季節市價買賣同乘（fest.js）；行會的收購加價（guild.js）
-  if (listPrice(sh, it.id) !== null && gradeOf(it) === baseGrade(it.id)) v = Math.min(v, Math.floor(buyPrice(e, it.id) * 0.8));
+  if (gradeOf(it) === baseGrade(it.id) && !it.st) for (const x of [e].concat(S.ents)) { const s = shopOf(x); if (s && !x.dead && listPrice(s, it.id) !== null) v = Math.min(v, Math.floor(buyPrice(x, it.id) * 0.8)); }
   return Math.max(1, v);
 }
 const rejectWord = (sh, it) => (it.st && !SHOPS[sh].fence ? '不收贓' : '不收');

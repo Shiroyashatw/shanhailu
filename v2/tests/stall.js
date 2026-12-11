@@ -40,7 +40,7 @@ const path = require('path');
     // 不是贓物：麵餅不收；金創藥水照舊版 ×1.15×1.3 收（資匪）；本地貨無主包袱 ×1.3、一天最多 60 兩
     addItem('bread', 1); ok(sellPrice(v, P.inv.find(i => i.id === 'bread')) === 0 && rejectWord('heitan_0', P.inv.find(i => i.id === 'bread')) === '不收', '黑攤收了麵餅');
     addItem('pot_hp', 1); const k1 = P.karma, pp = sellPrice(v, P.inv.find(i => i.id === 'pot_hp'));
-    ok(pp === Math.floor(SHL_DATA.PRICES.duyin.pot_hp * b0 * 1.15 * 1.3), '金創藥水的價不對 ' + pp);
+    ok(pp === Math.min(Math.floor(SHL_DATA.PRICES.duyin.pot_hp * b0 * 1.15 * 1.3), Math.floor(buyPrice(who('np_baizhu'), 'pot_hp') * 0.8)), '金創藥水的價不對 ' + pp);   // 同一張圖藥鋪也賣：收價不超過藥鋪買價八成（7G）
     ok(sell(v, P.inv.findIndex(i => i.id === 'pot_hp')) === '' && P.karma < k1, '賣藥給黑攤沒記資匪');
     addItem('road_pack', 30); const pr = sellPrice(v, P.inv.find(i => i.id === 'road_pack'));
     ok(pr === Math.floor(4 * b0 * 1.3), '包袱收價不對 ' + pr);
@@ -55,9 +55,9 @@ const path = require('path');
     ok(row && /^\d+$/.test(row.querySelector('.br').textContent) && !row.classList.contains('dim'), '贓物格沒顯示收價');
     ok(out.note.includes('收贓五成'), '說明條沒寫收贓五成');
     closePanel();
-    // 賣貨：提神湯藥 11 兩 ×2（舊版岔口分店熟面多賣的那一樣）
+    // 賣貨：提神湯藥 ×2（標價 11，7G 加工下限抬過）（舊版岔口分店熟面多賣的那一樣）
     P.gold = 100; g = P.gold; const bp = buyPrice(v, 'pot_ft');
-    ok(bp === Math.max(1, Math.round(11 / b0)) && buy(v, 0, 5) === '' && countItem('pot_ft') === 2 && P.gold === g - bp * 2, '買不到提神湯藥');
+    ok(bp === Math.max(1, Math.round(listPrice(shopOf(v), 'pot_ft') / b0)) && buy(v, 0, 5) === '' && countItem('pot_ft') === 2 && P.gold === g - bp * 2, '買不到提神湯藥');
     // 打開無主包袱：拿到包袱內容表裡的東西
     P.inv = []; addItem('road_pack', 5); const g1 = P.gold, got = [];
     for (let i = 0; i < 5; i++) { useItem(P.inv.findIndex(x => x.id === 'road_pack')); got.push(lastLog()); }
