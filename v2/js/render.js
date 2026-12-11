@@ -87,7 +87,7 @@ function drawMini() {
   mctx.drawImage(MINI_BASE, 0, 0); miniExits(mctx);   // 出口箭頭（maps.js）
   const dn = !outdoors();
   for (const e of S.ents) { if (e.dead || (dn && !VIS[K(e.x, e.y)])) continue; if (e.k === 'mon') { const m = miniMon(e); if (m) { mctx.fillStyle = m[0]; mctx.fillRect(e.x - (m[1] >> 1), e.y - (m[1] >> 1), m[1], m[1]); } continue; } mctx.fillStyle = e.k === 'mon' || e.st === 'h' ? '#ff5a4a' : e.follow ? '#8fd07f' : e.k === 'ani' ? '#f4f0e6' : DEF[e.def].guard ? '#7fb8ff' : '#f6dc6a'; mctx.fillRect(e.x, e.y, 1, 1); }
-  mctx.fillStyle = '#0d141a'; mctx.fillRect(P.x - 1, P.y - 1, 3, 3); mctx.fillStyle = '#fff'; mctx.fillRect(P.x, P.y, 1, 1);
+  mctx.fillStyle = '#0d141a'; mctx.fillRect(P.x - 2, P.y - 2, 5, 5); mctx.fillStyle = '#fff'; mctx.fillRect(P.x - 1, P.y - 1, 3, 3);   // 你：黑框白點，小地圖上一眼找得到
 }
 // 大地圖（V2-UC）：按 M 或點小地圖打開；整張圖放大，標出鎮、各地點、古窯入口與你的位置；地城照小地圖只畫走過的
 function bigMapURL() {
@@ -115,8 +115,10 @@ function bigMapURL() {
   }
   for (const [x, y, col] of oreMiniDots()) { const [cx, cy] = at(x, y), r = Math.max(2, sc * .8); g.fillStyle = '#0d141a'; g.fillRect(cx - r - 1, cy - r - 1, r * 2 + 2, r * 2 + 2); g.fillStyle = col; g.fillRect(cx - r, cy - r, r * 2, r * 2); }   // 看過的礦（art_ore.js）
   if (typeof dynBigMap === 'function' && !dn) dynBigMap(g, at, sc, label);   // 動態地點：聽說過的虛圈、去過的實點（dyn.js）
-  const [px, py] = at(P.x, P.y); g.fillStyle = '#0d141a'; g.fillRect(px - sc, py - sc, sc * 2, sc * 2); g.fillStyle = '#fff'; g.fillRect(px - sc / 2, py - sc / 2, sc, sc);
-  label('你', px, py - sc * 2, 13, '#fff');
+  const [px, py] = at(P.x, P.y), R = Math.max(7, sc * 2);   // 你：白圈加黑邊，遠看也找得到
+  for (const [lw, col] of [[5, '#0d141a'], [2, '#fff']]) { g.lineWidth = lw; g.strokeStyle = col; g.beginPath(); g.arc(px, py, R, 0, 7); g.stroke(); }
+  g.fillStyle = '#0d141a'; g.fillRect(px - sc, py - sc, sc * 2, sc * 2); g.fillStyle = '#fff'; g.fillRect(px - sc / 2, py - sc / 2, sc, sc);
+  label('你', px, py - R - 10, 15, '#fff');
   return c.toDataURL();
 }
 function mapPanel() {

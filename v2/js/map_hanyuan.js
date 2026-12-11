@@ -720,14 +720,14 @@ const HYN_SLED_AT = [108, 38];
 DEF.zb_ge.lines = ['往東是寒淵。東關開了，過關要查。', '義莊在東門外，往北拐。', '寒淵那邊是冰部的地方，他們不收銀子。', '今天出關六個，回來四個。照例。'];   // 東門守兵羅儉：數出關的人
 Object.assign(ODEF[O.ZB_BLOCK], { use() { UI.info('路障', '拒馬挪到了路邊，上頭的木牌還掛著。往寒淵的路開了，木欄那裡玄武兵查過往的人。'); } });
 const hynBarOk = () => countItem('zb_yaopai') > 0 || repOf('xuanwu') >= 10 || (S.hyn && S.hyn.toll === day());
-function hynBarAsk() {
+function hynBarAsk(then) {   // then：交了錢接著動身（第 37 批 7F：不用再走上路口一次）
   const c = HYN.toll;
   UI.choice('東關的木欄', `一個玄武兵橫過長槍：「往寒淵？憑腰牌，或是玄武的熟人。都不是的，交 ${c} 兩過關錢。」`, [
-    ...(P.gold >= c ? [[`交 ${c} 兩（今天來回都算）`, () => { P.gold -= c; hynS().toll = day(); log(`你交了 ${c} 兩過關錢。玄武兵在冊子上記了一筆，抬起了木欄。`, 'sys'); UI.refresh(); }]] : []), [P.gold >= c ? '算了' : `銀兩不足（要 ${c} 兩）`]]);
+    ...(P.gold >= c ? [[`交 ${c} 兩，動身（今天來回都算）`, () => { P.gold -= c; hynS().toll = day(); log(`你交了 ${c} 兩過關錢。玄武兵在冊子上記了一筆，抬起了木欄。`, 'sys'); UI.refresh(); if (then) then(); }]] : []), [P.gold >= c ? '算了' : `銀兩不足（要 ${c} 兩）`]]);
 }
 { const EA0 = exitAsk; exitAsk = function (x, y) {
   const e = exitAt(x, y);
-  if (e && mapId() === 'zhenbei' && e.to === 'hanyuan' && !hynBarOk()) { UI.stopAuto(); return hynBarAsk(); }
+  if (e && mapId() === 'zhenbei' && e.to === 'hanyuan' && !hynBarOk()) { UI.stopAuto(); return hynBarAsk(() => exitGo(e)); }
   return EA0(x, y);
 }; }
 Object.assign(ODEF[O.HYN_BAR], { use() { UI.info('東關的木欄', hynBarOk() ? '木欄抬著。玄武兵看了你一眼，揮手放行。' : `玄武兵守著木欄。過關憑腰牌、玄武軍聲望 10，或交 ${HYN.toll} 兩。`); }, hint() { return hynInfo('看', hynBarOk() ? '放行' : `過關 ${HYN.toll} 兩`); } });

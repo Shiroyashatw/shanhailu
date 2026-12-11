@@ -44,12 +44,11 @@ function gdWhere(go) {
   if (go.a) { for (const k in MAPS) { const a = (MAPS[k].areas || []).find(x => x[0] === go.a); if (a) return { m: k, x: a[1], y: a[2], n: a[0], a: 1 }; } return null; }
   return { m: go.m, x: go.x, y: go.y, n: go.n || '' };
 }
-// 在現在這張圖上標哪一格：同一張圖就是那裡；別張圖標往那邊的出口（不在灰窯原就先標回灰窯原的出口）
+// 在現在這張圖上標哪一格：同一張圖就是那裡；別張圖標該走的那個出口或渡口
 function gdMapAt(go) {
   const w = gdWhere(go); if (!w || !outdoors()) return null;
   if (w.m === mapId()) return [w.x, w.y, w.n];
-  const ex = MAPS[mapId()].exits || [], e = ex.find(x => x.to === w.m) || ex.find(x => x.to === 'wild');
-  return e ? [e.x, e.y, '往' + MAPS[e.to].name + '（' + w.n + '）'] : null;
+  const f = wmFirst(w.m); return f ? [f[0], f[1], f[2] + (w.n && w.n !== MAPS[w.m].name ? '（' + w.n + '）' : '')] : null;   // 隔好幾張圖也指第一步（worldmap.js）
 }
 const gdNearB = (kind) => { const T = townHere(); return (GDATA.NEAR[T ? T.id : 'huiyao'] || GDATA.NEAR.huiyao)[kind]; };
 function gdSetTgt(go) {

@@ -85,10 +85,15 @@ const exitAt = (x, y) => (MAPS[mapId()].exits || []).find(e => e.x === x && e.y 
 // 生成函式叫：出口格放上路口
 function exitPlace(id) { for (const e of MAPS[id].exits || []) OB[K(e.x, e.y)] = O.EXIT; }
 const exitIn = (e) => [clamp(e.x, 1, MW - 2), clamp(e.y, 1, MH - 2)];
+// 那張圖的說明（desc）是照「從正門進去」寫的（路程、方向）：從別的出口過去就不帶，免得說錯路
+function exitDesc(e) {
+  const T = MAPS[e.to], back = (T.exits || []).find(b => b.to === mapId()), at = back && exitIn(back);
+  return T.desc && (!at || !T.entry || mdist({ x: at[0], y: at[1] }, { x: T.entry[0], y: T.entry[1] }) <= 3) ? T.desc + '\n\n' : '';
+}
 function exitAsk(x, y) {
   const e = exitAt(x, y); if (!e) return;
   const T = MAPS[e.to];
-  UI.choice(`往${T.name}`, (T.desc ? T.desc + '\n\n' : '') + `往${T.name}（約 ${e.hours} 小時）。`, [[`動身（約 ${e.hours} 小時）`, () => exitGo(e)], ['留下']]);
+  UI.choice(`往${T.name}`, exitDesc(e) + `往${T.name}（約 ${e.hours} 小時）。`, [[`動身（約 ${e.hours} 小時）`, () => exitGo(e)], ['留下']]);
 }
 function exitGo(e) {
   if (S.over || S.arrest) return;
@@ -106,6 +111,11 @@ function miniExits(g) {
     for (let i = 0; i < 5; i++) g.fillRect(e.x - dx * i, e.y - dy * i, 1, 1);
     for (let i = 1; i <= 2; i++) { g.fillRect(e.x - dx * i + dy * i, e.y - dy * i + dx * i, 1, 1); g.fillRect(e.x - dx * i - dy * i, e.y - dy * i - dx * i, 1, 1); }
   }
+  // 小地圖底下寫出口通哪（第 37 批 7F）：箭頭照出口在哪一邊
+  const el = $('c-exits'), t = MAPS[CUR_MAP].out ? (MAPS[CUR_MAP].exits || []).map(e => `<span>${exitArrow(e)}${MAPS[e.to].name}</span>`).join('') : '';
+  if (el && el.innerHTML !== t) el.innerHTML = t;
 }
+const exitSide = (e) => (e.y <= 0 ? '北' : e.y >= MH - 1 ? '南' : e.x <= 0 ? '西' : '東');
+const exitArrow = (e) => '↑↓←→'['北南西東'.indexOf(exitSide(e))];
 // 每步（game.js tickPlayer）：這張圖自己的規則（腐骨沼的涉水）
 function mapTick(o) { const m = MAPS[mapId()]; if (m.tick) m.tick(o); if (typeof coachSync === 'function') coachSync(); }   // 乘黃車的車把式（map_guandao.js）

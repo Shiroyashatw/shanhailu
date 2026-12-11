@@ -41,6 +41,31 @@ const SHOT = process.env.SHOT_DIR || '/tmp/claude-0/s/256272881378/scratchpad/wm
   await p.evaluate(() => mapPanel(1));
   await p.waitForTimeout(200); await p.screenshot({ path: `${SHOT}/world.png` });
   await p.evaluate(() => { for (const id in S.maps) if (S.maps[id].left === 0 && Object.keys(S.maps[id]).length === 1) delete S.maps[id]; closePanel(); });
+  // 第 37 批 7F：隔好幾張圖也找得到路（出口＋水路），追蹤指第一步；每張有路口的圖來回都通；別的出口過去不帶正門的說明
+  r = await p.evaluate(() => {
+    const o = {}, R = wmRoute('guandao', 'qingqiu'), H = wmRoute('wild', 'heishui');
+    o.gq = R && [R.steps[0].to, R.hours]; o.hs = H && [H.steps.some(s => s.f), H.fare];
+    o.lost = Object.keys(MAPS).filter(id => MAPS[id].out && !['xikou', 'xishan', 'front'].includes(id) && id !== 'wild' && (!wmRoute('wild', id) || !wmRoute(id, 'wild')));
+    gotoMap('guandao', 110, 39); closePanel(); headClose();
+    o.at = gdMapAt({ m: 'qingqiu', x: 10, y: 10, n: '紅葉林' }); o.lair = gdMapAt({ m: 'yangzhai', x: 5, y: 5, n: '殃宅' });
+    gotoMap('yanzhou', 56, 1); o.descBack = exitDesc(MAPS.yanzhou.exits.find(e => e.to === 'qingqiu'));
+    gotoMap('zhenxi', 50, 78); o.descFront = exitDesc(MAPS.zhenxi.exits.find(e => e.to === 'qingqiu'));
+    gotoMap('wild', 80, 50); drawMini(); o.tags = $('c-exits').querySelectorAll('span').length;
+    P.x = 6; P.y = 38; o.hint = hintText();
+    return o; });
+  ok(r.gq && r.gq[0] === 'zhenxi' && r.gq[1] === 15, '官道往青丘該先往鎮西城、15 小時 ' + JSON.stringify(r.gq));
+  ok(r.hs && r.hs[0] && r.hs[1] >= 25, '灰窯原往黑水渡該走水路、要船資 ' + JSON.stringify(r.hs));
+  ok(!r.lost.length, '從灰窯原去不了或回不來：' + r.lost);
+  ok(r.at && r.at[0] === 48 && r.at[1] === 0 && r.at[2].includes('鎮西城'), '官道上追蹤青丘的事該指往鎮西城的路口 ' + JSON.stringify(r.at));
+  ok(r.lair && r.lair[2].includes('鎮西城'), '據點裡的目標該指往據點那張圖的方向 ' + JSON.stringify(r.lair));
+  ok(r.descBack === '' && r.descFront.length > 10, '從炎州往青丘不該帶「往南十二小時」的說明');
+  ok(r.tags === 4, '灰窯原小地圖底下該列四個出口 ' + r.tags);
+  ok(/前面路口：往官道西段/.test(r.hint), '靠近路口時提示列沒講通哪 ' + r.hint);
+  await p.keyboard.press('KeyM'); await p.keyboard.press('Tab'); await p.waitForTimeout(150);
+  await p.evaluate(() => { S.maps.guandao = S.maps.guandao || { left: 0 }; renderPanel(); });
+  if (await p.$('.wm-at[data-arg="guandao"]')) await p.click('.wm-at[data-arg="guandao"]');
+  ok(await p.evaluate(() => /往官道西段：先往官道西段.*全程約 1 小時/.test(panelEl.textContent)), '天下圖點地名沒說怎麼走：' + await p.evaluate(() => panelEl.querySelector('.note').textContent.slice(0, 80)));
+  await p.evaluate(() => { closePanel(); for (const id in S.maps) if (!S.maps[id].ents) delete S.maps[id]; });
   for (const m of F.concat(errs)) console.log('FAIL ' + m);
   console.log(F.length + errs.length ? '失敗：' + (F.length + errs.length) : 'worldmap 全過');
   await b.close(); process.exit(F.length + errs.length ? 1 : 0);

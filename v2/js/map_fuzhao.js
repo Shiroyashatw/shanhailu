@@ -75,7 +75,7 @@ Object.assign(ODEF[O.SNAG], {
   use(x, y) { gatherWood(x, y); },   // 撞上去直接撿（跑條，act.js）
   hint() { return { how: '撞上去', act: '撿柴', t: SHL_DATA.CAMP.GATHER.h + ' 小時', st: '', off: false }; }
 });
-ODEF[O.EXIT].hint = (k, x, y) => { const e = exitAt(x, y); return e && { how: '走上去', act: `往${MAPS[e.to].name}（約 ${e.hours} 小時）`, t: '', st: '', off: false }; };
+ODEF[O.EXIT].hint = (k, x, y) => { const e = exitAt(x, y); return e && { how: '走上去', act: `往${MAPS[e.to].name}・約 ${e.hours} 小時`, t: '', st: '', off: false }; };
 
 /* ---------- 生成 ---------- */
 function buildFuzhao() {

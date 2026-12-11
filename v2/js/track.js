@@ -17,6 +17,13 @@ function trkTop(out) {
 // 委託要指哪裡：做好了回去交（私人的找交代的人，榜上的回榜）；送貨、討伐、清剿去那裡（guide.js gdQuestGo）
 const trkQGo = (q) => (feelReady(q) ? (q.giver && DEF[q.giver] ? { who: q.giver } : { b: Q_BOARD[qTown(q)] || 'hy_board' }) : gdQuestGo(q));
 
+// 心事（heart.js）要指哪裡：做好了回去找他、帶話找那個人、看一眼去那個地方；要東西、要打的不指（第 37 批 7F）
+const trkHGo = (k) => { const c = typeof htCur === 'function' && htCur(k); if (!c || !c.s) return null; const w = c.H.want;
+  return htReady(k) ? { who: k } : w.tell ? { who: w.tell } : w.at && !c.s.ok ? { m: w.at[0], x: w.at[1], y: w.at[2], n: MAPS[w.at[0]] ? MAPS[w.at[0]].name : '' } : null; };
+
+// 目的地在別張圖：右欄多寫一句先往哪走（guide.js gdMapAt）
+const trkAway = (go) => { const w = go && gdWhere(go), a = w && w.m !== mapId() && gdMapAt(go); return a ? `・${a[2]}` : ''; };
+
 /* ---------- 要到某個地方的事：每一件一列 { k, text, go, ic } ---------- */
 const TRK_LEAD = [
   // 路上的事：護送迷路的藥農、押逃兵（dyn.js）
@@ -48,7 +55,7 @@ function trkLeads() {
 }; }
 // 手上的委託不在了：那一勾清掉
 { const rh0 = refreshHUD; refreshHUD = function () {
-  if (S && P && S.trk) for (const k in S.trk) if (k[0] === 'q' && !activeQuests().some(q => 'q' + q.id === k)) delete S.trk[k];
+  if (S && P && S.trk) for (const k in S.trk) if ((k[0] === 'q' && !activeQuests().some(q => 'q' + q.id === k)) || (k[0] === 'h' && !trkHGo(k.slice(1)))) delete S.trk[k];
   return rh0.apply(this, arguments);
 }; }
 
@@ -59,6 +66,7 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 button.trk { cursor: pointer; } button.trk:hover { border-color: var(--accent); }
 .trk.on { border-color: #ffd84a; } .trk.on::after { content: ''; position: absolute; left: 4px; top: 1px; width: 3px; height: 7px; border: solid #ffd84a; border-width: 0 2px 2px 0; transform: rotate(45deg); }
 i.trk { border-color: transparent; background: none; }
+.qh.ht .trk { display: inline-block; vertical-align: -2px; margin-right: 4px; }
 .qh .trk { width: 12px; height: 12px; align-self: center; } .qh .trk.on::after { left: 3px; top: 0; } .qh .trk + span { flex: 1 1 auto; }
 .gn-q { font-style: normal; margin-left: 5px; color: var(--muted); font-weight: 500; cursor: help; }
 </style>`);

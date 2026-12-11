@@ -61,8 +61,12 @@ cv.addEventListener('pointerdown', (ev) => {
   if (d === 0) { pickup(); return; }
   if (d === 1) { if (!playerBusy(performance.now())) doMove([tx - P.x, ty - P.y], ev.shiftKey); return; }
   if (!outdoors() && !SEEN[K(tx, ty)]) { log('那裡還沒去過。'); return; }
-  const path = findPath(null, P.x, P.y, tx, ty, 6000);
-  if (!path) { log('走不到那裡。'); return; }
+  let path = findPath(null, P.x, P.y, tx, ty, MW * MH);
+  if (!path) {   // 走不到：走到離那裡最近、走得到的一格，並說為什麼（第 37 批 7F）
+    const n = nearReach(tx, ty); path = n && findPath(null, P.x, P.y, n[0], n[1], MW * MH);
+    const k = K(tx, ty), o = OB[k], why = GR[k] === G.WATER || GR[k] === G.DEEP ? '那裡是水' : o === O.DOOR ? '那扇門關著' : o && ODEF[o] && ODEF[o].n && !passable(tx, ty) ? `那裡是${ODEF[o].n}` : '那裡沒有路通過去';
+    log(path && path.length ? `${why}，先走到最近的地方。` : `${why}，走不到。`); if (!path || !path.length) return;
+  }
   auto = { path, danger: dangerNear(), wait: 0 };
 });
 cv.addEventListener('pointermove', (ev) => {
@@ -104,13 +108,24 @@ addEventListener('resize', resize);
 document.addEventListener('visibilitychange', () => { if (document.hidden && S) save(); });
 addEventListener('pagehide', () => { if (S) save(); });
 
+// 從你這裡走得到的格子裡，離 (tx, ty) 最近的一格（直線距離，一樣近挑路短的）
+function nearReach(tx, ty) {
+  const seen = new Set([K(P.x, P.y)]), q = [[P.x, P.y]]; let best = null, bd = 1e9;
+  for (let i = 0; i < q.length; i++) { const [x, y] = q[i], d = Math.abs(x - tx) + Math.abs(y - ty); if (d < bd) { bd = d; best = q[i]; }
+    for (const [dx, dy] of DIRS) { const nx = x + dx, ny = y + dy, k = K(nx, ny); if (!seen.has(k) && passable(nx, ny) && (outdoors() || SEEN[k])) { seen.add(k); q.push([nx, ny]); } } }
+  return best;
+}
 function autoStep() {
   const a = auto; if (!a.path.length) { auto = null; return; }
   const nk = a.path[a.path.length - 1], nx = nk % MW, ny = (nk / MW) | 0, dx = nx - P.x, dy = ny - P.y;
   if (Math.abs(dx) + Math.abs(dy) !== 1) { auto = null; return; }
   const last = a.path.length === 1, e = entAt(nx, ny);
-  if (e && !last && !e.follow) { if (++a.wait > 3) { auto = null; return; } waitTurn(); return; }
-  if (!a.danger && dangerNear()) { auto = null; return; }
+  if (e && !last && !e.follow && !a.wait) {   // 有人擋路：繞得過去就繞（多走八步以內）
+    const t = a.path[0]; FP_AVOID = nk; const alt = findPath(null, P.x, P.y, t % MW, (t / MW) | 0, MW * MH); FP_AVOID = -1;
+    if (alt && alt.length && alt.length <= a.path.length + 8) { a.path = alt; a.wait = 1; return; }
+  }
+  if (e && !last && !e.follow) { if (++a.wait > 3) { auto = null; log(`${eName(e)}擋在路上，停下了。`); return; } waitTurn(); return; }
+  if (!a.danger && dangerNear()) { auto = null; log('附近有敵人，停下了。', 'bad'); return; }
   a.path.pop(); const moved = tryMove(dx, dy, false);
   if (auto === a && (!moved || !a.path.length)) auto = null;
 }

@@ -426,7 +426,7 @@ function dsDetour(e) {
 { const EA0 = exitAsk; exitAsk = function (x, y) {
   const e = exitAt(x, y); if (!e || !dsTollExit(e)) return EA0(x, y);
   const T = MAPS[e.to], c = dsTollCost();
-  UI.choice(`往${T.name}`, `${T.desc}\n\n約 ${e.hours} 個時辰，帶夠乾糧。灰礦坡稅卡：每人 ${DSC.toll} 兩，貨物十抽其二，這回要 ${c} 兩。`, [
+  UI.choice(`往${T.name}`, `${exitDesc(e)}約 ${e.hours} 個時辰，帶夠乾糧。灰礦坡稅卡：每人 ${DSC.toll} 兩，貨物十抽其二，這回要 ${c} 兩。`, [
     [P.gold >= c ? `交稅過卡・動身（${c} 兩・約 ${e.hours} 小時）` : `交稅過卡（要 ${c} 兩，不夠）`, P.gold >= c ? () => { P.gold -= c; log(`你在稅卡交了 ${c} 兩。`, 'sys'); exitGo(e); } : null],
     [`繞小路（不交稅・約 ${e.hours + DSC.detour} 小時・有劫匪）`, () => dsDetour(e)]]);
 }; }

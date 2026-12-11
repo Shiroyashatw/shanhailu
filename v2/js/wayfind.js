@@ -11,6 +11,7 @@ function wfList() {
   if (WF_C && k.every((v, i) => v === WF_C[0][i])) return WF_C[1];
   const L = gdNow().filter(x => x.go && trkOn(x.k)).map(x => ({ k: x.k, go: x.go, url: icoURL(x.ic || 'ui_quest') }));
   for (const q of activeQuests()) { const kq = 'q' + q.id, go = trkOn(kq) && !L.some(x => x.k === kq) && trkQGo(q); if (go) L.push({ k: kq, go, url: q.kind === 'collect' || q.kind === 'deliver' || SHL_DATA.ENEMIES[q.enemy] ? qIcon(q) : icoURL('ui_quest') }); }
+  if (typeof htS === 'function') for (const h in htS()) { const go = trkOn('h' + h) && trkHGo(h); if (go) L.push({ k: 'h' + h, go, url: icoURL('ui_quest') }); }   // 勾著的心事
   return (WF_C = [k, L])[1];
 }
 // 這張圖上要標的點：[{ x, y, lift, e, url }]

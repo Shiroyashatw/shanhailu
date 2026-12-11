@@ -24,6 +24,40 @@ function wmFar(max) {
   for (let d = 1; d <= max; d++) { const nx = []; for (const [id, h, via, w] of cur) for (const [to, hh, ww] of adj[id] || []) if (!seen.has(to)) { seen.add(to); const o = [to, h + hh, via || to, w || ww]; nx.push(o); if (d >= 2) out.push({ id: to, hours: o[1], via: o[2], water: o[3] }); } cur = nx; }
   return out;
 }
+// 第 37 批 7F：兩張圖之間怎麼走（出口＋通了的水路，挑最省時的）。回 { hours, fare, steps: [{ from, to, h, fare, e 出口 | f 渡口代號 }] } 或 null
+// 過關錢（出口另外收的）：照現在身上的腰牌、聲望算
+const WM_TOLL = { 'xibei>danhu': () => DH.toll, 'wild>miaoqun': () => DSC.toll, 'miaoqun>wild': () => DSC.toll,
+  'yanzhou>zhennan': () => (znPass() ? 0 : ZNC.toll), 'zhenbei>hanyuan': () => (hynBarOk() ? 0 : HYN.toll) };
+const wmToll = (a, b) => { const f = WM_TOLL[a + '>' + b]; try { return f ? f() || 0 : 0; } catch (err) { return 0; } };
+function wmRoute(from, to) {
+  if (!MAPS[from] || !MAPS[to] || from === to) return null;
+  const adj = {}, add = (a, s) => (adj[a] = adj[a] || []).push(s);
+  for (const id in MAPS) if (MAPS[id].out) for (const e of MAPS[id].exits || []) if (MAPS[e.to] && MAPS[e.to].out) add(id, { from: id, to: e.to, h: e.hours, fare: wmToll(id, e.to), e });
+  if (typeof FERRY_LEGS !== 'undefined') for (const k in FERRY_LEGS) { const [a, b] = k.split('-'), x = FERRY_STOPS[a], y = FERRY_STOPS[b];
+    if (x && y && !x.shut && !y.shut && MAPS[x.map] && MAPS[y.map] && x.map !== y.map) { add(x.map, { from: x.map, to: y.map, h: FERRY_LEGS[k][1], fare: FERRY_LEGS[k][0], f: a, t: b }); add(y.map, { from: y.map, to: x.map, h: FERRY_LEGS[k][1], fare: FERRY_LEGS[k][0], f: b, t: a }); } }
+  const best = { [from]: 0 }, prev = {}, todo = new Set([from]);   // shortcut: 三十來張圖，線性挑最小就夠；圖上百張再換堆積
+  while (todo.size) { let c = null; for (const id of todo) if (c === null || best[id] < best[c]) c = id; todo.delete(c); if (c === to) break;
+    for (const s of adj[c] || []) { const h = best[c] + s.h; if (best[s.to] === undefined || h < best[s.to]) { best[s.to] = h; prev[s.to] = s; todo.add(s.to); } } }
+  if (best[to] === undefined) return null;
+  const steps = []; for (let c = to; c !== from; c = prev[c].from) steps.unshift(prev[c]);
+  return { hours: best[to], fare: steps.reduce((a, s) => a + s.fare, 0), steps };
+}
+// 這一步在這張圖上從哪裡走：[x, y, 說法]
+const wmStepAt = (s) => (s.e ? [s.e.x, s.e.y, '往' + MAPS[s.to].name] : [FERRY_STOPS[s.f].boat[0], FERRY_STOPS[s.f].boat[1], `${FERRY_STOPS[s.f].n}搭船往${FERRY_STOPS[s.t].n}`]);
+// 去 to 那張圖，這張圖上先往哪裡走（guide.js gdMapAt、wayfind.js 的箭頭）
+const wmOuter = (id) => { if (typeof SFL !== 'undefined') for (const k in SFL) if (SFL[k].map === id) return SFL[k].out[0]; return id; };   // 據點裡的人：先到據點門口那張圖
+const wmFirst = (to) => { const r = outdoors() && wmRoute(mapId(), wmOuter(to)); return r ? wmStepAt(r.steps[0]) : null; };
+// 一條路的白話：先往哪、經過哪些地方、多久、要多少錢
+function wmRouteText(r) {
+  const via = r.steps.map(s => (s.f ? '〔船〕' : '') + MAPS[s.to].name).join(' → ');
+  return `先${wmStepAt(r.steps[0])[2]}；${via}。全程約 ${r.hours} 小時${r.fare ? `，路上要 ${r.fare} 兩（${r.steps.filter(s => s.fare).map(s => s.f ? '船資' : '過關錢').filter((t, i, a) => a.indexOf(t) === i).join('、')}）` : '，不用錢'}。`;
+}
+// 最近的鎮（有 town 的圖）：{ id, r }；這張圖就有鎮回 null
+function wmNearTown() {
+  if (!outdoors() || townHere()) return null; let b = null;
+  for (const id in MAPS) if (MAPS[id].out && MAPS[id].town) { const r = wmRoute(mapId(), id); if (r && (!b || r.hours < b.r.hours)) b = { id, r }; }
+  return b;
+}
 function wmGraph() {
   const ids = Object.keys(WM.POS).filter(id => MAPS[id] && MAPS[id].out), raw = [];
   for (const a of ids) for (const e of MAPS[a].exits || []) if (WM.POS[e.to] && !raw.some(l => l[0] === e.to && l[1] === a)) raw.push([a, e.to, `${e.hours} 小時`, 0]);
@@ -35,10 +69,11 @@ function wmGraph() {
   for (const l of raw) if (!links.includes(l) && (wmHeard(l[0]) || wmHeard(l[1])) && (show.has(l[0]) || wmHeard(l[0])) && (show.has(l[1]) || wmHeard(l[1]))) { links.push(l); show.add(l[0]); show.add(l[1]); }
   return { nodes: [...show].map(id => ({ id, x: (WM.POS[id][0] - .6) * 104 + 48, y: WM.POS[id][1] * 66 + 40, been: wmBeen(id) })), links };
 }
-function worldMapURL() {
-  const [c, g] = mkc(700, 480), { nodes, links } = wmGraph(), at = (id) => nodes.find(n => n.id === id);
+function worldMapURL(sel) {
+  const [c, g] = mkc(700, 480), { nodes, links } = wmGraph(), at = (id) => nodes.find(n => n.id === id), r = sel && wmRoute(mapId(), sel);
   g.fillStyle = '#121a21'; g.fillRect(0, 0, 700, 480);
   const txt = (t, x, y, size, col, bold) => { g.font = `${bold ? 700 : 500} ${size}px "Noto Sans TC", sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 3; g.strokeStyle = '#121a21'; g.strokeText(t, x, y); g.fillStyle = col; g.fillText(t, x, y); };
+  if (r) for (const st of r.steps) { const A = at(st.from), B = at(st.to); if (!A || !B) continue; g.strokeStyle = '#ffd84a'; g.lineWidth = 7; g.beginPath(); g.moveTo(A.x, A.y); g.lineTo(B.x, B.y); g.stroke(); }   // 選的那條路：墊在線底下，路程的字照樣看得到
   for (const [a, b, t, dash] of links) {
     const A = at(a), B = at(b); g.strokeStyle = dash ? '#56a3a8' : '#6b5d43'; g.lineWidth = 2; g.setLineDash(dash ? [5, 4] : []);
     g.beginPath(); g.moveTo(A.x, A.y); g.lineTo(B.x, B.y); g.stroke(); g.setLineDash([]);
@@ -48,6 +83,7 @@ function worldMapURL() {
     const col = WM.COL[regionOf(n.id)] || WM.COL.xishan, here = n.id === mapId(), w = 84, h = 26, x = Math.round(n.x - w / 2), y = Math.round(n.y - h / 2);
     g.fillStyle = n.been ? '#222e38' : '#171f26'; g.fillRect(x, y, w, h);
     g.globalAlpha = n.been ? 1 : .45; g.fillStyle = col; g.fillRect(x, y, 4, h); g.strokeStyle = col; g.lineWidth = 1; g.strokeRect(x + .5, y + .5, w - 1, h - 1); g.globalAlpha = 1;
+    if (n.id === sel) { g.strokeStyle = '#ffd84a'; g.lineWidth = 2; g.strokeRect(x - 2, y - 2, w + 4, h + 4); }
     if (here) { g.strokeStyle = '#fff'; g.lineWidth = 2; g.strokeRect(x - 2, y - 2, w + 4, h + 4); txt('你', n.x, y - 10, 12, '#fff', 1); }
     const nm = MAPS[n.id].name; txt(nm.length > 6 ? nm.slice(0, 6) : nm, n.x + 2, n.y, 12, n.been ? '#efe6cf' : '#77828c', n.been);
     wmMarks(n.id).forEach((k, i) => { const cx = x + w - 7 - i * 15, cy = y - 1; g.fillStyle = '#121a21'; g.beginPath(); g.arc(cx, cy, 8, 0, 7); g.fill(); g.fillStyle = k.c; g.beginPath(); g.arc(cx, cy, 6.5, 0, 7); g.fill();
@@ -58,16 +94,40 @@ function worldMapURL() {
   for (const r of regs) { g.fillStyle = WM.COL[r] || WM.COL.xishan; g.fillRect(lx, 462, 10, 10); g.font = '500 12px "Noto Sans TC", sans-serif'; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillStyle = '#b8c0c8'; const t = FAR.NAME[r] || r; g.fillText(t, lx + 14, 468); lx += 24 + g.measureText(t).width; }
   return c.toDataURL();
 }
-// 地圖面板加一頁（原本的在 render.js）：Tab／左右鍵或點頁籤換頁
+// 提示列（hint.js hintText）：離路口八步以內先講這條路通哪
+{ const ht0 = hintText; hintText = function () {
+  const t = ht0(); if (!S || !P || !outdoors() || t.includes('路口')) return t;
+  const e = (MAPS[mapId()].exits || []).find(q => { const d = mdist(P, q); return d > 1 && d <= 8; });
+  return e ? (t ? t + '　｜　' : '') + `${exitArrow(e)} 前面路口：往${MAPS[e.to].name}・約 ${e.hours} 小時` : t;
+}; }
+// 地圖面板加一頁（原本的在 render.js）：Tab／左右鍵或點頁籤換頁；天下那頁點地名看怎麼走
 const _wmMap = mapPanel;
+function wmPick(sel) {   // 天下圖底下那一段：選的地方怎麼走
+  if (!sel) return '點圖上的地名，看從這裡怎麼走。';
+  const nm = MAPS[sel].name; if (sel === mapId()) return `你在${esc(nm)}。`;
+  if (!outdoors()) return `先回到外頭，再看往${esc(nm)}怎麼走。`;
+  const r = wmRoute(mapId(), sel); return r ? `<b>往${esc(nm)}</b>：${esc(wmRouteText(r))}` : `往${esc(nm)}：還不知道怎麼走。`;
+}
+function wmHere() {   // 這一帶那頁底下：出口通哪、最近的鎮
+  if (!outdoors()) return '';
+  const ex = (MAPS[mapId()].exits || []).map(e => `往${MAPS[e.to].name}（${exitSide(e)}邊，約 ${e.hours} 小時）`), t = wmNearTown();
+  return (ex.length ? '出口：' + ex.join('、') + '。' : '這張圖沒有路口，靠渡船進出。') + (t ? `最近的鎮：${MAPS[t.id].town.name}，${wmRouteText(t.r)}` : '') + '<br>';
+}
 mapPanel = function (pg) {
   _wmMap(); if (!PANEL) return;   // 先照原本的開（教學等掛在上面的照跑），再換成有兩頁的
-  openPanel({ pg: pg ? 1 : 0,
+  openPanel({ pg: pg ? 1 : 0, sel: null,
     render() {
-      const w = this.pg;
+      const w = this.pg, G = w && wmGraph();
+      const spots = w ? G.nodes.map(n => `<button class="wm-at" type="button" data-act="sel" data-arg="${n.id}" style="left:${n.x - 44}px;top:${n.y - 15}px" aria-label="${esc(MAPS[n.id].name)}"></button>`).join('') : '';
       return { title: w ? '天下圖' : outdoors() ? '地圖' : '地圖 <small>只畫走過的地方</small>', cls: 'wide map',
-        body: tabsHTML([[0, '這一帶'], [1, '天下']], w) + `<img class="bigmap" src="${w ? worldMapURL() : bigMapURL()}" alt="地圖"><p class="note">${w ? '去過的亮著，聽過的暗著；線上是路程。' + wmGraph().nodes.flatMap(n => wmMarks(n.id)).map(k => `<br>${esc(k.t)}　${esc(k.n)}`).join('') + '<br>' : ''}Tab 換頁，M 或 Esc 關閉。</p>` };
+        body: tabsHTML([[0, '這一帶'], [1, '天下']], w) + (w ? `<div class="wm-box"><img class="bigmap" src="${worldMapURL(this.sel)}" alt="天下圖">${spots}</div>` : `<img class="bigmap" src="${bigMapURL()}" alt="地圖">`)
+          + `<p class="note">${w ? '去過的亮著，聽過的暗著；線上是路程。<br>' + wmPick(this.sel) + G.nodes.flatMap(n => wmMarks(n.id)).map(k => `<br>${esc(k.t)}　${esc(k.n)}`).join('') + '<br>' : wmHere()}Tab 換頁，M 或 Esc 關閉。</p>` };
     },
-    on: { pg(a) { this.pg = +a; } },
+    on: { pg(a) { this.pg = +a; }, sel(a) { this.sel = this.sel === a ? null : a; } },
     key(c) { if (c === 'KeyM') { closePanel(); return true; } if (c === 'Tab' || c === 'ArrowLeft' || c === 'ArrowRight') { this.pg ^= 1; renderPanel(); return true; } return false; } });
 };
+document.head.insertAdjacentHTML('beforeend', `<style>
+.wm-box { position: relative; width: 700px; margin: 0 auto; }
+.wm-at { position: absolute; width: 88px; height: 30px; padding: 0; background: none; border: 0; cursor: pointer; }
+.wm-at:hover, .wm-at:focus-visible { outline: 1px dashed #ffd84a; }
+</style>`);

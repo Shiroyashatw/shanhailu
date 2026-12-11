@@ -28,7 +28,7 @@ const DIR = process.argv[2];
     return { segs: segs().slice(0, 4), oneRow: i.height <= 32 && i.height >= 26 && i.left < 20 && i.top < 20,
       clock: [...c.children].filter(e => e.offsetHeight && e.id !== 'minilab').map(e => e.id), time: /白天 08:00/.test($('c-time').textContent) };
   });
-  assert.deepStrictEqual(r1, { segs: ['t', 'w', 'wxw l' + (await ev(() => SHL_TIME.windAt(S.t).level)), 'd'], oneRow: true, clock: ['c-place', 'mini'], time: true }, '平常日資訊列不對 ' + JSON.stringify(r1));
+  assert.deepStrictEqual(r1, { segs: ['t', 'w', 'wxw l' + (await ev(() => SHL_TIME.windAt(S.t).level)), 'd'], oneRow: true, clock: ['c-place', 'mini', 'c-exits'], time: true }, '平常日資訊列不對 ' + JSON.stringify(r1));
   await shot('day');
 
   // 2. 獸潮＋明天有事：大事紅、明天黃；一列放不下時後面的段只剩圖示，不換行；縮掉的段提示框照樣有字
