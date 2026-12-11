@@ -88,7 +88,7 @@ function facCard(f, p) {
 const facMet = (f) => f === 'dawn' || f === 'star' || repOf(f) > 0 || (f === 'crow' && S.facx && S.facx.nest);
 TIPS.fac = (a) => { const [f, i] = a.split('.'), p = FAC_PERK[f] && FAC_PERK[f][+i]; return p ? { t: `${FAC[f].name} ${p[0]}：${p[2]}`, what: p[3], now: repOf(f) >= p[0] ? '已經到了。' : `還差 ${r2(p[0] - repOf(f))}。` } : null; };
 function facCardHTML(f) {
-  const v = repOf(f), P0 = FAC_PERK[f], top = Math.max(P0[P0.length - 1][0] * 1.2, v * 1.05), pc = (x) => Math.min(100, x / top * 100).toFixed(1);
+  const v = repOf(f), P0 = FAC_PERK[f], top = Math.max((P0.length ? P0[P0.length - 1][0] : 10) * 1.2, v * 1.05), pc = (x) => Math.min(100, x / top * 100).toFixed(1);
   const ticks = P0.map((p, i) => `<span class="tick${v >= p[0] ? ' on' : ''}" style="left:${pc(p[0])}%"${tipAt('fac:' + f + '.' + i)}><img src="${icoURL(p[1])}" alt=""><em>${p[0]}</em></span>`).join('');
   return `<div class="fcard" style="--fc:${FAC_COL[f]}"><img class="fem" src="${icoURL(FAC[f].ic)}" alt="">
 <div><div class="fnm"><b>${FAC[f].name}</b><span>聲望 ${Math.floor(v)}</span></div><div class="fbar"><i style="width:${pc(v)}%"></i>${ticks}</div></div>

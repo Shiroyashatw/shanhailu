@@ -138,6 +138,8 @@ async function shopBuy(p, def, list) {
     ok(await p.evaluate((xy) => fmAt('wild', xy[0], xy[1]).st === 'ripe', plot), '止血草熟了：' + await pst());
     const h0 = await T.count('herb_zx');
     ok(await T.bumpObj(plot), '回藥田撞田收成'); await T.idle(); await T.idle();
+    // 紅霧潮那天田邊可能站著怪（田會說「附近有敵人」）：先打掉再撞一次
+    for (let i = 0; i < 3 && await T.count('herb_zx') === h0 && await p.evaluate(() => dangerNear()); i++) { await T.fight(6, 150, true); await T.esc(); await T.bumpObj(plot); await T.idle(); await T.idle(); }
     ok(await T.count('herb_zx') > h0, `收成止血草 ${h0}→${await T.count('herb_zx')}｜` + await T.lastLog()); await T.shot('farm_harvest');
   }
 
