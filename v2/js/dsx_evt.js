@@ -24,7 +24,7 @@ function dsxEvDeco(list, key) {
   if (key === EVD_KEY && EVD_KS.every(([k, o]) => OB[k] === o)) return;
   for (const [k, o, p, pv] of EVD_KS) if (OB[k] === o) { OB[k] = p; if (pv === undefined) delete OVAR[k]; else OVAR[k] = pv; }
   EVD_KS = []; EVD_KEY = key;
-  for (const [x, y, o, v] of list) { const k = K(x, y); if (OB[k] && OB[k] !== o && !(o === 0 && OB[k] === O.DS_IDOL)) continue; if (entAt(x, y) || (P.x === x && P.y === y)) { EVD_KEY = ''; continue; } EVD_KS.push([k, o, OB[k], OVAR[k]]); OB[k] = o; OVAR[k] = v || 0; }
+  for (const [x, y, o, v] of list) { const k = K(x, y); if (OB[k] && OB[k] !== o && !(o === 0 && OB[k] === O.DS_IDOL)) continue; if ((!ODEF[o] || ODEF[o].b) && (entAt(x, y) || (P.x === x && P.y === y))) { EVD_KEY = ''; continue; }   /* 不擋路的（腳印）有人站著也照擺 */ EVD_KS.push([k, o, OB[k], OVAR[k]]); OB[k] = o; OVAR[k] = v || 0; }
 }
 // 事件裡臨時來的人
 const EVN = {};
@@ -97,9 +97,16 @@ const igTemple = (e) => IG_TP[Math.floor(wr('dsx:ig', e.start, 0) * 3)];
 const igTruth = (e) => { const f = dsxF('truth'); return f !== undefined ? f : Math.floor(wr('dsx:ig', e.start, 1) * 3); };
 // 每天腳印的地方：[圖, x, y]；第二天起神像在那一天的盡頭
 // 擺得下的格子（空地、走得到）：在那張圖上才找得準，不在就照原座標
-function igFree(m, x, y, offRoad) { if (CUR_MAP !== m) return [x, y]; for (let r = 0; r < 5; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) { if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue; const a = x + dx, b = y + dy; const o = OB[K(a, b)], mine = o === O.DSX_PRINT || o === O.DSX_LOSTIDOL; if (inb(a, b) && (!o || mine) && (mine || passable(a, b)) && !inTown(a, b) && !(offRoad && ROAD[K(a, b)])) return [a, b]; } return offRoad ? null : [x, y]; }
-const igSpots = (e) => { const T = DS_TP[igTemple(e)]; return [['miaoqun', T.x0 + 5, T.y1 + 2], ['miaoqun', Math.min(104, T.x0 + 18), T.y0 + 12], ['fusang', 12, 44]].map(([m, x, y]) => [m, ...igFree(m, x, y)]); };
-const igIdolAt = (e) => { const s = igSpots(e)[Math.min(2, e.day - 1)]; return [s[0], ...igFree(s[0], s[1] + 2, s[2] + 1)]; };
+function igFree(m, x, y, offRoad, noEnt) { if (CUR_MAP !== m) return [x, y]; for (let r = 0; r < 5; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) { if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue; const a = x + dx, b = y + dy; const o = OB[K(a, b)], mine = o === O.DSX_PRINT || o === O.DSX_LOSTIDOL; if (inb(a, b) && (!o || mine) && (mine || passable(a, b)) && !inTown(a, b) && !(offRoad && ROAD[K(a, b)]) && !(noEnt && (entAt(a, b) || entAt(a + 1, b + 1) || (P.x === a && P.y === b)))) return [a, b]; } return offRoad ? null : [x, y]; }
+// 第一次在那張圖上算出來的格子記進事件的存檔狀態（r.sp），之後都讀那個：不然擺下腳印、有人站過、節攤擺上去之後重算會換一格，
+// 腳印擺在甲格、看腳印的卻找乙格。算的時候也避開當下站著人的格子（輪值神祭那天司祭就站在廟前）
+const igSpots = (e) => { const T = DS_TP[igTemple(e)], r = dsxEv(e), sp = r.sp || (r.sp = []);
+  return [['miaoqun', T.x0 + 5, T.y1 + 2], ['miaoqun', Math.min(104, T.x0 + 18), T.y0 + 12], ['fusang', 12, 44]].map(([m, x, y], i) => {
+    if (sp[i]) return [m, sp[i][0], sp[i][1]];
+    if (CUR_MAP !== m || mapId() !== m) return [m, ...igFree(m, x, y)];
+    const q = igFree(m, x, y, 0, 1); sp[i] = [q[0], q[1]]; return [m, q[0], q[1]]; }); };
+const igIdolAt = (e) => { const i = Math.min(2, e.day - 1), s = igSpots(e)[i], r = dsxEv(e), ia = r.ia || (r.ia = []);   // 神像的格子一樣算一次就記下
+  if (ia[i]) return [s[0], ia[i][0], ia[i][1]]; const q = igFree(s[0], s[1] + 2, s[2] + 1, 0, 1); if (CUR_MAP === s[0] && mapId() === s[0] && r.sp && r.sp[i]) ia[i] = [q[0], q[1]]; return [s[0], q[0], q[1]]; };
 const IG_TRUTH = ['它是自己走的：一路上只有神像底座的方印，沒有半個人的腳印，石頭的腳底磨亮了，像走了很遠的路。',
   '腳印旁邊有拖痕，還有拜裂教的黑繩子：是他們把神像拖出來的，想拿去「裂」。', '一個村裡的老人把它背回了家：他的老伴病了，他想讓神就近看著。神像前擺著一碗粥。'];
 function igDeco() {
