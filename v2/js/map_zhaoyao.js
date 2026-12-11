@@ -395,7 +395,7 @@ KILL_HOOKS.push((e) => { if (e.mon === 'zy_turtle') ferryCodex('c_zy_turtle'); }
 
 /* ---------- 生成 ---------- */
 function buildZhaoyao() {
-  GR = new Uint16Array(MW * MH).fill(G.DEEP); OB = new Uint16Array(MW * MH); ROAD = new Uint8Array(MW * MH); ZN = new Int8Array(MW * MH).fill(-1); BIN = new Int8Array(MW * MH).fill(-1);
+  GR = new Uint16Array(MW * MH).fill(G.DEEP); OB = new Uint16Array(MW * MH); ROAD = new Uint8Array(MW * MH); ZN = new Int16Array(MW * MH).fill(-1); BIN = new Int16Array(MW * MH).fill(-1);
   const put = (x, y, o, v) => { if (!inb(x, y)) return; const k = K(x, y); OB[k] = o; if (v !== undefined) OVAR[k] = v; };
   const wide = (x, y, o, v, n) => { put(x, y, o, v); for (let i = 1; i < (n || 2); i++) put(x + i, y, O.WIDE); };
   const rect = (x0, y0, x1, y1, fn) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (inb(x, y)) fn(x, y); };

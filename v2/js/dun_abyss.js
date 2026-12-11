@@ -48,7 +48,7 @@ function jkCtx() {
 }
 function jkBuild(f) {
   const t = jkSt(), F = jkLayout(f), st = jkFS(f), N = MW * MH, hs = (x, y, s) => h2(x, y, t.s + f * 31 + s), x0 = jkCtx();
-  GR = new Uint16Array(N).fill(G.DROCK); OB = new Uint16Array(N).fill(O.DWALL); ZN = new Int8Array(N).fill(-1); BIN = new Int8Array(N).fill(-1); ROAD = new Uint8Array(N);
+  GR = new Uint16Array(N).fill(G.DROCK); OB = new Uint16Array(N).fill(O.DWALL); ZN = new Int16Array(N).fill(-1); BIN = new Int16Array(N).fill(-1); ROAD = new Uint8Array(N);
   LIGHTS.length = 0;
   const cell = F.cell.split(''), link = F.link.slice(), join = (a, b) => { const lo = Math.min(a, b), hi = Math.max(a, b); link[lo] |= hi === lo + 1 ? 1 : 2; };
   for (const rm of evRooms(F)) { const w = x0.rs(rm).wall; if (w) { const b = w[1] * F.w + w[0]; cell[b] = '2'; join(rm.y * F.w + rm.x, b); } }   // 敲開的牆

@@ -75,7 +75,7 @@ ODEF[O.EXIT].hint = (k, x, y) => { const e = exitAt(x, y); return e && { how: '�
 
 /* ---------- 生成 ---------- */
 function buildFuzhao() {
-  GR = new Uint16Array(MW * MH); OB = new Uint16Array(MW * MH); ROAD = new Uint8Array(MW * MH); ZN = new Int8Array(MW * MH).fill(-1); BIN = new Int8Array(MW * MH).fill(-1);
+  GR = new Uint16Array(MW * MH); OB = new Uint16Array(MW * MH); ROAD = new Uint8Array(MW * MH); ZN = new Int16Array(MW * MH).fill(-1); BIN = new Int16Array(MW * MH).fill(-1);
   const put = (x, y, o) => { if (inb(x, y)) OB[K(x, y)] = o; };
   const RK = [G.DEEP, G.SHALLOW, G.MUD, G.DRY], H = new Float32Array(MW * MH);   // 高度：<1 深水、<2 淺水、<3 泥、其餘枯草
   const raise = (x, y, h) => { if (inb(x, y)) H[K(x, y)] = Math.max(H[K(x, y)], h); };

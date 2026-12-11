@@ -21,7 +21,7 @@ const sflHint = (act, st, t, off) => ({ how: '撞上去', act, t: t || '', st: s
 
 /* ---------- 蓋圖的小工具（室內圖：整張填牆，再一塊一塊挖出地） ---------- */
 function sflBlank(wall, g) {
-  const N = MW * MH; GR = new Uint16Array(N).fill(g); OB = new Uint16Array(N).fill(wall); ZN = new Int8Array(N).fill(-1); BIN = new Int8Array(N).fill(-1); ROAD = new Uint8Array(N);
+  const N = MW * MH; GR = new Uint16Array(N).fill(g); OB = new Uint16Array(N).fill(wall); ZN = new Int16Array(N).fill(-1); BIN = new Int16Array(N).fill(-1); ROAD = new Uint8Array(N);
 }
 function sflRect(x0, y0, x1, y1, g) { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { OB[K(x, y)] = 0; GR[K(x, y)] = g; } }
 // 一團不規則的圓（蠱巢、窮奇洞的洞室）：邊緣照雜湊抖一點

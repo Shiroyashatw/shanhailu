@@ -343,7 +343,7 @@ function dyLayout(f) {
 const DYF = {};
 function dyDunBuild(f) {
   const dd = dyDD(), F = dyLayout(f), N = MW * MH, hs = (x, y, s) => h2(x, y, dd.s + f * 31 + s);
-  GR = new Uint16Array(N).fill(G.DROCK); OB = new Uint16Array(N).fill(O.DWALL); ZN = new Int8Array(N).fill(-1); BIN = new Int8Array(N).fill(-1); ROAD = new Uint8Array(N);
+  GR = new Uint16Array(N).fill(G.DROCK); OB = new Uint16Array(N).fill(O.DWALL); ZN = new Int16Array(N).fill(-1); BIN = new Int16Array(N).fill(-1); ROAD = new Uint8Array(N);
   LIGHTS.length = 0;
   const dig = (x, y, room) => { const k = K(x, y); if (OB[k] === 0 && GR[k] === G.KBRICK) return; OB[k] = 0; GR[k] = room && hs(x, y, 1) > .3 ? G.KBRICK : G.ASH; };
   for (let c = 0; c < F.w * F.h; c++) {

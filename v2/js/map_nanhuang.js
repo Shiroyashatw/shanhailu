@@ -167,7 +167,7 @@ for (const o of [O.NH_BROW, O.NH_SHED, O.NH_WEAP, O.NH_GEAR]) ODEF[o].use = (x, 
 
 /* ---------- 生成 ---------- */
 function buildNanhuang() {
-  GR = new Uint16Array(MW * MH); OB = new Uint16Array(MW * MH); ROAD = new Uint8Array(MW * MH); ZN = new Int8Array(MW * MH).fill(-1); BIN = new Int8Array(MW * MH).fill(-1);
+  GR = new Uint16Array(MW * MH); OB = new Uint16Array(MW * MH); ROAD = new Uint8Array(MW * MH); ZN = new Int16Array(MW * MH).fill(-1); BIN = new Int16Array(MW * MH).fill(-1);
   const put = (x, y, o, v) => { if (!inb(x, y)) return; const k = K(x, y); OB[k] = o; if (v !== undefined) OVAR[k] = v; };
   const free = (x, y) => inb(x, y) && !OB[K(x, y)] && !ROAD[K(x, y)] && GR[K(x, y)] !== G.NHPIT && GR[K(x, y)] !== G.NHMIST;
   // 地：西南骨頭越多

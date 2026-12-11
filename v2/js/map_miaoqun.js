@@ -317,7 +317,7 @@ Object.assign(ODEF[O.DS_LADDER], { use() { const [hx, hy] = dsHatchAt(); gotoMap
 Object.assign(ODEF[O.DS_BOWL], { use() { UI.info('血碗', '黑陶碗裡是乾掉的血，碗邊一圈蠟燭頭。牆上用血寫著：「上面的不要我們了，底下的還要。」'); }, hint() { return dsHint('看'); } });
 // 地窖：一間小房（不是地城）：兩個拜裂教徒守著血碗，牆角一口箱子
 function buildDsCellar() {
-  const N = MW * MH; GR = new Uint16Array(N).fill(G.DROCK); OB = new Uint16Array(N).fill(O.DWALL); ZN = new Int8Array(N).fill(-1); BIN = new Int8Array(N).fill(-1); ROAD = new Uint8Array(N);
+  const N = MW * MH; GR = new Uint16Array(N).fill(G.DROCK); OB = new Uint16Array(N).fill(O.DWALL); ZN = new Int16Array(N).fill(-1); BIN = new Int16Array(N).fill(-1); ROAD = new Uint8Array(N);
   for (let y = 3; y <= 9; y++) for (let x = 3; x <= 13; x++) { OB[K(x, y)] = 0; GR[K(x, y)] = G.ASH; }
   OB[K(5, 5)] = O.DS_LADDER; OB[K(11, 4)] = O.DS_BOWL; OB[K(12, 8)] = O.CHEST; OB[K(9, 4)] = O.CANDLE; OB[K(13, 4)] = O.CANDLE; OB[K(4, 9)] = O.BONES;
   CONT_INIT[K(12, 8)] = { items: [{ id: 'ds_tablet', n: 2 }, { id: 'gold', n: 25 }], lock: 0, z: -1 };
@@ -421,7 +421,7 @@ function dsTick(o) {
 
 /* ---------- 生成 ---------- */
 function buildMiaoqun() {
-  GR = new Uint16Array(MW * MH).fill(G.GRASS); OB = new Uint16Array(MW * MH); ROAD = new Uint8Array(MW * MH); ZN = new Int8Array(MW * MH).fill(-1); BIN = new Int8Array(MW * MH).fill(-1);
+  GR = new Uint16Array(MW * MH).fill(G.GRASS); OB = new Uint16Array(MW * MH); ROAD = new Uint8Array(MW * MH); ZN = new Int16Array(MW * MH).fill(-1); BIN = new Int16Array(MW * MH).fill(-1);
   const put = (x, y, o, v) => { if (!inb(x, y)) return; const k = K(x, y); OB[k] = o; if (v !== undefined) OVAR[k] = v; };
   const wide = (x, y, o, v) => { put(x, y, o, v); put(x + 1, y, O.WIDE); };
   const gset = (x, y, g) => { if (inb(x, y)) GR[K(x, y)] = g; };

@@ -219,7 +219,7 @@ function xbRoadEvent(kind, y) {
 
 /* ---------- 生成 ---------- */
 function buildXibei() {
-  GR = new Uint16Array(MW * MH).fill(G.STEPPE); OB = new Uint16Array(MW * MH); ROAD = new Uint8Array(MW * MH); ZN = new Int8Array(MW * MH).fill(-1); BIN = new Int8Array(MW * MH).fill(-1);
+  GR = new Uint16Array(MW * MH).fill(G.STEPPE); OB = new Uint16Array(MW * MH); ROAD = new Uint8Array(MW * MH); ZN = new Int16Array(MW * MH).fill(-1); BIN = new Int16Array(MW * MH).fill(-1);
   const put = (x, y, o, v) => { if (!inb(x, y)) return; const k = K(x, y); OB[k] = o; if (v !== undefined) OVAR[k] = v; };
   const wide = (x, y, o, v) => { put(x, y, o, v); put(x + 1, y, O.WIDE); };
   const gset = (x, y, g) => { if (inb(x, y)) GR[K(x, y)] = g; };

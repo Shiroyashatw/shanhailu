@@ -459,7 +459,7 @@ Object.assign(ODEF[O.FSG_CARVE], { use() { UI.info('刻字', '樹洞的木壁上
 Object.assign(ODEF[O.FSG_OUT], { use() { gotoMap('fusang', FSG_HOLLOW_AT[0], FSG_HOLLOW_AT[1] + 1); log('你從樹洞鑽出來，外頭的光一下子刺眼。', 'sys'); }, hint() { return { how: '走上去', act: '出樹洞', t: '', st: '', off: false }; } });
 // 樹洞小室：木壁刻滿名字，一座小小的無名位，一口箱子
 function buildFsgHollow() {
-  const N = MW * MH; GR = new Uint16Array(N).fill(G.FSG_ROOTG); OB = new Uint16Array(N).fill(O.DWALL); ZN = new Int8Array(N).fill(-1); BIN = new Int8Array(N).fill(-1); ROAD = new Uint8Array(N);
+  const N = MW * MH; GR = new Uint16Array(N).fill(G.FSG_ROOTG); OB = new Uint16Array(N).fill(O.DWALL); ZN = new Int16Array(N).fill(-1); BIN = new Int16Array(N).fill(-1); ROAD = new Uint8Array(N);
   for (let y = 3; y <= 9; y++) for (let x = 3; x <= 11; x++) if (Math.hypot((x - 7) / 4.6, (y - 6) / 3.8) < 1.05) { OB[K(x, y)] = 0; GR[K(x, y)] = G.FSG_FLOOR; }
   OB[K(7, 10)] = O.FSG_OUT; GR[K(7, 10)] = G.FSG_FLOOR;
   for (const [x, y, v] of [[4, 4, 0], [10, 4, 1], [3, 6, 1], [11, 7, 0]]) { OB[K(x, y)] = O.FSG_CARVE; OVAR[K(x, y)] = v; }
@@ -536,7 +536,7 @@ function fsgTick(o) {
 
 /* ---------- 生成 ---------- */
 function buildFusang() {
-  GR = new Uint16Array(MW * MH).fill(G.GRASS); OB = new Uint16Array(MW * MH); ROAD = new Uint8Array(MW * MH); ZN = new Int8Array(MW * MH).fill(-1); BIN = new Int8Array(MW * MH).fill(-1);
+  GR = new Uint16Array(MW * MH).fill(G.GRASS); OB = new Uint16Array(MW * MH); ROAD = new Uint8Array(MW * MH); ZN = new Int16Array(MW * MH).fill(-1); BIN = new Int16Array(MW * MH).fill(-1);
   const put = (x, y, o, v) => { if (!inb(x, y)) return; const k = K(x, y); OB[k] = o; if (v !== undefined) OVAR[k] = v; };
   const wide = (x, y, o, v) => { put(x, y, o, v); put(x + 1, y, O.WIDE); };
   const gset = (x, y, g) => { if (inb(x, y)) GR[K(x, y)] = g; };
