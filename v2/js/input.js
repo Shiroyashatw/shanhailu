@@ -59,7 +59,7 @@ cv.addEventListener('pointerdown', (ev) => {
   if (AIM) { const e = AIM.cands.find(x => x.x === tx && x.y === ty && !x.dead); if (e) aimPick(e); return; }   // 瞄準中：點敵人確定
   if (isBow() && d > 1) { const e = foesInReach().find(x => x.x === tx && x.y === ty); if (e) { lastAct = performance.now(); auto = null; playerShoot(e); return; } }   // 弓弩：點敵人就射
   if (d === 0) { pickup(); return; }
-  if (d === 1) { if (!playerBusy(performance.now())) doMove([tx - P.x, ty - P.y], ev.shiftKey); return; }
+  if (d === 1) { if (!playerBusy(performance.now())) { BUMP_F = 1; try { doMove([tx - P.x, ty - P.y], ev.shiftKey); } finally { BUMP_F = 0; } } return; }   // 點旁邊那格是故意的：樹、屍體一下就做（act.js bumpAsk）
   if (!outdoors() && !SEEN[K(tx, ty)]) { log('那裡還沒去過。'); return; }
   let path = findPath(null, P.x, P.y, tx, ty, MW * MH);
   if (!path) {   // 走不到：走到離那裡最近、走得到的一格，並說為什麼（第 37 批 7F）

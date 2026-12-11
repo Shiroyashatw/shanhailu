@@ -1,4 +1,4 @@
-// V2-RA／V2-PG 教學：西山道（自己撞出來學）＋溪口村（一步一件事），用遊戲函式從頭走完 23 步到灰窯驛站；地圖走得到、不困人；
+// V2-RA／V2-PG 教學：西山道（自己撞出來學）＋溪口村（一步一件事），用遊戲函式從頭走完（7Q：18 步、6 段，06:00 出發）到灰窯驛站；地圖走得到、不困人；
 // 兩種跳過、教學中途存讀（含重新整理）、舊存檔（十步的舊表）接得上、卡住救得回來（小狼屍體沒了）、newGame() 照舊在灰窯鎮。
 // 用法：node v2/tests/tut.js [--shots]（截圖放 SHOTDIR，預設 shots/）
 const { chromium } = require('playwright');
@@ -37,11 +37,11 @@ const SHOT = process.env.SHOTDIR || path.resolve(__dirname, '../../shots');
   ok(r.map === 'wild' && !r.tut, 'ACT_FAST 開局照舊在灰窯鎮 ' + JSON.stringify(r));
   ok(r.map2 === 'wild' && r.gold === 60 && !r.tut2, 'newGame() 照舊：灰窯鎮、60 兩、沒有教學');
 
-  // 2. 教學開局：西山道西頭、34 兩、一個火折子、沒乾餅沒藥沒兵器；圖走得到、不困人
-  r = await ev(() => { newGame({ tut: 1 }); UI.refresh(); return { map: mapId(), at: [P.x, P.y], gold: P.gold, inv: P.inv.map(i => i.id), main: P.eq.main, tut: S.tut, zone: regionName(P.x, P.y), n: TUT.length, box: TT.box() }; });
-  ok(r.map === 'xishan' && r.gold === 34 && r.tut && r.tut.i === 0 && r.tut.ph === 'do' && r.tut.v === 2 && /西山道/.test(r.zone), '教學開局在西山道、34 兩、第 1 步就是自己做 ' + JSON.stringify(r.tut));
+  // 2. 教學開局：西山道西頭、46 兩、一個火折子、沒乾餅沒藥沒兵器；圖走得到、不困人
+  r = await ev(() => { newGame({ tut: 1 }); UI.refresh(); return { map: mapId(), at: [P.x, P.y], gold: P.gold, inv: P.inv.map(i => i.id), main: P.eq.main, tut: S.tut, zone: regionName(P.x, P.y), n: TUT.length, box: TT.box(), h: hour() }; });
+  ok(r.map === 'xishan' && r.gold === 46 && r.tut && r.tut.i === 0 && r.tut.ph === 'do' && r.tut.v === 3 && /西山道/.test(r.zone) && r.h === 6, '教學開局在西山道、46 兩、天剛亮 06:00、第 1 步就是自己做 ' + JSON.stringify(r.tut));
   ok(!r.inv.some(i => ['bread', 'pot_hp', 'blade_rust'].includes(i)) && r.inv.includes('tinder') && !r.main, '身上沒乾餅、藥、兵器，有火折子：' + r.inv);
-  ok(r.n >= 18 && r.n <= 24 && /教學 1\/\d+/.test(r.box) && /路牌/.test(r.box) && /方向鍵/.test(r.box), `步驟 ${r.n} 步；教學框：${r.box}`);
+  ok(r.n >= 15 && r.n <= 20 && /教學 1\/6・走路、撿東西/.test(r.box) && !/\/1\d|\/2\d/.test(r.box) && /路牌/.test(r.box) && /方向鍵/.test(r.box), `${r.n} 步分 6 段，框上寫段：${r.box}`);
   r = await ev(() => {
     const walk = (x, y) => inb(x, y) && passable(x, y);
     const seen = new Uint8Array(MW * MH), q = [K(P.x, P.y)]; seen[q[0]] = 1;
@@ -85,52 +85,42 @@ const SHOT = process.env.SHOTDIR || path.resolve(__dirname, '../../shots');
   ok(r.a.ph === 'do' && r.opts.includes('幫他推車') && /陷/.test(r.l), '撞車把式：他說車陷了，頭上有「幫他推車」 ' + r.opts);
   ok(r.id === 'push' && r.ph === 'do', '選了「幫他推車」→ 推車這一步直接交代 ' + JSON.stringify(r));
   await shot('05_cart');
-  r = await ev(() => { TT.near(...XS_CART); for (let i = 0; i < 3; i++) { interactObj(...XS_CART); TT.keep(); } UI.refresh(); const opts = TT.opts('xs_driver'); return Object.assign(TT.st(), { push: S.tut.did.push, opts }); });
-  ok(r.push === 3 && r.id === 'ride' && r.opts.includes('上車（往溪口村）'), '撞車推了三下，車出來了；車把式頭上有「上車（往溪口村）」 ' + JSON.stringify(r));
-  r = await ev(() => { HEAD.on.xs_go.call(HEAD); UI.refresh(); const d = TT.e('xk_driver'); return Object.assign(TT.st(), { keep: !!S.maps.xishan, d: mdist(d, P), box: TT.box(), h: hour() }); });
-  ok(r.map === 'xikou' && r.id === 'map' && r.ph === 'do' && !r.keep && r.d <= 2 && /M/.test(r.box), '搭車進了溪口村，站在車把式旁，他交代看地圖；西山道收掉 ' + JSON.stringify(r));
+  r = await ev(() => { TT.near(...XS_CART); interactObj(...XS_CART); TT.keep(); UI.refresh(); const opts = TT.opts('xs_driver'); return Object.assign(TT.st(), { push: S.tut.did.push, opts }); });
+  ok(r.push === 1 && r.id === 'ride' && r.opts.includes('上車（往溪口村）'), '撞車推一把，車出來了；車把式頭上有「上車（往溪口村）」 ' + JSON.stringify(r));
+  r = await ev(() => { HEAD.on.xs_go.call(HEAD); UI.refresh(); return Object.assign(TT.st(), { keep: !!S.maps.xishan, at: mdist({ x: XK_DROP[0], y: XK_DROP[1] }, P), box: TT.box(), h: hour() }); });
+  ok(r.map === 'xikou' && r.id === 'map' && r.ph === 'do' && !r.keep && r.at <= 2 && /M/.test(r.box) && /教學 5\/6・買賣/.test(r.box), '搭車進了溪口村，在槐樹下下車，自己看地圖；西山道收掉 ' + JSON.stringify(r));
   await shot('06_village');
 
-  // 5. 溪口村：看地圖 → 賣東西 → 買乾糧 → 採藥（交）→ 煉藥 → 防禦 → 打狼（交）→ 等 → 歇腳 → 村長 → 上車
+  // 5. 溪口村：看地圖 → 賣東西 → 買乾糧 → 打狼（Z）→ 村長找過來 → 車把式趕車過來、上車
   r = await ev(() => { mapPanel(); const t = PANEL ? panelEl.querySelector('h2').textContent : ''; closePanel(); UI.refresh(); return Object.assign(TT.st(), { t }); });
   ok(r.id === 'sell' && r.ph === 'go', '按 M 開了地圖 → 去找雜貨郎 ' + JSON.stringify(r));
   r = await ev(() => { const l = TT.talk('xk_peddler'); const e = TT.e('xk_peddler'); const a = TT.st(); for (let i = 0; i < P.inv.length && !S.tut.did.sell; i++) if (!Object.values(P.eq).includes(P.inv[i].id)) sell(e, i, 1); UI.refresh(); return Object.assign(TT.st(), { l, a }); });
   ok(r.a.id === 'sell' && r.a.ph === 'do' && /賣/.test(r.l) && r.id === 'buy' && r.ph === 'do', '雜貨郎交代賣一樣東西；賣了 → 他接著交代買乾餅 ' + JSON.stringify(r));
   r = await ev(() => { const e = TT.e('xk_peddler'); buy(e, S.shops.xk_shop.findIndex(s => s.id === 'bread'), 1); UI.refresh(); return Object.assign(TT.st(), { bread: countItem('bread') }); });
-  ok(r.bread === 1 && r.id === 'herb', '買了一個乾餅 → 藥婆 ' + JSON.stringify(r));
-  r = await ev(() => { const l = TT.talk('xk_herbwoman'); for (const [x, y] of tutHerbs()) { if (countItem('herb_zx') >= 2) break; TT.near(x, y); gatherAt(K(x, y)); } for (let i = 0; i < 3 && countItem('herb_zx') < 2; i++) { const h = tutHerbs()[0]; if (!h) break; TT.near(...h); gatherAt(K(...h)); } TT.keep(); UI.refresh(); return Object.assign(TT.st(), { l, herb: countItem('herb_zx') }); });
-  ok(/止血草/.test(r.l) && r.herb >= 2 && r.ph === 'back', `藥婆交代採藥，北林採到 ${r.herb} 把，回去交 ` + JSON.stringify(r));
-  r = await ev(() => { const l = TT.talk('xk_herbwoman'); return Object.assign(TT.st(), { l }); });
-  ok(r.id === 'brew' && r.ph === 'do' && /藥爐/.test(r.l), '交了 → 她接著交代煉藥 ' + r.l);
-  r = await ev(() => { P.x = 62; P.y = 32; const c = craftNew('yao', 'xk_herb'); craftFill(c, 'r_hp'); const g0 = P.gold, made = craftMake(c); TT.wait(2); return Object.assign(TT.st(), { made, pot: countItem('pot_hp'), dg: P.gold - g0 }); });
-  ok(r.made && r.pot >= 1 && r.id === 'guard' && r.dg >= 8, '在藥婆的藥爐煉出金創藥水、拿 8 兩 → 獵戶 ' + JSON.stringify(r));
-  await shot('07_brew');
-  r = await ev(() => { const l = TT.talk('xk_hunter'); const stick = countItem('xk_stick'); P.x = 39; P.y = 34; defendTurn(); defendTurn(); UI.refresh(); const w = tutWolfE(); return Object.assign(TT.st(), { l, stick, wolf: w && [w.x, w.y, w.hp] }); });
-  ok(/Z/.test(r.l) && r.stick === 0, '獵戶教 Z 防禦；手上已有樹枝就不給棍子');
-  ok(r.id === 'wolf' && r.ph === 'do' && r.wolf && r.wolf[2] === 14, '按了兩次 Z → 獵戶接著交代打狼（比山道那隻耐打）' + JSON.stringify(r));
-  r = await ev(() => { const dead = TT.kill(tutWolfE()); const a = TT.st(); const l = TT.talk('xk_hunter'); return Object.assign(TT.st(), { dead, a, l }); });
-  ok(r.dead && r.a.ph === 'back' && r.id === 'wait', '打死狼、回去交 → 客店大娘 ' + JSON.stringify(r));
-  r = await ev(() => { const w = TT.e('xk_innwife'); TT.near(w.x, w.y); UI.refresh(); const a = TT.st(); waitTurn(); waitTurn(); waitTurn(); UI.refresh(); return Object.assign(TT.st(), { a }); });
-  ok(r.a.ph === 'do' && r.a.id === 'wait' && r.id === 'rest' && r.ph === 'do', '走到大娘身邊她就交代；空白鍵等三下 → 接著交代歇腳 ' + JSON.stringify(r));
-  r = await ev(() => { const t0 = S.t; rest(); return Object.assign(TT.st(), { dt: S.t - t0, pan: !!PANEL }); });
-  ok(r.dt === 60 && !r.pan && r.id === 'chief', '客店裡按 R 直接坐一個時辰 → 村長 ' + JSON.stringify(r));
-  r = await ev(() => { const c = TT.e('xk_chief'); const cheb = () => Math.max(Math.abs(c.x - P.x), Math.abs(c.y - P.y)); TT.wait(200, () => cheb() <= 1); const d = cheb(); const g0 = P.gold; interactPanel(c); headClose(); return Object.assign(TT.st(), { d, dg: P.gold - g0 }); });
+  ok(r.bread === 1 && r.id === 'wolf' && r.ph === 'go', '買了一個乾餅 → 獵戶 ' + JSON.stringify(r));
+  r = await ev(() => { const l = TT.talk('xk_hunter'); const w = tutWolfE(); return Object.assign(TT.st(), { l, stick: countItem('xk_stick'), pot: countItem('pot_hp'), wolf: w && [w.x, w.y, w.hp], f: XK_FIRE }); });
+  ok(/Z/.test(r.l) && r.stick === 0 && r.pot === 1, '獵戶教 Z、給一瓶藥；手上已有樹枝就不給棍子 ' + JSON.stringify(r));
+  ok(r.id === 'wolf' && r.ph === 'do' && r.wolf && r.wolf[2] === 14 && Math.abs(r.wolf[0] - r.f[0]) + Math.abs(r.wolf[1] - r.f[1]) <= 6, '狼從獵戶屋後的林子邊出來（比山道那隻耐打）' + JSON.stringify(r));
+  await shot('07_wolf');
+  r = await ev(() => { const g0 = P.gold, dead = TT.kill(tutWolfE()); const c = TT.e('xk_chief'); return Object.assign(TT.st(), { dead, dg: P.gold - g0, cd: mdist(c, P), box: TT.box() }); });
+  ok(r.dead && r.id === 'chief' && r.ph === 'go' && r.dg === 6 && r.cd <= 4 && /村長找過來/.test(r.box), '打死狼不用回去交、拿 6 兩；村長直接找過來 ' + JSON.stringify(r));
+  r = await ev(() => { const c = TT.e('xk_chief'); const cheb = () => Math.max(Math.abs(c.x - P.x), Math.abs(c.y - P.y)); TT.wait(20, () => cheb() <= 1); const d = cheb(); const g0 = P.gold; interactPanel(c); headClose(); return Object.assign(TT.st(), { d, dg: P.gold - g0, dd: mdist(TT.e('xk_driver'), P) }); });
   await p.waitForTimeout(100);
   const chiefTxt = await ev(() => PANEL ? panelEl.textContent : '');
-  ok(r.d <= 1 && r.id === 'board' && r.dg === 10 && /委託榜/.test(chiefTxt), '村長走過來，說委託榜、給 10 兩 ' + JSON.stringify(r));
+  ok(r.d <= 1 && r.id === 'board' && r.dg === 10 && /委託榜/.test(chiefTxt) && r.dd <= 4, '村長走過來，說委託榜、給 10 兩；車把式趕車過來 ' + JSON.stringify(r));
   await ev(() => closePanel());
   r = await ev(() => { save(); const s0 = JSON.stringify(S.tut); loadState(localStorage.getItem(SAVE_KEY)); return { same: JSON.stringify(S.tut) === s0, map: mapId(), npc: S.ents.filter(e => e.k === 'npc').length }; });
   ok(r.same && r.map === 'xikou' && r.npc >= 10, '教學中途存檔再讀：還在溪口村、進度一樣 ' + JSON.stringify(r));
   r = await ev(() => { const opts = TT.opts('xk_driver'); HEAD.on.xk_go.call(HEAD);
-    const c = COACH_STOPS.hy; return { opts, map: mapId(), at: [P.x, P.y], arr: c.arr, h: hour(), done: S.flags.tutDone, skip: !!S.flags.tutSkip, tut: !!S.tut, keep: !!(S.maps && (S.maps.xikou || S.maps.xishan)), gold: P.gold }; });
+    const c = COACH_STOPS.hy; return { opts, map: mapId(), at: [P.x, P.y], arr: c.arr, h: hour(), d: day(), mile: !!(S.guide && S.guide.mile && S.guide.mile.live_1), done: S.flags.tutDone, skip: !!S.flags.tutSkip, tut: !!S.tut, keep: !!(S.maps && (S.maps.xikou || S.maps.xishan)), gold: P.gold }; });
   ok(r.opts.includes('上車（往灰窯鎮）') && r.map === 'wild' && Math.abs(r.at[0] - r.arr[0]) + Math.abs(r.at[1] - r.arr[1]) <= 2, `上車到了灰窯驛站 ${r.at}`);
-  ok(r.h >= 7 && r.h < 18 && r.done === 1 && !r.skip && !r.tut && !r.keep, `白天到（${r.h} 點），tutDone、教學收掉、兩張教學圖不留`);
+  ok(r.d === 1 && r.h >= 7 && r.h < 15 && r.done === 1 && !r.skip && !r.tut && !r.keep && !r.mile, `第 1 日下午前到（${r.h} 點），tutDone、教學收掉、兩張教學圖不留，沒跳「活過第一夜」`);
   ok(r.gold >= 50 && r.gold <= 80, '到灰窯時身上約 60 兩（這裡用函式走、賣得多；真按鍵 keys5 走完是 60）：' + r.gold);
   await shot('08_arrive');
   await ev(() => closePanel());
 
   // 6. 中途跳過：溪口村叫車把式直接走（按兩次）；夜裡上車早上到
-  r = await ev(() => { newGame({ tut: 1 }); S.tut.i = tutAt('herb'); S.tut.ph = 'go'; gotoMap('xikou', 68, 37); delete S.maps.xishan; S.t += 12 * 60; const lbl = TT.opts('xk_driver');
+  r = await ev(() => { newGame({ tut: 1 }); S.tut.i = tutAt('wolf'); S.tut.ph = 'go'; gotoMap('xikou', 68, 37); delete S.maps.xishan; S.t += 12 * 60; const lbl = TT.opts('xk_driver');
     HEAD.on.xk_go.call(HEAD); const still = mapId(); HEAD.on.xk_go.call(HEAD); return { lbl, still, map: mapId(), h: hour(), done: S.flags.tutDone, skip: S.flags.tutSkip }; });
   ok(r.lbl.includes('不學了，直接上車') && r.still === 'xikou' && r.map === 'wild' && r.done === 1 && r.skip === 1 && r.h >= 7 && r.h < 18, `中途叫車把式直接走（按兩次），夜裡上車早上 ${r.h} 點到，記 tutDone、tutSkip`);
   await ev(() => closePanel());
@@ -153,13 +143,14 @@ const SHOT = process.env.SHOTDIR || path.resolve(__dirname, '../../shots');
   // 8. 舊存檔：十步的舊表（沒有 v）讀進來對到新表
   r = await ev(() => {
     const out = [];
-    for (const [i, want] of [[0, 'map'], [3, 'guard'], [6, 'wait'], [9, 'board']]) {
-      newGame({ tut: 1 }); gotoMap('xikou', 47, 46); delete S.maps.xishan; S.tut = { i, ph: 'do', did: { eat: 1 } }; save(); newGame(); loadState(localStorage.getItem(SAVE_KEY)); UI.refresh();
-      out.push({ i, want, got: TUT[S.tut.i].id, ph: S.tut.ph, v: S.tut.v, map: mapId(), box: !document.getElementById('tutbox').hidden });
+    for (const [v, i, ph, want, wph] of [[0, 0, 'do', 'map', 'do'], [0, 3, 'do', 'wolf', 'go'], [0, 6, 'do', 'chief', 'go'], [0, 9, 'do', 'board', 'go'],
+      [2, 13, 'do', 'sell', 'do'], [2, 16, 'do', 'wolf', 'go'], [2, 18, 'back', 'wolf', 'do'], [2, 20, 'do', 'chief', 'go']]) {   // v: 2＝7Q 以前的二十三步表
+      newGame({ tut: 1 }); gotoMap('xikou', 47, 46); delete S.maps.xishan; S.tut = Object.assign({ i, ph, did: { eat: 1 } }, v && { v }); save(); newGame(); loadState(localStorage.getItem(SAVE_KEY)); UI.refresh();
+      out.push({ v, i, want, wph, got: TUT[S.tut.i].id, ph: S.tut.ph, v2: S.tut.v, map: mapId(), box: !document.getElementById('tutbox').hidden });
     }
     return out;
   });
-  ok(r.every(x => x.got === x.want && x.v === 2 && x.ph === 'go' && x.map === 'xikou' && x.box), '舊存檔的進度對到新表：' + r.map(x => `${x.i}→${x.got}`).join('、'));
+  ok(r.every(x => x.got === x.want && x.v2 === 3 && x.ph === x.wph && x.map === 'xikou' && x.box), '舊存檔的進度對到新表：' + r.map(x => `v${x.v}:${x.i}→${x.got}/${x.ph}`).join('、'));
   // 9. 重新整理頁面：西山道中途的存檔讀回來
   await ev(() => { newGame({ tut: 1 }); S.tut.did.sign = 1; UI.refresh(); save(); });
   await p.reload({ timeout: 180000 }); await p.waitForFunction(() => typeof S !== 'undefined' && S && P, null, { timeout: 180000 });

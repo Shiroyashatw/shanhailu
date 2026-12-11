@@ -33,8 +33,22 @@ const SHOT = '/tmp/v2ua'; fs.mkdirSync(SHOT, { recursive: true });
     const x = tk % MW, y = (tk / MW) | 0; P.x = x; P.y = y + 1; return { x, y, w0: countItem('wood') + countItem('wood_wet'), t0: S.t };
   });
   await key('ArrowUp');
+  out.tree1 = await ev((t) => ({ mins: S.t - t.t0, bub: SAYS.some(s => s.info && /再撞一下或按 F/.test(s.all)) }), tree);
+  ok(!out.tree1.mins && out.tree1.bub, '撞樹第一下只冒說明（7Q）' + JSON.stringify(out.tree1));
+  await p.waitForTimeout(300); await key('ArrowUp');
   out.tree = await ev((t) => ({ panel: !!PANEL, head: !!HEAD, got: countItem('wood') + countItem('wood_wet') - t.w0, mins: S.t - t.t0 }), tree);
-  ok(!out.tree.panel && !out.tree.head && out.tree.mins === 60, '撞樹沒有直接撿柴 ' + JSON.stringify(out.tree));
+  ok(!out.tree.panel && !out.tree.head && out.tree.mins === 60, '撞樹兩下沒有直接撿柴 ' + JSON.stringify(out.tree));
+  // 7Q：滑鼠點旁邊那格的樹是故意的，點一下就撿
+  await p.waitForTimeout(300);
+  const t2 = await ev(() => {   // 離圖邊遠一點的樹（第一棵在圖的最上排，點下去會點到頂上的狀態列）
+    let tk = -1; for (let k = MW * 30; k < MW * MH && tk < 0; k++) { const x = k % MW, y = (k / MW) | 0; if (x > 30 && OB[k] === O.TREE && !inTown(x, y) && passable(x, y + 1) && !entAt(x, y + 1) && !dangerNear()) tk = k; }
+    const x = tk % MW, y = (tk / MW) | 0; P.x = x; P.y = y + 1; ANIM.clear(); UI.refresh(); return { x, y };
+  });
+  await p.waitForTimeout(600);
+  const tc = await ev((t) => { const r = cv.getBoundingClientRect(); return { t0: S.t, xy: [r.left + (t.x * 16 + 8 - camx) * zoom / dpr, r.top + (t.y * 16 + 8 - camy) * zoom / dpr] }; }, t2);
+  await p.mouse.click(tc.xy[0], tc.xy[1]); await p.waitForTimeout(100);
+  out.treeClick = await ev((t0) => S.t - t0, tc.t0);
+  ok(out.treeClick === 60, '滑鼠點旁邊的樹沒有一下就撿 ' + out.treeClick);
 
   // 2. 跑條中按移動鍵：放棄，不花時間、不移動、沒拿到東西
   await ev(() => { window.ACT_FAST = false; });

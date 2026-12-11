@@ -1,7 +1,7 @@
 // V2-RA／V2-PG 真按鍵第五輪：開新局的教學從頭走到灰窯驛站。只用鍵盤滑鼠、不開 ACT_FAST，規則亂數固定種子（keylib.js）；evaluate 只讀狀態（找人、找路、看面板）。
-// 流程：選樣子 → 開場動畫（空白鍵一張一張看完）→ 西山道開場面板「上路」→ 撞路牌 → 撞樹撿柴 → 撞野莓叢 → I 吃 → 下雨 R 生火 → G 撿樹枝、I 裝備
-// → Q 打小狼 → 撞屍體割肉 → 撞營火烹食烤肉 → 撞車把式「幫他推車」→ 撞車推三下 →「上車」進溪口村 → M 地圖 → 雜貨郎賣、買
-// → 藥婆交代、北林採止血草、回去交、撞藥爐煉 → 獵戶交代、Z 兩下 → 打狼、回去交 → 客店大娘：空白鍵等、R 歇腳 → 村長走過來交代 → 撞車把式「上車」→ 灰窯驛站。
+// 流程：選樣子 → 開場動畫（空白鍵一張一張看完）→ 西山道開場面板「上路」→ 撞路牌 → 撞樹兩下撿柴（第一下只冒說明）→ 撞野莓叢 → I 吃 → 下雨 R 生火 → G 撿樹枝、I 裝備
+// → Q 打小狼 → 撞屍體割肉 → 撞營火烹食烤肉 → 撞車把式「幫他推車」→ 撞車推一把 →「上車」進溪口村（槐樹下）→ M 地圖 → 雜貨郎賣、買
+// → 獵戶交代、打狼（自己收）→ 村長找過來交代 → 車把式趕車過來「上車」→ 灰窯驛站（第 1 日下午，7Q）。
 // 截圖到 /tmp/v2lf/keys5_NN_名稱.png（SHOTS=0 不截圖；SHOTDIR 換資料夾）。
 const { mk } = require('./keylib');
 const T = mk('keys5', process.env.SHOTDIR || '/tmp/v2lf'), ok = T.ok;
@@ -37,6 +37,8 @@ const fightNear = (p) => async () => (await p.evaluate(() => S.ents.some(e => !e
   // 一、西山道
   ok(await T.bumpObj(await p.evaluate(() => XS_SIGN)), '走到路牌、撞它'); await T.esc();
   s = await tut(p); ok(s.id === 'wood', '讀了路牌，下一步撿柴：' + s.box); await T.shot('sign');
+  const tr = await tgt(p); await T.walkTo(tr, 1); const tt0 = await p.evaluate(() => S.t); await T.bumpObj(tr);
+  ok(await p.evaluate((t0) => S.t === t0 && !ACT && SAYS.some(s => /再撞一下或按 F：撿柴/.test(s.all)), tt0), '撞樹第一下只冒說明（再撞一下或按 F），不花時間'); await T.shot('tree1');
   for (let i = 0; i < 6 && (await tut(p)).id === 'wood'; i++) { const t = await tgt(p); if (!t) break; await T.bumpObj(t); await T.idle(); }
   s = await tut(p); ok(s.id === 'fruit', '撞樹撿了柴：' + s.box);
   for (let i = 0; i < 4 && (await tut(p)).id === 'fruit'; i++) { const t = await tgt(p); if (!t) break; await T.bumpObj(t); await T.idle(); }
@@ -51,7 +53,8 @@ const fightNear = (p) => async () => (await p.evaluate(() => S.ents.some(e => !e
   await T.walkTo(await p.evaluate(() => { const w = tutCubE(); return [w.x, w.y]; }), 1); await T.shot('cub');
   await T.fight(12, 200, true); s = await tut(p); ok(s.id === 'skin', '打死了小狼：' + s.box + '｜' + await T.lastLog());
   const corpse = await p.evaluate(() => { const w = tutCubE(); return w && [w.x, w.y]; });
-  ok(!!corpse && await T.bumpObj(corpse), '撞屍體割肉'); await T.idle();
+  ok(!!corpse && await T.bumpObj(corpse), '撞屍體'); ok(await p.evaluate(() => !ACT && SAYS.some(s => /再撞一下或按 F：剝皮/.test(s.all))), '撞屍體第一下只冒說明');
+  ok(await T.bumpObj(corpse), '再撞一下割肉'); await T.idle();
   s = await tut(p); ok(s.id === 'roast' && await T.count('meat') >= 1, '割下肉：' + s.box);
   let fire = await p.evaluate(() => { const f = tutFireNear(); return f && [f.x, f.y]; });
   if (!fire) { await T.walkTo(await p.evaluate(() => XS_FIRE)); await p.keyboard.press('KeyR'); await p.waitForFunction(() => !!PANEL); await T.opt('生火'); await T.idle(); await T.esc(); fire = await p.evaluate(() => { const f = tutFireNear(); return f && [f.x, f.y]; }); }
@@ -63,9 +66,9 @@ const fightNear = (p) => async () => (await p.evaluate(() => S.ents.some(e => !e
   s = await tut(p); ok(s.id === 'push', '下一步推車：' + s.box); await T.shot('cart');
   const cart = await p.evaluate(() => XS_CART);
   for (let i = 0; i < 6 && (await tut(p)).id === 'push'; i++) { await T.bumpObj(cart); await T.idle(); }
-  s = await tut(p); ok(s.id === 'ride', '推了三下，車出來了：' + s.box);
+  s = await tut(p); ok(s.id === 'ride', '推了一把，車出來了：' + s.box);
   ok(await T.bumpEnt(await near('xs_driver')(p)), '撞車把式'); ok(await T.hb('上車'), '按「上車」'); await T.idle(); await p.waitForTimeout(2200);
-  s = await tut(p); ok(s.id === 'map' && await p.evaluate(() => mapId() === 'xikou'), '進了溪口村，車把式交代看地圖：' + s.box); await T.shot('village');
+  s = await tut(p); ok(s.id === 'map' && await p.evaluate(() => mapId() === 'xikou'), '進了溪口村，在槐樹下下車，自己看地圖：' + s.box); await T.shot('village');
 
   // 二、溪口村
   await p.keyboard.press('KeyM'); await p.waitForFunction(() => !!PANEL); ok(/地圖/.test(await T.title()), 'M 開地圖：' + await T.title()); await T.shot('map'); await T.esc();
@@ -74,42 +77,28 @@ const fightNear = (p) => async () => (await p.evaluate(() => S.ents.some(e => !e
   ok(await T.bumpEnt(await near('xk_peddler')(p)), '再撞雜貨郎'); await T.hb('買賣');
   ok(await sellOne(p, ['狼皮', '獸皮', '生肉', '烤肉', '柴', '鎬']), '賣一樣東西'); await T.shot('sell');
   ok(await buy(p, '乾餅', 1) === 1, '買一個乾餅'); await T.esc();
-  s = await tut(p); ok(s.id === 'herb', '下一步找藥婆：' + s.box);
-  ok(await T.bumpEnt(await near('xk_herbwoman')(p)), '撞藥婆'); await T.esc();
-  for (let i = 0; i < 4 && await T.count('herb_zx') < 2; i++) { const h = await p.evaluate(() => tutHerbs()[0]); if (!h) break; await T.bumpObj(h); await T.idle(); }
-  ok(await T.count('herb_zx') >= 2, '北林採到止血草 ' + await T.count('herb_zx')); await T.shot('herb');
-  ok(await T.bumpEnt(await near('xk_herbwoman')(p)), '回去交給藥婆'); await T.esc(); s = await tut(p); ok(s.id === 'brew', '藥婆交代煉藥：' + s.box);
-  ok(await T.bumpObj([62, 31]), '撞藥爐'); ok(/藥/.test(await T.title()), '開煉藥面板：' + await T.title());
-  for (let i = 0; i < 2 && !await p.evaluate(() => !!PANEL.rid); i++) { const b = p.locator('#panel .gc[data-act="add"][data-arg="herb_zx"]:not(.dim)').first(); if (await b.count()) await b.click(); }
-  await T.shot('brew'); const mkb = p.locator('#panel [data-act="make"]:not([disabled])');
-  if (ok(await mkb.count() > 0, '「煉」按得下去')) { await mkb.click(); await p.keyboard.press('Space'); await p.waitForFunction(() => !MGAME); await T.idle(); }
-  await T.esc(); s = await tut(p); ok(s.id === 'guard' && await T.count('pot_hp') >= 1, '煉出金創藥水，下一步找獵戶：' + s.box);
+  s = await tut(p); ok(s.id === 'wolf' && s.ph === 'go', '下一步找獵戶：' + s.box);
   ok(await T.bumpEnt(await near('xk_hunter')(p)), '撞獵戶'); await T.esc();
-  ok(await T.walkTo([39, 34]), '走到木人樁旁');
-  for (let i = 0; i < 4 && (await tut(p)).id === 'guard'; i++) await T.press('KeyZ');
-  s = await tut(p); if (s.id === 'wolf' && s.ph === 'go') { await T.bumpEnt(await near('xk_hunter')(p)); await T.esc(); s = await tut(p); }
-  ok(s.id === 'wolf' && s.ph === 'do', 'Z 練了兩下，獵戶交代打狼：' + s.box); await T.shot('guard');
-  await T.walkTo(await p.evaluate(() => { const w = tutWolfE(); return [w.x, w.y]; }), 1, fightNear(p));
-  await T.fight(30, 300, true); s = await tut(p);
-  ok(s.id === 'wolf' && s.ph === 'back', '打死了狼，回去交：' + s.box + '｜' + await T.lastLog()); await T.shot('wolf');
-  ok(await T.bumpEnt(await near('xk_hunter')(p)), '回去找獵戶'); await T.esc(); s = await tut(p); ok(s.id === 'wait', '下一步回客店：' + s.box);
-  ok(await T.bumpEnt(await near('xk_innwife')(p)), '走回客店撞大娘'); await T.esc();   // 她會走動：撞上去才算數
-  ok(await p.evaluate(() => S.tut.ph === 'do'), '大娘交代等一會兒');
-  for (let i = 0; i < 6 && (await tut(p)).id === 'wait'; i++) await T.press('Space');   // 上一步的動畫還沒完時那一下不算：沒換步就再按
-  s = await tut(p); ok(s.id === 'rest', '空白鍵等了三下，湯好了：' + s.box);
-  await T.press('KeyR'); s = await tut(p); ok(s.id === 'chief' && !await T.title(), '客店裡按 R 坐下歇了一個時辰：' + s.box);
-  // 村長走過來；夜裡他睡了就坐著等天亮
-  ok(await T.waitFor(() => { const c = S.ents.find(e => e.def === 'xk_chief'); return mdist(c, P) <= 2; }, 20, null, 'KeyR'), '村長走到身邊 ' + (await T.st()).hh);
-  for (let i = 0; i < 4 && !/交代/.test(await T.title()); i++) {   // 夜裡回房的人會跟村長換位，把他擠開一格：再走過去撞
+  s = await tut(p); ok(s.id === 'wolf' && s.ph === 'do' && /Z/.test(s.box) && await T.count('pot_hp') >= 1, '獵戶交代打狼（教 Z）、給一瓶藥：' + s.box); await T.shot('hunter');
+  const wolfDead = () => p.evaluate(() => !!tutWolfE().dead), fn = fightNear(p);
+  await T.walkTo(await p.evaluate(() => { const w = tutWolfE(); return [w.x, w.y]; }), 1, async (k) => (await wolfDead() ? 'stop' : fn(k)));   // 打死了就不再往牠原本的位置走（踩上屍體會剝皮一個時辰）
+  if (!await wolfDead()) await T.fight(30, 300, true); s = await tut(p);
+  ok(s.id === 'chief', '打死了狼，不用回去交；村長找過來：' + s.box + '｜' + await T.lastLog()); await T.shot('wolf');
+  ok(await p.evaluate(() => { const c = S.ents.find(e => e.def === 'xk_chief'); return mdist(c, P) <= 4; }), '村長就在身邊 ' + (await T.st()).hh);
+  for (let i = 0; i < 4 && !/交代/.test(await T.title()); i++) {   // 撞村長：交代是一張面板（不是頭上的按鈕），bumpEnt 會把它關掉，自己走過去撞
     await T.walkTo(await p.evaluate(() => { const c = S.ents.find(e => e.def === 'xk_chief'); return [c.x, c.y]; }), 1);
     const cd = await p.evaluate(() => { const c = S.ents.find(e => e.def === 'xk_chief'); return [c.x - P.x, c.y - P.y]; });
     if (T.KEY[cd.join(',')]) await T.press(T.KEY[cd.join(',')]);
   }
   ok(/交代/.test(await T.title()), '村長的交代面板：' + await T.title()); await T.shot('chief');
-  await T.opt('記住了'); s = await tut(p); ok(s.id === 'board', '下一步上車：' + s.box);
+  await T.opt('記住了'); s = await tut(p); ok(s.id === 'board' && /車把式/.test(s.box), '下一步上車，車把式趕車過來：' + s.box);
+  ok(await p.evaluate(() => { const c = S.ents.find(e => e.def === 'xk_driver'); return mdist(c, P) <= 4; }), '車把式就在身邊');
   ok(await T.bumpEnt(await near('xk_driver')(p)), '撞車把式'); ok(await T.hb('上車'), '按「上車」'); await T.idle();
   await p.waitForTimeout(2200);
   const st = await T.st(); ok(st.map === 'wild' && /灰窯/.test(await T.title()), `到了灰窯驛站 ${st.x},${st.y} ${st.hh}`);
+  const at = await p.evaluate(() => ({ d: day(), h: hour(), gold: P.gold }));
+  ok(at.d === 1 && at.h < 15, `第 1 日下午 15 點前到（7Q）：第 ${at.d} 日 ${st.hh}`);
+  ok(at.gold >= 50 && at.gold <= 75, '到站身上約 60 兩：' + at.gold);
   ok(await p.evaluate(() => S.flags.tutDone === 1 && !S.tut), 'S.flags.tutDone、教學收掉'); await T.shot('arrive');
   await T.opt('下車'); ok(!await T.title(), '按「下車」');
 

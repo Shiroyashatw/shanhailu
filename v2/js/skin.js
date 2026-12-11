@@ -114,7 +114,7 @@ function bloodScent(c) {
 // 撞屍體：剝皮（點地面自動走、Shift 動武的路過；放棄過一次的再撞就跨過去）
 { const TM0 = tryMove; tryMove = function (dx, dy, atk) {
   const c = !atk && !(auto && auto.path.length) && S && !S.over && !S.arrest && corpseAt(P.x + dx, P.y + dy);
-  if (c && !c.pass && !dangerNear()) { if (dx) P.fx = dx; P.face = [dx, dy]; stopHold(); skinAt(c); return false; }   // 附近有敵人剝不了：直接跨過去（不然窄路上的屍體會把逃跑的路堵死）；F 照樣會說剝不了
+  if (c && !c.pass && !dangerNear()) { if (dx) P.fx = dx; P.face = [dx, dy]; stopHold(); MV_N++; if (!bumpAsk(K(c.x, c.y), c.x, c.y, { act: c.skinT ? '接著剝' : '剝皮', t: skinLeft(c) + ' 分' })) skinAt(c); return false; }   // 7Q：走路撞上去第一下只說明，再撞一下（或 F、點滑鼠）才剝（act.js bumpAsk）   // 附近有敵人剝不了：直接跨過去（不然窄路上的屍體會把逃跑的路堵死）；F 照樣會說剝不了
   return TM0(dx, dy, atk);
 }; }
 { const TO0 = touchable; touchable = function (d, any) { return !!corpseAt(P.x + d[0], P.y + d[1]) || TO0(d, any); }; }

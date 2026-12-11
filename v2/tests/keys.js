@@ -144,7 +144,8 @@ async function useItem(p, name, verb) {
   await walkTo(p, await p.evaluate(() => [GATE_X, TOWN[3] + 2])); await shot(p, 'gate');
   const herb = await p.evaluate(() => { let best = null, bd = 1e9; for (const [k, v] of Object.entries(NODE_AT)) { if (GN[v.o].item !== 'herb_zx' || nodePicked(+k) || OB[k] !== v.o || nodeHidden(+k)) continue; const x = k % MW, y = (k / MW) | 0, d = Math.abs(x - P.x) + Math.abs(y - P.y); if (d < bd) { bd = d; best = [x, y]; } } return best; });
   const h0 = await count(p, 'herb_zx');
-  await bumpObj(p, herb); await p.waitForTimeout(200); await shot(p, 'gather_ring'); await idle(p);
+  for (let i = 0; i < 3 && !await p.evaluate(() => !!ACT) && await count(p, 'herb_zx') === h0; i++) { await idle(p); await bumpObj(p, herb); }   // 7Q：第一下只冒說明，緊接著再撞才採（走路動畫沒完那一下不算，就多撞一下）
+  await p.waitForTimeout(200); await shot(p, 'gather_ring'); await idle(p);
   ok(await count(p, 'herb_zx') > h0, `撞止血草採到（${h0}→${await count(p, 'herb_zx')}）`); await shot(p, 'gather_done');
 
   // 5. 打一場：往西南找山豬，Q 握緊武器，用方向鍵撞上去；血少就開背包喝金創藥
@@ -173,7 +174,7 @@ async function useItem(p, name, verb) {
   // 6. 露宿：撞樹撿柴，R 開露宿選單，生火、睡到天亮
   for (let i = 0; i < 6 && (await count(p, 'wood')) < 3; i++) {
     const tr = await p.evaluate(() => { let best = null, bd = 1e9; for (let y = P.y - 12; y <= P.y + 12; y++) for (let x = P.x - 12; x <= P.x + 12; x++) { if (!inb(x, y)) continue; const o = OB[K(x, y)]; if (o !== O.TREE && o !== O.PINE && o !== O.DEADTREE) continue; const h = objHint(K(x, y)); if (!h || h.off) continue; const d = Math.abs(x - P.x) + Math.abs(y - P.y); if (d < bd) { bd = d; best = [x, y]; } } return best; });
-    if (!tr) break; await bumpObj(p, tr); await idle(p); if (await title(p)) await p.keyboard.press('Escape'); if (!i) await shot(p, 'wood');
+    if (!tr) break; await bumpObj(p, tr); await idle(p); await bumpObj(p, tr); await idle(p);   // 7Q：撞兩下才撿 if (await title(p)) await p.keyboard.press('Escape'); if (!i) await shot(p, 'wood');
   }
   ok(await count(p, 'wood') >= 2, '撞樹撿到柴 ' + await count(p, 'wood'));
   await p.keyboard.press('KeyR'); await p.waitForTimeout(150); ok(/露宿/.test(await title(p)), 'R 開露宿選單'); await shot(p, 'camp_menu');

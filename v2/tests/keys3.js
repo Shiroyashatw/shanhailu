@@ -92,7 +92,7 @@ const hostileNear = (r) => (p) => p.evaluate((r) => S.ents.some(e => !e.dead && 
   await T.walkTo(await p.evaluate(() => [GATE_X, TOWN[3] + 2]));
   for (let i = 0; i < 6 && await T.count('wood') < 2; i++) {
     const tr = await p.evaluate(() => { let best = null, bd = 1e9; for (let y = P.y - 14; y <= P.y + 14; y++) for (let x = P.x - 14; x <= P.x + 14; x++) { if (!inb(x, y)) continue; const o = OB[K(x, y)]; if (o !== O.TREE && o !== O.PINE && o !== O.DEADTREE) continue; const h = objHint(K(x, y)); if (!h || h.off) continue; const d = Math.abs(x - P.x) + Math.abs(y - P.y); if (d < bd) { bd = d; best = [x, y]; } } return best; });
-    if (!tr) break; await T.bumpObj(tr); await T.idle();
+    if (!tr) break; await T.bumpObj(tr); await T.bumpObj(tr); await T.idle();   // 7Q：撞兩下才撿
     if (await p.evaluate(() => dangerNear())) { await T.fight(6, 150, true); await T.esc(); if (await p.evaluate(() => dangerNear())) break; continue; }   // 「附近有敵人，沒辦法撿柴」：先打掉
     if (process.env.VERBOSE) console.log('     撞樹', tr, '站在', (await T.st()).x, (await T.st()).y, '柴', await T.count('wood'), '｜', await T.title(), '｜', await T.lastLog());
     await T.esc();

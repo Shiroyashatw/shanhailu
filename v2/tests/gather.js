@@ -99,11 +99,13 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     P.cold = 95; P.hp = 50; P.fat = 0; at(3, 23, 'blizzard'); passTime(60, {}); out.numb = { hp: +P.hp.toFixed(2), fat: +P.fat.toFixed(2) };
     ok(P.hp < 50, '凍僵沒扣血');
 
-    // 7. 撿柴：撞樹直接撿（V2-UA：不出選單，跑條；測試開了 ACT_FAST 立刻跑完），1 小時、野營熟練、照地點柴多中少
+    // 7. 撿柴：撞樹兩下才撿（7Q：第一下只冒說明、不花時間；V2-UA：不出選單，跑條；測試開了 ACT_FAST 立刻跑完），1 小時、野營熟練、照地點柴多中少
     at(1, 10, 'clear'); P.cold = 0; P.hp = maxHp(); let tx = -1, ty = -1;
     for (const k in NODE_AT) { if (NODE_AT[k].a !== '青霧藥林') continue; const x0 = k % MW, y0 = (k / MW) | 0; for (let y = y0 - 6; y < y0 + 6 && tx < 0; y++) for (let x = x0 - 6; x < x0 + 6; x++) if (OB[K(x, y)] === O.TREE && passable(x, y + 1) && !entAt(x, y + 1)) { tx = x; ty = y; break; } if (tx >= 0) break; }
     S.ents = S.ents.filter(e => e.k !== 'mon');   // 藥林的狼走近會擋掉撿柴（dangerNear），這裡不驗牠
     P.x = tx; P.y = ty + 1; const woodN = () => countItem('wood') + countItem('wood_wet'), w0 = woodN(), t2 = S.t, y0 = P.prof.ying.lv * 100 + P.prof.ying.xp, ta = areaAt(tx, ty), rg = SHL_DATA.CAMP.GATHER.yield[(ta && SHL_DATA.WILDS[AREA_ID[ta[0]]] || {}).wood || '中']; tryMove(0, -1);
+    const first = { mins: S.t - t2, got: woodN() - w0, bub: SAYS.some(s => s.info && /再撞一下或按 F：撿柴/.test(s.all)) }; ok(!first.mins && !first.got && first.bub && !ACT, '撞樹第一下只冒說明 ' + JSON.stringify(first));
+    tryMove(0, -1);
     const btn = !PANEL && !HEAD;
     out.wood = { got: woodN() - w0, rg, mins: S.t - t2, ying: P.prof.ying.lv * 100 + P.prof.ying.xp - y0 };
     ok(btn && S.t - t2 === 60 && out.wood.got >= rg[0] && out.wood.got <= rg[1] && out.wood.ying > 0, '撿柴不對 ' + JSON.stringify(out.wood));
@@ -111,8 +113,8 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     // 8. 撞採集點直接採（不出選單）
     at(1, 9, 'clear'); S.nodes = {}; const qk = +nodes('枯骨獸徑', O.GN_QX)[0]; P.x = qk % MW; P.y = ((qk / MW) | 0) + 1; let dy = -1; if (!passable(P.x, P.y)) { P.y -= 2; dy = 1; }
     for (const e of S.ents) if (e.k === 'mon') e.dead = 1;   // 枯骨獸徑有狼，附近有敵人就不能採
-    const q0 = countItem('leaf_qx'); tryMove(0, dy);
-    ok(!PANEL && !HEAD && countItem('leaf_qx') > q0, '撞清心葉叢沒採到');
+    const q0 = countItem('leaf_qx'); tryMove(0, dy); ok(countItem('leaf_qx') === q0, '撞採集點第一下就採了'); tryMove(0, dy);
+    ok(!PANEL && !HEAD && countItem('leaf_qx') > q0, '撞清心葉叢（兩下）沒採到');
     // 標示：沒採的點算採得到，採過就不算（畫面靠這個閃星、描黃邊）
     const gk1 = Object.keys(NODE_AT).find(k => nodePicked(+k)), gk0 = Object.keys(NODE_AT).find(k => nodeShown(+k) && !nodePicked(+k));
     ok(gk1 && !canGather(+gk1) && gk0 && canGather(+gk0), '採得到的標示不對');

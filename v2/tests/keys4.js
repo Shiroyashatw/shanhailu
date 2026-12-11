@@ -58,7 +58,7 @@ async function shopBuy(p, def, list) {
     ok(!!corpse, '狼倒下留下屍體 ' + corpse);
     ok(await p.evaluate(() => S.log.some(l => /撞上屍體/.test(l.t))), '第一次打死野獸有提示');
     const m0 = await T.count('meat');
-    ok(await T.bumpObj(corpse), '撞屍體'); await T.idle();
+    ok(await T.bumpObj(corpse), '撞屍體'); await T.bumpObj(corpse); await T.idle();   // 7Q：撞兩下才剝
     console.log('     ' + await T.lastLog());
     ok(await T.count('meat') > m0, `剝皮取肉拿到生肉（${m0}→${await T.count('meat')}，獸皮 ${await T.count('hide')}）`); await T.shot('skinned');
     // 生火：走離大路一兩格，R 開露宿選單選「生火」

@@ -301,7 +301,7 @@ function actEnd() {
 function actCancel() {
   if (!ACT) return; const l = ACT.label, p = ACT.pre; ACT = null;
   if (p && p.n) { p.i = 0; PT_PRE = p; ptFlush(); }
-  log(`你停了手，沒有${l}。`);
+  const t = `你停了手，沒有${l}。`; if (!S.log.slice(-4).some(m => m.t === t)) log(t);   // 同一件事連著停手只說一次（7Q：原本亂撞樹洗了一整排）
 }
 // 先演的那一步：人走一格的補間從他現在畫在哪裡開始、拉長到下一步，連起來就是平常走路的樣子
 { const an0 = UI.anim; UI.anim = (e, fx, fy) => {
@@ -486,8 +486,21 @@ function gainFloats() {
 for (const fn of ['buy', 'sell', 'takeFrom', 'putInto', 'useItem', 'dropItem']) { const f0 = window[fn]; window[fn] = function () { const r = f0.apply(this, arguments); gainSync(); return r; }; }
 
 /* ---------- 撞物件：設好小選單的位置；什麼都沒發生又寫了一句話（採過了、不能做…），那句話也冒在物件上 ---------- */
+// 要花時間的採集（樹、採集點、礦脈、屍體 skin.js）：走路撞上去第一下只冒說明，緊接著對同一格再撞一下（或按 F）才動手；換了方向、走開了、過了時間就重算（7Q：亂走撞到樹就撿柴一小時）
+// F、滑鼠點旁邊那格是故意的：一下就做（BUMP_F）
+let BUMP1 = null, BUMP_F = 0, MV_N = 0;   // BUMP1：第一下撞的是哪格；BUMP_F：F 或點滑鼠進來的（不問）；MV_N：走了幾步（含撞）
+{ const tm0 = tryMove; tryMove = function () { MV_N++; return tm0.apply(this, arguments); }; }
+const slowBump = (k, h) => !!h && !h.off && !h.need && (!!NODE_AT[k] || [O.TREE, O.PINE, O.DEADTREE, O.VEIN_FE, O.BONEDUST].includes(OB[k]));
+function bumpAsk(k, x, y, h) {   // h：{ act, t }（屍體自己給）；沒給照物件的提示
+  if (!h) { h = objHint(k); if (!slowBump(k, h)) h = null; }
+  const b = BUMP1; BUMP1 = null;
+  if (BUMP_F || !h || (b && b.k === k && b.t === S.t && b.x === P.x && b.y === P.y && MV_N - b.n <= 1)) return false;
+  BUMP1 = { k, t: S.t, x: P.x, y: P.y, n: MV_N }; stopHold();
+  say([x, y], `再撞一下或按 F：${h.act}・約${/^\d/.test(h.t) ? ' ' : ''}${h.t}`, { info: 1 }); return true;
+}
 function objBump(x, y) {
   if (OB[K(x, y)] === O.WIDE) { const r = wideRoot(K(x, y)); x = r % MW; y = (r / MW) | 0; }   // 寬物件的其餘格：當成撞本體那格
+  if (bumpAsk(K(x, y), x, y)) return;
   const l0 = S.log[S.log.length - 1], t0 = S.t, h = objHint(K(x, y)), q0 = [SAY_N, FLOATS.length, mapId(), P.x, P.y].join(); ACT_AT = [x, y]; stopHold();
   if (h && h.need && h.off) log(needLine(ODEF[OB[K(x, y)]].n, h.need), 'bad');   // 缺東西、做不了：說缺什麼、去哪弄，跟提示列同一句（hint.js need）
   else interactObj(x, y);
@@ -513,6 +526,7 @@ function bumpDir(d) {
   if (e) { if (!isHostile(e)) return UI.interact(e); tryMove(d[0], d[1], false); return; }   // F 之後選了有敵人的那一邊：當成朝他走一步（敵人沒有交談面板）
   if (OB[K(x, y)] === O.DOOR || !passable(x, y)) tryMove(d[0], d[1], false); else objBump(x, y);
 }
+{ const bd0 = bumpDir; bumpDir = function (d) { BUMP_F = 1; try { return bd0(d); } finally { BUMP_F = 0; } }; }   // F（含選方向）：直接動手，不問
 // F 的順序（V2-RD）：面前（臉朝的那格）有人或能做的事 → 腳下有東西就撿（地上的、作物藥圃）→ 身邊別的方向只有一樣能做的就做它（好幾樣就問方向）
 // → 面前地上有東西：走過去撿 → 面前那樣現在沒事可做也說為什麼 → 都沒有才說身邊沒東西。G 照舊只撿腳下
 function interactKey() {

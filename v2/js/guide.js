@@ -89,7 +89,7 @@ function gdTick() {
     if (!g.d[id] && w.done && w.done()) gdDone(id);
     else if (!g.h[id] && !g.d[id] && w.see && gdNeed(w) && gdSee(w.see)) gdHear(id, 'see');
   }
-  for (const id in GDATA.MILE) if (!g.mile[id] && GDATA.MILE[id].ok()) { g.mile[id] = day(); const t = `一生走過的路・${GDATA.MILE[id].n}`; feelSay(t, 'good'); facBanner(t, 'mile'); }
+  if (!S.tut) for (const id in GDATA.MILE) if (!g.mile[id] && GDATA.MILE[id].ok()) { g.mile[id] = day(); const t = `一生走過的路・${GDATA.MILE[id].n}`; feelSay(t, 'good'); facBanner(t, 'mile'); }   // 教學裡不跳（7Q：「活過第一夜」在溪口村半夜跳出來），走完再補
   gdArrive();
   if (g.ret) return;
   const goal = (i) => { if (g.gd[i] === undefined) { g.gd[i] = day(); const L = GDATA.GOALS[i - 1]; if (gdOpt() === 0) feelSay(L.doneDay && (hour() < 5 || hour() >= 11) ? L.doneDay : L.done, 'good'); } };   // 白天睡醒不說「天亮了」

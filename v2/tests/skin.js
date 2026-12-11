@@ -43,6 +43,7 @@ const path = require('path');
 
     // 3. 撞屍體＝剝皮：花時間、拿皮肉、熟練漲、屍體沒了、日誌
     keep(); P.x = w.x - 1; P.y = w.y; const t0 = S.t, xp0 = P.prof.bo.xp, h0 = countItem('hide'), m0 = countItem('meat');
+    tryMove(1, 0, false); ok(S.t === t0 && isCorpse(w) && SAYS.some(s => s.info && /再撞一下或按 F：剝皮・約 \d+ 分/.test(s.all)), '撞屍體第一下只冒說明（7Q）');
     fixRnd(0.5, () => tryMove(1, 0, false));
     out.wolf = [S.t - t0, countItem('hide') - h0, countItem('meat') - m0];
     ok(S.t - t0 === 30 && countItem('hide') > h0 && countItem('meat') > m0 && P.prof.bo.xp > xp0 && !isCorpse(w), '剝狼不對 ' + out.wolf);
@@ -66,7 +67,7 @@ const path = require('path');
     f.deadT = S.t - 400; keep(); P.x = f.x - 1; const mf = countItem('meat'); fixRnd(0.5, () => skinAt(f, 1)); ok(countItem('meat') === mf && /肉臭了/.test(lastLog()), '臭了還拿到肉：' + lastLog());
 
     // 6. 放棄：不拿東西、屍體不變；再撞就跨過去
-    const c = kill('wolf'); P.x = c.x - 1; P.y = c.y; window.ACT_FAST = false; tryMove(1, 0, false); ok(ACT && ACT.corpse === c, '撞屍體沒開跑條');
+    const c = kill('wolf'); P.x = c.x - 1; P.y = c.y; window.ACT_FAST = false; tryMove(1, 0, false); tryMove(1, 0, false); ok(ACT && ACT.corpse === c, '撞屍體（兩下）沒開跑條');
     actCancel(); window.ACT_FAST = true; ok(isCorpse(c) && c.pass, '放棄後屍體變了'); tryMove(1, 0, false); ok(P.x === c.x, '放棄過的屍體跨不過去');
     // F：站旁邊按 F 也剝
     P.x = c.x - 1; c.pass = 0; keep(); P.face = [1, 0]; interactKey(); ok(!isCorpse(c), 'F 沒剝皮');
@@ -113,7 +114,7 @@ const path = require('path');
     const dir = path.resolve(__dirname, '../../shots'); require('fs').mkdirSync(dir, { recursive: true });
     await p.evaluate(() => { newGame(); closePanel(); S.ents = S.ents.filter(e => e.k !== 'mon'); S.t = 10 * 1440 + 600; const L = LAIRS[1], open = (x, y) => { for (let dy = -2; dy <= 3; dy++) for (let dx = -2; dx <= 4; dx++) if (!passable(x + dx, y + dy) || OB[K(x + dx, y + dy)]) return false; return true; }; P.x = L.x + 8; P.y = L.y - 6; for (let r = 0; r < 30 && !open(P.x, P.y); r++) { P.x = L.x + 8 + (r % 6) * 2; P.y = L.y - 12 + ((r / 6) | 0) * 3; } const e = spawnFoe('boar', P.x + 1, P.y); killEnt(e, P); const e2 = spawnFoe('wolf', P.x + 2, P.y + 2); killEnt(e2, P); userZoom = 3; resize(); });
     await p.waitForTimeout(400); await p.screenshot({ path: dir + '/skin_corpse.png' });
-    await p.evaluate(() => { S.ents = S.ents.filter(e => !(e.k === 'mon' && !e.dead)); bloodScent = () => {}; addItem('hunt_knife', 1); P.prof.bo.lv = 30; window.ACT_FAST = false; tryMove(1, 0, false); });
+    await p.evaluate(() => { S.ents = S.ents.filter(e => !(e.k === 'mon' && !e.dead)); bloodScent = () => {}; addItem('hunt_knife', 1); P.prof.bo.lv = 30; window.ACT_FAST = false; tryMove(1, 0, false); tryMove(1, 0, false); });
     await p.waitForTimeout(500); await p.screenshot({ path: dir + '/skin_ring.png' });
     await p.waitForTimeout(1200); await p.evaluate(() => { $('log').classList.add('open'); UI.log(); }).catch(() => {});
     await p.waitForTimeout(300); await p.screenshot({ path: dir + '/skin_log.png' });
