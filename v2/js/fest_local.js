@@ -78,7 +78,7 @@ function flDeco() {
     FL_KS.push([k, o, OB[k], OVAR[k]]); OB[k] = o; OVAR[k] = v !== undefined ? v : (x + y) % 3;
     if (FL_LIT.has(o)) LIGHTS.push({ x, y, r: FL_LIT.get(o), o, fl: 1 });
   }
-  if (FL_KS.length < FLX[id].deco.length) FL_KEY = '';   // 還有沒擺上的（剛換圖時站著的人還是上一張圖的），下一格再試
+  if (FL_KS.length < FLX[id].deco.length) FL_KEY = null;   // 還有沒擺上的（剛換圖時站著的人還是上一張圖的），下一格再試。用 null 不用 ''：'' 跟「沒有節」同一個鍵，節過了會以為已經收好、整組留在圖上
 }
 
 /* ---------- 人：節裡才來的（收注的把頭、燒窯的、秤手與獵戶、蒙面商人、點卯的校尉與列陣的兵、燒藥的老巫） ---------- */
