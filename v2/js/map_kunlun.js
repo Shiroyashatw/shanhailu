@@ -314,7 +314,8 @@ function buildKunlun() {
   const [cx0, cy0, cx1, cy1] = KL_CAMP;
   rect(cx0, cy0, cx1, cy1, (x, y) => { if (x !== cx0 && x !== cx1 && y !== cy0 && y !== cy1) return; put(x, y, x === cx0 ? O.KL_RAMPART : O.FR_PALI, (x + y) % 3); });
   for (const y of [29, 30, 31]) put(cx0, y, 0); for (const y of [31, 32, 33]) put(cx1, y, 0); for (const x of [77, 78, 79]) put(x, cy1, 0);
-  const tent = (x0, y0, x1, y1, door, o) => rect(x0, y0, x1, y1, (x, y) => { if (x === x0 || x === x1 || y === y0 || y === y1) put(x, y, o || O.FR_CANVAS); else OB[K(x, y)] = 0; if (door.some(([a, b]) => a === x && b === y)) OB[K(x, y)] = 0; });
+  const tent = (x0, y0, x1, y1, door, o) => rect(x0, y0, x1, y1, (x, y) => { const ex = x === x0 || x === x1, ey = y === y0 || y === y1;   // 帳壁朝哪一面照前線哨的擺法（map_front.js）：不給方向會一格一個樣，像一截截管子
+    if (ex || ey) put(x, y, o || O.FR_CANVAS, o ? undefined : ex && ey ? (y === y0 ? (x === x0 ? 2 : 5) : (x === x0 ? 6 : 7)) : ey ? (y === y0 ? 0 : 3) : x === x0 ? 1 : 4); else OB[K(x, y)] = 0; if (door.some(([a, b]) => a === x && b === y)) OB[K(x, y)] = 0; });
   tent(67, 21, 74, 26, [[71, 26], [72, 26]]);   // 書記帳
   put(69, 23, O.BED); put(72, 22, O.TABLE); put(73, 22, O.CRATE); put(68, 25, O.KL_ROLLS);
   tent(75, 21, 82, 26, [[79, 26], [80, 26]]);   // 軍需帳
