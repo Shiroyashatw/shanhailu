@@ -13,7 +13,7 @@
  * 開新局：開場面板（input.js start 的 helpPanel(true)，選完樣子 plook.js 之後）換成開場動畫＋西山道的開場面板，可以「跳過教學，直接到灰窯鎮」。
  * 測試：ACT_FAST 或 window.NO_TUT 時照舊從灰窯鎮開始；newGame() 不帶參數也照舊。要教學用 newGame({ tut: 1 }) 或 tutStart()（不播開場）。 */
 
-const TUT_GOLD = 20;   // 開局身上的錢；教學一路給的合起來約 36，加上賣山貨、扣掉乾餅，到灰窯時跟原本的 60 兩差不多
+const TUT_GOLD = 34;   // 開局身上的錢；教學一路給的合起來 28，加上賣山貨、扣掉乾餅，到灰窯時約 60 兩（V2-7A：原本 20，走完只剩 46，比跳過的 60 兩還少）
 const tutNpc = (id) => S.ents.find(e => e.def === id && !e.dead);
 const tutCnt = (id) => countItem(id);
 const tutArmed = () => !!(P.eq && P.eq.main);   // 開局身上沒兵器（鏽刃拿掉了）：手上有就算
@@ -128,7 +128,6 @@ function tutStart() {
   S.log.length = 0;
   tutGo();
   log('你從西邊山裡出來，要到灰窯鎮討生活。天剛亮，山道上只有你一個人。', 'sys');
-  log(`身上只有 ${P.gold} 兩、一個火折子。`, 'sys');
   save(); UI.refresh();
 }
 // 到西山道的西頭、教學從第一步起：開新局與重走共用（兩張圖都照開局重擺）
@@ -179,26 +178,28 @@ function tutOpen() {
   tutStart();
   const pan = () => openPanel({
     render() {
-      return { title: '西山道，天剛亮', cls: 'wide', body: `<p class="gw-who">你是${esc(P.name)}，從西邊山裡出來，要到灰窯鎮討生活。往東三里是溪口村，乘黃車在那裡停。</p>
-<p class="gw-who">身上只有 ${P.gold} 兩、一個火折子、一身布衣。天冷，肚子也空著。</p>
-<p class="note">左上角的「教學」框寫著現在該做什麼、按哪個鍵；地上跳動的黃箭頭指著要去的地方。路上的事你自己來，到了村裡，村裡的人會一件一件教你。</p>
+      return { title: '西山道，天剛亮', body: `<p class="gw-who">你是${esc(P.name)}，要到灰窯鎮討生活。身上 ${P.gold} 兩、一個火折子。</p>
+<p class="note">左上角寫著現在該做什麼；黃箭頭指著要去的地方。</p>
 <div class="opts">${optHTML({ act: 'close', label: '上路' })}${optHTML({ act: 'skip', label: '跳過教學，直接到灰窯鎮' })}</div>` };
     },
     on: { skip() { closePanel(); tutSkipAll(); } }
   });
-  if (introWant()) introPlay(pan); else pan();
+  const go = () => (introWant() ? introPlay(pan) : pan());
+  if (typeof plWant === 'function' && plWant()) plPanel(0, go); else go();   // V2-7A：先到西山道再選樣子（原本選樣子的面板蓋在灰窯鎮上、訊息列寫著 60 兩）
 }
 // 開場面板就跳過：照原本的開局（灰窯鎮、60 兩、醒來面板）
 function tutSkipAll() {
-  const lk = P.look; newGame(); if (lk) P.look = lk; S.flags.tutSkip = 1; save(); UI.refresh(); UI.log(); helpPanel(true);
+  const lk = P.look; newGame(); if (lk) P.look = lk; S.flags.tutSkip = 1; S.log.length = 0; save(); UI.refresh(); UI.log(); helpPanel(true);   // 訊息列清掉：醒來面板已經寫了身上有什麼
 }
 { const hp0 = helpPanel; helpPanel = function (first) { if (first && tutWant()) return tutOpen(); return hp0(first); }; }
+// 還沒開始的新局（開場的面板都還沒按）不存檔：選樣子前就關掉或重新整理，下次照樣從頭開場（原本會直接站在灰窯鎮，教學、開場、醒來面板全沒了）
+{ const sv0 = save; save = function () { if (tutWant()) { try { localStorage.removeItem(SAVE_KEY); } catch (e) { /* 照常 */ } return; } return sv0.apply(this, arguments); }; }
 
 /* ---------- 上車：過場、到灰窯驛站（白天到） ---------- */
 function tutBoard(skip) {
   if (S.over || S.arrest || !tutHere()) return;
   headClose(); closePanel();
-  if (skip && !S.tut.re) S.flags.tutSkip = 1;
+  if (skip && !S.tut.re) { S.flags.tutSkip = 1; P.gold = Math.max(P.gold, 60); if (tutCnt('bread') < 2) addItem('bread', 2 - tutCnt('bread')); }   // 半路不學了：盤纏、乾糧補到跟開場就跳過的差不多（原本只剩開局的錢、沒吃的）
   if (!skip) delete S.flags.tutSkip;   // 重走到底：跳過的那次補學全了
   const mins = tutRide();
   if (S.over) return;

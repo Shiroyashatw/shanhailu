@@ -106,7 +106,7 @@ function plPanel(mirror, then) {
   });
 }
 const plWant = () => !window.ACT_FAST && !window.NO_TUT && S && P && !P.look && S.t === 480 && !S.turn;
-{ const hp0 = helpPanel; helpPanel = function (first) { if (first && plWant()) return plPanel(0, () => hp0(first)); return hp0(first); }; }
+{ const hp0 = helpPanel; helpPanel = function (first) { if (first && plWant() && !tutWant()) return plPanel(0, () => hp0(first)); return hp0(first); }; }   // 要走教學的：tut.js tutOpen 到了西山道才問樣子
 // 重開一局（教學開局、死後重來、跳過教學）：選過的樣子跟著；說明頁的「重新開始」是真的從頭來（panels.js 清掉 P.look，再問一次）
 { const NG0 = newGame; newGame = function (o) { const L = P && P.look, r = NG0(o); if (L && P && !P.look) P.look = L; return r; }; }
 

@@ -24,7 +24,7 @@ const SHOT = '/tmp/v2hc';
   await p.click('.gwk[data-act="l"][data-arg="0"]'); await tick();
   let r = await ev(() => ({ panel: !!PANEL, plan: S.guide.plan, h: S.guide.h.yi_cai, tgt: S.guide.tgt && S.guide.tgt.n, now: gdNow().map(x => x.text) }));
   ok(!r.panel && r.plan === 0 && r.h && r.tgt === '青霧藥林', '點活法沒成為打算 ' + JSON.stringify(r));
-  ok(r.now[0] === '天黑前找個地方睡。' && r.now[1] === '打算：去藥林採藥', '眼下兩行的順序不對 ' + r.now);
+  ok(r.now[0] === '打算：去藥林採藥' && r.now[1] === '天黑前找個地方睡。', '眼下兩行的順序不對（白天打算在前、找地方睡在後）' + r.now);
   // 小地圖上標黃框
   r = await ev(() => { const a = gdMapAt(S.guide.tgt.go), d = mctx.getImageData(a[0] - 2, a[1] - 2, 1, 1).data; return [d[0], d[1], d[2]]; });
   ok(r[0] > 240 && r[1] > 200 && r[2] < 120, '小地圖沒有目的地黃框 ' + r);
@@ -45,6 +45,20 @@ const SHOT = '/tmp/v2hc';
   // 到了目的地就清掉
   r = await ev(() => { const w = gdWhere(S.guide.tgt.go); P.x = w.x; P.y = w.y + 1; gdTick(); return S.guide.tgt; });
   ok(!r, '到了目的地沒清掉');
+
+  // 2b. V2-7A 沒挑打算（走完教學到站的人）：白天先「揭一張委託」、指到門口那塊榜；揭了收購的：寫數量、指去採的地方；傍晚「找地方睡」排前面
+  r = await ev(() => { const g = gX(), plan = g.plan; delete g.plan; const t0 = S.t; S.t = S.t - S.t % 1440 + 9 * 60;
+    const L1 = gdNow(), w = gdWhere(L1.find(x => x.k === 'g2').go), board = OB[K(w.x, w.y)] === O.BOARD, k1 = L1.map(x => x.k);
+    const q = { id: 'z7a', town: 'huiyao', kind: 'collect', item: 'herb_zx', need: 4, title: '收購止血草 ×4', reward: 28, due: day() + 3, status: 'active', prog: 0, fixed: false }; S.quests.push(q);
+    const L2 = gdNow().map(x => [x.k, x.text, x.go && x.go.a]); S.t += 10 * 60; const k3 = gdNow().map(x => x.k); const h0 = countItem('herb_zx'); addItem('herb_zx', 4); const L4 = gdNow().map(x => [x.k, x.text]); takeItems('herb_zx', countItem('herb_zx') - h0);
+    S.quests.splice(S.quests.indexOf(q), 1); g.plan = plan; S.t = t0; return { k1, board, n: w.n, L2, k3, L4 }; });
+  ok(r.k1.indexOf('g2') >= 0 && (r.k1.indexOf('g1') < 0 || r.k1.indexOf('g2') < r.k1.indexOf('g1')) && r.board && /委託榜/.test(r.n), '早上眼下先說揭委託、指到榜那一格 ' + JSON.stringify(r));
+  const lq = r.L2.find(x => x[0] === 'qz7a');
+  ok(lq && /0\/4/.test(lq[1]) && lq[2] === '青霧藥林' && !r.L2.some(x => x[0] === 'g2'), '揭了收購：眼下寫 0/4、指青霧藥林，不再叫你揭榜 ' + JSON.stringify(r.L2));
+  ok(r.k3.indexOf('g1') >= 0 && (r.k3.indexOf('qz7a') < 0 || r.k3.indexOf('g1') < r.k3.indexOf('qz7a')), '傍晚：找地方睡排在委託前面 ' + JSON.stringify(r.k3));
+  const i4 = r.L4.findIndex(x => x[0] === 'qz7a'), g4 = r.L4.findIndex(x => x[0] === 'g1');
+  ok(g4 === 0 && (i4 < 0 || (/開榜/.test(r.L4[i4][1]) && g4 < i4)), '榜收了：交差那一行寫幾點開榜、排在找地方睡後面 ' + JSON.stringify(r.L4));
+  await ev(() => refreshHUD());
 
   // 3. 消息的來源：做到（＋做到前一條）、看見、閒談帶一句、傳聞帶路
   r = await ev(() => { P.prof.cai.xp = 1; P.prof.yao.xp = 1; addItem('herb_zx', 2); gdTick(); return { d: !!S.guide.d.yi_lu, next: S.guide.h.yi_she && S.guide.h.yi_she[1] }; });
@@ -103,6 +117,11 @@ const SHOT = '/tmp/v2hc';
   // 8. 存讀檔
   r = await ev(() => { save(); const sv = JSON.stringify(S.guide); loadState(localStorage.getItem(SAVE_KEY)); return JSON.stringify(S.guide) === sv && S.v === 3; });
   ok(r, '存讀檔後消息不見了');
+
+  // 8b. V2-7A 白天睡醒不說「天亮了」；外區有客店的，「找地方睡」指這張圖的客店
+  r = await ev(() => { const g = gX(); delete g.gd[1]; g.ev.bed = 1; S.t = S.t - S.t % 1440 + 18 * 60 + 5; gdTick(); const said = FEEL_Q.map(x => x[0]).concat(S.log.slice(-3).map(l => l.t)).join('｜');
+    const b0 = gdNearB('inn'), m = BLD.find(b => b.map && b.map !== 'wild' && /_inn$/.test(b.id) && MAPS[b.map] && MAPS[b.map].entry); gotoMap(m.map, MAPS[m.map].entry[0], MAPS[m.map].entry[1]); const b1 = gdNearB('inn'); gotoMap('wild', 100, 20); return { said, b0, b1, want: m.id }; });
+  ok(/睡飽了/.test(r.said) && !/天亮了。昨晚/.test(r.said) && r.b0 === 'hy_inn' && r.b1 === r.want, '傍晚睡醒的話、外區最近的客棧 ' + JSON.stringify(r));
 
   // 9. 沒有 GUIDE_FORCE：重開不跳醒來面板、不出眼下
   const p2 = await b.newPage({ viewport: { width: 1280, height: 800 } });

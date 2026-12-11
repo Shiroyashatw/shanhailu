@@ -37,9 +37,9 @@ const SHOT = process.env.SHOTDIR || path.resolve(__dirname, '../../shots');
   ok(r.map === 'wild' && !r.tut, 'ACT_FAST 開局照舊在灰窯鎮 ' + JSON.stringify(r));
   ok(r.map2 === 'wild' && r.gold === 60 && !r.tut2, 'newGame() 照舊：灰窯鎮、60 兩、沒有教學');
 
-  // 2. 教學開局：西山道西頭、20 兩、一個火折子、沒乾餅沒藥沒兵器；圖走得到、不困人
+  // 2. 教學開局：西山道西頭、34 兩、一個火折子、沒乾餅沒藥沒兵器；圖走得到、不困人
   r = await ev(() => { newGame({ tut: 1 }); UI.refresh(); return { map: mapId(), at: [P.x, P.y], gold: P.gold, inv: P.inv.map(i => i.id), main: P.eq.main, tut: S.tut, zone: regionName(P.x, P.y), n: TUT.length, box: TT.box() }; });
-  ok(r.map === 'xishan' && r.gold === 20 && r.tut && r.tut.i === 0 && r.tut.ph === 'do' && r.tut.v === 2 && /西山道/.test(r.zone), '教學開局在西山道、20 兩、第 1 步就是自己做 ' + JSON.stringify(r.tut));
+  ok(r.map === 'xishan' && r.gold === 34 && r.tut && r.tut.i === 0 && r.tut.ph === 'do' && r.tut.v === 2 && /西山道/.test(r.zone), '教學開局在西山道、34 兩、第 1 步就是自己做 ' + JSON.stringify(r.tut));
   ok(!r.inv.some(i => ['bread', 'pot_hp', 'blade_rust'].includes(i)) && r.inv.includes('tinder') && !r.main, '身上沒乾餅、藥、兵器，有火折子：' + r.inv);
   ok(r.n >= 18 && r.n <= 24 && /教學 1\/\d+/.test(r.box) && /路牌/.test(r.box) && /方向鍵/.test(r.box), `步驟 ${r.n} 步；教學框：${r.box}`);
   r = await ev(() => {
@@ -125,7 +125,7 @@ const SHOT = process.env.SHOTDIR || path.resolve(__dirname, '../../shots');
     const c = COACH_STOPS.hy; return { opts, map: mapId(), at: [P.x, P.y], arr: c.arr, h: hour(), done: S.flags.tutDone, skip: !!S.flags.tutSkip, tut: !!S.tut, keep: !!(S.maps && (S.maps.xikou || S.maps.xishan)), gold: P.gold }; });
   ok(r.opts.includes('上車（往灰窯鎮）') && r.map === 'wild' && Math.abs(r.at[0] - r.arr[0]) + Math.abs(r.at[1] - r.arr[1]) <= 2, `上車到了灰窯驛站 ${r.at}`);
   ok(r.h >= 7 && r.h < 18 && r.done === 1 && !r.skip && !r.tut && !r.keep, `白天到（${r.h} 點），tutDone、教學收掉、兩張教學圖不留`);
-  ok(r.gold >= 45 && r.gold <= 70, '到灰窯時身上約 60 兩：' + r.gold);
+  ok(r.gold >= 50 && r.gold <= 80, '到灰窯時身上約 60 兩（這裡用函式走、賣得多；真按鍵 keys5 走完是 60）：' + r.gold);
   await shot('08_arrive');
   await ev(() => closePanel());
 
@@ -135,8 +135,8 @@ const SHOT = process.env.SHOTDIR || path.resolve(__dirname, '../../shots');
   ok(r.lbl.includes('不學了，直接上車') && r.still === 'xikou' && r.map === 'wild' && r.done === 1 && r.skip === 1 && r.h >= 7 && r.h < 18, `中途叫車把式直接走（按兩次），夜裡上車早上 ${r.h} 點到，記 tutDone、tutSkip`);
   await ev(() => closePanel());
   // 西山道上從說明頁「不走了，回灰窯鎮」
-  r = await ev(() => { newGame({ tut: 1 }); helpPanel(); const b = [...panelEl.querySelectorAll('.opt')].map(x => x.textContent); panelEl.querySelector('.opt[data-act=retut]').click(); return { b, map: mapId(), tut: !!S.tut, skip: S.flags.tutSkip, keep: !!(S.maps.xishan || S.maps.xikou) }; });
-  ok(r.b.some(x => /不走了/.test(x)) && r.b.some(x => /重看開場/.test(x)) && r.map === 'wild' && !r.tut && r.skip === 1 && !r.keep, '西山道上「不走了，回灰窯鎮」：到灰窯、教學收掉 ' + JSON.stringify(r));
+  r = await ev(() => { newGame({ tut: 1 }); helpPanel(); const b = [...panelEl.querySelectorAll('.opt')].map(x => x.textContent); panelEl.querySelector('.opt[data-act=retut]').click(); return { b, map: mapId(), tut: !!S.tut, skip: S.flags.tutSkip, keep: !!(S.maps.xishan || S.maps.xikou), gold: P.gold, bread: countItem('bread') }; });
+  ok(r.b.some(x => /不走了/.test(x)) && r.b.some(x => /重看開場/.test(x)) && r.map === 'wild' && !r.tut && r.skip === 1 && !r.keep && r.gold >= 60 && r.bread >= 2, '西山道上「不走了，回灰窯鎮」：到灰窯、教學收掉 ' + JSON.stringify(r));
   await ev(() => closePanel());
   // 開場面板就跳過：照原本的開局（灰窯鎮、60 兩）；ACT_FAST 下不播開場
   r = await ev(() => { newGame(); tutOpen(); const t = panelEl.querySelector('h2').textContent, b = [...panelEl.querySelectorAll('.opt')].map(x => x.textContent); return { t, b, map: mapId(), intro: !!document.getElementById('intro') }; });
@@ -165,6 +165,18 @@ const SHOT = process.env.SHOTDIR || path.resolve(__dirname, '../../shots');
   await p.reload({ timeout: 180000 }); await p.waitForFunction(() => typeof S !== 'undefined' && S && P, null, { timeout: 180000 });
   r = await ev(() => ({ map: mapId(), tut: S.tut, box: !document.getElementById('tutbox').hidden, pan: !!PANEL, intro: !!document.getElementById('intro') }));
   ok(r.map === 'xishan' && r.tut && r.tut.i === 1 && r.box && !r.pan && !r.intro, '重新整理：讀回西山道、第 2 步、教學框還在、不播開場 ' + JSON.stringify(r));
+
+  // 10. V2-7A 真的開新局（不開 ACT_FAST）：先到西山道才問樣子；樣子還沒選就重新整理，照樣從頭開場（沒按過的新局不存檔）
+  const p2 = await b.newPage({ viewport: { width: 1280, height: 800 } });
+  p2.on('pageerror', e => errs.push(e.message));
+  const open2 = async (re) => { await (re ? p2.reload({ timeout: 180000 }) : p2.goto('file://' + path.resolve(__dirname, '../index.html'), { timeout: 180000 })); await p2.waitForFunction(() => typeof S !== 'undefined' && S && P && typeof PANEL !== 'undefined', null, { timeout: 180000 }); };
+  const st2 = () => p2.evaluate(() => ({ pan: PANEL ? panelEl.querySelector('h2').textContent : '', map: mapId(), tut: !!S.tut, log: S.log.map(l => l.t).join('｜'), saved: !!localStorage.getItem(SAVE_KEY) }));
+  await open2(); r = await st2();
+  ok(r.pan === '你的樣子' && r.map === 'xishan' && r.tut && !/60 兩/.test(r.log), '開新局：選樣子的面板開在西山道上，訊息列沒有灰窯鎮的 60 兩 ' + JSON.stringify(r));
+  await p2.evaluate(() => { closePanel(); newGame(); delete P.look; save(); });   // 佈置：回到還沒按過的新局（說明頁「重新開始」也是這樣）
+  r = await st2(); ok(!r.saved, '還沒按過的新局不存檔 ' + JSON.stringify(r));
+  await open2(1); r = await st2();
+  ok(r.pan === '你的樣子' && r.map === 'xishan', '重新整理：照樣從選樣子開始 ' + JSON.stringify(r));
 
   ok(!errs.length, '沒有錯誤 ' + errs.slice(0, 3).join(' | '));
   console.log(`tut ${fail ? 'FAIL' : 'ok'}（${((Date.now() - t0) / 1000).toFixed(1)} 秒）`);

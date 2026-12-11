@@ -50,7 +50,7 @@ function trkLeads() {
 // 眼下：要到某個地方的事排最前面；教學中只有教學那一步
 { const gn0 = gdNow; gdNow = function () {
   const tc = tutCur(), L = gdLive() && feelTest() && !tc ? trkLeads() : [];
-  const r = tc ? [{ k: 'tut', text: `教學・${tc.t}`, sub: '左上教學框寫著怎麼做', tip: '左上的教學框寫著現在做什麼', go: null, ic: 'ui_quest' }] : gn0();
+  const r = tc ? [{ k: 'tut', text: `教學・${tc.t}`, sub: '怎麼做看左上；勾掉就不畫黃箭頭', tip: '左上的教學框寫著現在做什麼', go: null, ic: 'ui_quest' }] : gn0();
   return L.concat(r).filter((x, i) => i < 2 || trkOn(x.k)).slice(0, 3);
 }; }
 // 手上的委託不在了：那一勾清掉

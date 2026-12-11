@@ -39,7 +39,9 @@ function gdDone(id) {
 /* ---------- 去哪：{ b } { a } { m, x, y, n } → { m 圖, x, y, n 名字 } ---------- */
 function gdWhere(go) {
   if (!go) return null;
-  if (go.b) { const B = BLD[BIDX[go.b]]; if (!B) return null; const d = B.doors[0]; return { m: B.map || 'wild', x: d[0], y: d[1], n: B.n, b: go.b }; }
+  if (go.b) { const B = BLD[BIDX[go.b]]; if (!B) return null; const d = B.doors[0], m = B.map || 'wild';
+    if (Q_TOWNS.some(t => Q_BOARD[t] === go.b) && m === mapId()) for (let dy = -2; dy <= 2; dy++) for (let dx = -4; dx <= 4; dx++) { const o = OB[K(d[0] + dx, d[1] + dy)]; if (o === O.BOARD || o === O.DBOARD) return { m, x: d[0] + dx, y: d[1] + dy, n: '委託榜（' + B.n + '門口）', b: go.b }; }   // V2-7A：箭頭指到門口那塊榜，不是門
+    return { m, x: d[0], y: d[1], n: B.n, b: go.b }; }
   if (go.who) { const d = DEF[go.who], e = S.ents.find(x => x.def === go.who && !x.dead); if (!d) return null; return e ? { m: mapId(), x: e.x, y: e.y, n: eName(e), e } : { m: d.map || 'wild', x: d.pos[0], y: d.pos[1], n: d.n }; }   // 人（V2-YB）：在這張圖上就是他現在站的地方
   if (go.a) { for (const k in MAPS) { const a = (MAPS[k].areas || []).find(x => x[0] === go.a); if (a) return { m: k, x: a[1], y: a[2], n: a[0], a: 1 }; } return null; }
   return { m: go.m, x: go.x, y: go.y, n: go.n || '' };
@@ -50,7 +52,10 @@ function gdMapAt(go) {
   if (w.m === mapId()) return [w.x, w.y, w.n];
   const f = wmFirst(w.m); return f ? [f[0], f[1], f[2] + (w.n && w.n !== MAPS[w.m].name ? '（' + w.n + '）' : '')] : null;   // 隔好幾張圖也指第一步（worldmap.js）
 }
-const gdNearB = (kind) => { const T = townHere(); return (GDATA.NEAR[T ? T.id : 'huiyao'] || GDATA.NEAR.huiyao)[kind]; };
+const gdNearB = (kind) => {
+  if (kind === 'inn') { const d = (b) => mdist({ x: b.doors[0][0], y: b.doors[0][1] }, P), bs = BLD.filter(b => (b.map || 'wild') === mapId() && /_inn$/.test(b.id) && b.doors && b.doors[0]).sort((a, b) => d(a) - d(b)); if (bs.length) return bs[0].id; }   // V2-7A：外區有客店的指這張圖最近的那間（原本一律指灰窯老窯客棧）；這張圖沒有才照鎮別
+  const T = townHere(); return (GDATA.NEAR[T ? T.id : 'huiyao'] || GDATA.NEAR.huiyao)[kind];
+};
 function gdSetTgt(go) {
   const w = gdWhere(go); if (!w) return;
   gX().tgt = { go, n: w.n }; UI.refresh();
@@ -83,7 +88,7 @@ function gdTick() {
   for (const id in GDATA.MILE) if (!g.mile[id] && GDATA.MILE[id].ok()) { g.mile[id] = day(); const t = `一生走過的路・${GDATA.MILE[id].n}`; feelSay(t, 'good'); facBanner(t, 'mile'); }
   gdArrive();
   if (g.ret) return;
-  const goal = (i) => { if (g.gd[i] === undefined) { g.gd[i] = day(); if (gdOpt() === 0) feelSay(GDATA.GOALS[i - 1].done, 'good'); } };
+  const goal = (i) => { if (g.gd[i] === undefined) { g.gd[i] = day(); const L = GDATA.GOALS[i - 1]; if (gdOpt() === 0) feelSay(L.doneDay && (hour() < 5 || hour() >= 11) ? L.doneDay : L.done, 'good'); } };   // 白天睡醒不說「天亮了」
   if (g.ev.bed || g.ev.camp) goal(1);
   if ((S.stats.bounties || 0) >= 1 || (typeof GKEYS !== 'undefined' && GKEYS.some(f => guildRank(f) >= 0)) || gdMil() >= 0) goal(2);
   if (P.inv.filter(it => ITEMS[it.id] && ITEMS[it.id].t === 'food' && !FEEL_RAW.includes(it.id)).reduce((s, it) => s + it.n, 0) >= 10 && countItem('wood') >= 5 && gdWarm()) goal(3);
@@ -111,6 +116,11 @@ function gdQuestGo(q) {
   if (q.kind === 'deliver') return { b: Q_BOARD[q.to] };
   if (q.kind === 'kill') { const n = QG.where && QG.where[q.enemy]; return n && gdWhere({ a: n }) ? { a: n } : null; }
   if (q.kind === 'clear') return { a: '亂葬古窯' };
+  if (q.kind === 'collect') {   // V2-7A：收購的東西哪裡採得到（灰窯原的採集點最多的那一處）；原本眼下不列，榜上只寫「帶回灰窯鎮」
+    const L = MAPS.wild.layout || {}, n = (a) => L[a].filter(([o]) => GN[o] && GN[o].item === q.item).reduce((s, x) => s + x[1], 0);
+    const now = {}; if (mapId() === 'wild') for (const k in NODE_AT) { const o = NODE_AT[k].o, ar = GN[o] && GN[o].item === q.item && canGather(+k) && areaAt(k % MW, (k / MW) | 0); if (ar) now[ar[0]] = (now[ar[0]] || 0) + 1; }   // 這會兒採得到的優先（一處採光了就指下一處）
+    const a = Object.keys(L).filter(n).sort((x, y) => (now[y] || 0) - (now[x] || 0) || n(y) - n(x))[0]; return a && gdWhere({ a }) ? { a } : null;
+  }
   return null;
 }
 function gdNow() {
@@ -119,19 +129,25 @@ function gdNow() {
   const wk = Object.keys(GDATA.WARN).find(k => g.rm[k] > 0);
   if (wk) out.push({ k: 'w' + wk, text: GDATA.WARN[wk].text, go: { b: gdNearB(GDATA.WARN[wk].near) }, warn: 1, ic: { food: 'ui_food', cold: 'ui_fire', bed: 'bedroll', money: 'ui_coin' }[wk] });
   const rq = S.quests.find(q => q.status !== 'claimed' && feelReady(q));
-  if (rq) out.push({ k: 'q' + rq.id, text: `交「${rq.title.replace(/ ×\d+/, '')}」`, go: rq.giver && DEF[rq.giver] ? { who: rq.giver } : { b: Q_BOARD[qTown(rq)] || 'hy_board' }, ic: 'ui_quest' });   // 私人委託回去找交代的人
+  const rqL = rq && { k: 'q' + rq.id, text: `交「${rq.title.replace(/ ×\d+/, '')}」${rq.giver || boardOpen() ? '' : `・${hhmm(Q_HOURS[0])}開榜`}`,   // V2-7A：榜收了說幾點開（原本照著去，撞榜才知道交不了）
+    go: rq.giver && DEF[rq.giver] ? { who: rq.giver } : { b: Q_BOARD[qTown(rq)] || 'hy_board' }, ic: 'ui_quest' }, rqWait = rqL && !rq.giver && !boardOpen();
+  if (rqL && !rqWait) out.push(rqL);   // 私人委託回去找交代的人
+  const gd = g.gd, d = day(), goals = [], late = hour() >= 18;   // 18 點以後才睡得到天亮（更早住店，睡八個時辰半夜就醒）
+  const goal = (i) => { const L = GDATA.GOALS[i - 1]; out.push({ k: 'g' + i, text: L.text, tip: L.tip, go: L.near ? { b: gdNearB(L.near) } : null, ic: ['bedroll', 'ui_coin', 'wood', 'ui_fire'][i - 1] }); };
+  if (gd[1] === undefined && late) goal(1);   // V2-7A：「找地方睡」傍晚排在人交代的小事前面，白天排最後（先賺錢、做手上的事）
   if (typeof tcNowLines === 'function') out.push(...tcNowLines());   // 有人教的小目標（teach.js）
-  const gd = g.gd, d = day(), goals = [];
-  if (gd[1] === undefined) goals.push(1); else if (gd[2] === undefined) goals.push(2);
+  if (gd[2] === undefined && (gd[1] !== undefined || g.plan === undefined) && !activeQuests().length) goals.push(2);   // V2-7A：頭一天就說錢從哪來（挑了打算的，打算就是那條路）
   if (gd[3] === undefined && (d >= 31 || (gd[2] !== undefined && d >= gd[2] + 10))) goals.push(3);
   if (gd[4] === undefined && d >= 86) goals.push(4);
-  for (const i of goals) { const L = GDATA.GOALS[i - 1]; out.push({ k: 'g' + i, text: L.text, tip: L.tip, go: L.near ? { b: gdNearB(L.near) } : null, ic: ['bedroll', 'ui_coin', 'wood', 'ui_fire'][i - 1] }); }
+  goals.forEach(goal);
   const aq = activeQuests().find(q => !feelReady(q) && gdQuestGo(q));
-  if (aq) out.push({ k: 'q' + aq.id, text: aq.title.replace(/ ×\d+/, '') + (aq.kind === 'kill' ? ` ${aq.prog}/${aq.need}` : ''), go: gdQuestGo(aq), ic: 'ui_quest' });
+  if (aq) out.push({ k: 'q' + aq.id, text: aq.title.replace(/ ×\d+/, '') + (aq.kind === 'kill' ? ` ${aq.prog}/${aq.need}` : aq.kind === 'collect' ? ` ${questHave(aq)}/${aq.need}` : ''), go: gdQuestGo(aq), ic: 'ui_quest' });
   const W = GDATA.WAKE.lives[g.plan];
   if (W && gd[2] === undefined) out.push({ k: 'p' + g.plan, text: `打算：${W.plan}`, tip: W.text, go: W.go, ic: W.ic });
   const wid = Object.keys(g.h).filter(i => GW[i] && !g.d[i] && !GW[i].dark && !gdMech(i) && GW[i].go && gdNeed(GW[i])).sort((a, b) => g.h[b][0] - g.h[a][0])[0];
   if (wid) out.push({ k: 'y' + wid, text: GW[wid].t, tip: GW[wid].text, go: GW[wid].go, ic: GDATA.LIFE[GW[wid].life][1] });
+  if (rqWait) out.push(rqL);   // 榜收了：今晚先顧睡覺吃飯，明早再交
+  if (gd[1] === undefined && !late) goal(1);
   return trkTop(out);   // 前兩條，勾著的多留一條（track.js）
 }
 
