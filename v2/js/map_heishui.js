@@ -146,7 +146,7 @@ TIPS.hs2boat = () => hs2Riding() ? { t: '撐船', what: '你在舢舨上，只�
 TIPS.hs2tide = () => hs2Here() ? { t: '潮・' + HS2_TIDE_N[hs2Tide()], what: '黑水一天漲退兩次。', now: hs2TideText(), left: '', fix: '碼頭的潮牌上也看得到。' } : null;
 function hs2TideText() {
   const st = hs2Tide();
-  return { high: '滿潮：低的棧橋與灘外圈泡在水裡，涉水慢一倍；船殼泡水翻不了。', rise: '漲潮：再兩個時辰就滿潮，在黑灘上的人該往回走了。', fall: '退潮：水在退，灘上的船殼又露出來了。', low: '乾潮：淺灘露出來，西邊那條淺水道撐不過船；黑灘最好翻。' }[st]
+  return { high: '滿潮：低的棧橋與灘外圈泡在水裡，涉水慢一倍；船殼泡水翻不了。', rise: '漲潮：再 2 小時就滿潮，在黑灘上的人該往回走了。', fall: '退潮：水在退，灘上的船殼又露出來了。', low: '乾潮：淺灘露出來，西邊那條淺水道撐不過船；黑灘最好翻。' }[st]
     + `\n滿潮 08–12、20–24；乾潮 02–06、14–18。鬼市晚潮才開（20:00–02:00）。`;
 }
 
@@ -217,7 +217,7 @@ for (const d of HS2_NPCS) { DEF[d.id] = d; AFF_GIFT[d.id] = GIFT_JOB[d.job] || G
 // 船屋借宿：通鋪睡到天亮
 { const L0 = fzLodge; fzLodge = function (e) {
   if (e.def !== 'hs2_inn') return L0(e);
-  const c = lodgeCost(HS2.lodge); if (P.gold < c) { log('銀兩不足。', 'bad'); return false; }
+  const c = lodgeCost(HS2.lodge); if (P.gold < c) { log('銀兩不夠。', 'bad'); return false; }
   P.gold -= c; log(`你付了 ${c} 兩。船屋的通鋪貼著水，整夜聽著棧橋底下的水聲，你睡著了。`, 'sys'); sleepUntilMorning({ bunk: 1 }); return true;
 }; }
 // 價錢看你跟黑水盟的交情；幫天星做過活的那天，黑水的店貴一成（異國客商不管這些）
@@ -244,7 +244,7 @@ function hs2Take(e, side, k) {
 }
 function hs2Rent(buy) {
   const s = hs2S(), b = hs2Boat(); if (b && (b.own || !buy)) return '「你不是已經有船了？」';
-  const c = buy ? HS2.buy : HS2.rent; if (P.gold < c) return '銀兩不足。';
+  const c = buy ? HS2.buy : HS2.rent; if (P.gold < c) return '銀兩不夠。';
   P.gold -= c; const end = (Math.floor((S.t - 360) / 1440) + 1) * 1440 + 360;
   s.boat = { own: buy ? 1 : 0, rent: buy ? 0 : end, x: b ? b.x : HS2_HOME[0], y: b ? b.y : HS2_HOME[1], ride: 0 }; hs2BoatSync(); UI.refresh();
   return buy ? `「這條船是你的了。拴在鋪子後面，撞上去就上船。」（−${c} 兩）` : `「拴在鋪子後面那條。明早六點前還來。」（−${c} 兩）`;
@@ -277,10 +277,10 @@ function hs2Cargo(x, y) {
 function hs2JobDone(j) {
   const s = hs2S(), side = j.side, other = HS2_SIDE[side].other, J = HS2[j.k], rep = (f, n, why) => (f === 'hs' ? hsRepAdd(n, why) : facRep('star', n, why));
   s.job = null; s.done[side] = day(); P.gold += J.pay;
-  if (j.k === 'haul') { log(`你扛了一個半時辰的貨，肩膀磨破了皮。${DEF[HS2_SIDE[side].who].n}數了 ${J.pay} 兩給你。`, 'good'); rep(side, 1, '搬貨'); }
+  if (j.k === 'haul') { log(`你扛了 1.5 小時的貨，肩膀磨破了皮。${DEF[HS2_SIDE[side].who].n}數了 ${J.pay} 兩給你。`, 'good'); rep(side, 1, '搬貨'); }
   else {
     const spot = hs2Force('spot') !== undefined ? hs2Force('spot') : rnd() < J.spot;
-    log(`你蹲在纜繩堆後面看了一個時辰：${side === 'hs' ? '天星今天卸了三十箱生鐵、兩箱封好的藥。' : '黑水今天卸了二十包私鹽，還有一口沒封條的箱子。'}回去報了信，拿了 ${J.pay} 兩。`, 'good');
+    log(`你蹲在纜繩堆後面看了 1 小時：${side === 'hs' ? '天星今天卸了三十箱生鐵、兩箱封好的藥。' : '黑水今天卸了二十包私鹽，還有一口沒封條的箱子。'}回去報了信，拿了 ${J.pay} 兩。`, 'good');
     rep(side, 2, '盯對面'); rep(other, spot ? -2 : -1, spot ? '被對面看見了' : '對面聽說了');
     if (spot) log(`${HS2_SIDE[other].n}的人看見你了，指著你罵了一聲。`, 'bad');
   }
@@ -386,7 +386,7 @@ function buildHeishui() {
   wide(22, 18, O.HS2_HULK, 1); put(31, 19, O.MAT);
   // 西渡：渡船、拴船樁、牌子；船工的小屋
   wide(5, 45, O.HS2_FERRY, 0, 3); put(12, 37, O.BED); put(9, 37, O.BARREL); put(11, 37, O.NETRACK);
-  sign(4, 37, '「黑水西渡」\n渡船：往瘴澤渡，約八個時辰，二十五兩。06:00–16:00 開船。\n往東：長棧橋進黑水渡（城）\n半路往南：低棧橋下黑水灘（滿潮泡水）');
+  sign(4, 37, '「黑水西渡」\n渡船：往瘴澤渡，約 8 小時，二十五兩。06:00–16:00 開船。\n往東：長棧橋進黑水渡（城）\n半路往南：低棧橋下黑水灘（滿潮泡水）');
   // A：船屋客棧（通鋪、掌櫃的床、桌凳；後門拴船樁）、酒肆（桌凳、酒罈）
   for (const x of [43, 44, 45, 46]) put(x, 28, O.MAT); put(38, 28, O.BED); put(41, 31, O.TABLE); put(40, 31, O.CHAIR); put(42, 31, O.CHAIR); put(46, 33, O.BARREL); put(38, 33, O.STOVE);
   put(51, 30, O.TABLE); put(53, 30, O.TABLE); put(51, 31, O.CHAIR); put(53, 31, O.CHAIR); put(54, 29, O.BARREL); put(54, 33, O.BARREL); put(50, 29, O.MAT);
@@ -466,7 +466,7 @@ HELP_CAT['黑水渡'] = 2;
 HELP_LEAD['黑水渡'] = '黑水河口上架在木樁上的城：從瘴澤渡搭渡船來。租舢舨走水路、看潮翻船殼、兩家碼頭找活、晚潮逛鬼市。';
 { const HP0 = helpPages; helpPages = function () {
   const p = HP0(); p.push(['黑水渡', kv([
-    ['怎麼去', `瘴澤南邊的瘴澤渡搭渡船，約 ${FERRY_LEGS['zz-hw'][1]} 個時辰、${FERRY_LEGS['zz-hw'][0]} 兩，到黑水西渡；${FERRY_CFG.hours[0]}–${FERRY_CFG.hours[1]} 點開船，颶風、紅霧潮不開。路上偶爾起霧（多兩個時辰）或撞上水裡的東西`],
+    ['怎麼去', `瘴澤南邊的瘴澤渡搭渡船，約 ${FERRY_LEGS['zz-hw'][1]} 小時、${FERRY_LEGS['zz-hw'][0]} 兩，到黑水西渡；${FERRY_CFG.hours[0]}–${FERRY_CFG.hours[1]} 點開船，颶風、紅霧潮不開。路上偶爾起霧（多 2 小時）或撞上水裡的東西`],
     ['城', `屋子架在木樁上。船屋客棧借宿 ${HS2.lodge} 兩；酒肆賣魚乾；魚市賣墨鱗魚、黑水蚌、偶爾一顆黑珍珠，也收你釣的魚；船具鋪賣船繩、蓑衣；藥攤。這裡沒有官府，黑水盟說了算`],
     ['舢舨', `船具鋪租一天 ${HS2.rent} 兩（到明早六點）、買一條 ${HS2.buy} 兩。撞上去上船，在水上撐；要靠到有拴船樁的地方才上得了岸。帶著貫胸長竿撐船快一倍`],
     ['潮', '滿潮 08–12、20–24：低棧橋與黑灘外圈泡水（涉水慢），船殼翻不了。乾潮 02–06、14–18：西邊那條淺水道露出來，船撐不過。抬頭的「潮」標籤、碼頭的潮牌看得到'],

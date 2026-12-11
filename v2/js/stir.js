@@ -199,7 +199,7 @@ const STIR = {
         { ic: 'w_hammer', label: `拉開 ${stPc(q)}`, extra: '膂力', fn: () => { if (roll(q)) done(1); else fail(); endTurn(); } }];
     },
     neglect() { if (rnd() < 0.5) shift('O', -0.5); log('差役把打架的兩個人都抓走了。', 'sys'); },
-    what: '兩個人在廣場上對打，旁邊圍了一圈看熱鬧的（傍晚五點以後）。', bad: '三小時後差役來把兩個都抓走；秩序可能 −0.5。', rumor: '聽說今晚廣場上有人要算帳。' },
+    what: '兩個人在廣場上對打，旁邊圍了一圈看熱鬧的（傍晚五點以後）。', bad: '3 小時後差役來把兩個都抓走；秩序可能 −0.5。', rumor: '聽說今晚廣場上有人要算帳。' },
 
   quack: { n: '假郎中', tier: 's', src: 'town', bld: 'hy_market', days: 2,
     p: () => { const x = stS().x.price; return x && x.b === 'hy_apoth' && x.m >= 1.3 && x.until >= day() ? 0.05 : 0; },

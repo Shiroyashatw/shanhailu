@@ -137,7 +137,7 @@ function craftTeachable(c) {
 function craftLearn(c, rid) {
   const R = craftTeachable(c).find(x => x.id === rid); if (!R) return false;
   const st = craftStation(c); if (st.why) { log(st.why + '。', 'bad'); return false; }
-  const cost = R.src.teach.cost; if (P.gold < cost) { log('銀兩不足。', 'bad'); return false; }
+  const cost = R.src.teach.cost; if (P.gold < cost) { log('銀兩不夠。', 'bad'); return false; }
   P.gold -= cost; if (SHOPS[c.place]) S.cash[c.place] = shopCash(c.place) + cost; learned().push(R.id); gainProf(CK[c.sk].prof, CK[c.sk].N.xp.learn / 2);
   log(`學會了${CK[c.sk].recipeGrades[R.grade].name}「${R.name}」（${cost} 兩）。`, 'good'); UI.refresh(); return true;
 }
@@ -228,13 +228,15 @@ const rollOdds = (o) => { let u = rnd(); for (const g in o) if ((u -= o[g]) < 0)
 const oddsText = (o) => GRADE_ORDER.filter(g => o[g]).map(g => `${gradeName(g)} ${Math.round(o[g] * 100)}%`).join('・');
 
 /* ---------- 做 ---------- */
+// 小遊戲那一檔（minigame.js MGAME_CUR）寫進結果那一句：看得出手感動了成色
+const MG_AFTER = { 好: '得心應手，品級較好。', 差: '手忙腳亂，品級較差。' };
 function craftMake(c) {
   if (S.over || S.arrest) return false;
   const T = CK[c.sk], N = T.N, pl = craftPlan(c);
   if (pl.why.length) { log(pl.why[0] + '。', 'bad'); return false; }
   if (c.sk === 'yao') knowOf();
   if (dangerNear()) { log('附近有敵人，沒辦法做。', 'bad'); return false; }
-  if (pl.fee) { if (P.gold < pl.fee) { log(`銀兩不足（要 ${pl.fee} 兩）。`, 'bad'); return false; } P.gold -= pl.fee; if (SHOPS[c.place]) S.cash[c.place] = shopCash(c.place) + pl.fee; }
+  if (pl.fee) { if (P.gold < pl.fee) { log(`銀兩不夠（要 ${pl.fee} 兩）。`, 'bad'); return false; } P.gold -= pl.fee; if (SHOPS[c.place]) S.cash[c.place] = shopCash(c.place) + pl.fee; }
   // 熟練的領悟（舊版 perks）：煉藥 25 省一份料、50 雙產；烹食 25 雙產
   const pk = N.perks || {}, sv = Object.keys(c.input).find(k => c.input[k] > 1);
   const saved = pk.save && perk(T.prof, pk.save.lv) && sv && rnd() < pk.save.p, dbl = pk.dbl && perk(T.prof, pk.dbl.lv) && rnd() < pk.dbl.p;
@@ -252,8 +254,8 @@ function craftMake(c) {
   gainProf(T.prof, pl.learn ? N.xp.learn : N.xp.brew);
   if (pl.learn) log(T.S.learn.replace('{name}', pl.learn.name), 'good');
   if (c.method === 'yan') log(`醃上了${ITEMS[out].n} ×${n}（第 ${day() + T.methods.yan.delay} 日起到${pl.st.name}旁的醃缸取）。`, 'good');
-  else if (!ok) log(T.S.ruin + (out ? `只做成了${ITEMS[out].n}。` : '材料打廢了。'), 'bad');
-  else log(`${{ 打: '打成', 畫: '畫成' }[T.verb] || '做成'}${itemName({ id: out, q })}${n > 1 ? ' ×' + n : ''}${saved ? '（省下 1 份材料）' : ''}。`, pl.R ? 'good' : '');
+  else if (!ok) log(T.S.ruin + (out ? `只做成了${ITEMS[out].n}。` : '材料打廢了。') + (MGAME_CUR === '差' ? '手忙腳亂。' : ''), 'bad');
+  else log(`${{ 打: '打成', 畫: '畫成' }[T.verb] || '做成'}${itemName({ id: out, q })}${n > 1 ? ' ×' + n : ''}${saved ? '（省下 1 份材料）' : ''}。${MG_AFTER[MGAME_CUR] || ''}`, pl.R ? 'good' : '');
   if (c.sk === 'yao') { yaoLearnActed(c, pl.res); if (!pl.R) { const h = yaoHint(pl.res, c.input); if (h) log(h); } }
   // 剩下的料不夠再做一份就清掉
   if (Object.keys(c.input).some(k => countItem(...matOf(k)) < c.input[k])) c.input = {};
@@ -316,7 +318,7 @@ function craftTeach(c) {
   const st = craftStation(c); if (c.sk !== 'yao' || !SHOPS[c.place] || st.why) { log(st.why || '要在有藥爐的店裡才能請教。', 'bad'); return false; }
   const m = Object.keys(CK.yao.mats).find(id => countItem(id) > 0 && propsHidden(id) > 0);
   if (!m) { log('身上的材料，你都認得了。'); return false; }
-  const cost = YAO_N().teachCost; if (P.gold < cost) { log('銀兩不足。', 'bad'); return false; }
+  const cost = YAO_N().teachCost; if (P.gold < cost) { log('銀兩不夠。', 'bad'); return false; }
   P.gold -= cost; S.cash[c.place] = shopCash(c.place) + cost; const p = propNext(m); propLearn(m, p);
   log(`${Object.values(DEF).find(d => d.shop === c.place).n}看了看你的${ITEMS[m].n}：「這東西還帶${CK.yao.props[p].name}。」（${cost} 兩）`, 'good'); UI.refresh(); return true;
 }
@@ -347,7 +349,7 @@ function yaoRepairs(c) {
 }
 function yaoRepair(c, key) {
   const r = yaoRepairs(c).find(x => x.key === key); if (!r) return false;
-  if (P.gold < r.cost) { log('銀兩不足。', 'bad'); return false; }
+  if (P.gold < r.cost) { log('銀兩不夠。', 'bad'); return false; }
   P.gold -= r.cost; S.cash[c.place] = shopCash(c.place) + r.cost; delete S.jw.broken[key];
   log(`${r.name}（${r.cost} 兩）。爐子又能用了。`, 'good'); UI.refresh(); return true;
 }

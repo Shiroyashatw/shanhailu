@@ -104,7 +104,7 @@ function sitQi() {
   P._sit = 1; passTime(MG.SIT.h * 60, { fat: MG.SIT.fat }); P._sit = 0;
   if (S.over) return;
   addQi(maxQi() * R.sit * (hasSkill('xi') ? R.sitXi : 1) * (P.sat < R.hungry ? R.sitHungry : 1) * (curseTier() >= 2 ? CU.sit : 1) * (S.t - t0) / 60);
-  log(mtx(MGS.sit, { n: Math.round(P.qi - q0) }).replace('一小時', S.t - t0 < 60 ? Math.round(S.t - t0) + ' 分鐘' : '一小時'), 'good');
+  log(mtx(MGS.sit, { n: Math.round(P.qi - q0) }).replace('1 小時', S.t - t0 < 60 ? Math.round(S.t - t0) + ' 分鐘' : '1 小時'), 'good');
   UI.refresh();
 }
 

@@ -595,7 +595,7 @@ ODEF[O.S3_FOLD].use = () => { const e = S.ents.find(x => x.def === 's3_keeper' &
   for (const m in S3_VIL) for (const v of S3_VIL[m]) {
     if (s.bit[v[0]] === day() || s.guard[v[0]] === seNight()) continue;   // 清晨的 seNight 還是昨夜：昨夜有人守就沒事
     if (wr('s3bite:' + v[0], day()) >= S3.WOLF.bite || s3BzStrike()) continue;
-    s.bit[v[0]] = day(); favorAdd(-1, v[1] + '的羊圈被狼咬了', S3_VTOWN[m]);
+    s.bit[v[0]] = day(); const T = S3_VTOWN[m]; fvToday(fvState(T)).last = day(); fvSet(fvState(T).v - 1, v[1] + '的羊圈被狼咬了', regionOf(m) !== regionOf(mapId()), T);   // 人在別的大區：好感照扣，訊息列不講（7O）
     if (mapId() === m) log(`${v[1]}的羊圈昨夜叫狼咬了，死了兩隻羊。村裡的人看你的眼神有點怨——沒人守圈。`, 'bad');
   }
 }; }

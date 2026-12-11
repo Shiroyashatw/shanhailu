@@ -219,7 +219,7 @@ const rumorFree = () => !['cold', 'hate'].includes(favorTier()) && S.npc.rfree !
 function hearRumor(e) {
   if (townHere() && favorTier() === 'hate') return log(FV_STR.noRumor.replace('{name}', eName(e)), 'bad');
   const free = rumorFree(), c = free ? 0 : rumorCost();
-  if (P.gold < c) return log('銀兩不足，請不起酒。', 'bad');
+  if (P.gold < c) return log('銀兩不夠，請不起酒。', 'bad');
   const r = rumorNew(); if (!r) return log(`${eName(e)}：「這兩天沒什麼新鮮事。」`, 'npc');
   P.gold -= c; const sh = tillOf(e); S.cash[sh] = shopCash(sh) + c; if (free) S.npc.rfree = day();
   gainProf('tan', 6);

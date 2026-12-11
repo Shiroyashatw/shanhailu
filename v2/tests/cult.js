@@ -92,7 +92,7 @@ const SHOT = '/tmp/v2gd'; fs.mkdirSync(SHOT, { recursive: true });
     out.push(take('cult_coal')); addItem('wood', 3); const [bx, by] = JK_YARD.braz[0]; ACT_AT = [bx, by]; ODEF[O.JK_BRAZIER].use(bx, by, K(bx, by)); ACT_AT = null; out.push(evS().job.st, countItem('wood'));
     let m0 = evS().merit; T.bump(); headDo('cult_done'); out.push(evS().merit - m0);
     out.push(take('cult_moss')); addItem('blood_moss', 2); T.bump(); headDo('cult_hand'); out.push(evS().job.st); T.bump(); headDo('cult_done');
-    out.push(take('cult_watch')); T.yard(22); const l = T.table(/守壇・兩個時辰/); out.push(!!l, evS().job && evS().job.st, evS().feat['cult:guard'] || 0);
+    out.push(take('cult_watch')); T.yard(22); const l = T.table(/守壇・2 小時/); out.push(!!l, evS().job && evS().job.st, evS().feat['cult:guard'] || 0);
     T.bump(); headDo('cult_done'); return out;
   });
   ok(R.jobs[0] && R.jobs[1] === 'done' && R.jobs[2] === 0 && R.jobs[3] >= 1.5 && R.jobs[4] && R.jobs[5] === 'done' && R.jobs[6] && R.jobs[7] && R.jobs[8] === 'done' && R.jobs[9] >= 1, '差事不對：' + R.jobs);

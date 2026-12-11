@@ -386,7 +386,7 @@ WK_ON.se_tale = function () { seTale(); this.line = '「列位看官，下回分
 WK_ON.se_ring = function () { seRingPanel(); };
 function seTale(go) {
   if (seS().tale === seNight()) return log('今晚的書聽過了。', 'bad');
-  if (P.gold < SE.TALE.cost) return log(`銀兩不足（${SE.TALE.cost} 兩）。`, 'bad');
+  if (P.gold < SE.TALE.cost) return log(`銀兩不夠（${SE.TALE.cost} 兩）。`, 'bad');
   if (!go) return actRing(SE.TALE.mins, '聽書', () => seTale(1));
   P.gold -= SE.TALE.cost; seS().tale = seNight();
   if (!passTime(SE.TALE.mins, { fat: -3 })) return;
@@ -405,7 +405,7 @@ function seRingThrow(i) {
   } else st.msg = ['竹圈在瓶口轉了一圈，掉了出去。', '差一點。', '圈打在泥偶頭上彈開了。'][i];
 }
 function seRingPanel() {
-  if (P.gold < SE.RING.cost) return log('銀兩不足。', 'bad');
+  if (P.gold < SE.RING.cost) return log('銀兩不夠。', 'bad');
   P.gold -= SE.RING.cost; seRingThrow.st = { left: SE.RING.n, msg: '', won: [] };
   const T = ['近處的瓶子（糖人）', '中間的泥偶', '遠處的小銀錠'];
   openPanel({ render() {
@@ -482,7 +482,7 @@ function seHvDo(k, go) {
   if (!passTime(hr * 60, { fat: 4 })) return;
   h.last[k] = day(); h.n++; P.gold += pay; gainProf('nong', 3);
   const z = seWho('se_zhuang'); if (z) z.aff = Math.min(100, (z.aff || 0) + 2);
-  log(`你${n}忙了 ${hr} 個時辰，莊頭點給你 ${pay} 兩。${h.n >= SE.HV.goal ? '今年的稻子收得差不多了。' : ''}`, 'good'); UI.refresh();
+  log(`你${n}忙了 ${hr} 小時，莊頭點給你 ${pay} 兩。${h.n >= SE.HV.goal ? '今年的稻子收得差不多了。' : ''}`, 'good'); UI.refresh();
 }
 ODEF[O.SE_PADDY].hint = ODEF[O.SE_THRESH].hint = () => SE_H('找莊頭幫忙秋收', '', `割稻、打穀、挑擔，一天各一次・收了 ${seHv().n}/${SE.HV.goal}`, !seWho('se_zhuang'));
 ODEF[O.SE_PADDY].use = ODEF[O.SE_THRESH].use = () => { const e = seWho('se_zhuang'); if (e) UI.interact(e); else log('莊頭不在。'); };
@@ -626,7 +626,7 @@ HELP_LEAD['四季的事'] = '每季只有那一季才有的小事：春筍春茶
   p.push(['四季的事', kv([
     ['春筍與春茶', '春天，青霧藥林、野徑岔口多了春筍和野茶樹（閃星的採集點）。春筍是烹食的料（鮮、飽）；春茶賣給三鎮的客棧，比雜貨店多收六成'],
     ['出蟄', `春第 1–${SE.ZHE.days} 日（元年除外），枯骨獸徑的獸剛出蟄（眼冒紅光、呼白氣）：看得遠、追得遠一倍、出手重三成。這幾天剝下的獸皮是「厚獸皮」，賣價 ×${SE.ZHE.hide}`],
-    ['納涼夜市', `夏天每晚 ${SE.NM.from}–${SE.NM.to} 時，灰窯鎮水井廣場、渡陰關關市廣場、鎮西城鐘鼓樓前擺夜市：小吃攤賣冰粉、烤魚串、涼豆花（只有夜市有）；說書先生一段 ${SE.TALE.cost} 兩、坐一個時辰，聽得到見聞或傳聞；套圈 ${SE.RING.n} 個圈 ${SE.RING.cost} 兩，身法越好越準`],
+    ['納涼夜市', `夏天每晚 ${SE.NM.from}–${SE.NM.to} 時，灰窯鎮水井廣場、渡陰關關市廣場、鎮西城鐘鼓樓前擺夜市：小吃攤賣冰粉、烤魚串、涼豆花（只有夜市有）；說書先生一段 ${SE.TALE.cost} 兩、坐 1 小時，聽得到見聞或傳聞；套圈 ${SE.RING.n} 個圈 ${SE.RING.cost} 兩，身法越好越準`],
     ['螢火', `夏夜（20 時到 4 時、沒下雨），灰窯原小溪邊與藥林有幾叢螢火。帶空陶罐（天星分號 3 兩）撞上去抓，一次 ${SE.FF.n[0]}–${SE.FF.n[1]} 隻（入藥）。${SE.FF.lamp} 隻加一個罐子在背包裡做螢火燈：照明比火把弱，但狂風吹不滅；${SE.FF.days} 天後蟲死了燈就沒了`],
     ['秋收', `秋第 1–${SE.HV.days} 日，灰窯南郊的稻田、鎮西北郊的乾田在收稻。找莊頭：割稻 4 小時 18 兩、打穀 3 小時 15 兩、挑擔 2 小時 10 兩，一天各一次。秋收過後糧價降一成，幫滿 ${SE.HV.goal} 次降兩成，到秋天結束`],
     ['菌子季', `秋天下過雨的隔天、後天，青霧藥林與腐骨沼深沼冒出菌子。採藥 ${SE.MUSH.know} 以前分不出來（背包裡是「不認得的菌子」），拿給藥鋪的人看就認得：雞樅菌能吃、赤芝入藥、白點毒傘吃了鬧肚子`],

@@ -38,7 +38,7 @@ const XSA_DISH = [
   ['r_xsa_sanniang', '三娘燉鍋', '鍋', { main: null, min: 0, method: 'zhu', mats: { xsa_boar: 1, cabbage: 1, chili: 1 }, items: { xsa_boar: 1, cabbage: 1, chili: 1 }, src: CK_INN },
     { sat: 55, heal: 15, cold: -20, anshen: 2, v: 10, eff: '睡得沉', desc: '老窯客棧的砂鍋：五花、白菜、一把辣子，燉到湯發白。柳三娘說吃完這鍋，夜裡不做夢。' }],
   ['r_xsa_litang', '瘴鱧艾湯', '艾', { main: null, min: 0, method: 'zhu', mats: { xsa_lifish: 1, zhang_ai: 1 }, items: { xsa_lifish: 1, zhang_ai: 1 }, src: CK_SELF },
-    { sat: 30, heal: 6, zward: 180, v: 8, eff: '三個時辰瘴氣不累積', desc: '瘴鱧加一把瘴艾熬的苦湯。瘴口村的人進澤前喝一碗，說三個時辰吸不進瘴。' }]
+    { sat: 30, heal: 6, zward: 180, v: 8, eff: '3 小時瘴氣不累積', desc: '瘴鱧加一把瘴艾熬的苦湯。瘴口村的人進澤前喝一碗，說 3 小時吸不進瘴。' }]
 ];
 XSA_DISH.forEach(ckDish);
 // 瘴鱧艾湯：喝下去三個時辰瘴氣不累積（借祛瘴丸那一格，miasma.js mzSt().ward）

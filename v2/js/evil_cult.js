@@ -47,7 +47,7 @@ EVIL.cult = {
     cult_moss: { n: '採血苔', ic: 'blood_moss', min: 0, w: 2, how: `紅霧退了以後枯骨獸徑會長血苔。採 ${CULT.MOSS} 份交上來。`,
       hand: () => { const c = countItem('blood_moss'); return { label: `交 ${CULT.MOSS} 份血苔`, extra: `身上 ${c} 份`, ok: c >= CULT.MOSS }; },
       give: () => { if (countItem('blood_moss') < CULT.MOSS) return '「不夠。」'; takeItems('blood_moss', CULT.MOSS); evJobDone('cult_moss'); return '「淵下收了。」'; } },
-    cult_watch: { n: '守壇', ic: 'w_spear', min: 0, w: 2, how: '夜裡到供桌前守兩個時辰。' },
+    cult_watch: { n: '守壇', ic: 'w_spear', min: 0, w: 2, how: '夜裡到供桌前守 2 小時。' },
     cult_carry: { n: '送祭品', ic: 'parcel', min: 1, w: 2, how: '把一包祭品送到北岸水寨，交給沼民寨主。', pay: () => { P.gold += CULT.CARRY_PAY; return `「寨主收了？${CULT.CARRY_PAY} 兩，拿去。」`; } },
     cult_bone: { n: '取神骨', ic: 'bone_relic', min: 2, w: 1, how: '南荒酉神裂口的岩壁裡嵌著神骨。取一塊回來。',
       hand: () => { const c = countItem('bone_relic'); return { label: '交神骨碎片', extra: `身上 ${c} 塊`, ok: c >= 1 }; },
@@ -87,7 +87,7 @@ function cultWatch(raid) {
   actRing(mins, '守壇', () => {
     passTime(mins, { safe: 1 }); if (S.over) return;
     if (raid) return cultRaidCome();
-    evFeat('cult:guard'); evJobDone('cult_watch'); log('你在供桌前守了兩個時辰。炭盆一直沒熄。', 'good');
+    evFeat('cult:guard'); evJobDone('cult_watch'); log('你在供桌前守了 2 小時。炭盆一直沒熄。', 'good');
   });
 }
 { const U0 = ODEF[O.JK_TABLE].use; ODEF[O.JK_TABLE].use = (x, y, k) => {
@@ -96,7 +96,7 @@ function cultWatch(raid) {
   if (!cultIn() && !cultOath()) return U0(x, y, k);
   const opts = [];
   if (raid && cultNight()) opts.push([`守壇・等砸壇的人來（${CULT.RAID.guard} 分）`, () => cultWatch(true)]);
-  if (evJob('cult_watch') && cultNight()) opts.push(['守壇・兩個時辰', () => cultWatch(false)]);
+  if (evJob('cult_watch') && cultNight()) opts.push(['守壇・2 小時', () => cultWatch(false)]);
   for (const [id, n] of cultGifts()) opts.push([`擺上${ITEMS[id].n}${n > 1 ? ' ×' + n : ''}`, () => cultOffer(id, n)]);
   if (P.gold >= CULT.SILVER) opts.push([`擺上 ${CULT.SILVER} 兩`, () => cultOffer('gold')]);
   if (!cultIn() && jkSt().pass !== jkDawn() && countItem('incense')) opts.push(['上一炷香', () => U0(x, y, k)]);
@@ -142,7 +142,7 @@ function cultHead(e) {
         if (j && j.st === 'on' && Q.jobs[j.id].hand) { const h = Q.jobs[j.id].hand(); r.push({ act: 'cult_hand', label: h.label, extra: h.extra, dis: !h.ok }); }
         if (j && j.st === 'done') r.push({ act: 'cult_done', label: '交差', extra: `門功 +${EVD.JOB.rep[E.rank]}` });
         const n = evNext(); if (n) r.push({ act: 'cult_rank', label: `升為${evRankName('cult', E.rank + 1)}`, extra: n.map(x => (x.ok ? '✓' : '✗') + x.t).join('・'), dis: !n.every(x => x.ok) });
-        r.push({ act: 'cult_bless', label: '受賜福', extra: cultBlessed() ? `賜福還在（${tDur(c.bless - S.t)}）` : `跪在祭壇前一個時辰・侵蝕 +${CULT.BLESS.cor}・${CULT.BLESS.days} 日內紅霧不侵`, dis: cultBlessed() });
+        r.push({ act: 'cult_bless', label: '受賜福', extra: cultBlessed() ? `賜福還在（${tDur(c.bless - S.t)}）` : `跪在祭壇前 1 小時・侵蝕 +${CULT.BLESS.cor}・${CULT.BLESS.days} 日內紅霧不侵`, dis: cultBlessed() });
         r.push({ act: 'cult_quit', label: '退教', extra: `淵門記仇（敵意 ${Q.hunt.start}）・火印洗不掉`, cls: 'danger' });
       } else if (cultOath()) r.push({ act: 'cult_brand', label: '受火印', extra: cultOath().rob ? `跪下受印・${CULT.RITE_MINS} 分・通邪 +${CULT.BRAND_W}` : '先把祭品擺上供桌', dis: !cultOath().rob, cls: 'crime' });
       else r.push({ act: 'cult_join', label: '入教', extra: `考驗：${Q.oath.label}・${Q.oath.days} 天`, cls: 'crime' });

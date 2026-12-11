@@ -133,7 +133,7 @@ function tutToVillage() {
   if (S.over) return;
   gotoMap('xikou', XK_DROP[0], XK_DROP[1]); delete S.maps.xishan; unstick();
   S.tut.rain = 0;
-  log('車輪轆轆，搖了小半個時辰，進了溪口村，在老槐樹下停了一停。', 'sys');
+  log('車輪轆轆，搖了不到半小時，進了溪口村，在老槐樹下停了一停。', 'sys');
   log('車把式：「車軸顛裂了，我去車棚換一根。你先在村裡轉轉，認認路。」', 'npc');
   S.tut.i = tutAt('map'); tutEnter();
   save(); UI.refresh();
@@ -205,7 +205,7 @@ function tutBoard(skip) {
   delete S.tut; S.flags.tutDone = 1;
   const c = COACH_STOPS.hy; gotoMap('wild', c.arr[0], c.arr[1]); delete S.maps.xikou; delete S.maps.xishan;
   unstick();
-  log(`車輪轆轆，搖了${mins > 180 ? '一夜' : '約兩個時辰'}，到了灰窯驛站。乘黃車往官道去了。`, 'sys');
+  log(`車輪轆轆，搖了${mins > 180 ? '一夜' : '約 2 小時'}，到了灰窯驛站。乘黃車往官道去了。`, 'sys');
   save(); UI.refresh();
   tutPanel('到了灰窯鎮', `車停在灰窯鎮南門外的驛站，候車牌旁邊。\n\n往北進南門就是鎮上：委託榜在鎮衙門口${boardOpen() ? `，開到 ${typeof Q_HOURS !== 'undefined' && Q_HOURS[1] ? hhmm(Q_HOURS[1]) : '20:00'}，這會兒還來得及揭一張` : ''}；客棧一晚 ${INN.rest} 兩。\n身上 ${P.gold} 兩。往後怎麼過，你自己拿主意。\n\n記不住的按 H 看說明。`, '下車');
 }
@@ -227,10 +227,10 @@ Object.assign(HB, { xk_go: [HB.coach ? HB.coach[0] : 'ui_talk', '上車'], xs_he
   const o = to0(e, sub, atk); if (sub || !S.tut || e.st === 's') return o;
   const cur = tutCur();
   if (e.def === 'xs_driver' && cur && cur.id === 'cart' && S.tut.ph === 'do') o.splice(1, 0, { act: 'xs_help', label: '幫他推車', extra: '車輪陷進泥坑了' });
-  if (e.def === 'xs_driver' && cur && cur.id === 'ride') o.splice(1, 0, { act: 'xs_go', label: '上車（往溪口村）', extra: '小半個時辰' });
+  if (e.def === 'xs_driver' && cur && cur.id === 'ride') o.splice(1, 0, { act: 'xs_go', label: '上車（往溪口村）', extra: '不到半小時' });
   if (e.def !== 'xk_driver' || mapId() !== 'xikou') return o;
   const last = S.tut.i >= TUT.length - 1;
-  o.splice(1, 0, { act: 'xk_go', label: last ? '上車（往灰窯鎮）' : '不學了，直接上車', extra: last ? '約兩個時辰' : '跳過剩下的教學' });
+  o.splice(1, 0, { act: 'xk_go', label: last ? '上車（往灰窯鎮）' : '不學了，直接上車', extra: last ? '約 2 小時' : '跳過剩下的教學' });
   return o;
 }; }
 { const ip0 = interactPanel; interactPanel = function (e, line) {

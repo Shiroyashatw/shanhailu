@@ -192,7 +192,7 @@ LW_FAC.unshift([/萬神|執事|大長老|知客|粥婆|抄經|救苦/, { c: ['#e
 { const L0 = fzLodge; fzLodge = function (e) {
   if (e.def !== 'fsg_guest') return L0(e);
   const no = lawRefuse(e); if (no) { log(no, 'npc'); return false; }
-  const c = lodgeCost(DEF[e.def].lodge); if (P.gold < c) { log('銀兩不足。', 'bad'); return false; }
+  const c = lodgeCost(DEF[e.def].lodge); if (P.gold < c) { log('銀兩不夠。', 'bad'); return false; }
   P.gold -= c; log(`你付了 ${c} 兩。通鋪擠了二十幾個人，各地的口音，打呼的、說夢話的；可是暖和。`, 'sys'); sleepUntilMorning({ bunk: 1 }); return true;
 }; }
 
@@ -603,7 +603,7 @@ function buildFusang() {
   // 西口坡道：路邊的小神龕，往東越來越密；坡下神龕、山腰神龕
   for (const x of [5, 11, 16, 20, 23, 26, 29, 31, 33, 35, 37, 39, 41, 43, 45, 47, 49, 51]) { const y = x % 2 ? 38 : 43; if (y === 43 && x > 41) continue; if (!OB[K(x, y)] && !ROAD[K(x, y)] && !ROAD[K(x, y + 1)] && !ROAD[K(x, y - 1)]) put(x, y, O.FSG_SHRINE, (x * 7) % 6); }
   put(8, 37, O.FSG_BIGSHRINE); put(46, 33, O.FSG_BIGSHRINE); trail([[46, 34], [46, 39]], 1);
-  sign(2, 38, '「扶桑坡」\n往東上坡：難民棚、施粥棚、萬神堂；坡頂扶桑神木。\n西南：救苦隊營。東南：盧其村。\n西：廢廟群（約八個時辰，帶夠乾糧）。');
+  sign(2, 38, '「扶桑坡」\n往東上坡：難民棚、施粥棚、萬神堂；坡頂扶桑神木。\n西南：救苦隊營。東南：盧其村。\n西：廢廟群（約 8 小時，帶夠乾糧）。');
   // 救苦隊營：帳篷、擔架、藥箱、旗
   rect(10, 60, 28, 72, (x, y) => { if (!ROAD[K(x, y)]) gset(x, y, G.FSG_DIRT); });
   wide(11, 62, O.FSG_TENT); wide(20, 62, O.FSG_TENT); wide(24, 66, O.FSG_TENT);
@@ -664,15 +664,15 @@ Object.assign(ODEF[O.DS_BLOCK], { hint() { return fsgHint('看', '清開了'); }
 function fsgOpenMiaoqun() {
   for (const y of [DS_ROAD_Y, DS_ROAD_Y + 1]) { const k = K(MW - 1, y); if (OB[k] === O.DS_BLOCK) OB[k] = 0; ROAD[k] = 1; }
   OB[K(MW - 1, DS_ROAD_Y)] = O.EXIT; OB[K(108, 43)] = O.DS_BLOCK;   // 拆下來的竹柵靠在路邊
-  SIGNS[K(105, 38)] = '「往扶桑坡」\n山道清通了。往東約八個時辰到扶桑坡（萬神堂），帶夠乾糧。\n再過去才是鎮東城，那一段還沒開。\n—— 青龍軍';
+  SIGNS[K(105, 38)] = '「往扶桑坡」\n山道清通了。往東約 8 小時到扶桑坡（萬神堂），帶夠乾糧。\n再過去才是鎮東城，那一段還沒開。\n—— 青龍軍';
 }
 { const B0 = MAPS.miaoqun.build; MAPS.miaoqun.build = function () { const r = B0.apply(this, arguments); fsgOpenMiaoqun(); return r; }; }
 
 /* ---------- 說明頁 ---------- */
-HELP_CAT['東山・扶桑坡'] = 2; HELP_LEAD['東山・扶桑坡'] = '廢廟群往東八個時辰：萬神教總壇萬神堂、扶桑神木、施粥棚與難民棚。施粥、救苦、立神格。';
+HELP_CAT['東山・扶桑坡'] = 2; HELP_LEAD['東山・扶桑坡'] = '廢廟群往東 8 小時：萬神教總壇萬神堂、扶桑神木、施粥棚與難民棚。施粥、救苦、立神格。';
 { const HP0 = helpPages; helpPages = function () {
   const p = HP0(); p.push(['東山・扶桑坡', kv([
-    ['怎麼去', '廢廟群東緣的山道口往東，約 8 個時辰。再往東是鎮東城，青龍軍的拒馬還不放行'],
+    ['怎麼去', '廢廟群東緣的山道口往東，約 8 小時。再往東是鎮東城，青龍軍的拒馬還不放行'],
     ['規矩', `萬神堂門口的木牌：生人看殿、領粥、繫布條；做一件差事、聲望 ${FSGC.join} 起找大長老受一碗；聲望 ${FSGC.tier2} 是自己人。受過一碗進抄經房、醫棚，買平安符、桑皮紙；自己人進靜室、買藥粥、學〈扶傷〉`],
     ['施粥', `找粥婆幫忙：一鍋 ${FSGC.pot} 勺、八個人。老的小的病的給稠的，壯的一碗或半碗；插隊的請回隊尾，喝過還來的別給。分得好漲聲望、拿藥粥`],
     ['救苦', `找救苦隊營的韓直出一趟：坡下有人倒著，紮好傷背回來交給他。聲望 +3、藥粥 2、${FSGC.resPay} 兩`],

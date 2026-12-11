@@ -79,7 +79,7 @@ Object.assign(ODEF[O.NSA_PRAYALT], {
   use() {
     const r = nsaVoRec(); if (!r) return UI.info('祈福壇', '香灰冷了。');
     if (r.d.pray === day()) return log('你今天上過香了。');
-    actRing(30, '上香', () => { passTime(30, { safe: 1 }); if (S.over) return; r.d.pray = day(); nsaVoPt(1, '你在祈福壇前點了三炷香，跟著祝部的人跪了半個時辰'); UI.refresh(); });
+    actRing(30, '上香', () => { passTime(30, { safe: 1 }); if (S.over) return; r.d.pray = day(); nsaVoPt(1, '你在祈福壇前點了三炷香，跟著祝部的人跪了半小時'); UI.refresh(); });
   },
   hint() { const r = nsaVoRec(); return { how: '撞上去', act: '上香', t: '30 分', st: r && r.d.pray === day() ? '今天上過了' : '一天一次・安山 +1', off: !r || r.d.pray === day() }; }
 });
@@ -99,7 +99,7 @@ WK_TALK.push((e) => {
   const d = e.def, o = [], r = nsaVoRec();
   if (r && (d === 'yzu_villw' || d === 'yzu_elder')) o.push({ act: 'nsa_cargo', label: '交救急的貨', extra: countItem('nsa_cargo') ? '安山 +1・10 兩' : '鎮上灰餅攤旁有一擔', dis: !countItem('nsa_cargo') });
   if (r && d === 'yzu_buzhu') o.push({ act: 'nsa_div', label: '請卜祝大卜', extra: r.d.div ? '卜過了' : '卜骨、硫磺、黑炭各一・安山 +2', dis: !!r.d.div || !Object.entries(NSA_VO.div).every(([i, n]) => countItem(i) >= n) });
-  if (d === 'qq2_farmer' && nsaFx()) o.push({ act: 'nsa_guizhi', label: '討三枝桂枝', extra: P.gold >= 6 ? '6 兩・掛在林口' : '銀兩不足', dis: P.gold < 6 });
+  if (d === 'qq2_farmer' && nsaFx()) o.push({ act: 'nsa_guizhi', label: '討三枝桂枝', extra: P.gold >= 6 ? '6 兩・掛在林口' : '銀兩不夠', dis: P.gold < 6 });
   if (d === 'gy2_master' && nsaEc()) o.push({ act: 'nsa_ecl', label: '射天狗的影子', extra: nsaEcRec().shot ? '日頭回來了' : '三箭・中一箭就好', dis: !!nsaEcRec().shot || !!nsaEcRec().tried });
   return o;
 });
@@ -150,7 +150,7 @@ Object.assign(ODEF[O.NSA_OLDFOX], {
     const r = nsaFxRec() || {}; if (r.done) return UI.info('老狐', '老狐蜷在樹洞邊睡著了，尾巴蓋著鼻子。');
     const id = ['qq2_fruit', 'qq2_wine', 'nsa_candy'].find(i => countItem(i));
     UI.choice('老狐', '老狐把下巴擱在前爪上看你。牠太老了，連狐火都點不穩，點出來的是粉紅的。\n牠引牲口、引人，只是想要有誰來陪牠一下。', [
-      [id ? `分牠一份${ITEMS[id].n}，坐下來陪牠一會兒` : '坐下來陪牠一會兒', () => { if (id) takeItems(id, 1); passTime(30, { safe: 1 }); if (S.over) return; r.done = 'old'; addItem('qq2_jade', 1); loreAdd('c_nsa_fox', '陪老狐'); log('你在樹洞邊坐了半個時辰。老狐把一顆磨得發亮的水玉推到你腳邊，閉上眼睛睡了。那幾夜之後，林口再沒有粉紅的狐火。', 'good'); UI.refresh(); }],
+      [id ? `分牠一份${ITEMS[id].n}，坐下來陪牠一會兒` : '坐下來陪牠一會兒', () => { if (id) takeItems(id, 1); passTime(30, { safe: 1 }); if (S.over) return; r.done = 'old'; addItem('qq2_jade', 1); loreAdd('c_nsa_fox', '陪老狐'); log('你在樹洞邊坐了半小時。老狐把一顆磨得發亮的水玉推到你腳邊，閉上眼睛睡了。那幾夜之後，林口再沒有粉紅的狐火。', 'good'); UI.refresh(); }],
       ['離開']]);
   },
   hint() { return { how: '撞上去', act: '陪牠', t: '30 分', st: '', off: false }; }
@@ -326,7 +326,7 @@ function nsaMaskSync() { const s = S.nsa; if (s && s.mask && mapId() !== 'qingqi
 
 /* ---------- 見聞、說明（接在青丘、炎州、甘淵那三頁後面） ---------- */
 Object.assign(SHL_LORE.CODEX, {
-  c_nsa_fox: { cat: '異獸', title: '粉紅的狐火', text: '青丘的狐火多是藍的。粉紅的那種，是老狐點的——火力不足，顏色就淡。老狐引牲口、引人，有的是餓，有的只是寂寞。掛一枝桂，牠們就不進村。' },
+  c_nsa_fox: { cat: '異獸', title: '粉紅的狐火', text: '青丘的狐火多是藍的。粉紅的那種，是老狐點的——火力不夠，顏色就淡。老狐引牲口、引人，有的是餓，有的只是寂寞。掛一枝桂，牠們就不進村。' },
   c_nsa_ecl: { cat: '異獸', title: '天狗', text: '「有獸焉，其狀如狸而白首，名曰天狗，其音如榴榴，可以禦凶。」甘淵的人說的天狗不是這一種：是蹲在崖上咬日頭的黑影。射日宗說，射中了，牠就鬆口。' },
   c_nsa_picker: { cat: '異象', title: '迷路的採果人', text: '青丘的狐有時候也會迷路，變成採果人問路。帶牠回村，牠會留下幾顆果子——走的時候別回頭看牠的影子。' }
 });

@@ -84,7 +84,7 @@ PLACE_ST.yao.xk_herb = 'apoth';
 // 客店大娘的通鋪
 { const L0 = fzLodge; fzLodge = function (e) {
   if (mapId() !== 'xikou') return L0(e);
-  const c = lodgeCost(DEF[e.def].lodge); if (P.gold < c) { log('銀兩不足。', 'bad'); return false; }
+  const c = lodgeCost(DEF[e.def].lodge); if (P.gold < c) { log('銀兩不夠。', 'bad'); return false; }
   P.gold -= c; log(`你付了 ${c} 兩，在客店的炕上躺下。`, 'sys'); sleepUntilMorning({ bunk: 1 }); return true;
 }; }
 
@@ -154,7 +154,7 @@ function buildXikou() {
   wide(59, 51, O.XK_COOP);
   // 路牌
   sign(23, 37, '「溪口村」\n往西是進山的路，今年山洪沖壞了好幾段。');
-  sign(84, 37, '「往灰窯鎮」\n乘黃車兩個時辰。走路？山裡沒有路，別走。');
+  sign(84, 37, '「往灰窯鎮」\n乘黃車 2 小時。走路？山裡沒有路，別走。');
   sign(54, 29, '「北林」\n撿柴、採藥往這邊。有狼。');
   // 林子：空地外是密林（擋路）；空地裡北林、西林稀疏一些，花草灌木隨意
   rect(0, 0, MW - 1, MH - 1, (x, y) => {

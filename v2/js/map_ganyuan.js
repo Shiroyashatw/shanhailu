@@ -217,7 +217,7 @@ LW_REG.ganyuan = { c: ['#f0ebdc', '#d8ccb0', '#c8b890', '#a89070', '#e8dcc0'], p
 // 客店借宿
 { const L0 = fzLodge; fzLodge = function (e) {
   if (e.def !== 'gy2_inn') return L0(e);
-  const c = lodgeCost(DEF[e.def].lodge); if (P.gold < c) { log('銀兩不足。', 'bad'); return false; }
+  const c = lodgeCost(DEF[e.def].lodge); if (P.gold < c) { log('銀兩不夠。', 'bad'); return false; }
   P.gold -= c; log(`你付了 ${c} 兩。通鋪的窗朝東，老闆娘說明早別睡過頭。`, 'sys'); sleepUntilMorning({ bunk: 1 }); return true;
 }; }
 
@@ -342,7 +342,7 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 /* ---------- 浴日、落石、每刻 ---------- */
 function gy2Bath() {
   const s = gy2S();
-  if (!gy2Dawn()) { if (!passTime(30, {})) return; P.fat = clamp(P.fat - 5, 0, 100); log('你下潭泡了半個時辰。水是溫的，但金霧已經散了——守祠人說，羲和只在破曉時來。（疲累 −5）', 'sys'); UI.refresh(); return; }
+  if (!gy2Dawn()) { if (!passTime(30, {})) return; P.fat = clamp(P.fat - 5, 0, 100); log('你下潭泡了半小時。水是溫的，但金霧已經散了——守祠人說，羲和只在破曉時來。（疲累 −5）', 'sys'); UI.refresh(); return; }
   if (s.bath === day()) return UI.info('浴日潭', '今天已經泡過了。日頭只洗一次澡。');
   if (!passTime(30, {})) return;
   s.bath = day(); const t = S.t % 1440; P.gy2Sun = S.t - t + 1440 + 300;   // 到明天破曉
@@ -382,7 +382,7 @@ function gy2Opts(e) {
   if (d === 'gy2_bowyer') {
     const [id, n] = gy2MatToday(), done = s.mat === day();
     o.push({ act: 'gy2_mat', label: `交料：${ITEMS[id].n} ×${n}`, extra: !mem ? gy2NeedMember : done ? '今天交過了' : `身上 ${countItem(id)}／${n}`, dis: !mem || done || countItem(id) < n });
-    const od = s.ord; o.push({ act: 'gy2_ord', label: '領送弓的差事', extra: !mem ? gy2NeedMember : od && !od.done ? '弓還沒送到青丘' : od && day() - od.d < 7 ? '下一張弓還沒做好' : '送到青丘堂庭村的果農・約八小時', dis: !mem || !!(od && (!od.done || day() - od.d < 7)) });
+    const od = s.ord; o.push({ act: 'gy2_ord', label: '領送弓的差事', extra: !mem ? gy2NeedMember : od && !od.done ? '弓還沒送到青丘' : od && day() - od.d < 7 ? '下一張弓還沒做好' : '送到青丘堂庭村的果農・約 8 小時', dis: !mem || !!(od && (!od.done || day() - od.d < 7)) });
     o.push({ act: 'gy2_lp', label: '學破甲箭', extra: !mem ? gy2NeedMember : s.pierce ? '學過了' : '掛了名的，白教', dis: !mem || !!s.pierce });
   }
   if (d === 'gy2_fletcher') o.push({ act: 'gy2_lf', label: '學造箭', extra: s.fletch ? '學過了' : `${GY2.fletch} 兩・箭台借你用`, dis: !!s.fletch });
@@ -456,7 +456,7 @@ Object.assign(ODEF[O.GY2_PILLAR], { use() { UI.info('九日石柱', '兩根石�
 Object.assign(ODEF[O.GY2_BIGBOW], { use() { UI.info('巨弓', '一張比人還長的弓供在木架上，弓背漆金，弦是新換的。\n宗主說，這張弓沒有人拉得開，也不必有人拉開。'); }, hint() { return gy2Hint('看'); } });
 Object.assign(ODEF[O.GY2_SUNDIAL], { use() { UI.info('日晷', '觀日台崖邊的日晷，針影落在' + ['子', '丑', '寅', '卯', '辰', '巳', '午', '未', '申', '酉', '戌', '亥'][Math.floor(((hour() + 1) % 24) / 2)] + '時的刻度上。' + (gy2Dawn() ? '\n\n東邊的雲海上，日頭正冒出來。' : '')); }, hint() { return gy2Hint('看'); } });
 Object.assign(ODEF[O.GY2_STATUE], { use() { UI.info('羲和像', '泥塑上彩的女神，駕著車，手裡捧一輪日。\n「羲和者，帝俊之妻，生十日。」日頭每天從這裡出去，晚上在潭裡洗了澡再回來。'); }, hint() { return gy2Hint('看'); } });
-Object.assign(ODEF[O.GY2_BATH], { use() { gy2Bath(); }, hint() { return gy2Hint('浴日', gy2Dawn() ? '破曉・一天一次' : '破曉時才是金的', '半個時辰'); } });
+Object.assign(ODEF[O.GY2_BATH], { use() { gy2Bath(); }, hint() { return gy2Hint('浴日', gy2Dawn() ? '破曉・一天一次' : '破曉時才是金的', '半小時'); } });
 Object.assign(ODEF[O.GY2_NEST], { use() { UI.info('鵰巢', '崖縫裡一團枯枝，墊著鵝毛。地上散著幾根小鵝的骨頭。'); }, hint() { return gy2Hint('看'); } });
 Object.assign(ODEF[O.GY2_GOOSE], { use() { UI.info('白鵝', pick(['鵝伸長脖子朝你嘎了一聲。', '鵝低頭啄你的鞋。', '鵝張開翅膀，白得刺眼。'])); }, hint() { return gy2Hint('看'); } });
 // 箭台：做白羽箭、破甲箭；換弦上蠟（修弓）
@@ -509,7 +509,7 @@ skDef({ id: 'gy2_lianzhu', prof: 'gong', lv: 20, kind: 'act', way: 'teach', n: '
   teach: [{ who: 'gy2_master', fee: 30, hrs: 4, why: () => (gy2Inner() ? '' : '要射日宗自己人（上過靶、天工盟聲望 30）') }],
   cd: 4, fat: 6, hv: 100, can() { return weArmWhy(this, 'gong'); },
   run(ctx) { for (let i = 0; i < 3; i++) { const t = weAlive(ctx.tgt) ? ctx.tgt : weTgt(ctx); if (t) ctx.hit(t, 0.5); } } });
-WC_SAY.gy2_master = ['「連珠不是快。三箭是一口氣，氣不斷，箭就不斷。」', '（宗主閉著眼，聽你一箭一箭地放。四個時辰後，他點了點頭。）'];
+WC_SAY.gy2_master = ['「連珠不是快。三箭是一口氣，氣不斷，箭就不斷。」', '（宗主閉著眼，聽你一箭一箭地放。4 小時後，他點了點頭。）'];
 
 /* ---------- 生成 ---------- */
 function buildGanyuan() {
@@ -565,7 +565,7 @@ function buildGanyuan() {
   rect(22, 53, 31, 58, (x, y) => { if ((x === 22 || x === 31 || y === 53 || y === 58) && !(x === 26 && y === 53)) put(x, y, O.GY2_PEN); });
   for (const [x, y, v] of [[24, 55, 0], [27, 56, 1], [29, 54, 0], [25, 57, 1]]) put(x, y, O.GY2_GOOSE, v);
   sign(21, 38, '「弓戶村」\n客店、弓鋪在北；箭鋪、熬膠的在南。\n東：射日宗山門　東南：箭場、浴日潭');
-  sign(2, 38, '「往青丘」\n往西約八小時，出了崖道是紅葉林。路上沒有人家，帶夠乾糧。');
+  sign(2, 38, '「往青丘」\n往西約 8 小時，出了崖道是紅葉林。路上沒有人家，帶夠乾糧。');
   // 西口崖道：山壁、欄杆、落石
   for (let x = 0; x <= 20; x++) for (let y = 35; y <= 38; y++) if (!(x >= 11 && x <= 15) && !(x <= 3 && y === 38)) put(x, y, O.GY2_CLIFF);
   for (let x = 0; x <= 21; x++) put(x, 42, O.GY2_RAIL);
@@ -603,7 +603,7 @@ function buildGanyuan() {
 const GY2_EXIT = { to: 'qingqiu', x: 0, y: 40, hours: GY2.hours };
 MAPS.ganyuan = {
   out: 1, name: '甘淵', region: 'nanshan', cold: -1, spec: GY2_SPEC,
-  desc: '往東約八小時（四個時辰），路越走越高，紅葉漸漸換成矮松白樺。走到頭是一道斷崖，崖外是雲海——甘淵，太陽洗澡的地方。崖頂是射日宗。路上沒有人家，帶夠乾糧。', wx: 'ganyuan', fog: 0.5, entry: GY2_ENTRY,
+  desc: '往東約 8 小時，路越走越高，紅葉漸漸換成矮松白樺。走到頭是一道斷崖，崖外是雲海——甘淵，太陽洗澡的地方。崖頂是射日宗。路上沒有人家，帶夠乾糧。', wx: 'ganyuan', fog: 0.5, entry: GY2_ENTRY,
   dawn: '天亮了。東邊雲海上冒出日頭，整座崖一下子染成金的。',
   areas: GY2_AREAS, lairs: GY2_LAIRS, layout: GY2_LAYOUT, exits: [GY2_EXIT],
   marks: [['雲海', 96, 40]],
@@ -619,11 +619,11 @@ MAPS.qingqiu.exits.push(GY2_QQ_EXIT);
   B0();
   for (const y of [49, 50]) { OB[K(110, y)] = 0; OB[K(111, y)] = 0; GR[K(110, y)] = GR[K(111, y)] = G.QK_MOSS; ROAD[K(110, y)] = ROAD[K(111, y)] = 1; }
   OB[K(111, 50)] = O.ROCK; OB[K(GY2_QQ_EXIT.x, GY2_QQ_EXIT.y)] = O.EXIT;
-  OB[K(108, 48)] = O.SIGN; SIGNS[K(108, 48)] = '「往甘淵」\n往東約八小時，路一直往上走。\n崖上是射日宗。路上沒有人家，帶夠乾糧。';
+  OB[K(108, 48)] = O.SIGN; SIGNS[K(108, 48)] = '「往甘淵」\n往東約 8 小時，路一直往上走。\n崖上是射日宗。路上沒有人家，帶夠乾糧。';
 }; }
 
 /* ---------- 說明頁「甘淵」 ---------- */
-HELP_CAT['甘淵'] = 4; HELP_LEAD['甘淵'] = '青丘東口外八小時的斷崖與雲海：破曉整座山染金，崖頂是射日宗——射藝試煉、上靶拜師、造箭、浴日。';
+HELP_CAT['甘淵'] = 4; HELP_LEAD['甘淵'] = '青丘東口外 8 小時的斷崖與雲海：破曉整座山染金，崖頂是射日宗——射藝試煉、上靶拜師、造箭、浴日。';
 { const HP0 = helpPages; helpPages = function () {
   const p = HP0(), qq = p.find(x => x && x[0] === '青丘');   // 青丘說明頁「往東路還不通」改掉
   if (qq && typeof qq[1] === 'string') qq[1] = qq[1].replace('炎州、甘淵的路還不通', '炎州的路還不通；甘淵：東口出去約 8 小時');

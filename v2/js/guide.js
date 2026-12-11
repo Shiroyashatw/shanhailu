@@ -153,7 +153,8 @@ function gdNow() {
   if (wid) out.push({ k: 'y' + wid, text: GW[wid].t, tip: GW[wid].text, go: GW[wid].go, ic: GDATA.LIFE[GW[wid].life][1] });
   if (rqWait) out.push(rqL);   // 榜收了：今晚先顧睡覺吃飯，明早再交
   if (gd[1] === undefined && !late) goal(1);
-  return trkTop(out);   // 前兩條，勾著的多留一條（track.js）
+  const under = MAPS[mapId()] && !MAPS[mapId()].out && !townHere();   // 地城、塔、井裡：指向外頭的那幾條先不列（7O：古窯裡叫人去鎮衙揭榜）
+  return trkTop(under ? out.filter(x => !x.go || (gdWhere(x.go) || {}).m === mapId()) : out);   // 前兩條，勾著的多留一條（track.js）
 }
 
 /* ---------- 上門 ---------- */

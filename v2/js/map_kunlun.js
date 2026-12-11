@@ -228,7 +228,7 @@ function klHelp(e, go) {
   if (!go) return actRing(KL.help.mins, '幫傷兵營', () => klHelp(e, 1));
   if (!passTime(KL.help.mins, { fat: 3 })) { if (!S.over && !S.arrest) log('你被打斷了，活沒幹完。', 'bad'); return; }
   const st = klSt(); st.help = day(); st.merit += 1; P.gold += KL.help.pay;
-  log(`你抬了兩個時辰的擔架、換了一桶又一桶的血水。醫官塞給你 ${KL.help.pay} 兩。軍功 +1（${st.merit}）。`, 'good');
+  log(`你抬了 2 小時的擔架、換了一桶又一桶的血水。醫官塞給你 ${KL.help.pay} 兩。軍功 +1（${st.merit}）。`, 'good');
   if (e && !e.dead) say(e, '手很穩。明天還來？');
   UI.refresh();
 }
@@ -360,7 +360,7 @@ function buildKunlun() {
   for (let x = 108; x >= 92; x -= 4) { const y = x > 101 ? 42 : 36 + Math.round((x - 92) * .6); if (free(x, y)) put(x, y, O.KL_STAFF, x % 2); }
   put(103, 45, O.FR_FIRE); put(104, 47, O.FR_MAT, 0); put(103, 47, O.FR_MAT, 1);
   // 路牌
-  sign(108, 41, '「崑崙丘」\n東：西山深處山徑，回鎮西北郊（約十個時辰，帶夠乾糧）\n西：破曉最前線\n—— 破曉軍團');
+  sign(108, 41, '「崑崙丘」\n東：西山深處山徑，回鎮西北郊（約 10 小時，帶夠乾糧）\n西：破曉最前線\n—— 破曉軍團');
   sign(92, 30, '「破曉最前線」\n營裡點著驅霧的火盆，霧進不來。\n往西：亡卒霧原、崑崙丘口　北：三危遠望　南：傷兵營、崑崙遺址');
   sign(62, 29, '「營外是紅霧」\n越往西越濃。點香、戴面罩、算著時辰。\n夜裡霧原上有隊伍走過：讓路，熄燈，別碰地上的東西。');
   sign(37, 23, '「崑崙丘口」\n門那邊是血霧深處。\n—— 破曉軍團守');
@@ -508,7 +508,7 @@ TIPS.klmist = () => {
 /* ---------- 借宿：伙房老兵的營房通鋪 ---------- */
 { const L0 = fzLodge; fzLodge = function (e) {
   if (e.def !== 'kl_cook') return L0(e);
-  const c = lodgeCost(KL.lodge); if (P.gold < c) { log('銀兩不足。', 'bad'); return false; }
+  const c = lodgeCost(KL.lodge); if (P.gold < c) { log('銀兩不夠。', 'bad'); return false; }
   P.gold -= c; log(`你付了 ${c} 兩。伙房老兵指了指營房：「火盆邊那張草蓆空著。」`, 'sys'); sleepUntilMorning({ bunk: 1 }); P.cold = 0; UI.refresh(); return true;
 }; }
 
@@ -534,7 +534,7 @@ for (const a of [XB_EXITS, XB_NOEXIT]) a.push(KL_XB_EXIT);   // 北郊的出口�
   for (let x = 4; x <= 32; x += 5) { const y = x < 20 ? 18 : 18 + Math.round((x - 20) * .43); if (inb(x, y) && !OB[K(x, y)] && !ROAD[K(x, y)]) { OB[K(x, y)] = O.KL_STAFF; OVAR[K(x, y)] = x % 2; } }   // 拜裂教插的裂紋木杖
   for (let x = 2; x <= 30; x++) for (const dy of [-2, 3]) { const y = (x < 20 ? 20 : 20 + Math.round((x - 20) * .43)) + dy, k = K(x, y); if (inb(x, y) && !OB[k] && !ROAD[k] && h2(x, y, 2151) < .45) OB[k] = O.KL_DEADTREE; }   // 兩側全是枯樹
   OB[K(KL_XB_EXIT.x, KL_XB_EXIT.y)] = O.EXIT;
-  OB[K(3, 18)] = O.SIGN; SIGNS[K(3, 18)] = '「西山深處山徑」\n往西約十個時辰，到崑崙丘的破曉最前線。\n路上沒有人煙，帶夠乾糧；霧是紅的，別在路上睡。\n—— 破曉軍團';
+  OB[K(3, 18)] = O.SIGN; SIGNS[K(3, 18)] = '「西山深處山徑」\n往西約 10 小時，到崑崙丘的破曉最前線。\n路上沒有人煙，帶夠乾糧；霧是紅的，別在路上睡。\n—— 破曉軍團';
   return r;
 }; }
 
@@ -542,7 +542,7 @@ for (const a of [XB_EXITS, XB_NOEXIT]) a.push(KL_XB_EXIT);   // 北郊的出口�
 HELP_CAT['崑崙丘'] = 4; HELP_GROUP[6].push('崑崙丘'); HELP_LEAD['崑崙丘'] = '破曉最前線與紅霧最濃的霧原；從鎮西北郊西緣的西山深處山徑往西走。';
 { const HP0 = helpPages; helpPages = function () {
   const p = HP0(); p.push(['崑崙丘', kv([
-    ['怎麼去', `鎮西北郊西緣的西山深處山徑，約 ${KL.hours} 個時辰。全大陸紅霧最濃的地方，給練到後面的人`],
+    ['怎麼去', `鎮西北郊西緣的西山深處山徑，約 ${KL.hours} 小時。全大陸紅霧最濃的地方，給練到後面的人`],
     ['紅霧', '分四級，越往西越濃：淡（12 小時侵蝕 +1）、中（5 小時）、濃（2 小時）、血霧（40 分鐘，還會被霧逼退）。營裡、傷兵營有火盆，沒有霧。驅霧香 4 小時內只累積兩成五，濾霧面罩減半'],
     ['破曉最前線', `軍需帳（驅霧香、軍糧、面罩只發給弟兄；收霧晶、玉屑）、鐵匠棚、伙房（營房通鋪 ${KL.lodge} 兩）。書記官收亡卒名牌：一塊 ${KL.tagPay} 兩、軍功 +1。軍功在軍需官那裡換東西`],
     ['亡卒', '天黑後一列亡卒在霧原上繞圈。不主動找人：擋了路、點著燈靠近、在牠們旁邊撿遺物才打。白天霧原散著名牌、斷刃、家書'],

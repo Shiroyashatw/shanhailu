@@ -77,7 +77,7 @@ PRICE_MULTS.push((e, id) => (shopOf(e) === NH_SHOP && id === 'scroll_back' && S.
 { const B0 = buy; buy = function (e, i, n) {
   const sh = shopOf(e), s = sh === NH_SHOP && S.shops[sh][i]; if (!s || !s.id.startsWith('nh_wrap')) return B0(e, i, n);
   const why = canTrade(e); if (why) return why;
-  if (P.gold < s.p) return '銀兩不足。';
+  if (P.gold < s.p) return '銀兩不夠。';
   P.gold -= s.p; S.cash[sh] = shopCash(sh) + s.p; S.shops[sh].splice(i, 1); const gx = s.gx || ixOf(eqRoll({ id: s.gid, n: 1, q: s.gq }, 1)); addItem(s.gid, 1, 0, s.gq === 'white' ? undefined : s.gq, 0, gx); gainYi(s.p); patron(e);   // 舊存檔的賭貨沒有 gx：買下時擲
   const nm = itemName(Object.assign({ id: s.gid, q: s.gq }, gx)), big = s.gq === 'rare' || s.gq === 'legend';
   log(`你付了 ${s.p} 兩，解開麻繩：${nm}。`, big ? 'good' : 'sys');
@@ -122,7 +122,7 @@ function nhAdvice() {
 { const ip0 = interactPanel; interactPanel = function (e, line) { ip0(e, line); if (HEAD && HEAD.e === e && HEAD.on && e.def === 'np_bone') HEAD.on.nh_ask = function () { this.line = nhAdvice(); }; }; }
 // 借宿：草蓆一張，睡到天亮；疲累、寒意清零（舊版 lodge：生命 +30，不清侵蝕）
 function nhLodge(e) {
-  const c = nhFree() ? 0 : lodgeCost(6); if (P.gold < c) { log('銀兩不足。', 'bad'); return false; }
+  const c = nhFree() ? 0 : lodgeCost(6); if (P.gold < c) { log('銀兩不夠。', 'bad'); return false; }
   P.gold -= c; if (c) S.cash[NH_SHOP] = shopCash(NH_SHOP) + c;
   log(c ? `你付了 ${c} 兩。撿骨師朝帳子角落的草蓆抬了抬下巴，沒問你是誰。` : '撿骨師朝草蓆抬了抬下巴：「不收你的。」', 'sys');
   sleepUntilMorning({ bunk: 1 }); P.cold = 0; P.fat = 0; UI.refresh(); return true;
@@ -160,7 +160,7 @@ Object.assign(ODEF[O.NH_REMAINS], {
       log(`你掀開鏽死的甲片，摸到了${got.join('、')}。`, 'good'); UI.float(x, y, got.join('・'), '#e8c890'); UI.refresh();
     });
   },
-  hint(k) { return hintOf('翻找', S.nh && S.nh.ruin[k] ? '翻過了' : '', '半個時辰'); }
+  hint(k) { return hintOf('翻找', S.nh && S.nh.ruin[k] ? '翻過了' : '', '半小時'); }
 });
 ODEF[O.NH_GATE].hint = () => ({ how: '走上去', act: '下酉神裂口', t: '', st: '', off: false });
 for (const o of [O.NH_BROW, O.NH_SHED, O.NH_WEAP, O.NH_GEAR]) ODEF[o].hint = () => ({ how: '撞上去', act: '看', t: '', st: '', off: false });   // V2-LD：撞上去有說明可看，描邊
@@ -204,7 +204,7 @@ function buildNanhuang() {
   for (const [x, y, v] of [[53, 44, 0], [58, 54, 1], [64, 47, 0], [49, 50, 1]]) if (free(x, y)) put(x, y, O.NH_BANNER, v);
   for (const [x, y] of [[53, 48], [57, 46], [59, 51], [63, 53], [50, 53], [61, 47]]) if (free(x, y)) put(x, y, O.NH_REMAINS, S && S.nh && S.nh.ruin[K(x, y)] ? 1 : 0);
   // 北口的路牌
-  put(43, 3, O.SIGN); SIGNS[K(43, 3)] = '「南荒」\n北：回灰窯原枯骨獸徑（約一個時辰）\n東南：撿骨師營地　南：遠征軍遺跡\n西南：酉神裂口　西：紅霧牆，靠近會侵蝕\n—— 不知道誰插的';
+  put(43, 3, O.SIGN); SIGNS[K(43, 3)] = '「南荒」\n北：回灰窯原枯骨獸徑（約 1 小時）\n東南：撿骨師營地　南：遠征軍遺跡\n西南：酉神裂口　西：紅霧牆，靠近會侵蝕\n—— 不知道誰插的';
   // 邊界、枯樹、風化石柱、碎骨
   for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) {
     const k = K(x, y), r = h2(x, y, 402); if (OB[k] || ROAD[k]) continue;
@@ -263,7 +263,7 @@ MAPS.wild.exits.push({ to: 'nanhuang', x: 20, y: 79, hours: 1 });
 { const B0 = buildWorld; buildWorld = function () {
   const r = B0.apply(this, arguments);
   for (let y = 75; y <= 78; y++) for (let x = 19; x <= 21; x++) { const k = K(x, y); if (OB[k] && OB[k] !== O.EXIT && !NODE_AT[k]) OB[k] = 0; }
-  OB[K(22, 76)] = O.SIGN; SIGNS[K(22, 76)] = '「往南荒」\n往南一個時辰。撿骨師的營地在那邊，再往西南是酉神裂口。\n西邊有紅霧牆，別靠近。';
+  OB[K(22, 76)] = O.SIGN; SIGNS[K(22, 76)] = '「往南荒」\n往南 1 小時。撿骨師的營地在那邊，再往西南是酉神裂口。\n西邊有紅霧牆，別靠近。';
   return r;
 }; MAPS.wild.build = buildWorld; }
 

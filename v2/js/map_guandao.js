@@ -125,16 +125,16 @@ function teaCheck(e) {
 }
 function teaDrink(e) {
   const no = teaCheck(e); if (no) return log(no, 'npc');
-  if (P.gold < YZ.tea) return log('銀兩不足。', 'bad');
+  if (P.gold < YZ.tea) return log('銀兩不夠。', 'bad');
   P.gold -= YZ.tea; P.fat = Math.max(0, P.fat - 10); P.sat = Math.min(100, P.sat + 10);
   log(`${DEF[e.def].n}倒了一碗粗茶給你。茶又苦又燙，喝下去整個人醒了一半。疲累 −10、飽食 +10。`, 'good'); endTurn(10);
 }
 function teaNap(e) {
   const no = teaCheck(e); if (no) { log(no, 'npc'); return false; }
-  if (P.gold < YZ.nap) { log('銀兩不足。', 'bad'); return false; }
+  if (P.gold < YZ.nap) { log('銀兩不夠。', 'bad'); return false; }
   P.gold -= YZ.nap; const f0 = P.fat;
   P._away = 1; passTime(120, { sleep: 1, safe: 1 }); P._away = 0;
-  P.fat = Math.max(0, f0 - 20); log('你在茶攤的長凳上躺了兩個時辰，醒來時壺裡的水又開了。疲累 −20。', 'good'); UI.refresh();
+  P.fat = Math.max(0, f0 - 20); log('你在茶攤的長凳上躺了 2 小時，醒來時壺裡的水又開了。疲累 −20。', 'good'); UI.refresh();
   return true;
 }
 // 關樓的丁老七：問獸潮（灰窯原的獸潮，關上聽得到消息）
@@ -164,9 +164,9 @@ function coachMenu(e) {
     const why = coachWhy(), haul = coachHaul(from);
     const cells = COACH_ORDER.map(s => {
       const c = COACH_STOPS[s], L = s === from ? null : coachLeg(from, s), cost = L ? L.fare + haul : 0;
-      const no = !L ? '你在這裡' : why || coachLegWhy(from, s) || (P.gold < cost ? '銀兩不足' : '');
+      const no = !L ? '你在這裡' : why || coachLegWhy(from, s) || (P.gold < cost ? '銀兩不夠' : '');
       return `<button class="cg${s === from ? ' here' : ''}" type="button" data-act="go" data-arg="${s}"${no ? ' disabled' : ''}><img src="${icoURL(c.ic)}" alt=""><b>${c.town}</b>`
-        + (L ? `<span>${cost} 兩${haul ? `<small>（含馬 ${haul}）</small>` : ''}</span><span>約 ${L.hours} 個時辰</span>` : '<span>　</span><span>　</span>') + `<em>${no}</em></button>`;
+        + (L ? `<span>${cost} 兩${haul ? `<small>（含馬 ${haul}）</small>` : ''}</span><span>約 ${L.hours} 小時</span>` : '<span>　</span><span>　</span>') + `<em>${no}</em></button>`;
     }).join('');
     return { title: '乘黃車・往哪裡', cls: 'coach', body: `<p class="say">${hl(why ? `${name}：「${why}。」` : `${name}：「上哪兒？${haul ? '馬也一起拉過去。' : ''}」`)}</p><div class="cgrid">${cells}</div>` };
   }, on: { go(s) { coachGo(from, s); } } });
@@ -175,7 +175,7 @@ function coachGo(from, to) {
   if (S.over || S.arrest) return false;
   const why = coachWhy() || coachLegWhy(from, to), L = coachLeg(from, to), haul = coachHaul(from);
   if (why) { log(why + '。', 'bad'); return false; }
-  if (P.gold < L.fare + haul) { log('銀兩不足。', 'bad'); return false; }
+  if (P.gold < L.fare + haul) { log('銀兩不夠。', 'bad'); return false; }
   P.gold -= L.fare + haul; headClose(); closePanel();
   coachScene();
   P._away = 1; passTime(L.hours * 60, { safe: 1, fat: 0 }); P._away = 0;   // 坐車不累、路上不跑戰鬥
@@ -184,7 +184,7 @@ function coachGo(from, to) {
   if (mapId() !== c.map) gotoMap(c.map, c.arr[0], c.arr[1]); else { P.x = c.arr[0]; P.y = c.arr[1]; P._path = null; }
   unstick();
   if (haul && typeof mountArrive === 'function') mountArrive(to);   // 馬拴到這一站的拴馬樁（mount.js）
-  log(`車輪轆轆，搖了約 ${L.hours} 個時辰，到了${c.n}。${haul ? '馬拴在驛站的拴馬樁上。' : ''}`, 'sys'); save(); UI.refresh();
+  log(`車輪轆轆，搖了約 ${L.hours} 小時，到了${c.n}。${haul ? '馬拴在驛站的拴馬樁上。' : ''}`, 'sys'); save(); UI.refresh();
   return true;
 }
 // 過場：畫面轉暗，車輪聲的字，再亮起來（只是畫面；時間、換圖在 coachGo 裡一次做完）
@@ -217,7 +217,7 @@ Object.assign(ODEF[O.COACH], {
   hint(k, x, y) { return { how: '撞上去', act: '乘黃車', t: '', st: coachWhy(), off: !!coachWhy() }; }
 });
 Object.assign(ODEF[O.CSIGN], {
-  use() { UI.info('乘黃車', `「乘黃車」\n灰窯—官道驛站—渡陰關—鎮西城，四站互通\n官道上一站 ${COACH_FARE['hy-yz']} 兩、約一個時辰；渡陰往鎮西 ${COACH_FARE['dy-zx']} 兩、約三個時辰。\n馬可隨車，加 ${typeof MOUNT !== 'undefined' ? MOUNT.haul : 4} 兩。\n每日 07:00 至 17:00 發車。颶風、紅霧潮停駛。\n吃官司者恕不載客。`); },
+  use() { UI.info('乘黃車', `「乘黃車」\n灰窯—官道驛站—渡陰關—鎮西城，四站互通\n官道上一站 ${COACH_FARE['hy-yz']} 兩、約 1 小時；渡陰往鎮西 ${COACH_FARE['dy-zx']} 兩、約 3 小時。\n馬可隨車，加 ${typeof MOUNT !== 'undefined' ? MOUNT.haul : 4} 兩。\n每日 07:00 至 17:00 發車。颶風、紅霧潮停駛。\n吃官司者恕不載客。`); },
   hint() { return { how: '撞上去', act: '看牌子', t: '', st: '', off: false }; }
 });
 
@@ -351,11 +351,11 @@ function buildGuandao() {
   put(96, 31, O.STABLE); put(95, 31, O.STOOL); put(97, 31, O.STOOL); put(96, 30, O.STOOL);
   for (let y = 34; y <= 37; y++) gset(96, y, G.LOESS);
   put(101, 41, O.MILE);
-  sign(108, 37, '「官道西段」\n東：灰窯原（約一個時辰）\n西：官道驛站、石橋、渡陰關\n乘黃車：灰窯、官道驛站、渡陰關、鎮西城四站互通\n—— 州府驛傳');
+  sign(108, 37, '「官道西段」\n東：灰窯原（約 1 小時）\n西：官道驛站、石橋、渡陰關\n乘黃車：灰窯、官道驛站、渡陰關、鎮西城四站互通\n—— 州府驛傳');
   coachPlace('guandao');
   // 往鎮西的岔路（V2-IA）：石橋西頭往北，鑿過北邊的山壁到圖邊（出口在 map_zhenxi.js 登記）
   rect(47, 0, 48, 37, (x, y) => { gset(x, y, G.LOESS); ROAD[K(x, y)] = 1; put(x, y, 0); });
-  sign(46, 36, '「往鎮西」\n北：鎮西城東口關（約三個時辰）\n過關每人二兩\n—— 鎮西將軍府');
+  sign(46, 36, '「往鎮西」\n北：鎮西城東口關（約 3 小時）\n過關每人二兩\n—— 鎮西將軍府');
   // 植被：荒坡上稀疏的樹、灌木、石頭（路、房子、驛站、關城附近不長）
   for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) {
     const k = K(x, y), g = GR[k], r = h2(x, y, 720); if (OB[k] || ROAD[k] || g !== G.STEPPE) continue;

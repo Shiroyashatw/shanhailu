@@ -15,7 +15,7 @@
 /* ---------- 東西 ---------- */
 Object.assign(ITEMS, {
   bsx_bing: { n: '閱兵餅', t: 'food', v: 2, w: 0, ic: 'bsx_bing', sat: 30, desc: '大閱那天南門外賣的硬麵餅，壓著一個「玄」字。兵吃的那種，耐放。' },
-  bsx_tang: { n: '熱湯', t: 'food', v: 1, w: 1, ic: 'bsx_tang', sat: 12, cold: -12, desc: '一碗冒白氣的羊骨湯。北山的長夜，有人守著火給過路的人舀一碗。喝下去兩個時辰禦寒 +2。' }
+  bsx_tang: { n: '熱湯', t: 'food', v: 1, w: 1, ic: 'bsx_tang', sat: 12, cold: -12, desc: '一碗冒白氣的羊骨湯。北山的長夜，有人守著火給過路的人舀一碗。喝下去 2 小時禦寒 +2。' }
 });
 { const ui0 = useItem; useItem = function (idx) { const it = P.inv[idx]; if (it && it.id === 'bsx_tang') P.bsxTang = S.t + 120; return ui0(idx); }; }
 // 長夜不寒：今年冬天、北山、野外 +1；熱湯 +2
@@ -130,7 +130,7 @@ for (const id of Object.keys(FL_NPC)) if (!DEF[id]) flDefNpc(id);
   D0(); if (!S || P._away || townHere()) return;
   for (const id of ['bsx_dayue', 'bsx_lnf', 'bsx_lnl']) { const F = FLX[id]; if (F.map !== mapId()) continue;
     const d0 = flDoy(S.t) - flStart(F); if (d0 === 0) log(FL_STR.today[id], 'good'); else if (d0 === -1) log(FL_STR.eve[id], 'sys'); }
-  if (mapId() === 'danhu') { const d = flDoy(S.t) % SHL_DATA.TIME.SEASON_DAYS; if (d === BSX_ICE.day) log('今天冰部漁場辦冰釣會：九點前找秤手報名，替冰部或替玄武，比一個時辰誰的魚最重。', 'good'); else if (d === BSX_ICE.day - 1) log('明天冰部漁場辦冰釣會。', 'sys'); }
+  if (mapId() === 'danhu') { const d = flDoy(S.t) % SHL_DATA.TIME.SEASON_DAYS; if (d === BSX_ICE.day) log('今天冰部漁場辦冰釣會：九點前找秤手報名，替冰部或替玄武，比 1 小時誰的魚最重。', 'good'); else if (d === BSX_ICE.day - 1) log('明天冰部漁場辦冰釣會。', 'sys'); }
 }; }
 
 /* ========== 大閱 ========== */
@@ -232,7 +232,7 @@ Object.assign(ODEF[O.BSX_STONE], {
   hint() { const w = bsxLiftWhy(); return { how: '撞上去', act: '舉石鎖', t: '10 分', st: w || '玄武聲望・賞錢', off: !!w }; }
 });
 Object.assign(ODEF[O.BSX_RANK], {
-  use() { if (flOn('bsx_dayue') && !flDid('bsx_dywatch')) { flMark('bsx_dywatch'); passTime(30, { safe: 1 }); loreAdd('c_bsx_dayue', '大閱'); log('你在陣前看了半個時辰。鼓一響，整排兵同時往前一步，雪被踩得一齊塌下去。', 'good'); UI.refresh(); return; } UI.info(ODEF[O.BSX_RANK].n, ODEF[O.BSX_RANK].t); },
+  use() { if (flOn('bsx_dayue') && !flDid('bsx_dywatch')) { flMark('bsx_dywatch'); passTime(30, { safe: 1 }); loreAdd('c_bsx_dayue', '大閱'); log('你在陣前看了半小時。鼓一響，整排兵同時往前一步，雪被踩得一齊塌下去。', 'good'); UI.refresh(); return; } UI.info(ODEF[O.BSX_RANK].n, ODEF[O.BSX_RANK].t); },
   hint() { const on = flOn('bsx_dayue'), did = flDid('bsx_dywatch'); return { how: '撞上去', act: '看列陣', t: '半小時', st: did ? '今天看過了' : '見聞', off: !on || did }; }
 });
 Object.assign(ODEF[O.BSX_DRUM], { use() { UI.info('閱兵鼓', ODEF[O.BSX_DRUM].t); }, hint() { return { how: '撞上去', act: '看鼓', t: '', st: '', off: false }; } });
@@ -295,14 +295,14 @@ function bsxShield() {
   if (!bsxBlizzard()) return UI.info('擋風', '今晚沒起大風，用不著擋。');
   if (s.wind > S.t) return UI.info('擋風', '你已經站在上風處擋著了。');
   actRing(30, '擋風', () => { if (!passTime(30, { safe: 1, fat: 4 })) return; s.wind = S.t + BSX_LN.shieldH * 60; P.cold = Math.min(100, (P.cold || 0) + 8);
-    log('你和幾個漢子把毛氈撐開，背對著風站成一排。雪打在背上，火在身後穩住了。（兩個時辰內火不掉）', 'good'); UI.refresh(); });
+    log('你和幾個漢子把毛氈撐開，背對著風站成一排。雪打在背上，火在身後穩住了。（2 小時內火不掉）', 'good'); UI.refresh(); });
 }
 Object.assign(ODEF[O.BSX_FIRE], {
   use() {
     if (!flOn('bsx_lnf')) return UI.info('長夜的大火', '一堆燒過的炭。');
     const s = bsxLnS('danhu'), bz = bsxBlizzard();
     UI.choice('長夜的火', `火${s.out ? '滅過了' : s.fire >= 6 ? '燒得正旺' : s.fire >= 3 ? '還穩' : '小下去了'}。${bz ? '外頭起了暴風雪，風一陣一陣往火上壓。' : ''}\n守到天亮，火不能滅。`,
-      [['添柴（一捆柴）', bsxAddWood], ...(bz ? [['擋風（半個時辰）', bsxShield]] : []), ['走開']]);
+      [['添柴（一捆柴）', bsxAddWood], ...(bz ? [['擋風（半小時）', bsxShield]] : []), ['走開']]);
   },
   hint() { const on = flOn('bsx_lnf'), s = on && bsxLnS('danhu'); return { how: '撞上去', act: '守火', t: '', st: !on ? '' : s.out ? '滅過了' : `火 ${s.fire}／${BSX_LN.max}${bsxBlizzard() ? '・暴風雪' : ''}`, off: !on }; }
 });

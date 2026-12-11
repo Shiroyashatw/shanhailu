@@ -180,7 +180,7 @@ function flStallBuy(v) {
     FL_GOODS[v].map(([id, n0, pr]) => { const left = st.n[id] === undefined ? n0 : st.n[id];
       return [`${ITEMS[id].n}（${pr} 兩・剩 ${left}）`, () => {
         if (left <= 0) return log('這一樣今天賣完了。');
-        if (P.gold < pr) return log('銀兩不足。', 'bad');
+        if (P.gold < pr) return log('銀兩不夠。', 'bad');
         P.gold -= pr; st.n[id] = left - 1; addItem(id, 1); log(`你買了一份${ITEMS[id].n}。`, 'good'); UI.refresh();
       }]; }).concat([['離開']]));
 }
@@ -217,7 +217,7 @@ Object.assign(ODEF[O.FL_FIRE], {
   hint() { return { how: '撞上去', act: '看火', t: '', st: '17:00 開頭一窯', off: false }; }
 });
 // 把頭收注：10 兩，押成或不成，15:00 以後不收；17:00 開窯結算（人在哪都算）
-function flBetWhy() { return flBet() ? '已經押了' : SHL_TIME.minOfDay(S.t) >= FLK.last ? '15:00 以後不收注' : P.gold < FLK.bet ? '銀兩不足' : ''; }
+function flBetWhy() { return flBet() ? '已經押了' : SHL_TIME.minOfDay(S.t) >= FLK.last ? '15:00 以後不收注' : P.gold < FLK.bet ? '銀兩不夠' : ''; }
 function flBetPlace(side) {
   const w = flBetWhy(); if (w) { this.line = `「${w}。」`; return; }
   P.gold -= FLK.bet; flS().bet = { y: flYear(S.t), side, amt: FLK.bet };
@@ -305,7 +305,7 @@ function flGmBuy() {
     const left = g.left[i] === undefined ? n0 : g.left[i], p = flGmPrice(pr);
     return [`${ITEMS[id].n}${mk ? '（來路不明）' : ''}・${p} 兩・剩 ${left}`, () => {
       if (left <= 0) return log('這一樣今晚賣完了。');
-      if (P.gold < p) return log('銀兩不足。', 'bad');
+      if (P.gold < p) return log('銀兩不夠。', 'bad');
       P.gold -= p; g.left[i] = left - 1; addItem(id, 1);
       if (mk) { const it = P.inv.slice().reverse().find(x => x.id === id && !x.st); if (it) { it.st = 1; it.sd = day(); } }
       log(`你從蒙面商人手裡買了${ITEMS[id].n}${mk ? '：刀柄上的記號磨掉了一半，城門查到算贓物' : ''}。`, mk ? 'crime' : 'good'); UI.refresh();

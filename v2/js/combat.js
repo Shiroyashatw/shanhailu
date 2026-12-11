@@ -87,7 +87,7 @@ function foeAct(e) {
   // verbs.chant：弩手、射手、擲石的這一手不是唸咒，是瞄準、撿石頭（第 37 批 7P：施術前一律有這一手預兆）
   if (k === 'chant') { const v = E.verbs && E.verbs.chant; e.charged = 'spell'; e._rt = 0; log(v ? `${n}${v}：下一手是〈${E.spell.name}〉，隔著也打得到！打到失衡可以打斷。` : `${n}開始唸〈${E.spell.name}〉：下一手必定施術！打到失衡可以打斷。`, 'bad'); UI.float(e.x, e.y, v ? '瞄準' : '唸咒', '#c79bff'); UI.stopAuto(); return true; }
   gainProf('shan', 2, E.lv);
-  if (P.evade >= 1 || rnd() < clamp(dodgeChance() + (P.evade || 0), 0, 0.95)) { log(`你閃過了${n}的攻擊。`); UI.float(P.x, P.y, '閃開', '#cfd8dc'); return true; }
+  if (P.evade >= 1 || rnd() < clamp(dodgeChance() + (P.evade || 0), 0, 0.95)) { log(`你閃過了${n}的${k === 'spell' ? `〈${E.spell.name}〉` : k === 'heavy' ? '重擊' : '攻擊'}。`); UI.float(P.x, P.y, '閃開', '#cfd8dc'); return true; }
   const r = k === 'spell' ? E.spell.dmg : k === 'heavy' ? E.heavy || [E.dmg[0] * 2, E.dmg[1] * 2] : E.dmg, ac = (eqItem('chest') || {}).ac;
   let d = ri(r[0], r[1]) * (e.rage ? RAGE_MUL : 1) * hurtMult();   // 護甲與拳腳 25 卸力（char.js hurtMult；原本這裡又乘了一次卸力的式子，算法相同、只留一處）
   if (P.defend) { d *= hasShield() ? clamp(0.4 - profLv('dun') * 0.002, 0.2, 0.4) : 0.45; if (hasShield()) gainProf('dun', 4, E.lv); }
@@ -95,7 +95,7 @@ function foeAct(e) {
   d = Math.max(1, Math.round(d));
   if (P.shield) {   // 護身符先扣（舊版 magic.js absorb）
     const t = Math.min(P.shield.v, d); P.shield.v -= t; d -= t; if (P.shield.v <= 0) P.shield = null;
-    if (!d) { log(`護身符擋下了${n}的攻擊。`, 'good'); UI.float(P.x, P.y, '擋下', '#f2d45c'); return true; }
+    if (!d) { log(`護身符擋下了${n}的${k === 'spell' ? `〈${E.spell.name}〉` : k === 'heavy' ? '重擊' : '攻擊'}。`, 'good'); UI.float(P.x, P.y, '擋下', '#f2d45c'); return true; }
   }
   P.hp -= d; UI.float(P.x, P.y, '-' + d, '#ff7a6b'); UI.flash(P); UI.stopAuto();
   chantHurt(d, k === 'heavy');   // 吟唱中挨打可能斷（magic.js）
@@ -228,7 +228,7 @@ const FU_SHOP = SHL_DATA.BUILDINGS.hy_shrine.stock;   // 舊版 craft_fu.js SHOP
 function fuLeft(id) { if (!S.fuShop || S.fuShop.d !== day()) S.fuShop = { d: day() }; const r = FU_SHOP.find(x => x[0] === id); return r[2] - (S.fuShop[id] || 0); }
 function buyFu(id) {
   const r = FU_SHOP.find(x => x[0] === id); if (fuLeft(id) <= 0) return ITEMS[id].fu ? '今天的符已經請完了。' : `今天的${ITEMS[id].n}賣完了。`;
-  if (P.gold < r[1]) return '銀兩不足。';
+  if (P.gold < r[1]) return '銀兩不夠。';
   P.gold -= r[1]; S.fuShop[id] = (S.fuShop[id] || 0) + 1; addItem(id, 1); UI.refresh(); return '';
 }
 

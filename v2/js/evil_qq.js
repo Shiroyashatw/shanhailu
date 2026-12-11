@@ -402,7 +402,7 @@ function qqScout() {
   const r = MS0(); if (!S || S.over || S.arrest || !onWild() || P._away) return r;
   qqShiftLeave(); qqStopCheck();
   const o = OB[K(P.x, P.y)];
-  if (o === O.QQ_AMB && qqAmbOK() && !qqS().amb && !HEAD && !ACT) { const esc = !!evJob('qq_escort'); UI.choice('草窩', esc ? '路邊的長草，蹲下去從路上看不見。鏢車一個時辰內會過。' : '路邊的長草，蹲下去從路上看不見。', [[esc ? '埋伏劫鏢・1 小時' : '埋伏・1 小時', () => qqAmbush(esc)]]); }
+  if (o === O.QQ_AMB && qqAmbOK() && !qqS().amb && !HEAD && !ACT) { const esc = !!evJob('qq_escort'); UI.choice('草窩', esc ? '路邊的長草，蹲下去從路上看不見。鏢車 1 小時內會過。' : '路邊的長草，蹲下去從路上看不見。', [[esc ? '埋伏劫鏢・1 小時' : '埋伏・1 小時', () => qqAmbush(esc)]]); }
   if (o === O.QQ_WATCH && evJob('qq_scout') && !HEAD && !ACT) UI.choice('大石頭', '躲在石頭後面看得見官道。', [['盯梢・2 小時', qqScout]]);
   return r;
 }; }
@@ -419,7 +419,7 @@ EVIL.qq = {
   hunt: { start: 40, noFlag: 10, p: [0.25, 0.40], foes: [['qq_hunter'], ['qq_hunter', 'qq_hunter']], pay: 8, title: '寨裡的追兵', text: '路邊的草叢裡站起幾個人，腰上掛著獨眼旗。窮奇寨不放叛寨的人。' },
   boss: 'qq_boss', stance: '偏邪',
   jobs: {
-    qq_gate: { n: '守卡', ic: 'w_saber', min: 0, w: 3, how: '到岔口路障找守卡的上工，守四個時辰。',
+    qq_gate: { n: '守卡', ic: 'w_saber', min: 0, w: 3, how: '到岔口路障找守卡的上工，守 4 小時。',
       rep: (j) => Math.max(0, QQ.GATE.rep[j.grade] - QQ.GATE.freeRep * j.freed),
       pay: (j) => { const n = QQ.GATE.base + Math.round(j.got * QQ.GATE.share); P.gold += n; return `「收了 ${j.got} 兩，你分 ${n} 兩。」`; } },
     qq_rob: { n: '劫道', ic: 'o_dagger', min: 0, w: 3, how: '官道西段路邊有草窩，蹲著等過路的。' },
@@ -436,6 +436,6 @@ EVIL.qq = {
 // 守卡要在路障找守卡頭目上工（加在他頭上）
 { const TH0 = qqTollHead; qqTollHead = function (g) {
   TH0(g); if (!HEAD || HEAD.e !== g || !evJob('qq_gate') || qqS().shift) return;
-  const r0 = HEAD.rows; HEAD.rows = function () { const r = r0.call(this); r[0].push({ act: 'qqshift', label: '上工', extra: '守卡四個時辰' }); return r; };
+  const r0 = HEAD.rows; HEAD.rows = function () { const r = r0.call(this); r[0].push({ act: 'qqshift', label: '上工', extra: '守卡 4 小時' }); return r; };
   HEAD.line = '「自己人。今天輪你守？」'; HEAD.on.qqshift = function () { headClose(); qqShiftStart(); }; headRender();
 }; }

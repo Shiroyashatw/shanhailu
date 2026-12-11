@@ -454,7 +454,7 @@ function jailWait(next) {
   if (!S.over) { unstick(); save(); UI.refresh(); }
 }
 // 牢裡按 R（歇息）＝睡一小時
-{ const r0 = rest; rest = function (sit) { if (!inCell()) return r0(sit); log('你靠著牆睡了一個時辰。'); jailWait(false); }; }
+{ const r0 = rest; rest = function (sit) { if (!inCell()) return r0(sit); log('你靠著牆睡了 1 小時。'); jailWait(false); }; }
 const escapeP = () => { const E = LAW.ESCAPE; return clamp(E.a + E.kShen * (attrVal('shen') - 10) + E.kShan * profLv('shan'), E.lo, E.hi); };
 const guardBribeCost = (C) => Math.max(LAW.BRIBE_GUARD.min, Math.ceil(LAW.BRIBE_GUARD.mult * BOUNTY(C.wcase)));
 const paroleCost = (C) => Math.round(LAW.PAROLE.mult * (BOUNTY(C.wcase) + LAW.PAROLE.add));

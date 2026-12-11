@@ -3,7 +3,7 @@
  * 物件（冰牆的牆面與階梯、中關的鐵門、牆頭的冰垛、瞭望口、弩台、玄武旗、火盆、烽燧的女牆與烽火盆、路邊的小烽燧、城門樓、鼓樓、
  * 夜裡關上的城門、糧車、澡盆、偷糧案的線索、鑿冰取水的冰窟窿、黑甲架、糧袋、東路的路障、告示牌、掃到路邊的雪堆、將軍府的沙盤），
  * 三種敵人的圖、物品圖示、玄武的徽記；城牆與石屋在這張圖換成黑石（包 drawWall，照 art_xibei.js 的做法），窗小而高。
- * 物件編號 3550–3599；地 190–194。畫面特效（烽燧上看見的動靜、出兵、山𤟤的大風、澡堂的熱氣、牆外的霧）在 zbFx。 */
+ * 物件編號 3550–3599；地 190–194。畫面特效（烽燧上看見的動靜、出兵、山揮的大風、澡堂的熱氣、牆外的霧）在 zbFx。 */
 Object.assign(G, { ZB_SLAB: 190, ZB_FLOOR: 191, ZB_PLANK: 192, ZB_YARD: 193, ZB_PLAT: 194 });
 Object.assign(GC, { [G.ZB_SLAB]: '#4a4e58', [G.ZB_FLOOR]: '#3a3c44', [G.ZB_PLANK]: '#7a6248', [G.ZB_YARD]: '#b8c2cc', [G.ZB_PLAT]: '#7a7e88' });
 Object.assign(O, { ZB_WALLF: 3550, ZB_MERLON: 3551, ZB_LOOK: 3552, ZB_BALLISTA: 3553, ZB_STAIR: 3554, ZB_MGATE: 3555, ZB_FLAG: 3556, ZB_BRAZIER: 3557,
@@ -276,7 +276,7 @@ function buildZhenbeiSprites() {
 { const BR0 = buildRoadSprites; buildRoadSprites = function () { BR0(); buildZhenbeiSprites(); }; }
 
 /* ---------- 敵人（借瘴澤的 zz 路子：名字帶 zb_ 的由這裡畫） ---------- */
-// 窫窳：狀如牛而赤身、人面、馬足；山𤟤：狀如犬而人面，見人則笑；霧影：牆外翻過來的東西，一團黑霧裡兩點白
+// 窫窳：狀如牛而赤身、人面、馬足；山揮：狀如犬而人面，見人則笑；霧影：牆外翻過來的東西，一團黑霧裡兩點白
 const ZB_SPR = {
   yayu: [[
     '................',

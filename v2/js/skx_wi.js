@@ -72,7 +72,7 @@ skDef({ id: 'yao_h2', prof: 'yao', lv: 45, hid: 1, way: 'luck', n: '疫裡的方
 // ── 烹食 peng ──
 skHow('peng', '收曬架上的乾貨'); skHow('peng', '戰鬥中吃一口乾糧');
 skDef({ id: 'peng_jia', prof: 'peng', lv: 15, way: 'book', n: '家常味', ic: 'sk_pot', d: '自己做的熟食多飽一成。', book: 'bk_peng_jia', bk: { n: '食單', price: 40, at: ['kezhan'], drop: '' } });
-skDef({ id: 'peng_nuan', prof: 'peng', lv: 40, way: 'teach', n: '暖身湯', ic: 'sk_fire', d: '吃下自己做的熱食（湯、驅寒的菜），四個時辰內受寒減半。',
+skDef({ id: 'peng_nuan', prof: 'peng', lv: 40, way: 'teach', n: '暖身湯', ic: 'sk_fire', d: '吃下自己做的熱食（湯、驅寒的菜），4 小時內受寒減半。',
   teach: [wiTeach('np_liu', 25, () => wiAffWhy('np_liu', 30) || (SHL_TIME.phaseOf(S.t) === 'night' ? '' : '要夜裡圍爐的時候問'))] });
 skDef({ id: 'peng_h1', prof: 'peng', lv: 50, hid: 1, way: 'luck', n: '百味', ic: 'sk_meat', d: '你晾在曬架上的東西不會受潮發霉、不生蛆。',
   luck: { kind: 'count', n: 8, hint: '灶上的老師傅說，什麼肉都下過鍋的人，才曉得東西怎麼放——用八種不同的肉或魚做過菜' } });
@@ -114,7 +114,7 @@ skDef({ id: 'duan_mo', prof: 'duan', lv: 15, kind: 'act', use: 'field', n: '磨�
   can: () => wiEdgeWhy(), run: () => wiEdge() });
 skDef({ id: 'duan_re', prof: 'duan', lv: 25, n: '趁熱', ic: 'sk_fire', d: `打完一件 ${WI.hot} 分鐘內接著打，時間 −25%。` });
 skDef({ id: 'duan_hui', prof: 'duan', lv: 40, n: '回火', ic: 'sk_anvil', d: '打壞了不全廢，退回一半的料。' });
-skDef({ id: 'duan_gai', prof: 'duan', lv: 60, way: 'teach', n: '改', ic: 'sk_anvil', d: `鐵砧的面板多一個「改詞綴」：挑一件兵甲、挑一條詞綴洗掉重打（粗鐵 ${WI.gai.ore}、${WI.gai.fee} 兩、一個時辰）。`,
+skDef({ id: 'duan_gai', prof: 'duan', lv: 60, way: 'teach', n: '改', ic: 'sk_anvil', d: `鐵砧的面板多一個「改詞綴」：挑一件兵甲、挑一條詞綴洗掉重打（粗鐵 ${WI.gai.ore}、${WI.gai.fee} 兩、1 小時）。`,
   teach: [wiTeach('np_shigan', 60, () => (wiG('honglu', 0) ? '' : wiAffWhy('np_shigan', 40) && '要洪爐會匠徒，或好感 40'))] });
 skDef({ id: 'duan_ming', prof: 'duan', lv: 75, n: '名器', ic: 'sk_star', d: '打出來的兵甲有機會帶獨有的名器詞綴（凡、良 8%，稀有以上 20%）：兵器 +18–24% 傷害、甲 +5–8 護甲、其他 +12–18 生命。' });
 skDef({ id: 'duan_h2', prof: 'duan', lv: 50, hid: 1, way: 'luck', n: '劍會', ic: 'sk_hammer', d: '打出稀有以上的機會 +10%。',
@@ -144,7 +144,7 @@ skDef({ id: 'zhipi_h1', prof: 'zhipi', lv: 60, hid: 1, way: 'luck', n: '物盡�
   luck: { kind: 'count', n: 5, hint: '皮匠說，整張皮下過刀五回，才知道皮子要什麼——用完整獸皮做過五件' } });
 skDef({ id: 'zhipi_bu', prof: 'zhipi', lv: 20, kind: 'act', use: 'field', n: '補甲', ic: 'sk_needle', d: `用一塊熟皮或獸皮把身上的輕甲補一補：${WI.patch} 分鐘，一天內護甲 +1。戰鬥外在技能列上按。`,
   can: () => wiPatchWhy(), run: () => wiPatch() });
-skDef({ id: 'zhipi_kuai', prof: 'zhipi', lv: 25, n: '熟皮快', ic: 'sk_hide', d: '硝皮的時間減半（一小時 → 半小時）。' });
+skDef({ id: 'zhipi_kuai', prof: 'zhipi', lv: 25, n: '熟皮快', ic: 'sk_hide', d: '硝皮的時間減半（1 小時 → 半小時）。' });
 skDef({ id: 'zhipi_mi', prof: 'zhipi', lv: 40, n: '縫得密', ic: 'sk_needle', d: '你做的皮件（包囊以外）禦寒 +1。' });
 skDef({ id: 'zhipi_an', prof: 'zhipi', lv: 60, way: 'teach', n: '做鞍', ic: 'sk_pack', d: '皮架上能做鞍囊（熟皮 1）、馱袋（熟皮 2）：帶在身上騎馬，負重各 +3、+6（馬多馱兩成、四成）。',
   teach: [wiTeach('coach_hy', 40, () => wiAffWhy('coach_hy', 30) || (countItem('hide_fine') + countItem('beast_hide') ? '' : '要帶一張整皮（完整獸皮或異獸皮）')),
@@ -283,7 +283,7 @@ function wiGaiPanel(sk, place) {
       const L = wiGaiList(), it = this.sel && P.inv.includes(this.sel) ? this.sel : null, why = wiGaiWhy(place);
       const g = gridHTML(L, { act: 'pick', arg: (x) => P.inv.indexOf(x), sel: (x) => x === it, rows: 2 });
       const lines = it ? it.af.map((a, j) => optHTML({ act: 'line', arg: j, cls: this.line === j ? 'on' : '', label: (this.line === j ? '洗掉：' : '') + esc(afText(a)) })).join('') : '<div class="empty">先點一件兵甲。</div>';
-      const cost = `料：粗鐵 ${countItem('ore_fe')}/${WI.gai.ore}・${WI.gai.fee} 兩・${WI.gai.mins / 60} 個時辰・疲累 +${WI.gai.fat}。洗掉的那一條換成一條隨機的新詞綴（不跟其他幾條重複）。穿在身上的要先卸下。`;
+      const cost = `料：粗鐵 ${countItem('ore_fe')}/${WI.gai.ore}・${WI.gai.fee} 兩・${WI.gai.mins / 60} 小時・疲累 +${WI.gai.fat}。洗掉的那一條換成一條隨機的新詞綴（不跟其他幾條重複）。穿在身上的要先卸下。`;
       const go = optHTML({ act: 'go', label: '回爐重打', extra: why || (it && this.line !== null ? '洗掉「' + afText(it.af[this.line]) + '」' : '先挑一條'), dis: !!why || !it || this.line === null }) + optHTML({ act: 'back', label: '返回' });
       return { title: `改詞綴<small>${esc(craftStation({ sk: 'duan', place }).name)}</small>`, cls: 'wide',
         body: `${this.msg ? `<p class="say me">${esc(this.msg)}</p>` : ''}${L.length ? g : '<div class="empty">背包裡沒有帶詞綴、沒穿在身上的兵甲。</div>'}<h3 class="sec">詞綴<small>點一條，洗掉它</small></h3><div class="opts">${lines}</div><p class="note">${cost}</p><div class="opts">${go}</div>` };
@@ -308,7 +308,7 @@ function wiGaiPanel(sk, place) {
   WI_OWN = own ? id : null; let r; try { r = U0(idx); } finally { WI_OWN = null; }
   if (own && countItem(id) < n0) {
     P.made[id]--;
-    if (I.t === 'food' && hot && hasSk('peng_nuan')) { P.wiWarm = S.t + WI.warmMins; log('一碗熱的下肚，四個時辰內不怕冷。', 'good'); }
+    if (I.t === 'food' && hot && hasSk('peng_nuan')) { P.wiWarm = S.t + WI.warmMins; log('一碗熱的下肚，4 小時內不怕冷。', 'good'); }
   }
   return r;
 }; }

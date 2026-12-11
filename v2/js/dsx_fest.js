@@ -128,10 +128,10 @@ function wsLamp() {
   const w = wsS(), y = flYear(S.t), here = S.ents.filter(e => e.k === 'npc' && !e.dead && !e.follow && mdist(e, P) <= 12).slice(0, 5);
   UI.choice('點燈的燈架', `一層一層的燈架，已經點了上千盞。萬神堂的人說：點一盞給自己，一年平安；點一盞給別人，那人記你的好。（一盞 ${DSX_WS.lamp} 兩）`,
     [[w.lamp === y ? '替自己點一盞（今年點過了）' : `替自己點一盞（${DSX_WS.lamp} 兩・這一年生命上限 +${DSX_WS.hp}）`, () => {
-      if (w.lamp === y) return log('你今年已經替自己點過燈了。'); if (P.gold < DSX_WS.lamp) return log('銀兩不足。', 'bad');
+      if (w.lamp === y) return log('你今年已經替自己點過燈了。'); if (P.gold < DSX_WS.lamp) return log('銀兩不夠。', 'bad');
       P.gold -= DSX_WS.lamp; w.lamp = y; P.hp = Math.min(maxHp(), P.hp + DSX_WS.hp); log(`你替自己點了一盞燈，寫上名字掛上去。（這一年生命上限 +${DSX_WS.hp}）`, 'good'); UI.refresh(); }]]
       .concat(here.map(e => [`替${eName(e)}點一盞（${DSX_WS.lamp} 兩・好感）${w.for === day() ? '・今天點過了' : ''}`, () => {
-        if (w.for === day()) return log('今天已經替人點過一盞了。'); if (P.gold < DSX_WS.lamp) return log('銀兩不足。', 'bad');
+        if (w.for === day()) return log('今天已經替人點過一盞了。'); if (P.gold < DSX_WS.lamp) return log('銀兩不夠。', 'bad');
         P.gold -= DSX_WS.lamp; w.for = day(); e.aff = Math.min(100, (e.aff || 0) + DSX_WS.aff); UI.emote(e, '♥');
         log(`你替${eName(e)}點了一盞燈。${eName(e)}看著燈上自己的名字，半天沒說話。（好感 +${DSX_WS.aff}）`, 'good'); UI.refresh(); }])));
 }
@@ -186,7 +186,7 @@ function wsDebate(k) {
   w.deb = y; passTime(60, { safe: 1 });
   const r = Math.floor(wr('dsx:deb:' + k, y, 0) * 3);
   if (r === 0) { facRep('wanshen', 2, '辯神'); loreAdd('c_dsx_ws', '辯神'); log('老學究被你問得答不上來，捋著鬍子笑了：「好，好！」圍著聽的香客都拍手。（萬神教聲望 +2）', 'good'); }
-  else if (r === 1) log('你們辯了一個時辰，誰也沒說服誰。老學究最後說：「明年再來。」', 'sys');
+  else if (r === 1) log('你們辯了 1 小時，誰也沒說服誰。老學究最後說：「明年再來。」', 'sys');
   else { facRep('wanshen', -1, '辯神'); log('你說到一半，旁邊的萬神教執事臉色變了，把你請出了人群。（萬神教聲望 −1）', 'bad'); }
   return r;
 }

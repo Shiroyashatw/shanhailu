@@ -62,7 +62,7 @@ const KLX_DISH = [
   ['r_klx_tang', '薲草土螻湯', '螻', { main: null, min: 0, method: 'zhu', mats: { klx_tulou: 1, klx_pincao: 1 }, items: { klx_tulou: 1, klx_pincao: 1 }, src: CK_SELF },
     { sat: 55, heal: 15, fat: -30, cold: -10, v: 9, desc: '詹雲帆的那一鍋：土螻肉燉爛，起鍋撒一把薲草。羶味壓下去，喝完腿就不酸了。' }],
   ['r_klx_mijian', '沙棠蜜餞', '棠', { main: null, min: 0, method: 'zhu', mats: { klx_shatang: 2, sw3_honey: 1 }, items: { klx_shatang: 2, sw3_honey: 1 }, yield: 2, src: CK_SELF },
-    { sat: 15, fat: -5, v: 6, eff: '紅霧侵蝕剩兩成五・2 小時', desc: '沙棠果用崖蜜熬透。含一顆進霧，兩個時辰裡紅霧沾不太上身。' }],
+    { sat: 15, fat: -5, v: 6, eff: '紅霧侵蝕剩兩成五・2 小時', desc: '沙棠果用崖蜜熬透。含一顆進霧，2 小時裡紅霧沾不太上身。' }],
   ['r_klx_dun', '崖耳燉雪豹', '豹', { main: null, min: 0, method: 'zhu', mats: { klx_bao: 1, klx_yaer: 1 }, items: { klx_bao: 1, klx_yaer: 1 }, src: CK_SELF },
     { sat: 50, heal: 20, cold: -35, v: 10, desc: '老岑的燉罐：雪豹肉和崖耳煨一下午。上三危峰前喝一碗，風就吹不透。' }],
   ['r_klx_paofan', '雪茶泡軍糧', '泡', { main: null, min: 0, method: 'zhu', mats: { kl_ration: 1, sw3_tea: 1 }, items: { kl_ration: 1, sw3_tea: 1 }, src: CK_SELF },
@@ -74,7 +74,7 @@ const KLX_WARD = 120;
 { const U0 = useItem; useItem = function (idx) {
   const it = P.inv[idx]; if (!it || it.id !== 'r_klx_mijian') return U0(idx);
   const n0 = countItem('r_klx_mijian'); U0(idx); if (countItem('r_klx_mijian') >= n0) return;
-  const s = klSt(); s.ward = Math.max(s.ward || 0, S.t + KLX_WARD); log('蜜裡的酸味一直衝到鼻子。兩小時內紅霧的侵蝕只剩兩成五。', 'good'); UI.refresh();
+  const s = klSt(); s.ward = Math.max(s.ward || 0, S.t + KLX_WARD); log('蜜裡的酸味一直衝到鼻子。2 小時內紅霧的侵蝕只剩兩成五。', 'good'); UI.refresh();
 }; }
 
 /* ---------- 店裡賣、特產 ---------- */

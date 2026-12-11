@@ -39,7 +39,7 @@ skHow('ying', '搭棚、拔營帶走火種'); skHow('ying', '雨雪、風雪夜�
 skDef({ id: 'ying_yu', prof: 'ying', lv: 35, way: 'book', n: '雨裡生火', ic: 'sk_fire', bk: { n: '行旅備要', price: 50, at: ['kezhan', 'zahuo'] },
   d: `大雨沒遮蔽也生得起火，柴多耗 ${WH.YU_WOOD} 根。` });
 skDef({ id: 'ying_peng', prof: 'ying', lv: 20, kind: 'act', use: 'field', n: '搭棚', ic: 'sk_tent', tgt: 'self',
-  d: `在野外技能列上按：花半個時辰，用柴 ${WH.SHED.wood} 根（或獸皮 1 張）在腳下搭個草棚，到隔天中午才拆。棚底下（身邊一格）雨雪淋不到、算有遮蔽（生得起火、睡得好、不淋濕），受寒減半。`,
+  d: `在野外技能列上按：花半小時，用柴 ${WH.SHED.wood} 根（或獸皮 1 張）在腳下搭個草棚，到隔天中午才拆。棚底下（身邊一格）雨雪淋不到、算有遮蔽（生得起火、睡得好、不淋濕），受寒減半。`,
   can: () => whPengWhy(), run: () => whPeng() });
 skDef({ id: 'ying_xing', prof: 'ying', lv: 30, n: '看星', ic: 'sk_star', d: `晴夜在野外看得遠：小地圖上標出 ${WH.STAR_R} 格內野獸的眼光（金色點），還沒看見的也算。` });
 skDef({ id: 'ying_zhong', prof: 'ying', lv: 40, n: '留火種', ic: 'sk_fire', d: `離開燒著的營火或餘燼時包一塊火種帶走：${WH.EMBER_H} 小時內下一次生火不用柴與火折子、不花時間（火照兩根柴燒）。` });

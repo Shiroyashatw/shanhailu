@@ -301,7 +301,7 @@ function soupSpoil() {
 { const IF0 = itemFx; itemFx = function (it) { const t = IF0(it); if (!it || !it.rx) return t; const d = it.rx - day(); return (t ? t + ' · ' : '') + (d > 0 ? `湯，還能放 ${d} 天` : '湯，今天過了就壞'); }; }
 
 /* ---------- 動作列「探查」與 E 鍵 ---------- */
-{ const bar = $('bar'), b = document.createElement('button'); b.type = 'button'; b.dataset.a = 'explore'; b.innerHTML = '探查<small>E</small>'; b.title = '在野外地點花一小時四處翻找';
+{ const bar = $('bar'), b = document.createElement('button'); b.type = 'button'; b.dataset.a = 'explore'; b.innerHTML = '探查<small>E</small>'; b.title = '在野外地點花 1 小時四處翻找';
   bar.insertBefore(b, bar.querySelector('[data-a="stance"]')); b.addEventListener('click', () => jwKey()); }   // input.js 的 action() 不認得 explore，照樣不做事
 const jwKey = () => { if (S && canAct()) jwExplore(); };
 addEventListener('keydown', (ev) => {

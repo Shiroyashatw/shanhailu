@@ -172,7 +172,7 @@ EVT_DEFS.flood = {
   tag: (ev) => `灰窯春汛・${FLO.ST[ev.st][1]}${floBridge() ? '・石橋斷' : ''}`,
   what: (ev) => ({ rise: `水在漲：南門外扛沙包固堤（現在 ${ev.d.bags + ev.d.town}／${FLO.NEED} 包），夠了堤就守得住。`, breach: ev.d.held ? '堤守住了，堤外低地還有人困著：撐筏去救。' : '堤潰了：鎮南泡水，屋脊上有人等筏子。', ebb: '水退了：鎮南的淤泥要清，清完店才開得了。' })[floSt(ev)],
   rumor(ev) { return { rise: '聽說灰窯那邊的小溪漲得厲害，鎮南的低地都進水了，種田的人急著搶收。', breach: ev.d.held ? '灰窯的沙包堤守住了，可官道的石橋被沖斷了，往渡陰關的車都停了。' : '灰窯的堤潰了！鎮南連田帶屋泡在水裡，官道的石橋也斷了。', ebb: '灰窯的水退了，滿街滿田都是淤泥。' }[floSt(ev)]; },
-  notice: (ev) => [`灰窯春汛・${FLO.ST[ev.st][1]}`, { rise: `南門外招人扛沙包固堤：一趟一小時，鎮衙付 ${FLO.PAY.bag} 兩，破曉營記功。堤守不住，鎮南與南門菜地的田都要泡水。`, breach: `撐筏救人：救起一位鎮衙付 ${FLO.PAY.raft} 兩。官道石橋斷了，往渡陰、鎮西的乘黃車停駛（灰窯到官道驛站照跑），步行走南邊的淺灘。`, ebb: `清淤：一灘一小時，鎮衙付 ${FLO.PAY.mud} 兩。自家田裡的泥自己清。` }[floSt(ev)]],
+  notice: (ev) => [`灰窯春汛・${FLO.ST[ev.st][1]}`, { rise: `南門外招人扛沙包固堤：一趟 1 小時，鎮衙付 ${FLO.PAY.bag} 兩，破曉營記功。堤守不住，鎮南與南門菜地的田都要泡水。`, breach: `撐筏救人：救起一位鎮衙付 ${FLO.PAY.raft} 兩。官道石橋斷了，往渡陰、鎮西的乘黃車停駛（灰窯到官道驛站照跑），步行走南邊的淺灘。`, ebb: `清淤：一灘 1 小時，鎮衙付 ${FLO.PAY.mud} 兩。自家田裡的泥自己清。` }[floSt(ev)]],
   view(ev) {
     const x = ev.d;
     return ev2Num([['parcel', '沙包', `${x.bags + x.town}／${FLO.NEED}`], ['bag', '你扛的', x.bags], x.strand && ['ui_talk', '困著的', `${x.strand - x.saved - x.lost}`], ['a_retreat', '你救起', x.saved], x.mudN && ['ui_explore', '淤泥', `${x.mud}／${x.mudN}`],
@@ -278,7 +278,7 @@ function floCrops(ev) {
 ODEF[O.EV2_PILE].hint = () => ev2H('扛沙包固堤', '1 小時', `堤上 ${(floEv() || { d: { bags: 0, town: 0 } }).d.bags + (floEv() || { d: { town: 0 } }).d.town}／${FLO.NEED} 包・鎮衙 ${FLO.PAY.bag} 兩`);
 ODEF[O.EV2_PILE].go = () => { const ev = floEv(); if (!ev || floSt(ev) !== 'rise') return; ev2Work(60, '扛沙包', () => {
   ev.d.bags++; const p = ev2Pay('huiyao', FLO.PAY.bag); facRep('dawn', FLO.REP, '春汛固堤'); favorAdd(0.5, 'flood', 'huiyao');
-  UI.float(FLO_AT.pile[0], FLO_AT.pile[1], `沙包 ${ev.d.bags + ev.d.town}`, '#8fd07f'); log(`你扛了一個時辰的沙包，堤又高了一截（${ev.d.bags + ev.d.town}／${FLO.NEED}）。鎮衙付了 ${p} 兩。`, 'good');
+  UI.float(FLO_AT.pile[0], FLO_AT.pile[1], `沙包 ${ev.d.bags + ev.d.town}`, '#8fd07f'); log(`你扛了 1 小時的沙包，堤又高了一截（${ev.d.bags + ev.d.town}／${FLO.NEED}）。鎮衙付了 ${p} 兩。`, 'good');
 }); };
 ODEF[O.EV2_BAG].hint = () => ({ how: '撞上去', act: '看', t: '', st: '沙包堤', off: true, need: '' });
 ODEF[O.EV2_RAFT].hint = () => { const ev = floEv(), n = ev ? S.ents.filter(e => e.ev2 && e.yr === 'wave' && !e.dead && !e.ev2Gone).length : 0; return ev2H('撐筏救人', '1 小時', n ? `還有 ${n} 個人困著・救起一位鎮衙付 ${FLO.PAY.raft} 兩` : '沒有人困著了', '', !n); };

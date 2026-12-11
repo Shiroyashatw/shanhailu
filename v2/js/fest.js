@@ -298,7 +298,7 @@ function festTable() {
     }));
   } else if (id === 'fest_newyear') {
     const C = FD.newyear, Z = SHL_DATA.SEASON_STR.fest_newyear, eve = S.t >= f.s && SHL_TIME.dayOf(S.t) === SHL_TIME.dayOf(f.s);
-    o.push(festOpt('ny_feast', fill(Z.feast[0] + '・' + Z.feast[1], { cost: C.feast, food: C.food, h: C.warmH }), S.t < f.s ? STR.notYet : P.gold < C.feast ? '銀兩不足' : '', () => {
+    o.push(festOpt('ny_feast', fill(Z.feast[0] + '・' + Z.feast[1], { cost: C.feast, food: C.food, h: C.warmH }), S.t < f.s ? STR.notYet : P.gold < C.feast ? '銀兩不夠' : '', () => {
       P.gold -= C.feast; P.sat = Math.min(100, P.sat + C.food); P.fWarm = S.t + C.warmH * 60; log(Z.fed, 'good');
     }));
     o.push(festOpt('ny_watch', Z.watch[0] + '・' + Z.watch[1], eve ? '' : S.t < f.s ? STR.notYet : Z.late, () => {
@@ -307,12 +307,12 @@ function festTable() {
     }));
     const al = festSt().alms && festSt().alms.d === day() ? festSt().alms : (festSt().alms = { d: day(), n: 0 });   // 施捨：一晚最多 almsMax 次（舊版歲除）
     o.push([fill(Z.alms[0] + '・' + Z.alms[1], { cost: C.alms }) + (al.n >= C.almsMax ? '（' + Z.almsFull + '）' : ''), () => {
-      if (al.n >= C.almsMax) return log(Z.almsFull + '。'); if (S.t < f.s) return log(STR.notYet + '。'); if (P.gold < C.alms) return log('銀兩不足。', 'bad');
+      if (al.n >= C.almsMax) return log(Z.almsFull + '。'); if (S.t < f.s) return log(STR.notYet + '。'); if (P.gold < C.alms) return log('銀兩不夠。', 'bad');
       P.gold -= C.alms; al.n++; lightGood(); log(fill(Z.almsDone, { who: pick(STR.alms) }), 'good'); UI.refresh();
     }]);
     const gb = festSt().gb && festSt().gb.d === day() ? festSt().gb : (festSt().gb = { d: day(), n: 0 });   // 暗路：守歲的人擲骰，小賭三把
     o.push([`${T.dice}${gb.n >= 3 ? '（今晚賭夠了）' : ''}`, () => {
-      if (gb.n >= 3) return log('莊家把骰盅收了：「留點過年。」'); if (S.t < f.s) return log(STR.notYet + '。'); if (P.gold < 5) return log('銀兩不足。', 'bad');
+      if (gb.n >= 3) return log('莊家把骰盅收了：「留點過年。」'); if (S.t < f.s) return log(STR.notYet + '。'); if (P.gold < 5) return log('銀兩不夠。', 'bad');
       gb.n++; const win = rnd() < .45; P.gold += win ? 5 : -5; log(win ? '骰子停在豹子上，你收了五兩。' : '三顆骰子一個么，五兩進了莊家的口袋。', win ? 'good' : 'bad'); UI.refresh();
     }]);
   }
@@ -333,7 +333,7 @@ function festStall() {
     const left = st.stall.n[id] === undefined ? 3 : st.stall.n[id];
     return [`${ITEMS[id].n}（${price(id)} 兩・剩 ${left} 份）`, () => {
       if (left <= 0) return log('這一樣今天賣完了。');
-      if (P.gold < price(id)) return log('銀兩不足。', 'bad');
+      if (P.gold < price(id)) return log('銀兩不夠。', 'bad');
       P.gold -= price(id); st.stall.n[id] = left - 1; addItem(id, 1); log(`你在祭攤買了一份${ITEMS[id].n}。`); UI.refresh();
     }];
   }).concat([['離開']]));
@@ -376,7 +376,7 @@ const STR = {
     zx: '{name}的供桌，擺在鐘鼓樓前。白虎營派了一個衛兵來上香，甲冑擦得發亮。', cun: '{name}的小供桌，一爐香、一盤果。村裡人不多，香倒是沒斷過。', fork: '路牌邊的供桌，山神祭的祠婆守在一旁。',
     gq: '關前祭的供桌，桌上一隻木匣收軍牌。守關老卒丁老七守在一旁，關外的東西已經開始叫了。' },
   act: {
-    offer: '上供・線香 ×1・半個時辰', offered: '你在供桌前上了一炷香。',
+    offer: '上供・線香 ×1・半小時', offered: '你在供桌前上了一炷香。',
     help: '協助祭禮・線香 ×2・2 小時', helped: '你幫著祭社把祭禮辦完了。',
     kilnHelp: '幫廟祝打點・2 小時', steal: '順手摸走供品（暗）', stole: '你趁人都擠著看熱鬧，把兩塊祭糕揣進懷裡。', dice: '跟守歲的人擲骰（暗）・5 兩一把', kilnOffered: '你在供桌前上了一炷香，窯神保佑窯火不熄。', kilnHelped: '你幫廟祝把祭品擺好、把香灰清了。'
   },

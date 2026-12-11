@@ -451,7 +451,7 @@ WK_TALK.push((e) => {
 Object.assign(HB, { fm_rent: ['herb_zx', '租田'], fm_renew: ['ui_coin', '續租'], fm_hire: ['waterskin', '代澆'] });
 WK_ON.fm_rent = function (e) {
   const s = fmSiteOf(e), pr = fmPrice(s), c = fmFree(s)[0];
-  if (!c) { this.line = '田都租出去了。'; return; } if (P.gold < pr) { this.line = '銀兩不足。'; return; }
+  if (!c) { this.line = '田都租出去了。'; return; } if (P.gold < pr) { this.line = '銀兩不夠。'; return; }
   P.gold -= pr;
   fmS().plots.push({ m: FM_SITES[s].m, x: c[0], y: c[1], own: 'rent', site: s, rent: fmSid(S.t), till: 0, crop: null, st: null, grow: 0, dry: 0, wn: 0, rd: 0, bug: 0, bugH: 0, picked: 0, re: 0, fz: null, soy: 0 });
   this.line = `收你 ${pr} 兩，${c[0] === FM_SITES[s].cells[0][0] && c[1] === FM_SITES[s].cells[0][1] ? '最邊上' : '旁邊'}那一畦歸你到季末。地還沒翻，帶把鋤頭來。`;
@@ -459,13 +459,13 @@ WK_ON.fm_rent = function (e) {
 };
 WK_ON.fm_renew = function (e) {
   const s = fmSiteOf(e), pr = fmPrice(s), sid = fmSid(S.t), due = fmMine(s).filter(p => p.rent <= sid);
-  if (P.gold < pr * due.length) { this.line = '銀兩不足。'; return; }
+  if (P.gold < pr * due.length) { this.line = '銀兩不夠。'; return; }
   P.gold -= pr * due.length; for (const p of due) p.rent = sid + 1;
   this.line = `下一季也歸你了，${pr * due.length} 兩。`; log(`你續租了${FM_SITES[s].n}的 ${due.length} 畦到下一季季末。`, 'good');
 };
 WK_ON.fm_hire = function (e) {
   const s = fmSiteOf(e), n = fmDaysLeft() * fmMine(s).length;
-  if (P.gold < n) { this.line = '銀兩不足。'; return; }
+  if (P.gold < n) { this.line = '銀兩不夠。'; return; }
   P.gold -= n; fmS().hire[s] = fmSid(S.t);   // shortcut: 按現在租的畦數一次收到季末；之後再租的畦一起澆，不另收
   this.line = `成，${n} 兩，到季末我每天順手替你澆。`; log(`你付了 ${n} 兩，請老藥農代澆到季末。`, 'good'); farmSync();
 };

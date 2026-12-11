@@ -227,7 +227,7 @@ function mountSackReg() {
 const mountNote = () => { const M = S.mount; return !M || !M.own ? `買一匹・${MOUNT.price} 兩` : M.lost ? `牽回・草料 ${MOUNT.feed} 兩` : M.n; };
 function mountBuy(s) {
   const M = mountS(); if (M.own) return log(`你已經有${M.n}了，驛站一人只賣一匹。`);
-  if (P.gold < MOUNT.price) return log('銀兩不足。', 'bad');
+  if (P.gold < MOUNT.price) return log('銀兩不夠。', 'bad');
   P.gold -= MOUNT.price; const p = stnPark(s);
   S.mount = { own: 1, n: pick(MT_NAMES), map: COACH_STOPS[s].map, x: p[0], y: p[1], d: 3, ride: 0, tie: 1, since: S.t, lost: null, acc: 0 };
   mountSync(); log(`你買下一匹棗紅馬，取名「${S.mount.n}」。牠拴在${COACH_STOPS[s].n}的拴馬樁上。走到牠旁邊按 F 或 V 上馬。`, 'good');
@@ -235,7 +235,7 @@ function mountBuy(s) {
 }
 function mountFetch(s) {
   const M = S.mount; if (!M || M.lost !== s) return;
-  if (P.gold < MOUNT.feed) return log('銀兩不足。', 'bad');
+  if (P.gold < MOUNT.feed) return log('銀兩不夠。', 'bad');
   P.gold -= MOUNT.feed; M.lost = null; M.since = S.t; log(`你付了 ${MOUNT.feed} 兩草料錢，${M.n}可以牽走了。`, 'good'); UI.refresh();
 }
 function mountMenu(e) {
@@ -301,7 +301,7 @@ HELP_GROUP[6].splice(1, 0, '馬與驛站'); HELP_LEAD['馬與驛站'] = '城鎮�
   const p = HP0();
   p.push(['馬與驛站', kv([
     ['驛站', '灰窯南門外、官道驛站、渡陰關東門外、鎮西東口關外各一座：驛旗、乘黃車與候車牌、馬廄、拴馬樁、草料、水槽。大地圖、小地圖上的黃點是驛旗'],
-    ['乘黃車', `找驛丞「乘車」，挑一格城鎮付錢，一覺醒來就到那一站。官道上一段 ${COACH_FARE['hy-yz']} 兩一個時辰；渡陰往鎮西 ${COACH_FARE['dy-zx']} 兩三個時辰、灰窯往鎮西 ${COACH_FARE['hy-zx']} 兩五個時辰。${COACH_HOURS[0]}–${COACH_HOURS[1]} 點發車；颶風、紅霧潮停駛；身上有案不載`],
+    ['乘黃車', `找驛丞「乘車」，挑一格城鎮付錢，一覺醒來就到那一站。官道上一段 ${COACH_FARE['hy-yz']} 兩・1 小時；渡陰往鎮西 ${COACH_FARE['dy-zx']} 兩・3 小時、灰窯往鎮西 ${COACH_FARE['hy-zx']} 兩・5 小時。${COACH_HOURS[0]}–${COACH_HOURS[1]} 點發車；颶風、紅霧潮停駛；身上有案不載`],
     ['買馬', `驛丞「馬」：一匹 ${MOUNT.price} 兩，一人一匹，買下就拴在那一站的拴馬樁上`],
     ['上馬・下馬', `走到馬旁邊按 F 或 V 上馬（跑條 ${MOUNT.onMins} 分鐘）；騎著按 V 或動作列「下馬」（${MOUNT.offMins} 分鐘）。在驛站附近、城門口下馬，馬自己牽到驛站的拴馬樁`],
     ['騎著', `每步花的時間減半，飢餓疲累跟著少；野獸追你時算你的腳程 ×${MOUNT.spd}（狼這類慢一點的追不上，最快的蟲與蠱追得上）；被打到有 ${Math.round(MOUNT.fall * 100)}% 摔下來（生命 −${MOUNT.fallHurt}）；馬鞍袋負重 +${MOUNT.cap}`],

@@ -63,7 +63,7 @@ Object.assign(THREAT, { zd_pirate: ['船上的、岸上的，都是爺的！', '
 Object.assign(SHL_LORE.CODEX, {
   c_zd_fei: SHL_LORE.CODEX.c_zd_fei || { cat: '異獸', title: '蜚', text: '東山經：「太山……有獸焉，其狀如牛而白首，一目而蛇尾，其名曰蜚，行水則竭，行草則死，見則天下大疫。」鎮東城東南那片草，就是牠走過以後枯的。' },
   c_zd_ling: SHL_LORE.CODEX.c_zd_ling || { cat: '異獸', title: '軨軨', text: '東山經：「空桑之山……有獸焉，其狀如牛而虎文，其音如欽，其名曰軨軨，其鳴自叫，見則天下大水。」青溪南岸的人說，一下雨牠就出來。' },
-  c_zd_you: SHL_LORE.CODEX.c_zd_you || { cat: '異獸', title: '峳峳', text: '東山經：「𥂋山……有獸焉，其狀如馬而羊目、四角、牛尾，其音如獆狗，其名曰峳峳。」北坡採茶的人聽見狗嚎，就知道該下山了。' },
+  c_zd_you: SHL_LORE.CODEX.c_zd_you || { cat: '異獸', title: '峳峳', text: '東山經：「……有獸焉，其狀如馬而羊目、四角、牛尾，其音如獆狗，其名曰峳峳。」北坡採茶的人聽見狗嚎，就知道該下山了。' },
   c_zd_city: SHL_LORE.CODEX.c_zd_city || { cat: '地理', title: '鎮東城', text: '鎮東城本是東山驛邊的一座兵站。天裂後第一年冬天，青龍軍把城牆加高，一面牆一面牆刻上經文。葉蒼梧說：「刀擋得住獸，擋不住忘。」' },
   c_zd_village: SHL_LORE.CODEX.c_zd_village || { cat: '地理', title: '無皋村', text: '東山經裡有「無皋之山，南望幼海，東望榑木」。村子取了這個名字：站在村口，往東看得見海。村裡那口井比鎮東城還老。' },
   c_zd_yi: SHL_LORE.CODEX.c_zd_yi || { cat: '地理', title: '鎮東義莊', text: '青溪南岸的義莊，收沒人認的死者。每具棺木前掛一條白布，等家人來認。三年了，白布越掛越多。' }
@@ -280,7 +280,7 @@ const ZD_TEXT = [
 const ZD_BOOK = [
   ['東山經・蜚', '「太山有獸焉，其狀如牛而白首，一目而蛇尾，其名曰蜚。行水則竭，行草則死，見則天下大疫。」'],
   ['東山經・軨軨', '「空桑之山有獸焉，其狀如牛而虎文，其音如欽，其名曰軨軨，其鳴自叫，見則天下大水。」'],
-  ['東山經・峳峳', '「𥂋山有獸焉，其狀如馬而羊目、四角、牛尾，其音如獆狗，其名曰峳峳。」'],
+  ['東山經・峳峳', '「……有獸焉，其狀如馬而羊目、四角、牛尾，其音如獆狗，其名曰峳峳。」'],
   ['鎮東城志', '「鎮東城本東山驛兵站。天裂後一年冬，青龍軍增築城牆，刻經文其上。」'],
   ['各山志・北山', '「北山有冰牆，玄武軍守之，只守不攻。冰牆外是北海冰原。」'],
   ['各山志・西山', '「西山多毒沼古墓。灰窯原在西山東麓，官道過關，十抽其二。」']
@@ -603,7 +603,7 @@ function buildZhendong() {
   // 城外：西門外的路、東山驛茶棚、屯田
   rect(0, 35, 33, 37, path); rect(81, 35, 101, 37, path); rect(56, 57, 58, 78, path); bridge(56, 60, 58, 70, G.ZD_ARCH);
   wide(5, 32, O.ZD_TEA); put(3, 33, O.BED); put(8, 31, O.BENCH); put(4, 31, O.BENCH); put(10, 33, O.ZD_FLAG);
-  board(11, 34, `「東山驛」\n西：扶桑坡、廢廟群（約 ${ZD.hours} 個時辰，帶夠乾糧）。\n東：鎮東城（青龍軍治所）。\n—— 乘黃鏢局・東山驛`);
+  board(11, 34, `「東山驛」\n西：扶桑坡、廢廟群（約 ${ZD.hours} 小時，帶夠乾糧）。\n東：鎮東城（青龍軍治所）。\n—— 乘黃鏢局・東山驛`);
   rect(4, 39, 31, 43, (x, y) => gset(x, y, G.ZD_PADDY)); rect(4, 46, 31, 60, (x, y) => gset(x, y, G.ZD_PADDY));
   for (const x of [13, 22]) { rect(x, 38, x, 43, path); rect(x, 46, x, 60, path); } rect(4, 52, 31, 52, path); rect(4, 38, 31, 38, path);
   bridge(13, 44, 13, 45, G.ZD_ARCH); bridge(22, 44, 22, 45, G.ZD_LOWBR);
@@ -687,7 +687,7 @@ function zdFx(now, x0, y0, x1, y1, na, post) {
 const ZD_EXITS = [{ to: 'fusang', x: 0, y: 36, hours: ZD.hours }];
 MAPS.zhendong = {
   out: 1, name: '鎮東城', region: 'dongshan', wx: 'zhendong', entry: ZD_ENTRY,
-  desc: `扶桑坡往東，山路下到一片水田，約 ${ZD.hours} 個時辰到鎮東城，青龍軍的治所。城牆上刻滿了字，城裡城外都是水，雨下得多。帶夠乾糧。`,
+  desc: `扶桑坡往東，山路下到一片水田，約 ${ZD.hours} 小時到鎮東城，青龍軍的治所。城牆上刻滿了字，城裡城外都是水，雨下得多。帶夠乾糧。`,
   dawn: '青龍營的晨鐘響了。屯田的兵捲起褲腳下田，巡街的兵收了燈籠。',
   areas: ZD_AREAS, lairs: ZD_LAIRS, layout: ZD_LAYOUT, exits: ZD_EXITS,
   marks: [['青龍營', 71, 13], ['經閣', 43, 13], ['無皋村', 93, 23], ['鎮東義莊', 51, 66], ['屯田', 17, 46], ['東山驛', 6, 30]],
@@ -723,26 +723,26 @@ facOpen('qinglong', { name: '青龍軍', col: '#5f9a7a', emblem: [ZD_EMB, ZD_EMB
 /* ---------- 扶桑坡：挪開拒馬，往東的路（包一層，不改 map_fusang.js） ---------- */
 MAPS.fusang.exits.push({ to: 'zhendong', x: MW - 1, y: 42, hours: ZD.hours });
 for (const m of MAPS.fusang.marks) if (m[0] === '往鎮東城') m[1] = 104;
-DEF.fsg_qing.lines = [`往鎮東城的路開了。東去約 ${ZD.hours} 個時辰，帶夠乾糧。`, '進了城先讀牆上的字。將軍說，讀過的人，心比較定。', '萬神堂的人好，軍裡的糧也是他們募的。'];
+DEF.fsg_qing.lines = [`往鎮東城的路開了。東去約 ${ZD.hours} 小時，帶夠乾糧。`, '進了城先讀牆上的字。將軍說，讀過的人，心比較定。', '萬神堂的人好，軍裡的糧也是他們募的。'];
 Object.assign(ODEF[O.FSG_BARRIER], { use() { UI.info('拒馬', '青龍軍的拒馬挪到了路邊。木牌：「往鎮東城，放行。—— 青龍軍」'); }, hint() { return fsgHint('看', '挪開了'); } });
 { const B0 = MAPS.fusang.build; MAPS.fusang.build = function () {
   const r = B0.apply(this, arguments);
   for (const y of [42, 43]) { const k = K(MW - 1, y), k2 = K(MW - 3, y); if (OB[k2] === O.FSG_BARRIER) OB[k2] = 0; if (OB[k] === O.FSG_BARRIER) OB[k] = 0; ROAD[k] = 1; }
   for (const [x, y] of [[109, 42], [109, 43]]) if (OB[K(x, y)] === O.FSG_BARRIER) OB[K(x, y)] = 0;
   for (const [x, y] of [[109, 40], [109, 45]]) if (!OB[K(x, y)]) OB[K(x, y)] = O.FSG_BARRIER;   // 拒馬挪到路邊
-  SIGNS[K(106, 41)] = `「往鎮東城」\n路開了。往東約 ${ZD.hours} 個時辰到鎮東城（青龍軍治所），帶夠乾糧。\n—— 青龍軍`;
+  SIGNS[K(106, 41)] = `「往鎮東城」\n路開了。往東約 ${ZD.hours} 小時到鎮東城（青龍軍治所），帶夠乾糧。\n—— 青龍軍`;
   exitPlace('fusang');
   return r;
 }; }
-{ const B0 = MAPS.miaoqun.build; MAPS.miaoqun.build = function () { const r = B0.apply(this, arguments); const k = K(105, 38); if (SIGNS[k]) SIGNS[k] = SIGNS[k].replace('再過去才是鎮東城，那一段還沒開。', `再過去是鎮東城，從扶桑坡往東約 ${ZD.hours} 個時辰。`); return r; }; }
+{ const B0 = MAPS.miaoqun.build; MAPS.miaoqun.build = function () { const r = B0.apply(this, arguments); const k = K(105, 38); if (SIGNS[k]) SIGNS[k] = SIGNS[k].replace('再過去才是鎮東城，那一段還沒開。', `再過去是鎮東城，從扶桑坡往東約 ${ZD.hours} 小時。`); return r; }; }
 
 /* ---------- 說明頁 ---------- */
-HELP_CAT['鎮東城'] = 4; HELP_LEAD['鎮東城'] = '東山的青龍軍城：扶桑坡往東六個時辰。城牆刻滿經文，讀過的考校才過得了；雨多，矮橋會淹。';
+HELP_CAT['鎮東城'] = 4; HELP_LEAD['鎮東城'] = '東山的青龍軍城：扶桑坡往東 6 小時。城牆刻滿經文，讀過的考校才過得了；雨多，矮橋會淹。';
 { const HP0 = helpPages; helpPages = function () {
   const p = HP0();
-  for (const pg of p) if (pg && pg[0] === '東山・扶桑坡' && typeof pg[1] === 'string') pg[1] = pg[1].replace('再往東是鎮東城，青龍軍的拒馬還不放行', `再往東約 ${ZD.hours} 個時辰是鎮東城`);
+  for (const pg of p) if (pg && pg[0] === '東山・扶桑坡' && typeof pg[1] === 'string') pg[1] = pg[1].replace('再往東是鎮東城，青龍軍的拒馬還不放行', `再往東約 ${ZD.hours} 小時是鎮東城`);
   p.push(['鎮東城', kv([
-    ['怎麼去', `扶桑坡東緣（拒馬挪開了）往東，約 ${ZD.hours} 個時辰`],
+    ['怎麼去', `扶桑坡東緣（拒馬挪開了）往東，約 ${ZD.hours} 小時`],
     ['經文牆', `城牆外、青龍營長廊下的碑，一塊一段：天裂、十二神、四象、十日、裂口……共 ${ZD_TEXT.length} 段。經閣前堂的書架是東山經與各山志`],
     ['考校', `找經閣老典籍：從牆上與書裡出題，抽 ${ZD.exam.n} 題三選一，答對 ${ZD.exam.pass} 題過關（青龍軍聲望 +${ZD.exam.rep}、${ZD.exam.pay} 兩）。一天考一回。過了到將軍府找葉蒼梧投軍，領營牌進青龍營`],
     ['經閣', `查書 ${ZD.look} 兩：查異獸的弱處（之後打牠傷害 +${Math.round((ZD.know - 1) * 100)}%）或地方的來歷。聲望 ${ZD.need.tuo} 進內室抄書（一天一回，${ZD.copy.pay} 兩、聲望 +${ZD.copy.rep}），買經文拓本`],

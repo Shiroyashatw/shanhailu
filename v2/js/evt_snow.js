@@ -157,7 +157,7 @@ function snDig(ev) {
     if (!passTime(SN.DIG, { fat: 10 })) return; if (S.over) return;
     const x = ev.d; x.dug++; gainProf('fuz', 3); favorAdd(1, 'snow', SN.TOWN);
     if (x.dug >= SN.DIG_N) { x.open = 'you'; evtLog('你帶著鎮上的人，把城門外的雪牆挖通了！驛站的糧可以運進城了。', 'good'); UI.float(P.x, P.y, '路通了', '#9fe07f'); }
-    else log(`你跟著挖路的人挖了兩個時辰（${x.dug}/${SN.DIG_N}）。`, 'good');
+    else log(`你跟著挖路的人挖了 2 小時（${x.dug}/${SN.DIG_N}）。`, 'good');
     snSync(); UI.refresh();
   });
 }
@@ -197,8 +197,8 @@ function snSteal(ev) {
 }; }
 { const H0 = objHint; objHint = function (k) {
   const ev = snHere(), o = OB[k], x = k % MW;
-  if (o === O.SN_WALL) return ev && SN_AT.road.includes(x) ? { how: '撞上去', act: '挖路', t: `兩小時一趟・${ev.d.dug}/${SN.DIG_N}` } : { how: '看', act: '雪牆', t: '從路那一段（城門正南）挖才挖得通', off: true, need: '要從路上那兩格挖' };
-  if (o === O.SN_SACK) return { how: '撞上去', act: '扛糧', t: `兩小時・粥棚存糧 +${SN.HAUL_ADD}` };
+  if (o === O.SN_WALL) return ev && SN_AT.road.includes(x) ? { how: '撞上去', act: '挖路', t: `2 小時一趟・${ev.d.dug}/${SN.DIG_N}` } : { how: '看', act: '雪牆', t: '從路那一段（城門正南）挖才挖得通', off: true, need: '要從路上那兩格挖' };
+  if (o === O.SN_SACK) return { how: '撞上去', act: '扛糧', t: `2 小時・粥棚存糧 +${SN.HAUL_ADD}` };
   if (o === O.SN_POT) return foodIds().length ? { how: '撞上去', act: '捐吃食', t: '一份吃食頂一份存糧' } : { how: '撞上去', act: '捐吃食', off: true, need: '缺吃食・乾糧、饅頭都算' };
   if (o === O.SN_GRAN) return snNight() ? { how: '撞上去', act: '偷糧（犯罪）', t: `半小時・乾糧 ${SN.STEAL_N} 份・粥棚少 ${SN.STEAL_POOL} 份` } : { how: '撞上去', act: '偷糧（犯罪）', off: true, need: '白天有人看著・夜裡 21 時以後' };
   if (o === O.SN_SHED) return { how: '看', act: '粥棚', t: '鎮衙搭的施粥棚', off: true };

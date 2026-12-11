@@ -24,7 +24,7 @@ const hwxHelp = (page, rows) => { (HWX_HELP[page] || (HWX_HELP[page] = [])).push
 Object.assign(ITEMS, {
   hwx_cog: { n: '千機芯輪', t: 'material', v: 60, w: 0, ic: 'hwx_cog', desc: '千機鎖裡拆下來的芯輪，銅鏽發青，齒細得像頭髮。千機閣的人說，一整座城也找不出第二顆一樣的。' },
   hwx_blue: { n: '銅鏡燈圖紙', t: 'quest', v: 0, w: 0, ic: 'hwx_blue', desc: '試煉塔頂層拿到的圖紙：一盞用銅鏡把光聚成一束的燈。拿去給奇肱工坊的阿雙，帶齒輪 3、發條 2、千機芯輪 1，她照著做。' },
-  hwx_mirror: { n: '銅鏡燈', t: 'tool', v: 120, w: 1, ic: 'hwx_mirror', verb: '點亮', desc: '照圖紙做的燈：銅鏡把燈芯的光聚成一束，照得又遠又亮（照明 +3、六個時辰），燒的是發條不是油。別處沒有。' },
+  hwx_mirror: { n: '銅鏡燈', t: 'tool', v: 120, w: 1, ic: 'hwx_mirror', verb: '點亮', desc: '照圖紙做的燈：銅鏡把燈芯的光聚成一束，照得又遠又亮（照明 +3、6 小時），燒的是發條不是油。別處沒有。' },
   hwx_badge: { n: '試塔銅牌', t: 'quest', v: 0, w: 0, ic: 'hwx_badge', desc: '千機閣主給的小銅牌，刻著你的名字與「試過塔」三個字。奇肱人看了，修機關多給工錢、機關鬥的配件少算兩成。' },
   hwx_oldpart: { n: '還能用的舊部件', t: 'material', v: 30, w: 1, ic: 'hwx_oldpart', desc: '廢料井底撿上來的舊關節與鐵片，擦乾淨了還能動。義肢鋪的肢娘說，兩件就能打一副更好的外用護手。' },
   hwx_brace: { n: '舊件護手', t: 'armor', v: 90, w: 1, slot: 'gloves', armor: 5, ac: 'light', ic: 'hwx_brace', desc: '肢娘拿井底的舊部件打的外用護手：白漆鐵片、皮帶扣，關節是舊的，比新的還順。不動刀，戴上就是。' },
@@ -377,7 +377,7 @@ function hwxTStepped() {
 }
 
 /* ---------- 學徒（四層門廳）：上一個上去的學徒還沒下來 ---------- */
-DEF.hwx_appr = { id: 'hwx_appr', n: '肱小六', role: '千機閣的學徒', job: 'smith', temper: 'quiet', lvl: 3, per: 4, map: 'hwx_t4',
+DEF.hwx_appr = { id: 'hwx_appr', n: '肱小六', role: '千機閣的學徒', job: 'smith', temper: 'quiet', lvl: 3, per: 4, map: 'hwx_t4', mute: 1,   // mute：困在塔裡，只說自己那幾句（不說城裡的天氣、官道）
   look: { head: 'short', hair: '#3a2e26', skin: 2, body: 'tunic', cloth: '#2e6a5e', pants: '#3a2e26' }, pos: hwxAt(4, 'A')[0], sched: [[0, ...hwxAt(4, 'A')[0], 0]],
   lines: ['「銅鏡……我扳了四十幾次，光就是不肯落下來。」', '「閣主會罵死我。」', '「下去的路被守關的木人堵了，我不敢走。」'] };
 AFF_GIFT.hwx_appr = GIFT_JOB.smith || GIFT_JOB.drifter;
@@ -563,7 +563,7 @@ Object.assign(ODEF[O.HWX_FIRSTO], {
 function hwwRest(k) {
   const t = hwwSt(); passTime(20, { safe: 1 }); t.boss = 1; hwwEnd('rest');
   mapSet(k, O.HWX_PILE, 1); addItem('hwx_oldpart', 1); addItem('hwx_notes', 1);
-  log('「季鳴。」你叫了一聲。他停了很久，然後點點頭。他要的最後一件事很小：把布角上那個編號拆掉，替他把布蓋好。你照做了。他把一本泡過水的小冊子和一塊還能用的舊部件推到你手邊，就不再動了。', 'good');
+  log('「季鳴。」你叫了一聲。他停了很久，點點頭。最後只要你拆掉布角上的編號、替他把布蓋好。他把一本泡過水的小冊子和一塊舊部件推到你手邊，就不再動了。', 'good');
   UI.refresh();
 }
 

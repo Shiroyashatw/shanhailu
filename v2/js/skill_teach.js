@@ -13,7 +13,7 @@ const WC_SAY = {
   np_yabo: ['（啞伯不說話，拿炭條在供桌的木板上寫：）\n「祝，是對窯神說的話。氣從心裡來，唸得誠，火就肯出來。」', '（啞伯一筆一筆寫給你看，你照著唸了幾遍。）'],
   np_miner: ['「窯裡的火是求來的。窯幫的人，進坑前都要唸那幾句。」', '（老礦工壓低嗓子唸了三遍，要你跟著唸。）'],
   np_baizhu: ['「止血的祝是社裡傳下來的，手到之前，話先到。」', '（白朮大夫按著你的手腕，教你一句一句唸。）'],
-  np_huo: ['「破陣不是蠻打。先看準了誰在蓄勢，一槍掃過去，陣腳就亂了。」', '（霍青拿木槍跟你對練了四個時辰，掃、挑、收，一遍一遍。）'],
+  np_huo: ['「破陣不是蠻打。先看準了誰在蓄勢，一槍掃過去，陣腳就亂了。」', '（霍青拿木槍跟你對練了 4 小時，掃、挑、收，一遍一遍。）'],
   yc_crow: ['「想學？烏鴉怎麼躲鷹，你就怎麼躲刀。」', '「看好了。影子往哪邊走，你就往另一邊。」']
 };
 document.head.insertAdjacentHTML('beforeend', `<style>
@@ -82,7 +82,7 @@ function wcChips(D, t) {
   const d = D.lv - profLv(D.prof), w = t.why ? t.why() || '' : '';
   return [c(d > 0, wbProfIco(D.prof), D.lv, `${PROF[D.prof].name} ${D.lv} 級${d > 0 ? `<br>還差 ${d} 級` : ''}`),
     c(t.fee && P.gold < t.fee, wbIcoURL('sk_coin'), t.fee ? t.fee : '不收', t.fee ? `學費 ${t.fee} 兩${P.gold < t.fee ? `<br>還差 ${t.fee - P.gold} 兩` : ''}` : '不收學費'),
-    c(false, wbIcoURL('sk_moon'), t.hrs || WC_HRS, `請教一次 ${t.hrs || WC_HRS} 個時辰${t.fat ? `・疲累 +${t.fat}` : ''}`),
+    c(false, wbIcoURL('sk_moon'), t.hrs || WC_HRS, `請教一次 ${t.hrs || WC_HRS} 小時${t.fat ? `・疲累 +${t.fat}` : ''}`),
     ...wcTake(t).map(([id, n, h]) => c(h < n, itemIconURL(id), `${h}/${n}`, `要交 ${esc(ITEMS[id] ? ITEMS[id].n : id)} ×${n}（身上 ${h}）・學成才扣`)),
     w ? c(true, '', esc(w), esc(w)) : ''].join('');
 }

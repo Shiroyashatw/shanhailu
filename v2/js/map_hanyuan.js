@@ -27,7 +27,7 @@ const HYN_DEN = [58, 70], HYN_VIGIL = [54, 21], HYN_RIFT = [83, 37], HYN_MOUTH =
 const HYN_ITEMS = {
   hyn_coat: { n: '海獸皮衣', t: 'armor', v: 90, w: 5, slot: 'chest', armor: 4, ac: 'light', warm: 4, desc: '整張海獸皮縫的長袍，毛朝裡、油皮朝外，風雪打不透。只有冰部的冰匠做得出。禦寒 4，還能越過禦寒的上限再擋一分——最暖的一件。' },
   hyn_spear: { n: '骨矛', t: 'weapon', v: 45, w: 3, slot: 'main', dmg: [7, 12], wtype: 'qiang', desc: '鯨骨磨的矛頭，綁在一根硬木上。冰部獵海獸用的，扎得進冰，也扎得進皮。' },
-  hyn_lamp: { n: '冰燈', t: 'tool', v: 35, w: 1, verb: '點燈', desc: `鑿空的冰塊裡嵌一盞鯨脂燈，冷白的光，風吹不滅。每點一次燒一塊鯨脂，亮 ${HYN.lampMins / 60} 個時辰（照明 +2）。` },
+  hyn_lamp: { n: '冰燈', t: 'tool', v: 35, w: 1, verb: '點燈', desc: `鑿空的冰塊裡嵌一盞鯨脂燈，冷白的光，風吹不滅。每點一次燒一塊鯨脂，亮 ${HYN.lampMins / 60} 小時（照明 +2）。` },
   hyn_fat: { n: '鯨脂', t: 'food', v: 8, w: 1, sat: 12, cold: -10, desc: '海獸的白脂，熬過一遍凝成一塊。冰部拿它點燈、下餌、生吃禦寒。吃一塊：飽食 +12、寒意 −10。' },
   hyn_stone: { n: '寒淵黑石', t: 'valuable', v: 20, w: 1, gift: 7, desc: '寒淵岸上撿的黑石，黑得像沒有底，摸著比冰還涼。往南越遠越值錢。' },
   hyn_urchin: { n: '凍海膽', t: 'food', v: 4, w: 0, sat: 8, desc: '凍成一顆紫黑刺球的海膽。敲開了，裡頭是一勺冰沙似的黃，又鮮又甜。冰部的零嘴。' },
@@ -424,7 +424,7 @@ HYN_TRADE.forEach((r, i) => { HB['hyn_t' + i] = [r[1], '換'] ; });
 // 火塘屋：五兩，挨著火塘睡到天亮
 { const L0 = fzLodge; fzLodge = function (e) {
   if (e.def !== 'hyn_host') return L0(e);
-  const c = lodgeCost(HYN.lodge); if (P.gold < c) { log('銀兩不足。', 'bad'); return false; }
+  const c = lodgeCost(HYN.lodge); if (P.gold < c) { log('銀兩不夠。', 'bad'); return false; }
   P.gold -= c; P.x = 22; P.y = 61; P._path = null; log(`你付了 ${c} 兩，在火塘邊的獸皮上躺下。火劈啪響，外頭的風像在敲門。`, 'sys'); sleepUntilMorning({ bunk: 1 }); return true;
 }; }
 
@@ -485,7 +485,7 @@ function buildHanyuan() {
   // 村裡：曬魚架、曬皮架、路標、牌子
   put(17, 52, O.DH_RACK, 0); put(17, 60, O.DH_RACK, 1); put(50, 61, O.HYN_RACKS, 0); put(40, 66, O.HYN_RACKS, 1);
   for (const [x, y] of [[8, 54], [58, 54], [49, 44], [70, 66], [94, 62]]) put(x, y, O.DH_CAIRN);
-  sign(3, 54, `「西口・冰牆東關外」\n冰牆到這裡斷了，再往北沒有牆。\n西：回鎮北城（約 ${HYN.hours} 個時辰，乾糧帶夠）\n東：蔓聯村、冰部營帳、冰窟`);
+  sign(3, 54, `「西口・冰牆東關外」\n冰牆到這裡斷了，再往北沒有牆。\n西：回鎮北城（約 ${HYN.hours} 小時，乾糧帶夠）\n東：蔓聯村、冰部營帳、冰窟`);
   sign(15, 54, '「蔓聯村」\n冰部跟外人換東西的地方。\n外人到這裡為止。往東是冰部營帳，要有交情。');
   sign(51, 34, '「寒淵」\n水不能碰。岸邊的聲音不能應。\n冰舌上是寒淵祭壇。\n—— 寒淵祀者');
   // 冰部營帳：冰磚圍一圈，三個門（西門、北門、東門）兩邊立鯨骨；獸皮圓帳、火塘、冰雕、旗、曬皮架
@@ -570,7 +570,7 @@ function hynFx(now, x0, y0, x1, y1, na, post) {
 /* ---------- 圖 ---------- */
 MAPS.hanyuan = {
   out: 1, name: '寒淵', region: 'beishan', wx: 'hanyuan', entry: HYN_ENTRY, noWxTalk: 1,
-  desc: `出了鎮北城的東關，沿著斷掉的冰牆往東走，約 ${HYN.hours} 個時辰到寒淵：北山的盡頭，一大片不結冰的黑水。北海冰部的地方——不收銀子，只認東西與本事。比鎮北城還冷，沒有厚皮衣撐不住。`,
+  desc: `出了鎮北城的東關，沿著斷掉的冰牆往東走，約 ${HYN.hours} 小時到寒淵：北山的盡頭，一大片不結冰的黑水。北海冰部的地方——不收銀子，只認東西與本事。比鎮北城還冷，沒有厚皮衣撐不住。`,
   dawn: '天亮了。寒淵上的白氣還在冒，冰部營帳的火塘添了柴。',
   areas: HYN_AREAS, lairs: HYN_LAIRS, layout: HYN_LAYOUT, exits: [{ to: 'zhenbei', x: 0, y: 56, hours: HYN.hours }],
   marks: [['冰窟', 102, 42]],
@@ -714,7 +714,7 @@ const HYN_SLED_AT = [108, 38];
   if (!OB[K(104, 38)] && !OB[K(105, 38)]) { OB[K(104, 38)] = O.ZB_BLOCK; OB[K(105, 38)] = O.WIDE; }
   for (const y of [34, 35, 36]) OB[K(106, y)] = O.HYN_BAR;
   const q = S && S.hyn && S.hyn.q2; if (q && q.st === 'on' && !OB[K(...HYN_SLED_AT)] && !OB[K(HYN_SLED_AT[0] + 1, HYN_SLED_AT[1])]) { OB[K(...HYN_SLED_AT)] = O.HYN_SLED; OB[K(HYN_SLED_AT[0] + 1, HYN_SLED_AT[1])] = O.WIDE; }
-  SIGNS[K(103, 33)] = `「往冰牆東關・寒淵」\n東關開了。過關憑腰牌，或玄武軍的熟人（聲望 10）；都不是的交 ${HYN.toll} 兩過關錢。\n寒淵約 ${HYN.hours} 個時辰，路上沒有人家。\n—— 玄武軍`;
+  SIGNS[K(103, 33)] = `「往冰牆東關・寒淵」\n東關開了。過關憑腰牌，或玄武軍的熟人（聲望 10）；都不是的交 ${HYN.toll} 兩過關錢。\n寒淵約 ${HYN.hours} 小時，路上沒有人家。\n—— 玄武軍`;
   exitPlace('zhenbei');
 }; }
 DEF.zb_ge.lines = ['往東是寒淵。東關開了，過關要查。', '義莊在東門外，往北拐。', '寒淵那邊是冰部的地方，他們不收銀子。', '今天出關六個，回來四個。照例。'];   // 東門守兵羅儉：數出關的人
@@ -723,7 +723,7 @@ const hynBarOk = () => countItem('zb_yaopai') > 0 || repOf('xuanwu') >= 10 || (S
 function hynBarAsk(then) {   // then：交了錢接著動身（第 37 批 7F：不用再走上路口一次）
   const c = HYN.toll;
   UI.choice('東關的木欄', `一個玄武兵橫過長槍：「往寒淵？憑腰牌，或是玄武的熟人。都不是的，交 ${c} 兩過關錢。」`, [
-    ...(P.gold >= c ? [[`交 ${c} 兩，動身（今天來回都算）`, () => { P.gold -= c; hynS().toll = day(); log(`你交了 ${c} 兩過關錢。玄武兵在冊子上記了一筆，抬起了木欄。`, 'sys'); UI.refresh(); if (then) then(); }]] : []), [P.gold >= c ? '算了' : `銀兩不足（要 ${c} 兩）`]]);
+    ...(P.gold >= c ? [[`交 ${c} 兩，動身（今天來回都算）`, () => { P.gold -= c; hynS().toll = day(); log(`你交了 ${c} 兩過關錢。玄武兵在冊子上記了一筆，抬起了木欄。`, 'sys'); UI.refresh(); if (then) then(); }]] : []), [P.gold >= c ? '算了' : `銀兩不夠（要 ${c} 兩）`]]);
 }
 { const EA0 = exitAsk; exitAsk = function (x, y) {
   const e = exitAt(x, y);
@@ -744,13 +744,13 @@ Object.assign(ODEF[O.HYN_SLED], {
 });
 
 /* ---------- 說明頁 ---------- */
-HELP_CAT['寒淵'] = 4; HELP_LEAD['寒淵'] = `北山的盡頭：鎮北城東關外走 ${HYN.hours} 個時辰。北海冰部的地方，不收銀子只換東西；最冷。冰試、冰下獵、淵邊守夜。`;
+HELP_CAT['寒淵'] = 4; HELP_LEAD['寒淵'] = `北山的盡頭：鎮北城東關外走 ${HYN.hours} 小時。北海冰部的地方，不收銀兩只換東西；最冷。冰試、冰下獵、淵邊守夜。`;
 { const HP0 = helpPages; helpPages = function () {
   const p = HP0(); p.push(['寒淵', kv([
-    ['怎麼去', `鎮北城東門外的路往東，過東關的木欄（腰牌、玄武軍聲望 10，或交 ${HYN.toll} 兩），約 ${HYN.hours} 個時辰`],
+    ['怎麼去', `鎮北城東門外的路往東，過東關的木欄（腰牌、玄武軍聲望 10，或交 ${HYN.toll} 兩），約 ${HYN.hours} 小時`],
     ['冷', `野外每小時寒意 +${HYN.cold}（村裡、營帳邊 +${HYN.coldIn}）；屋裡挨著火塘每小時 ${HYN.hearthIn}，屋外靠火塘、熬脂鍋 ${HYN.hearthOut}。冰窟裡不冷。海獸皮衣禦寒 4，還能越過上限再多 ${HYN.coatPlus}`],
     ['住', `蔓聯村的火塘屋 ${HYN.lodge} 兩，睡到天亮`],
-    ['北海冰部', `不收銀子：換貨的婆子（生人也換）、營帳的女人（要交情）、冰匠（要白紋骨牌）。生人只到蔓聯村；聲望 ${HYN.regular} 或給守營門的人一件像樣的貴重東西當見面禮，進營帳；過了冰試進冰窟`],
+    ['北海冰部', `不收銀兩：換貨的婆子（生人也換）、營帳的女人（要交情）、冰匠（要白紋骨牌）。生人只到蔓聯村；聲望 ${HYN.regular} 或給守營門的人一件像樣的貴重東西當見面禮，進營帳；過了冰試進冰窟`],
     ['冰試', `聲望 ${HYN.trialRep} 找守窟人：①晚上七點後在冰原的雪窩躺到天亮（不生火）②冰下獵拉上一頭海獸 ③晚上九點後在祭壇冰舌的冰石上站到天亮，不退、不應。過了，大母畫白紋給骨牌`],
     ['冰下獵', `淵東岸的冰部漁場（要交情）：撞冰洞、下餌（鯨脂、冰鱒、小雜魚、肉），等 ${HYN.wait} 分。拉上來的可能是魚、海獸（要拉竿；斷線會被拖到冰邊）、也可能是不該拉的東西。一洞一天 ${HYN.per} 回`],
     ['寒淵', '黑水碰不得、釣不得。在岸邊待久了疲累會漲，會聽見聲音。祀者：問寒淵、送供品到淵東的供冰台'],

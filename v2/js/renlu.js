@@ -359,7 +359,7 @@ const RL_PAGE_AT = YAMEN.concat(['yc_crow', 'np_han']);
 { const to0 = talkOpts; talkOpts = function (e, sub, atk) {
   const out = to0(e, sub, atk); if (sub || e.k !== 'npc' || e.st === 's' || !S.renlu) return out;
   const R = S.renlu, o = R.o, r = rlRecOf(e), add = [];
-  if (RL_ASK_AT.includes(e.def) || (r && r.at === 'camp')) add.push({ act: 'rl_ask', label: '打聽人路', extra: `${RL.ASK} 兩・半個時辰`, dis: P.gold < RL.ASK });
+  if (RL_ASK_AT.includes(e.def) || (r && r.at === 'camp')) add.push({ act: 'rl_ask', label: '打聽人路', extra: `${RL.ASK} 兩・半小時`, dis: P.gold < RL.ASK });
   if (r && r.at === 'camp' && o && o.st === 'gather' && o.ids.includes(r.id) && (o.clue || o.vis.includes(r.id))) add.push({ act: 'rl_warn', label: '提醒他', extra: '叫他去灰窯救苦棚躲幾天・輕善' });
   if ((e.def === 'yh_t1' || e.def === 'yh_t2') && o && o.st === 'move') {
     const p = rlPrice(o);
@@ -528,7 +528,7 @@ function rlRaidEnd(me) {
   const p = HP0();
   p.push(['人路', kv([
     ['是什麼', '九幽殿的牙行在渡陰關後巷崖下（巷子東頭那扇掛小紅燈籠的門）。領班白天到關內難民棚找人搭話，被說動的人當晚就不見了，棚裡空出一張草蓆；隔天夜裡兩個打手牽著一排蒙頭的人出門，往買主那裡送'],
-    ['打聽、盯梢', `老葛、驛站茶攤、難民棚的人都能打聽（${RL.ASK} 兩、半個時辰）：知道下一趟哪一夜走。夜裡在牙行門外守 3 小時能看清名冊和買主，被發現打手會出來`],
+    ['打聽、盯梢', `老葛、驛站茶攤、難民棚的人都能打聽（${RL.ASK} 兩、半小時）：知道下一趟哪一夜走。夜裡在牙行門外守 3 小時能看清名冊和買主，被發現打手會出來`],
     ['提醒', '領班跟誰蹲在一塊兒，就是名冊上的人。去提醒他，他會收拾鋪蓋出東門，去灰窯窯神廟的救苦棚躲著'],
     ['攔截', '押送那一夜，撞帶頭的打手：打（打倒兩個）、贖（契價 × 人數 × 1.2）、說服（只有送白虎軍的那單）、跟到底（不救人，看清買主，帳頁 +2）'],
     ['救人', `救下的人跟著你走回難民棚：每人破曉賞銀 ${RL.REWARD.silver} 兩與聲望（一單最多 +${RL.REWARD.repMax}）、渡陰關好感，親屬常有謝禮；${RL.THX} 天內在鎮上看見你會道謝`],

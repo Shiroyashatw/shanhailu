@@ -195,7 +195,7 @@ function xqAct(k) {
     log(k === 'mi' ? `你捐了 ${XQ.don.mi} 份米，粥婆當場又下了一鍋。（萬神教聲望 +2）` : `你捐了 ${XQ.don.gold} 兩，粥婆叫人下山去買米。（萬神教聲望 +2）`, 'good'); UI.refresh(); return '「好心人！今天這鍋夠了。」';
   }
   if (k === 'help') { if (r.help === day()) return '「今天已經幫過了，歇著吧。」';
-    actRing(XQ.help, '維持秩序', () => { passTime(XQ.help, { safe: 1, fat: 5 }); if (S.over) return; r.help = day(); facRep('wanshen', 1, '香期幫忙'); log('你站在坡道口喊了一個半時辰，讓香客一隊一隊上去，沒人被擠倒。（萬神教聲望 +1）', 'good'); UI.refresh(); });
+    actRing(XQ.help, '維持秩序', () => { passTime(XQ.help, { safe: 1, fat: 5 }); if (S.over) return; r.help = day(); facRep('wanshen', 1, '香期幫忙'); log('你站在坡道口喊了 1.5 小時，讓香客一隊一隊上去，沒人被擠倒。（萬神教聲望 +1）', 'good'); UI.refresh(); });
     return '「坡道口最擠，你去那邊喊著點。」'; }
   return '';
 }
@@ -288,7 +288,7 @@ WK_TALK.push((e) => {
   if (d === 'fsg_elder' && S.dsx && S.dsx.xqMem) o.push({ act: 'dsx_xqmem', label: '說起香期', extra: S.dsx.xqMem === 'good' ? '萬神堂記著你' : '那一回粥斷了' });
   const ry = S.dsx && S.dsx.ry; if (ry && ry.d === day() && !ry.done) {
     if (d === 'dsx_ryref') o.push({ act: 'dsx_ry', arg: 'carry', label: '幫他背一段（1 小時）', extra: '善' }, { act: 'dsx_ry', arg: 'food', label: '給他一份乾餅', extra: '', dis: !countItem('bread') });
-    if (d === 'dsx_ryumb') o.push({ act: 'dsx_ry', arg: 'umb', label: '跟他共一把傘', extra: '兩個時辰不淋雨' });
+    if (d === 'dsx_ryumb') o.push({ act: 'dsx_ry', arg: 'umb', label: '跟他共一把傘', extra: '2 小時不淋雨' });
     if (d === 'dsx_rymonk') o.push({ act: 'dsx_ry', arg: 'chase', label: '追牠', extra: '半小時・不一定追得上' }, { act: 'dsx_ry', arg: 'berry', label: '丟野莓引開牠', extra: '野莓一份', dis: !countItem('berry') });
     if (d === 'dsx_rya' || d === 'dsx_ryb') o.push({ act: 'dsx_ry', arg: 'a', label: '幫老社員說話', extra: '' }, { act: 'dsx_ry2', arg: 'b', label: '幫年輕社員說話', extra: '' }, { act: 'dsx_ry3', arg: 'mid', label: '各退一步', extra: '祀社好感' });
   }

@@ -104,7 +104,7 @@ skDef({ id: 'qiang_heng', prof: 'qiang', lv: 75, kind: 'act', way: 'teach', n: '
   run(ctx) { for (const e of ctx.foes) if (weAlive(e)) ctx.hit(e, 0.7); } });
 skDef({ id: 'qiang_h1', prof: 'qiang', lv: 70, hid: 1, way: 'luck', kind: 'act', n: '回馬槍', ic: 'sk_stab',
   d: '佯敗回身一槍：130% 傷害，到你下次出手前閃避 +40%。拿長兵，技能列上按。冷卻 5 手、疲累 5。',
-  luck: { kind: 'count', n: 3, hint: '撤走之後，一個時辰內回頭打贏同一批敵人' },
+  luck: { kind: 'count', n: 3, hint: '撤走之後，1 小時內回頭打贏同一批敵人' },
   cd: 5, fat: 5, hv: 105, can() { return weArmWhy(this, 'qiang'); },
   run(ctx) { const t = weTgt(ctx); ctx.eva = 0.4; if (t) ctx.hit(t, 1.3); } });
 skDef({ id: 'qiang_h2', prof: 'qiang', lv: 50, hid: 1, way: 'luck', n: '守隘', ic: 'sk_wall',

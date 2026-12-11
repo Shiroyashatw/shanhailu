@@ -33,7 +33,7 @@ const ZB_ITEMS = {
   zb_yan: { n: '黑石硯', t: 'valuable', v: 24, w: 1, gift: 8, desc: '冰牆底下的黑石磨的硯台，涼、沉，呵一口氣就出墨。往南越遠越值錢。' },
   zb_li: { n: '凍梨', t: 'food', v: 2, w: 0, sat: 10, desc: '凍得發黑的梨，泡在冷水裡化開，咬一口全是冰碴子和甜水。' },
   zb_zhuan: { n: '軍糧磚', t: 'food', v: 3, w: 1, sat: 30, desc: '炒麵、油、鹽壓成的磚，硬得要掰。兵出牆一天就靠一塊。' },
-  zb_jiu: { n: '鎮北燒刀子', t: 'food', v: 5, w: 1, sat: 2, cold: -20, desc: '鎮北城燒的烈酒，喝下去像吞了一把火。寒意 −20，三個時辰內禦寒 +2。' },
+  zb_jiu: { n: '鎮北燒刀子', t: 'food', v: 5, w: 1, sat: 2, cold: -20, desc: '鎮北城燒的烈酒，喝下去像吞了一把火。寒意 −20，3 小時內禦寒 +2。' },
   zb_pai: { n: '糧牌', t: 'quest', v: 0, w: 0, desc: '一塊烙著龜蛇的木牌。帶著它，每天能到配給所領一份平價軍糧。' },
   zb_yaopai: { n: '腰牌', t: 'quest', v: 0, w: 0, desc: '玄武軍的銅腰牌。進內城、宵禁時在街上走、城門關了走側門，都憑它。' },
   zb_ling: { n: '上牆令', t: 'quest', v: 0, w: 0, desc: '將軍府發的令牌，一面黑漆一面紅字。憑它上冰牆中關的牆頭。' },
@@ -68,17 +68,17 @@ let ZB_BOLT = 0;
 /* ---------- 敵人 ---------- */
 Object.assign(SHL_DATA.ENEMIES, {
   zb_yayu: { name: '窫窳', g: '窫', lv: 50, hp: 110, dmg: [10, 14], heavy: [24, 30], spd: 9, armor: 4, beast: true, rare: true, pat: ['atk', 'charge', 'atk', 'bleed', 'charge'], skin: [2, 3], meat: [2, 3] },
-  zb_shanhui: { name: '山𤟤', g: '𤟤', lv: 28, hp: 34, dmg: [4, 7], spd: 15, armor: 1, beast: true, pat: ['spell', 'atk', 'spell', 'guard'], spell: { name: '擲石', dmg: [5, 8] }, verbs: { spell: '抓起石頭一扔' }, skin: [1, 1], meat: [0, 1] },
+  zb_shanhui: { name: '山揮', g: '揮', lv: 28, hp: 34, dmg: [4, 7], spd: 15, armor: 1, beast: true, pat: ['spell', 'atk', 'spell', 'guard'], spell: { name: '擲石', dmg: [5, 8] }, verbs: { spell: '抓起石頭一扔' }, skin: [1, 1], meat: [0, 1] },
   zb_shadow: { name: '霧影', g: '影', lv: 40, hp: 48, dmg: [7, 10], spd: 11, armor: 0, rare: true, pat: ['atk', 'drain', 'atk', 'guard'] },
   zb_desert: { name: '逃兵', g: '逃', lv: 20, hp: 34, dmg: [5, 8], heavy: [12, 16], spd: 10, armor: 3, pat: ['atk', 'charge', 'guard', 'atk'], silver: [3, 9], drop: ['zb_zhuan', 0.5] }
 });
 Object.assign(THREAT, { zb_desert: ['糧車留下！', '別逼我……牆上那種日子我過不下去了。', '玄武的狗！'], zb_shanhui: ['嘻……嘻嘻嘻……', '（咯咯咯地笑）'], zb_yayu: ['哇——哇——（像嬰兒在哭）', '（嬰兒的哭聲越來越近）'] });
 SHL_LORE.CODEX.c_zb_yayu = SHL_LORE.CODEX.c_zb_yayu || { cat: '異獸', title: '窫窳', text: '北山經：「少咸之山……有獸焉，其狀如牛，而赤身、人面、馬足，名曰窫窳，其音如嬰兒，是食人。」鎮北城的兵說，夜裡雪原上聽見嬰兒哭，別去找。' };
-SHL_LORE.CODEX.c_zb_shanhui = SHL_LORE.CODEX.c_zb_shanhui || { cat: '異獸', title: '山𤟤', text: '北山經：「獄法之山……有獸焉，其狀如犬而人面，善投，見人則笑，其名山𤟤，其行如風，見則天下大風。」牠一笑，雪就颳起來了。' };
+SHL_LORE.CODEX.c_zb_shanhui = SHL_LORE.CODEX.c_zb_shanhui || { cat: '異獸', title: '山揮', text: '北山經：「獄法之山……有獸焉，其狀如犬而人面，善投，見人則笑，其名山揮，其行如風，見則天下大風。」牠一笑，雪就颳起來了。' };
 KILL_HOOKS.push((e) => {
   if (e.k !== 'mon') return;
   if (e.mon === 'zb_yayu') loreAdd('c_zb_yayu', '獵殺');
-  if (e.mon === 'zb_shanhui') { loreAdd('c_zb_shanhui', '獵殺'); const q = S.zb && S.zb.q5; if (q && q.st === 'on') { q.n = (q.n || 0) + 1; if (q.n >= 1) log('打死了一隻山𤟤。回破曉分營跟什長說一聲。', 'sys'); } }
+  if (e.mon === 'zb_shanhui') { loreAdd('c_zb_shanhui', '獵殺'); const q = S.zb && S.zb.q5; if (q && q.st === 'on') { q.n = (q.n || 0) + 1; if (q.n >= 1) log('打死了一隻山揮。回破曉分營跟什長說一聲。', 'sys'); } }
 });
 
 /* ---------- 地點、天候、窩、採集 ---------- */
@@ -241,7 +241,7 @@ function zbBlackSeen(e) {
   return true;
 }
 
-/* ---------- 冷：城裡擋風；屋裡挨著火盆回暖；山𤟤出來時颳大風 ---------- */
+/* ---------- 冷：城裡擋風；屋裡挨著火盆回暖；山揮出來時颳大風 ---------- */
 const zbNear = (r, kinds) => { for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) { const x = P.x + dx, y = P.y + dy; if (inb(x, y) && kinds.includes(OB[K(x, y)])) return true; } return false; };
 const zbWindy = () => S.ents.some(e => e.k === 'mon' && !e.dead && e.mon === 'zb_shanhui' && e.aw && mdist(e, P) <= 8);
 { const C0 = coldRate; coldRate = function () {
@@ -557,9 +557,9 @@ function zbQ4Opts(q) { const tot = q.seen.reduce((a, b) => a + b, 0), c = [Math.
     add({ act: 'zb_rules', label: '問規矩', extra: '宵禁・軍糧・內城' });
   }
   if (e.def === 'zb_general') add({ act: 'zb_ling', label: '求上牆令', extra: countItem('zb_ling') ? '已經有了' : rep < 30 ? `聲望 30（現在 ${rep}）` : '上冰牆中關的牆頭', dis: rep < 30 || !!countItem('zb_ling') });
-  if (e.def === 'zb_bathlady') add({ act: 'zb_bath', label: '泡澡', extra: `${ZB.bath.fee} 兩・半個時辰・寒意清光、疲累 −${ZB.bath.fat}`, dis: P.gold < ZB.bath.fee });
+  if (e.def === 'zb_bathlady') add({ act: 'zb_bath', label: '泡澡', extra: `${ZB.bath.fee} 兩・半小時・寒意清光、疲累 −${ZB.bath.fat}`, dis: P.gold < ZB.bath.fee });
   if (e.def === 'zb_innkeep') add({ act: 'zb_tiao', label: '訂房（晚點再睡）', extra: P.room > S.t ? '房還留著' : `${lodgeCost(INN.rest)} 兩・給住店憑條`, dis: P.room > S.t || P.gold < lodgeCost(INN.rest) });
-  if (e.def === 'zb_dawnsgt') { const q = st.q5; if (!q || q.st !== 'done') add({ act: 'zb_q5', label: !q ? '有什麼要幫忙' : q.n ? '回報：山𤟤打死了' : '打山𤟤', extra: !q ? '牆根的事・玄武會不高興' : q.n ? '12 兩・破曉聲望' : '東邊雪原上，會笑的那種' }); }
+  if (e.def === 'zb_dawnsgt') { const q = st.q5; if (!q || q.st !== 'done') add({ act: 'zb_q5', label: !q ? '有什麼要幫忙' : q.n ? '回報：山揮打死了' : '打山揮', extra: !q ? '牆根的事・玄武會不高興' : q.n ? '12 兩・破曉聲望' : '東邊雪原上，會笑的那種' }); }
   if (DEF[e.def].guard && !DEF[e.def].zbPat && /門/.test(DEF[e.def].role)) add({ act: 'zb_rules', label: '問規矩', extra: '進城的規矩' });
   return o;
 }; }
@@ -601,9 +601,9 @@ function zbQ4Opts(q) { const tot = q.seen.reduce((a, b) => a + b, 0), c = [Math.
   ZB_SUSPECT.forEach((s, i) => { H['zb_acc' + i] = function () { done.call(this, zbAccuse(i)); }; });
   H.zb_q5 = function () {
     const st = zbS(), q = st.q5;
-    if (!q) { st.q5 = { st: 'on', n: 0 }; return done.call(this, '「東邊雪原有隻山𤟤，一笑就颳風，昨天把我們一個弟兄颳下了坡。玄武說牆根的事歸他們管——可他們不出城。你去打了牠。」'); }
+    if (!q) { st.q5 = { st: 'on', n: 0 }; return done.call(this, '「東邊雪原有隻山揮，一笑就颳風，昨天把我們一個弟兄颳下了坡。玄武說牆根的事歸他們管——可他們不出城。你去打了牠。」'); }
     if (!q.n) return done.call(this, '「東邊雪原，聽見怪笑就是牠。」');
-    q.st = 'done'; P.gold += 12; facRep('dawn', 2, '替破曉打了山𤟤'); facRep('xuanwu', -1, '玄武嫌你替破曉越權'); UI.refresh();
+    q.st = 'done'; P.gold += 12; facRep('dawn', 2, '替破曉打了山揮'); facRep('xuanwu', -1, '玄武嫌你替破曉越權'); UI.refresh();
     done.call(this, '「好！」他塞給你 12 兩。「玄武那邊要是說話，就說是我叫的。」');
   };
 }; }
@@ -723,7 +723,7 @@ function buildZhenbei() {
   for (const [x, y] of ZB_SIGNALS) put(x, y, O.ZB_SIGNAL, 0);
   wide(105, 35, O.ZB_BLOCK); put(105, 34, O.FENCE); put(106, 34, O.FENCE); put(105, 36, O.FENCE); put(106, 36, O.FENCE);
   sign(103, 33, '「往冰牆東關・寒淵」\n路封了。\n—— 玄武軍');
-  sign(4, 33, `「西口雪道」\n東：鎮北城（玄武軍治所）\n西：回單狐（約 ${ZB.hours} 個時辰）\n—— 玄武軍`);
+  sign(4, 33, `「西口雪道」\n東：鎮北城（玄武軍治所）\n西：回單狐（約 ${ZB.hours} 小時）\n—— 玄武軍`);
   sign(58, 60, '「牆根雪原」\n夜裡聽見小孩哭，別去找。\n—— 鎮北城南門');
   // 烽燧：方台、女牆、烽火盆、柴堆
   for (const s of ['w', 'e']) {
@@ -771,7 +771,7 @@ function zhenbeiTick() {
 }
 { const MS0 = mapStepped; mapStepped = function () { const r = MS0(); if (zbHere() && !S.over && !P._away) zbCartStep(); return r; }; }
 
-/* ---------- 畫面特效：巡夜兵的燈籠、澡堂的熱氣、牆頭的霧、烽燧上看見的動靜、出兵、糧車、山𤟤的風 ---------- */
+/* ---------- 畫面特效：巡夜兵的燈籠、澡堂的熱氣、牆頭的霧、烽燧上看見的動靜、出兵、糧車、山揮的風 ---------- */
 const ZB_TMP = [];
 function zbFx(now, x0, y0, x1, y1, na, post) {
   const at = (tx, ty) => [tx * 16 - camx, ty * 16 - camy];
@@ -794,7 +794,7 @@ function zbFx(now, x0, y0, x1, y1, na, post) {
   ZB_TMP.length = 0;
   // 牆外的霧：牆頂那一排上飄著
   if (y0 <= 2) for (let i = 0; i < 10; i++) { const t = (now / 9000 + i / 10) % 1, sx = ((i * 97 + t * 400) % (VW + 200)) - 100, sy = -camy + 2 + Math.sin(t * 6 + i) * 4; vg.fillStyle = `rgba(220,228,236,${(.18 + na * .12).toFixed(3)})`; vg.beginPath(); vg.ellipse(sx, sy, 40, 10, 0, 0, 7); vg.fill(); }
-  // 山𤟤醒著：身邊颳風
+  // 山揮醒著：身邊颳風
   for (const e of S.ents) if (e.k === 'mon' && !e.dead && e.mon === 'zb_shanhui' && e.aw && e.x >= x0 - 6 && e.x <= x1 + 6 && e.y >= y0 - 6 && e.y <= y1 + 6) {
     for (let i = 0; i < 14; i++) { const t = (now / 500 + i / 14) % 1, [ex, ey] = at(e.x, e.y), sx = ex - 90 + t * 200 + (i * 37) % 40, sy = ey - 60 + (i * 53) % 130; R(vg, `rgba(240,246,250,${(.5 * (1 - t)).toFixed(2)})`, sx, sy, 10 + (i % 3) * 4, 1); }
   }
@@ -821,7 +821,7 @@ function zbFx(now, x0, y0, x1, y1, na, post) {
 const ZB_EXITS = [{ to: 'danhu', x: 0, y: 35, hours: ZB.hours }];
 MAPS.zhenbei = {
   out: 1, name: '鎮北城', region: 'beishan', wx: 'zhenbei', entry: ZB_ENTRY,
-  desc: `單狐往東，沿著冰牆走雪道，約 ${ZB.hours} 個時辰到鎮北城，玄武軍的治所。路上只有一座座小烽燧。城裡照規矩過日子：鼓響宵禁，軍糧憑牌。`,
+  desc: `單狐往東，沿著冰牆走雪道，約 ${ZB.hours} 小時到鎮北城，玄武軍的治所。路上只有一座座小烽燧。城裡照規矩過日子：鼓響宵禁，軍糧憑牌。`,
   dawn: '晨鼓響了，城門吱呀一聲開了。巡夜兵提著燈籠回營，烽燧上的火熄了。',
   areas: ZB_AREAS, lairs: ZB_LAIRS, layout: ZB_LAYOUT, exits: ZB_EXITS,
   marks: [['鼓樓', 56, 33]],
@@ -862,22 +862,22 @@ MAPS.danhu.exits.push({ to: 'zhenbei', x: MW - 1, y: 66, hours: ZB.hours });
   B0();
   for (let x = 103; x < MW; x++) { const k = K(x, 66); OB[k] = 0; GR[k] = G.DH_PACK; ROAD[k] = 1; }
   for (let x = 104; x < MW; x++) for (const y of [65, 67]) { const k = K(x, y); if (OB[k] === O.DH_SPRUCE || OB[k] === O.DH_BROCK || OB[k] === O.DH_BARE) OB[k] = 0; }
-  const s = K(106, 65); OB[s] = O.SIGN; SIGNS[s] = `「往鎮北城」\n東：沿冰牆的雪道，約 ${ZB.hours} 個時辰到鎮北城（玄武軍治所）。\n路上只有小烽燧，乾糧帶夠。\n—— 單狐驛`;
+  const s = K(106, 65); OB[s] = O.SIGN; SIGNS[s] = `「往鎮北城」\n東：沿冰牆的雪道，約 ${ZB.hours} 小時到鎮北城（玄武軍治所）。\n路上只有小烽燧，乾糧帶夠。\n—— 單狐驛`;
   exitPlace('danhu');
 }; }
 
 /* ---------- 說明頁 ---------- */
-HELP_CAT['鎮北城'] = 4; HELP_LEAD['鎮北城'] = '北山的玄武軍城：單狐往東六個時辰。照規矩過日子：鼓響宵禁、軍糧憑牌；守烽燧看夜裡的動靜點火。';
+HELP_CAT['鎮北城'] = 4; HELP_LEAD['鎮北城'] = '北山的玄武軍城：單狐往東 6 小時。照規矩過日子：鼓響宵禁、軍糧憑牌；守烽燧看夜裡的動靜點火。';
 { const HP0 = helpPages; helpPages = function () {
   const p = HP0(); p.push(['鎮北城', kv([
-    ['怎麼去', `單狐東邊（邊春村再往東）的雪道走到圖邊，約 ${ZB.hours} 個時辰`],
-    ['冷', `野外每小時寒意 +${ZB.cold}（城裡 +${ZB.coldIn}）；屋裡挨著火盆每小時 ${ZB.brazier}；山𤟤醒著時身邊颳風，寒意再 +${ZB.wind}。澡堂泡半個時辰 ${ZB.bath.fee} 兩：寒意清光、疲累 −${ZB.bath.fat}`],
+    ['怎麼去', `單狐東邊（邊春村再往東）的雪道走到圖邊，約 ${ZB.hours} 小時`],
+    ['冷', `野外每小時寒意 +${ZB.cold}（城裡 +${ZB.coldIn}）；屋裡挨著火盆每小時 ${ZB.brazier}；山揮醒著時身邊颳風，寒意再 +${ZB.wind}。澡堂泡半小時 ${ZB.bath.fee} 兩：寒意清光、疲累 −${ZB.bath.fat}`],
     ['宵禁', `${hhmm(ZB.shut[0] * 60)} 擂鼓關城門、宵禁，${hhmm(ZB.shut[1] * 60)} 開。宵禁時在街上被巡夜兵看見，照律法盤查「犯夜」；身上有腰牌、或客店訂了房（住店憑條）的不攔。城門關了：有腰牌走側門，沒有就等天亮`],
     ['配給', `有糧牌每天到配給所領一份：${ZB.ration.fee} 兩，軍糧磚 2、凍梨 1。夜裡巷口的黑市販子賣軍需，貴；被醒著的兵看見照「私買軍需」辦，玄武軍聲望 −3`],
-    ['守烽燧', `找牆頭校尉（中關前場）接夜班：${hhmm(ZB.shut[0] * 60)} 起在烽燧上撞烽火盆，看三次動靜。迷路的人點一把（警）、狼群兩把（來敵）、翻牆的影子三把（破牆）、鹿和風雪不點。報對了城裡出兵、聲望 +1；報錯或過了一個半時辰沒報 −2。天亮回報領 ${ZB.pay} 兩、每報對一次多 ${ZB.payOk} 兩`],
-    ['差事', `押糧車（軍需官：西口雪道把陷住的車挖出來拉回配給所，${ZB.cart.pay} 兩、聲望 +${ZB.cart.rep}）；查偷糧（軍法官：三條線索、指認，對了 ${ZB.thief.pay} 兩、聲望 +${ZB.thief.rep}）；牆頭夜巡（聲望 30＋上牆令：三個瞭望口，照實回報；報了冰部的探子，冰部記仇）；破曉什長託你打山𤟤（破曉 +2，玄武 −1）`],
+    ['守烽燧', `找牆頭校尉（中關前場）接夜班：${hhmm(ZB.shut[0] * 60)} 起在烽燧上撞烽火盆，看三次動靜。迷路的人點一把（警）、狼群兩把（來敵）、翻牆的影子三把（破牆）、鹿和風雪不點。報對了城裡出兵、聲望 +1；報錯或過了 1.5 小時沒報 −2。天亮回報領 ${ZB.pay} 兩、每報對一次多 ${ZB.payOk} 兩`],
+    ['差事', `押糧車（軍需官：西口雪道把陷住的車挖出來拉回配給所，${ZB.cart.pay} 兩、聲望 +${ZB.cart.rep}）；查偷糧（軍法官：三條線索、指認，對了 ${ZB.thief.pay} 兩、聲望 +${ZB.thief.rep}）；牆頭夜巡（聲望 30＋上牆令：三個瞭望口，照實回報；報了冰部的探子，冰部記仇）；破曉什長託你打山揮（破曉 +2，玄武 −1）`],
     ['玄武軍', '聲望 10：入籍（糧牌、腰牌）；20：軍需處賣牆弩、牆弩矢、烽火藥；30：上牆令，將軍教〈龜蛇勢〉（守勢＋回咬）'],
-    ['敵人', '窫窳（雪原東南，很強，哭聲像嬰兒）、山𤟤（東邊，會扔石頭、一笑就颳風）、霧影（夜裡中關前場，從牆外來）、逃兵、雪狼（夜裡）'],
+    ['敵人', '窫窳（雪原東南，很強，哭聲像嬰兒）、山揮（東邊，會扔石頭、一笑就颳風）、霧影（夜裡中關前場，從牆外來）、逃兵、雪狼（夜裡）'],
     ['特產', '玄武軍衣、牆弩矢、烽火藥、黑石硯、凍梨、軍糧磚、鎮北燒刀子']])]);
   return p;
 }; }

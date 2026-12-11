@@ -88,7 +88,7 @@ function jailBedMenu(x, y) {
   const C = lawSt().case, pend = C.stage === 'pend', left = C.end - S.t;
   headOpen({ kind: 'obj', at: [x, y], title: '草床', text: `躺下就睡，牢飯${pend ? '、訪客、預告' : ''}會把你叫醒。`, opts: [
     { label: `睡到下一件事（${pend ? '牢飯、訪客、預告' : '牢飯或出獄'}）`, fn: () => jailWait(true) },
-    { label: pend ? `睡到${whatNext(C)}前一小時（還有 ${hLeft(left)}；08:00 有訪客會醒）` : `睡到出獄（還有 ${hLeft(left)}）`, dis: pend && left <= 60, fn: () => jailWait('all') }] });
+    { label: pend ? `睡到${whatNext(C)}前 1 小時（還有 ${hLeft(left)}；08:00 有訪客會醒）` : `睡到出獄（還有 ${hLeft(left)}）`, dis: pend && left <= 60, fn: () => jailWait('all') }] });
 }
 const cellObj = (k) => inCell() && ZN[k] === BIDX[jailOf().b];
 { const lp0 = UI.lockPrompt; UI.lockPrompt = function (kind, k, L) { if (kind === 'door' && inCell() && k === jailDoor().k) return jailDoorMenu(); return lp0(kind, k, L); }; }
@@ -165,7 +165,7 @@ TIPS.jail = () => {
     what: pend ? `重罪待決。牢飯一天兩頓（${L.meals.map(hh2).join('、')}），每天 ${hh2(L.visitHour)} 會客，來的人站在柵外。` : `輕罪坐牢。牢飯一天兩頓（${L.meals.map(hh2).join('、')}）；刑期滿了牢門就開，這一案了結、通緝歸零。`,
     now: C.J !== undefined ? `判決分數 J ${C.J}（${LAW.JUDGE_J_DEATH} 以上判斬）：${jp}` : '',
     left: `${hLeft(C.end - S.t)}後${whatNext(C)}。`,
-    fix: C.noExit ? LAWS.jail.noExitTip : '方向鍵在牢裡走動，空白鍵等一回合，R 睡一小時。撞床：睡到下一件事或出獄。' + (pend ? '撞牢門：黑夜撬鎖逃獄、買通獄卒、近 30 天有善行的贖罪改判；柵外有人時也是撞牢門跟他說話。' : '') };
+    fix: C.noExit ? LAWS.jail.noExitTip : '方向鍵在牢裡走動，空白鍵等一回合，R 睡 1 小時。撞床：睡到下一件事或出獄。' + (pend ? '撞牢門：黑夜撬鎖逃獄、買通獄卒、近 30 天有善行的贖罪改判；柵外有人時也是撞牢門跟他說話。' : '') };
 };
 
 /* ---------- 欠的人情：鴉衛（找鴉衛的人做事、聲望漲了就算還了）、黑水（替盟裡辦事、聲望漲了就算還了） ---------- */

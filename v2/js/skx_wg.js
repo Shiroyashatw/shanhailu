@@ -42,7 +42,7 @@ skDef({ id: 'cai_jiao', prof: 'cai', lv: 15, kind: 'act', use: 'fight', tgt: 'se
   can: () => (wgChew() ? '' : '身上沒有能嚼的生藥草。'), run: () => wgChewRun() });
 skDef({ id: 'cai_zhishi', prof: 'cai', lv: 20, n: '知時', ic: 'sk_herb', d: '藥草的說明多一句：什麼季節、什麼天、什麼時辰採最好。' });
 skDef({ id: 'cai_wenxiang', prof: 'cai', lv: 40, kind: 'act', use: 'field', way: 'teach', n: '聞香', ic: 'sk_nose',
-  d: '戰鬥外在技能列上按：停下來聞一聞（10 分鐘），12 格內今天採得到的藥草亮一陣子。一個時辰一次。',
+  d: '戰鬥外在技能列上按：停下來聞一聞（10 分鐘），12 格內今天採得到的藥草亮一陣子。1 小時一次。',
   teach: [{ who: 'ks_laonong', fee: 30, hrs: 4, why: () => wgNeed(wgAff('ks_laonong') < 20 && '要好感 20', !countItem(wgLack()) && `要帶一株他這陣子缺的${ITEMS[wgLack()].n}`) }],
   can: () => { const t = wgP().cd.wenxiang || 0; return t > S.t ? `聞香還要等 ${Math.ceil((t - S.t) / 10) * 10} 分鐘。` : ''; }, run: () => wgSniff() });
 skDef({ id: 'cai_chenlu', prof: 'cai', lv: 60, n: '晨露', ic: 'sk_water', d: '清晨（五點到八點）採的藥草，兩成機會品級高一檔。' });
@@ -92,7 +92,7 @@ skDef({ id: 'zong_h2', prof: 'zong', lv: 50, hid: 1, way: 'luck', n: '山君的�
 skDef({ id: 'bo_zhun', prof: 'bo', lv: 40, way: 'teach', n: '下刀準', ic: 'sk_knife',
   d: '不再剝壞皮（沒帶獵刀用刀劍斧也不割壞）；剝皮再快一成。',
   teach: [{ who: 'stall_meat', fee: 30, hrs: 4, why: () => wgNeed(wgAff('stall_meat') < 20 && '要好感 20', wgP().skinN < 3 && `要先剝過三頭獸給他看（${wgP().skinN}／3）`) }] });
-skDef({ id: 'bo_fangxue', prof: 'bo', lv: 15, n: '放血', ic: 'sk_blood', d: '打死的獵物先放了血：屍首上的肉多放一天才壞（兩小時、六小時的門檻各往後一天）。' });
+skDef({ id: 'bo_fangxue', prof: 'bo', lv: 15, n: '放血', ic: 'sk_blood', d: '打死的獵物先放了血：屍首上的肉多放一天才壞（2 小時、6 小時的門檻各往後一天）。' });
 skDef({ id: 'bo_tigu', prof: 'bo', lv: 20, kind: 'act', use: 'fight', cd: 4, fat: 4, hv: 120, n: '剔骨', ic: 'sk_knife',   // 後搖 145 → 120（V2-XB：比崩岩擊還重、倍率只有 1.3，沒人會用）
   d: '順著骨縫下刀：對野獸 130% 並流血 2 息，對別的 100%（後搖 120）。手上要有刀、匕，或帶著獵刀。冷卻 4 手。技能列上按。',
   can: () => (wgBlade() ? '' : '剔骨要拿刀劍、匕首，或帶著獵刀。'),

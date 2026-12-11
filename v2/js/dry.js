@@ -94,7 +94,7 @@ function dryRate(m, t) {
 }
 // 「最快再一天半」：照一天平均每小時 0.75 個晴時辰（白天 1、夜裡 0.5）估
 function dryWhen(h) {
-  const real = h / 0.75; if (real < 12) return `${Math.max(1, Math.round(real))} 個時辰`;
+  const real = h / 0.75; if (real < 12) return `${Math.max(1, Math.round(real))} 小時`;
   const d = Math.round(real / 12) / 2, w = ['', '一', '兩', '三', '四', '五', '六', '七', '八', '九', '十'];
   return d === Math.floor(d) ? `${w[d] || d} 天` : `${d < 1 ? '' : w[Math.floor(d)] || Math.floor(d)}${d < 1 ? '半天' : '天半'}`;
 }
@@ -232,7 +232,7 @@ function dryHang(r, it, salt) {
   removeItem(i, 1);
   r.slots.push({ id: it.id, salt: salt ? 1 : 0, p: 0, w: SHL_TIME.seasonOf(S.t) === 3 ? 1 : 0, st: '' });
   D.hung = (D.hung || 0) + 1;
-  log(`你把一份${ITEMS[it.id].n}${salt ? '抹了鹽' : ''}掛上曬架，晴天要曬 ${Math.round(dryNeedH(r.slots[r.slots.length - 1]))} 個時辰。`);
+  log(`你把一份${ITEMS[it.id].n}${salt ? '抹了鹽' : ''}掛上曬架，晴天要曬 ${Math.round(dryNeedH(r.slots[r.slots.length - 1]))} 小時。`);
   drySync(); UI.refresh();
 }
 function dryTake(r, i) {
@@ -246,7 +246,7 @@ function dryTake(r, i) {
 /* ---------- 撞曬架：面板（左邊背包裡能掛的、右邊架上六個位子） ---------- */
 const dryShow = (s) => ({ id: dryOut(s)[0], n: 1 });
 const dryBr = (s) => (s.st === 'dry' ? '乾' : s.st === 'mold' ? '霉' : String(dryLeft(s)));
-const dryTip = (s) => (s.st === 'dry' ? `曬乾了：收下來是${ITEMS[dryOut(s)[0]].n} ×${dryOut(s)[1]}` : s.st === 'mold' ? '壞了：只能當餌或埋進田裡漚肥' : `再晴 ${dryLeft(s)} 個時辰${s.salt ? '・抹了鹽' : '・沒抹鹽，淋雨會霉'}`);
+const dryTip = (s) => (s.st === 'dry' ? `曬乾了：收下來是${ITEMS[dryOut(s)[0]].n} ×${dryOut(s)[1]}` : s.st === 'mold' ? '壞了：只能當餌或埋進田裡漚肥' : `再晴 ${dryLeft(s)} 小時${s.salt ? '・抹了鹽' : '・沒抹鹽，淋雨會霉'}`);
 const DRY_NONE = '<span class="gc none"></span>';
 function dryPanel(r) {
   openPanel({ live: 1, sel: null,
@@ -264,7 +264,7 @@ function dryPanel(r) {
       if (nDry) btn += optHTML({ act: 'all', label: `收下乾了的（${nDry}）` });
       if (r.own === 'wild' && !sl.length) btn += optHTML({ act: 'down', label: '拆掉', extra: `柴拿回 ${DRYC.back} 根` });
       const wx = SHL_DATA.TIME_STR.weather[dryWx(r.m, S.t)] || '';
-      const note = `<p class="note tline">現在${wx}，一個時辰曬得到 ${Math.round(rate * 100) / 100} 個晴時辰（晴 1、陰 0.5、雨雪霧不乾；有風、冬天晴冷更快，夜裡減半）。肉要 ${Math.round(DRYC.hours.meat * (1 - DRYC.perLv * Math.floor(profLv('peng') / 25)))}、魚要 ${Math.round(DRYC.hours.fish * (1 - DRYC.perLv * Math.floor(profLv('peng') / 25)))} 個晴時辰。沒抹鹽的淋雨會霉、夏天會生蛆。${r.own === 'wild' ? '夜裡沒人顧，野獸會來叼。' : ''}</p>`;
+      const note = `<p class="note tline">現在${wx}，1 小時曬得到 ${Math.round(rate * 100) / 100} 個晴時辰（晴 1、陰 0.5、雨雪霧不乾；有風、冬天晴冷更快，夜裡減半）。肉要 ${Math.round(DRYC.hours.meat * (1 - DRYC.perLv * Math.floor(profLv('peng') / 25)))}、魚要 ${Math.round(DRYC.hours.fish * (1 - DRYC.perLv * Math.floor(profLv('peng') / 25)))} 個晴時辰。沒抹鹽的淋雨會霉、夏天會生蛆。${r.own === 'wild' ? '夜裡沒人顧，野獸會來叼。' : ''}</p>`;
       return { title: `曬架<small>${esc(dryPlace(r))}</small>`, cls: 'g2w dryp',
         body: `${note}${g2HTML(['背包裡能掛的', '生肉、鮮魚', L], ['架上', `${sl.length}／${DRYC.slots}`, Rg])}${gbarHTML(it || (s && dryShow(s)), btn + optHTML({ act: 'close', label: '離開' }), s ? esc(dryTip(s)) : bag.length ? '' : '背包裡沒有能掛的生肉、鮮魚。')}` };
     },

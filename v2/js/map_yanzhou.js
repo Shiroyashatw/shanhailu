@@ -32,7 +32,7 @@ const YZU_ITEMS = {
   yzu_cake: { n: '灰餅', t: 'food', v: 2, w: 0, sat: 14, g: '餅', desc: '粗麥摻豆粉在鐵鍋上烙的餅，烙完撒一層草木灰防潮。炎州人一天三頓都是它。' },
   yzu_obsid: { n: '火山玻璃', t: 'valuable', v: 18, w: 1, g: '曜', desc: '熔岩河邊撿的黑玻璃，對著光看透出一點紫。磨成刀片比鐵還利，只是脆。' },
   yzu_cloth: { n: '火浣布', t: 'material', v: 36, w: 1, g: '布', desc: '火鼠毛織的布。「髒了不洗，往火裡一扔，燒乾淨了拿出來」，越燒越白。' },
-  yzu_lamp: { n: '祝火燈', t: 'tool', v: 24, w: 1, g: '燈', desc: '祝部的銅燈，添一塊黑炭能燒六個時辰，比火把亮，灰雨裡也不滅。護送火種時帶著，灰雨壓火慢一半。' },
+  yzu_lamp: { n: '祝火燈', t: 'tool', v: 24, w: 1, g: '燈', desc: '祝部的銅燈，添一塊黑炭能燒 6 小時，比火把亮，灰雨裡也不滅。護送火種時帶著，灰雨壓火慢一半。' },
   yzu_water: { n: '水囊', t: 'food', v: 4, w: 1, sat: 2, g: '水', desc: '一囊從青丘挑來的水。炎州的水要買。喝了熱退一大截（−35）。' },
   yzu_coal: { n: '黑炭', t: 'material', v: 2, w: 1, g: '炭', desc: '燒過的硬木炭。冶銅要它，護送的火種也靠它續命。' },
   yzu_bone: { n: '卜骨', t: 'material', v: 4, w: 1, g: '骨', desc: '灰裡半埋的獸肩骨，乾透了。卜祝拿去燒，看裂紋說話。' },
@@ -206,7 +206,7 @@ LW_REG.yanzhou = { c: ['#8a3a1e', '#6a5a4a', '#5a5048', '#a39a88', '#7a5a4a'], p
 // 客店借宿：涼石炕；朱雀營房：朱雀令才讓睡
 { const L0 = fzLodge; fzLodge = function (e) {
   if (e.def !== 'yzu_inn') return L0(e);
-  const c = lodgeCost(DEF[e.def].lodge); if (P.gold < c) { log('銀兩不足。', 'bad'); return false; }
+  const c = lodgeCost(DEF[e.def].lodge); if (P.gold < c) { log('銀兩不夠。', 'bad'); return false; }
   P.gold -= c; log(`你付了 ${c} 兩。石炕摸上去是涼的，外頭的灰落在瓦上沙沙響，你躺下了。`, 'sys'); sleepUntilMorning({ bunk: 1 }); return true;
 }; }
 
@@ -329,11 +329,11 @@ const yzuWellWhy = () => (SHL_TIME.weatherHere(S.t) === 'heavyfog' ? '灰雨天�
   if (e.def === 'yzu_sihuo') { const w = yzuEscWhy(); add({ act: 'yzu_esc', label: '領火種護送', extra: w || '送到祝火台或基山村・炎祝部 +3', dis: !!w }); const w2 = yzuWatchWhy(); add({ act: 'yzu_watch', label: '守夜添炭', extra: w2 || '守到天亮・有工錢', dis: !!w2 }); }
   if (e.def === 'yzu_buzhu') { const n = countItem('yzu_bone'); add({ act: 'yzu_bone', label: '交三塊卜骨', extra: n >= 3 ? '炎祝部 +2・有賞' : `身上 ${n}／3 塊`, dis: n < 3 }); const free = repOf('yanzhu') >= 5; add({ act: 'yzu_bu', label: '請他火卜', extra: s.bu === day() ? '今天卜過了' : free ? '不收錢' : '3 兩', dis: s.bu === day() }); }
   if (e.def === 'yzu_dazhu' && !s.joined) { const w = repOf('yanzhu') < YZU.join ? `炎祝部聲望 ${YZU.join}（現在 ${Math.floor(repOf('yanzhu'))}）` : !countItem('yzu_ingot') ? '要一塊赤銅錠當供' : ''; add({ act: 'yzu_join', label: '掛火入部', extra: w || '供一塊赤銅錠', dis: !!w }); }
-  if (e.def === 'yzu_jiaomei') { const n = countItem('yzu_ore'), c = countItem('yzu_coal'); add({ act: 'yzu_smelt', label: '冶銅錠', extra: n >= 2 && c ? `${YZU.smelt} 兩・一個時辰` : `要兩塊赤銅礦、一塊黑炭（${n}／2、${c}／1）`, dis: !(n >= 2 && c) });
-    const g = countItem('yzu_ingot'); add({ act: 'yzu_pot', label: '打赤銅壺', extra: g >= 2 ? `${YZU.pot} 兩・兩個時辰` : `要兩塊赤銅錠（${g}／2）`, dis: g < 2 }); }
-  if (e.def === 'yzu_cap') { const w = yzuGateWhy(); add({ act: 'yzu_gate', label: '守一班關', extra: w || '兩個時辰・朱雀軍 +1～2', dis: !!w });
+  if (e.def === 'yzu_jiaomei') { const n = countItem('yzu_ore'), c = countItem('yzu_coal'); add({ act: 'yzu_smelt', label: '冶銅錠', extra: n >= 2 && c ? `${YZU.smelt} 兩・1 小時` : `要兩塊赤銅礦、一塊黑炭（${n}／2、${c}／1）`, dis: !(n >= 2 && c) });
+    const g = countItem('yzu_ingot'); add({ act: 'yzu_pot', label: '打赤銅壺', extra: g >= 2 ? `${YZU.pot} 兩・2 小時` : `要兩塊赤銅錠（${g}／2）`, dis: g < 2 }); }
+  if (e.def === 'yzu_cap') { const w = yzuGateWhy(); add({ act: 'yzu_gate', label: '守一班關', extra: w || '2 小時・朱雀軍 +1～2', dis: !!w });
     const r = s.rat; add({ act: 'yzu_rat', label: r.st === 2 ? '回報：礦道清了' : '清礦道的火鼠', extra: r.st === 1 ? `打了 ${r.n}／3 隻` : r.st === 2 ? `${YZU.ratPay} 兩・朱雀軍 +2` : '打三隻火鼠', dis: r.st === 1 }); }
-  if (e.def === 'yzu_elder') { const w = yzuWellWhy(); add({ act: 'yzu_well', label: '幫忙清井', extra: w || `兩個時辰・${YZU.wellPay} 兩`, dis: !!w }); }
+  if (e.def === 'yzu_elder') { const w = yzuWellWhy(); add({ act: 'yzu_well', label: '幫忙清井', extra: w || `2 小時・${YZU.wellPay} 兩`, dis: !!w }); }
   return o;
 }; }
 { const ip0 = interactPanel; interactPanel = function (e, line) {
@@ -358,7 +358,7 @@ function yzuWatch() {
   const end = (pay, rep, t, k) => { passTime(Math.max(2, ((29 - hour()) % 24) * 60), { safe: 1 }); P.gold += pay; if (rep) facRep('yanzhu', rep, '守夜添炭'); s.last = k; log(t, rep ? 'good' : 'sys'); UI.refresh(); };
   UI.choice('殿裡起風了', '半夜，一陣風從殿門灌進來，灰撲進鼎裡，祝火一下矮了一截。', [
     ['添炭', () => { if (!countItem('yzu_coal')) return end(3, 0, '你身上沒有黑炭，只能看著火矮下去，等司火來添。天亮她給了你 3 兩，臉色不大好看。', 'watch_none'); takeItems('yzu_coal', 1); end(YZU.watchPay, 1, `你往鼎裡添了一塊黑炭，火又竄了起來。天亮司火給了你 ${YZU.watchPay} 兩。`, 'watch_coal'); }],
-    ['用身子擋風', () => { P.hp = Math.max(1, P.hp - 6); s.heat = Math.min(100, s.heat + 20); end(YZU.watchPay, 1, `你張開手站在殿門口，擋了半個時辰的風，背上燙得起泡。火保住了。天亮司火給了你 ${YZU.watchPay} 兩。`, 'watch_body'); }],
+    ['用身子擋風', () => { P.hp = Math.max(1, P.hp - 6); s.heat = Math.min(100, s.heat + 20); end(YZU.watchPay, 1, `你張開手站在殿門口，擋了半小時的風，背上燙得起泡。火保住了。天亮司火給了你 ${YZU.watchPay} 兩。`, 'watch_body'); }],
     ['不管它', () => end(3, 0, '火矮了一半，天亮前司火自己起來添了炭。她給了你 3 兩，一句話也沒說。', 'watch_none')]
   ]);
 }
@@ -388,17 +388,17 @@ function yzuJoin() {
 // 冶銅、打壺（赤銅坊的爐頭）
 function yzuSmelt() {
   if (countItem('yzu_ore') < 2 || !countItem('yzu_coal')) return log('要兩塊赤銅礦、一塊黑炭。', 'bad');
-  if (P.gold < YZU.smelt) return log('銀兩不足。', 'bad');
+  if (P.gold < YZU.smelt) return log('銀兩不夠。', 'bad');
   if (!passTime(60, {})) return log('你被打斷了。', 'bad');
   P.gold -= YZU.smelt; takeItems('yzu_ore', 2); takeItems('yzu_coal', 1); addItem('yzu_ingot', 1); gainProf('duan', 2);
-  log(`焦眉把礦砸碎丟進爐裡，拉了一個時辰的風箱。銅水倒進模子，冷下來是一塊紅亮的赤銅錠。（${YZU.smelt} 兩）`, 'good'); UI.refresh();
+  log(`焦眉把礦砸碎丟進爐裡，拉了 1 小時的風箱。銅水倒進模子，冷下來是一塊紅亮的赤銅錠。（${YZU.smelt} 兩）`, 'good'); UI.refresh();
 }
 function yzuPot() {
   if (countItem('yzu_ingot') < 2) return log('要兩塊赤銅錠。', 'bad');
-  if (P.gold < YZU.pot) return log('銀兩不足。', 'bad');
+  if (P.gold < YZU.pot) return log('銀兩不夠。', 'bad');
   if (!passTime(120, {})) return log('你被打斷了。', 'bad');
   P.gold -= YZU.pot; takeItems('yzu_ingot', 2); addItem('yzu_pot', 1); gainProf('duan', 4);
-  log(`兩個時辰的敲打，焦眉在壺身上鏨了一道火紋：「拿去。南山人家嫁女兒，就要這個。」（${YZU.pot} 兩）`, 'good'); UI.refresh();
+  log(`2 小時的敲打，焦眉在壺身上鏨了一道火紋：「拿去。南山人家嫁女兒，就要這個。」（${YZU.pot} 兩）`, 'good'); UI.refresh();
 }
 // 守關查貨：站兩個時辰，過來一個人，三種
 const YZU_GATE = {
@@ -418,7 +418,7 @@ function yzuGate() {
     take: () => { P.gold += YZU.gatePay + 6; facRep('zhuque', 2, '扣下祝部的火藥'); facRep('yanzhu', s.joined ? -3 : -2, '扣了祝部的火藥'); log(`你叫人把兩擔火藥扣進營裡。挑夫狠狠看了你一眼，往山上去了。校尉多給了你 6 兩。`, 'good'); },
     let: () => { P.gold += YZU.gatePay; facRep('yanzhu', 1, '放祝部的挑夫過關'); log(`挑夫朝你點點頭，挑著擔子進鎮了。這一班的錢照給：${YZU.gatePay} 兩。`, 'sys'); },
     seize: () => { P.gold += YZU.gatePay + 12; facRep('zhuque', 2, '扣下私銅'); log(`私銅扣下了，漢子被押進營房。校尉拍拍你的肩：「好眼力。」多給了你 12 兩。`, 'good'); },
-    bribe: () => { P.gold += YZU.gatePay + 10; if (rnd() < 0.5 || yzuF('bribeSeen')) { facRep('zhuque', -2, '收錢放走私銅'); log('你收了錢。過了半個時辰，營門的兵把這件事告訴了校尉。', 'bad'); } else log('你收了錢，漢子趕著車走了。沒人看見。', 'sys'); }
+    bribe: () => { P.gold += YZU.gatePay + 10; if (rnd() < 0.5 || yzuF('bribeSeen')) { facRep('zhuque', -2, '收錢放走私銅'); log('你收了錢。過了半小時，營門的兵把這件事告訴了校尉。', 'bad'); } else log('你收了錢，漢子趕著車走了。沒人看見。', 'sys'); }
   };
   UI.choice('守關', G0[0], G0[1].map(([t, k]) => [t, () => { s.last = 'gate_' + k; res[k](); UI.refresh(); }]));
 }
@@ -433,7 +433,7 @@ function yzuWell() {
   const w = yzuWellWhy(); if (w) return log(w + '。', 'bad');
   if (!passTime(120, {})) return log('你被打斷了。', 'bad');
   yzuS().well = day(); P.gold += YZU.wellPay; addItem('yzu_cake', 2); yzuS().last = 'well';
-  log(`你掀開井蓋，一桶一桶把灰泥吊上來，兩個時辰後井底見了水。老村長給了你 ${YZU.wellPay} 兩、兩個灰餅。`, 'good'); UI.refresh();
+  log(`你掀開井蓋，一桶一桶把灰泥吊上來，2 小時後井底見了水。老村長給了你 ${YZU.wellPay} 兩、兩個灰餅。`, 'good'); UI.refresh();
 }
 
 /* ---------- 傳授：大祝傳〈祝火掌〉（掛了火、炎祝部聲望 20） ---------- */
@@ -442,7 +442,7 @@ skDef({ id: 'yzu_zhuhuo', prof: 'quan', lv: 15, kind: 'act', way: 'teach', n: '�
   teach: [{ who: 'yzu_dazhu', fee: 40, hrs: 4, why: () => (yzuS().joined ? '' : '要先掛火入部') || (repOf('yanzhu') >= YZU.teach ? '' : `要炎祝部聲望 ${YZU.teach}（現在 ${Math.floor(repOf('yanzhu'))}）`) }],
   cd: 4, fat: 4, hv: 100,
   run(ctx) { const t = weTgt(ctx); if (!t) return; const d = ctx.hit(t, 0.9, { noArmor: true, label: '祝火掌' }); if (d > 0 && weAlive(t)) { t.poison = Math.max(t.poison || 0, 3); log(`${FOE[t.mon] ? FOE[t.mon].name : '對方'}身上燒了起來。`, 'good'); } } });   // shortcut: 灼燒借用中毒的每息扣血（−3），圖示也是中毒的；要分開時在 combat.js 的每息結算加一種
-WC_SAY.yzu_dazhu = ['「火不是拿來打人的。可有人要滅火，你得讓他知道燙。」', '（大祝握著你的手腕，在祝火上一過、一拍，一遍一遍，四個時辰。你的掌心紅了，沒起泡。）'];
+WC_SAY.yzu_dazhu = ['「火不是拿來打人的。可有人要滅火，你得讓他知道燙。」', '（大祝握著你的手腕，在祝火上一過、一拍，一遍一遍，4 小時。你的掌心紅了，沒起泡。）'];
 
 /* ---------- 物件 ---------- */
 const yzuHint = (act, st, t, off) => ({ how: '撞上去', act, t: t || '', st: st || '', off: !!off });
@@ -512,7 +512,7 @@ function buildYanzhou() {
   // 北口灰道：半埋的車、腳印、關卡；入口木牌
   put(51, 6, O.YZU_CART); put(57, 9, O.YZU_PRINT, 0); put(54, 12, O.YZU_PRINT, 1); put(57, 5, O.YZU_PRINT, 1);
   put(53, 16, O.YZU_CHECK); put(57, 13, O.YZU_SHED);
-  sign(57, 1, '「往青丘」\n往北約八個小時。路上沒有人家，帶夠乾糧和水。');
+  sign(57, 1, '「往青丘」\n往北約 8 小時。路上沒有人家，帶夠乾糧和水。');
   sign(54, 17, '「炎州」\n西：朱雀營　東：祝火台　北街：客店、赤銅坊、水鋪\n西去赤銅礦場，南下基山村，東上火山祝壇。\n水要買。灰雨天蒙上口鼻。');
   // 朱雀營：木柵（橫、直、轉角），營門兩邊拒馬、營裡兩面朱雀旗、校尉的桌子
   rect(26, 30, 46, 39, (x, y) => { const edge = x === 26 || x === 46 || y === 30 || y === 39; if (!edge || (y === 30 && (x === 36 || x === 37))) return; put(x, y, O.YZU_PALI, (x === 26 || x === 46) && (y === 30 || y === 39) ? 2 : x === 26 || x === 46 ? 1 : 0); });
@@ -567,7 +567,7 @@ function buildYanzhou() {
 const YZU_EXIT = { to: 'qingqiu', x: 56, y: 0, hours: YZU.hours };
 MAPS.yanzhou = {
   out: 1, name: '炎州', region: 'nanshan', cold: -4, spec: YZU_SPEC, noWxTalk: 1,   // 這裡的「霧」是落灰，通用的天氣閒話不合用（lines.js）
-  desc: '往南約八個小時（四個時辰），一路越走灰越厚，路上沒有人家，帶夠乾糧和水。走到頭是火山腳下的黑石地，天上一直落灰——炎州。', wx: 'yanzhou', fog: 0.001, entry: YZU_ENTRY,
+  desc: '往南約 8 小時，一路越走灰越厚，路上沒有人家，帶夠乾糧和水。走到頭是火山腳下的黑石地，天上一直落灰——炎州。', wx: 'yanzhou', fog: 0.001, entry: YZU_ENTRY,
   dawn: '天亮了。灰還在落，鎮上的人拿掃帚把門口的灰掃成一堆一堆。',
   areas: YZU_AREAS, lairs: YZU_LAIRS, layout: YZU_LAYOUT, exits: [YZU_EXIT],
   marks: [['炎州鎮', 52, 26], ['火山祝壇', 92, 30], ['赤銅礦場', 14, 48], ['基山村', 40, 59], ['往南：岩漿河', 56, 66]],
@@ -592,11 +592,11 @@ MAPS.qingqiu.marks = MAPS.qingqiu.marks.map(m => (m[0] === '往南：路斷' ? [
   B0();
   for (let y = 76; y < MH; y++) for (const x of [55, 56]) { const k = K(x, y); if (OB[k] === O.QK_SEALED || OB[k] === O.ROCK) OB[k] = 0; GR[k] = G.QK_MOSS; ROAD[k] = 1; }
   OB[K(YZU_QQ_EXIT.x, YZU_QQ_EXIT.y)] = O.EXIT;
-  OB[K(54, 77)] = O.SIGN; SIGNS[K(54, 77)] = '「往炎州」\n往南約八個小時。灰清開了，路還是越走越灰。\n炎州的水要買，帶夠。';
+  OB[K(54, 77)] = O.SIGN; SIGNS[K(54, 77)] = '「往炎州」\n往南約 8 小時。灰清開了，路還是越走越灰。\n炎州的水要買，帶夠。';
 }; }
 
 /* ---------- 說明頁「炎州」 ---------- */
-HELP_CAT['炎州'] = 4; HELP_LEAD['炎州'] = '青丘往南八小時的火山腳下：天上一直落灰，白天曬得發燙。炎祝部的總壇在山上，朱雀軍的營在鎮上，兩家分治。';
+HELP_CAT['炎州'] = 4; HELP_LEAD['炎州'] = '青丘往南 8 小時的火山腳下：天上一直落灰，白天曬得發燙。炎祝部的總壇在山上，朱雀軍的營在鎮上，兩家分治。';
 { const HP0 = helpPages; helpPages = function () {
   const p = HP0(); p.push(['炎州', kv([
     ['怎麼去', `青丘鎮往南出英水的橋，南口約 ${YZU.hours} 小時。帶夠乾糧和水`],

@@ -157,7 +157,7 @@ for (const id in SS3_SHOPS) { const s = SS3_SHOPS[id]; s.stock = s.stock.filter(
 }; }
 { const L0 = fzLodge; fzLodge = function (e) {
   if (e.def !== 'ss3_inn') return L0(e);
-  const c = lodgeCost(SS3C.lodge); if (P.gold < c) { log('銀兩不足。', 'bad'); return false; }
+  const c = lodgeCost(SS3C.lodge); if (P.gold < c) { log('銀兩不夠。', 'bad'); return false; }
   P.gold -= c; log(`你付了 ${c} 兩。被褥白得刺眼，一點聲音都沒有。你睡得出奇地沉。`, 'sys'); sleepUntilMorning(); return true;
 }; }
 
@@ -207,14 +207,14 @@ function ss3Ask() {
   log(`你付了 ${SS3C.ask} 兩。白大夫按了按你的手腕、腿、眼皮，在單子上一樣一樣寫下：換了會怎樣、會丟掉什麼。`, 'sys'); UI.refresh();
   return '「都寫上了。換不換，你自己看。」';
 }
-const ss3DoWhy = (id) => { const s = ss3S(); return s.mods[id] ? '已經換過了' : P.gold < ss3Price(id) ? '銀兩不足' : countItem('ss3_glue') < SS3_MODS[id].glue ? `要骨膠 ${SS3_MODS[id].glue}` : ''; };
+const ss3DoWhy = (id) => { const s = ss3S(); return s.mods[id] ? '已經換過了' : P.gold < ss3Price(id) ? '銀兩不夠' : countItem('ss3_glue') < SS3_MODS[id].glue ? `要骨膠 ${SS3_MODS[id].glue}` : ''; };
 function ss3Do(id) {
   const w = ss3DoWhy(id); if (w) { log(w + '。', 'bad'); return false; }
   const M = SS3_MODS[id]; closePanel();
   actRing(240, '換骨', () => {
     if (ss3DoWhy(id) || !passTime(240, { fat: 12 })) return;
     const s = ss3S(); P.gold -= ss3Price(id); takeItems('ss3_glue', M.glue); s.mods[id] = 1;
-    log(`你在白布簾後面躺了兩個時辰。醒來的時候，${M.how}一點都不痛。白大夫說：「好了。」`, 'good');
+    log(`你在白布簾後面躺了 2 小時。醒來的時候，${M.how}一點都不痛。白大夫說：「好了。」`, 'good');
     log(`換了「${M.n}」：${M.good}。代價：${M.bad}。`, 'sys');
     facRep('huangu', 3, '換了' + M.n); facRep('tiangong', -2, '換了骨（射日宗看不起）'); facRep('wanshen', -2, '換了骨（萬神教說你丟了人味）');
     ferryCodex('c_ss3_bone'); UI.refresh();
@@ -224,7 +224,7 @@ function ss3Do(id) {
 function ss3Undo(id) {
   const M = SS3_MODS[id], c = ss3UndoPrice(id);
   if (!ss3Has(id)) return false;
-  if (P.gold < c) { log('銀兩不足。', 'bad'); return false; }
+  if (P.gold < c) { log('銀兩不夠。', 'bad'); return false; }
   closePanel();
   actRing(240, '換回來', () => {
     if (!ss3Has(id) || P.gold < c || !passTime(240, { fat: 16 })) return;
@@ -239,7 +239,7 @@ function ss3BonePanel() {
     if (this.sel) {   // 動手前：代價一定再說一次
       const M = SS3_MODS[this.sel], w = ss3DoWhy(this.sel);
       return { title: '換骨・動手之前', body: `<p class="say">${hl('白大夫：「樓裡的規矩，動手之前要說清楚。」')}</p>`
-        + `<p>${img(M.ic)} <b>${M.n}</b>・${ss3Price(this.sel)} 兩・骨膠 ${M.glue}・四個時辰</p><p>好處：${M.good}</p><p style="color:var(--danger)">代價：${M.bad}</p>`
+        + `<p>${img(M.ic)} <b>${M.n}</b>・${ss3Price(this.sel)} 兩・骨膠 ${M.glue}・4 小時</p><p>好處：${M.good}</p><p style="color:var(--danger)">代價：${M.bad}</p>`
         + `<p class="note">換了就是你的。要換回來：${ss3UndoPrice(this.sel)} 兩，而且會留疤（生命上限 −${SS3C.scar}）。</p>`
         + `<div class="row"><button class="opt" type="button" data-act="go"${w ? ' disabled' : ''}>動手${w ? '・' + w : ''}</button> <button class="opt" type="button" data-act="back">再想想</button></div>` };
     }
@@ -358,7 +358,7 @@ function ss3Thank() {
 function ss3Soak() {
   if (P.gold < SS3C.soak) return '「八兩。」';
   P.gold -= SS3C.soak; passTime(60, {}); P.fat = Math.max(0, P.fat - 40); P.cold = 0;
-  log(`你付了 ${SS3C.soak} 兩，泡進青綠的藥水裡。水溫溫的，一個時辰後出來，筋骨都鬆了。（疲累 −40、寒意歸零）`, 'good'); UI.refresh();
+  log(`你付了 ${SS3C.soak} 兩，泡進青綠的藥水裡。水溫溫的，1 小時後出來，筋骨都鬆了。（疲累 −40、寒意歸零）`, 'good'); UI.refresh();
   return '「換過的地方，泡了就不痠。」';
 }
 function ss3Reg() {
@@ -377,10 +377,10 @@ function ss3Opts(e, d, add) {
     const w = ss3StrayWhy(); add('ss3_hunt', s.stray && s.stray.led ? '交回失敗品' : '找回失敗品', s.stray && s.stray.led ? `${SS3C.strayPay} 兩` : w || '南邊的灘上', !(s.stray && s.stray.led) && !!w); }
   if (d.id === 'ss3_acct') { const w = ss3SendWhy(); add('ss3_send', '送貨', w || '到外村・老鍾', !!w); }
   if (d.id === 'ss3_smith') { const w = ss3MatWhy(), [id, n] = ss3Want(); add('ss3_mat', '找料', w || `${ITEMS[id].n} ×${n}・${SS3C.matPay} 兩`, !!w); }
-  if (d.id === 'ss3_lord') { const w = ss3JoinWhy(); add('ss3_join', '掛名', w || '入換骨樓', !!w); if (ss3Member()) { const w2 = ss3LearnWhy(); add('ss3_learn', '學「接骨」', w2 || '兩個時辰', !!w2); } }
+  if (d.id === 'ss3_lord') { const w = ss3JoinWhy(); add('ss3_join', '掛名', w || '入換骨樓', !!w); if (ss3Member()) { const w2 = ss3LearnWhy(); add('ss3_learn', '學「接骨」', w2 || '2 小時', !!w2); } }
   if (d.id === 'ss3_old') add('ss3_give', '交貨', countItem('ss3_parcel') ? `${SS3C.sendPay} 兩` : '沒帶', !countItem('ss3_parcel'));
   if (d.id === 'ss3_mute' && s.thank) add('ss3_thank', '她在等你', '');
-  if (d.id === 'ss3_bath') add('ss3_soak', '泡藥浴', `${SS3C.soak} 兩・一個時辰`, P.gold < SS3C.soak);
+  if (d.id === 'ss3_bath') add('ss3_soak', '泡藥浴', `${SS3C.soak} 兩・1 小時`, P.gold < SS3C.soak);
   if (d.id === 'ss3_check') add('ss3_reg', '登記', s.reg ? '登記過了' : '帶了幾條命？', !!s.reg);
 }
 { const to0 = talkOpts; talkOpts = function (e, sub, atk) {
@@ -494,7 +494,7 @@ function buildSanshen() {
   put(55, 16, O.SS3_COLOSSUS); for (const [x, y] of [[56, 16], [57, 16], [55, 15], [56, 15], [57, 15]]) put(x, y, O.WIDE);
   put(60, 17, O.SS3_CHECK);
   wide(55, 2, O.SS3_FERRY, 0, 3);
-  sign(53, 6, `「三身國碼頭」\n海船：往奇肱碼頭，約十個時辰，四十兩。06:00–16:00 開船。\n上岸的人到巨像腳下登記。\n往南：大街、醫館、客棧。`);
+  sign(53, 6, `「三身國碼頭」\n海船：往奇肱碼頭，約 10 小時，四十兩。06:00–16:00 開船。\n上岸的人到巨像腳下登記。\n往南：大街、醫館、客棧。`);
   // 外村：低低的矮屋，門窗都關著
   for (const [x, y, v] of [[86, 28, 0], [90, 28, 1], [99, 28, 0], [103, 30, 1], [86, 36, 1], [102, 36, 0], [88, 46, 0]]) if (free(x, y) && free(x + 1, y)) wide(x, y, O.SS3_HUT, v);
   sign(83, 31, '「外村」\n（木牌上沒有別的字。）');
@@ -524,7 +524,7 @@ FERRY_STOPS.ss = { map: 'sanshen', n: '三身國碼頭', place: '三身國', boa
 FERRY_LEGS['qg-ss'] = [40, 10];
 if (DEF.qg_boat) DEF.qg_boat.lines = DEF.qg_boat.lines.concat(['往南到三身國，十個時辰、四十兩。帶夠乾糧。', '三身國的人很客氣。客氣得……你去了就知道。']);
 if (MAPS.qigong) { const B0 = MAPS.qigong.build; MAPS.qigong.build = function () {
-  B0(); const k = K(101, 39); if (SIGNS[k] && !/三身/.test(SIGNS[k])) SIGNS[k] = SIGNS[k].replace('\n外人住', '\n海船：往三身國，約十個時辰，四十兩。\n外人住');
+  B0(); const k = K(101, 39); if (SIGNS[k] && !/三身/.test(SIGNS[k])) SIGNS[k] = SIGNS[k].replace('\n外人住', '\n海船：往三身國，約 10 小時，四十兩。\n外人住');
 }; }
 
 MAPS.sanshen = {
@@ -542,7 +542,7 @@ MAPS.sanshen = {
 HELP_LEAD['三身國'] = '海外的白石之島：從奇肱碼頭搭海船來。換骨樓的總壇在這裡——換一樣、丟一樣；不想動刀，就去義肢鋪。';
 { const HP0 = helpPages; helpPages = function () {
   const p = HP0(); p.push(['三身國', kv([
-    ['怎麼去', `奇肱碼頭搭海船，約 ${FERRY_LEGS['qg-ss'][1]} 個時辰、${FERRY_LEGS['qg-ss'][0]} 兩，到三身國碼頭；${FERRY_CFG.hours[0]}–${FERRY_CFG.hours[1]} 點開船`],
+    ['怎麼去', `奇肱碼頭搭海船，約 ${FERRY_LEGS['qg-ss'][1]} 小時、${FERRY_LEGS['qg-ss'][0]} 兩，到三身國碼頭；${FERRY_CFG.hours[0]}–${FERRY_CFG.hours[1]} 點開船`],
     ['換骨', `醫館的白大夫：鐵骨手、換腿、夜眼、厚皮。每一樣一個好處、一個真的代價；付錢與骨膠（帳房買）。問診 ${SS3C.ask} 兩，清單上就看得到每一樣的代價；沒問診，動手前也會說一次。換回來兩倍價，而且留疤（生命上限 −${SS3C.scar}）`],
     ['外用機關', '義肢鋪：外用護腕（護甲）、腿架（腳程 +5%，熟客才賣）。不動刀，沒有代價'],
     ['規矩', `生人進得了醫館；換骨樓聲望 10 是熟客，後間工坊的門才開；20 找樓主掛名是自己人，靜室的門才開、換骨八折；30 樓主傳授「接骨」`],

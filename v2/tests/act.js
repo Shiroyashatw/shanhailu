@@ -122,7 +122,7 @@ const SHOT = '/tmp/v2ua'; fs.mkdirSync(SHOT, { recursive: true });
   const st0 = await ev(() => P.stance); await key('KeyQ'); ok(await ev((s) => P.stance !== s, st0), 'Q 沒有切換動武'); await key('KeyQ');
   // F 對空地：說明身邊沒東西
   await ev(() => { P.x = 30; P.y = 60; while (!passable(P.x, P.y) || DIRS.some(([dx, dy]) => OB[K(P.x + dx, P.y + dy)] || entAt(P.x + dx, P.y + dy) || fishWaterAt(P.x + dx, P.y + dy))) P.x++; });
-  await key('KeyF'); ok(/身邊沒有可以互動的東西/.test(await ev(() => lastLog())), 'F 對空地沒有說明');
+  await key('KeyF'); ok(/身邊沒有可以按 F 的東西/.test(await ev(() => lastLog())), 'F 對空地沒有說明');
 
   // 5. 物件旁的小選單（窯神廟香案：祈禱、畫符兩件事）與說明泡泡（路牌）
   const fo = await ev(() => { for (let k = 0; k < MW * MH; k++) if (OB[k] === O.ALTAR && ZN[k] === BIDX.hy_shrine) { const x = k % MW, y = (k / MW) | 0, o = entAt(x, y + 1); if (o) placeNear(o, x, y + 5); const d = T.next(x, y, [0, -1]); if (d) return d; } });   // 香案前只有一格能站：有人站著就請他讓開

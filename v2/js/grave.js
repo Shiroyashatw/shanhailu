@@ -222,7 +222,7 @@ function graveProbe(r) {
 function graveProbeInfo(r) {
   const n = nightId(), [a, b] = patrolsOf(n), hh = (h) => String(h % 24).padStart(2, '0') + ':00';
   const kin = r.kin ? (() => { const j = GV_KIN.indexOf(r.i), t = []; if (kinComes(j, day() + 1, 0)) t.push('明早'); if (hour() < 17 && kinComes(j, day(), 1)) t.push('今天黃昏'); return t.length ? `\n${t.join('、')}會有人來掃這座墳。` : '\n這兩天沒有人會來掃墓。'; })() : '';
-  const pat = gv().bribe === n ? '今晚守墓人收了錢，不巡夜。' : `今晚巡夜：${hh(a)}、${hh(b)} 起各一趟${gvAlert() ? '（墳場警戒中，一趟走一個半時辰）' : ''}。`;
+  const pat = gv().bribe === n ? '今晚守墓人收了錢，不巡夜。' : `今晚巡夜：${hh(a)}、${hh(b)} 起各一趟${gvAlert() ? '（墳場警戒中，一趟走 1.5 小時）' : ''}。`;
   UI.info('探墳', `用鐵釺往下探，碰到的是${r.kind === 'child' ? '一口小棺' : '棺木'}。陪葬${gvTier(r)}。\n${pat}${kin}`);
 }
 function graveDig(r) {
@@ -339,7 +339,7 @@ const graveGoods = () => P.inv.filter(it => it.st === 'tomb' || it.st === 'famil
   Object.assign(HEAD.on, {
     bribe() {
       const s = gv(); if (s.grudge >= GV.BRIBE_GRUDGE) { this.line = '「你這種人的錢，我不收。」'; return; }
-      if (P.gold < GV.BRIBE) { this.line = '銀兩不足。'; return; }
+      if (P.gold < GV.BRIBE) { this.line = '銀兩不夠。'; return; }
       P.gold -= GV.BRIBE; s.bribe = nightId(); this.line = '收了錢：「今晚我睡得沉。」'; log('你塞給守墓人 15 兩，他今晚不巡夜。', 'crime'); UI.refresh();
     },
     ret() {
@@ -350,7 +350,7 @@ const graveGoods = () => P.inv.filter(it => it.st === 'tomb' || it.st === 'famil
     },
     hole() { headClose(); tombHole(); },
     info() {
-      if (P.gold < GV.INFO) { this.line = '銀兩不足。'; return; }
+      if (P.gold < GV.INFO) { this.line = '銀兩不夠。'; return; }
       P.gold -= GV.INFO; this.line = '「東南那座孤墩？退水的時候，東邊有一道泥脊，顏色比深水淡一點，踩得過去。別說是我講的。」'; ridgeKnow(); UI.refresh();
     }
   });
@@ -370,8 +370,8 @@ Object.assign(MARKS, { tomb: { n: '墓中物', by: [], c: 'grave_rob' }, family:
 SHOPS.hy_smith.stock.push(['shovel', 3, 20]);   // 石記鐵鋪（舊版 grave_data.js：鐵鏟 20 兩）；渡陰關軍械坊的在 map_guandao.js
 { const HP0 = helpPages; helpPages = function () {
   const p = HP0(), i = p.findIndex(x => x[0] === '古窯');
-  p.splice(i + 1, 0, ['盜墓', kv([['窯外墳場', '古窯東南、鎮的木柵外。撞墳出小選單：看碑、探墳（半小時，看陪葬厚薄、今晚巡夜的時刻）、挖（兩小時；沒鏟子、冬天、下雨更久）'],
-    ['開棺', '快撬半小時（容易撬壞、屍變，侵蝕 +2）、細撬一小時（侵蝕 +1）。一座最多拿三件，孩童的兩件；拿越多越容易屍變'],
+  p.splice(i + 1, 0, ['盜墓', kv([['窯外墳場', '古窯東南、鎮的木柵外。撞墳出小選單：看碑、探墳（半小時，看陪葬厚薄、今晚巡夜的時刻）、挖（2 小時；沒鏟子、冬天、下雨更久）'],
+    ['開棺', '快撬半小時（容易撬壞、屍變，侵蝕 +2）、細撬 1 小時（侵蝕 +1）。一座最多拿三件，孩童的兩件；拿越多越容易屍變'],
     ['回填', '半小時。不回填，天亮就被發現，墳場警戒七天'],
     ['守墓人', '白天在窯邊廬或墳間；夜裡提燈籠巡兩趟。看見燈光過來就停手躲開。塞 15 兩今晚不巡；把墓中物還給他，加善、消嫌隙'],
     ['後果', '開棺那一刻善惡 −8×墳的輕重（有名有姓、有遺屬、孩童更重），沒人看見減半；被看見天亮報官。守墓人或遺屬看見，義莊嫌隙 +1'],
@@ -463,7 +463,7 @@ ODEF[O.TSTELE].use = () => UI.info('無字碑', '碑很高，碑面原本刻著�
 ODEF[O.TSTELE].hint = ODEF[O.TWENG].hint = () => ({ how: '撞上去', act: '看', t: '', st: '', off: false });   // V2-LD：撞上去有說明可看，描邊
 ODEF[O.TWENG].use = (x, y) => UI.info('石翁仲', OVAR[K(x, y)] === 3 ? '陶俑的臉被燻黑了，眼睛的地方兩個洞。' : '石人缺了頭，脖子的切口很平，是被人砍的。手裡還捧著笏板。');
 function tombHole() {
-  if (P.gold < GZ_HOLE.fee) return log('銀兩不足。', 'bad');
+  if (P.gold < GZ_HOLE.fee) return log('銀兩不夠。', 'bad');
   P.gold -= GZ_HOLE.fee; log('摸金頭收了錢，指了一條盜洞：「直通俑坑。」', 'crime');
   tombEnter(2, true);
 }

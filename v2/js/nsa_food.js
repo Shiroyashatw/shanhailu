@@ -1,8 +1,8 @@
 /* 南山北半（青丘、炎州、甘淵）的吃的：魚與水產、獸肉、地上採的、九道本地菜，三家客店的灶下得了廚。
  * 魚：鯥（青丘英水，只有夏天，要拉竿）、日斑魚（甘淵，晨昏才咬）；溫泉蝦（炎州熱泉眼撿的）。
  * 肉：灌灌肉（青丘灌灌）、火鼠肉（炎州火鼠）、虎蛟肉（甘淵虎蛟）、山鵝（甘淵大鵰爪下的野鵝）。
- * 採：白䓘（青丘九尾石、甘淵崖上林地）、紅葉根（炎州基山村）、火椒（炎州祝融山）、日照筍（甘淵崖上林地）。
- * 菜：桂酒醉赤鱬、棪木果羹、烤灌灌（青丘）；灰燜火鼠、涼石粉、火椒溫泉蝦（炎州）；日照筍燜日斑魚、白䓘鵝湯、炭烤虎蛟（甘淵）。
+ * 採：白蒿（青丘九尾石、甘淵崖上林地）、紅葉根（炎州基山村）、火椒（炎州祝融山）、日照筍（甘淵崖上林地）。
+ * 菜：桂酒醉赤鱬、棪木果羹、烤灌灌（青丘）；灰燜火鼠、涼石粉、火椒溫泉蝦（炎州）；日照筍燜日斑魚、白蒿鵝湯、炭烤虎蛟（甘淵）。
  * 事情看得見：堂庭村的羊圈（狐火引路沒守住，少兩頭羊）、基山村的根床（火山噴了，埋在灰裡）。
  * 物件 6620–6639。 */
 const NSA_FOOD = { guanSee: 720, sunH: 360, cool: 40 };
@@ -16,7 +16,7 @@ const NSA_RAW = {
   nsa_shurou: { n: '火鼠肉', t: 'material', v: 4, w: 1, desc: '火鼠的肉，生的就帶焦味。礦工說用不著火候，埋進熱灰裡燜熟就成。' },
   nsa_jiaorou: { n: '虎蛟肉', t: 'material', v: 9, w: 2, desc: '虎蛟的肉，魚身蛇尾，肉白有虎紋。膠房只要鰾，肉是魯嬸拿去烤的。' },
   nsa_goose: { n: '山鵝', t: 'material', v: 7, w: 2, desc: '崖上的野鵝，大鵰抓了藏在爪下的。弓戶村的鵝不能殺，要吃鵝就靠這個。' },
-  nsa_baigao: { n: '白䓘', t: 'food', v: 3, w: 0, sat: 6, fat: -4, desc: '山坡上的草，根白，嚼起來像糖。走山路的嚼一根，不餓、不累。熬湯、做羹都好。' },
+  nsa_baigao: { n: '白蒿', t: 'food', v: 3, w: 0, sat: 6, fat: -4, desc: '山坡上的草，根白，嚼起來像糖。走山路的嚼一根，不餓、不累。熬湯、做羹都好。' },
   nsa_genroot: { n: '紅葉根', t: 'material', v: 2, w: 1, desc: '基山村紅葉灌木的根。生的苦，煮久了能吃；磨粉放涼切塊，熱天吃最好。根要挖深，淺的是苦的。' },
   nsa_huojiao: { n: '火椒', t: 'material', v: 3, w: 0, desc: '祝融山灰堆邊長的小紅椒，極辣，舔一下舌頭腫一天。撒一顆，什麼都燒得起來。' },
   nsa_rzsun: { n: '日照筍', t: 'material', v: 4, w: 1, desc: '甘淵崖上向陽長的筍，筍殼是金的。剝了燜魚，甜。' }
@@ -53,7 +53,7 @@ for (const [mon, id, n] of [['qq2_guan', 'nsa_guanrou', [1, 1]], ['yzu_rat', 'ns
 Object.assign(O, { NSA_GN_BAIGAO: 6620, NSA_GN_ROOT: 6621, NSA_GN_JIAO: 6622, NSA_GN_XIA: 6623, NSA_GN_SUN: 6624, NSA_PEN: 6625, NSA_ROOTBED: 6626 });
 (function () {
   const d = (id, n, b, t, mini) => { ODEF[id] = { n, b: !!b, s: false, l: 0, t: t || '', mini }; };
-  d(O.NSA_GN_BAIGAO, '白䓘', 0, '', '#d8e0b0'); d(O.NSA_GN_ROOT, '紅葉根', 1, '', '#a84a2a'); d(O.NSA_GN_JIAO, '火椒', 1, '', '#e0402a');
+  d(O.NSA_GN_BAIGAO, '白蒿', 0, '', '#d8e0b0'); d(O.NSA_GN_ROOT, '紅葉根', 1, '', '#a84a2a'); d(O.NSA_GN_JIAO, '火椒', 1, '', '#e0402a');
   d(O.NSA_GN_XIA, '熱泉眼', 1, '', '#e88a5a'); d(O.NSA_GN_SUN, '日照筍', 0, '', '#e0b040');
   d(O.NSA_PEN, '羊圈', 1, '', '#c8b898'); d(O.NSA_ROOTBED, '根床', 0, '', '#6a3a2a');
 })();
@@ -66,7 +66,7 @@ YZU_LAYOUT.基山村.push([O.NSA_GN_ROOT, 2]); YZU_LAYOUT.祝融山.push([O.NSA_
 GY2_LAYOUT.崖上林地.push([O.NSA_GN_SUN, 2], [O.NSA_GN_BAIGAO, 1]);
 function buildNsaFoodSprites() {
   const sh = (g, x, y, w) => { R(g, 'rgba(20,16,30,.2)', x + 1, y, w - 2, 1); R(g, 'rgba(20,16,30,.26)', x, y + 1, w, 1); };
-  // 白䓘：一叢細長的草，根部露出白
+  // 白蒿：一叢細長的草，根部露出白
   defObj(O.NSA_GN_BAIGAO, 16, 14, 2, 1, (g, v) => { sh(g, 3, 12, 10); for (const [x, h] of [[4, 7], [6, 10], [8, 8], [10, 11], [12, 6]]) { R(g, OUT, x - 1, 12 - h, 3, h); R(g, v ? '#7a8a4a' : '#8ab048', x, 13 - h, 1, h - 1); } if (!v) { R(g, OUT, 5, 10, 7, 3); R(g, '#f0ecd8', 6, 11, 5, 1); } });
   // 紅葉根：灰地上一叢紅葉矮灌，根從土裡拱出來
   defObj(O.NSA_GN_ROOT, 16, 14, 2, 1, (g, v) => { sh(g, 2, 12, 12); blob(g, 8, 6, 6, 4.5, 6621, ['#5a1a14', '#7a2a1a', '#a8401e', '#c8602a'], 1); if (v) return; for (const x of [4, 9]) { R(g, OUT, x, 9, 4, 4); R(g, '#a85a3a', x + 1, 10, 2, 2); R(g, '#d88a5a', x + 1, 10, 1, 1); } });
@@ -114,7 +114,7 @@ const NSA_DISH = [
   ['r_nsa_zuiru', '桂酒醉赤鱬', '醉', { main: null, min: 0, method: null, mats: {}, anyOf: [['qq2_ru', 'nsa_lu'], ['qq2_wine']], src: CK_SELF },
     { sat: 30, heal: 10, v: 12, eff: '治膿瘡', desc: '活赤鱬泡進桂酒裡醉一夜，切片生吃。甜、鮮、後勁慢。青丘人說吃了長瘡的地方會收口。' }],
   ['r_nsa_yangeng', '棪木果羹', '羹', { main: null, min: 0, method: 'zhu', mats: { qq2_fruit: 2, nsa_baigao: 1 }, items: { qq2_fruit: 2, nsa_baigao: 1 }, src: CK_SELF },
-    { sat: 35, fat: -25, v: 6, desc: '棪木果去核，加白䓘熬的甜羹。走了一夜林子回來喝一碗，腳就不沉了。三日就壞。' }],
+    { sat: 35, fat: -25, v: 6, desc: '棪木果去核，加白蒿熬的甜羹。走了一夜林子回來喝一碗，腳就不沉了。三日就壞。' }],
   ['r_nsa_kaoguan', '烤灌灌', '灌', { main: null, min: 0, method: 'kao', mats: { nsa_guanrou: 1, qq2_leaf: 1 }, items: { nsa_guanrou: 1, qq2_leaf: 1 }, src: CK_SELF },
     { sat: 30, v: 7, eff: '半天看得穿障眼法', desc: '灌灌肉裹紅葉烤的。青丘人說吃了不惑，夜裡逛狐市前吃一隻，攤上的障眼法看得出來。別多吃。' }],
   ['r_nsa_menshu', '灰燜火鼠', '燜', { main: null, min: 0, method: 'kao', mats: { nsa_shurou: 1, nsa_genroot: 1 }, items: { nsa_shurou: 1, nsa_genroot: 1 }, src: CK_SELF },
@@ -124,9 +124,9 @@ const NSA_DISH = [
   ['r_nsa_jiaoxia', '火椒溫泉蝦', '蝦', { main: null, min: 0, method: 'kao', mats: { nsa_xia: 2, nsa_huojiao: 1 }, items: { nsa_xia: 2, nsa_huojiao: 1 }, src: CK_SELF },
     { sat: 28, cold: -35, v: 7, desc: '溫泉蝦撒火椒烤的，辣得冒汗。炎州人不吃，倒是往北山去的客人一買一大包。' }],
   ['r_nsa_banzun', '日照筍燜日斑魚', '斑', { main: null, min: 0, method: 'zhu', mats: { nsa_riban: 1, nsa_rzsun: 1 }, items: { nsa_riban: 1, nsa_rzsun: 1 }, src: CK_SELF },
-    { sat: 40, fat: -10, v: 9, eff: `六個時辰內命中 +${Math.round(GY2.sun * 100)}%`, desc: '日斑魚和日照筍一鍋燜的，湯是金的。弓戶村的人說吃了眼睛亮，射箭前吃一碗。' }],
-  ['r_nsa_etang', '白䓘鵝湯', '鵝', { main: null, min: 0, method: 'zhu', mats: { nsa_goose: 1, nsa_baigao: 1 }, items: { nsa_goose: 1, nsa_baigao: 1 }, src: CK_SELF },
-    { sat: 55, heal: 15, cold: -15, fat: -10, v: 11, eff: '治風寒', desc: '山鵝加白䓘燉的湯，又甜又補。浴日潭泡完、風一吹打噴嚏，喝這個。' }],
+    { sat: 40, fat: -10, v: 9, eff: `6 小時內命中 +${Math.round(GY2.sun * 100)}%`, desc: '日斑魚和日照筍一鍋燜的，湯是金的。弓戶村的人說吃了眼睛亮，射箭前吃一碗。' }],
+  ['r_nsa_etang', '白蒿鵝湯', '鵝', { main: null, min: 0, method: 'zhu', mats: { nsa_goose: 1, nsa_baigao: 1 }, items: { nsa_goose: 1, nsa_baigao: 1 }, src: CK_SELF },
+    { sat: 55, heal: 15, cold: -15, fat: -10, v: 11, eff: '治風寒', desc: '山鵝加白蒿燉的湯，又甜又補。浴日潭泡完、風一吹打噴嚏，喝這個。' }],
   ['r_nsa_jiaokao', '炭烤虎蛟', '蛟', { main: null, min: 0, method: 'kao', mats: { nsa_jiaorou: 1, nsa_huojiao: 1 }, items: { nsa_jiaorou: 1, nsa_huojiao: 1 }, src: CK_SELF },
     { sat: 45, heal: 15, v: 10, desc: '虎蛟肉抹火椒在炭上烤，皮焦肉白。魯嬸熬完膠剩下的肉，弓房的人都等著。' }]
 ];

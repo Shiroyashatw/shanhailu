@@ -45,7 +45,7 @@ const skinLeft = (e) => Math.max(2, skinMins(e) - (e.skinT || 0));
 KILL_HOOKS.push((e) => {
   if (e.k !== 'mon' || !peltOf(FOE[e.mon])) return;
   e.cp = 1;
-  if (!S.flags.skinTip) { S.flags.skinTip = 1; log('提示：撞上屍體（或站在旁邊按 F）就能剝皮取肉。屍體放久了肉會臭，越快處理越好。', 'sys'); }
+  if (!S.flags.skinTip) { S.flags.skinTip = 1; log('提示：撞上屍體兩下（或站在旁邊按 F）就能剝皮取肉。屍體放久了肉會臭，越快處理越好。', 'sys'); }
 });
 
 /* ---------- 剝皮取肉（跑條，act.js；放棄不拿東西、屍體不變；敵人靠近 passTime 自己打斷） ---------- */
@@ -152,7 +152,7 @@ function drawCorpse(e, p) {
 /* ---------- 說明面板「野外」：剝皮取肉 ---------- */
 HELP_CAT['剝皮取肉'] = 1;
 HELP_GROUP[2].splice(HELP_GROUP[2].indexOf('野外') + 1, 0, '剝皮取肉');
-HELP_LEAD['剝皮取肉'] = '打死的野獸屍體留在原地，閃星描黃邊；撞上去（或站旁邊按 F）就剝皮取肉，越快越好。';
+HELP_LEAD['剝皮取肉'] = '打死的野獸屍體留在原地，閃星描黃邊；撞兩下（或站旁邊按 F）就剝皮取肉，越快越好。';
 { const HP0 = helpPages; helpPages = function () {
   const p = HP0(), i = p.findIndex(x => x[0] === '野外') + 1 || p.length;
   p.splice(i, 0, ['剝皮取肉', kv([

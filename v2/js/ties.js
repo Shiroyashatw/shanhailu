@@ -267,7 +267,7 @@ function tyTail(e, go) {
   if (!go) return actRing(120, '跟蹤', () => tyTail(e, 1), { crime: true });
   passTime(120, { safe: 1 }); if (S.over) return; const id = e.def;
   if (tyRoll('noticed', 0.2)) { markOn(e, 'sus', 3000); say(e, '「你跟著我做什麼？」'); tyAddC(id, 1, '被他發現你在跟蹤'); return; }
-  if (tyTemper(id) !== 'tan') { log(`你跟了${eName(e)}兩個時辰。他買了壺酒就回去了，什麼也沒有。`); return; }
+  if (tyTemper(id) !== 'tan') { log(`你跟了${eName(e)} 2 小時。他買了壺酒就回去了，什麼也沒有。`); return; }
   const x = DIRS.map(([dx, dy]) => [e.x + dx, e.y + dy]).find(([x, y]) => passable(x, y) && !entAt(x, y) && !(P.x === x && P.y === y));
   if (x) { const m = mkNpc(DEF.ty_payer); m.x = x[0]; m.y = x[1]; m.tyGone = S.t + 30; S.ents.push(m); say(m, '「老規矩，這個月的。」'); }
   setTimeout(() => say(e, '「嗯。別讓人看見。」'), window.ACT_FAST ? 0 : 900);
@@ -443,7 +443,7 @@ function tyOpts(e) {
   if (tyGive(id).lodge) { const w = tyLodgeWhy(e); add('ty_lodge', '借宿', w || (tyOld(id) ? '老交情・不收錢' : '花 1 份人情'), w); }
   if (tyIntroF(e) && guildRank(tyIntroF(e)) < 0) { const w = tyIntroWhy(e); add('ty_intro', '請他引薦', w || `${GUILD[tyIntroF(e)].n}・花 1 份人情・入門的東西減半`, w); }
   const vw = tyVouchWhy(e); if (vw !== null) add('ty_vouch', '請他作保', vw || '花 1 份人情（之後你欠他 1 份）・三日內盤查說服 +25%', vw);
-  const h = hour(); if (!tyDirt(id) && h >= 17 && h < 21 && (NPC_BASE[id].shop || TY_OFFICIAL.includes(id))) add('ty_tail', '跟蹤', '跟他兩個時辰・看他收不收錢・可能被發現', 0, 'crime');
+  const h = hour(); if (!tyDirt(id) && h >= 17 && h < 21 && (NPC_BASE[id].shop || TY_OFFICIAL.includes(id))) add('ty_tail', '跟蹤', '跟他 2 小時・看他收不收錢・可能被發現', 0, 'crime');
   const ask = tyKnown(id) ? tyAskables(e) : []; if (ask.length) add('ty_ask', `打聽${tyName(ask[0])}`, `${eName(e)}跟${tyName(ask[0])}處不來・問他手腳乾不乾淨`, 0, '', ask[0]);
   for (const v of tyAccusable(id)) add('ty_expose', `告發${tyName(v)}`, `成功率 ${Math.round(tyExposeP(v) * 100)}%・他一定知道是你`, 0, 'crime', v);
   const vac = tyRecVacant(id);

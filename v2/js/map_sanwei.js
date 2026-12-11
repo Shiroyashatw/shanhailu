@@ -60,7 +60,7 @@ THREAT.sw3_pil = ['鴉樁是假神的眼睛，拆了它！', '裂口在上面等
 Object.assign(FOE_SPR, { sw3_chi: { sw3: 'chi' }, sw3_ao: { sw3: 'ao' }, sw3_bao: { sw3: 'bao' },
   sw3_pil: { head: 'hood', hat: '#6a2a2a', hair: '#2a2420', skin: 2, body: 'robe', cloth: '#5a2424', trim: '#c8282e', pants: '#3a2a24', hand: 'staff', back: 'bundle', paint: '#c8282e' } });
 Object.assign(SHL_LORE.CODEX, {
-  c_sw3_chi: { cat: '異獸', title: '鴟', text: '「有鳥焉，一首而三身，其狀如䳂，其名曰鴟。」三危的岩棚上築巢，三個身子輪流睡，總有一個醒著。鴉衛說牠是天生的哨兵。' },
+  c_sw3_chi: { cat: '異獸', title: '鴟', text: '「有鳥焉，一首而三身……其名曰鴟。」三危的岩棚上築巢，三個身子輪流睡，總有一個醒著。鴉衛說牠是天生的哨兵。' },
   c_sw3_ao: { cat: '異獸', title: '披蓑獸', text: '「有獸焉，其狀如牛，白身四角，其毫如披蓑，是食人。」書上那個名字山民念不順，就叫牠披蓑獸。在三危山上遊走，一天換一個地方。鴉衛的卷宗洞記得牠今天在哪。' },
   c_sw3_qing: { cat: '異獸', title: '三青鳥', text: '「三青鳥居之。」替西王母取食的鳥，大、青，在三危中峰的山腰築巢。供牠像樣的吃食，隔天會留下東西；拾牠巢邊的羽毛，三隻一齊把你趕下山。' },
   c_sw3_crow: { cat: '勢力', title: '鴉衛祖地', text: '鴉衛自稱三青鳥使者之後。總壇藏在三危西峰腳下的岩縫後面，上百隻鴉、一洞的竹筒卷宗。他們不掛旗、不掛匾，人死了不立名字。' }
@@ -203,7 +203,7 @@ LW_REG.sanwei = { c: [SW3_BLACK, '#2a2630', '#3a3440', '#7a6a54'], p: ['#2a2630'
 // 借宿：石老漢的通鋪；寮房（客才能進來，自己人不收錢）
 { const L0 = fzLodge; fzLodge = function (e) {
   if (e.def !== 'sw3_honey' && e.def !== 'sw3_cook') return L0(e);
-  const c = e.def === 'sw3_cook' ? (sw3Mine() ? 0 : 2) : lodgeCost(SW3.lodge); if (P.gold < c) { log('銀兩不足。', 'bad'); return false; }
+  const c = e.def === 'sw3_cook' ? (sw3Mine() ? 0 : 2) : lodgeCost(SW3.lodge); if (P.gold < c) { log('銀兩不夠。', 'bad'); return false; }
   P.gold -= c; log(e.def === 'sw3_cook' ? `${c ? `你付了 ${c} 兩。` : ''}老岑指了指靠牆的鋪：「睡吧，鴉叫了就是天亮。」` : `你付了 ${c} 兩。石老漢在火塘邊給你鋪了張羊皮。`, 'sys'); sleepUntilMorning({ bunk: 1 }); P.cold = 0; UI.refresh(); return true;
 }; }
 
@@ -341,7 +341,7 @@ function sw3RavenUse() {
   if (s.rvBack > S.t) return UI.info('馴鴉', `鴉還沒飛回來（約 ${Math.ceil((s.rvBack - S.t) / 60)} 小時）。吹鷹骨哨能叫牠立刻回來。`);
   const maps = Object.keys(MAPS).filter(id => MAPS[id].out && MAPS[id].name && (wmBeen(id) || id === 'kunlun'));
   const i = sw3InvNow(), c = i === 2 && SW3_INV[2].ok(s.f);
-  UI.choice('放鴉', '鴉歪著頭看你。放出去，牠飛到那邊繞一圈再回來；腿上綁信，牠飛回祖地。回來之前要歇六小時。',
+  UI.choice('放鴉', '鴉歪著頭看你。放出去，牠飛到那邊繞一圈再回來；腿上綁信，牠飛回祖地。回來之前要歇 6 小時。',
     maps.map(id => [`看一眼：${MAPS[id].name}`, () => UI.info('放鴉', sw3RavenLook(id))])
       .concat([['送信回祖地（密寫藥水 1）', countItem('sw3_ink') ? () => UI.info('放鴉', sw3RavenSend()) : null]])
       .concat(c ? SW3_C_ANS.map((a, k) => [`送信：紅霧上走路的是「${a}」`, () => { if (!countItem('sw3_ink')) return UI.info('放鴉', '沒有密寫藥水。'); takeItems('sw3_ink', 1); s.rvBack = S.t + SW3.raven; UI.info('放鴉', sw3Report(2, k)); }]) : [])
@@ -472,7 +472,7 @@ Object.assign(ODEF[O.SW3_LOOKOUT], { use() {
 // 崑崙丘的兩樣東西：三危遠望（第一件調查）、裂紋木杖（第二件調查）；遠望的話改成「有路上去」
 { const u0 = ODEF[O.KL_VIEW].use; ODEF[O.KL_VIEW].use = function (...a) {
   const s = S.sw3, i0 = UI.info;
-  UI.info = (t, x) => i0(t, String(x).replace('（三危在血霧的那一頭，走不到。）', '（往北有一條鳥道上三危，約六小時。）') + (s && s.inv[0] === 1 && !s.f.a1 ? '\n\n望台石縫裡卡著兩根青羽，根上發白，是脫下來的老羽。（記下了）' : ''));
+  UI.info = (t, x) => i0(t, String(x).replace('（三危在血霧的那一頭，走不到。）', '（往北有一條鳥道上三危，約 6 小時。）') + (s && s.inv[0] === 1 && !s.f.a1 ? '\n\n望台石縫裡卡著兩根青羽，根上發白，是脫下來的老羽。（記下了）' : ''));
   try { u0.apply(this, a); } finally { UI.info = i0; }
   if (s && s.inv[0] === 1) s.f.a1 = 1;
 }; }
@@ -487,7 +487,7 @@ skDef({ id: 'sw3_yaqun', prof: 'shan', lv: 40, kind: 'act', way: 'teach', n: '�
   teach: [{ who: 'sw3_head', fee: 40, hrs: 4, why: () => (sw3Top() ? '' : `要鴉衛自己人、聲望 ${SW3.top}`) }],
   cd: 6, fat: 5, hv: 80,
   run(ctx) { ctx.eva = 0.5; const t = weTgt(ctx); if (t && weAlive(t)) { t.weSlow = 3; UI.float(t.x, t.y, '鴉群', '#9a8ab8'); log(`一群鴉撲到${eName(t)}臉上，牠什麼也看不見了。`, 'good'); } } });
-WC_SAY.sw3_head = ['「鴉不跟鷹打。一群撲上去，鷹就瞎了。」', '（鴉首吹了一聲哨，鴉從四面八方落下來。四個時辰後，牠們也聽你的哨了。）'];
+WC_SAY.sw3_head = ['「鴉不跟鷹打。一群撲上去，鷹就瞎了。」', '（鴉首吹了一聲哨，鴉從四面八方落下來。4 小時後，牠們也聽你的哨了。）'];
 // 鴉衛的聲望卡：這裡加更高的兩級（不給徽記）
 facOpen('crow', {
   perks: [[SW3.own, 'ui_quest', '鴉衛・自己人', '三危祖地的鴉舍賣你密寫藥水、鴉羽斗篷，養鴉的老鷂給你一隻鴉；查卷宗少花一點交情。'],
@@ -569,8 +569,8 @@ function buildSanwei() {
   for (const [x, y] of [[25, 11], [26, 12], [26, 10], [25, 29]]) put(x, y, O.SW3_TOMB);
   // 鴉樁（樹屋寬三格）、石屋坪
   put(SW3_POSTXY[0], SW3_POSTXY[1], O.SW3_POST); put(SW3_POSTXY[0] - 1, SW3_POSTXY[1], O.WIDE); put(SW3_POSTXY[0] + 1, SW3_POSTXY[1], O.WIDE);
-  put(29, 57, O.SIGN); SIGNS[K(29, 57)] = '「石屋坪」\n石家石屋：崖蜜、借宿　雪茶寮：茶\n北：三危鴉樁　東北：吊橋、三青鳥巢　東南：望霧崖\n南：鳥道下山，回崑崙丘（約六小時）';
-  put(21, 77, O.SIGN); SIGNS[K(21, 77)] = '「三危鳥道」\n往上是三危。路窄，夜裡別走。\n往下：崑崙丘三危遠望（約六小時，帶夠乾糧）';
+  put(29, 57, O.SIGN); SIGNS[K(29, 57)] = '「石屋坪」\n石家石屋：崖蜜、借宿　雪茶寮：茶\n北：三危鴉樁　東北：吊橋、三青鳥巢　東南：望霧崖\n南：鳥道下山，回崑崙丘（約 6 小時）';
+  put(21, 77, O.SIGN); SIGNS[K(21, 77)] = '「三危鳥道」\n往上是三危。路窄，夜裡別走。\n往下：崑崙丘三危遠望（約 6 小時，帶夠乾糧）';
   // 吊橋：四根橋樁、風鈴竿；石樑頭一塊石
   for (const [x, y] of [[58, 27], [61, 27], [58, 32], [61, 32]]) put(x, y, O.SW3_ROPE);
   put(62, 33, O.SW3_CHIME); put(95, 33, O.SW3_CHIME);
@@ -605,7 +605,7 @@ function buildSanwei() {
 const SW3_EXIT = { to: 'kunlun', x: 20, y: 79, hours: SW3.hours };
 MAPS.sanwei = {
   out: 1, name: '三危', region: 'kunlun', cold: 2, spec: SW3_SPEC,
-  desc: '往北一條鳥道，約六小時（三個時辰），又窄又陡，帶夠乾糧。越走越高，紅霧落到腳下。三座針一樣的尖峰，鴉衛的地方。', wx: 'sanwei', fog: 0.4, entry: SW3_ENTRY,
+  desc: '往北一條鳥道，約 6 小時，又窄又陡，帶夠乾糧。越走越高，紅霧落到腳下。三座針一樣的尖峰，鴉衛的地方。', wx: 'sanwei', fog: 0.4, entry: SW3_ENTRY,
   dawn: '天亮了。紅霧在腳下翻成一片海，三座峰頂先亮起來。',
   areas: SW3_AREAS, lairs: SW3_LAIRS, layout: SW3_LAYOUT, exits: [SW3_EXIT],
   marks: [['西峰', 40, 2], ['中峰', 60, 0], ['東峰', 84, 3], ['紅雲海', 70, 72]],
@@ -623,19 +623,19 @@ MAPS.kunlun.exits.push(SW3_KL_EXIT);
   for (const [x, y] of [[58, 10], [59, 10], [60, 10], [61, 10], [62, 10]]) { road(x, y); road(x, y + 1); }
   for (let y = 0; y <= 10; y++) { road(61, y); road(62, y); }
   OB[K(SW3_KL_EXIT.x, SW3_KL_EXIT.y)] = O.EXIT;
-  OB[K(63, 4)] = O.SIGN; SIGNS[K(63, 4)] = '「往三危」\n往北一條鳥道，約六小時。\n上頭是鴉衛的地方。路上沒有人家，帶夠乾糧。';
+  OB[K(63, 4)] = O.SIGN; SIGNS[K(63, 4)] = '「往三危」\n往北一條鳥道，約 6 小時。\n上頭是鴉衛的地方。路上沒有人家，帶夠乾糧。';
   return r;
 }; }
 
 /* ---------- 說明頁「三危」 ---------- */
-HELP_CAT['三危'] = 4; HELP_LEAD['三危'] = '崑崙丘三危遠望往北六小時：三座針峰、紅霧在腳下；鴉衛的總壇藏在岩縫後——卷宗、放鴉、異象調查、三青鳥。';
+HELP_CAT['三危'] = 4; HELP_LEAD['三危'] = '崑崙丘三危遠望往北 6 小時：三座針峰、紅霧在腳下；鴉衛的總壇藏在岩縫後——卷宗、放鴉、異象調查、三青鳥。';
 { const HP0 = helpPages; helpPages = function () {
   const p = HP0();
   p.push(['三危', kv([
     ['怎麼去', `崑崙丘三危遠望往北，約 ${SW3.hours} 小時。帶夠乾糧`],
     ['鴉衛的規矩', '生人只到鴉樁。答得出守樁人的問話（鳥道的黑羽石堆底下有提示），或鴉衛聲望 8：岩縫開了，進祖地。三件異象調查做完受腰牌（或聲望 20）＝自己人。聲望 30：鴉首傳〈鴉群〉'],
     ['卷宗', `卷宗洞的司簡：拿一則聽來的傳聞、或鴉衛聲望 ${SW3.fileRep[0]}（自己人 ${SW3.fileRep[1]}）換一筒——首領的弱點（打他傷害 +25%）、暗路、披蓑獸今天在哪`],
-    ['放鴉', '自己人找養鴉的老鷂領一隻鴉：看一張圖今天的天候與大事；或用密寫藥水寫信，遠端回報傳聞、異象調查。放一次歇六小時，鷹骨哨叫回來'],
+    ['放鴉', '自己人找養鴉的老鷂領一隻鴉：看一張圖今天的天候與大事；或用密寫藥水寫信，遠端回報傳聞、異象調查。放一次歇 6 小時，鷹骨哨叫回來'],
     ['異象調查', '鴉首派三件：青羽落地、鴉樁的夜客、紅霧上走路的人。崑崙丘與三危兩頭跑；最後一件別信表面'],
     ['三青鳥', '中峰山腰的巢下有供台：供一份崖蜜、崖蜜糕、曬日餅或破曉軍糧，隔天來看回禮。巢邊的青羽拾不得：會被趕下山兩天'],
     ['大風', '風大的時候吊橋過不去（看橋頭的風鈴竿）：等風小，或往東走石樑繞'],

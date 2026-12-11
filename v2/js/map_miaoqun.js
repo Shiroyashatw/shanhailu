@@ -202,7 +202,7 @@ LW_FAC.unshift([/祀社|廟祝|上香/, { c: ['#d8d4c8', '#a8a49a', '#e8e4da'], 
 { const L0 = fzLodge; fzLodge = function (e) {
   if (e.def !== 'ds_tea') return L0(e);
   const no = lawRefuse(e); if (no) { log(no, 'npc'); return false; }
-  const c = lodgeCost(DEF[e.def].lodge); if (P.gold < c) { log('銀兩不足。', 'bad'); return false; }
+  const c = lodgeCost(DEF[e.def].lodge); if (P.gold < c) { log('銀兩不夠。', 'bad'); return false; }
   P.gold -= c; log(`你付了 ${c} 兩。驛舍的通鋪上鋪著乾草，窗外的雨聲沒停過。`, 'sys'); sleepUntilMorning({ bunk: 1 }); return true;
 }; }
 
@@ -426,7 +426,7 @@ function dsDetour(e) {
 { const EA0 = exitAsk; exitAsk = function (x, y) {
   const e = exitAt(x, y); if (!e || !dsTollExit(e)) return EA0(x, y);
   const T = MAPS[e.to], c = dsTollCost();
-  UI.choice(`往${T.name}`, `${exitDesc(e)}約 ${e.hours} 個時辰，帶夠乾糧。灰礦坡稅卡：每人 ${DSC.toll} 兩，貨物十抽其二，這回要 ${c} 兩。`, [
+  UI.choice(`往${T.name}`, `${exitDesc(e)}約 ${e.hours} 小時，帶夠乾糧。灰礦坡稅卡：每人 ${DSC.toll} 兩，貨物十抽其二，這回要 ${c} 兩。`, [
     [P.gold >= c ? `交稅過卡・動身（${c} 兩・約 ${e.hours} 小時）` : `交稅過卡（要 ${c} 兩，不夠）`, P.gold >= c ? () => { P.gold -= c; log(`你在稅卡交了 ${c} 兩。`, 'sys'); exitGo(e); } : null],
     [`繞小路（不交稅・約 ${e.hours + DSC.detour} 小時・有劫匪）`, () => dsDetour(e)]]);
 }; }
@@ -507,7 +507,7 @@ function buildMiaoqun() {
     rect(5, 35, 20, 38, (x, y) => gset(x, y, G.PATH));
     wide(9, 36, O.DS_TEASHED); put(12, 37, O.BENCH); put(7, 37, O.BENCH);
     put(15, 35, O.MT_STABLE); put(16, 35, O.WIDE); put(17, 35, O.WIDE); put(19, 37, O.HAY); put(14, 37, O.TROUGH);
-    sign(3, 38, '「東山驛」\n西：灰窯原（過灰礦坡稅卡，約十二個時辰）\n南：竹山村、東山祭品坊\n東：廢廟群、祀社總壇；再東是護廟哨、山道口\n—— 乘黃鏢局'); }
+    sign(3, 38, '「東山驛」\n西：灰窯原（過灰礦坡稅卡，約 12 小時）\n南：竹山村、東山祭品坊\n東：廢廟群、祀社總壇；再東是護廟哨、山道口\n—— 乘黃鏢局'); }
   // 竹山村：四戶（床、灶、竹簍）、井、竹器攤；外圍一圈竹林
   { const house = (h) => { const [x, y] = DS_HOUSES[h]; rect(x, y, x + 6, y + 4, (a, b) => { gset(a, b, G.WOOD); put(a, b, a === x || a === x + 6 || b === y || b === y + 4 ? O.WALL_H : 0); }); put(x + 3, y > 60 ? y : y + 4, 0); };   // 街北的兩戶門朝南、街南的朝北
     for (const h in DS_HOUSES) { house(h); const at = (dx, dy, o) => put(...dsIn(h, dx, dy), o); at(1, 1, O.BED); at(5, 1, O.BED); at(5, 3, O.STOVE); at(1, 3, O.BARREL); }
@@ -576,17 +576,17 @@ function dsWildRoad() {
   for (let x = 97; x < MW; x++) for (const y of [DS_WILD_Y, DS_WILD_Y + 1]) { const k = K(x, y); if (NODE_AT[k] || (OB[k] && !nat(OB[k]))) continue; OB[k] = 0; if (GR[k] !== G.WATER) GR[k] = G.PATH; ROAD[k] = 1; }
   const Y = DS_WILD_Y; for (const [x, y] of [[104, Y - 2], [105, Y - 2], [104, Y + 3], [102, Y - 1]]) { const k = K(x, y); if (OB[k] && nat(OB[k])) OB[k] = 0; }
   OB[K(104, Y - 2)] = O.DS_TOLL; OB[K(105, Y - 2)] = O.WIDE; OB[K(104, Y + 3)] = O.DS_BOOTH;
-  OB[K(102, Y - 1)] = O.SIGN; SIGNS[K(102, Y - 1)] = '「灰礦坡稅卡」\n往東：東山官道，到東山驛約十二個時辰。帶夠乾糧。\n過卡每人三兩，貨物十抽其二。\n東段官道斷了兩年，今春修通。\n—— 白虎軍';
+  OB[K(102, Y - 1)] = O.SIGN; SIGNS[K(102, Y - 1)] = '「灰礦坡稅卡」\n往東：東山官道，到東山驛約 12 小時。帶夠乾糧。\n過卡每人三兩，貨物十抽其二。\n東段官道斷了兩年，今春修通。\n—— 白虎軍';
   OB[K(MW - 1, DS_WILD_Y)] = O.EXIT;
 }
 { const B0 = buildWorld; buildWorld = function () { const r = B0.apply(this, arguments); dsWildRoad(); return r; }; }   // 開局直接叫 buildWorld
 { const W0 = MAPS.wild.build; MAPS.wild.build = function () { const r = W0.apply(this, arguments); dsWildRoad(); return r; }; }   // 換回灰窯（不重設 buildWorld：別的檔已經包過 MAPS.wild.build）
 
 /* ---------- 說明頁 ---------- */
-HELP_CAT['東山・廢廟群'] = 2; HELP_LEAD['東山・廢廟群'] = '灰窯原往東十二個時辰的山裡：六座荒廟、祀社總壇、竹山村。每月一位神，對了月份上香有庇佑。';
+HELP_CAT['東山・廢廟群'] = 2; HELP_LEAD['東山・廢廟群'] = '灰窯原往東 12 小時的山裡：六座荒廟、祀社總壇、竹山村。每月一位神，對了月份上香有庇佑。';
 { const HP0 = helpPages; helpPages = function () {
   const p = HP0(); p.push(['東山・廢廟群', kv([
-    ['怎麼去', `灰窯鎮南門外往沼地的路，到岔口往東走到東緣的灰礦坡稅卡，約 12 個時辰。稅卡：每人 ${DSC.toll} 兩、貨物十抽其二；不交就繞小路，多 ${DSC.detour} 個時辰，常有劫匪`],
+    ['怎麼去', `灰窯鎮南門外往沼地的路，到岔口往東走到東緣的灰礦坡稅卡，約 12 小時。稅卡：每人 ${DSC.toll} 兩、貨物十抽其二；不交就繞小路，多 ${DSC.detour} 小時，常有劫匪`],
     ['東山驛', `西緣第一站。茶棚喝茶、小睡；老闆娘的驛舍通鋪 ${DSC.lodge} 兩`],
     ['竹山村', '西南的竹林裡。竹器攤賣竹箭、箭竹；村婦賣祭餅、神牌。林子邊能砍箭竹'],
     ['祭品坊', `做線香的作坊。香師賣線香、香草，${DSC.learn} 兩教你做香：香案上用香草 2、箭竹 1 做兩支東山線香；做滿五回會做沉山香`],

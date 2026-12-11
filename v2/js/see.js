@@ -195,7 +195,7 @@ function seeHelpHTML() {
   return kv([['紅圈', '會主動攻擊你：野獸、流寇、拒捕或死罪時的差役。細圈＝還沒發現你（可以繞開、偷襲）；粗圈閃、頭上紅「！」＝已經盯上你'],
     ['黃圈', '有條件才上前：身上有案時的差役（盤查、罰金、拿人）、背著麻布袋時的差役與兵、坐著的巫祝（惹了才動手）'],
     ['名牌', '人腳下一直寫著名字，走近才多一行身分；叫不出名字的路人只在面前、滑鼠指著時才掛。按住 Alt 看畫面上所有人（連牲畜）的名牌'],
-    ['小地圖', `看過、今天還能挖的礦是小色點（<b style="color:${ORE_PAL.fe.dot}">鐵</b> <b style="color:${ORE_PAL.cu.dot}">銅</b> <b style="color:${ORE_PAL.xs.dot}">玄石</b>）；礦頭上的鎬子＝撞上去挖，灰的是沒帶礦鎬。建築標用途：${legend}。滑鼠停上去看全名，點一下開大地圖`]])
+    ['小地圖', `看過、今天還能挖的礦是小色點（<b style="color:${ORE_PAL.fe.dot}">鐵</b> <b style="color:${ORE_PAL.cu.dot}">銅</b> <b style="color:${ORE_PAL.xs.dot}">玄石</b>）；礦頭上的鎬子＝撞兩下就挖，灰的是沒帶礦鎬。建築標用途：${legend}。滑鼠停上去看全名，點一下開大地圖`]])
     + `<div class="gopts">${SEE_OPT.map((t, i) => `<button class="opt${i === o ? ' on' : ''}" type="button" data-act="seetag" data-arg="${i}"><span>名牌：${t}</span></button>`).join('')}</div>`;
 }
 { const HP0 = helpPages; helpPages = function () { const p = HP0(); p.push(['看人與地圖', seeHelpHTML()]); return p; }; }

@@ -46,7 +46,7 @@ const washFee = (it) => Math.ceil(itemValue(it) * it.n * WASH.w);
 function washIn(idx) {
   const it = P.inv[idx], b = blk(); if (!it || !it.st) return '';
   if (b.wash.length >= WASH.slots) return `洗貨最多 ${WASH.slots} 筆。`;
-  const fee = washFee(it); if (P.gold < fee) return '銀兩不足。';
+  const fee = washFee(it); if (P.gold < fee) return '銀兩不夠。';
   const wd = SHL_TIME.wdayOf(S.t); P.gold -= fee; S.cash.heitan_0 = shopCash('heitan_0') + fee;
   b.wash.push(Object.assign({ id: it.id, n: it.n, q: it.q, ready: wd + WASH.days, exp: wd + WASH.exp }, it.lk && { lk: it.lk }, ixOf(it)));
   removeItem(idx, it.n); log(`交給攤主洗${ITEMS[it.id].n}，付了 ${fee} 兩。`, 'crime'); lawDeed('wash', false); UI.refresh(); return '';

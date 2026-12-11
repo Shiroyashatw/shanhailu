@@ -539,7 +539,7 @@ function interactKey() {
   if (c.length) { PICKDIR = 1; return log('身邊不只一樣東西：按方向鍵選哪一邊，Esc 取消。'); }
   const fx = P.x + f[0], fy = P.y + f[1];
   if (inb(fx, fy) && S.gitems.some(g => g.x === fx && g.y === fy) && !entAt(fx, fy) && passable(fx, fy)) { if (tryMove(f[0], f[1], false) && P.x === fx && P.y === fy && !ACT && !S.over && !S.arrest) pickup(); return; }
-  return touchable(f, 1) ? bumpDir(f) : log('身邊沒有可以互動的東西。');
+  return touchable(f, 1) ? bumpDir(f) : log('身邊沒有可以按 F 的東西。');
 }
 // 包一層 UI.refresh：頭上按鈕裡的數字（銀兩、成功率）跟著變
 { const r0 = UI.refresh; UI.refresh = () => { r0(); if (HEAD && HEAD.kind === 'ent') headRender(); }; }

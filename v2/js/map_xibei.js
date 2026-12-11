@@ -126,7 +126,7 @@ function xbBoil(e, go) {
   if (!go) return actRing(B.mins, '熬鹽', () => xbBoil(e, 1));
   if (!passTime(B.mins, { fat: B.fat })) { if (!S.over && !S.arrest) log('你被打斷了，這趟工沒做完，鹽頭不給錢。', 'bad'); return; }
   xbSt().boil = day(); P.gold += B.pay;
-  log(`你在鍋邊添了兩個時辰的柴、攪了兩個時辰的滷，眼睛被白汽燻得直流淚。鹽頭數了 ${B.pay} 兩給你。`, 'good');
+  log(`你在鍋邊添了 2 小時的柴、攪了 2 小時的滷，眼睛被白汽燻得直流淚。鹽頭數了 ${B.pay} 兩給你。`, 'good');
   if (e && !e.dead) say(e, '手腳挺俐落。明天還來？');
   UI.refresh();
 }
@@ -166,7 +166,7 @@ Object.assign(ODEF[O.XB_REMAINS], {
       log(`你掀開鏽死的甲片，摸到了${got.join('、')}。`, 'good'); UI.float(x, y, got.join('・'), '#e8c890'); UI.refresh();
     });
   },
-  hint(k) { const done = S.xb && S.xb.ruin[k]; return xbHint('翻找', done ? '翻過了' : '', '半個時辰', done); }
+  hint(k) { const done = S.xb && S.xb.ruin[k]; return xbHint('翻找', done ? '翻過了' : '', '半小時', done); }
 });
 // 還沒翻過的遺骸：跟採集點一樣閃星、描黃邊
 { const CG0 = canGather; canGather = function (k) { if (OB[k] === O.XB_REMAINS && CUR_MAP === 'xibei') return !(S.xb && S.xb.ruin[k]); return CG0(k); }; }
@@ -309,7 +309,7 @@ function buildXibei() {
   for (const [x, y] of [[87, 18], [92, 12], [97, 21], [102, 14], [95, 23]]) put(x, y, O.XB_REMAINS, S && S.xb && S.xb.ruin[K(x, y)] ? 1 : 0);
   for (const [x, y] of [[89, 22], [98, 11], [103, 19]]) put(x, y, O.RUBBLE);
   // 路牌
-  sign(53, 76, '「鎮西北郊」\n南：回鎮西城北門（約一個時辰）\n路東：枯柳村　路西往北：鹽井村\n再往北：北坡劫道口、北口關\n東北：遠征軍舊營\n—— 白虎軍');
+  sign(53, 76, '「鎮西北郊」\n南：回鎮西城北門（約 1 小時）\n路東：枯柳村　路西往北：鹽井村\n再往北：北坡劫道口、北口關\n東北：遠征軍舊營\n—— 白虎軍');
   sign(60, 60, '「枯柳村」\n雜糧、借宿');
   sign(53, 40, '「鹽井村」\n粗鹽、借宿；鍋邊缺人手');
   sign(59, 30, '「往遠征軍舊營」');
@@ -349,11 +349,11 @@ MAPS.xibei = {
 /* ---------- 說明 ---------- */
 { const HP0 = helpPages; helpPages = function () {
   const p = HP0();
-  p.push(['鎮西北郊', kv([['怎麼去', `鎮西城北門出去，約 ${XB.hours} 個時辰。一條土路從南走到北口關`],
+  p.push(['鎮西北郊', kv([['怎麼去', `鎮西城北門出去，約 ${XB.hours} 小時。一條土路從南走到北口關`],
     ['枯柳村', `路東。柳下雜糧攤賣乾餅、醃菜、野菜、柴、火折；村婦那裡借宿 ${XB.lodge} 兩（通鋪）。村民白天下東邊的乾田，傍晚回屋`],
     ['鹽井村', `路西。井邊鹽攤的粗鹽 3 兩，全區最便宜；老鹽戶的通鋪 ${XB.lodge} 兩。找鹽頭「幫忙熬鹽」：${XB.boil.from}–${XB.boil.to} 點開工，${XB.boil.mins / 60} 小時，工錢 ${XB.boil.pay} 兩，一天一次`],
     ['北坡劫道口', `路從兩道土坡中間擠過去，東坡的瞭望台上有窮奇寨的人盯著。走進去三成會被伏擊（兩三個嘍囉從坡上衝下來）；巡路的白虎兵在 ${XB.ambR} 格內時他們不敢下來。白虎兵白天沿路巡兩趟`],
-    ['遠征軍舊營', '東北角，從路上往東的岔路進去。看營碑記一條見聞；披甲的遺骸翻一具半個時辰，給軍牌、偶爾一把舊兵器，翻過就沒了'],
+    ['遠征軍舊營', '東北角，從路上往東的岔路進去。看營碑記一條見聞；披甲的遺骸翻一具半小時，給軍牌、偶爾一把舊兵器，翻過就沒了'],
     ['北口關', '北緣的關門封死了。守關的兵只說北邊不通'],
     ['路上', '路上偶爾有窮奇嘍囉攔路，泥塘邊有瘴蟾的蟾跡']])]);
   return p;

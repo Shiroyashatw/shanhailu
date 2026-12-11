@@ -145,7 +145,7 @@ function trackRead(i) {
   const e = S.ents.filter(x => !x.dead && x.lair === i).sort((a, b) => mdist(a, P) - mdist(b, P))[0];
   if (!e) return '\n（辨痕：痕跡是昨天的，這一帶今天沒有牠們。）';
   const d = mdist(e, P), h = Math.max(1, Math.round(d / 60)), dir = COMPASS[(Math.round(Math.atan2(e.y - P.y, e.x - P.x) / (Math.PI / 4)) + 8) % 8];
-  return `\n（辨痕：往${dir}邊去的，${d <= 8 ? '還是新的，牠就在附近' : `留下約 ${h} 個時辰`}。）`;
+  return `\n（辨痕：往${dir}邊去的，${d <= 8 ? '還是新的，牠就在附近' : `留下約 ${h} 小時`}。）`;
 }
 function trackLair(i, go) {
   if (!go) return actRing(60, '追蹤', () => trackLair(i, 1));

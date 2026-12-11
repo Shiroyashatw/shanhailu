@@ -388,7 +388,7 @@ function zxWait() {
   actRing(Math.min(m, 30), '等天亮', () => { passTime(m, {}); if (S.over) return; zxGateSync(); log('天邊泛白，城門吱呀一聲開了。', 'sys'); UI.refresh(); });
 }
 function zxBribe(x, y, inside) {
-  if (P.gold < ZX.bribe) return log('銀兩不足。', 'bad');
+  if (P.gold < ZX.bribe) return log('銀兩不夠。', 'bad');
   P.gold -= ZX.bribe; if (!inside) zxS().paid = day();
   const to = x === 89 ? [inside ? 91 : 88, y] : y === 73 ? [x, inside ? 75 : 72] : [x, inside ? 3 : 6];
   P.x = to[0]; P.y = to[1]; P._path = null; unstick(); endTurn(5);
@@ -546,7 +546,7 @@ const ZX_ASK = ['「南門出去一個時辰就是瘴口村，再往南是瘴澤
     if (d.zxRest) { const r = o.find(x => x.act === 'room'); if (r) { r.extra = lodgeCost(d.zxRest) + ' 兩' + (d.zxInn === 'jiao' ? '・草鋪' : ''); if (d.zxInn === 'jiao') r.label = '借宿一晚'; } }
     if (d.zxJoin) add.push({ act: 'zx_join', label: '入會', extra: '問問怎麼入' });
     if (d.zxAsk) add.push({ act: 'zx_ask', label: '打聽', extra: '問路' });
-    if (d.zxHeal) add.push({ act: 'zx_heal', label: '治傷', extra: `${ZX.heal} 兩・一個時辰・生命回滿`, dis: P.gold < ZX.heal });
+    if (d.zxHeal) add.push({ act: 'zx_heal', label: '治傷', extra: `${ZX.heal} 兩・1 小時・生命回滿`, dis: P.gold < ZX.heal });
     if (d.zxZhou) { const z = zxZhouNow(); add.push({ act: 'zx_zhou', label: '領粥', extra: z < 0 ? '清晨 6 點、傍晚 5 點施粥' : zxS().zhou === z ? '這一頓領過了' : `一碗・飽食 +${ZX.gruel}`, dis: z < 0 || zxS().zhou === z }); }
     if (d.zxFu) add.push({ act: 'zx_fu', label: '懸賞', extra: '將軍府的懸賞榜' });
     if (d.zxToll && zxS().paid !== day()) add.push({ act: 'zx_pay', label: '交過路費', extra: `${ZX.toll} 兩`, dis: P.gold < ZX.toll });

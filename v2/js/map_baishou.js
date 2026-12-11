@@ -88,7 +88,7 @@ function bs3Merge(k) {
   const s = sflSt('baishou'); s.made++; s.pet = k;
   const h = mkNpc(DEF['bs3_pet_' + k]); h.lvl = R0.lvl; h.mhp = h.hp = R0.hp; h.bs3 = k; placeNear(h, P.x, P.y); h.follow = 1; S.ents.push(h);
   facRep('heshou', 2, '合了一頭獸'); lawDeed('sfl_dirty', false);
-  log(`門主在合獸台上忙了兩個時辰。${R0.n}站了起來，嗅了嗅你，跟在你腳邊。（${R0.note}）`, 'crime'); UI.refresh();
+  log(`門主在合獸台上忙了 2 小時。${R0.n}站了起來，嗅了嗅你，跟在你腳邊。（${R0.note}）`, 'crime'); UI.refresh();
   return '「牠認你了。別讓牠餓著。」';
 }
 // 牠的本事：咬了帶血、帶毒、偶爾頂翻（兩倍傷害）

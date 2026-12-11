@@ -98,7 +98,7 @@ const BTN = {
   help: ['ask', '說明', '操作與遊戲說明。'],
   wait: ['glass', '等待', '原地等一會兒（一手）。'],
   rest: ['ui_fire', '休息', '鎮外露宿、生火；屋裡睡覺。'],
-  explore: ['lens', '探查', '在野外地點花一小時四處翻找。'],
+  explore: ['lens', '探查', '在野外地點花 1 小時四處翻找。'],
   stance: ['blade', '動武', '拔出兵器準備動手；再按一次收起。動武中鈕是紅的。']
 };
 const BTN_KEY = { yield: '', mount: 'V', inv: 'I', char: 'C', help: 'H', wait: '空白', rest: 'R', explore: 'E', stance: 'Q' };

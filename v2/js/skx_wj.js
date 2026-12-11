@@ -51,7 +51,7 @@ const XZ_LUCK = (kind, n, hint) => ({ kind, n, hint });
 skHow('jiao', '用〈趕一程〉趕路');
 skDef({ id: 'jiao_zou', prof: 'jiao', lv: 15, n: '走慣了', ic: 'sk_boot', d: '泥路、雪地、涉水、大風雨這些地方的腳程懲罰 −30%。' });
 skDef({ id: 'jiao_gan', prof: 'jiao', lv: 20, kind: 'act', use: 'field', tgt: 'self', n: '趕一程', ic: 'sk_wind',
-  d: '在技能列上按：半個時辰內腳程 +30%，時候到了疲累 +8。一個時辰一次。', can: () => xzGanWhy(), run: () => xzGan() });
+  d: '在技能列上按：半小時內腳程 +30%，時候到了疲累 +8。1 小時一次。', can: () => xzGanWhy(), run: () => xzGan() });
 skDef({ id: 'jiao_jin', prof: 'jiao', lv: 35, n: '認近路', ic: 'sk_map', d: '進出過三次的圖，在野外趕路快一成（時間 ×0.9）。' });
 skDef({ id: 'jiao_ji', prof: 'jiao', lv: 40, way: 'teach', n: '疾行', ic: 'sk_boot', d: '身上不沉重（負重七成半以下）時，腳程 +10%。',
   teach: [{ who: 'coach_yz', fee: 20, why: () => (xzS().coach >= 5 ? '' : `要搭過五趟乘黃車（${xzS().coach}／5）`) }] });
@@ -163,7 +163,7 @@ function xzGanWhy() { const x = xzS(); if (x.gan > S.t) return `還在趕（到 
 function xzGan() {
   const w = xzGanWhy(); if (w) return log(w, 'bad');
   const x = xzS(); x.gan = S.t + XZ.GAN.mins; x.ganCd = S.t + XZ.GAN.cd; gainProf('jiao', 2);
-  log(`你緊了緊綁腿，加快腳步。半個時辰內腳程 +${Math.round((XZ.GAN.spd - 1) * 100)}%，之後會累一點（疲累 +${XZ.GAN.fat}）。`, 'good'); UI.float(P.x, P.y, '趕一程', '#8fd07f'); UI.refresh();
+  log(`你緊了緊綁腿，加快腳步。半小時內腳程 +${Math.round((XZ.GAN.spd - 1) * 100)}%，之後會累一點（疲累 +${XZ.GAN.fat}）。`, 'good'); UI.float(P.x, P.y, '趕一程', '#8fd07f'); UI.refresh();
 }
 // 腳程倍率（> 1 才會比平常快）：疾行、趕一程、認近路
 function xzSpeed() {
@@ -610,7 +610,7 @@ function xzTaoTalk(e) {
 // 耳目：客棧掌櫃那裡安排
 function xzEarSet(e) {
   const T = townHere(); if (!T || !hasSk('tan_er')) return '';
-  if (P.gold < XZ.EAR.fee) return log('銀兩不足。', 'bad'), '銀兩不足。';
+  if (P.gold < XZ.EAR.fee) return log('銀兩不夠。', 'bad'), '銀兩不夠。';
   P.gold -= XZ.EAR.fee; const x = xzS(), same = x.ear && x.ear.town === T.id && x.ear.until >= day();
   x.ear = { town: T.id, n: T.name, until: (same ? x.ear.until : day()) + XZ.EAR.days };
   const t = `${eName(e)}收了 ${XZ.EAR.fee} 兩，朝跑堂的努努嘴：「${T.name}的事，每天一早有人捎給你。」（到第 ${x.ear.until} 日）`;

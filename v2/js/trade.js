@@ -69,7 +69,7 @@ function buy(e, i, n) {
   const why = canTrade(e); if (why) return why;
   const sh = shopOf(e), st = S.shops[sh], s = st[i]; if (!s) return '';
   const p = buyPrice(e, s.id, s.q), k = Math.min(n || 1, s.n, Math.floor(P.gold / p));
-  if (k <= 0) return '銀兩不足。';
+  if (k <= 0) return '銀兩不夠。';
   P.gold -= p * k; S.cash[sh] = shopCash(sh) + p * k; s.n -= k; if (s.n <= 0) st.splice(i, 1);
   addItem(s.id, k, 0, s.q); gainYi(p * k); patron(e); UI.refresh(); return '';
 }
@@ -96,14 +96,14 @@ function sell(e, idx, n) {
 function rentRoom(e) {
   const no = lawRefuse(e); if (no) { log(no, 'npc'); return false; }
   const c = lodgeCost(INN.rest);
-  if (P.gold < c) { log('銀兩不足。', 'bad'); return false; }
+  if (P.gold < c) { log('銀兩不夠。', 'bad'); return false; }
   const sh = tillOf(e); P.gold -= c; S.cash[sh] = shopCash(sh) + c; P.room = S.t + 1440; P.x = innOf().pos[0]; P.y = innOf().pos[1];   // 這個鎮客棧的客房（game.js innOf）
   log(`你付了 ${c} 兩，走進客房倒頭就睡。`, 'sys'); sleepUntilMorning();
   P.room = S.t - S.t % 1440 + 720 + (S.t % 1440 >= 720 ? 1440 : 0);   // 房間留到起床後的第一個中午（原本付錢起算 24 小時，白天住只睡 8 小時、醒來沒多久就退房），期間可以回房再睡
   return true;
 }
 function innSoup(e) {
-  if (P.gold < INN.soup) return log('銀兩不足。', 'bad');
+  if (P.gold < INN.soup) return log('銀兩不夠。', 'bad');
   const f = SHL_DATA.TIME.SOUP.food;
   const sh = tillOf(e); P.gold -= INN.soup; S.cash[sh] = shopCash(sh) + INN.soup; P.sat = Math.min(100, P.sat + f);
   log(`喝了碗熱湯，飽食 +${f}。`, 'good'); endTurn(30);

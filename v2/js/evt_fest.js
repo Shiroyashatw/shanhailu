@@ -184,7 +184,7 @@ function tnSubmit(i) {
   const c = tnNow(), it = P.inv[i]; if (!c || tnStage(c) !== 'notice' || c.mine || !it) return '';
   const q = tnQual('forge'); if (!q.ok && q.door !== 'item') return q.why;
   if ((!q.ok || TNT.qual.forge.place) && gIdx(gradeOf(it)) < gIdx(TNT.qual.forge.item)) return TNT.qual.forge.item === 'rare' ? TNS.dueRare : TNS.dueBlue;
-  const fee = tnFee('forge', q); if (P.gold < fee) return '銀兩不足。';
+  const fee = tnFee('forge', q); if (P.gold < fee) return '銀兩不夠。';
   P.gold -= fee; const m = tnMadeOf(it, c.D); tnX().made.splice(m, 1);
   c.mine = Object.assign({}, it, { n: 1 }); delete c.mine.n; removeItem(i, 1);
   const t = fill(TNS.forgeDone, { name: itemName(c.mine) }); log(t, 'good'); save(); return t;
@@ -336,7 +336,7 @@ function tnFightTick() {
   const inR = tnInRing(P.x, P.y, f.ring);
   if (!f.on) {
     if (inR) { f.on = 1; e.aw = 1; e.seen = S.t; log(`你走進白灰圈，${f.n}抱拳。開打！生命掉到兩成就輸，走出圈算認輸。`, 'bad'); say(e, '「請！」', { ms: 1400 }); tnCrowd('start'); }
-    else if (S.t - f.t0 > TN.wait && f.kind !== 'chal') { log('主持等了一個時辰不見你進圈，判你棄權。', 'bad'); return tnFightDone(false); }
+    else if (S.t - f.t0 > TN.wait && f.kind !== 'chal') { log('主持等了 1 小時不見你進圈，判你棄權。', 'bad'); return tnFightDone(false); }
     return;
   }
   if (!inR) { log('你退出了白灰圈，算你認輸。', 'bad'); return tnFightDone(false); }

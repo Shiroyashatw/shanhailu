@@ -53,11 +53,11 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     }
     P.hp = maxHp(); ok(!S.over, '打怪打死了');
 
-    // 4. 冷：城裡比野外暖；屋裡挨著火盆回暖；山𤟤醒著颳風
+    // 4. 冷：城裡比野外暖；屋裡挨著火盆回暖；山揮醒著颳風
     peace(); go(20, 40); const wild0 = coldRate(); go(56, 45); const town0 = coldRate(); go(64, 17); const fire0 = coldRate();
     out.cold = [wild0, town0, fire0]; ok(wild0 - town0 >= 3 && fire0 <= ZB.brazier, '冷得不對 ' + out.cold);
     go(100, 52); const sh = spawnFoe('zb_shanhui', 102, 52); alertFoe(sh, false); const wind = coldRate(); sh.dead = 1; go(100, 60); const calm = coldRate();
-    ok(wind - calm === ZB.wind, '山𤟤沒颳風 ' + [wind, calm]);
+    ok(wind - calm === ZB.wind, '山揮沒颳風 ' + [wind, calm]);
 
     // 5. 城門：21:00 關；有腰牌走側門；內城、牆頭的門檻
     take('zb_yaopai'); take('zb_ling'); P.room = 0;

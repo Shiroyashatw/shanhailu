@@ -115,7 +115,7 @@ Object.assign(ODEF[O.FL_SALTLOAD], {
   use() {
     if (!flOn('kaicheng')) return UI.info('鹽擔', ODEF[O.FL_SALTLOAD].t);
     if (flDid('fl_carry')) return log('鹽你今天已經幫著挑過了。');
-    actRing(FLC.carry, '挑鹽', () => { passTime(FLC.carry, { safe: 1, fat: FLC.fat }); if (S.over) return; flMark('fl_carry'); P.gold += FLC.pay; log(`你挑著鹽擔在鹽堆與秤台之間來回了兩個時辰，肩膀磨紅了。過秤的數了 ${FLC.pay} 兩給你。`, 'good'); UI.refresh(); });
+    actRing(FLC.carry, '挑鹽', () => { passTime(FLC.carry, { safe: 1, fat: FLC.fat }); if (S.over) return; flMark('fl_carry'); P.gold += FLC.pay; log(`你挑著鹽擔在鹽堆與秤台之間來回了 2 小時，肩膀磨紅了。過秤的數了 ${FLC.pay} 兩給你。`, 'good'); UI.refresh(); });
   },
   hint() { const on = flOn('kaicheng'), did = on && flDid('fl_carry'); return { how: '撞上去', act: '挑鹽', t: '2 小時', st: did ? '今天挑過了' : on ? `工錢 ${FLC.pay} 兩` : '', off: !on || did }; }
 });
@@ -151,7 +151,7 @@ function flPray() {
     const s = flS(); s.rainY = flYear(S.t); addQi(-FLQ.qi);
     const ok = window.FL_RAIN !== undefined ? !!window.FL_RAIN : rnd() < flRainOdds();
     gainProf('zhufa', ok ? 3 : 1);
-    if (!ok) return log('你站上壇念了一個時辰的祝，氣都耗盡了。天上一絲雲也沒有，跪著的人一個一個散了。', 'bad');
+    if (!ok) return log('你站上壇念了 1 小時的祝，氣都耗盡了。天上一絲雲也沒有，跪著的人一個一個散了。', 'bad');
     s.rain = { until: S.t + FLQ.days * 1440 }; WXT = -1; flKuliuAff(FLQ.rain);
     log('祝念到一半，西邊起了雲。先是一滴，然後整片落下來——跪著的人抬起頭，張著嘴接雨。枯柳村的人會記你一輩子。', 'good');
     if (typeof ev2Chron === 'function') ev2Chron(`枯柳村祈雨那天，${P.name || '一個外地人'}站上壇念祝，求來了三天雨。`);
@@ -225,7 +225,7 @@ function flJiqi(kind) {
     passTime(60, { safe: 1 }); if (S.over) return; flMark('fl_jq'); facRep('dawn', FLJ.rep, '祭旗到場'); milLed('祭旗到場');
     log('百夫長把酒灑在旗杆下，全營齊喊三聲。你站在隊列裡，跟著舉刀。', 'good'); UI.refresh();
   });
-  if (kind === 'gold') { if (P.gold < FLJ.gold) return log('銀兩不足。', 'bad'); P.gold -= FLJ.gold; }
+  if (kind === 'gold') { if (P.gold < FLJ.gold) return log('銀兩不夠。', 'bad'); P.gold -= FLJ.gold; }
   else { if (countItem('ration') < FLJ.food) return log(needItem('ration') + `（要 ${FLJ.food} 份）。`, 'bad'); takeItems('ration', FLJ.food); }
   flMark('fl_jq'); facRep('dawn', kind === 'gold' ? 2 : 1, '祭旗捐輸'); log(`你把${kind === 'gold' ? ` ${FLJ.gold} 兩` : ` ${FLJ.food} 份乾糧`}放上祭桌，軍需官在冊子上記了你的名字。`, 'good'); UI.refresh();
 }

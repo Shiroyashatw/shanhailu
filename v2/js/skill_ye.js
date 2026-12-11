@@ -27,7 +27,7 @@ skPk('bo', 75, 'bo_75', '取內丹', '快四成半；取得出內丹（異獸必
 
 // ── 野營 ying ──
 skHow('ying', '生火'); skHow('ying', '露宿'); skHow('ying', '看天色');
-skPk('ying', 10, 'ying_drill', '鑽木', '沒有火折子也能鑽木取火（多花半個時辰）。');   // 原本藏在 camp.js（CAMP.LIGHT.drillLv）
+skPk('ying', 10, 'ying_drill', '鑽木', '沒有火折子也能鑽木取火（多花半小時）。');   // 原本藏在 camp.js（CAMP.LIGHT.drillLv）
 skPk('ying', 25, 'ying_watch', '警醒', '露宿夜警機率 −40%；露宿不容易生病；傍晚看得出明天的天。');
 skPk('ying', 50, 'ying_sleep', '睡得踏實', '露宿回復 +25%；看得出風級與大變天的前兆。');
 

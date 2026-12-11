@@ -107,7 +107,7 @@ EVIL.hs = {
   jobs: {
     hs_run: { n: '押暗貨', ic: 'salt', min: 0, w: 3, how: `入夜到鹽驢棚找鹽頭領 ${HSC.RUN.n} 件封貨，背到後巷交給我。走東門要過稅卡；走私鹽道，夜裡可能撞上緝私的兵。`,
       pay: () => { P.gold += HSC.RUN.silver; const s = hsS(); if (++s.run >= HSC.RUN.streak && !evS().feat['hs:run3']) evFeat('hs:run3'); return `「貨齊了。${HSC.RUN.silver} 兩。」`; } },
-    hs_watch: { n: '盯稅卡', ic: 'ui_explore', min: 0, w: 2, how: '東門外北邊有一堆塌下來的土，蹲在後面盯稅卡三個時辰，記下換哨的時刻。兵看過來就縮回去。',
+    hs_watch: { n: '盯稅卡', ic: 'ui_explore', min: 0, w: 2, how: '東門外北邊有一堆塌下來的土，蹲在後面盯稅卡 3 小時，記下換哨的時刻。兵看過來就縮回去。',
       pay: () => { P.gold += HSC.WATCH.silver; return `「好。這兩天鬼市睡得安穩些。${HSC.WATCH.silver} 兩。」`; } },
     hs_wash: { n: '洗貨', ic: 'dregs', min: 0, w: 2, how: '這包貨的記號洗掉了，送到官道驛站的天星騾車，交給馬六。', take: () => hsGive('hs_bundle'),
       pay: () => { P.gold += HSC.WASH.silver; return `「馬六收了？${HSC.WASH.silver} 兩跑腿錢。」`; } },
@@ -491,7 +491,7 @@ function hsPanelHTML() {
   p.splice(i < 0 ? p.length : i + 1, 0, ['黑水盟', kv([['門路', `渡陰關後巷的鬼市（入夜才開）是黑水的地盤。在鬼市賣貨，成交原價每 ${HSC.REP_DIV} 兩記 1 點黑水聲望（一天最多 ${HSC.REP_DAY} 點，隔天清晨記）。去過鬼市、聲望 ${HSC.CONTACT} 以上，黑水牙郎頭上的「黑水…」就能入盟`],
     ['投名狀', `到鹽驢棚（東門外南邊、私鹽道出口的崖腳）領一個水封包，${Q.oath.days} 天內送回牙郎手上。封條斷了（在背包裡點它就能拆）牙郎一眼看出：投名狀作廢、黑水記仇`],
     ['三階', `${Q.ranks.join(' → ')}，門功就是黑水聲望：${Q.merit[1]} 點加押暗貨連 ${HSC.RUN.streak} 趟沒失手升${Q.ranks[1]}；${Q.merit[2]} 點、入盟滿 ${Q.days[2]} 天、疏通與收帳各辦成一趟升${Q.ranks[2]}`],
-    ['差事', `牙郎每天一件：押暗貨（鹽驢棚的 ${HSC.RUN.n} 件封貨背到後巷，${HSC.RUN.silver} 兩；失手賠 ${HSC.RUN.fail} 兩）、盯稅卡（東門外土堆後蹲三個時辰，之後兩天鬼市突查減半）、洗貨（送到驛站的天星騾車）；${Q.ranks[1]}多疏通（封包親手交給關樓的老卒，旁邊不能有兵）、收帳（找欠帳的人，你抽兩成）`],
+    ['差事', `牙郎每天一件：押暗貨（鹽驢棚的 ${HSC.RUN.n} 件封貨背到後巷，${HSC.RUN.silver} 兩；失手賠 ${HSC.RUN.fail} 兩）、盯稅卡（東門外土堆後蹲 3 小時，之後兩天鬼市突查減半）、洗貨（送到驛站的天星騾車）；${Q.ranks[1]}多疏通（封包親手交給關樓的老卒，旁邊不能有兵）、收帳（找欠帳的人，你抽兩成）`],
     ['水票', `${Q.ranks[1]}以上在牙郎那裡放帳：借 ${HSC.LOAN.amts.join('／')} 兩給鎮上的人，十日兩成利，盟裡抽利息三成，最多 ${HSC.LOAN.cap} 張。到期還不出的人見了你就躲。孩童、流浪討飯的人不借`],
     ['規矩', `${Q.rules.join('、')}。犯了除名，黑水的殺手入夜出城時找上門（敵意 ${HSC.SEAL_H}）。${Q.ranks[2]}管一截暗路，每日分成；付 ${HSC.PART} 兩散夥錢可以好聚好散。入盟之後破曉聲望到 ${HSC.DAWN_CAP} 為止；帶著封貨可以搭天星的騾車進關，被看穿天星聲望 ${HSC.STAR.rep}`]])]);
   return p;

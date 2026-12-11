@@ -15,7 +15,7 @@ const MIL = {
 };
 const MIL_OPS = {
   patrol: ['巡官道', '官道上三處巡點插著褪色的白旗：走過去，一處一處換上破曉的紅旗，回軍令牌交差。巡過的那天官道上劫道少些。'],
-  night: ['守夜', '夜裡（19:00 到 02:00 之間開始）站上指定的望樓，守四個時辰。有時候會有人摸上來。'],
+  night: ['守夜', '夜裡（19:00 到 02:00 之間開始）站上指定的望樓，守 4 小時。有時候會有人摸上來。'],
   convoy: ['押軍需', '一輛騾車從轅門出發，送到渡陰關關倉後巷的門口。你走在它旁邊它才走；路上可能被劫。'],
   tag: ['收屍還牌', '有個弟兄倒在外頭沒回來。到標出的地方（小地圖上的紅點）找到他，取下軍牌帶回來交。'],
   clear: ['清窟', '到亂葬古窯或沉淵祭窟（接令時指定）清一層：打掉一群怪，回來交差。兵卒以上才派。']
@@ -39,7 +39,7 @@ const baiName = () => (milF() === 'wl' ? DEF.np_ding.n : DEF.px_bai.n);
 const armyName = () => MIL_ARMY[milF() || 'dawn'];
 Object.assign(CHARGE, { mil_desert: { wang: MIL.DESERT_W } }); CHARGE_N.mil_desert = '逃兵';
 MARKS.jun = { n: '軍物', by: ['px_quarter'], c: 'steal' };
-ITEMS.mil_tag = { n: '弟兄的軍牌', t: 'quest', v: 0, w: 0, ic: ITEMS.dogtag ? ITEMS.dogtag.ic : 'dogtag' };
+ITEMS.mil_tag = { n: '弟兄的軍牌', t: 'quest', v: 0, w: 0, desc: '從倒在外頭的弟兄身上摘下的軍牌。帶回去交軍令，家裡才知道他的下落。', ic: ITEMS.dogtag ? ITEMS.dogtag.ic : 'dogtag' };
 
 /* ---------- 每一步（接在 tickPlayer 後面：哪張圖都算） ---------- */
 function milTick() {
@@ -206,7 +206,7 @@ function milMeal() {
 const bunkCost = () => (dawnIn() || repOf('dawn') >= 5 ? 0 : MIL.BUNK);
 function milBunk(at) {
   if (milS().awol !== null) return log('擅離中，先回營銷假。', 'bad');
-  const c = bunkCost(); if (P.gold < c) return log('銀兩不足。', 'bad');
+  const c = bunkCost(); if (P.gold < c) return log('銀兩不夠。', 'bad');
   const spot = [at].concat(MIL_MEDIC.mats).find(([x, y]) => !entAt(x, y));
   if (!spot) return log('鋪都睡滿了。', 'bad');
   P.gold -= c; headClose(); closePanel(); P.x = spot[0]; P.y = spot[1]; P._path = null;
@@ -217,14 +217,14 @@ function milBunk(at) {
 }
 function milDrill(x, y) {
   const D = MIL.DRILL;
-  if (P.gold < D.cost) return log(`操練一回 ${D.cost} 兩（教頭的工錢），銀兩不足。`, 'bad');
+  if (P.gold < D.cost) return log(`操練一回 ${D.cost} 兩（教頭的工錢），銀兩不夠。`, 'bad');
   const wt = weaponType(), name = PROF[wt] ? PROF[wt].name : '拳腳';
   if (profLv(wt) >= D.cap) return log(`你的${name}已經 ${profLv(wt)}，木人樁練不出什麼了——教頭只教得了底子（${D.cap} 以下）。`);
   MIL_DRILL = [x, y];
   actRing(D.h * 60, '操練', () => {
     MIL_DRILL = null; P.gold -= D.cost; passTime(D.h * 60, { safe: 1 }); if (S.over) return;
     P.fat = clamp(P.fat + D.fat, 0, 100); gainProf(wt, D.xp); facRep('dawn', D.rep, '操練');
-    log(`對著木人樁練了四個時辰的${name}，木屑落了一地。疲累 +${D.fat}。`, 'good'); UI.refresh();
+    log(`對著木人樁練了 4 小時的${name}，木屑落了一地。疲累 +${D.fat}。`, 'good'); UI.refresh();
   });
   if (ACT && !window.ACT_FAST) ACT.dur = 3200;
 }
@@ -237,13 +237,13 @@ SKILL_TECH.pozhen = { id: 'pozhen', name: SHL_DATA.SKILLS.pozhen.name, cost: SHL
   return r;
 }; }
 function milHeal() {
-  if (P.gold < MIL.HEAL) return log('銀兩不足。', 'bad');
+  if (P.gold < MIL.HEAL) return log('銀兩不夠。', 'bad');
   actRing(60, '包紮', () => { P.gold -= MIL.HEAL; passTime(60, { safe: 1 }); if (S.over) return; P.hp = maxHp(); if (typeof woundClear === 'function') woundClear(); log(`${DEF.np_wen.n}替你清了傷口、上藥包紮。生命回滿。`, 'good'); UI.refresh(); });
 }
 function milCleanse() {
   if (!(P.corrupt > 0)) return log(`${DEF.np_wen.n}：「你身上乾淨得很。」`, 'npc');
-  if (P.gold < MIL.CLEANSE) return log('銀兩不足。', 'bad');
-  actRing(120, '拔毒', () => { P.gold -= MIL.CLEANSE; passTime(120, { safe: 1 }); if (S.over) return; corruptAdd(-P.corrupt, `${DEF.np_wen.n}用藥爐熏了你兩個時辰`); UI.refresh(); });
+  if (P.gold < MIL.CLEANSE) return log('銀兩不夠。', 'bad');
+  actRing(120, '拔毒', () => { P.gold -= MIL.CLEANSE; passTime(120, { safe: 1 }); if (S.over) return; corruptAdd(-P.corrupt, `${DEF.np_wen.n}用藥爐熏了你 2 小時`); UI.refresh(); });
 }
 function milPay() { const X = milS(), n = X.owed; if (!n) return; X.owed = 0; P.gold += n; log(`${DEF.np_suanpan.n}撥了撥算盤，數給你 ${n} 兩軍餉。`, 'good'); UI.refresh(); }
 
@@ -289,7 +289,7 @@ function ordTake(op) {
 }
 function ordNote(o) {
   if (o.op === 'patrol') return `巡點：${PATROL_PTS.map(([x, y], i) => `${regionName(x, y).replace(/^官道西段・/, '')}${o.flags[i] ? '（巡過）' : ''}`).join('、')}。`;
-  if (o.op === 'night') return `守${['西北', '東北', '西南', '東南'][o.post]}望樓（站上哨兵旁邊那一格）。${o.seg ? `守了 ${o.seg}／${MIL.NIGHT.hours} 個時辰。` : ''}`;
+  if (o.op === 'night') return `守${['西北', '東北', '西南', '東南'][o.post]}望樓（站上哨兵旁邊那一格）。${o.seg ? `守了 ${o.seg}／${MIL.NIGHT.hours} 小時。` : ''}`;
   if (o.op === 'tag') { const [x, y] = FALLEN_PTS[o.at]; return o.got ? '軍牌拿到了，回軍令牌交。' : `他倒在${regionName(x, y).replace(/^官道西段・/, '')}一帶（${y > 40 ? '官道以南' : '官道以北'}）。`; }
   if (o.op === 'convoy') return '騾車在轅門內等你，跟著它往西南送到關倉後門。';
   if (o.op === 'clear') { const n = CLEAR_N[o.to] || '地城'; return o.ok ? `${n}清了一層，回營交差。` : `到${n}清一層（打掉一群）。`; }
@@ -328,7 +328,7 @@ Object.assign(ODEF[O.PFLAG], {
 Object.assign(ODEF[O.MFALLEN], {
   use() {
     const o = S.mil && S.mil.ord; if (!o || o.op !== 'tag') return UI.info('倒下的兵', '一個穿破曉軍服的兵，臉朝天倒著。');
-    actRing(MIL.TAG_H * 60, '找軍牌', () => { passTime(MIL.TAG_H * 60, { safe: 1 }); if (S.over) return; o.got = 1; addItem('mil_tag', 1); milMapSync(); log('翻找了一個時辰，在他甲片底下摸到一面軍牌。你替他合上眼。', 'good'); });
+    actRing(MIL.TAG_H * 60, '找軍牌', () => { passTime(MIL.TAG_H * 60, { safe: 1 }); if (S.over) return; o.got = 1; addItem('mil_tag', 1); milMapSync(); log('翻找了 1 小時，在他甲片底下摸到一面軍牌。你替他合上眼。', 'good'); });
   },
   hint() { return { how: '撞上去', act: '找軍牌', t: '1 小時', st: '', off: false }; }
 });
@@ -338,7 +338,7 @@ function nightWatch(o) {
   const seg = () => actRing(60, `守夜 ${o.seg + 1}/${MIL.NIGHT.hours}`, () => {
     passTime(60, { safe: 1 }); if (S.over) return; o.seg++;
     if (o.amb && o.seg === o.amb) return nightAmbush(o);
-    if (o.seg >= MIL.NIGHT.hours) { o.done = 1; log('四個時辰守滿了，天邊沒動靜。回軍令牌交差。', 'good'); return; }
+    if (o.seg >= MIL.NIGHT.hours) { o.done = 1; log('4 小時守滿了，天邊沒動靜。回軍令牌交差。', 'good'); return; }
     if (P.x === CAMP_TOWERS[o.post][2] && P.y === CAMP_TOWERS[o.post][1]) setTimeout(seg, window.ACT_FAST ? 0 : 120);
   });
   if (!o.seg) log('你上了望樓，接過哨兵手裡的燈。', 'sys');
@@ -478,7 +478,7 @@ function allyTurn(e) {
 }
 
 /* ---------- 物件 ---------- */
-Object.assign(ODEF[O.DUMMY], { use(x, y) { milDrill(x, y); }, hint() { const top = profLv(weaponType()) >= MIL.DRILL.cap; return { how: '撞上去', act: '操練', t: `${MIL.DRILL.h} 小時・${MIL.DRILL.cost} 兩`, st: top ? `練到 ${MIL.DRILL.cap} 就練不出什麼了` : P.gold < MIL.DRILL.cost ? '銀兩不足' : '', off: top || P.gold < MIL.DRILL.cost }; } });
+Object.assign(ODEF[O.DUMMY], { use(x, y) { milDrill(x, y); }, hint() { const top = profLv(weaponType()) >= MIL.DRILL.cap; return { how: '撞上去', act: '操練', t: `${MIL.DRILL.h} 小時・${MIL.DRILL.cost} 兩`, st: top ? `練到 ${MIL.DRILL.cap} 就練不出什麼了` : P.gold < MIL.DRILL.cost ? '銀兩不夠' : '', off: top || P.gold < MIL.DRILL.cost }; } });
 Object.assign(ODEF[O.CAULDRON], { use() { milMeal(); }, hint() { return { how: '撞上去', act: '排隊打飯', t: '半小時', st: !dawnIn() ? '在役的兵才有' : !mealOpen() ? '08:00、18:00 開飯' : '', off: !dawnIn() || !mealOpen() }; } });
 Object.assign(ODEF[O.ORDERS], { use() { milBoard(); }, hint() { return { how: '撞上去', act: '看軍令', t: '', st: '', off: false }; } });
 Object.assign(ODEF[O.MSTOVE], { use() { UI.info('藥爐', `泥爐上的藥罐咕嘟咕嘟地響。${DEF.np_wen.n}說這一罐是給傷兵的，別碰。`); }, hint() { return { how: '撞上去', act: '看', t: '', st: '', off: false }; } });

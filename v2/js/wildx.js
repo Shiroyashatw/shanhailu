@@ -575,7 +575,7 @@ function wjBoardPanel(bid) {
         const st = [['委託', esc(c.q ? c.q.title : v.title)], ['地點', WJ_NAME[WJ_SHOP[bid].loc]], ['報酬', `${v.pay || v.reward} 兩＋${wjGift(v.wjgift || v.gift)}`], ['好感', '+' + (v.fav || v.wjfav)]];
         if (need) st.push(['進度', need]);
         det = `<div class="dt-h"><img src="${ic(v)}" alt=""><b>${esc(c.q ? c.q.title : v.title)}</b><small>${{ collect: '收', wjfind: '找' }[v.kind]}${(c.q ? c.q.wjflag : c.sp.key === 'f') ? '・主打' : ''}</small></div>
-<div class="stats qst">${st.map(([a, b]) => `<div><span>${a}</span><b>${b}</b></div>`).join('')}</div><p class="note">${v.kind === 'collect' ? '帶齊了回這塊木牌交。' : `到${WJ_NAME[WJ_SHOP[bid].loc]}找地上可疑的痕跡，撞上去找一個小時（探幽檢定 ${wjPc(WJQ.find.chk)}）。`}</p>${acts.length ? `<div class="acts">${acts.join('')}</div>` : ''}`;
+<div class="stats qst">${st.map(([a, b]) => `<div><span>${a}</span><b>${b}</b></div>`).join('')}</div><p class="note">${v.kind === 'collect' ? '帶齊了回這塊木牌交。' : `到${WJ_NAME[WJ_SHOP[bid].loc]}找地上可疑的痕跡，撞上去找 1 小時（探幽檢定 ${wjPc(WJQ.find.chk)}）。`}</p>${acts.length ? `<div class="acts">${acts.join('')}</div>` : ''}`;
       }
       const T = wjTierOf(bid);
       return { title: `本地委託<small>${SHOPS[bid].n}・${fill(WJS.wq.head.replace('本地委託・', ''), { d: (wjRound(day()) + 1) * WJQ.every })}・${FV_STR.call[T]}${wjKin(bid) ? '・熟人多一張' : ''}</small>`, cls: 'wide', body: `<div class="qb"><div class="list">${rows}</div><div class="detail">${det}</div></div>` };

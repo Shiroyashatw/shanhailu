@@ -363,7 +363,7 @@ Object.assign(ODEF[O.ZN2_BRAWL], {
     const end = (how) => { passTime(10, { safe: 1 }); q.brawl = 1; znBrawlSync(); log(how, 'good'); UI.refresh(); };
     UI.choice('吵架的人', '辣串攤前兩個漢子揪著領子，一個說被插了隊，一個說被踩了腳，旁邊圍了一圈看熱鬧的，攤子快被擠翻了。', [
       ['兩邊各勸兩句（10 分）', () => end('你一手按一個，各說了兩句。兩人瞪了半天，各自哼了一聲走了。看熱鬧的散了。')],
-      ['請他們各吃一串辣串（2 兩）', () => { if (P.gold < 2) return log('銀兩不足。', 'bad'); P.gold -= 2; end('你買了兩串辣串一人塞一串。辣得說不出話，架也吵不下去了。旁邊的人笑成一片。'); }],
+      ['請他們各吃一串辣串（2 兩）', () => { if (P.gold < 2) return log('銀兩不夠。', 'bad'); P.gold -= 2; end('你買了兩串辣串一人塞一串。辣得說不出話，架也吵不下去了。旁邊的人笑成一片。'); }],
       ['先不管']]);
   },
   hint() { return { how: '撞上去', act: '勸架', t: '10 分', st: '夜市巡街', off: false }; }
@@ -429,7 +429,7 @@ function znArenaGo() {
 // 押注：兩個人上台打；押中拿回兩倍（抽一成）
 function znBetStart(side) {
   const st = znS(), n = znNight(); znArS();
-  if (P.gold < ZNC.bet) return log('銀兩不足。', 'bad');
+  if (P.gold < ZNC.bet) return log('銀兩不夠。', 'bad');
   P.gold -= ZNC.bet; const c = st.bets.c, w = znBetWin(n, c), nm = ZN2_BET_NAMES[(n + c) % ZN2_BET_NAMES.length];
   const mk = (k, at, look) => { const id = k ? 'zn_bB' : 'zn_bR'; FOE[id] = Object.assign({}, FOE.fest_s4, { name: nm[k] }); FOE_SPR[id] = look;
     const e = spawnFoe(id, at[0], at[1]); placeNear(e, at[0], at[1]); e.tnB = k; e.tnW = k === w ? 1 : 0; e.aw = 1; e.znB = 1; e.hx = e.x; e.hy = e.y; return e; };
@@ -501,7 +501,7 @@ skDef({ id: 'zn_quexiang', prof: 'quan', lv: 10, kind: 'act', way: 'teach', n: '
   teach: [{ who: 'zn_general', fee: 40, hrs: 4, why: () => (repOf('zhuque') >= ZNC.teach ? '' : `要朱雀軍聲望 ${ZNC.teach}（現在 ${Math.floor(repOf('zhuque'))}）`) }],
   cd: 5, fat: 5, hv: 110,
   run(ctx) { for (const t of ctx.foes.slice()) { if (!t || t.dead) continue; const d = ctx.hit(t, 0.8, { label: '朱雀翔' }); if (d > 0 && !t.dead && t.hp > 0) t.poison = Math.max(t.poison || 0, 2); } UI.float(P.x, P.y, '朱雀翔', '#ff8a3a'); } });   // shortcut: 灼燒借中毒的每息扣血，同炎州〈祝火掌〉
-WC_SAY.zn_general = ['「別光用手。用腰，用腳底下。朱雀展翅，是整個身子在轉。」', '（將軍在校場上一遍一遍掃過木人樁，你跟著轉。四個時辰後，木人樁焦了一圈。）'];
+WC_SAY.zn_general = ['「別光用手。用腰，用腳底下。朱雀展翅，是整個身子在轉。」', '（將軍在校場上一遍一遍掃過木人樁，你跟著轉。4 小時後，木人樁焦了一圈。）'];
 
 /* ---------- 對話：頭上的按鈕 ---------- */
 Object.assign(HB, { zn_ar: ['a_attack', '上擂台'], zn_bet: ['ui_coin', '押注'], zn_q1: ['ui_quest', '夜市巡街'], zn_q2: ['ui_quest', '押赤銅'], zn_q3: ['ui_quest', '試射'], zn_q4: ['ui_quest', '田邊的東西'],
@@ -514,7 +514,7 @@ const ZN2_RULES = '「鎮南城的規矩：一、城門不關，夜市酉時開�
   if (e.def === 'zn_drum') {
     const ar = znArS(), why = znArenaWhy();
     add({ act: 'zn_ar', label: '上擂台', extra: why || `第 ${ar.r + 1} 場・${ZN2_AR_FOES[ar.r].n}・彩頭 ${ZNC.purse[ar.r]} 兩${ar.r ? '' : `・報名 ${ZNC.fee} 兩`}`, dis: !!why });
-    const bw = !znArena() ? '擂台還沒開' : st.bet || tnFight() ? '台上正打著' : st.bets.c >= ZNC.betMax ? '今晚押夠了' : P.gold < ZNC.bet ? '銀兩不足' : '';
+    const bw = !znArena() ? '擂台還沒開' : st.bet || tnFight() ? '台上正打著' : st.bets.c >= ZNC.betMax ? '今晚押夠了' : P.gold < ZNC.bet ? '銀兩不夠' : '';
     add({ act: 'zn_bet', label: '押注', extra: bw || `每注 ${ZNC.bet} 兩・押中拿回 ${Math.round(ZNC.bet * 1.8)} 兩`, dis: !!bw });
   }
   if (e.def === 'zn_shiling') {
@@ -679,8 +679,8 @@ function buildZhennan() {
   rect(85, 33, MW - 1, 35, road); rect(98, 32, 98, 32, road); rect(104, 36, 104, 43, road);
   rect(55, 59, 57, MH - 1, road); rect(58, 60, 64, 61, road); rect(58, 68, 65, 68, road); rect(45, 64, 54, 64, road);
   for (const x of [55, 56, 57]) put(x, 3, O.CHEVAL); sign(58, 4, '「往鎮西」\n大路塌了，封著。\n往西山要繞炎州。\n—— 朱雀軍');
-  sign(58, 77, `「往招搖鎮」\n南下，沿山腳到海邊，約 6 個時辰。\n港口、行情牌樓、往黑水渡的船。\n—— 鎮南城南門`);
-  sign(86, 32, `「鎮南城東門」\n西：鎮南城（朱雀軍治所）\n東：成山村，再往東過火口西關到炎州（約 ${ZNC.hours} 個時辰）`);
+  sign(58, 77, `「往招搖鎮」\n南下，沿山腳到海邊，約 6 小時。\n港口、行情牌樓、往黑水渡的船。\n—— 鎮南城南門`);
+  sign(86, 32, `「鎮南城東門」\n西：鎮南城（朱雀軍治所）\n東：成山村，再往東過火口西關到炎州（約 ${ZNC.hours} 小時）`);
   // 成山村：兩間屋、田邊的石堆
   for (const [x, y] of [[93, 38], [101, 41], [92, 50]]) put(x, y, O.ZN2_REDROCK, 1);
   // 朱雀營：旗杆、拒馬、校場的木人與箭靶、火器庫、試射場
@@ -770,7 +770,7 @@ function znFx(now, x0, y0, x1, y1, na, post) {
 const ZN2_EXITS = [{ to: 'yanzhou', x: MW - 1, y: 34, hours: ZNC.hours }, { to: 'zhaoyao', x: 56, y: MH - 1, hours: 6 }];
 MAPS.zhennan = {
   out: 1, name: '鎮南城', region: 'nanshan', wx: 'zhennan', entry: ZN2_ENTRY, cold: ZNC.cold, spec: ZN2_SPEC,
-  desc: `出火口西關往西，沿火山西坡的山道走，約 ${ZNC.hours} 個時辰到鎮南城，朱雀軍的治所。乾糧帶夠。白天熱得冒煙，日頭一落滿城燈籠，夜市、擂台鬧到天亮。`,
+  desc: `出火口西關往西，沿火山西坡的山道走，約 ${ZNC.hours} 小時到鎮南城，朱雀軍的治所。乾糧帶夠。白天熱得冒煙，日頭一落滿城燈籠，夜市、擂台鬧到天亮。`,
   dawn: '天亮了。夜市收了攤，燈籠一盞盞吹滅，街上的人打著呵欠回家睡覺。',
   areas: ZN2_AREAS, lairs: ZN2_LAIRS, layout: ZN2_LAYOUT, exits: ZN2_EXITS,
   marks: [['擂台', 56, 29], ['夜市街', 56, 44], ['朱雀營', 64, 59]],
@@ -807,7 +807,7 @@ MAPS.yanzhou.exits.push({ to: 'zhennan', x: ZN2_YGATE.exit[0], y: ZN2_YGATE.exit
   for (let x = 0; x <= 12; x++) for (const y of [27, 28]) { const k = K(x, y); OB[k] = 0; GR[k] = G.YZU_BASALT; ROAD[k] = 1; }
   for (const [x, y, o] of [[4, 25, O.ZN2_GTOWER], [4, 30, O.ZN2_GTOWER], [5, 26, O.CHEVAL], [5, 29, O.CHEVAL], [8, 25, O.ZN2_FLAG], [8, 30, O.ZN2_FLAG]]) OB[K(x, y)] = o;
   for (let x = 0; x <= 3; x++) for (const y of [25, 26, 29, 30]) OB[K(x, y)] = O.YZU_CLIFF, OVAR[K(x, y)] = (x + y) % 3;
-  const s = K(10, 26); OB[s] = O.SIGN; SIGNS[s] = `「火口西關」\n朱雀令（朱雀軍聲望 ${ZNC.join}）或朱雀腰牌放行；沒有的交 ${ZNC.toll} 兩。\n西去鎮南城，約 ${ZNC.hours} 個時辰。\n—— 朱雀軍`;
+  const s = K(10, 26); OB[s] = O.SIGN; SIGNS[s] = `「火口西關」\n朱雀令（朱雀軍聲望 ${ZNC.join}）或朱雀腰牌放行；沒有的交 ${ZNC.toll} 兩。\n西去鎮南城，約 ${ZNC.hours} 小時。\n—— 朱雀軍`;
   exitPlace('yanzhou');
   for (const [x, y] of [[4, 25], [4, 30]]) LIGHTS.push({ x, y, r: 3, o: O.ZN2_GTOWER });
 }; }
@@ -818,7 +818,7 @@ MAPS.yanzhou.exits.push({ to: 'zhennan', x: ZN2_YGATE.exit[0], y: ZN2_YGATE.exit
   const e = exitAt(x, y);
   if (!e || mapId() !== 'yanzhou' || e.to !== 'zhennan' || znPass()) return ea0(x, y);
   UI.choice('火口西關', `${MAPS.zhennan.desc}\n\n守關兵橫過長槍：「沒有朱雀令？過關錢 ${ZNC.toll} 兩。」`, [
-    [`交 ${ZNC.toll} 兩，動身（約 ${e.hours} 小時）`, () => { if (P.gold < ZNC.toll) return log('銀兩不足。守關兵不放行。', 'bad'); P.gold -= ZNC.toll; log(`你交了 ${ZNC.toll} 兩過關錢。`, 'sys'); exitGo(e); }],
+    [`交 ${ZNC.toll} 兩，動身（約 ${e.hours} 小時）`, () => { if (P.gold < ZNC.toll) return log('銀兩不夠。守關兵不放行。', 'bad'); P.gold -= ZNC.toll; log(`你交了 ${ZNC.toll} 兩過關錢。`, 'sys'); exitGo(e); }],
     ['回頭']]);
 }; }
 // 炎州說明頁那一列「往西火口西關朱雀軍不放行」改成現在的走法
@@ -838,4 +838,4 @@ MAPS.yanzhou.exits.push({ to: 'zhennan', x: ZN2_YGATE.exit[0], y: ZN2_YGATE.exit
     ['特產', '火箭、鎮南燈籠、赤銅鏡、火藥罐、魚石、桂花糖、辣串']])]);
   return p;
 }; }
-HELP_CAT['鎮南城'] = 4; HELP_LEAD['鎮南城'] = '南山的朱雀軍城：炎州往西六個時辰。白天熱得沒人，日頭一落滿城燈籠，夜市、擂台鬧到天亮。';
+HELP_CAT['鎮南城'] = 4; HELP_LEAD['鎮南城'] = '南山的朱雀軍城：炎州往西 6 小時。白天熱得沒人，日頭一落滿城燈籠，夜市、擂台鬧到天亮。';

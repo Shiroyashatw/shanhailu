@@ -208,8 +208,8 @@ function buildWorld() {
   for (const d of ANIMALS) clear(d.pos[0], d.pos[1], 1);
   for (const l of LAIRS) { clear(l.x, l.y, 2); if (l.tr) put(l.tr[0], l.tr[1], O.TRACK); if (l.shed) { put(l.shed[0], l.shed[1], O.SHED); put(l.shed[0] + 1, l.shed[1], O.WIDE); } }   // 野外的窩（beast.js）
   for (let y = 66; y < MH; y++) OB[K(97, y)] = 0;   // 小路穿過邊界樹林
-  rect(0, 38, 3, 39, (x, y) => put(x, y, 0)); put(3, 36, O.SIGN); SIGNS[K(3, 36)] = '「往官道西段」\n官道往西，一個時辰到驛站，再往西是渡陰關。\n官道上有天星的騾車，也有乘黃車往來。\n—— 鎮衙';
-  exitPlace('wild'); put(98, 76, O.SIGN); SIGNS[K(98, 76)] = '「往腐骨沼」\n往南兩個時辰。棧道年久失修，下水當心沼蛭。\n—— 鎮衙';
+  rect(0, 38, 3, 39, (x, y) => put(x, y, 0)); put(3, 36, O.SIGN); SIGNS[K(3, 36)] = '「往官道西段」\n官道往西，1 小時到驛站，再往西是渡陰關。\n官道上有天星的騾車，也有乘黃車往來。\n—— 鎮衙';
+  exitPlace('wild'); put(98, 76, O.SIGN); SIGNS[K(98, 76)] = '「往腐骨沼」\n往南 2 小時。棧道年久失修，下水當心沼蛭。\n—— 鎮衙';
   stallPlace();   // 岔口黑攤（stall.js）
   if (typeof coachPlace === 'function') coachPlace('wild');   // 南門外的乘黃車候車處（map_guandao.js）
   placeNodes();   // 採集點（gather.js）

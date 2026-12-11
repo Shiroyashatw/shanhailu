@@ -134,7 +134,7 @@ function buildFuzhao() {
   put(57, 41, O.FIREPAN); put(52, 46, O.NETRACK);
   // 量水標竿、路牌
   put(57, y0, O.POLE); put(58, 3, O.SIGN);
-  SIGNS[K(58, 3)] = '「腐骨沼」\n北：往灰窯原（約兩個時辰）\n南：棧道通水寨，斷了三處要下水\n東南：骨丘　南：深沼（泥脊）\n—— 水寨';
+  SIGNS[K(58, 3)] = '「腐骨沼」\n北：往灰窯原（約 2 小時）\n南：棧道通水寨，斷了三處要下水\n東南：骨丘　南：深沼（泥脊）\n—— 水寨';
   // 骨丘：肋骨、頭骨
   for (const [x, y] of [[84, 36], [91, 33]]) { put(x, y, O.RIBS); put(x + 1, y, O.WIDE); }
   put(95, 39, O.SKULL); put(86, 43, O.SKULL);
@@ -189,7 +189,7 @@ function fuzhaoTick(o) {
 // 了了寨主的心事（xsa_heart.js）之後，在郁荇那裡借宿不收錢
 function fzLodge(e) {
   const no = lawRefuse(e); if (no) { log(no, 'npc'); return false; }
-  const c = e.def === 'fz_daughter' && typeof heartSt === 'function' && heartSt('fz_keeper') === 'done' ? 0 : lodgeCost(DEF[e.def].lodge); if (P.gold < c) { log('銀兩不足。', 'bad'); return false; }
+  const c = e.def === 'fz_daughter' && typeof heartSt === 'function' && heartSt('fz_keeper') === 'done' ? 0 : lodgeCost(DEF[e.def].lodge); if (P.gold < c) { log('銀兩不夠。', 'bad'); return false; }
   P.gold -= c; log(`你付了 ${c} 兩，在竹樓的通鋪上找了個位子躺下。`, 'sys'); sleepUntilMorning({ bunk: 1 }); return true;
 }
 

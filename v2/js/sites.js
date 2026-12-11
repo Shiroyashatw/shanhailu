@@ -348,11 +348,11 @@ WK_TALK.push((e) => {
 });
 WK_ON.ks_lodge = function (e) {
   const d = DEF[e.def], no = lawRefuse(e); if (no) { this.line = no; return; }
-  const c = lodgeCost(d.lodge2); if (P.gold < c) { this.line = '銀兩不足。'; return; }
+  const c = lodgeCost(d.lodge2); if (P.gold < c) { this.line = '銀兩不夠。'; return; }
   P.gold -= c; headClose(); log(`你付了 ${c} 兩，在${d.role}的地鋪上躺下。`, 'sys'); sleepUntilMorning({ bunk: 1 });
 };
 WK_ON.ks_tea = function (e) {
-  if (P.gold < KS_TEA) { this.line = '銀兩不足。'; return; }
+  if (P.gold < KS_TEA) { this.line = '銀兩不夠。'; return; }
   P.gold -= KS_TEA; P.fat = Math.max(0, P.fat - 10); P.sat = Math.min(100, P.sat + 10); endTurn(30);
   this.line = '老漢從大鍋邊的壺裡倒了一碗粗茶。疲累 −10、飽食 +10。'; UI.float(P.x, P.y, '粗茶', '#8fd07f');
 };
@@ -370,7 +370,7 @@ WK_ON.ks_inc = function (e) {
 WK_ON.ks_pray = function (e) { headClose(); ksPray(); };
 WK_ON.ks_guard = function (e) { headClose(); ksGuard('liepeng_0'); };
 WK_ON.ks_gumu = function (e) {
-  const c = rumorCost(); if (P.gold < c) { this.line = '銀兩不足，請不起酒。'; return; }
+  const c = rumorCost(); if (P.gold < c) { this.line = '銀兩不夠，請不起酒。'; return; }
   P.gold -= c; endTurn(30); ksOpen('gucao', '寨主的女兒壓低聲音：「沼子北岸那座草棚，住著戴手套的人。毒藤、蛭腺，他們什麼都收。別跟他們握手。」（沼蠱草棚那邊有人替你引薦過了）');
   this.line = '「別跟他們握手。」';
 };
@@ -490,7 +490,7 @@ const KS_NAP = [96, 31];
 function ksNap(go) {
   if (!go) return actRing(120, '歇腳', () => ksNap(1));
   const f0 = P.fat; P._away = 1; passTime(120, { sleep: 1, safe: 1 }); P._away = 0; if (S.over) return;
-  P.fat = Math.max(0, f0 - 20); log('你在十里亭的石凳上歇了兩個小時。亭子底下風雨不侵。疲累 −20。', 'good'); UI.float(P.x, P.y, '疲累 −20', '#8fd07f'); UI.refresh();
+  P.fat = Math.max(0, f0 - 20); log('你在十里亭的石凳上歇了 2 小時。亭子底下風雨不侵。疲累 −20。', 'good'); UI.float(P.x, P.y, '疲累 −20', '#8fd07f'); UI.refresh();
 }
 { const IO0 = interactObj; interactObj = function (x, y) { if (mapId() === 'guandao' && x === KS_NAP[0] && y === KS_NAP[1]) return ksNap(); return IO0(x, y); }; }
 // 露宿的遮蔽（舊版 sites_data.js 的 shelter：YK-11、YK-12 坑道，GD-20 涼亭）：坑道口旁一格、十里亭四根柱子圍起來的那塊

@@ -81,7 +81,7 @@ const path = require('path');
   ok(n0 > 1 && await ev(() => countItem('bread')) === 0, '按住 Shift 拖賣沒有整疊賣掉 ' + n0);
   await ev(() => { P.gold = 0; renderPanel(); });
   await drag(`[data-drag="buy:${T.i}"]`, '#panel .grid[data-drop="mine"]', () => shot('drag_trade_no.png'));
-  ok(await ev(() => countItem('bread') === 0 && PANEL.msg === '銀兩不足。' && !!document.querySelector('#panel .grid.dz-bad')), '錢不夠沒回彈或沒說原因 ' + await ev(() => PANEL.msg));
+  ok(await ev(() => countItem('bread') === 0 && PANEL.msg === '銀兩不夠。' && !!document.querySelector('#panel .grid.dz-bad')), '錢不夠沒回彈或沒說原因 ' + await ev(() => PANEL.msg));
   await ev(() => { addItem('herb_zx', 1, 1); renderPanel(); });   // 贓物：店不收，拖過去回彈
   g0 = await ev(() => P.gold);
   await drag(await ev(() => `[data-drag="sell:${P.inv.findIndex(x => x.id === 'herb_zx')}"]`), '#panel .grid[data-drop="shop"]');

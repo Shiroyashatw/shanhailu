@@ -387,7 +387,7 @@ function pitPanelBoss() {
       if (x.oath === null) return { title: `${PTD.name}・${PSTR.oathTitle}`, cls: 'cas',
         body: `${cvHTML(POW, POH)}<p class="note">${esc(w || '簽了，名字就上名冊。坑主每晚給你挑對手，一晚一場（鬥王夜例外）。')}</p><div class="row">${optHTML({ act: 'sign', label: PBO.arm ? PSTR.oathConfirm : PSTR.oathBtn, cls: 'danger', dis: !!w })}${optHTML({ act: 'leave', label: PSTR.oathNo, extra: 'Esc' })}</div>` };
       const L = pitOffer(), o = L[PBO.sel], can = o && pitCanFight(o), fee = o ? pitOfferFee(o) : 0, amts = [0, 5, 10, fee].filter((v, i, a) => v <= fee && a.indexOf(v) === i);
-      const msg = w || (x.live ? '坑裡正打著，等這場完了再說。' : x.fought === pitNight() && !(o && /semi|final/.test(o.kind)) ? PSTR.fought : !o ? `${PSTR.offerHead}：按數字挑一張。` : `倒下就是倒下：抬回灰窯廟，銀子少一半。${P.hp < maxHp() ? PSTR.hurt : ''}${x.king === 'me' && pitBigDay(pitNight()) ? '　' + PSTR.kingMust : ''}`);
+      const msg = w || (x.live ? '坑裡正打著，等這場完了再說。' : x.fought === pitNight() && !(o && /semi|final/.test(o.kind)) ? PSTR.fought : !o ? `${PSTR.offerHead}：按數字挑一張。` : `倒下就是倒下：抬回灰窯廟，銀兩少一半。${P.hp < maxHp() ? PSTR.hurt : ''}${x.king === 'me' && pitBigDay(pitNight()) ? '　' + PSTR.kingMust : ''}`);
       const opts = L.map((q, i) => ({ act: 'pick', arg: i, label: `挑${esc(pitWho(q.pid || q.beast))}`, extra: `${pitOfferFee(q)} 兩`, cls: PBO.sel === i ? 'hot' : '' }));
       if (o) { opts.push({ act: 'self', label: PBO.self ? fill(PSTR.selfBtn, { amt: PBO.self }) : PSTR.selfNo, extra: PBO.self ? fill(PSTR.selfSub, { back: pitBack(PBO.self, pitSelfOdds(o).ret) }) : '', dis: amts.length < 2 || pitBetN() >= PBT.perNight });
         opts.push({ act: 'go', label: PBO.arm ? PSTR.goConfirm : PSTR.goBtn, cls: 'danger', dis: !can || P.gold < PBO.self }); }

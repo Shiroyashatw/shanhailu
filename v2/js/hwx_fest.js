@@ -161,10 +161,10 @@ Object.assign(ODEF[O.HWX_EXPO], {
   use(x, y, k) {
     const v = OVAR[k] | 0, E = HWX_EXPO[v]; if (!flIs('hwx_feiche')) return UI.info('百工展的攤', '攤子收了。');
     const opts = [[`試玩${E.fee ? `（${E.fee} 兩）` : ''}${flDid('hwx_expo' + v) ? '（試過了）' : ''}`, () => {
-      if (flDid('hwx_expo' + v)) return log('你今天試過這一攤了。'); if (E.fee && P.gold < E.fee) return log('銀兩不足。', 'bad');
+      if (flDid('hwx_expo' + v)) return log('你今天試過這一攤了。'); if (E.fee && P.gold < E.fee) return log('銀兩不夠。', 'bad');
       if (E.fee) P.gold -= E.fee; flMark('hwx_expo' + v); passTime(10, {}); log(E.try); UI.refresh();
     }]];
-    if (E.buy) opts.push([`買一個${ITEMS[E.buy[0]].n}（${E.buy[1]} 兩）`, () => { if (P.gold < E.buy[1]) return log('銀兩不足。', 'bad'); P.gold -= E.buy[1]; addItem(E.buy[0], 1); log(`你買了${ITEMS[E.buy[0]].n}。`, 'good'); UI.refresh(); }]);
+    if (E.buy) opts.push([`買一個${ITEMS[E.buy[0]].n}（${E.buy[1]} 兩）`, () => { if (P.gold < E.buy[1]) return log('銀兩不夠。', 'bad'); P.gold -= E.buy[1]; addItem(E.buy[0], 1); log(`你買了${ITEMS[E.buy[0]].n}。`, 'good'); UI.refresh(); }]);
     UI.choice('百工展・' + E.n, E.t, opts.concat([['離開']]));
   },
   hint(k) { return hwxHint('看新機關', HWX_EXPO[OVAR[k] | 0].buy ? '買得到' : ''); }
@@ -198,7 +198,7 @@ function hwxLampMake() {
   return '';
 }
 function hwxLampGo(n) {
-  if (P.gold < 2) return log('銀兩不足。', 'bad');
+  if (P.gold < 2) return log('銀兩不夠。', 'bad');
   P.gold -= 2; const fx = hwxFx(); fx.lamp = { y: flYear(S.t), n }; passTime(20, {}); P.fat = Math.max(0, P.fat - 10);
   log(`你在燈上寫了「${n}」，蹲在長棧橋邊放下水。燈晃了兩下，跟著別人的燈慢慢漂遠了。`, 'good'); hwxLampSync(); UI.refresh();
 }
@@ -261,12 +261,12 @@ const HWX_MKC = new WeakMap();
 // 換骨樓不動刀、藥浴堂免錢
 { const TO0 = talkOpts; talkOpts = function (e, sub, atk) {
   const o = TO0(e, sub, atk); if (!hwxSame()) return o;
-  for (const x of o) { if (x.act === 'ss3_bone') { x.dis = true; x.extra = '同面日不動刀'; } if (x.act === 'ss3_soak') { x.dis = false; x.extra = '同面日免錢・一個時辰'; } }
+  for (const x of o) { if (x.act === 'ss3_bone') { x.dis = true; x.extra = '同面日不動刀'; } if (x.act === 'ss3_soak') { x.dis = false; x.extra = '同面日免錢・1 小時'; } }
   return o;
 }; }
 { const ip0 = interactPanel; interactPanel = function (e, line) {
   ip0(e, line); if (!hwxSame() || !HEAD || HEAD.e !== e || !HEAD.on) return;
-  if (HEAD.on.ss3_soak) HEAD.on.ss3_soak = function () { passTime(60, {}); P.fat = Math.max(0, P.fat - 40); P.cold = 0; log('同面日，藥浴堂不收錢。你泡進青綠的藥水裡，一個時辰後出來，筋骨都鬆了。（疲累 −40、寒意歸零）', 'good'); UI.refresh(); this.line = '「今天大家都一樣，不收錢。」'; };
+  if (HEAD.on.ss3_soak) HEAD.on.ss3_soak = function () { passTime(60, {}); P.fat = Math.max(0, P.fat - 40); P.cold = 0; log('同面日，藥浴堂不收錢。你泡進青綠的藥水裡，1 小時後出來，筋骨都鬆了。（疲累 −40、寒意歸零）', 'good'); UI.refresh(); this.line = '「今天大家都一樣，不收錢。」'; };
   if (HEAD.on.ss3_bone) HEAD.on.ss3_bone = function () { this.line = '「今天不動刀。今天是同面日。」'; };
 }; }
 // 戴著面具：本地人把你當自己人

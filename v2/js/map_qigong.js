@@ -21,10 +21,10 @@ const qgMember = () => !!(S && S.qg && S.qg.member);
 /* ---------- 物品 ---------- */
 Object.assign(ITEMS, {
   qg_gear: { n: '齒輪', t: 'material', v: 5, w: 0, ic: 'qg_gear', desc: '巴掌大的銅齒輪，齒磨得很齊。奇肱人說：一個齒不對，整座樓都停。' },
-  qg_spring: { n: '發條', t: 'material', v: 6, w: 0, ic: 'qg_spring', desc: '捲得緊緊的鋼片。上一次弦，能讓機關自己走上兩個時辰。' },
-  qg_bird: { n: '機關鳥', t: 'tool', v: 60, w: 1, ic: 'qg_bird', verb: '放鳥', desc: `銅骨木羽的小鳥，上了弦會自己飛出去繞圈。放出去 ${QGC.birdH} 個時辰：一圈之內的敵人、藏著的踏板都看得見。飛回來要歇四個時辰才能再放。` },
+  qg_spring: { n: '發條', t: 'material', v: 6, w: 0, ic: 'qg_spring', desc: '捲得緊緊的鋼片。上一次弦，能讓機關自己走上 2 小時。' },
+  qg_bird: { n: '機關鳥', t: 'tool', v: 60, w: 1, ic: 'qg_bird', verb: '放鳥', desc: `銅骨木羽的小鳥，上了弦會自己飛出去繞圈。放出去 ${QGC.birdH} 小時：一圈之內的敵人、藏著的踏板都看得見。飛回來要歇 4 小時才能再放。` },
   qg_xbow: { n: '折疊弩', t: 'weapon', v: 90, w: 2, ic: 'qg_xbow', slot: 'main', dmg: [7, 11], wtype: 'gong', desc: '奇肱人一隻手就拉得開的弩：弩臂折起來掛在腰上，一甩就張開。單手用，另一手還能拿盾。只在奇肱工坊訂做。' },
-  qg_lamp: { n: '發條燈', t: 'tool', v: 30, w: 1, ic: 'qg_lamp', verb: '上弦', desc: '不燒油的燈：上一次弦，燈芯裡的小輪轉著發光，亮四個時辰（照明 +2）。' },
+  qg_lamp: { n: '發條燈', t: 'tool', v: 30, w: 1, ic: 'qg_lamp', verb: '上弦', desc: '不燒油的燈：上一次弦，燈芯裡的小輪轉著發光，亮 4 小時（照明 +2）。' },
   qg_dict: { n: '奇肱詞本', t: 'tool', v: 25, w: 0, ic: 'qg_dict', desc: '一本畫滿手勢與齒輪記號的小冊子。帶在身上，奇肱人說的話大半聽得懂。' },
   qg_cake: { n: '海藻餅', t: 'food', v: 4, w: 0, ic: 'qg_cake', sat: 24, desc: '海藻和魚漿壓成的餅，烤得焦香，鹹鹹的。奇肱人的乾糧。' },
   qg_jade: { n: '文玉', t: 'valuable', v: 45, w: 0, ic: 'qg_jade', gift: 9, desc: '南灘礁石縫裡長的青玉，玉面上有天生的紋，像字又不是字。帶到遠處更值錢。' },
@@ -164,7 +164,7 @@ for (const id in QG_SHOPS) { const s = QG_SHOPS[id]; s.stock = s.stock.filter(r 
 // 外人客棧
 { const L0 = fzLodge; fzLodge = function (e) {
   if (e.def !== 'qg_inn') return L0(e);
-  const c = lodgeCost(QGC.lodge); if (P.gold < c) { log('銀兩不足。', 'bad'); return false; }
+  const c = lodgeCost(QGC.lodge); if (P.gold < c) { log('銀兩不夠。', 'bad'); return false; }
   P.gold -= c; log(`你付了 ${c} 兩。客棧的窗外一架小風車轉了一整夜，咿咿呀呀的，你還是睡著了。`, 'sys'); sleepUntilMorning(); return true;
 }; }
 
@@ -250,9 +250,9 @@ const qgBirdOut = () => { const b = S && S.qg && S.qg.bird; return b && b.m === 
 function qgBirdFly() {
   const s = qgS(), b = s.bird;
   if (!outdoors()) return log('屋裡、地底下放不了機關鳥。', 'bad');
-  if (b && b.cd > S.t) return log(`機關鳥還在歇著，${Math.ceil((b.cd - S.t) / 60)} 個時辰後才能再放。`, 'bad');
+  if (b && b.cd > S.t) return log(`機關鳥還在歇著，${Math.ceil((b.cd - S.t) / 60)} 小時後才能再放。`, 'bad');
   s.bird = { m: mapId(), x: P.x, y: P.y, until: S.t + QGC.birdH * 60, cd: S.t + QGC.birdCd };
-  log(`你擰緊發條往上一拋，機關鳥撲撲飛起，繞著這一帶打圈。${QGC.birdH} 個時辰內，${QGC.birdR} 格之內的敵人看得見${mapId() === 'qigong' ? '，藏著的踏板也看得見' : ''}。`, 'good');
+  log(`你擰緊發條往上一拋，機關鳥撲撲飛起，繞著這一帶打圈。${QGC.birdH} 小時內，${QGC.birdR} 格之內的敵人看得見${mapId() === 'qigong' ? '，藏著的踏板也看得見' : ''}。`, 'good');
   UI.float(P.x, P.y, '放鳥', '#e0a868'); qgPlateShow(); passTime(2, { w: actW('item') }); UI.refresh();
 }
 { const MM0 = miniMon; miniMon = function (e) { const b = qgBirdOut(); if (b && Math.abs(e.x - b.x) + Math.abs(e.y - b.y) <= QG_BIRD_R) return ['#e0a868', 2]; return MM0(e); }; }
@@ -441,7 +441,7 @@ const qgOrderCost = (o) => Math.round(o[1] * (qgRep() >= 40 && qgMember() ? 0.9 
 function qgOrderPanel() {
   openPanel({ render() {
     const s = qgS(), ready = s.orders.filter(o => o.ready <= day());
-    const rows = QG_ORDER.map(o => { const I = ITEMS[o[0]], c = qgOrderCost(o), no = o[3] && !qgMember() ? '要先入天工盟' : P.gold < Math.ceil(c / 2) ? '銀兩不足' : s.orders.length >= 2 ? '先拿走做好的' : '';
+    const rows = QG_ORDER.map(o => { const I = ITEMS[o[0]], c = qgOrderCost(o), no = o[3] && !qgMember() ? '要先入天工盟' : P.gold < Math.ceil(c / 2) ? '銀兩不夠' : s.orders.length >= 2 ? '先拿走做好的' : '';
       return `<button class="opt" type="button" data-act="order" data-arg="${o[0]}"${no ? ' disabled' : ''}><img src="${icoURL(o[0])}" alt="" style="width:24px;vertical-align:middle;image-rendering:pixelated"> ${I.n}・${c} 兩（先押 ${Math.ceil(c / 2)}）・${o[2]} 天${no ? '・' + no : ''}</button>`; }).join('');
     const mine = s.orders.map(o => `<li><img src="${icoURL(o.id)}" alt="" style="width:20px;vertical-align:middle;image-rendering:pixelated"> ${ITEMS[o.id].n}・${o.ready <= day() ? '做好了，再付 ' + o.rest + ' 兩' : '第 ' + o.ready + ' 天做好'}</li>`).join('');
     return { title: '奇肱工坊・訂做', body: `<p class="say">${hl('阿雙：「要什麼？押一半，做好了再付一半。帶齒輪 3 個來，我少算兩成。」')}</p><div class="list">${rows}</div>`
@@ -454,7 +454,7 @@ function qgOrderPanel() {
 }
 
 /* ---------- 升空看一圈（飛車場的車師） ---------- */
-const qgSkyWhy = () => /rain|downpour|storm|typhoon|snow|blizzard|heavyfog/.test(wxNow()) ? '風袋垂下來了，今天不飛' : hour() < 7 || hour() >= 18 ? '天黑了不飛' : P.gold < QGC.sky ? '銀兩不足' : '';
+const qgSkyWhy = () => /rain|downpour|storm|typhoon|snow|blizzard|heavyfog/.test(wxNow()) ? '風袋垂下來了，今天不飛' : hour() < 7 || hour() >= 18 ? '天黑了不飛' : P.gold < QGC.sky ? '銀兩不夠' : '';
 function qgSky() {
   const w = qgSkyWhy(); if (w) return `「${w}。」`;
   P.gold -= QGC.sky;
@@ -479,8 +479,8 @@ function qgOpts(e, d, add) {
     const cw = qgCoreWhy(); add('qg_core', countItem('qg_core') ? '交回樞輪' : '找回樞輪', countItem('qg_core') ? `${QGC.core.pay} 兩` : cw || '機關林西南的大木人', !countItem('qg_core') && !!cw);
     const pw = qgPlanWhy(); add('qg_plan', '送圖紙', pw || '到飛車場・別淋雨', !!pw);
   }
-  if (d.id === 'qg_pilot') { add('qg_plan', '交圖紙', countItem('qg_plan') || countItem('qg_planw') ? '' : '沒帶', !(countItem('qg_plan') || countItem('qg_planw'))); const w = qgSkyWhy(); add('qg_sky', '升空看一圈', w || `${QGC.sky} 兩・一個時辰`, !!w); }
-  if (d.id === 'qg_boss') { const w = qgJoinWhy(); add('qg_join', '領一枚齒', w || '入天工盟', !!w); if (qgMember()) { const w2 = qgLearnWhy(); add('qg_learn', '學「機關」', w2 || '兩個時辰', !!w2); } }
+  if (d.id === 'qg_pilot') { add('qg_plan', '交圖紙', countItem('qg_plan') || countItem('qg_planw') ? '' : '沒帶', !(countItem('qg_plan') || countItem('qg_planw'))); const w = qgSkyWhy(); add('qg_sky', '升空看一圈', w || `${QGC.sky} 兩・1 小時`, !!w); }
+  if (d.id === 'qg_boss') { const w = qgJoinWhy(); add('qg_join', '領一枚齒', w || '入天工盟', !!w); if (qgMember()) { const w2 = qgLearnWhy(); add('qg_learn', '學「機關」', w2 || '2 小時', !!w2); } }
   if (d.id === 'qg_shuang') { add('qg_order', '訂做', s.orders.some(o => o.ready <= day()) ? '有做好的' : '折疊弩、機關鳥、發條燈'); if (qgMember()) add('qg_bunk', '匠舍借宿', '自己人・不收錢'); }
   if (d.id === 'qg_yi') add('qg_guide', '請他陪一天', s.guide > S.t ? '陪著你' : `${QGC.guide} 兩・聽得懂奇肱話`, s.guide > S.t || P.gold < QGC.guide);
   if (d.id === 'qg_star') add('qg_copy', '讓他抄圖紙', countItem('qg_plan') ? `${QGC.star.pay} 兩・天工盟 −6` : '沒帶圖紙', !countItem('qg_plan') || !!(s.plan && s.plan.copied));
@@ -501,7 +501,7 @@ function qgOpts(e, d, add) {
     qg_join() { this.line = qgJoin(); }, qg_learn() { this.line = qgLearn(); },
     qg_order() { headClose(); qgOrderPanel(); },
     qg_bunk() { headClose(); log('阿雙帶你到匠舍，指了一張空鋪：「自己人，不收錢。」', 'sys'); sleepUntilMorning({ bunk: 1 }); },
-    qg_guide() { if (P.gold < QGC.guide) { this.line = '銀兩不足。'; return; } P.gold -= QGC.guide; qgS().guide = S.t + 1440; log(`你付了 ${QGC.guide} 兩。譯人老卜跟在你後頭，誰說了什麼他都小聲譯給你聽（一天）。`, 'good'); UI.refresh(); this.line = '「走吧。他們說得快，我譯得也快。」'; },
+    qg_guide() { if (P.gold < QGC.guide) { this.line = '銀兩不夠。'; return; } P.gold -= QGC.guide; qgS().guide = S.t + 1440; log(`你付了 ${QGC.guide} 兩。譯人老卜跟在你後頭，誰說了什麼他都小聲譯給你聽（一天）。`, 'good'); UI.refresh(); this.line = '「走吧。他們說得快，我譯得也快。」'; },
     qg_sky() { const r = qgSky(); this.line = r; },
     qg_copy() { this.line = qgStarCopy(); }
   });
@@ -627,7 +627,7 @@ function buildQigong() {
   // 碼頭：吊貨的機關臂、驗貨的木人、貨箱、海船；外人客棧的招牌
   put(88, 45, O.QG_CRANE); put(97, 37, O.QG_CRANE); put(97, 42, O.QG_INSPECT); put(89, 39, O.CRATE); put(90, 38, O.CRATE); put(96, 45, O.CRATE); put(98, 45, O.BARREL);
   wide(104, 42, O.QG_FERRY, 0, 3);
-  sign(101, 39, '「奇肱碼頭」\n海船：往黑水東渡，約十八個時辰，六十兩。06:00–16:00 開船。\n外人住外人客棧（北邊）。往西：大街、千機總閣。');
+  sign(101, 39, '「奇肱碼頭」\n海船：往黑水東渡，約 18 小時，六十兩。06:00–16:00 開船。\n外人住外人客棧（北邊）。往西：大街、千機總閣。');
   // 飛車場：飛車、風袋、路牌
   wide(21, 12, O.QG_FLYER, 0, 2); put(35, 8, O.QG_SOCK); put(30, 8, O.QG_SOCK); put(17, 19, O.QG_JUNK, 2);
   sign(39, 18, '「飛車場」\n升空看一圈：找車師，三十兩。\n風袋垂下來的天不飛。');
@@ -689,7 +689,7 @@ AFF_GIFT.qg_hsboat = GIFT_JOB.trader || GIFT_JOB.drifter;
 if (MAPS.heishui) {
   const B0 = MAPS.heishui.build; MAPS.heishui.build = function () {
     B0(); OVAR[K(105, 42)] = 0;
-    SIGNS[K(109, 40)] = '「黑水東渡」\n海船：往海外奇肱國，約十八個時辰，六十兩。06:00–16:00 開船。';
+    SIGNS[K(109, 40)] = '「黑水東渡」\n海船：往海外奇肱國，約 18 小時，六十兩。06:00–16:00 開船。';
   };
   const qgHsBoat = () => { if (S && mapId() === 'heishui' && !S.ents.some(e => e.def === 'qg_hsboat')) { const e = mkNpc(DEF.qg_hsboat); S.ents.push(e); refreshBag(e); } };
   const I0 = MAPS.heishui.init; MAPS.heishui.init = function () { I0(); qgHsBoat(); };
@@ -712,12 +712,12 @@ HELP_CAT['奇肱國'] = 2;
 HELP_LEAD['奇肱國'] = '海外的機關之島：從黑水東渡搭海船來。修機關、進天工盟、升空看全島、闖機關林；本地話要詞本或通譯才聽得懂。';
 { const HP0 = helpPages; helpPages = function () {
   const p = HP0(); p.push(['奇肱國', kv([
-    ['怎麼去', `黑水渡東邊的黑水東渡搭海船，約 ${FERRY_LEGS['he-qg'][1]} 個時辰、${FERRY_LEGS['he-qg'][0]} 兩，到奇肱碼頭；${FERRY_CFG.hours[0]}–${FERRY_CFG.hours[1]} 點開船`],
+    ['怎麼去', `黑水渡東邊的黑水東渡搭海船，約 ${FERRY_LEGS['he-qg'][1]} 小時、${FERRY_LEGS['he-qg'][0]} 兩，到奇肱碼頭；${FERRY_CFG.hours[0]}–${FERRY_CFG.hours[1]} 點開船`],
     ['規矩', `外人住碼頭的外人客棧（${QGC.lodge} 兩）。生人進得了總閣前廳、試機場、零件鋪；天工盟聲望 20 有交情（機關鳥鋪肯賣鳥、可以找閣主領一枚齒）；領了齒是自己人（圖紙庫、訂做折疊弩、匠舍借宿）；40 閣主傳授「機關」`],
     ['聽不懂', `奇肱人說話一半是手勢。帶著奇肱詞本（碼頭的通譯有賣），或請通譯陪一天（${QGC.guide} 兩）才聽得懂`],
     ['天工盟的活', `管試機的：修機關（四關齒輪盤面，第一次 +2～5，之後每天 +1）、當試機木人的對手（+3）。管圖紙的：找回機關林大木人的樞輪（+3）、送圖紙到飛車場（+2，淋了雨就毀；天星的管事出 ${QGC.star.pay} 兩要抄一份）`],
     ['機關林', `島的西半邊。轉刀樁一陣轉一陣停，轉著時站在旁邊挨 ${QGC.blade} 點；小徑上藏著踏板（箭、彈、銅鈴），每天換位置。機關鳥、升空看一圈都看得見踏板`],
-    ['飛車場', `找車師升空看一圈（${QGC.sky} 兩、一個時辰；雨天、夜裡不飛）：看得到全島的圖，從此機關林的踏板一閃一閃`],
+    ['飛車場', `找車師升空看一圈（${QGC.sky} 兩、1 小時；雨天、夜裡不飛）：看得到全島的圖，從此機關林的踏板一閃一閃`],
     ['訂做', '奇肱工坊的阿雙：折疊弩（自己人才做）、機關鳥、發條燈。押一半，隔幾天拿；帶齒輪 3 個來少兩成'],
     ['敵人', '巡林木人、轉刀木人、冒煙木人（剩四成血貼身就炸）、野機關鳥群、鮨魚（魚身狗頭，哭聲像嬰兒）、並封（豬身，前後兩個頭）'],
     ['特產', '齒輪、發條、機關鳥、折疊弩、發條燈、奇肱詞本、海藻餅、文玉']])]);

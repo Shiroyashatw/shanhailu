@@ -181,7 +181,7 @@ WK_TALK.push((e) => {
   if (g && e.def === 'zb_rationer') { const n = bsxFoodHave(); o.push({ act: 'bsx_don', label: '捐糧', extra: `${BSX_GRAIN.donate} 份・玄武聲望（身上 ${n}）`, dis: n < BSX_GRAIN.donate }, { act: 'bsx_sell', label: '賣糧給配給所', extra: `${BSX_GRAIN.donate} 份・兩倍價`, dis: n < BSX_GRAIN.donate }); }
   if (g && e.def === 'zb_judge') o.push({ act: 'bsx_hoard', label: '斷糧・查囤糧', extra: g.s.hoard === 2 ? '查到了' : g.s.hoard ? '東邊第二排民居' : '有人囤糧', dis: g.s.hoard === 2 });
   const sl = bsxEvOn('bsx_seal');
-  if (sl && e.def === 'hyn_hunter' && !sl.s.hunt) { for (let i = 0; i < 4; i++) o.push({ act: 'bsx_hunt' + i, label: `圍獵・你守${BSX_SEAL.dirs[i]}邊`, extra: '一個半時辰・看風' }); }
+  if (sl && e.def === 'hyn_hunter' && !sl.s.hunt) { for (let i = 0; i < 4; i++) o.push({ act: 'bsx_hunt' + i, label: `圍獵・你守${BSX_SEAL.dirs[i]}邊`, extra: '1.5 小時・看風' }); }
   if (sl && (e.def === 'hyn_hunter' || e.def === 'dh_bbchief') && !sl.s.spare) o.push({ act: 'bsx_spare', label: '勸他放過帶崽的母獸', extra: '獸皮少一半・冰部老人記得' });
   return o;
 });
@@ -199,7 +199,7 @@ HB.bsx_mremember = ['ui_rumor', '說起海獸'];
 // [標題, 說法, 哪些圖, 選項 [字, 做（回一句）]]
 const BSX_MEETS = [
   ['雪盲的斥候', '一個玄武斥候蹲在路邊雪裡，兩眼通紅，什麼都看不見了。他摸到你的靴子，抓住不放。', ['danhu', 'zhenbei'],
-    [['扶他回營（半個時辰）', () => { passTime(30, { safe: 1 }); facRep('xuanwu', 1, '扶雪盲的斥候回營'); addItem('zb_zhuan', 1); return '他一路沒說話，到了營門口塞給你一塊軍糧磚。'; }],
+    [['扶他回營（半小時）', () => { passTime(30, { safe: 1 }); facRep('xuanwu', 1, '扶雪盲的斥候回營'); addItem('zb_zhuan', 1); return '他一路沒說話，到了營門口塞給你一塊軍糧磚。'; }],
       ['撕塊布給他蒙眼，指個方向', () => { P.gold += 3; return '「黑布蒙著，眼睛就不疼了。」他摸出三兩給你，自己摸著路走了。'; }]]],
   ['凍僵的貨郎', '路邊一個貨郎抱著貨擔縮成一團，眉毛上結了霜，嘴唇發紫。', ['danhu', 'zhenbei', 'hanyuan'],
     [['生堆火給他烤（一捆柴）', () => { if (!countItem('wood')) return null; takeItems('wood', 1); passTime(20, { safe: 1 }); P.gold += 10; return '火一起，他的手指慢慢能動了。他從擔子裡摸出十兩：「命比貨值錢。」'; }],
@@ -214,7 +214,7 @@ const BSX_MEETS = [
     [['勸他們回營帳', () => { facRep('beihai', 1, '勸回打賭的冰部少年'); return '大的那個瞪了你一眼，還是拉著小的走了。'; }],
       ['陪著看他們摸', () => { addItem('dh_bone', 1); return '小的摸了一下就跑回來，大的把一隻骨雕丟給你：「你看見了，你作證。」'; }]]],
   ['走失的雪橇狗', '一條拖著斷繩的雪橇狗在雪地裡打轉，皮項圈上刻著冰部的記號。', ['danhu', 'hanyuan'],
-    [['牽回冰部營帳（半個時辰）', () => { passTime(30, { safe: 1 }); facRep('beihai', 1, '牽回走失的雪橇狗'); if (ITEMS.hyn_fat) addItem('hyn_fat', 1); return '營帳裡的孩子撲上來抱住狗脖子。狗的主人塞給你一塊鯨脂。'; }],
+    [['牽回冰部營帳（半小時）', () => { passTime(30, { safe: 1 }); facRep('beihai', 1, '牽回走失的雪橇狗'); if (ITEMS.hyn_fat) addItem('hyn_fat', 1); return '營帳裡的孩子撲上來抱住狗脖子。狗的主人塞給你一塊鯨脂。'; }],
       ['餵牠一塊肉', () => { if (!countItem('meat')) return null; takeItems('meat', 1); return '牠吃完舔了舔你的手，自己朝北跑了。'; }]]]
 ];
 const BSX_MEET_P = 0.35;

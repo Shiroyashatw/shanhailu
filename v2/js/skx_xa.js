@@ -28,8 +28,8 @@ DEF.xa_daoke = { id: 'xa_daoke', n: NPC_GEN.nameOf('xa_daoke', 'soldier', 'm'), 
   look: { head: 'short', hair: '#2a2420', skin: 1, body: 'tunic', cloth: '#3a3a44', pants: '#2a2a30', trim: '#8a2a20' }, pos: XA_REST.slice(), sched: [[0, XA_REST[0], XA_REST[1], 0]],
   lines: ['「不掛旗，誰的飯也不吃。」', '「刀往回拖的時候最狠，沒人防得住往回走的刀。」', '「比武大會那幾天我在校場，想討教就下圈來。」'] };
 for (const id of ['xa_laoquan', 'xa_daoke']) AFF_GIFT[id] = GIFT_JOB.soldier;
-WC_SAY.xa_laoquan = ['「勁是從地上來的，腳底板踩實了，腰一擰，拳頭才有東西。」', '（老拳師叫你扎著馬挨了他四個時辰的推，推到你站得穩為止。）'];
-WC_SAY.xa_daoke = ['「拖刀不是逃。看起來退，刀是往回咬的。」', '（刀客拿刀背跟你走了四個時辰，進一步、退半步、往回一拖。）'];
+WC_SAY.xa_laoquan = ['「勁是從地上來的，腳底板踩實了，腰一擰，拳頭才有東西。」', '（老拳師叫你扎著馬挨了他4 小時的推，推到你站得穩為止。）'];
+WC_SAY.xa_daoke = ['「拖刀不是逃。看起來退，刀是往回咬的。」', '（刀客拿刀背跟你走了4 小時，進一步、退半步、往回一拖。）'];
 const xaTourn = () => typeof tournOn === 'function' && tournOn() && TN === TN_LAY.local;   // 原會在破曉營校場
 function xaSpot(id) {
   if (id === 'xa_laoquan') return typeof casOpen === 'function' && casOpen() ? [XA_PIT, 0] : [XA_ALLEY, 1];

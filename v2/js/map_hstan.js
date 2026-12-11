@@ -203,7 +203,7 @@ SFL.hstan = {
       if (tr < 1 || H.tally === day()) return '「今天的賬對完了。」';
       if (!passTime(HST.tally[0], { safe: 1 })) return '「坐不住就別坐。」';
       H.tally = day(); P.gold += HST.tally[1]; hsRepAdd(HST.tally[2], '對賬'); UI.refresh();
-      return '你們對了兩個時辰的賬，一文不差。秦九珠推過來一串錢：「手穩。明天再來。」';
+      return '你們對了 2 小時的賬，一文不差。秦九珠推過來一串錢：「手穩。明天再來。」';
     }
     if (a === 'hst_teach') {
       if (H.ledger || tr < 2) return '「這門手藝，只教自己人。」';

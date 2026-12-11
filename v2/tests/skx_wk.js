@@ -138,11 +138,11 @@ const path = require('path');
     // 9. 以血代氣：氣不夠拿生命補
     fresh(); spot(); lv('zhoufa', 39); learnSk('liegu', 'old'); P.qi = 0;
     foe('wolf', 1);
-    ok(/氣不足/.test(spellWhy('liegu')), '沒學以血代氣就能放');
+    ok(/氣不夠/.test(spellWhy('liegu')), '沒學以血代氣就能放');
     lv('zhoufa', 40); learnSk('zhoufa_xuedai', 'self'); P.qi = 0; P.hp = maxHp(); const h0 = P.hp;
     ok(spellWhy('liegu') === '', '以血代氣了還放不了 ' + spellWhy('liegu'));
     castSpell('liegu'); ok(h0 - P.hp >= 8 && /拿血補/.test(S.log.map(l => l.t).join('｜')), '以血代氣沒扣命 ' + (h0 - P.hp));
-    P.cds = {}; P.qi = 0; P.hp = 5; ok(/氣不足/.test(spellWhy('liegu')), '命不夠還讓拿血補');
+    P.cds = {}; P.qi = 0; P.hp = 5; ok(/氣不夠/.test(spellWhy('liegu')), '命不夠還讓拿血補');
 
     // 10. 隱藏：福至、潮退之夜、以咒養咒、裂口前
     fresh(); spot(); lv('zhufa', 60); learnSk('zhixue', 'old'); P.qi = maxQi(); P.hp = 10; window.WK_ROLL = 0;

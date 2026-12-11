@@ -188,7 +188,7 @@ for (const d of QQ2_NPCS.concat(QQ2_FOXDEF)) { DEF[d.id] = d; AFF_GIFT[d.id] = G
 // 客店借宿
 { const L0 = fzLodge; fzLodge = function (e) {
   if (e.def !== 'qq2_inn') return L0(e);
-  const c = lodgeCost(DEF[e.def].lodge); if (P.gold < c) { log('銀兩不足。', 'bad'); return false; }
+  const c = lodgeCost(DEF[e.def].lodge); if (P.gold < c) { log('銀兩不夠。', 'bad'); return false; }
   P.gold -= c; log(`你付了 ${c} 兩。通鋪的窗紙透著外頭燈籠的光，你躺下了。`, 'sys'); sleepUntilMorning({ bunk: 1 }); return true;
 }; }
 
@@ -221,7 +221,7 @@ function qq2WispGo(x, y) {
   const truth = qq2See() || st.bless === nid, r = qq2Roll();
   const out = truth ? (r < .5 ? 'jade' : 'path') : r < .35 ? 'jade' : r < .5 ? 'path' : r < .8 ? 'circle' : 'ape';
   st.last = out;
-  if (out === 'circle') { passTime(60, { safe: 1 }); log('你跟著那團藍火在樹間走了一個時辰，火一晃滅了——你又站在原來的地方。', 'bad'); }
+  if (out === 'circle') { passTime(60, { safe: 1 }); log('你跟著那團藍火在樹間走了 1 小時，火一晃滅了——你又站在原來的地方。', 'bad'); }
   else if (out === 'jade') { passTime(40, { safe: 1 }); const n = 1 + (r < .15 ? 1 : 0); addItem('qq2_jade_raw', n); log(`藍火停在一棵樹根下，一閃就沒了。你扒開落葉，土裡埋著${n > 1 ? '兩塊' : '一塊'}水玉。`, 'good'); UI.float(P.x, P.y, '水玉（生）', '#8ad8c8'); }
   else if (out === 'path') {
     passTime(40, { safe: 1 }); P.x = 17; P.y = 34; P._path = null;
@@ -261,7 +261,7 @@ const qq2FakeRows = (sh) => (S.shops[sh] || []).filter(r => ITEMS[r.id] && ITEMS
   const o = to0(e, sub, atk); if (sub || e.k !== 'npc' || e.st === 's') return o;
   const d = DEF[e.def], i0 = o.findIndex(x => x.act === 'gift' || x.act === 'crime'), at = i0 < 0 ? o.length : i0;
   if (e.def === 'qq2_farmer') { const w = qq2WatchWhy(); o.splice(at, 0, { act: 'qq2_watch', label: '幫忙守一夜', extra: w || '守到天亮・有工錢', dis: !!w }); }
-  if (e.def === 'qq2_jader') { const n = countItem('qq2_jade_raw'); o.splice(at, 0, { act: 'qq2_polish', label: '請他磨水玉', extra: n ? `${QQ2.polish} 兩・半個時辰` : '身上沒有生的水玉', dis: !n }); }
+  if (e.def === 'qq2_jader') { const n = countItem('qq2_jade_raw'); o.splice(at, 0, { act: 'qq2_polish', label: '請他磨水玉', extra: n ? `${QQ2.polish} 兩・半小時` : '身上沒有生的水玉', dis: !n }); }
   if (e.qqFox && qq2See() && qq2FakeRows(d.shop).length) o.splice(at, 0, { act: 'qq2_expose', label: '點破障眼法', extra: '看得出哪幾樣是假的' });
   if (QQ2_FOXDEF.some(f => f.twin === e.def && qq2S().met[f.id])) o.splice(at, 0, { act: 'qq2_accuse', label: '說破昨夜', extra: '夜裡在空場擺攤的是你吧' });
   return o;
@@ -277,10 +277,10 @@ const qq2FakeRows = (sh) => (S.shops[sh] || []).filter(r => ITEMS[r.id] && ITEMS
 }; }
 function qq2Polish(e) {
   if (!countItem('qq2_jade_raw')) return log('身上沒有生的水玉。', 'bad');
-  if (P.gold < QQ2.polish) return log('銀兩不足。', 'bad');
+  if (P.gold < QQ2.polish) return log('銀兩不夠。', 'bad');
   if (!passTime(30, {})) return log('你被打斷了。', 'bad');
   P.gold -= QQ2.polish; takeItems('qq2_jade_raw', 1); addItem('qq2_jade', 1); gainProf('jian', 1);
-  log(`玉匠踩著砣，水一遍一遍澆上去。半個時辰後，石皮磨掉了，透出一塊青綠的水玉。（${QQ2.polish} 兩）`, 'good'); UI.refresh();
+  log(`玉匠踩著砣，水一遍一遍澆上去。半小時後，石皮磨掉了，透出一塊青綠的水玉。（${QQ2.polish} 兩）`, 'good'); UI.refresh();
 }
 // 點破：一半惱了收攤；一半服氣，幻貨換成真貨，還白送你一樣
 function qq2Expose(e) {
@@ -321,7 +321,7 @@ function qq2Watch(e) {
 const qq2Hint = (act, st, t, off) => ({ how: '撞上去', act, t: t || '', st: st || '', off: !!off });
 Object.assign(ODEF[O.QK_WISP], {
   use(x, y) { UI.choice('狐火', '一團藍火停在樹間，離你幾步遠。你一動，它也往前飄了一點，像在等你。' + (qq2See() || qq2S().bless === qq2NightId() ? '\n\n（你心裡很清楚：它不會騙你。）' : ''), [['跟上去', () => qq2WispGo(x, y)], ['不跟']]); },
-  hint() { return qq2Hint('跟著狐火', qq2See() ? '帶著灌灌羽' : '有好有壞', '約一個時辰'); }
+  hint() { return qq2Hint('跟著狐火', qq2See() ? '帶著灌灌羽' : '有好有壞', '約 1 小時'); }
 });
 Object.assign(ODEF[O.QK_STONE9], {
   use() {
@@ -342,7 +342,7 @@ Object.assign(ODEF[O.QK_REFUGEE], {
   use(x, y) { UI.info('流民', ['「從南邊逃上來的。火山一響，整個村子都埋了。」', '「排了三天了，關上說要等文書。」', '（婦人摟緊懷裡的孩子，沒抬頭。）', '「往南？往南只剩灰了。你要去青丘，倒還走得通。」'][(h2(x, y, 2290) * 4) | 0]); },
   hint() { return qq2Hint('問話'); }
 });
-Object.assign(ODEF[O.QK_PASSGATE], { use() { UI.info('南口關', '兩根門柱撐一道橫樑，匾上兩個字：「南口」。白虎旗插在北邊，朱雀旗插在南邊。\n往南約十二個小時是青丘，路上沒有人家，帶夠乾糧。'); }, hint() { return qq2Hint('看'); } });
+Object.assign(ODEF[O.QK_PASSGATE], { use() { UI.info('南口關', '兩根門柱撐一道橫樑，匾上兩個字：「南口」。白虎旗插在北邊，朱雀旗插在南邊。\n往南約 12 小時是青丘，路上沒有人家，帶夠乾糧。'); }, hint() { return qq2Hint('看'); } });
 
 /* ---------- 生成 ---------- */
 function buildQingqiu() {
@@ -381,7 +381,7 @@ function buildQingqiu() {
   for (let y = 3; y <= 23; y += 5) { put(54, y, O.QK_LANTERN); put(57, y + 2, O.QK_LANTERN); }
   put(68, 33, O.WELL); put(45, 34, O.BENCH); put(46, 34, O.BENCH); put(70, 29, O.BENCH);
   sign(53, 25, '「青丘」\n客店、桂酒坊在北，玉作坊、當鋪在南。\n西：九尾石　東南：堂庭村　南：英水\n入夜空場上有人擺攤——買東西，看清楚。');
-  sign(57, 1, '「往鎮西城南口關」\n往北約十二個小時。路上沒有人家，帶夠乾糧。');
+  sign(57, 1, '「往鎮西城南口關」\n往北約 12 小時。路上沒有人家，帶夠乾糧。');
   // 九尾石、供品
   put(17, 30, O.QK_STONE9); put(18, 30, O.WIDE); put(19, 31, O.QK_OFFER); rect(14, 29, 22, 35, (x, y) => { if (!ROAD[K(x, y)] && GR[K(x, y)] === G.QK_LEAF && h2(x, y, 2292) < .5) gset(x, y, G.QK_MOSS); });
   // 堂庭村：竹籬笆（西、東各留缺口給路）、棪木果樹
@@ -413,7 +413,7 @@ function buildQingqiu() {
 const QQ2_EXIT = { to: 'zhenxi', x: 56, y: 0, hours: QQ2.hours };
 MAPS.qingqiu = {
   out: 1, name: '青丘', region: 'nanshan', cold: -2, spec: QQ2_SPEC,
-  desc: '往南約十二個小時（六個時辰），路上沒有人家，帶夠乾糧和水。走到頭是一片四季不落的紅葉林，林子裡有座掛滿燈籠的小鎮——青丘。', wx: 'qingqiu', fog: 0.8, entry: QQ2_ENTRY,
+  desc: '往南約 12 小時，路上沒有人家，帶夠乾糧和水。走到頭是一片四季不落的紅葉林，林子裡有座掛滿燈籠的小鎮——青丘。', wx: 'qingqiu', fog: 0.8, entry: QQ2_ENTRY,
   dawn: '天亮了。空場上乾乾淨淨，昨夜的攤子一個也不剩，只有幾片紅葉。',
   areas: QQ2_AREAS, lairs: QQ2_LAIRS, layout: QQ2_LAYOUT, exits: [QQ2_EXIT],
   marks: [['狐市', 56, 30], ['往南：路斷', 56, 76]],
@@ -444,7 +444,7 @@ for (const d of QQ2_ZXDEF) { DEF[d.id] = d; AFF_GIFT[d.id] = GIFT_JOB[d.job] || 
   put(98, 68, O.QK_PASSGATE); put(101, 68, O.WIDE);
   put(96, 66, O.BHFLAG); put(103, 66, O.QK_ZQFLAG); put(97, 69, O.FIREPAN); put(102, 69, O.FIREPAN); put(96, 70, O.CHEVAL); put(103, 70, O.CHEVAL);
   [[101, 72, 0], [102, 73, 1], [101, 74, 2], [102, 75, 3], [101, 76, 1], [102, 77, 0], [101, 78, 2]].forEach(([x, y, v]) => put(x, y, O.QK_REFUGEE, v));
-  put(108, 42, O.SIGN); SIGNS[K(108, 42)] = '「南口關」\n往南：南口關，出關約十二個小時到青丘。\n關下流民多，莫擠。';
+  put(108, 42, O.SIGN); SIGNS[K(108, 42)] = '「南口關」\n往南：南口關，出關約 12 小時到青丘。\n關下流民多，莫擠。';
   OB[K(QQ2_ZX_EXIT.x, QQ2_ZX_EXIT.y)] = O.EXIT;
   for (const d of QQ2_ZXDEF) OB[K(d.pos[0], d.pos[1])] = 0;
   LIGHTS.length = 0; for (let k = 0; k < MW * MH; k++) { const o = OB[k]; if (o && ODEF[o].l) LIGHTS.push({ x: k % MW, y: (k / MW) | 0, r: ODEF[o].l, o }); }
@@ -455,7 +455,7 @@ const qq2ZxGuards = () => { for (const d of QQ2_ZXDEF) if (!S.ents.some(e => e.d
 { const I0 = MAPS.zhenxi.init; MAPS.zhenxi.init = function () { I0.call(this); qq2ZxGuards(); }; }
 
 /* ---------- 說明頁「青丘」 ---------- */
-HELP_CAT['青丘'] = 4; HELP_LEAD['青丘'] = '鎮西城南口關外十二小時的紅葉狐鄉：白天是水玉與桂酒的小鎮，夜裡有狐市和狐火，貨與路都不一定是真的。';
+HELP_CAT['青丘'] = 4; HELP_LEAD['青丘'] = '鎮西城南口關外 12 小時的紅葉狐鄉：白天是水玉與桂酒的小鎮，夜裡有狐市和狐火，貨與路都不一定是真的。';
 { const HP0 = helpPages; helpPages = function () {
   const p = HP0(); p.push(['青丘', kv([
     ['怎麼去', `鎮西城東門出去往南，南口關出關約 ${QQ2.hours} 小時。帶夠乾糧`],

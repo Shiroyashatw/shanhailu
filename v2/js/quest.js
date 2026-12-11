@@ -96,7 +96,7 @@ function questClosed() {
 function questTake(q, giver) {
   if (q.status !== 'open' || (!giver && questClosed())) return;
   if (q.kind === 'deliver') {   // 舊版：先付押金、拿包裹
-    if (P.gold < q.deposit) return log('押金不足（' + q.deposit + ' 兩）。', 'bad');
+    if (P.gold < q.deposit) return log('押金不夠（' + q.deposit + ' 兩）。', 'bad');
     P.gold -= q.deposit; addItem('parcel', 1);
   }
   q.status = 'active'; q.taken = day(); q.fm = questMult(q);

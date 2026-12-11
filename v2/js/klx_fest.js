@@ -245,7 +245,7 @@ function klxRaceOrder(d, me) {
 const klxForm = (i, d) => { const r = []; for (let k = 1; k <= 3; k++) { const dd = d - k * SHL_DATA.TIME.SEASON_DAYS; if (dd < 1) break; r.push(klxRaceOrder(dd, false).indexOf(i) + 1); } return r; };
 // 賠率：照今天的風與底子排，熱門 1.8 倍到冷門 7 倍
 function klxOdds(d) { const w = klxRaceWind(d), r = KLX_CROWS.map(([, b, pref], i) => [i, b + (pref === w ? .12 : -.04)]).sort((a, b) => b[1] - a[1]), o = []; r.forEach(([i], k) => (o[i] = [1.8, 2.5, 3.5, 5, 7][k])); return o; }
-const klxBetWhy = () => { const r = klxRS(); return !flOn('klx_saiya') ? '今天不賽鴉' : SHL_TIME.minOfDay(S.t) >= KLXF.betClose ? '16:00 以後不收注' : r.bet && r.bet.d === day() ? '已經押了' : P.gold < KLXF.bet[0] ? '銀兩不足' : ''; };
+const klxBetWhy = () => { const r = klxRS(); return !flOn('klx_saiya') ? '今天不賽鴉' : SHL_TIME.minOfDay(S.t) >= KLXF.betClose ? '16:00 以後不收注' : r.bet && r.bet.d === day() ? '已經押了' : P.gold < KLXF.bet[0] ? '銀兩不夠' : ''; };
 function klxBet() {
   const why = klxBetWhy(); if (why) { this.line = `「${why}。」`; return; }
   const d = day(), od = klxOdds(d), w = klxRaceWind(d);

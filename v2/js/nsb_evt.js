@@ -61,7 +61,7 @@ Object.assign(HB, { nsb_unload: ['bag', '幫卸貨'], nsb_fgoods: ['ui_coin', '�
 WK_TALK.push((e) => {
   const d = e.def, ev = revtOn('nsb_fleet'); if (!ev) return [];
   const st = nsbEvS('nsb_fleet', ev);
-  if (d === 'nsb_fboss') return [{ act: 'nsb_unload', label: '幫忙卸貨', extra: st.un === day() ? '今天卸過了' : '一個時辰・20 兩', dis: st.un === day() }, { act: 'nsb_fgoods', label: '看船上的貨', extra: '外地舶來品・行情兩成上' }];
+  if (d === 'nsb_fboss') return [{ act: 'nsb_unload', label: '幫忙卸貨', extra: st.un === day() ? '今天卸過了' : '1 小時・20 兩', dis: st.un === day() }, { act: 'nsb_fgoods', label: '看船上的貨', extra: '外地舶來品・行情兩成上' }];
   if (d === 'nsb_clerk') return [{ act: 'nsb_clerkb', label: '勸他回船上', extra: '主事會謝你' }, { act: 'nsb_clerkf', label: '放他走', extra: '他給你一點錢' }];
   return [];
 });

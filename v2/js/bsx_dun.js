@@ -223,7 +223,7 @@ function bsxSlide(dx, dy) {
 Object.assign(ODEF[O.BSX_FROZE], {
   use(x, y, k) {
     const f = bsxdF(), list = bsxdFroze(bsxdLayout(f), f), i = list.findIndex(z => z[0] === k); if (i < 0) return;
-    UI.choice('冰裡封著的東西', '冰裡一團暗影，看不清是什麼。敲開要半個時辰，聲音整條兵道都聽得見。', [['敲開（30 分・會引來附近的東西）', () => actRing(30, '敲冰', () => {
+    UI.choice('冰裡封著的東西', '冰裡一團暗影，看不清是什麼。敲開要半小時，聲音整條兵道都聽得見。', [['敲開（30 分・會引來附近的東西）', () => actRing(30, '敲冰', () => {
       if (!passTime(30, { fat: 3 })) return;
       const kind = bsxF('froze') !== undefined ? bsxF('froze') : list[i][1]; bsxS().dun.fz[f + ':' + i] = 1; mapSet(k, 0);
       let n = 0; for (const e of S.ents) if (e.k === 'mon' && !e.dead && mdist(e, P) <= 12) { alertFoe(e, false); n++; }

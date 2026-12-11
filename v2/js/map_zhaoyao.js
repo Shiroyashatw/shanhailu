@@ -168,7 +168,7 @@ SELL_MULTS.push((e, it) => { const sh = shopOf(e); if (sh === 'zy_board') return
 // 客店
 { const L0 = fzLodge; fzLodge = function (e) {
   if (e.def !== 'zy_inn') return L0(e);
-  const c = lodgeCost(ZYC.lodge); if (P.gold < c) { log('銀兩不足。', 'bad'); return false; }
+  const c = lodgeCost(ZYC.lodge); if (P.gold < c) { log('銀兩不夠。', 'bad'); return false; }
   P.gold -= c; log(`你付了 ${c} 兩。窗子對著海，浪一下一下拍著棧橋，桂花香從山上飄下來。`, 'sys'); sleepUntilMorning(); return true;
 }; }
 
@@ -201,7 +201,7 @@ function zyShipPanel() {
   openPanel({ render() {
     const s = zyS(), n = [...pick].reduce((a, it) => a + (P.inv.includes(it) ? it.n : 0), 0);
     const bag = P.inv.filter(zyShipOk).map(it => `<button class="opt${pick.has(it) ? ' on' : ''}" type="button" data-act="pick" data-arg="${P.inv.indexOf(it)}"><img src="${icoURL(ITEMS[it.id].ic)}" alt="" style="width:22px;vertical-align:middle;image-rendering:pixelated"> ${ITEMS[it.id].n} ×${it.n}${pick.has(it) ? ' ✓' : ''}</button>`).join('');
-    const go = Object.keys(ZY_SHIP_TO).map(to => { const T = ZY_SHIP_TO[to], c = zyShipFee(to, n), no = !n ? '先挑貨' : s.ship.length >= 3 ? '已有三批在路上' : P.gold < c ? '銀兩不足' : '';
+    const go = Object.keys(ZY_SHIP_TO).map(to => { const T = ZY_SHIP_TO[to], c = zyShipFee(to, n), no = !n ? '先挑貨' : s.ship.length >= 3 ? '已有三批在路上' : P.gold < c ? '銀兩不夠' : '';
       return `<button class="opt" type="button" data-act="send" data-arg="${to}"${no ? ' disabled' : ''}>送到${T.n}・${c} 兩・${T.days} 天${no ? '・' + no : ''}</button>`; }).join(' ');
     const mine = s.ship.map(x => `<li>往${ZY_SHIP_TO[x.to].n}：${x.items.map(([id, k]) => ITEMS[id].n + '×' + k).join('、')}・${x.ready <= day() ? '到了，去那邊的天星管事取' : '第 ' + x.ready + ' 天到'}</li>`).join('');
     return { title: '天星託運', cls: 'wide', body: `<p class="say">${hl('沈掌櫃：「挑好要託的貨，裝箱、封條、上船。到了那邊找天星的管事，報你的名字就給。」')}</p>`
@@ -342,8 +342,8 @@ function zyOpts(e, d, add) {
   if (d.id === 'zy_crier') add('zy_board', '看牌樓的價', '各區特產今天的收價');
   if (d.id === 'zy_star') add('zy_ship', '託運', zyS().ship.length ? `${zyS().ship.length} 批在路上` : '黑水渡三天、奇肱國五天');
   if (d.id === 'zy_herb') { const w = zyHerbWhy(); add('zy_herb', '交祝餘', w || `${ZYC.herb.n} 株換 ${ZYC.herb.pay} 兩`, !!w); }
-  if (d.id === 'zy_fisher') { const w = zyNetWhy(); add('zy_net', '幫忙收網', w || `一個時辰・${ZYC.net.pay} 兩、乾貝`, !!w); }
-  if (d.id === 'zy_ghost') { const w = zySmugWhy(); add('zy_smug', '搬私銅', w || `一個時辰・${ZYC.smug.pay} 兩・黑水 +2、天星 −1`, !!w); }
+  if (d.id === 'zy_fisher') { const w = zyNetWhy(); add('zy_net', '幫忙收網', w || `1 小時・${ZYC.net.pay} 兩、乾貝`, !!w); }
+  if (d.id === 'zy_ghost') { const w = zySmugWhy(); add('zy_smug', '搬私銅', w || `1 小時・${ZYC.smug.pay} 兩・黑水 +2、天星 −1`, !!w); }
 }
 { const to0 = talkOpts; talkOpts = function (e, sub, atk) {
   const o = to0(e, sub, atk), d = e.k === 'npc' && DEF[e.def]; if (sub || !d || e.st === 's') return o;
@@ -456,13 +456,13 @@ function buildZhaoyao() {
   put(88, 43, O.ZY_CRANE); put(88, 48, O.ZY_CRANE);
   wide(81, 47, O.ZY_STALL, 0); wide(84, 50, O.ZY_STALL, 0); wide(81, 52, O.ZY_STALL, 0); put(86, 53, O.BARREL); put(80, 45, O.BARREL);
   put(79, 34, O.ZY_FLAG, 1); put(86, 39, O.ZY_FLAG, 1); put(61, 43, O.ZY_FLAG, 0); put(73, 43, O.ZY_FLAG, 0); put(90, 47, O.ZY_FLAG, 0);
-  sign(101, 43, '「招搖港」\n渡船：往黑水南渡，約十二個時辰，四十兩。06:00–16:00 開船。帶夠乾糧。\n大船往海外要等季風（船行問航期）。');
+  sign(101, 43, '「招搖港」\n渡船：往黑水南渡，約 12 小時，四十兩。06:00–16:00 開船。帶夠乾糧。\n大船往海外要等季風（船行問航期）。');
   sign(84, 39, '「朱雀軍稅關」\n進港的貨十抽一。私銅、私鹽，查到沒收。');
   // 招搖鎮：牌樓的小廣場、燈籠、驛站馬棚、路牌
   wide(55, 36, O.ZY_BOARD, 0, 3);
   wide(40, 30, O.ZY_STABLE, 0, 3);
   sign(59, 39, '「招搖鎮」\n東：港、魚市、稅關、渡船（往黑水）\n北：長右村；西北：招搖山（祝餘、迷穀林、望海石）\n南：天星貨棧、後碼頭倉房\n西：往鎮南城');
-  sign(2, 39, '「往鎮南城」\n沿海的官道往西北，約 6 個時辰。\n朱雀軍的治所，夜裡才熱鬧。');
+  sign(2, 39, '「往鎮南城」\n沿海的官道往西北，約 6 小時。\n朱雀軍的治所，夜裡才熱鬧。');
   for (const [x, y] of [[50, 39], [60, 39], [70, 39], [77, 42], [86, 41], [80, 43], [50, 42], [66, 42], [52, 30], [77, 55], [88, 40], [84, 58]]) if (free(x, y)) put(x, y, O.ZY_LAMP);
   // 招搖山：桂樹撒滿林子；迷穀林是密密的迷穀樹，挖一條彎路到鹿蜀谷；狌狌石、望海石
   rect(0, 0, 54, 30, (x, y) => { const k = K(x, y); if (GR[k] !== G.ZY_FOREST || OB[k] || ROAD[k]) return; const h = h2(x, y, 3896); if (h < .14) put(x, y, O.ZY_GUI, (h2(x, y, 3897) * 3) | 0); else if (h < .18) put(x, y, O.ZY_ROCK, (h2(x, y, 3898) * 2) | 0); });
@@ -508,7 +508,7 @@ AFF_GIFT.zy_hsboat = GIFT_JOB.trader || GIFT_JOB.drifter;
 if (MAPS.heishui) {
   const B0 = MAPS.heishui.build; MAPS.heishui.build = function () {
     B0(); OVAR[K(61, 73)] = 0;
-    SIGNS[K(60, 74)] = '「黑水南渡」\n海船：往南山招搖港，約十二個時辰，四十兩。06:00–16:00 開船。帶夠乾糧。';
+    SIGNS[K(60, 74)] = '「黑水南渡」\n海船：往南山招搖港，約 12 小時，四十兩。06:00–16:00 開船。帶夠乾糧。';
   };
   const zyHsBoat = () => { if (S && mapId() === 'heishui' && !S.ents.some(e => e.def === 'zy_hsboat')) { const e = mkNpc(DEF.zy_hsboat); S.ents.push(e); refreshBag(e); } };
   const I0 = MAPS.heishui.init; MAPS.heishui.init = function () { I0(); zyHsBoat(); };
@@ -530,11 +530,11 @@ MAPS.zhaoyao = {
 HELP_LEAD['招搖鎮'] = '南山海邊的貿易港：從黑水南渡搭海船來。看行情牌樓賣外地貨、託天星運貨、上招搖山採祝餘與迷穀花、晚潮逛鬼市、引狌狌、找鹿蜀。';
 { const HP0 = helpPages; helpPages = function () {
   const p = HP0(); p.push(['招搖鎮', kv([
-    ['怎麼去', `黑水渡南邊的黑水南渡搭海船，約 ${FERRY_LEGS['hs-zy'][1]} 個時辰、${FERRY_LEGS['hs-zy'][0]} 兩，到招搖港；${FERRY_CFG.hours[0]}–${FERRY_CFG.hours[1]} 點開船。西邊的官道走到鎮南城南門，約 6 個時辰`],
+    ['怎麼去', `黑水渡南邊的黑水南渡搭海船，約 ${FERRY_LEGS['hs-zy'][1]} 小時、${FERRY_LEGS['hs-zy'][0]} 兩，到招搖港；${FERRY_CFG.hours[0]}–${FERRY_CFG.hours[1]} 點開船。西邊的官道走到鎮南城南門，約 6 小時`],
     ['行情牌樓', `鎮中央的大牌：各大區特產今天在這裡的收價（比別處多 ${Math.round((ZYC.board - 1) * 100)}%，每天每區再上下浮動；離產地越遠越值錢）。找唱價的范老三賣，只收外地的特產`],
     ['天星託運', '天星貨棧的沈掌櫃：挑好貨、付運費，黑水渡三天、奇肱國五天到，去那邊天星的管事取。最多三批在路上；裝備、贓物不託'],
     ['祝餘、迷穀', `祝餘草坡一天只長幾株，吃一株一整天不餓；老石頭收 ${ZYC.herb.n} 株換 ${ZYC.herb.pay} 兩。迷穀花長在迷穀林口：帶著它，迷穀林不會把你轉回林口，大霧、暴雪也不迷路`],
-    ['狌狌、鹿蜀', '狌狌石上放一罈招搖陳桂，躲遠等半個時辰：狌狌下樹，有時偷你一樣東西跑掉，有時肯帶你穿過迷穀林。鹿蜀谷在迷穀林深處，鹿蜀一靠近就跑，留下鬃毛（隔幾天再來）'],
+    ['狌狌、鹿蜀', '狌狌石上放一罈招搖陳桂，躲遠等半小時：狌狌下樹，有時偷你一樣東西跑掉，有時肯帶你穿過迷穀林。鹿蜀谷在迷穀林深處，鹿蜀一靠近就跑，留下鬃毛（隔幾天再來）'],
     ['鬼市', '後碼頭倉房白天鎖著，晚潮（20:00–02:00）才開：什麼都收，贓物收價好；黑水聲望 8、20 才買得到好貨；替牙人搬私銅（黑水 +2、天星 −1）'],
     ['小活', `長右村的阿漲早上缺人收網（${ZYC.net.pay} 兩、乾貝）；客店一晚 ${ZYC.lodge} 兩；山頂的望海石看得見整張圖`],
     ['敵人', '旋龜（南灘，殼硬）、海盜（夜裡的後碼頭）、野蜂群（招搖山，會螫出毒）'],

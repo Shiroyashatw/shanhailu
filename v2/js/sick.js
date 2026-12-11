@@ -177,7 +177,7 @@ function sickDiag(e) {
   const why = canTrade(e); if (why) return log(why, 'bad');
   sickFix(); const L0 = sickList();
   if (!L0.length) { if (P.sick.wound) { woundClear(); log('大夫替你清了傷口、上了藥：「沒病，傷口別碰水。」', 'good'); } else log(SKS.diagNone); return; }
-  const fee = sickFee(); if (P.gold < fee) return log(`銀兩不足，看診要 ${fee} 兩。`, 'bad');
+  const fee = sickFee(); if (P.gold < fee) return log(`銀兩不夠，看診要 ${fee} 兩。`, 'bad');
   P.gold -= fee; S.cash.hy_apoth = shopCash('hy_apoth') + fee; woundClear();
   passTime(SKD.DIAG.h * 60, { fat: 0 });
   L0.forEach(c => sickCure(c.id));

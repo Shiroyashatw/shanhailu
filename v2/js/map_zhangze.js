@@ -93,20 +93,20 @@ for (const d of ZZ_NPCS) { DEF[d.id] = d; AFF_GIFT[d.id] = GIFT_JOB[d.job] || GI
 { const L0 = fzLodge; fzLodge = function (e) {
   if (e.def !== 'zz_chief') return L0(e);
   const no = lawRefuse(e); if (no) { log(no, 'npc'); return false; }
-  const c = lodgeCost(DEF[e.def].lodge); if (P.gold < c) { log('銀兩不足。', 'bad'); return false; }
+  const c = lodgeCost(DEF[e.def].lodge); if (P.gold < c) { log('銀兩不夠。', 'bad'); return false; }
   P.gold -= c; log(`你付了 ${c} 兩。村長點了一把瘴艾插在門口，屋裡一股苦煙，你在通鋪上躺下。`, 'sys'); sleepUntilMorning({ bunk: 1 }); return true;
 }; }
 
 /* ---------- 物件的用法與提示 ---------- */
 const zzHint = (act, st, off) => ({ how: '撞上去', act, t: '', st: st || '', off: !!off });
-Object.assign(ODEF[O.ZZ_WARN], { use() { UI.info('警示木牌', '木板上用石灰畫了一個骷髏，打了一個紅叉。底下刻著一行字：\n「柵外有瘴。蒙巾、服丸，再走。」\n\n（過了木柵就是瘴氣：沼邊六個時辰、深處三個時辰擲一次瘴病。）'); }, hint() { return zzHint('看木牌'); } });
+Object.assign(ODEF[O.ZZ_WARN], { use() { UI.info('警示木牌', '木板上用石灰畫了一個骷髏，打了一個紅叉。底下刻著一行字：\n「柵外有瘴。蒙巾、服丸，再走。」\n\n（過了木柵就是瘴氣：沼邊 6 小時、深處 3 小時擲一次瘴病。）'); }, hint() { return zzHint('看木牌'); } });
 Object.assign(ODEF[O.ZZ_NEST], { use(x, y) { trackPrompt(x, y); }, hint() { return { how: '撞上去', act: '追蹤', t: '1 小時', st: '', off: false }; } });
 Object.assign(ODEF[O.ZZ_TOMB], { use(x, y) { UI.info('墓碑', ['碑上的名字被人鑿掉了。', '「殃宅□氏之墓」。中間那個字也被鑿掉了。', '碑倒了一半，底下的土被翻過。', '木牌上寫著「無名」，墨是新的。'][(h2(x, y, 3) * 4) | 0]); }, hint() { return zzHint('看墓碑'); } });
 Object.assign(ODEF[O.ZZ_YGATE], { use() { UI.info('殃宅大門', '兩扇黑紅的大門，橫豎釘了七八塊木板，門縫裡塞滿了符紙。門楣上的匾，字被刮掉了。\n貼著門板聽，裡頭什麼聲音也沒有。可門板是溫的。\n\n（門封死了，進不去。）'); }, hint() { return zzHint('察看大門', '封死了，只能看', true); } });
 Object.assign(ODEF[O.ZZ_BOAT], { use() { UI.info('半沉的渡船', '平底船的船尾泡在水裡，船板爛了好幾塊。竹篙還插在船上。\n老船工說：「渡船要等對岸開。」\n\n（渡口還沒開，過不了河。）'); }, hint() { return zzHint('看渡船', '還沒開，過不了河', true); } });
 Object.assign(ODEF[O.ZZ_TEASHED], { use() { const e = S.ents.find(x => x.def === 'zz_ferry' && !x.dead); if (e && mdist(e, P) < 8) say(e, '要喝茶找我。'); else UI.info('茶棚', '蘆蓆搭的棚子，灶上一把燻黑的大壺。'); }, hint() { return zzHint('看茶棚'); } });
 Object.assign(ODEF[O.ZZ_STALL], { use() { const e = S.ents.find(x => x.def === 'zz_aiwife' && !x.dead); if (e && mdist(e, P) < 6) say(e, '要巾還是要艾？'); else UI.info('村口的攤子', '桌上疊著蒙面巾、一捆捆瘴艾。攤主不在。'); }, hint() { return zzHint('看攤子'); } });
-Object.assign(ODEF[O.ZZ_NOROAD], { use() { UI.info('往鎮西城', '往北一個時辰是鎮西城的南門。\n\n（路還沒通。）'); }, hint() { return zzHint('往鎮西城', '路還沒通', true); } });
+Object.assign(ODEF[O.ZZ_NOROAD], { use() { UI.info('往鎮西城', '往北 1 小時是鎮西城的南門。\n\n（路還沒通。）'); }, hint() { return zzHint('往鎮西城', '路還沒通', true); } });
 
 /* ---------- 生成 ---------- */
 function buildZhangze() {
@@ -157,7 +157,7 @@ function buildZhangze() {
   put(67, 14, O.MAT); put(66, 16, O.FIREPAN); put(64, 14, O.BARREL);         // 東南：村漢
   for (const [x, y] of [[50, 5], [50, 7], [62, 5], [62, 7], [50, 14], [50, 16], [62, 14], [62, 16]]) put(x, y, O.ZZ_AIRACK);
   put(56, 11, O.WELL); put(60, 12, O.ZZ_STALL); put(61, 12, O.WIDE); put(53, 9, O.FIREPAN); put(59, 8, O.FIREPAN);
-  put(58, 2, O.SIGN); SIGNS[K(58, 2)] = '「瘴澤」\n北：往鎮西城南門（約一個時辰）\n南：過了木柵就是瘴澤，再往南是渡口\n東：殃宅外的亂葬崗　西南：毒沼\n—— 瘴口村';
+  put(58, 2, O.SIGN); SIGNS[K(58, 2)] = '「瘴澤」\n北：往鎮西城南門（約 1 小時）\n南：過了木柵就是瘴澤，再往南是渡口\n東：殃宅外的亂葬崗　西南：毒沼\n—— 瘴口村';
   // 村南的木柵：整排橫過去，只在路口留一道缺口；缺口邊一塊骷髏木牌
   for (let x = 1; x < MW - 1; x++) if (Math.abs(x - 56) > 1) { put(x, 19, O.ZZ_FENCE); GR[K(x, 19)] = G.DRY; }
   put(54, 18, O.ZZ_WARN);
@@ -222,7 +222,7 @@ MAPS.zhangze = {
 HELP_CAT['瘴澤'] = 2;
 { const HP0 = helpPages; helpPages = function () {
   const p = HP0(); p.push(['瘴澤', kv([
-    ['怎麼去', '鎮西城南門往南約一個時辰'],
+    ['怎麼去', '鎮西城南門往南約 1 小時'],
     ['瘴口村', '四間高腳屋圍一口井。掛艾的老婦擺攤：蒙面巾 8 兩、瘴艾 5 兩，收藥材；村長家借宿 5 兩。村南一道木柵，過了就是瘴氣'],
     ['瘴氣', '村裡與亂葬崗是沼邊（6 小時擲一次瘴病）、澤裡與毒沼是深處（3 小時一次）、渡口沒有。霧天累積 ×1.5；戴蒙面巾減半；吃祛瘴丸 4 小時內不累積。下方「瘴氣」牌子看得到累積到幾成，滑鼠停上去有說明'],
     ['露宿', '在有瘴氣的地方露宿，醒來擲一次瘴病（祛瘴丸的藥力還在就不擲）。毒沼與亂葬崗不能睡'],

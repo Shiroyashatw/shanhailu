@@ -258,7 +258,7 @@ function pitSettle(b, w) {
 }
 
 /* ---------- 自己下場（6.3–6.5） ---------- */
-const PIT_OATH = ['上了坑，就打到一方倒下。沒有認輸，不能撤退。', '你倒在坑裡，就跟在野外倒下一樣：被抬回灰窯廟醒來，身上銀子少一半；名冊上除名、連勝歸零，要再簽一次才能下場。', '坑裡打死人，官府不管，但你自己知道（善惡 −4）。'];
+const PIT_OATH = ['上了坑，就打到一方倒下。沒有認輸，不能撤退。', '你倒在坑裡，就跟在野外倒下一樣：被抬回灰窯廟醒來，身上銀兩少一半；名冊上除名、連勝歸零，要再簽一次才能下場。', '坑裡打死人，官府不管，但你自己知道（善惡 −4）。'];
 function pitSign() { const x = S.eb.pit; if (x.oath !== null || pitWhyNot()) return false; x.oath = day(); if (!x.rank.includes('me')) x.rank.push('me'); log(PSTR.oathDone, 'good'); save(); return true; }
 function pitBigOffer(d) {
   const x = S.eb.pit;

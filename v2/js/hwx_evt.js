@@ -69,7 +69,7 @@ function hwxFeudSide(side) {
   st.done = side; passTime(120, {}); const other = side === 'hs' ? 'star' : 'hs';
   if (side === 'hs') hsRepAdd(HWX_FEUD.help, '火併時站黑水盟'); else facRep('star', HWX_FEUD.help, '火併時站天星');
   if (other === 'hs') hsRepAdd(-HWX_FEUD.help, '火併時站天星'); else facRep('star', -HWX_FEUD.help, '火併時站黑水盟');
-  log(`你跟著${HWX_SIDE_N[side]}的人在棧橋上站了兩個時辰。對面先撐不住，把人撤了；那箱貨抬進了${HWX_SIDE_N[side]}的棧。`, 'good');
+  log(`你跟著${HWX_SIDE_N[side]}的人在棧橋上站了 2 小時。對面先撐不住，把人撤了；那箱貨抬進了${HWX_SIDE_N[side]}的棧。`, 'good');
   return side === 'hs' ? '「好！以後在碼頭上，你就是自己人。」' : '「天星記得幫過忙的人。」';
 }
 const HWX_SIDE_N = { hs: '黑水盟', star: '天星' };
@@ -344,10 +344,10 @@ function hwxAnchor(d) {
 { const FA0 = festAnchor; festAnchor = function (d) { return hwxAnchor(d) || FA0(d); }; }
 // 老鍾在碼頭：陪他坐一會（不勸、不攔、不付錢——他自己決定）
 Object.assign(HB, { hwx_sit: ['ui_talk', '陪他坐'] });
-WK_TALK.push((e) => e.def === 'ss3_old' && CUR_MAP === 'sanshen' && hwxAnchor(DEF.ss3_old) && mdist(e, { x: 57, y: 9 }) <= 3 ? [{ act: 'hwx_sit', label: '陪他坐一會', extra: '一個時辰', dis: !!hwxEvSt('hwx_flee').sat }] : []);
+WK_TALK.push((e) => e.def === 'ss3_old' && CUR_MAP === 'sanshen' && hwxAnchor(DEF.ss3_old) && mdist(e, { x: 57, y: 9 }) <= 3 ? [{ act: 'hwx_sit', label: '陪他坐一會', extra: '1 小時', dis: !!hwxEvSt('hwx_flee').sat }] : []);
 WK_ON.hwx_sit = function () {
   const st = hwxEvSt('hwx_flee'); st.sat = 1; passTime(60, {});
-  log('你在碼頭的纜樁邊陪老鍾坐了一個時辰。韓不留說船錢四十兩，問他走不走；他數了三遍錢，又忘了數到哪。天黑了，他自己站起來，回外村去了。', 'sys');
+  log('你在碼頭的纜樁邊陪老鍾坐了 1 小時。韓不留說船錢四十兩，問他走不走；他數了三遍錢，又忘了數到哪。天黑了，他自己站起來，回外村去了。', 'sys');
   this.line = '「船上的人……都一個樣子。我想看清楚自己是哪一個，再走。今天先不走。」';
 };
 // 事後的話：照結果說（火併三天、大潮三天、機關失控五天、逃亡夜三天內）
@@ -379,7 +379,7 @@ function hwxPostLine(d) {
 Object.assign(HB, { hwx_side: ['hs2_ic_cargo', '站這一邊'] });
 WK_TALK.push((e) => {
   const d = e.def; if ((d !== 'hs2_porter' && d !== 'hs2_star') || !hwxOn('hwx_feud')) return [];
-  const st = hwxEvSt('hwx_feud'); return [{ act: 'hwx_side', label: d === 'hs2_porter' ? '幫黑水盟撐場' : '幫天星撐場', extra: st.done ? HWX_FEUD_END[st.done] : `兩個時辰・聲望 +${HWX_FEUD.help}／對面 −${HWX_FEUD.help}`, dis: !!st.done }];
+  const st = hwxEvSt('hwx_feud'); return [{ act: 'hwx_side', label: d === 'hs2_porter' ? '幫黑水盟撐場' : '幫天星撐場', extra: st.done ? HWX_FEUD_END[st.done] : `2 小時・聲望 +${HWX_FEUD.help}／對面 −${HWX_FEUD.help}`, dis: !!st.done }];
 });
 WK_ON.hwx_side = function (e) { this.line = hwxFeudSide(e.def === 'hs2_porter' ? 'hs' : 'star'); };
 
@@ -400,7 +400,7 @@ const HWX_ENC = {
       { label: '指他去鬼市問問', fn: () => { hwxEncDone('pass', e); return '「鬼市？……好，我去看看。」'; } }]) },
   chick: { map: 'qigong', v: 0, n: '跑掉的發條雞', near: [70, 46],
     go: () => hwxAsk('跑掉的發條雞', '一隻銅冠的發條雞在路上橫衝直撞，後面一個奇肱小孩追得滿頭汗。', [
-      { label: '追上去', extra: '半個時辰', fn: () => { passTime(30, {}); P.fat = Math.min(100, (P.fat || 0) + 6);
+      { label: '追上去', extra: '半小時', fn: () => { passTime(30, {}); P.fat = Math.min(100, (P.fat || 0) + 6);
         if (wr('hwx_chick', day(), 0) < .6 || hwxForce('chick')) { P.gold += 6; addItem('qg_gear', 1); lawDeed('return_item', true); hwxEncDone('chick'); return '你在巷尾把它按住了。小孩給了你一個齒輪，又跑回家去拿錢，回來塞給你 6 兩。'; }
         hwxEncDone('chick'); return '它鑽進水溝，從另一頭跑走了。小孩嘆了口氣：「它跑完會自己回家。」'; } },
       { label: '算了', fn: () => { hwxEncDone('chick'); return '雞跟小孩一前一後消失在街角。'; } }]) },

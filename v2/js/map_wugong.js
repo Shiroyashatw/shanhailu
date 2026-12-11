@@ -73,7 +73,7 @@ const WG3_SIT = {
 function wg3Sit(k) {
   const s = wg3S(); if (s.sit[k]) return '「這一門，你已經喝過了。」';
   if (!passTime(WG3.sitH * 60, { safe: 1 })) return '「你醒了。下回再坐。」';
-  s.sit[k] = 1; s.floor += WG3.sit; corruptAdd(WG3.sit, '坐了六個時辰的霧');
+  s.sit[k] = 1; s.floor += WG3.sit; corruptAdd(WG3.sit, '坐了 6 小時的霧');
   facRep('yinwu', 2, '坐霧'); log(`你學會了〈${WG3_SIT[k].n}〉：${WG3_SIT[k].d}侵蝕的底永久墊高到 ${s.floor}。`, 'good'); UI.float(P.x, P.y, WG3_SIT[k].n, '#e8a0a8'); UI.refresh();
   return '「……醒啦？霧在你身子裡了。它不會走的。」';
 }
@@ -200,7 +200,7 @@ SFL.wugong = {
       return '她捧來一盞紅霧。你喝下去，冷得牙關打顫。「……歡迎……回家。」';
     }
     if (a === 'wg3_sit') {
-      UI.choice('坐霧', '宗主隔著紗：「……挑一門。坐下去，就起不來了……起來的，不是原來那個你。」\n（六個時辰；侵蝕 +3，而且侵蝕的底永久墊高 3）\n\n' + Object.values(WG3_SIT).map(x => `${x.n}：${x.d}`).join('\n'),
+      UI.choice('坐霧', '宗主隔著紗：「……挑一門。坐下去，就起不來了……起來的，不是原來那個你。」\n（6 小時；侵蝕 +3，而且侵蝕的底永久墊高 3）\n\n' + Object.values(WG3_SIT).map(x => `${x.n}：${x.d}`).join('\n'),
         Object.keys(WG3_SIT).filter(k => !wg3Has(k)).map(k => [WG3_SIT[k].n, () => { const r = wg3Sit(k); say([e.x, e.y], r); }]));
       return '「……挑吧。」';
     }

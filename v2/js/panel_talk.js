@@ -195,7 +195,7 @@ function tradePanel(e) {
     // 拖曳（drag.js）：店的貨拖到背包＝買、背包拖到店的貨＝賣；一個，按住 Shift 整疊（跟點的規則一樣）。不行的先擋下（跟按鈕變灰一樣，不去試賣贓物）
     drop(src, dst, go, shift) {
       const [a, x] = src.split(':'), i = +x, k = shift ? 1e9 : 1;
-      if (a === 'buy' && dst === 'mine') { const s = S.shops[sh][i]; if (!s) return null; if (!go) return canTrade(e) || (buyPrice(e, s.id, s.q) > P.gold ? '銀兩不足。' : ''); return this.go('b', i, k); }
+      if (a === 'buy' && dst === 'mine') { const s = S.shops[sh][i]; if (!s) return null; if (!go) return canTrade(e) || (buyPrice(e, s.id, s.q) > P.gold ? '銀兩不夠。' : ''); return this.go('b', i, k); }
       if (a === 'sell' && dst === 'shop') { const it = P.inv[i]; if (!it) return null; if (!go) return canTrade(e) || (sellPrice(e, it) ? '' : (it.st && !SHOPS[sh].fence ? `${d.n}：「這東西來路不明吧？我不收。」` : `${SHOPS[sh].n}不收${ITEMS[it.id].n}。`)); return this.go('s', i, k); }
       return null;
     } });

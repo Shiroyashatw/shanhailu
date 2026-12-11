@@ -164,7 +164,7 @@ const refugeeQ = () => S.quests.find(q => q.id === 'b_refugee');
     const o = to0(e, sub, atk); if (sub || e.k !== 'npc' || e.st === 's') return o;
     const d = DEF[e.def], add = [], i = o.findIndex(x => x.act === 'gift' || x.act === 'crime');
     if (d.wash) add.push({ act: 'wash', label: '洗貨', extra: `洗掉記號・貨值三成・${WASH.days} 天後取`, cls: 'crime' });
-    if (e.def === 'np_ge' && !dyS().yanlu) add.push({ act: 'yanlu', label: '打聽私鹽道', extra: yanluFree() ? '熟面孔，老葛肯說・半個時辰' : `請酒 ${RM.cost} 兩・半個時辰`, dis: !yanluFree() && P.gold < RM.cost });
+    if (e.def === 'np_ge' && !dyS().yanlu) add.push({ act: 'yanlu', label: '打聽私鹽道', extra: yanluFree() ? '熟面孔，老葛肯說・半小時' : `請酒 ${RM.cost} 兩・半小時`, dis: !yanluFree() && P.gold < RM.cost });
     const q = e.def === 'np_refugee' && refugeeQ();
     if (q && q.status === 'open') add.push({ act: 'tag', label: '問她的難處', extra: '丈夫的軍牌' });
     else if (q && q.status === 'active') add.push({ act: 'tag', label: '交還軍牌', extra: countItem('dogtag') ? `賞 ${questReward(q)} 兩` : '身上沒有軍牌（逃兵身上會有）', dis: !countItem('dogtag') });

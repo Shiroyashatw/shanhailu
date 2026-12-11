@@ -23,7 +23,7 @@ function ferryNo(from, to) {
   const T = FERRY_STOPS[to], L = ferryLeg(from, to);
   if (T.shut || FERRY_STOPS[from].shut || !MAPS[T.map]) return '水路還沒通';
   if (!L) return '這裡沒有船去，要轉船';
-  return ferryWhy() || (P.gold < L.fare ? '銀兩不足' : '');
+  return ferryWhy() || (P.gold < L.fare ? '銀兩不夠' : '');
 }
 const ferryNote = () => ferryWhy() || `${FERRY_CFG.hours[0]}–${FERRY_CFG.hours[1]} 點開船`;
 const ferryMan = (s) => { const w = FERRY_STOPS[s].who; return S.ents.find(e => e.def === w && !e.dead && e.st !== 's' && mapId() === FERRY_STOPS[s].map) || null; };
@@ -36,7 +36,7 @@ function ferryMenu(from) {
     const cells = Object.keys(FERRY_STOPS).map(s => {
       const c = FERRY_STOPS[s], L = ferryLeg(from, s), no = ferryNo(from, s);
       return `<button class="cg${s === from ? ' here' : ''}" type="button" data-act="go" data-arg="${s}"${no ? ' disabled' : ''}><img src="${icoURL('hs2_ic_ferry')}" alt=""><b>${c.n}</b>`
-        + (L && s !== from ? `<span>${L.fare} 兩</span><span>約 ${L.hours} 個時辰</span>` : '<span>　</span><span>　</span>') + `<em>${no}</em></button>`;
+        + (L && s !== from ? `<span>${L.fare} 兩</span><span>約 ${L.hours} 小時</span>` : '<span>　</span><span>　</span>') + `<em>${no}</em></button>`;
     }).join('');
     const nm = st.who && DEF[st.who] ? DEF[st.who].n : '船工';
     return { title: '渡船・往哪裡', cls: 'coach', body: `<p class="say">${hl(why ? `${nm}：「${why}。」` : `${nm}：「上哪兒？坐穩了，船上不管飯。」`)}</p><div class="cgrid">${cells}</div>` };
@@ -56,9 +56,9 @@ function ferryGo(from, to) {
   if (S.over) return false;
   if (mapId() !== c.map) gotoMap(c.map, c.arr[0], c.arr[1]); else { P.x = c.arr[0]; P.y = c.arr[1]; P._path = null; }
   unstick();
-  if (r === 'fog') log(`半路起了大霧，船工把櫓停了，在霧裡漂了兩個時辰才找回水道。`, 'bad');
+  if (r === 'fog') log(`半路起了大霧，船工把櫓停了，在霧裡漂了 2 小時才找回水道。`, 'bad');
   if (r === 'bump') { P.hp = Math.max(1, P.hp - FERRY_CFG.ev.bumpHurt); log(`夜裡船身猛地一震，像撞上了什麼又大又軟的東西。船工臉都白了：「巴蛇……別出聲。」你撞到船舷，生命 −${FERRY_CFG.ev.bumpHurt}。`, 'bad'); ferryCodex('c_hs2_ba'); }
-  log(`船搖了約 ${hrs} 個時辰，到了${c.n}。`, 'sys'); save(); UI.refresh();
+  log(`船搖了約 ${hrs} 小時，到了${c.n}。`, 'sys'); save(); UI.refresh();
   return true;
 }
 function ferryCodex(id) { const C = SHL_LORE.CODEX[id], cx = S.codex || (S.codex = []); if (!C || cx.includes(id)) return; cx.push(id); log(`【見聞・${C.title}】${C.text}`, 'good'); }
@@ -96,5 +96,5 @@ HB.ferry = ['hs2_ic_ferry', '渡船'];
 if (DEF.zz_ferry) Object.assign(DEF.zz_ferry, { ferry: 'zz', lines: ['船底補好了，對岸黑水的人來談過，渡船又開了。', '往黑水西渡，一趟八個時辰，帶夠乾糧。', '黑水的船不問你是誰，只問你給不給得起船資。', '喝碗茶吧，這口水是煮過三遍的。'] });
 Object.assign(ODEF[O.ZZ_BOAT], { n: '渡船', use() { ferryUse('zz'); }, hint() { return ferryHint('zz'); } });
 if (MAPS.zhangze) { const B0 = MAPS.zhangze.build; MAPS.zhangze.build = function () {
-  B0(); const k = K(57, 74); if (SIGNS[k]) SIGNS[k] = '「瘴澤渡」\n渡船：往黑水西渡，約八個時辰，船資二十五兩。\n每日 06:00 至 16:00 開船。帶夠乾糧。';
+  B0(); const k = K(57, 74); if (SIGNS[k]) SIGNS[k] = '「瘴澤渡」\n渡船：往黑水西渡，約 8 小時，船資二十五兩。\n每日 06:00 至 16:00 開船。帶夠乾糧。';
 }; }

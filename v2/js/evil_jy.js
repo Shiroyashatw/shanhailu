@@ -198,7 +198,7 @@ function jyExpose(p, b) {
   const s = lawSt(), c = { id: 'traffick', dw: CHARGE.traffick.wang };
   if (s.pend) s.pend.c.push(c); else s.pend = { t: S.t, c: [c] };
   J.hot = S.t; const g = nearestGuard(P.x, P.y); if (g) { g._call = [P.x, P.y]; g._callT = S.t + 120; }
-  log('暗處有人看見了，往關樓那邊跑去。一個時辰內，販人的罪就會記到你頭上。', 'bad'); if (typeof facBanner === 'function') facBanner('人路・露了風聲'); UI.stopAuto();
+  log('暗處有人看見了，往關樓那邊跑去。1 小時內，販人的罪就會記到你頭上。', 'bad'); if (typeof facBanner === 'function') facBanner('人路・露了風聲'); UI.stopAuto();
   return true;
 }
 // 被抓、被揭發（舊版 caught :224-232）：渡陰關好感 −40（名單上的人家鄉、親屬第二版沒有，回報）
@@ -715,7 +715,7 @@ HELP_GROUP[5].push('九幽殿與人路'); HELP_LEAD['九幽殿與人路'] = '入
     ['掌帳、分櫃、自帶單', `掌帳：帳上湊人中的單，議價（口才、說服）抽一成，一天 ${JY.PENDING[3]} 單、每 ${JY.UP.period} 天一個帳期。分櫃：自己開單，一天一單，自己押或雇人押。押手以上，背上麻布袋裡的人可以記進帳本（契價 × ${JY.SELF.price}）`],
     ['九尾樓', `後巷東頭、牙行旁邊那扇紅漆門，20:00–05:00 開。掌櫃：打聽、贖身（到樓 ${JY.RANSOM_DAY} 天內 ${JY.RANSOM[0]} 兩、之後 ${JY.RANSOM[1]} 兩，贖出的人自己回難民棚）、交接、留宿（${JY.LOU.stay} 兩的客房，睡到五更，醒來 ${JY.LOU.h} 小時疲累 ×${JY.LOU.fat}）`],
     ['回頭', `押送中隨時能放人（九幽殿記仇 +${JY.HUNT.free}）。退線：放過一次人、去鴉巢或募兵處說清楚、脫離九幽殿；掌帳以上還要交出帳本、斷線。帳本能撕一頁去揭發，自己交出去的人端窩時一樣放回來`],
-    ['代價', `把風每班惡名 −4、頭一回 −20；押人每人 −5。每一單都可能露風聲：一個時辰後記上販人罪。被抓、被揭發：渡陰關好感 ${JY.CAUGHT.duyin}`]
+    ['代價', `把風每班惡名 −4、頭一回 −20；押人每人 −5。每一單都可能露風聲：1 小時後記上販人罪。被抓、被揭發：渡陰關好感 ${JY.CAUGHT.duyin}`]
   ])]);
   return p;
 }; }

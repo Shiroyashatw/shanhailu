@@ -35,7 +35,7 @@ const fjH = (act, t, st, off, need) => ({ how: '撞上去', act, t: t || '', st:
 ODEF[O.FZHEN] = { n: '賑米桶', b: true, s: false, l: 0, t: '', mini: '#c9a45a',
   hint: () => { const n = fjNy(); return fjH('領賑米', '', n.zhen ? '今年領過了' : '', !!n.zhen && !!n.mao); }, use: () => fjZhen() };
 ODEF[O.FDOORLAMP] = { n: '門燈', b: true, s: false, l: 0, t: '', mini: '#efe8dc',
-  hint: () => fjH('點素燭默哀', '半個時辰', didToday('sz_mourn') ? '今晚默哀過了' : '', didToday('sz_mourn'), countItem('fs_candle') ? '' : needItem('fs_candle', fjCandleAt())), use: () => fjMourn() };
+  hint: () => fjH('點素燭默哀', '半小時', didToday('sz_mourn') ? '今晚默哀過了' : '', didToday('sz_mourn'), countItem('fs_candle') ? '' : needItem('fs_candle', fjCandleAt())), use: () => fjMourn() };
 ODEF[O.FBANK] = { n: '放燈處', b: true, s: false, l: 0, t: '', mini: '#e9a0b8',
   hint: () => { const f = fjFd(); return fjH('放河燈', '一刻', f && S.t < f.s ? '入夜才放燈（19:00 起）' : '', false, f && S.t >= f.s && !countItem('fs_hedeng') ? '缺河燈・這裡就有賣' : ''); }, use: () => fjBank() };
 function fjSprites() {
@@ -146,7 +146,7 @@ function fjMourn() {
   if (!countItem('fs_candle')) return log(needLine('門燈', needItem('fs_candle', fjCandleAt())), 'bad');
   actRing(30, '默哀', () => {
     takeItems('fs_candle', 1); passTime(30, { safe: 1 }); if (S.over) return; markDid('sz_mourn'); lightGood();
-    log('你在門燈下點了一支素燭，站了半個時辰。燈下的老人跟你說起神墜那天的事。', 'good'); loreAdd('c_sz_lamp', '神墜日的門燈下'); UI.refresh();
+    log('你在門燈下點了一支素燭，站了半小時。燈下的老人跟你說起神墜那天的事。', 'good'); loreAdd('c_sz_lamp', '神墜日的門燈下'); UI.refresh();
   });
 }
 // 傳教的人：神墜日入夜站在廣場的燈下（每個鎮一個，fsTemp：過了就收）
@@ -160,14 +160,14 @@ function fjPreachSync() {
   if (want && !S.ents.some(e => e.def === id)) { const m = mkNpc(DEF[id]); m.fjTemp = 1; placeNear(m, ...DEF[id].pos); S.ents.push(m); }
 }
 { const FS0 = festSync; festSync = function () { FS0(); if (S && P) fjPreachSync(); }; }
-WK_TALK.push((e) => (/^fj_preach_/.test(e.def) ? [{ act: 'fj_preach', label: '聽他講', extra: festSt().preach === fjYear() ? '今年聽過了' : '半個時辰・拜裂教的門路（暗）', dis: festSt().preach === fjYear() }] : []));
+WK_TALK.push((e) => (/^fj_preach_/.test(e.def) ? [{ act: 'fj_preach', label: '聽他講', extra: festSt().preach === fjYear() ? '今年聽過了' : '半小時・拜裂教的門路（暗）', dis: festSt().preach === fjYear() }] : []));
 WK_ON.fj_preach = function () {
   if (festSt().preach === fjYear()) { this.line = '「你聽過了。去黑崖，巫祝會等你。」'; return; }
   passTime(30, { safe: 1 }); festSt().preach = fjYear();
   const c = cS(); if (c.inc < CULT.INC) c.inc++;
   if (c.inc >= CULT.INC) evS().known.cult = 1;
   this.line = '「腐骨沼最南的黑崖底下，有人添炭。去上三炷香，淵下的那位就記得你。」';
-  log('你在燈影裡聽那人講了半個時辰。他說的「淵下的門」在腐骨沼最南的黑崖（算你在祭窟上過一炷香）。', 'crime'); UI.refresh();
+  log('你在燈影裡聽那人講了半小時。他說的「淵下的門」在腐骨沼最南的黑崖（算你在祭窟上過一炷香）。', 'crime'); UI.refresh();
 };
 // 在鎮上動刀兵：罪加一等（通緝值加倍）
 const FJ_VIOLENT = ['assault', 'hurt_officer', 'kill_innocent', 'kill_officer', 'rob'];
@@ -196,7 +196,7 @@ function fjBank() {
   const f = fjFd(); if (!f) return log('平常日子，河邊沒人放燈。');
   if (S.t < f.s) return log('放燈要等入夜（19:00 起）。籃子裡的燈還沒點。');
   const st = fjFdSt(), dy = CUR_MAP === 'guandao', price = dy ? 2 : 3, o = [];
-  o.push([`買河燈・${price} 兩${dy ? '（寄魂鋪的老婦擺的攤）' : ''}`, () => { if (P.gold < price) return log('銀兩不足。', 'bad'); P.gold -= price; addItem('fs_hedeng', 1); log('你買了一盞河燈。'); UI.refresh(); }]);
+  o.push([`買河燈・${price} 兩${dy ? '（寄魂鋪的老婦擺的攤）' : ''}`, () => { if (P.gold < price) return log('銀兩不夠。', 'bad'); P.gold -= price; addItem('fs_hedeng', 1); log('你買了一盞河燈。'); UI.refresh(); }]);
   const lamp = countItem('fs_hedeng') ? '' : '（缺河燈）';
   for (const g of fjDead()) {
     if (st.done[g.id]) { o.push([`替${g.n}放燈（今年放過了）`, () => log('今年已經替他放過了。')]); continue; }

@@ -172,7 +172,7 @@ DEED_HOOKS.push((kind, o) => { if (kind === 'steal' && !o.seen && S.ents.some(e 
 { const L0 = log; log = function (t, c) { L0(t, c); if (!S || !P || typeof t !== 'string') return;
   if (/^坑道落石/.test(t)) wdQ().rock = S.t || 1;
   if (/^你買了一份/.test(t) && wdKaicheng()) wdHit('yi_h2');   // 開秤的鹽攤（fest_local.js flStallBuy）
-  if (/四個時辰守滿了/.test(t) && ((typeof tideOn === 'function' && tideOn()) || (typeof rotaEv === 'function' && rotaEv()))) wdHit('dun_h2');
+  if (/4 小時守滿了/.test(t) && ((typeof tideOn === 'function' && tideOn()) || (typeof rotaEv === 'function' && rotaEv()))) wdHit('dun_h2');
 }; }
 // 重甲：前線穿重甲撐過一波
 { const F0 = frontWaveEnd; frontWaveEnd = function () { F0.apply(this, arguments); if ((eqItem('chest') || {}).ac === 'heavy') wdHit('zhong_h2'); }; }

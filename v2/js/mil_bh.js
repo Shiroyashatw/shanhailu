@@ -17,7 +17,7 @@ const BH = {
 // 測試開關：window.BH_TEST = { tv: [過路人…]（照順序來，欄位同 bhTraveller）, report: 0／1（同袍檢舉）, emb: 0／1（倒賣被查）, audit: 0／1（對帳查出） }
 const bhT = (k, p) => { const T = window.BH_TEST; return T && T[k] !== undefined ? !!T[k] : rnd() < p; };
 const BH_OPS = {
-  tax: ['守稅卡', '到渡陰關東門外的稅卡站一班四個時辰：過路人一個一個走過來，照章抽稅、搜身、收錢放行或放行。一班定額 50 兩。'],
+  tax: ['守稅卡', '到渡陰關東門外的稅卡站一班 4 小時：過路人一個一個走過來，照章抽稅、搜身、收錢放行或放行。一班定額 50 兩。'],
   smuggle: ['緝私', '夜裡（20:00–04:00）帶兩個兵去堵私鹽道口或後巷，等背著封貨的人撞上來。營兵起。'],
   catch: ['抓逃兵', '名冊上有個逃兵躲在關內外。找到他——他看見你會跑——追上去。營兵起。']
 };
@@ -140,7 +140,7 @@ function bhShift() {
   const X = milS(), C = BH.CHECK, n = ri(C.n[0], C.n[1]);
   const T = window.BH_TEST && window.BH_TEST.tv;
   X.sh = T ? { n: T.length, i: 0, tax: 0, t0: S.t, list: T.map(t => Object.assign({ hide: 0, nerv: 0, bribe: 10 }, t, { est: t.est || [t.val, t.val] })), how: [] } : { n, i: 0, tax: 0, t0: S.t, list: Array.from({ length: n }, bhTraveller), how: [] };
-  UI.stopAuto(); log(`你站到稅箱旁，接過同袍手裡的貨單冊子。這一班四個時辰，定額 ${C.quota} 兩。`, 'sys'); facBanner('守稅卡・開班');
+  UI.stopAuto(); log(`你站到稅箱旁，接過同袍手裡的貨單冊子。這一班 4 小時，定額 ${C.quota} 兩。`, 'sys'); facBanner('守稅卡・開班');
   bhNext();
 }
 function bhNext() {
@@ -168,7 +168,7 @@ function bhHead(e) {
   const ex = Math.round(p.val * C.extort), sore = X.hk[p.k];   // 刁難過同一種人：他們記得你（V2-KA）
   if (sore) { UI.emote(e, '…'); markOn(e, 'warn', 2400); }
   headOpen({ kind: 'ent', e, line: `${sore ? '「……又是你這位軍爺。」' : ''}${p.k === 'refugee' ? '「就一捆舊衣裳……」' : `「貨值 ${p.val} 兩。」`}你估 ${p.est[0]}–${p.est[1]}${p.nerv ? '・他眼神亂飄' : ''}`,
-    rows() { return [[{ act: 'bh_tax', label: '照章抽稅', extra: `十抽其二・${n} 兩進稅箱` }, { act: 'bh_search', label: '搜', extra: '半個時辰・搜出私貨照價抽稅並罰沒' },
+    rows() { return [[{ act: 'bh_tax', label: '照章抽稅', extra: `十抽其二・${n} 兩進稅箱` }, { act: 'bh_search', label: '搜', extra: '半小時・搜出私貨照價抽稅並罰沒' },
       { act: 'bh_bribe', label: '收錢放行', extra: `他塞 ${p.bribe} 兩・輕惡・同袍看得到`, cls: 'crime' }, { act: 'bh_pass', label: '放行', extra: p.k === 'refugee' ? '不收一文・輕善' : '不收稅' }],
       [{ act: 'bh_extort', label: '刁難多收', extra: `多收三成五・${ex} 兩進稅箱${p.k === 'refugee' ? '・欺負難民：輕惡' : ''}${p.k === 'refugee' || p.k === 'merchant' ? '・渡陰關繁榮 −0.3' : ''}`, cls: 'crime' }]]; },   // 刁難另起一排（排在上面）
     on: { bh_tax() { bhDo('tax'); }, bh_search() { bhDo('search'); }, bh_extort() { bhDo('extort'); }, bh_bribe() { bhDo('bribe'); }, bh_pass() { bhDo('pass'); } } });
@@ -414,7 +414,7 @@ lawChoose = function (act, g) { const c = drC; drC = null; if (c && act.startsWi
   if (live && wlIn() && inTown(P.x, P.y) && !inAlley(P.x, P.y) && !S.arrest) {
     X.lead = { n, t: S.t };
     for (const id of ['dy_raid1', 'dy_raid2']) { const g = mkNpc(DEF[id]); placeNear(g, P.x + 1, P.y); g._until = S.t + 90; g.follow = 1; g._lead = 1; S.ents.push(g); }
-    UI.stopAuto(); facBanner('突查鬼市：帶守關兵進後巷'); log('兩個守關兵跑過來：「軍爺，後巷今晚有動靜。您帶我們去！」（一個時辰內進後巷）', 'bad');
+    UI.stopAuto(); facBanner('突查鬼市：帶守關兵進後巷'); log('兩個守關兵跑過來：「軍爺，後巷今晚有動靜。您帶我們去！」（1 小時內進後巷）', 'bad');
     return;
   }
   // 在役的人在後巷：守關兵不搜自己人

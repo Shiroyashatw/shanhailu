@@ -24,7 +24,7 @@ const DH_ITEMS = {
   dh_dongyu: { n: '凍魚', t: 'material', v: 10, w: 1, desc: '單狐醃場醃過、凍透的魚，硬得能當棍子。放上一季也不壞，越往南越值錢。' },
   dh_pelt: { n: '雪狼皮', t: 'material', v: 14, w: 2, desc: '雪狼的白皮，毛又密又長。皮貨鋪拿它縫帽子與襖領。' },
   dh_lian: { n: '雪蓮', t: 'potion', v: 12, w: 0, heal: 15, cold: -20, desc: '冰牆下石縫裡長的白花。嚼一朵，身子從裡頭暖起來。生命 +15、寒意 −20。' },
-  dh_jiu: { n: '燒酒', t: 'food', v: 4, w: 1, sat: 2, cold: -15, desc: '單狐驛燒的高粱酒，一口下去喉嚨著火。寒意 −15，三個時辰內禦寒 +2。' },
+  dh_jiu: { n: '燒酒', t: 'food', v: 4, w: 1, sat: 2, cold: -15, desc: '單狐驛燒的高粱酒，一口下去喉嚨著火。寒意 −15，3 小時內禦寒 +2。' },
   dh_bone: { n: '骨雕', t: 'valuable', v: 18, w: 0, gift: 6, desc: '北海冰部用獸骨刻的小魚，刀工細，眼睛嵌著一粒黑石。' },
   dh_hat: { n: '皮帽', t: 'armor', v: 8, w: 1, slot: 'head', armor: 1, ac: 'light', warm: 1, desc: '雪狼皮縫的帽子，兩片護耳垂下來。禦寒 1。' },
   dh_coat: { n: '厚襖', t: 'armor', v: 28, w: 4, slot: 'chest', armor: 4, ac: 'light', warm: 2, desc: '裡外三層、塞滿羊毛的襖子，領口一圈狼毛。禦寒 2。' },
@@ -444,7 +444,7 @@ function buildDanhu() {
   for (const [x, y] of [[53, 72], [58, 68], [57, 56], [58, 50]]) put(x, y, O.DH_CAIRN);
   wide(58, 75, O.DH_CART);
   // 路牌
-  sign(54, 76, `「單狐」\n北：單狐鎮、冰湖漁場（湖南岸是玄武軍的哨）\n東：邊春村\n南：回鎮西北郊・北口關（約 ${DH.hours} 個時辰）\n—— 單狐驛`);
+  sign(54, 76, `「單狐」\n北：單狐鎮、冰湖漁場（湖南岸是玄武軍的哨）\n東：邊春村\n南：回鎮西北郊・北口關（約 ${DH.hours} 小時）\n—— 單狐驛`);
   sign(54, 47, '「冰湖漁場」\n南半邊：玄武軍官漁場，憑漁牌下竿\n北半邊：北海冰部的漁場\n顏色深的是薄冰，別踩！\n西邊兩個公洞，誰都能釣');
   sign(24, 7, '「冰牆西關」\n關門不開。\n—— 玄武軍');
   sign(57, 64, '「往邊春村」');
@@ -488,14 +488,14 @@ function danhuTick() {
 { const L0 = fzLodge; fzLodge = function (e) {
   if (e.def !== 'dh_innwife') return L0(e);
   const no = lawRefuse(e); if (no) { log(no, 'npc'); return false; }
-  const c = lodgeCost(DH.lodge); if (P.gold < c) { log('銀兩不足。', 'bad'); return false; }
+  const c = lodgeCost(DH.lodge); if (P.gold < c) { log('銀兩不夠。', 'bad'); return false; }
   P.gold -= c; P.x = 25; P.y = 52; P._path = null; log(`你付了 ${c} 兩，脫了靴子爬上火炕。炕面燙得人直哼哼，外頭的風聲一下子遠了。`, 'sys'); sleepUntilMorning({ bunk: 1 }); return true;
 }; }
 
 const DH_EXITS = [{ to: 'xibei', x: 56, y: MH - 1, hours: DH.hours }];
 MAPS.danhu = {
   out: 1, name: '單狐與冰牆', region: 'beishan', wx: 'danhu', entry: DH_ENTRY,
-  desc: `過了北口關，雪道往北一走就是一整天：約 ${DH.hours} 個時辰，路上沒有人家。乾糧帶夠，衣裳穿厚——到了北山，沒有禦寒的衣物在野外撐不過半天。`,
+  desc: `過了北口關，雪道往北一走就是一整天：約 ${DH.hours} 小時，路上沒有人家。乾糧帶夠，衣裳穿厚——到了北山，沒有禦寒的衣物在野外撐不過半天。`,
   dawn: '天亮了。冰洞夜裡又凍上了，單狐的煙囪一根根冒起白煙。',
   areas: DH_AREAS, lairs: DH_LAIRS, layout: DH_LAYOUT, exits: DH_EXITS,
   marks: [['冰牆西關', 19, 6], ['漁場爭界', 58, 30], ['難民棚', 32, 7]],
@@ -510,13 +510,13 @@ MAPS.xibei.exits.push({ to: 'danhu', x: 56, y: 0, hours: DH.hours });
 { const B0 = MAPS.xibei.build; MAPS.xibei.build = function () {
   B0();
   for (let y = 0; y <= 4; y++) { const k = K(56, y); if (OB[k] !== O.EXIT) OB[k] = 0; GR[k] = G.SCREE; ROAD[k] = 1; }
-  OB[K(58, 5)] = 0; OB[K(54, 5)] = 0; OB[K(58, 5)] = O.SIGN; SIGNS[K(58, 5)] = `「北口關」\n往北：北山・單狐（約 ${DH.hours} 個時辰）\n過關錢 ${DH.toll} 兩，白虎、玄武各抽一份。\n—— 白虎軍・玄武軍`;
+  OB[K(58, 5)] = 0; OB[K(54, 5)] = 0; OB[K(58, 5)] = O.SIGN; SIGNS[K(58, 5)] = `「北口關」\n往北：北山・單狐（約 ${DH.hours} 小時）\n過關錢 ${DH.toll} 兩，白虎、玄武各抽一份。\n—— 白虎軍・玄武軍`;
   exitPlace('xibei');
 }; }
 { const EA0 = exitAsk; exitAsk = function (x, y) {
   const e = mapId() === 'xibei' && exitAt(x, y); if (!e || e.to !== 'danhu') return EA0(x, y);
   const T = MAPS.danhu, ok = P.gold >= DH.toll;
-  UI.choice('北口關', `${T.desc}\n\n過關錢 ${DH.toll} 兩，白虎、玄武各抽一份。`, [[ok ? `繳 ${DH.toll} 兩，動身（約 ${e.hours} 小時）` : `過關錢 ${DH.toll} 兩（銀兩不足）`, ok ? () => { P.gold -= DH.toll; log(`你繳了 ${DH.toll} 兩過關錢。守關的兵把門推開半扇。`, 'sys'); exitGo(e); } : null], ['留下']]);
+  UI.choice('北口關', `${T.desc}\n\n過關錢 ${DH.toll} 兩，白虎、玄武各抽一份。`, [[ok ? `繳 ${DH.toll} 兩，動身（約 ${e.hours} 小時）` : `過關錢 ${DH.toll} 兩（銀兩不夠）`, ok ? () => { P.gold -= DH.toll; log(`你繳了 ${DH.toll} 兩過關錢。守關的兵把門推開半扇。`, 'sys'); exitGo(e); } : null], ['留下']]);
 }; }
 Object.assign(ODEF[O.XB_GATE], { use() { UI.info('北口關', `關門開了半扇，白虎旗和玄武旗各插一邊。門外是往北山的雪道。\n守關的兵說：「過關錢 ${DH.toll} 兩，兩邊各抽一份。」`); }, hint() { return { how: '撞上去', act: '看關門', t: '', st: '開了半扇・往北從中間走', off: true }; } });
 if (DEF.xb_g1) DEF.xb_g1.lines = ['兩邊談妥了，門開半扇。過關錢十兩。', '往北走一天到單狐。沒有皮襖別去。'];
@@ -530,14 +530,14 @@ if (DEF.xb_g2) DEF.xb_g2.lines = ['錢交了就過，白虎、玄武各抽一份
 HELP_CAT['單狐與冰牆'] = 4; HELP_LEAD['單狐與冰牆'] = '北山的冰湖與冰牆：鎮西北郊北口關往北一天。冷得要命，穿皮貨鋪的衣帽靴、喝燒酒、睡火炕；冰洞冰釣，兩邊軍民搶漁場。';
 { const HP0 = helpPages; helpPages = function () {
   const p = HP0(); p.push(['單狐與冰牆', kv([
-    ['怎麼去', `鎮西北郊北口關，繳 ${DH.toll} 兩過關錢，往北約 ${DH.hours} 個時辰`],
-    ['冷', `野外每小時寒意 +${DH.cold}（鎮上、村裡、冰部帳邊 +${DH.coldIn}）。皮貨鋪的皮帽、厚襖、氈靴合起來禦寒 4；燒酒三個時辰禦寒 +2；屋裡挨著火炕、火塘每小時 −12，屋外靠著火塘最多 −4`],
+    ['怎麼去', `鎮西北郊北口關，繳 ${DH.toll} 兩過關錢，往北約 ${DH.hours} 小時`],
+    ['冷', `野外每小時寒意 +${DH.cold}（鎮上、村裡、冰部帳邊 +${DH.coldIn}）。皮貨鋪的皮帽、厚襖、氈靴合起來禦寒 4；燒酒 3 小時禦寒 +2；屋裡挨著火炕、火塘每小時 −12，屋外靠著火塘最多 −4`],
     ['冰洞', `撞冰洞：先用冰鑹（凍魚行）、礦鎬或鋤頭鑿開（${DH.chisel} 分，天亮又凍上），再冰釣（半小時，一洞一天 ${DH.per} 尾）。西邊兩個公洞誰都能釣；南半邊官漁場要漁牌（什長賣 ${DH.tag} 兩），玄武兵睡了沒人管；北半邊冰部漁場要冰部交情 ${DH.bbFish}`],
     ['魚', '冰鱒最多；白鰉、何羅魚要拉竿；凍魚行收'],
     ['薄冰', `顏色深的冰。第一次踩上去只會吱吱響；之後每步五成裂開，掉進冰水寒意 +${DH.crackCold}，爬回冰面要找火烤。裂口天亮凍回去`],
     ['醃場', `老醃工那裡幫醃一缸：${DH.salt.from}–${DH.salt.to} 點，${DH.salt.mins / 60} 小時 ${DH.salt.pay} 兩，一天一次；冰鱒 3＋粗鹽 1 醃成凍魚 3`],
     ['漁場之爭', '玄武什長：巡冰洞趕走偷釣的（10 兩、漁牌；冰部交情 −2）。冰部頭人：從玄武哨邊的扣押棚拿回漁具，守兵醒著拿不走（骨雕、冰部交情 +3；玄武記仇，漁牌漲價）'],
-    ['冰部', '換貨的人不收銀子：冰鱒 3 換骨雕、燒酒換雪狼皮、乾糧 2 換白鰉。前三次各加交情 1'],
+    ['冰部', '換貨的人不收銀兩：冰鱒 3 換骨雕、燒酒換雪狼皮、乾糧 2 換白鰉。前三次各加交情 1'],
     ['住', `單狐客店的火炕 ${DH.lodge} 兩，睡到天亮`],
     ['敵人', '雪狼（夜裡成群，西邊林子；掉雪狼皮）、諸懷（荒坡，很強）、冰屍（夜裡難民棚外）'],
     ['特產', '凍魚、冰鱒、白鰉、雪狼皮、雪蓮、燒酒、骨雕']])]);

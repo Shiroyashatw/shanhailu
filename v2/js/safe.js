@@ -48,7 +48,7 @@ function guardFight(e) {
 { const K0 = killEnt; killEnt = function (e, by) {
   const r = K0(e, by);
   if (e.k === 'mon' && by && by.k === 'npc' && DEF[by.def].guard && peltOf(FOE[e.mon]) && typeof isCorpse === 'function') {
-    e.cp = 1; if (!S.flags.skinTip) { S.flags.skinTip = 1; log('提示：撞上屍體（或站在旁邊按 F）就能剝皮取肉。屍體放久了肉會臭，越快處理越好。', 'sys'); }
+    e.cp = 1; if (!S.flags.skinTip) { S.flags.skinTip = 1; log('提示：撞上屍體兩下（或站在旁邊按 F）就能剝皮取肉。屍體放久了肉會臭，越快處理越好。', 'sys'); }
   }
   return r;
 }; }

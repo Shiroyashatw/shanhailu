@@ -12,7 +12,7 @@ for (const id of ['lrx_xuegao', 'lrx_gc_jiu', 'lrx_yz_gao']) { const I = ITEMS[i
 // 大鍋肉：肉（一般的肉或異獸肉）＋窮奇燒，用鍋煮；料對了自己試得出來
 CK.peng.mats.qq3_wine = CK.peng.mats.qq3_wine || [['nuan', 2]];
 ckDish(['r_lrx_dagou', '大鍋肉', '鍋', { main: null, min: 0, method: 'zhu', mats: {}, anyOf: [CK_MEAT, ['qq3_wine']], src: CK_SELF },
-  { sat: 55, heal: 15, cold: -15, v: 10, desc: '窮奇洞鐵鍋的大鍋肉：大塊肉下窮奇燒燉三個時辰，油汪汪的。吃一碗頂一天。' }]);
+  { sat: 55, heal: 15, cold: -15, v: 10, desc: '窮奇洞鐵鍋的大鍋肉：大塊肉下窮奇燒燉 3 小時，油汪汪的。吃一碗頂一天。' }]);
 
 /* ---------- 店與特產 ---------- */
 SHOPS.bs3_sell.stock.push(['lrx_xuegao', 4, 8]);

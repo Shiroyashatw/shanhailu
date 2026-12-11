@@ -115,7 +115,7 @@ EVT_DEFS.tide = {
   rumor: (ev) => ({ red: '西邊的天紅得像血，關上的老兵說這回不是平常的紅霧潮，是大潮。', pass: '紅霧漫過渡陰關的關牆了！關市休市，乘黃車也不跑了。', ebb: '渡陰關的紅霧退了，關前地上撿得到神骨碎片，西邊還塌出了幾處遺跡。' })[tdSt(ev)],
   notice: (ev) => [`紅霧大潮・${TD.ST[ev.st][1]}`, {
     red: `渡陰關開西門收人：關外困著採藥的、撿骨的、商隊，誰帶他們回關，一個 ${TD.PAY.save} 兩。懸壺社在關市藥攤旁擺了避霧散，請人分給西門排隊的難民。`,
-    pass: `破曉營招人守關：撞關牆下的火盆上牆（一小時，${TD.PAY.wall} 兩），或在官道西段打倒紅霧妖；每天一波，${TD.NEED} 隻算守住。關市休市，乘黃車停駛。`,
+    pass: `破曉營招人守關：撞關牆下的火盆上牆（1 小時，${TD.PAY.wall} 兩），或在官道西段打倒紅霧妖；每天一波，${TD.NEED} 隻算守住。關市休市，乘黃車停駛。`,
     ebb: '霧退回關外了。關前地上的神骨碎片誰撿到算誰的；西邊塌開了幾處遺跡，進去小心侵蝕。' }[tdSt(ev)]],
   view(ev) {
     const x = ev.d, saved = x.out.filter(s => s === 'safe').length, pass = tdSt(ev) === 'pass';
@@ -335,7 +335,7 @@ ODEF[O.TD_FIRE].go = () => {
   ev2Work(60, '守牆', () => {
     ev.d.ww[i]++; ev.d.wall++; ev.d.wk[i]++; const hurt = ri(3, 8); P.hp = Math.max(1, P.hp - hurt);
     const p = ev2Pay('duyin', TD.PAY.wall); facRep('dawn', 1, '上牆守關'); favorAdd(0.5, 'tide', 'duyin');
-    log(`你在牆頭守了一個時辰，往霧裡射箭、拿槍捅翻上來的霧妖，自己也挨了幾下（生命 −${hurt}）。這一波 ${ev.d.wk[i]}／${TD.NEED}。破曉付了 ${p} 兩。`, 'good');
+    log(`你在牆頭守了 1 小時，往霧裡射箭、拿槍捅翻上來的霧妖，自己也挨了幾下（生命 −${hurt}）。這一波 ${ev.d.wk[i]}／${TD.NEED}。破曉付了 ${p} 兩。`, 'good');
   });
 };
 ODEF[O.TD_MEDS].hint = () => {

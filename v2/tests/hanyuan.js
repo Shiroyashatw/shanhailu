@@ -29,7 +29,7 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     const ex = MAPS.zhenbei.exits.find(e => e.to === 'hanyuan');
     ok(ex && ex.hours === 8 && OB[K(MW - 1, 35)] === O.EXIT && OB[K(106, 35)] === O.HYN_BAR && passable(106, 35), '鎮北城東邊沒有往寒淵的出口');
     ok(findPath(null, 100, 35, MW - 2, 35, 20000), '鎮北城走不到東關出口');
-    ok(/寒淵/.test(SIGNS[K(103, 33)]) && /8 個時辰/.test(SIGNS[K(103, 33)]), '東關路牌沒寫時辰');
+    ok(/寒淵/.test(SIGNS[K(103, 33)]) && /8 小時/.test(SIGNS[K(103, 33)]), '東關路牌沒寫時辰');
     const rx0 = repOf('xuanwu'); if (rx0 >= 10) facRep('xuanwu', 9 - rx0, 'test');
     exitAsk(MW - 1, 35); ok(mapId() === 'zhenbei' && picks, '沒腰牌也沒交錢就過了東關');
     let g0 = P.gold, t0 = S.t, d0 = day(); choose(/交 10 兩/); ok(P.gold === g0 - 10 && S.hyn.toll === d0, '過關錢沒扣');   // 7F：交了錢直接動身

@@ -18,7 +18,7 @@ Object.assign(SP, {
   zhufa_jingshui: { name: '淨水祝', g: '淨', ic: wksIc('fl_water', 'scroll'), school: 'zhu', lv: 20, use: { qi: 6 }, target: 'self', act: 'spell_light', fx: [], when: { field: { steps: 3 } },
     desc: '戰外：對著身邊的水唸 15 分鐘，髒水、瘴水淨成能喝的：喝了不鬧肚子（疲累 −5），另盛一碗淨水。疫時對著鬧疫那鎮的井唸：疫輕一檔（病人少四分之一、之後傳得慢兩成），一場疫一回。' },
   zhufa_qiuyu: { name: '求雨', g: '雨', ic: wksIc('incense', 'scroll'), school: 'zhu', lv: 30, use: { qi: 20 }, target: 'self', act: 'spell_light', fx: [], when: { field: { steps: 12 } },
-    desc: '戰外：在野外設壇唸一個時辰，成了這張圖下三天雨（成數 15%＋祝法每級 1%，最多 80%）。一天設一次壇，一季最多求下兩回雨。旱年在灰窯原求成，旱就解了。' },
+    desc: '戰外：在野外設壇唸 1 小時，成了這張圖下三天雨（成數 15%＋祝法每級 1%，最多 80%）。一天設一次壇，一季最多求下兩回雨。旱年在灰窯原求成，旱就解了。' },
   zhufa_anhun: { name: '安魂祝', g: '魂', ic: wksIc('bone_dust', 'scroll'), school: 'zhu', lv: 35, use: { qi: 12 }, cast: 80, W: 100, cd: 3, target: 'foe', act: 'spell_fire',
     fx: [{ k: 'dmg', base: 12, kp: 1.3, sure: true, noArmor: true }], when: { combat: true }, hitTxt: '〈{name}〉送{foe}上路，造成 {d} 傷害',
     desc: '只對屍、鬼類（窯屍、沼屍、紅霧妖、亡卒、屍傀、守墓俑…）：傷害 12＋術力×1.3，必中、不看護甲；對活人無效。要唸一會兒，挨打會斷。' },
@@ -38,7 +38,7 @@ skSpell('zhufa_anhun', 'teach', { ic: 'sk_pray', teach: [{ who: 'np_bone', fee: 
 skDef({ id: 'zhufa_xianghuo', prof: 'zhufa', lv: 40, n: '香火', ic: 'sk_pray', d: '在廟裡、壇前、墳前（兩格內）施祝，氣耗減半。' });
 skDef({ id: 'zhufa_h1', prof: 'zhufa', lv: 60, hid: 1, way: 'luck', n: '福至', ic: 'sk_pray', d: '施祝有一成不耗氣。',
   luck: { kind: 'count', n: 5, hint: '聽說有人用止血祝把快斷氣的人硬拉了回來，不止一回' } });
-skDef({ id: 'zhufa_h2', prof: 'zhufa', lv: 50, hid: 1, way: 'luck', n: '潮退之夜', ic: 'sk_moon', d: '紅霧與侵蝕對你減半；施祝之後一個時辰，身邊三格的霧散開，不再累積侵蝕。',
+skDef({ id: 'zhufa_h2', prof: 'zhufa', lv: 50, hid: 1, way: 'luck', n: '潮退之夜', ic: 'sk_moon', d: '紅霧與侵蝕對你減半；施祝之後 1 小時，身邊三格的霧散開，不再累積侵蝕。',
   luck: { kind: 'event', hint: '紅霧大潮那幾夜，有人守在關牆的火盆邊唸了一整夜' } });
 skSpell('zhoufa_fuying', 'teach', { ic: 'sk_curse', teach: [{ who: 'fz_keeper', fee: 50, why: () => wksFzWhy() }, { who: 'cult_wz', fee: 50, why: () => (typeof cultIn === 'function' && cultIn() ? '' : '要入了淵門（拜裂教）才肯教') }] });
 skDef({ id: 'zhoufa_xuedai', prof: 'zhoufa', lv: 40, n: '以血代氣', ic: 'sk_blood', d: `氣不夠放術時拿生命補：差一點氣扣 ${WKS.BLOOD} 點命（命不夠扣就放不出來）。` });
@@ -102,9 +102,9 @@ function wksBury(k) {
   R.use = function (x, y, k) {
     const s = wksNh(); if (!s.ruin[k]) return u0.apply(this, arguments);
     if (s.buried[k]) return UI.info('披甲的遺骸', '骨頭已經埋進土裡了，上面插著一塊沒寫字的木牌。');
-    UI.choice('披甲的遺骸', '甲片翻開過了，骨頭散在一邊。撿骨師說過，沒人認的骨頭，總得有人埋。', [['安葬（半個時辰）', () => wksBury(k)], ['離開']]);
+    UI.choice('披甲的遺骸', '甲片翻開過了，骨頭散在一邊。撿骨師說過，沒人認的骨頭，總得有人埋。', [['安葬（半小時）', () => wksBury(k)], ['離開']]);
   };
-  R.hint = function (k) { const s = S && S.nh; return s && s.ruin && s.ruin[k] && !(s.buried || {})[k] ? hintOf('安葬', '', '半個時辰') : h0.apply(this, arguments); };
+  R.hint = function (k) { const s = S && S.nh; return s && s.ruin && s.ruin[k] && !(s.buried || {})[k] ? hintOf('安葬', '', '半小時') : h0.apply(this, arguments); };
 }
 { const D0 = lawDeed; lawDeed = function (id, seen, victim) { if (id === 'fl_bury' && S) wksNh().bury += Math.round(DEED.fl_bury.base * 2); return D0(id, seen, victim); }; }   // 收骨祭：一塊軍牌一具
 
@@ -159,7 +159,7 @@ const wksSeason = () => SHL_TIME.yearOf(S.t) * 4 + SHL_TIME.seasonOf(S.t);
 const wksRainLeft = () => { const W = wksS(); return WKS.RAIN_SEASON - (W.rainS === wksSeason() ? W.rainN : 0); };
 function wksRain() {
   const W = wksS(); W.rainD = day();
-  if (wksU() >= flRainOdds()) { P.fat = clamp(P.fat + 10, 0, 100); return log('你在壇前唸了一個時辰，天上一絲雲也沒有（疲累 +10；明天可以再設壇）。', 'bad'); }
+  if (wksU() >= flRainOdds()) { P.fat = clamp(P.fat + 10, 0, 100); return log('你在壇前唸了 1 小時，天上一絲雲也沒有（疲累 +10；明天可以再設壇）。', 'bad'); }
   if (W.rainS !== wksSeason()) { W.rainS = wksSeason(); W.rainN = 0; } W.rainN++;
   const ev = typeof droEv === 'function' && droEv();
   if (ev && ev.st < 3 && mapId() === 'wild' && !droRained(ev)) return droRain(ev, 'self');   // 旱年在灰窯原：就是那場求雨

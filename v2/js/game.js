@@ -246,7 +246,7 @@ function killEnt(e, by) {
   if (e.gold > 0) S.gitems.push({ x: e.x, y: e.y, id: 'gold', n: e.gold, z: -1 });
   e.inv = []; e.gold = 0;
   const k = K(e.x, e.y); if (OB[k] === O.DOOR && S.doors[k]) S.doors[k].o = 0;
-  log(`${eName(e)}倒下了。`, mine ? 'good' : 'bad');
+  if (mine || (mdist(e, P) <= 12 && los(P.x, P.y, e.x, e.y))) log(`${eName(e)}倒下了。`, mine ? 'good' : 'bad');   // 別人打倒的：看得到才講（7O）
   if (e.k === 'npc') npcKilled(e, mine);   // 出缺、立墳、世間誌（npcs.js）
   if (!mine) return;
   S.stats.kills++;
