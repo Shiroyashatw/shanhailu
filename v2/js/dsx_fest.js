@@ -260,9 +260,13 @@ const teaOn = () => S && mapId() === 'zhendong' && teaDay() && SHL_TIME.minOfDay
 const teaS = () => { const s = dsxS(); return s.tea || (s.tea = { d: -1, win: 0, n: 0 }); };
 const teaRank = () => DSX_TEA.ranks[Math.min(3, Math.floor(teaS().win / 2))];
 { const B0 = MAPS.zhendong.build; MAPS.zhendong.build = function () { const r = B0.apply(this, arguments); const k = K(...DSX_TEA.table); if (!OB[k]) OB[k] = O.DSX_TEATABLE; return r; }; }
-const TEA_GUEST = { dsx_tg1: ['鹽商出身的茶客', [10, 31], 'hat', '#5a4a6a'], dsx_tg2: ['經閣的書生', [13, 31], 'short', '#3a4a6a'], dsx_tg3: ['萬神教的老茶頭', [13, 33], 'bald', '#ece4cc'], dsx_tj: ['評茶的', [11, 30], 'beard', '#4a3a2a'] };
-for (const id in TEA_GUEST) { const [n, pos, head, cloth] = TEA_GUEST[id]; DEF[id] = { id, n, role: '鬥茶', job: 'trader', temper: id === 'dsx_tj' ? 'stingy' : 'mild', lvl: 3, per: 4, map: 'zhendong', look: flL({ head, hair: '#3a3430', skin: 1, body: 'robe', cloth }), pos, sched: [[0, ...pos, 0]],
-  lines: id === 'dsx_tj' ? ['「湯色、沫餑、香氣，差一分都不行。」', '「茶是好茶，手是爛手。」'] : ['「今天這一旬，我帶的是去年的頭春。」', '「火候是一輩子的事。」'] }; AFF_GIFT[id] = GIFT_JOB.trader; }
+// 四張嘴：鹽商出身的、經閣書生、萬神教的老茶頭、評茶的（第 36 批取名、各說各的）
+const TEA_GUEST = { dsx_tg1: ['蔡五斗', [10, 31], 'hat', '#5a4a6a', '鹽商出身的茶客', ['「今天這一旬，我帶的是去年的頭春。」', '「鹽和茶一個理，好的都藏在後頭。」', '「書生那壺，水沒滾就沖了，可惜。」']],
+  dsx_tg2: ['閔硯', [13, 31], 'short', '#3a4a6a', '經閣的書生', ['「火候是一輩子的事。」', '「經閣的書上說，茶要配好水。這是井水。」', '「鹽商的茶有銅臭，我直說了。」']],
+  dsx_tg3: ['杭守一', [13, 33], 'bald', '#ece4cc', '萬神教的老茶頭', ['「茶敬萬神，哪位先喝都行。」', '「坡上阿嬤煮粥，我煮茶，都是給人喝的。」', '「輸贏不要緊，茶冷了才可惜。」']],
+  dsx_tj: ['宮衡', [11, 30], 'beard', '#4a3a2a', '評茶的', ['「湯色、沫餑、香氣，差一分都不行。」', '「茶是好茶，手是爛手。」', '「甄老闆娘的茶？及格。及格就是不好。」']] };
+for (const id in TEA_GUEST) { const [n, pos, head, cloth, role, lines] = TEA_GUEST[id]; DEF[id] = { id, n, role, job: 'trader', temper: id === 'dsx_tj' ? 'stingy' : 'mild', lvl: 3, per: 4, map: 'zhendong', look: flL({ head, hair: '#3a3430', skin: 1, body: 'robe', cloth }), pos, sched: [[0, ...pos, 0]],
+  lines }; AFF_GIFT[id] = GIFT_JOB.trader; }
 const teaWho = () => (wr('dsx:tea', day(), 9) < 0.5 ? ['dsx_tg1', 'dsx_tg2'] : ['dsx_tg1', 'dsx_tg2', 'dsx_tg3']);
 function teaSync() {
   if (!S || !P || CUR_MAP !== 'zhendong' || mapId() !== 'zhendong') return;

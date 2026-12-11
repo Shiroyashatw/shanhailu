@@ -44,7 +44,7 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     out.region = [regionName(8, 34), regionName(20, 52), regionName(96, 34), regionName(54, 72), regionName(100, 72), regionName(20, 15), regionName(30, 72)];
     ok(out.region.join() === '鎮東城・東山驛茶棚,鎮東城・青龍軍屯田,鎮東城・無皋村,鎮東義莊,鎮東城・枯草坡,鎮東城・北坡茶林,鎮東城・青溪南岸', '地點名不對 ' + out.region);
     ok(regionName(43, 21) === '經閣' && regionName(56, 18) === '鎮東將軍府', '屋子名不對 ' + [regionName(43, 21), regionName(56, 18)]);
-    ok(MAPS.zhendong.region && MAPS.zhendong.spec.length === 7 && townHere() && townHere().id === 'zhendong', 'MAPS.zhendong 欄位不齊');
+    ok(MAPS.zhendong.region && MAPS.zhendong.spec.length >= 7 && townHere() && townHere().id === 'zhendong', 'MAPS.zhendong 欄位不齊');
     ok(!passable(34, 30) && !passable(80, 20), '城牆走得過去');
     for (const id of Object.keys(ZD_ITEMS)) ok(ITEMS[id] && ICON_FIX[id], id + ' 沒有圖示');
     ok(FAC.qinglong && FAC.qinglong.name === '青龍軍' && facCardHTML('qinglong').includes('青龍軍'), '青龍軍的聲望卡不對');

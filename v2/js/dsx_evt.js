@@ -154,11 +154,22 @@ function igSettle() {
 REVT.dsx_xiangqi = { n: '香期', region: 'dongshan', maps: ['fusang'], len: 3, season: [0, 2],
   tag: (e) => (e.day >= 3 ? '香期・粥快斷了' : '香期・香客擠滿坡'), what: '香期到了，四面的香客擠上扶桑坡，萬神堂的通鋪住滿了，粥也不夠分。', rumor: '扶桑坡香期，人擠得走不動。' };
 const XQ = { don: { mi: 5, gold: 20 }, help: 90, sell: 1.6, thief: 30 };
-dsxEvNpc('dsx_xqmom', '找兒子的老婦', '香期', flL({ head: 'bun', hair: '#d0ccc0', skin: 2, body: 'dress', cloth: '#7a6a5a' }), ['「你看見我家阿順沒有？這麼高，戴頂斗笠……」']);
-dsxEvNpc('dsx_xqson', '戴斗笠的後生', '香期', flL({ head: 'hat', hat: '#b89a5c', skin: 2, cloth: '#6a5a3a' }), ['「我娘呢？說好在神木下等的……」']);
+dsxEvNpc('dsx_xqmom', '找兒子的老婦', '香期', flL({ head: 'bun', hair: '#d0ccc0', skin: 2, body: 'dress', cloth: '#7a6a5a' }), ['「你看見我家阿順沒有？這麼高，戴頂斗笠……」', '「他小時候也走丟過一回，在廟裡睡著了。」']);
+dsxEvNpc('dsx_xqson', '戴斗笠的後生', '香期', flL({ head: 'hat', hat: '#b89a5c', skin: 2, cloth: '#6a5a3a' }), ['「我娘呢？說好在神木下等的……」', '「人太多了，我找了三圈。」']);
 dsxEvNpc('dsx_xqthief', '擠來擠去的人', '香期', flL({ head: 'hood', hair: '#1a1a1a', skin: 3, cloth: '#4a4a44' }), ['「借過借過。」', '（眼睛一直盯著別人的腰）']);
-dsxEvNpc('dsx_xqpil', '餓著肚子的香客', '香期', flL({ head: 'hat', hat: '#8a7a5a', skin: 1, cloth: '#8a8070' }), ['「走了三天，乾糧吃完了。」']);
-for (let i = 0; i < 10; i++) dsxEvNpc('dsx_xqc' + i, '香客', '香期', flL({ head: ['hat', 'bun', 'short'][i % 3], hat: '#8a7a5a', skin: i % 4, cloth: ['#8a8070', '#6a5a4a', '#7a6a5a'][i % 3], body: i % 2 ? 'dress' : 'tunic' }), ['「阿彌……萬神保佑。」', '「人太多了，擠死了。」']);
+dsxEvNpc('dsx_xqpil', '餓著肚子的香客', '香期', flL({ head: 'hat', hat: '#8a7a5a', skin: 1, cloth: '#8a8070' }), ['「走了三天，乾糧吃完了。」', '「有乾糧賣嗎？貴點也行。」']);
+// 十個香客十種樣子：各有來處、各求各的（第 36 批）
+const XQ_PIL = [['「走了兩天，就為燒這一炷。」', '「我求孫子的腿。去年求的，好了一半。」', '「香灰帶一包回去，泡水喝。」'],
+  ['「我來還願的。去年求的，應了。」', '「供品擺哪？擠不進去啊。」', '「你也是來求的？求什麼？」'],
+  ['「萬神堂的神多，總有一位管我。」', '「排了一個時辰，還在坡道口。」', '「粥我不喝，留給難民。」'],
+  ['「我替我娘來的，她走不動了。」', '「娘說要在神木下繫一條布。」', '「布條繫上了，風一吹就響。」'],
+  ['「人太多了，擠死了。」', '「錢袋捂好，聽說有扒手。」', '「下回香期我不來了。……每回都這麼說。」'],
+  ['「萬神保佑，萬神保佑。」', '「我念錯了神的名字，要不要重燒？」', '「鎮東的兵在坡道口，凶得很。」'],
+  ['「我是廢廟群來的，那邊的神也拜過了。」', '「十二位拜完再拜萬神，穩當。」', '「東方社正知道了要罵我。」'],
+  ['「燒完香去摸神木，聽說能長壽。」', '「神木的葉子一片賣一兩，誰信。」', '「我信。我買了兩片。」'],
+  ['「我家的牛病了，替牛求的。」', '「神管不管牛？管吧，牛也是命。」', '「下回帶牛來？哈，牛上不了坡。」'],
+  ['「走散了，我家那口子呢？」', '「說好在粥棚邊等的。」', '「香期年年有人走散，年年都找得到。」']];
+for (let i = 0; i < 10; i++) dsxEvNpc('dsx_xqc' + i, '香客', '香期', flL({ head: ['hat', 'bun', 'short'][i % 3], hat: '#8a7a5a', skin: i % 4, cloth: ['#8a8070', '#6a5a4a', '#7a6a5a'][i % 3], body: i % 2 ? 'dress' : 'tunic' }), XQ_PIL[i]);
 function xqWant(e) {
   const r = dsxEv(e), w = {};
   for (let i = 0; i < 10; i++) w['dsx_xqc' + i] = [60 + (i % 5) * 5, 41 + (i % 3) * 2];
@@ -314,6 +325,27 @@ Object.assign(WK_ON, {
 
 /* ---------- 說明 ---------- */
 DSX_HELP.鎮東城.push(['東山大水', '夏秋偶有大水（四天）：鎮東城南河堤扛沙包（扛得越多越不會決堤）、田裡搶收泡水的稻、第二天起撐船救人。決了堤，隔天城外矮橋淹著，這一季米價漲五成']);
-DSX_HELP['東山・廢廟群'].push(['神像走了', '廢廟群一座沒人管的廟少了一尊神像（三天）。每天腳印在不同的地方，第二天起找得到神像；看清它是怎麼走的，交給祀社、萬神堂，或由它去。不管它，那座廟就空了、祀社冷了']);
+DSX_HELP['東山・廢廟群'].push(['神像走了', '沒人管的廟少了一尊神像（三天）。腳印每天換地方，第二天起找得到；交給祀社、萬神堂或由它去。不管它，廟就空了']);
 DSX_HELP['東山・扶桑坡'].push(['香期', `扶桑坡春秋偶有香期（三天）：通鋪住滿；捐 ${XQ.don.mi} 份米或 ${XQ.don.gold} 兩給粥婆、找知客幫忙維持秩序、抓扒手、幫老婦找兒子、賣乾糧給香客。都不管，第三天粥斷了`]);
 DSX_HELP['東山・廢廟群'].push(['路遇', '東山的野外偶爾遇到：背神像的難民、自稱神轉世的瘋子（三句話一句是真的）、雨裡撐傘的青龍兵、偷供品的猴子、吵架的祀社社員、剛掃乾淨的路邊小龕（放一樣東西，隔天回禮）']);
+
+/* ---------- 大水時扶桑坡也有事做：搬棚、醫棚、下溝抬人（記在 dsxEv(e).fsg，過後有人提） ---------- */
+const FLD_FSG = {
+  shed: { who: 'fsg_elder', label: '把難民棚往高處搬（1 小時）', t: 60, fat: 8, log: '你跟著難民把棚子拆了，扛到坡上高處重搭。石延年在後頭數人頭，一個沒少。（萬神教聲望 +1）', line: '「好，好。先搬老人那邊，再說——你等一下，我數數人。」' },
+  doc: { who: 'fsg_doc', label: '幫醫棚燒水換布（1 小時）', t: 60, fat: 5, log: '你在醫棚燒了一下午的水，換下來的布堆成一座小山。葉蘅頭也沒抬，說了句「好手」。（萬神教聲望 +1）', line: '「水要滾，布要燙過。換下來的別亂丟。去。」' },
+  ditch: { who: 'fsg_team', label: '跟救苦隊下溝抬人（1.5 小時）', t: 90, fat: 12, log: '你跟韓直下到溝裡，泥水到腰，兩人抬一個，來回三趟。（萬神教聲望 +2）', line: '「好！綁繩子，跟緊我。腳下滑就喊！」' }
+};
+Object.assign(HB, { dsx_fldfsg: ['ui_quest', '幫忙'] });
+WK_TALK.push((e) => {
+  const x = revtOn('dsx_flood'); if (!x || mapId() !== 'fusang') return [];
+  const k = Object.keys(FLD_FSG).find(k => FLD_FSG[k].who === e.def); if (!k) return [];
+  const r = dsxEv(x), f = r.fsg || {};
+  return [{ act: 'dsx_fldfsg', arg: k, label: FLD_FSG[k].label, extra: f[k] === day() ? '今天幫過了' : '萬神教聲望', dis: f[k] === day() }];
+});
+WK_ON.dsx_fldfsg = function (e, k) {
+  const x = revtOn('dsx_flood'), F = FLD_FSG[k]; if (!x || !F) return; const r = dsxEv(x), f = r.fsg || (r.fsg = {});
+  if (f[k] === day()) return; this.line = F.line;
+  actRing(F.t, F.label.replace(/（.*/, ''), () => { passTime(F.t, { safe: 1, fat: F.fat }); if (S.over) return; f[k] = day(); r.fsgN = (r.fsgN || 0) + 1;
+    facRep('wanshen', k === 'ditch' ? 2 : 1, '大水幫忙'); lawDeed('alms', true); log(F.log, 'good'); UI.refresh(); });
+};
+DSX_HELP['東山・扶桑坡'].push(['大水', '大水那幾天，找石延年搬棚、葉蘅燒水換布、韓直下溝抬人']);
