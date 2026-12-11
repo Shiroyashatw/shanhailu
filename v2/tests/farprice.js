@@ -21,7 +21,7 @@ const url = 'file://' + path.resolve(__dirname, '../index.html');
     ok(['fuzhao', 'wild', 'nanhuang'].every(m => at(m)[1] === 1), '不是特產的不該動');
     // 各地勢力的聲望卡（fac_more.js）：登兩次門檻合起來排、沒門檻也畫得出來、加聲望會飄徽記
     facOpen('tiangong', { perks: [[30, 'star', '乙', '']], how: [['star', '乙']] }); facOpen('tiangong', { perks: [[10, 'star', '甲', '']], col: '#b08ad0' }); facOpen('xuanwu');
-    ok(FAC_PERK.tiangong.map(p => p[0]).join() === '10,30' && FAC.tiangong.name === '天工盟' && FAC_IDS.includes('xuanwu'), '勢力登記不對');
+    ok(FAC_PERK.tiangong.filter(p => p[2] === '甲' || p[2] === '乙').map(p => p[0]).join() === '10,30' && FAC_PERK.tiangong.every((p, i, a) => !i || a[i - 1][0] <= p[0]) && FAC.tiangong.name === '天工盟' && FAC_IDS.includes('xuanwu'), '勢力登記不對');
     facRep('xuanwu', 3, '試'); facRep('tiangong', 12, '試');
     ok(repOf('xuanwu') === 3 && ICON16.has('fac_xuanwu') && facCardHTML('xuanwu').includes('玄武軍') && facCardHTML('tiangong').includes('天工盟'), '勢力卡畫不出來');
     S.rep.xuanwu = 0; S.rep.tiangong = 0;

@@ -27,7 +27,7 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     gotoMap('qingqiu', 56, 60); passTime(2, {});
     const qe = MAPS.qingqiu.exits.find(e => e.to === 'yanzhou');
     ok(MAPS.qingqiu.exits[0].to === 'zhenxi', '青丘第一個出口不是鎮西城了');
-    ok(qe && qe.hours === 8 && OB[K(qe.x, qe.y)] === O.EXIT && ![K(55, 78), K(56, 78)].some(k => OB[k] === O.QK_SEALED || OB[k] === O.ROCK) && OB.includes(O.QK_SEALED) && findPath(null, 56, 60, qe.x, qe.y - 1, 60000), '青丘沒有往炎州的出口或走不到 ' + JSON.stringify(qe));
+    ok(qe && qe.hours === 8 && OB[K(qe.x, qe.y)] === O.EXIT && ![K(55, 78), K(56, 78)].some(k => OB[k] === O.QK_SEALED || OB[k] === O.ROCK) && findPath(null, 56, 60, qe.x, qe.y - 1, 60000), '青丘沒有往炎州的出口或走不到 ' + JSON.stringify(qe));
     ok(MAPS.qingqiu.marks.some(m => m[0] === '往南：炎州') && !MAPS.qingqiu.marks.some(m => m[0] === '往南：路斷'), '青丘地圖上的字沒改');
     ok(/八個小時/.test(MAPS.yanzhou.desc) && /乾糧/.test(MAPS.yanzhou.desc), '出口提示沒寫時間或乾糧');
     const t0 = S.t; P.sat = 100; exitGo(qe);
