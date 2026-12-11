@@ -1,4 +1,4 @@
-// V2-HD：音樂與音效。用法：node v2/tests/sound.js [截圖資料夾]
+// V2-HD：音樂與音效（V2-7K 加：每個音效離線量、限流、回饋音、環境音、滑桿按鍵、背景停）。用法：node v2/tests/sound.js [截圖資料夾]
 // 三種開法：?audio=0（整個關）、測試預設（ACT_FAST：不建 AudioContext）、SND_TEST 打開（file:// 讀不到包要安靜略過；?audio=1 硬抓也一樣）
 const { chromium } = require('playwright');
 const URL = 'file://' + require('path').resolve(__dirname, '../index.html');
@@ -63,8 +63,74 @@ const URL = 'file://' + require('path').resolve(__dirname, '../index.html');
       ok((await p.evaluate(() => SND.state().vol.sfx)) === 0.35, '存的內容壞了沒照預設');
       ok(!errs.length, '音量頁有錯 ' + errs);
     }
+    if (!q) {   // V2-7K：焦點在滑桿上按方向鍵是調音量，不是換頁；環境音（下大雨、狂風）；分頁到背景整個停
+      await p.evaluate(() => { closePanel(); helpPanel(); PANEL.pg = helpPages().findIndex(x => x[0] === '聲音'); renderPanel(); });
+      for (let i = 0; i < 10 && !(await p.evaluate(() => SND.state().unlocked)); i++) { await p.click('#panel h2'); await p.waitForTimeout(300); }   // 上面重新整理過：點一下才解鎖出聲（點標題，不按到東西；機器慢時再點）
+      const pg = await p.evaluate(() => PANEL.pg), m0 = await p.evaluate(() => SND.state().vol.master);
+      await p.locator('#panel input[data-snd="master"]').focus(); await p.keyboard.press('ArrowLeft'); await p.keyboard.press('ArrowLeft');
+      const k = await p.evaluate(() => ({ pg: PANEL && PANEL.pg, m: SND.state().vol.master }));
+      ok(k.pg === pg && Math.abs(k.m - (m0 - 0.02)) < 1e-6, '滑桿上按 ← 沒調到音量或換了頁 ' + JSON.stringify([pg, m0, k]));
+      await p.evaluate(() => { closePanel(); for (let y = 2; y < MH - 2; y++) for (let x = 2; x < MW - 2; x++) if (passable(x, y) && BIN[K(x, y)] < 0 && !OB[K(x, y)]) { P.x = x; P.y = y; return; } });
+      await p.evaluate(() => { window.WX_FORCE = { kind: 'downpour', wind: 3, dir: 'W' }; });
+      const amb = () => p.evaluate(() => SND.state().amb);   // 每 250 毫秒看一次天候，機器慢的時候多等一下
+      let a = null; for (let i = 0; i < 20 && !(a && a.rain > 0 && a.wind > 0); i++) { await p.waitForTimeout(250); a = await amb(); }
+      await p.evaluate(() => { window.WX_FORCE = { kind: 'clear', wind: 0 }; });
+      let a2 = a; for (let i = 0; i < 40 && a2 && a2.rain >= a.rain / 2; i++) { await p.waitForTimeout(250); a2 = await amb(); }
+      ok(a && a.rain > 0 && a.wind > 0 && a2.rain < a.rain / 2, '大雨狂風沒有環境音，或天晴了沒收 ' + JSON.stringify([a, a2]) + JSON.stringify(await p.evaluate(() => { const s = SND.state(); return [s.unlocked, s.ctx]; })));
+      await p.evaluate(() => { window.WX_FORCE = null; });
+      const v = await p.evaluate(async () => {
+        Object.defineProperty(document, 'hidden', { value: true, configurable: true }); document.dispatchEvent(new Event('visibilitychange')); await new Promise(r => setTimeout(r, 200)); const h = SND.state().ctx;
+        Object.defineProperty(document, 'hidden', { value: false, configurable: true }); document.dispatchEvent(new Event('visibilitychange')); await new Promise(r => setTimeout(r, 200)); return [h, SND.state().ctx];
+      });
+      ok(v[0] === 'suspended' && v[1] === 'running', '切到背景沒停、回來沒接著放 ' + v);
+    }
     await p.close();
   }
+  // 4. V2-7K：每個音效離線算得出來（長度、峰值、響度在範圍內）；同一個音 80 毫秒內不重發；玩家做的事有回饋音
+  { const { p, errs } = await open('');
+    const m = await p.evaluate(async () => {
+      const out = {};
+      for (const n of SND.state().fx) {
+        const a = (await SND.offline(n)).getChannelData(0), W = 2205; let pk = 0, end = 0, acc = 0, best = 0;
+        for (let i = 0; i < a.length; i++) { const v = Math.abs(a[i]); if (v > pk) pk = v; if (v > 0.001) end = i; acc += a[i] * a[i]; if (i >= W) acc -= a[i - W] * a[i - W]; if (i >= W - 1) best = Math.max(best, acc / W); }
+        out[n] = { len: (end + 1) / 44100, pk, db: 10 * Math.log10(best + 1e-12) };
+      }
+      for (const k of ['rain', 'wind']) { const a = (await SND.ambOffline(k)).getChannelData(0); let s = 0; for (const v of a) s += v * v; out['amb_' + k] = { db: 10 * Math.log10(s / a.length + 1e-12) }; }
+      return out;
+    });
+    const LONG = ['thunder', 'bolt', 'die', 'dusk'];   // 少有的大事，可以長
+    for (const [n, v] of Object.entries(m)) {
+      if (n.startsWith('amb_')) { ok(v.db < -21 - 10, '環境音太響 ' + n + ' ' + v.db.toFixed(1)); continue; }
+      ok(v.len > 0.02 && v.pk > 0.05 && v.pk < 1, n + ' 波形是空的或會破音 ' + JSON.stringify(v));
+      ok(LONG.includes(n) || v.len <= 0.6, n + ' 常用的音太長 ' + v.len.toFixed(2));
+      ok(Math.abs(v.db + 21) <= 6, n + ' 響度不在 −21 dB ±6 內：' + v.db.toFixed(1));
+    }
+    const t = await p.evaluate(async () => {
+      const heard = (f) => { const n0 = SND.state().calls.length; f(); return SND.state().calls.slice(n0).filter(c => c[2]).map(c => c[0]); };
+      const o = {};
+      await new Promise(r => setTimeout(r, 100));
+      o.burst = heard(() => { for (let i = 0; i < 5; i++) sfx('hurt'); });
+      await new Promise(r => setTimeout(r, 100)); o.again = heard(() => sfx('hurt'));
+      closePanel(); for (const e of S.ents) if (e.k === 'mon') e.dead = 1;
+      // 空地：撞牆、落空、打倒、穿不上、吃、學會、釣魚拉竿、小遊戲、倒下
+      for (let y = 2; y < MH - 2; y++) for (let x = 2; x < MW - 2; x++) { const o2 = OB[K(x + 1, y)]; if (!OB[K(x, y)] && passable(x, y) && !entAt(x, y) && !entAt(x + 1, y) && o2 && ODEF[o2].b && o2 !== O.DOOR && o2 !== O.COUNTER && !inTown(x, y)) { P.x = x; P.y = y; y = MH; break; } }
+      await new Promise(r => setTimeout(r, 300)); o.bump = heard(() => tryMove(1, 0));
+      o.miss = heard(() => UI.float(P.x + 1, P.y, '落空', '#fff'));
+      const w = spawnFoe('wolf', P.x, P.y + 1); w.hp = 1; o.kill = heard(() => killEnt(w, P));
+      P.inv = P.inv.filter(i => i.id !== 'saber'); o.noEquip = heard(() => equip('saber'));   // 背包裡沒有：穿不上
+      P.sat = 20; addItem('ration', 1); o.eat = heard(() => useItem(P.inv.findIndex(i => i.id === 'ration')));
+      delete P.sk.t_bash; P.prof.dun.lv = 15; o.learn = heard(() => learnSk('t_bash', 'teach'));
+      o.fish = heard(() => fishTurn({ F: { id: Object.keys(FISH_KINDS).find(k => FISH_KINDS[k].big), sp: null, d: 1, t: 0, lim: 9, r: 0, rMax: 9, i: 0, end: '', act: 'rest', next: 'rest' } }, 'reel'));
+      o.die = heard(() => playerDie('狼')); S.over = null; closePanel();
+      return o;
+    });
+    ok(t.burst.length === 1 && t.again.length === 1, '同一個音 80 毫秒內連叫五次該只響一次，過了又能響 ' + JSON.stringify(t));
+    ok(t.bump.includes('bump'), '撞牆沒聲音 ' + t.bump); ok(t.miss.includes('miss'), '落空沒聲音');
+    ok(t.kill.includes('kill'), '打倒沒聲音'); ok(t.noEquip.includes('no'), '穿不上沒聲音'); ok(t.eat.includes('eat'), '吃東西沒聲音');
+    ok(t.learn.includes('learn') && !t.learn.includes('up'), '學會本事該響 learn、不疊素質 +1 的 up ' + t.learn);
+    ok(t.fish && t.fish.includes('good'), '拉上大魚沒聲音 ' + t.fish);
+    ok(t.die.includes('die') && !t.die.includes('open'), '倒下該響 die、不響開面板 ' + t.die);
+    ok(!errs.length, '音效測試有錯 ' + errs); await p.close(); }
   console.log(JSON.stringify({ fail }));
   await b.close();
   process.exit(fail.length ? 1 : 0);

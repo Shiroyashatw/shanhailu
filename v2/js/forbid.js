@@ -38,11 +38,11 @@ function wuMods() {
 /* ---------- 手廢了能做與不能做的（舊版 MAGIC.FORBID.hand：時間倍率，0＝不能做） ---------- */
 const wuHandMul = (sk) => { const m = wuMods(), H = m.noHands ? WUF.hand.both : m.left ? WUF.hand.left : null; return H && H[sk] !== undefined ? H[sk] : 1; };
 const wuHandNo = (sk) => log(mtx(MGS.wuHandNo, { what: MGS.wuSkill[sk] || '這件事' }), 'bad');
-{ const E0 = equip; equip = function (id, q, src) {
+{ const E0 = equip; equip = function (id, q, src, at) {
   const m = wuMods(), slot = slotFor(id), I = ITEMS[id];
   const why = slot === 'off' && m.left ? MGS.wuNoOff : slot === 'main' && m.right ? MGS.wuNoMain : slot === 'main' && I.two && m.left ? mtx(MGS.wuNoTwo, { name: I.n }) : '';
   if (why) { log(why, 'bad'); return false; }
-  return E0(id, q, src);
+  return E0(id, q, src, at);
 }; }
 // 兩手都廢：普攻改成踢，1–3＋膂力加成（不看拳腳熟練）
 { const D0 = weaponDmg; weaponDmg = function () { if (!wuMods().noHands) return D0(); const f = Math.floor((attrVal('li') - 10) / 2); return [Math.max(1, WUF.kick[0] + f), Math.max(1, WUF.kick[1] + f)]; }; }
