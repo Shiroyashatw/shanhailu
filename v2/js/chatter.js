@@ -38,7 +38,8 @@ const CHAT = {
   armed: ['刀子收一收，這是鎮上。', '（盯著你手上的傢伙）……', '拿著兵器在街上晃，差役看見要問的。'],
   sack: ['那麻布袋……怎麼鼓鼓的？', '（盯著你背上的袋子）', '袋子裡裝的是什麼，沉成那樣。']
 };
-// 一搭一唱：[情境, A 說, B 回]
+// 一搭一唱：[情境, A 說, B 回, 誰說（行當、或 A 的 id、或 'A的id>B的id'；可省）, 只在哪（大區 id 或圖 id；可省）]
+// 情境另有 rv_<各區的事 id>（revt.js，進行中）。沒寫「只在哪」的 any 是西山的家常，外區不說。
 const CHAT_DUO = [
   ['any', '今天生意怎樣？', '馬馬虎虎，餓不死。'],
   ['any', '聽說官道上又出事了。', '別瞎說，讓差役聽見。'],
@@ -85,11 +86,11 @@ function chatLine(e, c) {
 // 一搭一唱：照情境的先後（對你 → 大事 → 節慶賽事 → 天氣 → 季節 → 時辰，同 lines.js），挑最前面那個有對子的情境；三成用一般的
 const CH_DUO_ORD = ['wanted', 'hurt', 'sick', 'gear', 'rank', 'tide', 'tidePre', 'plague', 'mist', 'ev_', 'fz', 'fest', 'festPre', 'festPost',
   'rain', 'snow', 'fog', 'wind', 'cold', 'hot', 'spring', 'summer', 'autumn', 'winter', 'dawn', 'night'];
-function chatDuo(a, c) {
+function chatDuo(a, c, b) {
   const on = (c.fz || []).filter(f => f.st === 'on'), v = { fest: (c.fest && c.fest.name) || (on[0] && on[0].n) || c.festPre || c.festPost || '' };
   const has = (k) => (k === 'wanted' ? P.wanted : k === 'fest' ? c.fest || on.length : c[k] && (!Array.isArray(c[k]) || c[k].length));
-  const ks = CH_DUO_ORD.flatMap(k => (k === 'fz' ? on.map(f => f.id) : k === 'ev_' ? (c.evt ? ['ev_' + c.evt[0]] : []) : has(k) ? [k] : []));
-  const tr = lnTrade(DEF[a.def]), fit = (k) => CHAT_DUO.filter(([q, , , t]) => q === k && (!t || t === tr)).map(([, l1, l2]) => [chQuote(chFill(l1, v)), chQuote(chFill(l2, v))]).filter(D => !chBusy(D[0]) && !chBusy(D[1]));
+  const ks = CH_DUO_ORD.flatMap(k => (k === 'fz' ? on.map(f => f.id) : k === 'ev_' ? (c.evt ? ['ev_' + c.evt[0]] : []).concat(c.rv && c.rv[1] === 'on' ? ['rv_' + c.rv[0]] : []) : has(k) ? [k] : []));
+  const tr = lnTrade(DEF[a.def]), rg = typeof regionOf === 'function' ? regionOf(mapId()) : '', pair = b ? a.def + '>' + b.def : '', fit = (k) => CHAT_DUO.filter(([q, , , t, w]) => q === k && (!t || t === tr || t === a.def || t === pair) && (w ? w === rg || w === mapId() : rg === FAR.HUB || k !== 'any' || !rg)).map(([, l1, l2]) => [chQuote(chFill(l1, v)), chQuote(chFill(l2, v))]).filter(D => !chBusy(D[0]) && !chBusy(D[1]));
   const top = ks.map(fit).find(L => L.length), L = top && chR() < 0.7 ? top : fit('any');
   return L.length ? chPick(L) : null;
 }
@@ -113,7 +114,7 @@ function chatTick(now) {
   const cand = S.ents.filter(e => chatOk(e, now)); if (!cand.length) return;
   const c = chatCtx(), a = chPick(cand), b = !isKid(a) && cand.find(x => x !== a && !isKid(x) && mdist(x, a) <= 2);
   CH_T = now; CH_STEP = 0; CH_LAST.set(a, now);
-  const D = b && chR() < CH.DUO && chatDuo(a, c);
+  const D = b && chR() < CH.DUO && chatDuo(a, c, b);
   if (D) {   // 一搭一唱
     const [l1, l2] = D;
     CH_LAST.set(b, now); chSay(a, l1);

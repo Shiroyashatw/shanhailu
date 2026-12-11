@@ -754,6 +754,9 @@ function lnCtx() {
   if (c.evt) c['ev_' + c.evt[0]] = 1;
   const w = S.tide;
   if (w && !tideOn()) { if (!w.end && w.next - day() >= 1 && w.next - day() <= 2) c.tidePre = 1; else if (w.start && day() - (w.start + SHL_DATA.TIDE.days - 1) >= 1 && day() - (w.start + SHL_DATA.TIDE.days - 1) <= 4) c.tidePost = 1; }
+  // 這一區的事（revt.js）：兩天內要來、正在、過去三天內
+  if (typeof revtAt === 'function') { const rg = regionOf(mapId()), D = day(), at = (k) => revtAt(rg, D + k), on = at(0), pre = !on && (at(1) || at(2)), post = !on && !pre && (at(-1) || at(-2) || at(-3));
+    if (on || pre || post) c.rv = [(on || pre || post).id, on ? 'on' : pre ? 'pre' : 'post']; }
   // 節慶與賽事
   c.fz = lnFests(); const fp = c.fz.find(f => f.st === 'pre'), fq = c.fz.find(f => f.st === 'post');
   if (fp) c.festPre = fp.n; if (fq) c.festPost = fq.n;
@@ -788,6 +791,7 @@ function lnLayers(e, c) {
   if (c.plague && !(c.evt && c.evt[0] === 'plague')) evt.push(lnEvtSlot('plague', 'on'));
   if (c.wxe) { const [k, ph] = c.wxe.split('.'); if (k === 'blizzard') evt.push(lnEvtSlot('bliz', LN_WXE[ph])); if (k === 'typhoon') evt.push(ph === 'after' ? lnSlot(['typhoon.post', 'wx.typhoonPost']) : lnEvtSlot('typhoon', LN_WXE[ph])); }
   for (const id of c.stir || []) evt.push(lnSlot(['stir.' + id]));
+  if (c.rv) evt.push(Object.assign(lnSlot([`revt.${c.rv[0]}.${c.rv[1]}`, 'revt.' + c.rv[1]]), { own: 1 }));
   // 3 節慶與賽事
   const fzOn = c.fz && c.fz.some(f => f.st === 'on' || f.st === 'off');   // 當天有節，就不提別的節的前後
   if (c.fz) for (const f of c.fz) if (!fzOn || f.st === 'on' || f.st === 'off') fest.push(lnSlot([`fest.${f.id}.${f.st}`, `fest.${f.st}`], { fest: f.n, fid: f.id, name: f.n }));
@@ -818,8 +822,9 @@ function lnLayers(e, c) {
   if (c.noon) time.push(lnSlot(['noon']));
   if (c.dusk) time.push(lnSlot(d.shop ? ['close', 'dusk'] : ['dusk']));
   if (c.night) time.push(lnSlot(c.late ? ['late', 'night'] : ['night']));
+  const hs = typeof heartSt === 'function' ? heartSt(e.def) : ''; if (hs === 'wait' || hs === 'done') time.push(Object.assign(lnSlot(['heart.' + hs], null, null, 2), { own: 1 }));   // 心事（heart.js）：放著、了結之後多出來的話
   const far = typeof regionOf === 'function' && regionOf(mapId()) !== FAR.HUB;   // 別的大區（終年雪、終年紅葉…）不講西山這套季節話（化雪泥路、乘黃車誤點），各區自己的話在各自的檔
-  return [['you', you], ['evt', evt], ['fest', fest], ['wx', MAPS[mapId()] && MAPS[mapId()].noWxTalk ? [] : wx], ['ssn', far ? [] : ssn], ['time', time]].map(([cat, slots]) => ({ cat, slots }));
+  return [['you', you], ['evt', evt], ['fest', fest], ['wx', MAPS[mapId()] && MAPS[mapId()].noWxTalk ? [] : wx], ['ssn', far ? ssn.slice(-1).map(x => Object.assign(x, { own: 1 })) : ssn], ['time', time]].map(([cat, slots]) => ({ cat, slots }));
 }
 
 /* ---------- 句子從哪裡來 ---------- */
@@ -841,6 +846,10 @@ function lnOld(key, f) {
 }
 // {name}：節的那一格是節名（舊的 STR.talk 這樣用），其餘是你的名字
 const lnFill = (s, f) => String(s).replace(/\{(\w+)\}/g, (m, k) => (f[k] !== undefined ? f[k] : k === 'name' ? P.name : m));
+/* 各大區、各張圖自己的話（第 36 批）：LN_REG.<大區 id 或圖 id> = lnBook({ 情境: 'a|b' })，那一區（那張圖）的住戶都可能說，份量 2。
+   外區的季節話只看這裡和 LN_NP（西山那套化雪泥路、秋收不適用）；各區的事（revt.js）的鍵是 revt.<id>.pre／on／post，沒寫的退到 revt.pre／on／post。 */
+const LN_REG = {};
+const lnReg = (ch) => lnFirst(LN_REG[mapId()], ch) || lnFirst(LN_REG[regionOf(mapId())], ch);
 const lnFirst = (book, ch) => { if (!book) return null; for (const k of ch) if (book[k]) return book[k]; return null; };
 const lnKid = (e) => isKid(e) || !!(DEF[e.def].look && DEF[e.def].look.kid);
 // 臨時的人（事件、節、賽事、上門、行醫的病人…）有自己的固定話，不套情境話；有招牌話的照樣說
@@ -861,7 +870,9 @@ function lnLines(e, c) {
     for (const sl of L.slots) {
       const put = (arr, w, tone) => { if (arr) for (const raw of arr) { const f = lnFill(raw, sl.f), s = tone ? lnTone(tp, f, e.def) : f; got.push({ s: s.length > LN.MAX && f.length <= LN.MAX ? f : s, raw, w: w * sl.m, k: sl.k, ctx: 1 }); } };
       if (kid) { put(lnFirst(LN_KID, sl.ch), 2); continue; }
-      if (res) { put(lnFirst(np, sl.ch), 3); put(lnFirst(LN_JOB[tr], sl.ch), 2, !np); }
+      if (res) { put(lnFirst(np, sl.ch), 3); put(lnReg(sl.ch), 2); }
+      if (sl.own) continue;   // 外區的季節、各區的事：只說自己和當地的，不借西山的行當話、通用話
+      if (res) put(lnFirst(LN_JOB[tr], sl.ch), 2, !np);
       put(lnFirst(LN_GEN, sl.ch), 1, res && !np);
       for (const k of sl.ch) put(lnOld(k, sl.f), 1);
       if (res && LN_TEMPER[tp] && L.cat !== 'you' && L.cat !== 'time' && !np) put(LN_TEMPER[tp].lines[L.cat === 'fest' ? 'fest' : L.cat], 1);

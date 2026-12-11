@@ -335,6 +335,7 @@ function actMarks(e, sx, dy, now) {
   else if (e._mk && e._mk.until > now) g = e._mk.c;
   else if (EYES && EYES.includes(e)) g = 'eye';
   else if (HEAD && HEAD.e === e) g = 'talk';
+  else if (typeof heartMark === 'function' && heartMark(e)) g = 'heart';   // 有心事想說、等你回報（heart.js）
   if (!g) return; const [rows, col] = GLYPH[g];
   glyph(rows, g === 'warn' && ((now / 260) | 0) % 2 ? '#ffd2c4' : col, sx + 8 - (rows[0].length >> 1), dy - rows.length - 3);
 }
