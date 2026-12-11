@@ -19,7 +19,10 @@
    存檔：S.heart[def] = { st: 1 聽了／2 整條了結, i 第幾段（0 起）, k 殺了幾隻, ok 話帶到了／地方到過了 }。
    小孩不登記（child.js 會把選項濾掉）。 */
 const HEART = {}, HT = { AFF: 15, DONE: 15 };
-Object.assign(HB, { ht_hear: ['ui_talk', '心事'], ht_done: ['ui_rep', '回報'], ht_tell: ['ui_rumor', '帶話'] });
+Object.assign(HB, { ht_hear: ['ui_heart', '心事'], ht_done: ['ui_heart', '回報'], ht_tell: ['ui_rumor', '帶話'] });
+// 圖示：對話泡泡裡一顆心（跟「交談」分得開）
+{ const r0 = SHL_ICONS.raw, ROWS = ['................', '..1111111111....', '.1WWWWWWWWWw1...', '1WWwwwwwwwwww1..', '1Wwrrwwwrrwww1..', '1WrRrrwrrrrww1..', '1WrRrrrrrrrww1..', '1Wwrrrrrrrwww1..', '1Wwwrrrrrwww41..', '.1wwwrrrwww41...', '..111wr41111....', '....1w41........', '...1w41.........', '...141..........', '...11...........', '................'];
+  SHL_ICONS.raw = (id) => { if (id !== 'ui_heart') return r0(id); const b = r0('ui_talk'); return Object.assign({}, b, { rows: ROWS, size: 16, palette: Object.assign({}, b.palette, { r: '#e0506a', R: '#f8b0c0' }) }); }; }
 GLYPH.heart = [['.#.#.', '#####', '#####', '.###.', '..#..'], '#f08aa0'];
 
 const htS = () => S.heart || (S.heart = {});
