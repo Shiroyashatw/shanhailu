@@ -58,7 +58,7 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     helpPanel(true); ok(!panelEl.querySelector('.tab') && [...panelEl.querySelectorAll('.opt')].map(b => b.textContent).join() === '1開始冒險', '歡迎面板不對'); closePanel();
     return { fail, out };
   });
-  // 1280×800：點每個大類、再點那一類底下的每一頁，都點得開、不用捲
+  // 1280×800：點每個大類、再點那一類底下的每一頁，都點得開；內容長了可以捲（第 37 批 7C），但不可以有字被切掉、擠出框（helpClip）
   const scroll = [], seen = [];
   await p.evaluate(() => helpPanel());
   for (let c = 0; c < 8; c++) {
@@ -67,15 +67,20 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     if (!ids.length) r.fail.push('大類 ' + c + ' 底下沒有頁');
     for (const i of ids) {
       await p.click(`#panel .tab[data-arg="${i}"]`);
-      const s = await p.evaluate(() => { const b = panelEl.querySelector('.body'); return [panelEl.querySelector('.tab.on').textContent, b.scrollHeight, b.clientHeight, !!b.querySelector('.hlead')]; });
-      if (!s[3]) r.fail.push(s[0] + ' 沒有第一行說明');
-      s.pop(); seen.push(s[0]); if (s[1] > s[2] + 1) scroll.push(s.join(':'));
+      const s = await p.evaluate(() => { const b = panelEl.querySelector('.body'), pr = b.getBoundingClientRect(), bad = [];
+        for (const el of b.querySelectorAll('*')) { if (el.closest('[hidden]')) continue; const cs = getComputedStyle(el), q = el.getBoundingClientRect(); if (!q.width) continue;
+          if (q.right > pr.right + 1 || q.left < pr.left - 1) bad.push('出框「' + el.textContent.trim().slice(0, 8) + '」');
+          if ((cs.overflowX === 'hidden' || cs.overflowY === 'hidden') && cs.textOverflow !== 'ellipsis' && el.tagName !== 'IMG' && (el.scrollWidth > el.clientWidth + 2 || el.scrollHeight > el.clientHeight + 2)) bad.push('切掉「' + el.textContent.trim().slice(0, 8) + '」'); }
+        if (b.scrollHeight > b.clientHeight + 1 && getComputedStyle(b).overflowY !== 'auto') bad.push('捲不到');
+        return [panelEl.querySelector('.tab.on').textContent, [...new Set(bad)].slice(0, 3).join(''), !!b.querySelector('.hlead')]; });
+      if (!s[2]) r.fail.push(s[0] + ' 沒有第一行說明');
+      seen.push(s[0]); if (s[1]) scroll.push(s[0] + ':' + s[1]);
     }
   }
   const total = await p.evaluate(() => helpPages().length);
   if (seen.length !== total) r.fail.push(`有頁沒歸到任何大類：${seen.length}/${total}`);
   await p.evaluate(() => { closePanel(); helpPanel(true); }); { const s = await p.evaluate(() => { const b = panelEl.querySelector('.body'); return [b.scrollHeight, b.clientHeight]; }); if (s[0] > s[1] + 1) scroll.push('歡迎:' + s); }
-  if (scroll.length) r.fail.push('說明頁要捲：' + scroll.join(' '));
+  if (scroll.length) r.fail.push('說明頁有字被切掉：' + scroll.join(' '));
   console.log(JSON.stringify(r.out));
   console.log('ERRS', JSON.stringify(errs.slice(0, 8)));
   const fail = r.fail.concat(errs);

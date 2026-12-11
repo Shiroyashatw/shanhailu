@@ -75,6 +75,12 @@ modal.addEventListener('pointerdown', (ev) => { if (ev.target === modal && PANEL
 // 共用的小零件（V2-LE）：分頁、空狀態、圖示格子（不是物品的東西：差事、軍令、術、人）、「？」說明。格子與「？」滑過去都用 grid.js 那張說明卡
 const tabsHTML = (list, cur, act) => `<div class="tabs">${list.map(([a, t, c]) => `<button class="tab${String(a) === String(cur) ? ' on' : ''}${c ? ' ' + c : ''}" type="button" data-act="${act || 'pg'}" data-arg="${a}">${t}</button>`).join('')}</div>`;
 const emptyHTML = (t) => `<div class="empty">${t}</div>`;
+// Tab／Shift+Tab：面板自己沒接 Tab 的，點第一排分頁的下一頁（說明頁是大類那一排）；沒有分頁的照舊不理（input.js 呼叫）
+function panelTabKey(back) {
+  const row = panelEl.querySelector('.tabs'), L = row ? Array.from(row.querySelectorAll('button[data-act]:not([hidden]):not(:disabled)')) : [];
+  if (L.length < 2) return false;
+  const i = L.findIndex(b => b.classList.contains('on')); L[(i + (back ? -1 : 1) + L.length) % L.length].click(); return true;
+}
 // cells：[{ ic 圖示網址, n 名稱, br 右下角的字, act, arg, sel, dim, tip 說明卡（HTML，第一行自動是名稱）}]；rows 至少畫幾列
 function cellsHTML(cells, rows) {
   const h = cells.map(c => { const g = GTIP.push([null, `<b>${c.n}</b>${c.tip ? '\n' + c.tip : ''}`]) - 1;
@@ -309,10 +315,23 @@ const helpCatOf = (name) => { if (helpFar(name)) return 7; const g = HELP_GROUP.
 // 頁的順序：先照大類、同類照 HELP_GROUP 的順序（不在表裡的排在後面，照原本的順序）；方向鍵照這個順序換頁
 const helpRank = (name) => { const g = HELP_GROUP.find(l => l.includes(name)); return g ? g.indexOf(name) : 99; };
 const helpOrder = (pages) => pages.map((p, i) => i).sort((a, b) => helpCatOf(pages[a][0]) - helpCatOf(pages[b][0]) || helpRank(pages[a][0]) - helpRank(pages[b][0]) || a - b);
+// 各地的節（fest2.js fjCal 裡 local 的）：「各地的節」那一頁最上面一張全年的表（每個節都在，連寫在各區頁的）；
+// 各地、遠方的地區頁頁尾統一一行「本地的節」（照節的地點對頁名：遠方的頁名就是圖名，各地的照 HELP_FEST_AT）
+const HELP_FEST_AT = { 官道與乘黃車: ['官道'], 渡陰關的日子: ['渡陰關'], 鎮西城: ['鎮西城'], 鎮西北郊: ['鎮西北郊'] };
+const helpFestDay = (E) => `${SHL_DATA.SEASONS[E.at[0]]} ${E.at[1]} 日${(E.days || 1) > 1 ? `起 ${E.days} 天` : ''}${E.night ? '・入夜' : ''}`;
+function helpFestHTML(name) {
+  if (typeof fjCal !== 'function') return '';
+  const L = fjCal().filter(E => E.local);
+  if (name === '各地的節') return `<table class="hp-fest"><tr><th>日子</th><th>節</th><th>在哪裡</th></tr>${L.map(E => `<tr><td>${helpFestDay(E)}</td><td><b>${esc(E.n)}</b></td><td>${esc(E.where || '')}</td></tr>`).join('')}</table><p class="note">表下面是灰窯、官道、鎮西一帶幾個節能做什麼；遠方的節能做什麼，寫在「遠方」那一區的頁裡（最後一行「本地的節」）。</p>`;
+  const cat = helpCatOf(name); if (cat !== 6 && cat !== 7) return '';
+  const keys = HELP_FEST_AT[name] || (cat === 7 ? name.split(/[・與]/).filter(k => k.length > 1 && k !== '東山') : []);
+  const mine = L.filter(E => keys.some(k => (E.where || '').startsWith(k)));
+  return mine.length ? kv([['本地的節', mine.map(E => `${esc(E.n)}（${helpFestDay(E)}・${esc(E.where)}）`).join('；')]]) : '';
+}
 function helpPanel(first) {
   openPanel({ sure: 0, pg: 0,
     render() {
-      const pages = helpPages(); if (!pages[this.pg]) this.pg = 0; const [, body] = pages[this.pg], cat = helpCatOf(pages[this.pg][0]);
+      const pages = helpPages(); if (!pages[this.pg]) this.pg = 0; const nm = pages[this.pg][0], body = nm === '各地的節' ? helpFestHTML(nm) + pages[this.pg][1] : pages[this.pg][1] + helpFestHTML(nm), cat = helpCatOf(pages[this.pg][0]);
       const cats = first ? '' : `<div class="tabs hcats">${HELP_CATS.map((c, i) => `<button class="hcat${i === cat ? ' on' : ''}" type="button" data-act="cat" data-arg="${i}">${c}</button>`).join('')}</div>`;
       const tabs = first ? '' : `<div class="tabs">${helpOrder(pages).map(i => `<button class="tab${i === this.pg ? ' on' : ''}" type="button" data-act="pg" data-arg="${i}"${helpCatOf(pages[i][0]) === cat ? '' : ' hidden'}>${pages[i][0]}</button>`).join('')}</div>`;
       const intro = first ? `<div class="title-art">山海錄<small>第二版 · ${TOWN_NAME}</small></div>
@@ -320,7 +339,7 @@ function helpPanel(first) {
       const re = !first && cat === 0 && typeof retutOpt === 'function' ? retutOpt() : '';   // 「開始」那一頁：回溪口村重走教學（tut.js）
       const btns = first ? optHTML({ act: 'close', label: '開始冒險' }) : optHTML({ act: 'close', label: '繼續' }) + optHTML({ act: 'reset', label: this.sure ? '確定刪除進度並重來？' : '重新開始', cls: 'danger' }) + re;
       const lead = first || !HELP_LEAD[pages[this.pg][0]] ? '' : `<p class="hlead">${HELP_LEAD[pages[this.pg][0]]}</p>`;
-      return { title: first ? '歡迎' : '說明', cls: 'wide help', body: `${intro}${cats}${tabs}${lead}${body}<div class="opts two"${re ? ' style="grid-template-columns: 1fr 1fr 2fr"' : ''}>${btns}</div>` };
+      return { title: first ? '歡迎' : '說明', cls: first ? 'wide help' : 'wide help hp-fix', body: `${intro}${first ? '' : `<div class="hp-nav">${cats}${tabs}</div>`}${lead}${body}<div class="opts two"${re ? ' style="grid-template-columns: 1fr 1fr 2fr"' : ''}>${btns}</div>` };
     },
     key(c) {
       if (first) return false; const n = c === 'ArrowRight' || c === 'KeyD' ? 1 : c === 'ArrowLeft' || c === 'KeyA' ? -1 : 0; if (!n) return false;

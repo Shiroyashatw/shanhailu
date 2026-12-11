@@ -135,7 +135,8 @@ function charPanel() {
       if (this.sp) return wbPageView(this);   // 單項熟練的樹（panel_skill.js）
       const D = SHL_DATA;
       const attrs = D.ATTRS.map(a => `<button class="attr" type="button" data-attr="${a.id}"${chTip(`<b>${a.name} ${attrVal(a.id)}</b>\n${a.desc}\n練到下一點：${Math.floor(P.attrXp[a.id])}／${attrNeed(a.id)}`)}><img src="${statIcon(a.id)}" alt="${a.name}"><b class="g">${a.g}</b><span class="v">${attrVal(a.id)}</span>${bar(P.attrXp[a.id] / attrNeed(a.id))}</button>`).join('');
-      const tabs = WB_TABS().concat(GUILD_TAB, NPC_TABS).map(g => `<button class="tab${g.id === this.tab ? ' on' : ''}" type="button" data-act="tab" data-arg="${g.id}">${g.name}</button>`).join('');
+      // 分頁分兩組：前面是本事（熟練），後面是身分與往來；中間一道隔線
+      const tabs = WB_TABS().concat(GUILD_TAB, NPC_TABS).map(g => `${g === GUILD_TAB ? '<i class="ch-tsep"></i>' : ''}<button class="tab${g.id === this.tab ? ' on' : ''}" type="button" data-act="tab" data-arg="${g.id}">${g.name}</button>`).join('');
       // 熟練分頁：一項一張小卡（panel_skill.js），點了進那一項的樹；其餘分頁照舊
       const profs = (wbIsTab(this.tab) ? wbOverHTML(this) : this.tab === 'guild' ? guildTabHTML() : this.tab === 'chron' ? chronTabHTML() : this.tab === 'rumor' ? rumorListHTML() : '') || '<div class="empty">這一類的本事還沒練過。</div>';
       return { title: `${esc(P.name)}<small>${D.ORIGINS[0].name}</small>`, cls: 'wide wbw', body: `<div class="cp">

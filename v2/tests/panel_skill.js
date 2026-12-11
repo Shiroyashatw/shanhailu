@@ -47,7 +47,7 @@ const DIR = process.argv[2] || '/tmp/v2wb';
     ok(!panelEl.querySelector('[data-act="mbar"]'), '舊的「放上技能列」按鈕還在');
     PANEL.tab = 'wu'; renderPanel();
     ok(/武藝/.test(panelEl.querySelector('.wbgh').textContent) && /會了 \d+／\d+ 門本事/.test(panelEl.querySelector('.wbgh').textContent), '總覽沒有組名或會了幾門');
-    ok(/^\d+／\d+$/.test(panelEl.querySelector('.wbc[data-wbp="dao"] .wbn').textContent) && !panelEl.querySelector('.wbc[data-g]'), '小卡沒寫會了幾門，或還掛著浮出的說明卡');
+    ok(/^會 \d+／\d+$/.test(panelEl.querySelector('.wbc[data-wbp="dao"] .wbn').textContent) && !panelEl.querySelector('.wbc[data-g]'), '小卡沒寫會了幾門，或還掛著浮出的說明卡');
     // 金點：烹食有一條找啞伯、不用錢、條件夠的（wbt_a1）
     PANEL.tab = 'gong'; renderPanel();
     ok(panelEl.querySelector('.wbc[data-wbp="peng"] .wbdot') && !panelEl.querySelector('.wbc[data-wbp="yao"] .wbdot'), '金點不對');

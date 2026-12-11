@@ -81,7 +81,7 @@ function lawPanel(e) {
     render() {
       const s = lawSt(), Sv = LAWS.svc, n = payoffCost();
       const why = !(s.w > 0) ? Sv.fineNo : s.felony ? Sv.fineFelony : P.wanted > 2 ? '重犯以上不收罰金，要過堂。' : '';
-      const o = [['fine', Sv.fine, why ? '' : fill(Sv.fineNote, { n }), '', !!why || P.gold < n], ['surr', Sv.surrender, P.wanted ? '押進牢房' : Sv.surrenderNo, 'danger', !P.wanted], ['back', '返回', '']];
+      const o = [['fine', Sv.fine, why ? (s.w > 0 ? '' : why) : fill(Sv.fineNote, { n }) + (P.gold < n ? '・銀兩不夠' : ''), '', !!why || P.gold < n], ['surr', Sv.surrender, P.wanted ? '押進牢房' : Sv.surrenderNo, 'danger', !P.wanted], ['back', '返回', '']];
       return { title: LAWS.panel.title, cls: 'law', body: `${whoHTML(e)}${lawStats(1)}${why && s.w > 0 ? `<p class="note bad">${why}</p>` : ''}${lawOpts(o)}` };
     },
     on: { c(a) { if (a === 'fine') payoff(); else if (a === 'surr') { closePanel(); lawArrest({ surrender: true }); } else interactPanel(e, '……'); } } });

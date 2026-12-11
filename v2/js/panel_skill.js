@@ -35,7 +35,7 @@ function wbCardHTML(p, sel) {
   const nx = L.find(D => !D.hid && D.lv > s.lv && !hasSk(D.id)), dot = wbProfReady(p.id);
   return `<button class="wbc${sel ? ' sel' : ''}${!s.lv && !s.xp ? ' z' : ''}" type="button" data-act="wbopen" data-arg="${p.id}" data-wbp="${p.id}">`
     + `<img src="${wbProfIco(p.id)}" alt=""><b>${p.name}</b><span class="v">${profRank(s.lv)} ${s.lv}</span>${bar(s.lv >= 100 ? 1 : s.xp / profNeed(s.lv))}`
-    + `<small>${nx ? `${nx.lv}〈${esc(nx.n)}〉` : '　'}</small><em class="wbn" title="會了幾門／共幾門">${got}／${L.length}</em>${dot ? '<i class="wbdot"></i>' : ''}</button>`;
+    + `<em class="wbn">會 ${got}／${L.length}</em><small>${nx ? `${nx.lv} 級學〈${esc(nx.n)}〉` : '　'}</small>${dot ? '<i class="wbdot"></i>' : ''}</button>`;
 }
 const wbGrpN = (g) => (WB_TABS().find(x => x.id === g) || { name: '' }).name;
 function wbOverHTML(pn) {
@@ -172,7 +172,7 @@ function wbPageView(pn) {
   const k = pn.wbK, cur = !k ? wbInfoOver(pn) : k.startsWith('bar:') ? wbInfoBar(+k.slice(4)) : SKT[k.slice(3)] ? wbInfoSk(SKT[k.slice(3)]) : wbInfoOver(pn), def = WB_INFO.push(cur) - 1;
   const bk = `<img class="lgi" src="${statIcon('book')}" alt="">`, mn = `<img class="lgi" src="${statIcon('man')}" alt="">`;
   const body = `<div class="wbpg"><div class="wbhd"><button class="wbback" type="button" data-act="wbback" title="回總覽（Esc）">‹ ${wbGrpN(p.grp)}</button>`
-    + `<img class="wbpi" src="${wbProfIco(pn.sp)}" alt=""><div class="wbt"><b>${p.name}</b><span>${profRank(s.lv)} <em>${s.lv}</em></span>${bar(s.lv >= 100 ? 1 : s.xp / profNeed(s.lv))}<span class="wbn">會了 ${wbGot(pn.sp)}／${skOf(pn.sp).length}</span></div></div>`
+    + `<img class="wbpi" src="${wbProfIco(pn.sp)}" alt=""><div class="wbt"><b>${p.name}</b><span>${profRank(s.lv)} <em>${s.lv}</em></span>${bar(s.lv >= 100 ? 1 : s.xp / profNeed(s.lv))}<span class="wbn">${s.lv >= 100 ? '練滿了' : `再升一級 ${Math.floor(s.xp)}／${Math.ceil(profNeed(s.lv))}`}・會了 ${wbGot(pn.sp)}／${skOf(pn.sp).length} 門</span></div></div>`
     + `<div class="wbmain"><div class="wbside">${wbSideHTML(pn)}</div><div class="wbl">${wbTreeHTML(pn)}<div class="wbrow wbbar"><h4>技能列</h4><div class="wbcells">${slots}</div></div></div>`
     + `<div class="wbinfo"><div class="in" data-def="${def}" data-cur="${def}">${cur}</div></div></div>`
     + `<p class="note wbmsg">${pn.wbMsg ? esc(pn.wbMsg) : `<span class="lg c"></span>招式 <span class="lg s"></span>被動　<span class="lg h">亮</span>會了 <span class="lg f">灰</span>還沒到 <span class="lg q">？</span>隱藏　${bk}要讀書 ${mn}要人教 <i class="wbdot"></i>現在學得到`}</p></div>`;
@@ -297,10 +297,10 @@ document.head.insertAdjacentHTML('beforeend', `<style id="wb-css">
 .wbgh b { font: 700 16px var(--f-story); color: var(--accent); letter-spacing: .15em; } .wbgh span { font-size: 12px; color: var(--muted); }
 .wbgh .rd { margin-left: auto; color: var(--accent); display: inline-flex; align-items: center; gap: 5px; } .wbgh .rd .wbdot { position: static; }
 .wbgrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
-.wbc { position: relative; display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; grid-template-rows: auto 6px auto; gap: 2px 6px; align-items: center; padding: 5px 7px 4px; text-align: left; background: #0f1a20; border: 1px solid #2a3d47; color: var(--paper); font: 13px var(--f-ui); }
+.wbc { position: relative; display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; grid-template-rows: auto auto auto; gap: 2px 6px; align-items: center; padding: 5px 7px 4px; text-align: left; background: #0f1a20; border: 1px solid #2a3d47; color: var(--paper); font: 13px var(--f-ui); }
 .wbc img { grid-row: 1 / 4; width: 34px; height: 34px; image-rendering: pixelated; }
 .wbc b { font: 700 14px var(--f-story); white-space: nowrap; } .wbc .v { font-size: 12px; color: var(--accent); font-variant-numeric: tabular-nums; white-space: nowrap; margin-right: 8px; }
-.wbc .pb { grid-column: 2 / 4; } .wbc small { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wbc .pb { grid-column: 2; } .wbc .wbn { grid-column: 3; } .wbc small { grid-column: 2 / 4; font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .wbc .wbn { font: 11px var(--f-ui); font-style: normal; color: #c8d4d8; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .wbc:hover { border-color: var(--accent); background: #16252d; } .wbc.sel { outline: 2px solid var(--accent); background: #1c2c35; }
 .wbc.z { opacity: .5; } .wbc.z:hover, .wbc.z.sel { opacity: .85; }

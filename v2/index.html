@@ -164,6 +164,9 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 #modal[hidden] { display: none; }
 .panel { width: min(520px, 100%); max-height: 86vh; display: flex; flex-direction: column; background: var(--panel); border: 2px solid #070b0e; box-shadow: inset 0 0 0 1px var(--line), 0 0 0 4px rgba(7, 11, 14, .5), 10px 10px 0 rgba(0, 0, 0, .4); clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px); }
 .panel.wide { width: min(760px, 100%); } .panel.wide.help { width: min(960px, 100%); }
+/* 有分頁的面板（說明、勢力）高度固定：換頁時分頁列不跟著上下跳；內容長了在 .body 裡捲，說明頁的分頁列捲動時釘在上面 */
+.panel.hp-fix, .panel.fac { height: 86vh; }
+.hp-nav { position: sticky; top: -14px; z-index: 2; margin: -14px -18px 0; padding: 14px 18px 6px; background: var(--panel); display: grid; gap: 6px; } .hp-nav .tabs { margin: 0; }
 .panel > header { display: flex; align-items: center; gap: 10px; padding: 12px 14px 10px 18px; border-bottom: 1px solid var(--line); background: var(--panel-2); }
 .panel h2 { margin: 0; flex: 1; font: 700 20px/1.2 var(--f-story); text-wrap: balance; }
 .panel h2 small { font: 500 12px var(--f-ui); color: var(--muted); margin-left: 8px; }
@@ -205,7 +208,7 @@ button.it:hover { border-color: var(--accent); }
 :is(.it, .opt)[class*=" q-"] > span:first-of-type, .dt-h[class*=" q-"] b { color: var(--q); }
 .it .mini { font: 12px var(--f-ui); padding: 2px 8px; background: var(--panel-2); border: 1px solid var(--line); }
 .it .mini:hover { border-color: var(--accent); color: var(--accent); }
-.empty { color: var(--muted); font-size: 13px; padding: 8px; }
+.empty { color: var(--muted); font-size: 13px; padding: 8px 10px; border: 1px dashed var(--line); }   /* 空狀態：還沒有…、去哪裡會有 */
 .qm { width: 20px; height: 20px; padding: 0; margin-left: 6px; vertical-align: 2px; background: #0f1a20; border: 1px solid var(--line); border-radius: 50%; color: var(--accent); font: 700 12px/1 var(--f-ui); cursor: help; } .qm:hover { border-color: var(--accent); }
 .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 4px 16px; font-size: 13.5px; }
 .stats div { display: flex; justify-content: space-between; border-bottom: 1px dashed #2a3d47; padding: 2px 0; font-variant-numeric: tabular-nums; }
@@ -267,6 +270,7 @@ body.dragging, body.dragging * { cursor: grabbing !important; }
 .cp-desc { margin-top: 10px; min-height: 2.6em; }
 /* 第 31 批 PD：角色首頁的圖示、長條、病況籤、名聲籤（說明都在 #gtip） */
 .chattrs { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+.cp .ch-tsep { width: 1px; margin: 2px 6px; background: var(--line); align-self: stretch; }   /* 角色分頁：本事｜身分與往來 */
 .chattrs .attr { grid-template-columns: 22px auto 1fr; grid-template-rows: auto 5px; gap: 2px 3px; padding: 3px 4px; background: #0f1a20; border-color: #1f2d35; }
 .chattrs .attr img { grid-row: 1 / 3; width: 22px; height: 22px; image-rendering: pixelated; align-self: center; }
 .chattrs .attr .g { width: auto; height: auto; background: none; box-shadow: none; font-size: 13px; }
@@ -379,6 +383,8 @@ button.gc:hover { border-color: var(--accent); background: #16252d; }
 .kks i { font: 12px var(--f-ui); font-style: normal; color: var(--muted); }
 .kks b { font: 700 13px var(--f-story); color: var(--accent); white-space: nowrap; }
 .hlead { margin: -4px 0 0; padding: 4px 10px; font: 700 14px/1.5 var(--f-story); color: var(--accent); background: #0f1a20; border-left: 3px solid var(--accent); }
+.hp-fest { border-collapse: collapse; font-size: 13px; } .hp-fest th { text-align: left; font-weight: 400; color: var(--muted); padding: 2px 8px; border-bottom: 1px solid var(--line); }
+.hp-fest td { padding: 2px 8px; border-bottom: 1px solid #1c2a32; white-space: nowrap; } .hp-fest td b { color: var(--accent); font: 700 13.5px var(--f-story); }   /* 說明「各地的節」全年的表 */
 .lead { margin: 0; font: 16px/1.7 var(--f-story); }
 .title-art { font: 700 34px/1.1 var(--f-story); letter-spacing: .12em; color: var(--accent); text-shadow: 3px 3px 0 #070b0e; }
 .title-art small { display: block; font: 500 12px var(--f-ui); letter-spacing: .3em; color: var(--muted); text-shadow: none; margin-top: 6px; }

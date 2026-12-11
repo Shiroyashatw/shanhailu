@@ -135,6 +135,10 @@ const SHOT = '/tmp/v2dc'; fs.mkdirSync(SHOT, { recursive: true });
   // ---- 截圖 ----
   await ev(() => { S.rep = { dawn: 14, star: 11, crow: 3 }; S.facx = { nest: 1, tide: { s: 0, n: 0 }, shu: 0 }; P.x = 83; P.y = 26; S.t = day() * 1440 - 1440 + 11 * 60; facPanel(); });
   await shot('panel_rep');
+  // 第 37 批 7C：往來卡寫下一個好處；Tab／Shift+Tab 換頁（不讓焦點跳到底下的按鈕）
+  ok(await ev(() => /到 20 有「.+」（還差 6）/.test(panelEl.querySelector('.fcard .fnm span').textContent)), '往來沒寫下一個好處：' + await ev(() => panelEl.querySelector('.fcard .fnm span').textContent));
+  await p.keyboard.press('Tab'); const tab1 = await ev(() => PANEL.pg); await p.keyboard.press('Shift+Tab'); const tab0 = await ev(() => PANEL.pg);
+  ok(tab1 === 1 && tab0 === 0, `Tab 換頁不對：${tab1} ${tab0}`);
   await ev(() => { PANEL.pg = 1; PANEL.sel = 'dawn'; renderPanel(); }); await shot('panel_world');
   await ev(() => { PANEL.pg = 1; PANEL.sel = 'jiuyou'; renderPanel(); }); await shot('panel_world_unknown');
   await ev(() => { const h = twOf('huiyao'); h.news = [{ d: day() - 1, t: '有人捐了 100 兩軍費。' }, { d: day() - 2, t: '最近的亂子沒人管，街面不太平。' }]; twOf('duyin').debt = 1; twOf('duyin').Geff = 1; PANEL.pg = 2; renderPanel(); }); await shot('panel_town');

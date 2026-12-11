@@ -23,6 +23,7 @@ addEventListener('keydown', (ev) => {
   if (ACT) { ev.preventDefault(); if ((KEYDIR[c] && !ev.repeat) || c === 'Escape') actCancel(); return; }   // 跑條中：移動鍵或 Esc 放棄，其他鍵不理
   if (PANEL) {
     if (PANEL.key && PANEL.key(c)) ev.preventDefault();
+    else if (c === 'Tab') { ev.preventDefault(); panelTabKey(ev.shiftKey); }   // 不讓瀏覽器把焦點跳到底下的按鈕
     else if (c === 'Escape') { if (!PANEL.locked) closePanel(); ev.preventDefault(); }
     else if (/^(Digit|Numpad)[1-9]$/.test(c)) { const b = panelEl.querySelectorAll('.opt')[+c.slice(-1) - 1]; if (b && !b.disabled) b.click(); ev.preventDefault(); }
     return;

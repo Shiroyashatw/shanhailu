@@ -19,13 +19,13 @@ function chronTabHTML() {
     return `<div class="${seatFresh({ def: d.id }) ? 'f' : ''}"><img class="npc-pt" src="${bustURL(lookOf({ k: 'npc', def: d.id }), 'calm', 1)}" alt=""><b>${esc(R)}</b>${esc(d.n)}　<small>${ageOf(st.p)} 歲</small></div>`;
   }).join('');
   const towns = ['huiyao', 'duyin'].map(t => `<div class="npc-h">${townName(t)}的人</div><div class="npc-seats" data-testid="npc-seats${t === 'huiyao' ? '' : '-' + t}">${seatsOf(t)}</div>`).join('');   // V2-DA：渡陰關的六個位子另一欄
-  const rows = N.chron.slice(-40).reverse().map(r => `<div class="npc-row"><small>第 ${r.d} 天</small>${esc(chronText(r))}</div>`).join('') || `<p class="note">${NPC_STR.empty}</p>`;
+  const rows = N.chron.slice(-40).reverse().map(r => `<div class="npc-row"><small>第 ${r.d} 天</small>${esc(chronText(r))}</div>`).join('') || emptyHTML(NPC_STR.empty);
   return `${towns}<div class="npc-h">${NPC_STR.chronHead}</div><div data-testid="npc-chron">${rows}</div>`;
 }
 // 聽過的傳聞（新的在上；富脈、異獸過了幾天就沒了）
 function rumorListHTML() {
   const H = S.npc.heard;
-  if (!H.length) return '<p class="note">還沒聽過什麼傳聞。客棧裡請一輪酒，或跟人閒聊，都聽得到。</p>';
+  if (!H.length) return emptyHTML('還沒聽過什麼傳聞。客棧裡請一輪酒，或跟人閒聊，都聽得到。');
   return H.slice().reverse().map(r => { const old = (r.kind === 'vein' || r.kind === 'beast') && day() - r.d >= RM.days; return `<div class="npc-row"${old ? ' style="opacity:.5"' : ''}><small>第 ${r.d} 天・${RUMOR_NAME[r.kind]}</small>${esc(r.text)}${old ? '（已無人再提）' : ''}</div>`; }).join('');
 }
 // 客棧打聽

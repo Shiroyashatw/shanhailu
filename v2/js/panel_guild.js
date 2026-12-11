@@ -67,7 +67,7 @@ const GUILD_TAB = { id: 'guild', name: '身分' };
 function guildTabHTML() {
   guildExpire();
   const mine = guildIn();
-  if (!mine.length) return `<p class="note">還沒加入任何行會。可以兼任：${GKEYS.map(f => `${GUILD[f].n}（${DEF[GUILD[f].who].n}）`).join('、')}。</p>`;
+  if (!mine.length) return emptyHTML(`還沒加入任何行會。找行會的人撞上去選「行會」就能入會，可以兼任：${GKEYS.map(f => `${GUILD[f].n}（${DEF[GUILD[f].who].n}）`).join('、')}。`);
   return mine.map(f => {
     const G = GUILD[f], g = gd(f), rk = g.rank, nx = rk < 2 ? guildConds(f, rk + 1) : [];
     return `<div class="gd-rk"><div class="on"><b>${G.n}・${G.ranks[rk]}</b><small>聲望 ${Math.floor(g.rep)}・在會 ${day() - g.since} 日・找${DEF[G.who].n}</small>`
