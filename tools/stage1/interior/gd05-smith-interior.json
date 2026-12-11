@@ -1,0 +1,2699 @@
+{
+ "schema": "shl.interior.v1",
+ "building": "hy_smith",
+ "gd": "GD-05",
+ "name": "石記鐵鋪",
+ "version": "1.1.0",
+ "basis": [
+  "NOTES.md:438-480",
+  "NOTES.md:417-425",
+  "e3-slice-spec.md:282-299",
+  "art-refs-e3-stage1.md:139-263",
+  "crime-formula.md v0.2 §2.1/§3/§9"
+ ],
+ "coords": {
+  "local": "i 往東 0..4、j 往南 0..3；全域 c=31+i、r=21+j",
+  "world_origin": [
+   9.0,
+   0,
+   3.0
+  ],
+  "wall_thickness": 0.375,
+  "wall_h": 2.61,
+  "cut_h": 0.54,
+  "visible_floor": [
+   4.625,
+   3.625
+  ]
+ },
+ "grid": [
+  "FAM.Q",
+  "P.M.K",
+  "W...C",
+  "W.D.."
+ ],
+ "grid_legend": {
+  "F": "爐",
+  "A": "砧",
+  "M": "縱向貨架",
+  "W": "西牆貨架",
+  "C": "櫃檯",
+  "Q": "淬火桶",
+  "D": "門格（算室內）",
+  "K": "掌櫃站位",
+  "P": "學徒站位",
+  ".": "可站"
+ },
+ "shelves": {
+  "M": {
+   "box_local": [
+    2.15,
+    0.1875,
+    2.75,
+    2.0
+   ],
+   "tiers": [
+    0.34,
+    1.17,
+    2.0
+   ],
+   "h": 2.0,
+   "front_x": 2.75
+  },
+  "W": {
+   "box_local": [
+    0.1875,
+    2.05,
+    0.7875,
+    3.8125
+   ],
+   "tiers": [
+    0.36,
+    1.52
+   ],
+   "h": 1.52,
+   "front_x": 0.7875
+  }
+ },
+ "goods_sizes_ref": "interior/goods-sizes.json",
+ "furniture": [
+  {
+   "id": "F",
+   "name": "爐（含風箱、煙罩）",
+   "part": "forge_v1",
+   "cells_local": [
+    [
+     0,
+     0
+    ]
+   ],
+   "cells_grid": [
+    [
+     31,
+     21
+    ]
+   ],
+   "box_local": {
+    "x0": 0.1875,
+    "z0": 0.1875,
+    "x1": 1.0,
+    "z1": 1.0
+   },
+   "size": {
+    "w": 0.812,
+    "d": 0.812,
+    "h": 2.61
+   },
+   "world_min": [
+    9.1875,
+    3.1875
+   ],
+   "world_max": [
+    10.0,
+    4.0
+   ],
+   "height": 2.61,
+   "sight": "full",
+   "walkable": false,
+   "facing": "S",
+   "rotY_deg": 0,
+   "note": "爐身 0.95 高，煙罩貼北牆、接到牆頂 2.61（AD A1）；火口朝南、東；掀頂後看到的室內鍛爐（戶外爐棚 (36,22) 另一座，UIUX U4）"
+  },
+  {
+   "id": "A",
+   "name": "砧",
+   "part": "anvil_v1",
+   "cells_local": [
+    [
+     1,
+     0
+    ]
+   ],
+   "cells_grid": [
+    [
+     32,
+     21
+    ]
+   ],
+   "box_local": {
+    "x0": 1.225,
+    "z0": 0.325,
+    "x1": 1.775,
+    "z1": 0.675
+   },
+   "size": {
+    "w": 0.55,
+    "d": 0.35,
+    "h": 0.55
+   },
+   "world_min": [
+    10.225,
+    3.325
+   ],
+   "world_max": [
+    10.775,
+    3.675
+   ],
+   "height": 0.55,
+   "sight": "none",
+   "walkable": false,
+   "facing": "S",
+   "rotY_deg": 0,
+   "note": "木墩 0.35＋鐵砧 0.20"
+  },
+  {
+   "id": "M",
+   "name": "縱向貨架（靠北牆，貨朝東）",
+   "part": "shelf_v1_3tier",
+   "cells_local": [
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     1
+    ]
+   ],
+   "cells_grid": [
+    [
+     33,
+     21
+    ],
+    [
+     33,
+     22
+    ]
+   ],
+   "box_local": {
+    "x0": 2.15,
+    "z0": 0.1875,
+    "x1": 2.75,
+    "z1": 2.0
+   },
+   "size": {
+    "w": 0.6,
+    "d": 1.812,
+    "h": 2.0
+   },
+   "world_min": [
+    11.15,
+    3.1875
+   ],
+   "world_max": [
+    11.75,
+    5.0
+   ],
+   "height": 2.0,
+   "sight": "full",
+   "walkable": false,
+   "facing": "E",
+   "rotY_deg": 90,
+   "note": "3 層；層板頂 0.34／1.17／2.00；只有後柱"
+  },
+  {
+   "id": "W",
+   "name": "靠西牆貨架（貨朝東）",
+   "part": "shelf_v1_2tier",
+   "cells_local": [
+    [
+     0,
+     2
+    ],
+    [
+     0,
+     3
+    ]
+   ],
+   "cells_grid": [
+    [
+     31,
+     23
+    ],
+    [
+     31,
+     24
+    ]
+   ],
+   "box_local": {
+    "x0": 0.1875,
+    "z0": 2.05,
+    "x1": 0.7875,
+    "z1": 3.8125
+   },
+   "size": {
+    "w": 0.6,
+    "d": 1.763,
+    "h": 1.52
+   },
+   "world_min": [
+    9.1875,
+    5.05
+   ],
+   "world_max": [
+    9.7875,
+    6.8125
+   ],
+   "height": 1.52,
+   "sight": "full",
+   "walkable": false,
+   "facing": "E",
+   "rotY_deg": 90,
+   "note": "2 層；層板頂 0.36／1.52（2026-12-02 由 1.34 加高，拉開 W1-a／W2 點擊框）；只有後柱；前兩排，掀頂擋到人或貨時淡到 0.32"
+  },
+  {
+   "id": "C",
+   "name": "櫃檯",
+   "part": "counter_v1",
+   "cells_local": [
+    [
+     4,
+     2
+    ]
+   ],
+   "cells_grid": [
+    [
+     35,
+     23
+    ]
+   ],
+   "box_local": {
+    "x0": 4.05,
+    "z0": 2.15,
+    "x1": 4.8125,
+    "z1": 2.85
+   },
+   "size": {
+    "w": 0.763,
+    "d": 0.7,
+    "h": 0.8
+   },
+   "world_min": [
+    13.05,
+    5.15
+   ],
+   "world_max": [
+    13.8125,
+    5.85
+   ],
+   "height": 0.8,
+   "sight": "half",
+   "walkable": false,
+   "facing": "S",
+   "rotY_deg": 0,
+   "note": "櫃面 0.80；掌櫃在 (4,1) 櫃後"
+  },
+  {
+   "id": "Q",
+   "name": "淬火桶",
+   "part": "bucket_v1",
+   "cells_local": [
+    [
+     4,
+     0
+    ]
+   ],
+   "cells_grid": [
+    [
+     35,
+     21
+    ]
+   ],
+   "box_local": {
+    "x0": 4.223,
+    "z0": 0.223,
+    "x1": 4.777,
+    "z1": 0.777
+   },
+   "size": {
+    "w": 0.554,
+    "d": 0.554,
+    "h": 0.5
+   },
+   "world_min": [
+    13.223,
+    3.223
+   ],
+   "world_max": [
+    13.777,
+    3.777
+   ],
+   "height": 0.5,
+   "sight": "none",
+   "walkable": false,
+   "facing": "S",
+   "rotY_deg": 0,
+   "note": "圓柱 r0.30（8 邊）"
+  }
+ ],
+ "door": {
+  "cell_local": [
+   2,
+   3
+  ],
+  "cell_grid": [
+   33,
+   24
+  ],
+  "front_grid": [
+   33,
+   25
+  ],
+  "front_out_grid": [
+   33,
+   26
+  ],
+  "edge": "S",
+  "span_x": [
+   2.0,
+   3.0
+  ],
+  "hinge": [
+   3.0,
+   3.8125
+  ],
+  "hinge_side": "E",
+  "clear_width": 1.0,
+  "height": 2.07,
+  "leaf_thick": 0.06,
+  "states_deg": {
+   "closed": 0,
+   "half": 50,
+   "open": 100
+  },
+  "half_deg_status": "50° 純畫面；AD 偏好 60°，UIUX 定（A2 待定）；判定固定規則縫 0.5（數值 N5）",
+  "texture_mirror_u": true,
+  "texture_note": "樞軸在東側（AD A3 同意）→ 門片貼圖左右鏡像",
+  "leaf_cap_when_roof_lift": {
+   "material": "wallcap",
+   "color": "#aea48f",
+   "note": "AD A4：掀頂時門片頂面沿用牆帽"
+  },
+  "swing": "向內、往東北擺（樞軸在東側門框；AD 原寫西側，改的原因：西側擺開會擋西牆貨架，見 conflicts）",
+  "slit_rule_crime": 0.5,
+  "slit_visual_50deg": 0.311
+ },
+ "window": {
+  "edge": "E",
+  "cell_local": [
+   4,
+   3
+  ],
+  "cell_grid": [
+   35,
+   24
+  ],
+  "outside_grid": [
+   36,
+   24
+  ],
+  "size": [
+   0.5,
+   0.38
+  ],
+  "center": [
+   4.8125,
+   1.1,
+   3.5
+  ],
+  "sight": "half x0.6",
+  "note": "草稿 NOTES.md:465「東牆窗」；AD A1（2026-12-02）同意保留東窗；煙罩在北牆（爐 F 的煙道貼北牆，煙帶佔位 #2e2218）"
+ },
+ "npcs": [
+  {
+   "id": "np_shigan",
+   "role": "掌櫃",
+   "cell_local": [
+    4,
+    1
+   ],
+   "cell_grid": [
+    35,
+    22
+   ],
+   "facing_default": "W",
+   "facing_alt": "S",
+   "eye_h": 1.55,
+   "note": "「掛櫃」＝NOTES.md 的「掌櫃」（櫃檯後的店主）；預設面西看店，接客時面南"
+  },
+  {
+   "id": "np_apprentice",
+   "role": "學徒",
+   "cell_local": [
+    0,
+    1
+   ],
+   "cell_grid": [
+    31,
+    22
+   ],
+   "facing_default": "N",
+   "facing_alt": "E",
+   "eye_h": 1.45,
+   "note": "爐旁；工作時面北對爐"
+  }
+ ],
+ "lights": [
+  {
+   "id": "forge_fire",
+   "kind": "爐火",
+   "pos_local": [
+    0.55,
+    0.7,
+    0.75
+   ],
+   "radius_cells": 2.0,
+   "lit": 1.0,
+   "color_outer": "#e0863a",
+   "color_core": "#f2c46a",
+   "flicker": "沿用火塘閃動，強度 ±8%、4–7 Hz（估）",
+   "on": {
+    "day": true,
+    "dusk": true,
+    "night_closed": true
+   }
+  },
+  {
+   "id": "counter_lamp",
+   "kind": "櫃檯油燈",
+   "pos_local": [
+    4.5,
+    1.0,
+    2.3
+   ],
+   "radius_cells": 3.0,
+   "lit": 1.0,
+   "color": "#ffb060",
+   "on": {
+    "day": false,
+    "dusk": true,
+    "night_closed": false
+   },
+   "note": "半徑照 crime-formula 3 格；夜裡打烊熄燈，才看得到三級"
+  },
+  {
+   "id": "window_east",
+   "kind": "窗光",
+   "cells_local": [
+    [
+     4,
+     3
+    ]
+   ],
+   "lit": 0.5,
+   "color_day": "#bccbe0",
+   "color_night": "#7a90c8"
+  },
+  {
+   "id": "door_seam",
+   "kind": "門縫光（門開或半開）",
+   "cells_local": [
+    [
+     2,
+     3
+    ]
+   ],
+   "lit": 0.5,
+   "color": "#ffb060",
+   "note": "夜裡外面有燈 L14 (33.5,25.5)"
+  }
+ ],
+ "goods": [
+  {
+   "id": "M1-a",
+   "item": "鐵鎚",
+   "on": "M",
+   "tier": 1,
+   "anchor_local": [
+    2.69,
+    0.34,
+    0.48
+   ],
+   "anchor_world": [
+    11.69,
+    0.34,
+    3.48
+   ],
+   "cell_local": [
+    2,
+    0
+   ],
+   "cell_grid": [
+    33,
+    21
+   ],
+   "kind": "billboard",
+   "sprite_px": [
+    36,
+    18
+   ],
+   "sprite_lowres": [
+    12,
+    6
+   ],
+   "source_px": [
+    12,
+    6
+   ],
+   "size_status": "AD 定案（橫放，M1）",
+   "art": "架上小圖照 AD 尺寸表（mumi D 案已定）；另有 48×24 大圖走 UI 層",
+   "size_units": [
+    0.797,
+    0.46
+   ],
+   "note": "",
+   "pick_cells_local": [
+    [
+     3,
+     0
+    ],
+    [
+     3,
+     1
+    ]
+   ],
+   "pick_cells_grid": [
+    [
+     34,
+     21
+    ],
+    [
+     34,
+     22
+    ]
+   ],
+   "screen_long_px": 36,
+   "screen_center_px": [
+    262.2,
+    220.0
+   ],
+   "clickbox_px": [
+    36,
+    32
+   ],
+   "click_poly_px": [
+    [
+     244.2,
+     197.0
+    ],
+    [
+     280.2,
+     197.0
+    ],
+    [
+     280.2,
+     229.0
+    ],
+    [
+     244.2,
+     229.0
+    ]
+   ],
+   "click_center_px": [
+    262.2,
+    213.0
+   ]
+  },
+  {
+   "id": "M1-b",
+   "item": "鐵鎚",
+   "on": "M",
+   "tier": 1,
+   "anchor_local": [
+    2.69,
+    0.34,
+    1.73
+   ],
+   "anchor_world": [
+    11.69,
+    0.34,
+    4.73
+   ],
+   "cell_local": [
+    2,
+    1
+   ],
+   "cell_grid": [
+    33,
+    22
+   ],
+   "kind": "billboard",
+   "sprite_px": [
+    36,
+    18
+   ],
+   "sprite_lowres": [
+    12,
+    6
+   ],
+   "source_px": [
+    12,
+    6
+   ],
+   "size_status": "AD 定案（橫放，M1）",
+   "art": "架上小圖照 AD 尺寸表（mumi D 案已定）；另有 48×24 大圖走 UI 層",
+   "size_units": [
+    0.797,
+    0.46
+   ],
+   "note": "",
+   "pick_cells_local": [
+    [
+     3,
+     1
+    ],
+    [
+     3,
+     0
+    ],
+    [
+     3,
+     2
+    ]
+   ],
+   "pick_cells_grid": [
+    [
+     34,
+     22
+    ],
+    [
+     34,
+     21
+    ],
+    [
+     34,
+     23
+    ]
+   ],
+   "screen_long_px": 36,
+   "screen_center_px": [
+    222.3,
+    239.9
+   ],
+   "clickbox_px": [
+    36,
+    32
+   ],
+   "click_poly_px": [
+    [
+     204.3,
+     216.9
+    ],
+    [
+     240.3,
+     216.9
+    ],
+    [
+     240.3,
+     248.9
+    ],
+    [
+     204.3,
+     248.9
+    ]
+   ],
+   "click_center_px": [
+    222.3,
+    232.9
+   ]
+  },
+  {
+   "id": "M2-a",
+   "item": "短刃",
+   "on": "M",
+   "tier": 2,
+   "anchor_local": [
+    2.69,
+    1.17,
+    0.48
+   ],
+   "anchor_world": [
+    11.69,
+    1.17,
+    3.48
+   ],
+   "cell_local": [
+    2,
+    0
+   ],
+   "cell_grid": [
+    33,
+    21
+   ],
+   "kind": "billboard",
+   "sprite_px": [
+    36,
+    15
+   ],
+   "sprite_lowres": [
+    12,
+    5
+   ],
+   "source_px": [
+    12,
+    5
+   ],
+   "size_status": "AD 定案（橫放，M2；已有實圖）",
+   "art": "架上小圖照 AD 尺寸表（mumi D 案已定）；另有 48×24 大圖走 UI 層",
+   "size_units": [
+    0.797,
+    0.383
+   ],
+   "note": "插在小刀座上，刃朝上",
+   "pick_cells_local": [
+    [
+     3,
+     0
+    ],
+    [
+     3,
+     1
+    ]
+   ],
+   "pick_cells_grid": [
+    [
+     34,
+     21
+    ],
+    [
+     34,
+     22
+    ]
+   ],
+   "screen_long_px": 36,
+   "screen_center_px": [
+    262.2,
+    189.0
+   ],
+   "clickbox_px": [
+    36,
+    32
+   ],
+   "click_poly_px": [
+    [
+     244.2,
+     164.5
+    ],
+    [
+     280.2,
+     164.5
+    ],
+    [
+     280.2,
+     196.5
+    ],
+    [
+     244.2,
+     196.5
+    ]
+   ],
+   "click_center_px": [
+    262.2,
+    180.5
+   ]
+  },
+  {
+   "id": "M2-b",
+   "item": "短刃",
+   "on": "M",
+   "tier": 2,
+   "anchor_local": [
+    2.69,
+    1.17,
+    1.73
+   ],
+   "anchor_world": [
+    11.69,
+    1.17,
+    4.73
+   ],
+   "cell_local": [
+    2,
+    1
+   ],
+   "cell_grid": [
+    33,
+    22
+   ],
+   "kind": "billboard",
+   "sprite_px": [
+    36,
+    15
+   ],
+   "sprite_lowres": [
+    12,
+    5
+   ],
+   "source_px": [
+    12,
+    5
+   ],
+   "size_status": "AD 定案（橫放，M2；已有實圖）",
+   "art": "架上小圖照 AD 尺寸表（mumi D 案已定）；另有 48×24 大圖走 UI 層",
+   "size_units": [
+    0.797,
+    0.383
+   ],
+   "note": "插在小刀座上，刃朝上",
+   "pick_cells_local": [
+    [
+     3,
+     1
+    ],
+    [
+     3,
+     0
+    ],
+    [
+     3,
+     2
+    ]
+   ],
+   "pick_cells_grid": [
+    [
+     34,
+     22
+    ],
+    [
+     34,
+     21
+    ],
+    [
+     34,
+     23
+    ]
+   ],
+   "screen_long_px": 36,
+   "screen_center_px": [
+    222.3,
+    209.0
+   ],
+   "clickbox_px": [
+    36,
+    32
+   ],
+   "click_poly_px": [
+    [
+     204.3,
+     184.5
+    ],
+    [
+     240.3,
+     184.5
+    ],
+    [
+     240.3,
+     216.5
+    ],
+    [
+     204.3,
+     216.5
+    ]
+   ],
+   "click_center_px": [
+    222.3,
+    200.5
+   ]
+  },
+  {
+   "id": "M3-a",
+   "item": "木盾",
+   "on": "M",
+   "tier": 3,
+   "anchor_local": [
+    2.69,
+    2.0,
+    0.48
+   ],
+   "anchor_world": [
+    11.69,
+    2.0,
+    3.48
+   ],
+   "cell_local": [
+    2,
+    0
+   ],
+   "cell_grid": [
+    33,
+    21
+   ],
+   "kind": "billboard",
+   "sprite_px": [
+    36,
+    27
+   ],
+   "sprite_lowres": [
+    12,
+    9
+   ],
+   "source_px": [
+    12,
+    9
+   ],
+   "size_status": "AD 定案（橫放，M3）",
+   "art": "架上小圖照 AD 尺寸表（mumi D 案已定）；另有 48×24 大圖走 UI 層",
+   "size_units": [
+    0.797,
+    0.69
+   ],
+   "note": "",
+   "pick_cells_local": [
+    [
+     3,
+     0
+    ],
+    [
+     3,
+     1
+    ]
+   ],
+   "pick_cells_grid": [
+    [
+     34,
+     21
+    ],
+    [
+     34,
+     22
+    ]
+   ],
+   "screen_long_px": 36,
+   "screen_center_px": [
+    262.2,
+    150.5
+   ],
+   "clickbox_px": [
+    36,
+    32
+   ],
+   "click_poly_px": [
+    [
+     244.2,
+     132.0
+    ],
+    [
+     280.2,
+     132.0
+    ],
+    [
+     280.2,
+     164.0
+    ],
+    [
+     244.2,
+     164.0
+    ]
+   ],
+   "click_center_px": [
+    262.2,
+    148.0
+   ]
+  },
+  {
+   "id": "M3-b",
+   "item": "木盾",
+   "on": "M",
+   "tier": 3,
+   "anchor_local": [
+    2.69,
+    2.0,
+    1.73
+   ],
+   "anchor_world": [
+    11.69,
+    2.0,
+    4.73
+   ],
+   "cell_local": [
+    2,
+    1
+   ],
+   "cell_grid": [
+    33,
+    22
+   ],
+   "kind": "billboard",
+   "sprite_px": [
+    36,
+    27
+   ],
+   "sprite_lowres": [
+    12,
+    9
+   ],
+   "source_px": [
+    12,
+    9
+   ],
+   "size_status": "AD 定案（橫放，M3）",
+   "art": "架上小圖照 AD 尺寸表（mumi D 案已定）；另有 48×24 大圖走 UI 層",
+   "size_units": [
+    0.797,
+    0.69
+   ],
+   "note": "",
+   "pick_cells_local": [
+    [
+     3,
+     1
+    ],
+    [
+     3,
+     0
+    ],
+    [
+     3,
+     2
+    ]
+   ],
+   "pick_cells_grid": [
+    [
+     34,
+     22
+    ],
+    [
+     34,
+     21
+    ],
+    [
+     34,
+     23
+    ]
+   ],
+   "screen_long_px": 36,
+   "screen_center_px": [
+    222.3,
+    170.5
+   ],
+   "clickbox_px": [
+    36,
+    32
+   ],
+   "click_poly_px": [
+    [
+     204.3,
+     152.0
+    ],
+    [
+     240.3,
+     152.0
+    ],
+    [
+     240.3,
+     184.0
+    ],
+    [
+     204.3,
+     184.0
+    ]
+   ],
+   "click_center_px": [
+    222.3,
+    168.0
+   ]
+  },
+  {
+   "id": "W1-a",
+   "item": "皮甲",
+   "on": "W",
+   "tier": 1,
+   "anchor_local": [
+    0.7275,
+    0.36,
+    2.3
+   ],
+   "anchor_world": [
+    9.727,
+    0.36,
+    5.3
+   ],
+   "cell_local": [
+    0,
+    2
+   ],
+   "cell_grid": [
+    31,
+    23
+   ],
+   "kind": "billboard",
+   "sprite_px": [
+    33,
+    33
+   ],
+   "sprite_lowres": [
+    11,
+    11
+   ],
+   "source_px": [
+    11,
+    11
+   ],
+   "size_status": "AD 定案（直立，W1）",
+   "art": "架上小圖照 AD 尺寸表（mumi D 案已定）；另有 48×24 大圖走 UI 層",
+   "size_units": [
+    0.731,
+    0.844
+   ],
+   "note": "套在矮衣架上",
+   "pick_cells_local": [
+    [
+     1,
+     2
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     3
+    ]
+   ],
+   "pick_cells_grid": [
+    [
+     32,
+     23
+    ],
+    [
+     32,
+     22
+    ],
+    [
+     32,
+     24
+    ]
+   ],
+   "screen_long_px": 33,
+   "screen_center_px": [
+    141.4,
+    209.4
+   ],
+   "clickbox_px": [
+    33,
+    33
+   ],
+   "click_poly_px": [
+    [
+     124.9,
+     192.9
+    ],
+    [
+     157.9,
+     192.9
+    ],
+    [
+     157.9,
+     225.9
+    ],
+    [
+     124.9,
+     225.9
+    ]
+   ],
+   "click_center_px": [
+    141.4,
+    209.4
+   ]
+  },
+  {
+   "id": "W1-b",
+   "item": "皮甲",
+   "on": "W",
+   "tier": 1,
+   "anchor_local": [
+    0.7275,
+    0.36,
+    3.35
+   ],
+   "anchor_world": [
+    9.727,
+    0.36,
+    6.35
+   ],
+   "cell_local": [
+    0,
+    3
+   ],
+   "cell_grid": [
+    31,
+    24
+   ],
+   "kind": "billboard",
+   "sprite_px": [
+    33,
+    33
+   ],
+   "sprite_lowres": [
+    11,
+    11
+   ],
+   "source_px": [
+    11,
+    11
+   ],
+   "size_status": "AD 定案（直立，W1）",
+   "art": "架上小圖照 AD 尺寸表（mumi D 案已定）；另有 48×24 大圖走 UI 層",
+   "size_units": [
+    0.731,
+    0.844
+   ],
+   "note": "套在矮衣架上",
+   "pick_cells_local": [
+    [
+     1,
+     3
+    ],
+    [
+     1,
+     2
+    ]
+   ],
+   "pick_cells_grid": [
+    [
+     32,
+     24
+    ],
+    [
+     32,
+     23
+    ]
+   ],
+   "screen_long_px": 33,
+   "screen_center_px": [
+    107.9,
+    226.2
+   ],
+   "clickbox_px": [
+    33,
+    33
+   ],
+   "click_poly_px": [
+    [
+     91.4,
+     209.7
+    ],
+    [
+     124.4,
+     209.7
+    ],
+    [
+     124.4,
+     242.7
+    ],
+    [
+     91.4,
+     242.7
+    ]
+   ],
+   "click_center_px": [
+    107.9,
+    226.2
+   ]
+  },
+  {
+   "id": "W2",
+   "item": "長槍",
+   "on": "W",
+   "tier": 2,
+   "anchor_local": [
+    0.7275,
+    1.52,
+    2.931
+   ],
+   "anchor_world": [
+    9.727,
+    1.52,
+    5.931
+   ],
+   "cell_local": [
+    0,
+    2
+   ],
+   "cell_grid": [
+    31,
+    23
+   ],
+   "kind": "decal_along_shelf",
+   "sprite_px": [
+    60,
+    15
+   ],
+   "sprite_lowres": [
+    20,
+    5
+   ],
+   "source_px": [
+    20,
+    5
+   ],
+   "size_status": "AD 定案（平放，W2；已有實圖）",
+   "art": "架上小圖照 AD 尺寸表（mumi D 案已定）；另有 48×24 大圖走 UI 層",
+   "size_units": [
+    1.68,
+    0.42
+   ],
+   "note": "",
+   "pick_cells_local": [
+    [
+     1,
+     2
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     3
+    ]
+   ],
+   "pick_cells_grid": [
+    [
+     32,
+     23
+    ],
+    [
+     32,
+     22
+    ],
+    [
+     32,
+     24
+    ]
+   ],
+   "screen_long_px": 60.0,
+   "screen_center_px": [
+    121.3,
+    188.3
+   ],
+   "clickbox_px": [
+    32,
+    32
+   ],
+   "click_poly_px": [
+    [
+     148.1,
+     177.2
+    ],
+    [
+     94.4,
+     204.0
+    ],
+    [
+     94.4,
+     172.0
+    ],
+    [
+     148.1,
+     145.2
+    ]
+   ],
+   "decal_anchor": {
+    "rule": "anchor_local＝貼片「前緣中點」：貼片在層板上佔 x∈[anchor_x−size_units[1], anchor_x]、z∈[anchor_z±size_units[0]/2]，貼片中心＝(anchor_x−size_units[1]/2, anchor_z)",
+    "click_baseline": "點擊框底邊＝前緣線（x＝anchor_x），不是中線；往上 32 px",
+    "size_units_axes": "size_units＝[沿架長度, 貼片深度]"
+   },
+   "click_center_px": [
+    121.2,
+    174.6
+   ]
+  },
+  {
+   "id": "C1",
+   "item": "鐵鎚（直）",
+   "on": "C",
+   "tier": null,
+   "anchor_local": [
+    4.55,
+    0.8,
+    2.4
+   ],
+   "anchor_world": [
+    13.55,
+    0.8,
+    5.4
+   ],
+   "cell_local": [
+    4,
+    2
+   ],
+   "cell_grid": [
+    35,
+    23
+   ],
+   "kind": "billboard",
+   "sprite_px": [
+    21,
+    36
+   ],
+   "sprite_lowres": [
+    7,
+    12
+   ],
+   "source_px": [
+    7,
+    12
+   ],
+   "size_status": "AD 定案（直立，櫃檯）",
+   "art": "架上小圖照 AD 尺寸表（mumi D 案已定）；另有 48×24 大圖走 UI 層",
+   "size_units": [
+    0.465,
+    0.92
+   ],
+   "note": "",
+   "pick_cells_local": [
+    [
+     4,
+     3
+    ],
+    [
+     3,
+     2
+    ],
+    [
+     3,
+     3
+    ]
+   ],
+   "pick_cells_grid": [
+    [
+     35,
+     24
+    ],
+    [
+     34,
+     23
+    ],
+    [
+     34,
+     24
+    ]
+   ],
+   "screen_long_px": 36,
+   "screen_center_px": [
+    260.3,
+    253.3
+   ],
+   "clickbox_px": [
+    32,
+    36
+   ],
+   "click_poly_px": [
+    [
+     244.3,
+     235.3
+    ],
+    [
+     276.3,
+     235.3
+    ],
+    [
+     276.3,
+     271.3
+    ],
+    [
+     244.3,
+     271.3
+    ]
+   ],
+   "click_center_px": [
+    260.3,
+    253.3
+   ]
+  }
+ ],
+ "lit_map": {
+  "day": [
+   [
+    1.0,
+    1.0,
+    1.0,
+    0.5,
+    0.5
+   ],
+   [
+    1.0,
+    1.0,
+    0.5,
+    0.5,
+    0.5
+   ],
+   [
+    1.0,
+    0.5,
+    0.5,
+    0.5,
+    0.5
+   ],
+   [
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5
+   ]
+  ],
+  "dusk": [
+   [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  ],
+  "night_closed": [
+   [
+    1.0,
+    1.0,
+    1.0,
+    0.0,
+    0.0
+   ],
+   [
+    1.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   [
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   [
+    0.0,
+    0.0,
+    0.5,
+    0.0,
+    0.5
+   ]
+  ]
+ },
+ "sight_tests": [
+  {
+   "cell_local": [
+    1,
+    1
+   ],
+   "cell_grid": [
+    32,
+    22
+   ],
+   "use": "爐旁亮處（亮但被貨架擋）；可點貨：W1-a、W2",
+   "lit": {
+    "day": 1.0,
+    "dusk": 1.0,
+    "night_closed": 1.0
+   },
+   "results": {
+    "掌櫃 面西（看店）": {
+     "result": "全擋",
+     "angle": 0.0,
+     "F": 0.0,
+     "by": [
+      "M"
+     ]
+    },
+    "掌櫃 面南（接客）": {
+     "result": "視錐外",
+     "angle": 90.0,
+     "F": 0.0
+    },
+    "學徒 面北（打鐵）": {
+     "result": "視錐外",
+     "angle": 90.0,
+     "F": 0.0
+    },
+    "窗外路人 c36 r24 面西": {
+     "result": "全擋",
+     "angle": 26.6,
+     "F": 0.0,
+     "by": [
+      "M"
+     ]
+    },
+    "門外路人 c33 r27 面北／門開": {
+     "result": "看得到",
+     "angle": 11.3,
+     "cone": "核心",
+     "F": 1.0,
+     "by": []
+    },
+    "門外路人 c33 r27 面北／門半開": {
+     "result": "全擋",
+     "angle": 11.3,
+     "F": 0.0,
+     "by": [
+      "門片（半開，縫外）"
+     ]
+    },
+    "門外路人 c33 r27 面北／門關": {
+     "result": "全擋",
+     "angle": 11.3,
+     "F": 0.0,
+     "by": [
+      "門（關）"
+     ]
+    }
+   }
+  },
+  {
+   "cell_local": [
+    1,
+    2
+   ],
+   "cell_grid": [
+    32,
+    23
+   ],
+   "use": "西牆架前；可點貨：W1-a、W1-b、W2",
+   "lit": {
+    "day": 0.5,
+    "dusk": 1.0,
+    "night_closed": 0.0
+   },
+   "results": {
+    "掌櫃 面西（看店）": {
+     "result": "看得到",
+     "angle": 18.4,
+     "cone": "核心",
+     "F": 1.0,
+     "by": []
+    },
+    "掌櫃 面南（接客）": {
+     "result": "視錐外",
+     "angle": 71.6,
+     "F": 0.0
+    },
+    "學徒 面北（打鐵）": {
+     "result": "視錐外",
+     "angle": 135.0,
+     "F": 0.0
+    },
+    "窗外路人 c36 r24 面西": {
+     "result": "半擋",
+     "angle": 14.0,
+     "cone": "核心",
+     "F": 0.6,
+     "by": [
+      "東窗"
+     ]
+    },
+    "門外路人 c33 r27 面北／門開": {
+     "result": "全擋",
+     "angle": 14.0,
+     "F": 0.0,
+     "by": [
+      "南牆"
+     ]
+    },
+    "門外路人 c33 r27 面北／門半開": {
+     "result": "全擋",
+     "angle": 14.0,
+     "F": 0.0,
+     "by": [
+      "南牆"
+     ]
+    },
+    "門外路人 c33 r27 面北／門關": {
+     "result": "全擋",
+     "angle": 14.0,
+     "F": 0.0,
+     "by": [
+      "南牆"
+     ]
+    }
+   }
+  },
+  {
+   "cell_local": [
+    1,
+    3
+   ],
+   "cell_grid": [
+    32,
+    24
+   ],
+   "use": "西牆架前（南）；可點貨：W1-a、W1-b、W2",
+   "lit": {
+    "day": 0.5,
+    "dusk": 1.0,
+    "night_closed": 0.0
+   },
+   "results": {
+    "掌櫃 面西（看店）": {
+     "result": "看得到",
+     "angle": 33.7,
+     "cone": "外緣",
+     "F": 0.6,
+     "by": []
+    },
+    "掌櫃 面南（接客）": {
+     "result": "視錐外",
+     "angle": 56.3,
+     "F": 0.0
+    },
+    "學徒 面北（打鐵）": {
+     "result": "視錐外",
+     "angle": 153.4,
+     "F": 0.0
+    },
+    "窗外路人 c36 r24 面西": {
+     "result": "半擋",
+     "angle": 0.0,
+     "cone": "核心",
+     "F": 0.6,
+     "by": [
+      "東窗"
+     ]
+    },
+    "門外路人 c33 r27 面北／門開": {
+     "result": "全擋",
+     "angle": 18.4,
+     "F": 0.0,
+     "by": [
+      "南牆"
+     ]
+    },
+    "門外路人 c33 r27 面北／門半開": {
+     "result": "全擋",
+     "angle": 18.4,
+     "F": 0.0,
+     "by": [
+      "南牆"
+     ]
+    },
+    "門外路人 c33 r27 面北／門關": {
+     "result": "全擋",
+     "angle": 18.4,
+     "F": 0.0,
+     "by": [
+      "南牆"
+     ]
+    }
+   }
+  },
+  {
+   "cell_local": [
+    3,
+    0
+   ],
+   "cell_grid": [
+    34,
+    21
+   ],
+   "use": "M 架東側北格；可點貨：M1-a、M1-b、M2-a、M2-b、M3-a、M3-b",
+   "lit": {
+    "day": 0.5,
+    "dusk": 1.0,
+    "night_closed": 0.0
+   },
+   "results": {
+    "掌櫃 面西（看店）": {
+     "result": "看得到",
+     "angle": 45.0,
+     "cone": "外緣",
+     "F": 0.6,
+     "by": []
+    },
+    "掌櫃 面南（接客）": {
+     "result": "視錐外",
+     "angle": 135.0,
+     "F": 0.0
+    },
+    "學徒 面北（打鐵）": {
+     "result": "視錐外",
+     "angle": 71.6,
+     "F": 0.0
+    },
+    "窗外路人 c36 r24 面西": {
+     "result": "視錐外",
+     "angle": 56.3,
+     "F": 0.0
+    },
+    "門外路人 c33 r27 面北／門開": {
+     "result": "看得到",
+     "angle": 9.5,
+     "cone": "核心",
+     "F": 1.0,
+     "by": []
+    },
+    "門外路人 c33 r27 面北／門半開": {
+     "result": "全擋",
+     "angle": 9.5,
+     "F": 0.0,
+     "by": [
+      "門片（半開，縫外）"
+     ]
+    },
+    "門外路人 c33 r27 面北／門關": {
+     "result": "全擋",
+     "angle": 9.5,
+     "F": 0.0,
+     "by": [
+      "門（關）"
+     ]
+    }
+   }
+  },
+  {
+   "cell_local": [
+    3,
+    1
+   ],
+   "cell_grid": [
+    34,
+    22
+   ],
+   "use": "M 架東側；可點貨：M1-a、M1-b、M2-a、M2-b、M3-a、M3-b",
+   "lit": {
+    "day": 0.5,
+    "dusk": 1.0,
+    "night_closed": 0.0
+   },
+   "results": {
+    "掌櫃 面西（看店）": {
+     "result": "看得到",
+     "angle": 0.0,
+     "cone": "核心",
+     "F": 1.0,
+     "by": []
+    },
+    "掌櫃 面南（接客）": {
+     "result": "視錐外",
+     "angle": 90.0,
+     "F": 0.0
+    },
+    "學徒 面北（打鐵）": {
+     "result": "視錐外",
+     "angle": 90.0,
+     "F": 0.0
+    },
+    "窗外路人 c36 r24 面西": {
+     "result": "半擋",
+     "angle": 45.0,
+     "cone": "外緣",
+     "F": 0.216,
+     "by": [
+      "C",
+      "東窗"
+     ]
+    },
+    "門外路人 c33 r27 面北／門開": {
+     "result": "看得到",
+     "angle": 11.3,
+     "cone": "核心",
+     "F": 1.0,
+     "by": []
+    },
+    "門外路人 c33 r27 面北／門半開": {
+     "result": "全擋",
+     "angle": 11.3,
+     "F": 0.0,
+     "by": [
+      "門片（半開，縫外）"
+     ]
+    },
+    "門外路人 c33 r27 面北／門關": {
+     "result": "全擋",
+     "angle": 11.3,
+     "F": 0.0,
+     "by": [
+      "門（關）"
+     ]
+    }
+   }
+  },
+  {
+   "cell_local": [
+    3,
+    2
+   ],
+   "cell_grid": [
+    34,
+    23
+   ],
+   "use": "櫃檯西側；可點貨：M1-b、M2-b、M3-b、C1",
+   "lit": {
+    "day": 0.5,
+    "dusk": 1.0,
+    "night_closed": 0.0
+   },
+   "results": {
+    "掌櫃 面西（看店）": {
+     "result": "半擋",
+     "angle": 45.0,
+     "cone": "外緣",
+     "F": 0.36,
+     "by": [
+      "C"
+     ]
+    },
+    "掌櫃 面南（接客）": {
+     "result": "半擋",
+     "angle": 45.0,
+     "cone": "外緣",
+     "F": 0.36,
+     "by": [
+      "C"
+     ]
+    },
+    "學徒 面北（打鐵）": {
+     "result": "視錐外",
+     "angle": 108.4,
+     "F": 0.0
+    },
+    "窗外路人 c36 r24 面西": {
+     "result": "半擋",
+     "angle": 26.6,
+     "cone": "外緣",
+     "F": 0.216,
+     "by": [
+      "C",
+      "東窗"
+     ]
+    },
+    "門外路人 c33 r27 面北／門開": {
+     "result": "全擋",
+     "angle": 14.0,
+     "F": 0.0,
+     "by": [
+      "南牆"
+     ]
+    },
+    "門外路人 c33 r27 面北／門半開": {
+     "result": "全擋",
+     "angle": 14.0,
+     "F": 0.0,
+     "by": [
+      "南牆"
+     ]
+    },
+    "門外路人 c33 r27 面北／門關": {
+     "result": "全擋",
+     "angle": 14.0,
+     "F": 0.0,
+     "by": [
+      "南牆"
+     ]
+    }
+   }
+  },
+  {
+   "cell_local": [
+    2,
+    2
+   ],
+   "cell_grid": [
+    33,
+    23
+   ],
+   "use": "走道（門內第二格）；此格無可點貨",
+   "lit": {
+    "day": 0.5,
+    "dusk": 1.0,
+    "night_closed": 0.0
+   },
+   "results": {
+    "掌櫃 面西（看店）": {
+     "result": "看得到",
+     "angle": 26.6,
+     "cone": "外緣",
+     "F": 0.6,
+     "by": []
+    },
+    "掌櫃 面南（接客）": {
+     "result": "視錐外",
+     "angle": 63.4,
+     "F": 0.0
+    },
+    "學徒 面北（打鐵）": {
+     "result": "視錐外",
+     "angle": 116.6,
+     "F": 0.0
+    },
+    "窗外路人 c36 r24 面西": {
+     "result": "半擋",
+     "angle": 18.4,
+     "cone": "核心",
+     "F": 0.6,
+     "by": [
+      "東窗"
+     ]
+    },
+    "門外路人 c33 r27 面北／門開": {
+     "result": "看得到",
+     "angle": 0.0,
+     "cone": "核心",
+     "F": 1.0,
+     "by": []
+    },
+    "門外路人 c33 r27 面北／門半開": {
+     "result": "半擋",
+     "angle": 0.0,
+     "cone": "核心",
+     "F": 0.6,
+     "by": [
+      "門縫（半開）"
+     ]
+    },
+    "門外路人 c33 r27 面北／門關": {
+     "result": "全擋",
+     "angle": 0.0,
+     "F": 0.0,
+     "by": [
+      "門（關）"
+     ]
+    }
+   }
+  },
+  {
+   "cell_local": [
+    2,
+    3
+   ],
+   "cell_grid": [
+    33,
+    24
+   ],
+   "use": "門格；此格無可點貨",
+   "lit": {
+    "day": 0.5,
+    "dusk": 1.0,
+    "night_closed": 0.5
+   },
+   "results": {
+    "掌櫃 面西（看店）": {
+     "result": "看得到",
+     "angle": 45.0,
+     "cone": "外緣",
+     "F": 0.6,
+     "by": []
+    },
+    "掌櫃 面南（接客）": {
+     "result": "看得到",
+     "angle": 45.0,
+     "cone": "外緣",
+     "F": 0.6,
+     "by": []
+    },
+    "學徒 面北（打鐵）": {
+     "result": "視錐外",
+     "angle": 135.0,
+     "F": 0.0
+    },
+    "窗外路人 c36 r24 面西": {
+     "result": "半擋",
+     "angle": 0.0,
+     "cone": "核心",
+     "F": 0.6,
+     "by": [
+      "東窗"
+     ]
+    },
+    "門外路人 c33 r27 面北／門開": {
+     "result": "看得到",
+     "angle": 0.0,
+     "cone": "核心",
+     "F": 1.0,
+     "by": []
+    },
+    "門外路人 c33 r27 面北／門半開": {
+     "result": "半擋",
+     "angle": 0.0,
+     "cone": "核心",
+     "F": 0.6,
+     "by": [
+      "門縫（半開）"
+     ]
+    },
+    "門外路人 c33 r27 面北／門關": {
+     "result": "全擋",
+     "angle": 0.0,
+     "F": 0.0,
+     "by": [
+      "門（關）"
+     ]
+    }
+   }
+  },
+  {
+   "cell_local": [
+    3,
+    3
+   ],
+   "cell_grid": [
+    34,
+    24
+   ],
+   "use": "客站（櫃前）；可點貨：C1",
+   "lit": {
+    "day": 0.5,
+    "dusk": 1.0,
+    "night_closed": 0.0
+   },
+   "results": {
+    "掌櫃 面西（看店）": {
+     "result": "視錐外",
+     "angle": 63.4,
+     "F": 0.0
+    },
+    "掌櫃 面南（接客）": {
+     "result": "半擋",
+     "angle": 26.6,
+     "cone": "外緣",
+     "F": 0.36,
+     "by": [
+      "C"
+     ]
+    },
+    "學徒 面北（打鐵）": {
+     "result": "視錐外",
+     "angle": 123.7,
+     "F": 0.0
+    },
+    "窗外路人 c36 r24 面西": {
+     "result": "半擋",
+     "angle": 0.0,
+     "cone": "核心",
+     "F": 0.6,
+     "by": [
+      "東窗"
+     ]
+    },
+    "門外路人 c33 r27 面北／門開": {
+     "result": "全擋",
+     "angle": 18.4,
+     "F": 0.0,
+     "by": [
+      "南牆"
+     ]
+    },
+    "門外路人 c33 r27 面北／門半開": {
+     "result": "全擋",
+     "angle": 18.4,
+     "F": 0.0,
+     "by": [
+      "南牆"
+     ]
+    },
+    "門外路人 c33 r27 面北／門關": {
+     "result": "全擋",
+     "angle": 18.4,
+     "F": 0.0,
+     "by": [
+      "南牆"
+     ]
+    }
+   }
+  },
+  {
+   "cell_local": [
+    4,
+    3
+   ],
+   "cell_grid": [
+    35,
+    24
+   ],
+   "use": "客站／窗邊；可點貨：C1",
+   "lit": {
+    "day": 0.5,
+    "dusk": 1.0,
+    "night_closed": 0.5
+   },
+   "results": {
+    "掌櫃 面西（看店）": {
+     "result": "視錐外",
+     "angle": 90.0,
+     "F": 0.0
+    },
+    "掌櫃 面南（接客）": {
+     "result": "半擋",
+     "angle": 0.0,
+     "cone": "核心",
+     "F": 0.6,
+     "by": [
+      "C"
+     ]
+    },
+    "學徒 面北（打鐵）": {
+     "result": "視錐外",
+     "angle": 116.6,
+     "F": 0.0
+    },
+    "窗外路人 c36 r24 面西": {
+     "result": "半擋",
+     "angle": 0.0,
+     "cone": "核心",
+     "F": 0.6,
+     "by": [
+      "東窗"
+     ]
+    },
+    "門外路人 c33 r27 面北／門開": {
+     "result": "全擋",
+     "angle": 33.7,
+     "F": 0.0,
+     "by": [
+      "南牆"
+     ]
+    },
+    "門外路人 c33 r27 面北／門半開": {
+     "result": "全擋",
+     "angle": 33.7,
+     "F": 0.0,
+     "by": [
+      "南牆"
+     ]
+    },
+    "門外路人 c33 r27 面北／門關": {
+     "result": "全擋",
+     "angle": 33.7,
+     "F": 0.0,
+     "by": [
+      "南牆"
+     ]
+    }
+   }
+  }
+ ],
+ "occlusion_by_door_state": {
+  "closed": {
+   "M1-a": {
+    "occluded_pct": 0.0,
+    "by": []
+   },
+   "M1-b": {
+    "occluded_pct": 0.0,
+    "by": []
+   },
+   "M2-a": {
+    "occluded_pct": 0.0,
+    "by": []
+   },
+   "M2-b": {
+    "occluded_pct": 0.0,
+    "by": []
+   },
+   "M3-a": {
+    "occluded_pct": 0.0,
+    "by": []
+   },
+   "M3-b": {
+    "occluded_pct": 0.0,
+    "by": []
+   },
+   "W1-a": {
+    "occluded_pct": 0.0,
+    "by": []
+   },
+   "W1-b": {
+    "occluded_pct": 0.0,
+    "by": []
+   },
+   "W2": {
+    "occluded_pct": 0.0,
+    "by": []
+   },
+   "C1": {
+    "occluded_pct": 0.0,
+    "by": []
+   }
+  },
+  "half": {
+   "M1-a": {
+    "occluded_pct": 0.0,
+    "by": []
+   },
+   "M1-b": {
+    "occluded_pct": 0.0,
+    "by": []
+   },
+   "M2-a": {
+    "occluded_pct": 0.0,
+    "by": []
+   },
+   "M2-b": {
+    "occluded_pct": 0.0,
+    "by": []
+   },
+   "M3-a": {
+    "occluded_pct": 0.0,
+    "by": []
+   },
+   "M3-b": {
+    "occluded_pct": 0.0,
+    "by": []
+   },
+   "W1-a": {
+    "occluded_pct": 0.0,
+    "by": []
+   },
+   "W1-b": {
+    "occluded_pct": 0.0,
+    "by": []
+   },
+   "W2": {
+    "occluded_pct": 0.0,
+    "by": []
+   },
+   "C1": {
+    "occluded_pct": 0.0,
+    "by": []
+   }
+  },
+  "open": {
+   "M1-a": {
+    "occluded_pct": 0.0,
+    "by": []
+   },
+   "M1-b": {
+    "occluded_pct": 0.0,
+    "by": []
+   },
+   "M2-a": {
+    "occluded_pct": 0.0,
+    "by": []
+   },
+   "M2-b": {
+    "occluded_pct": 0.0,
+    "by": []
+   },
+   "M3-a": {
+    "occluded_pct": 0.0,
+    "by": []
+   },
+   "M3-b": {
+    "occluded_pct": 0.0,
+    "by": []
+   },
+   "W1-a": {
+    "occluded_pct": 0.0,
+    "by": []
+   },
+   "W1-b": {
+    "occluded_pct": 0.0,
+    "by": []
+   },
+   "W2": {
+    "occluded_pct": 0.0,
+    "by": []
+   },
+   "C1": {
+    "occluded_pct": 0.0,
+    "by": []
+   }
+  }
+ },
+ "click_pairs_min": [
+  {
+   "a": "M1-b",
+   "b": "M2-b",
+   "dx": 0.0,
+   "dy": 32.4,
+   "center_dist": 32.4,
+   "overlap": false
+  },
+  {
+   "a": "M1-a",
+   "b": "M2-a",
+   "dx": 0.0,
+   "dy": 32.5,
+   "center_dist": 32.5,
+   "overlap": false
+  },
+  {
+   "a": "M2-a",
+   "b": "M3-a",
+   "dx": 0.0,
+   "dy": 32.5,
+   "center_dist": 32.5,
+   "overlap": false
+  },
+  {
+   "a": "M2-b",
+   "b": "M3-b",
+   "dx": 0.0,
+   "dy": 32.5,
+   "center_dist": 32.5,
+   "overlap": false
+  },
+  {
+   "a": "W1-a",
+   "b": "W1-b",
+   "dx": 33.5,
+   "dy": 16.8,
+   "center_dist": 37.5,
+   "overlap": false
+  },
+  {
+   "a": "W1-a",
+   "b": "W2",
+   "dx": 20.2,
+   "dy": 34.8,
+   "center_dist": 40.2,
+   "overlap": false
+  }
+ ],
+ "click_overlaps": [],
+ "walk": {
+  "cells": [
+   [
+    3,
+    0
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    3,
+    1
+   ],
+   [
+    4,
+    1
+   ],
+   [
+    1,
+    2
+   ],
+   [
+    2,
+    2
+   ],
+   [
+    3,
+    2
+   ],
+   [
+    1,
+    3
+   ],
+   [
+    2,
+    3
+   ],
+   [
+    3,
+    3
+   ],
+   [
+    4,
+    3
+   ]
+  ],
+  "unreachable_from_door": []
+ },
+ "roof_lift": {
+  "trigger": "踏進任一室內格（門格算）",
+  "fade_s": 0.25,
+  "roof_alpha": 0,
+  "cut_walls": [
+   "S",
+   "E"
+  ],
+  "cut_h": 0.54,
+  "keep_shadow": true,
+  "door_leaf": "掀頂 (c) 時門片也削到 0.54（頂面加牆帽），三態靠俯視角度讀；屋頂在時全高 2.07",
+  "front_row_fade": {
+   "src": "UIUX U10（2026-12-02）",
+   "rows_j": [
+    2,
+    3
+   ],
+   "alpha": 0.32,
+   "objects": [
+    {
+     "id": "W",
+     "name": "靠西牆貨架（貨朝東）",
+     "h": 1.52,
+     "cells": [
+      [
+       31,
+       23
+      ],
+      [
+       31,
+       24
+      ]
+     ]
+    },
+    {
+     "id": "C",
+     "name": "櫃檯",
+     "h": 0.8,
+     "cells": [
+      [
+       35,
+       23
+      ]
+     ]
+    }
+   ],
+   "goods_stay_opaque": true,
+   "goods_clickable": true,
+   "click_through_below_alpha": 0.5,
+   "when": "物件螢幕框擋到人物立牌或貨品點擊框時才淡；不擋就維持實心",
+   "keep_full_block_test": {
+    "cell": [
+     32,
+     22
+    ],
+    "note": "(32,22) 全擋測試格保留：M 架從北牆伸到 j=1，不算前兩排"
+   }
+  }
+ },
+ "person_box_overlaps_goods": {
+  "掌櫃": [
+   "M1-a",
+   "C1"
+  ],
+  "學徒": [
+   "W1-a",
+   "W2"
+  ],
+  "玩家@(34, 21)": [
+   "M1-a",
+   "M2-a",
+   "C1"
+  ],
+  "玩家@(34, 22)": [
+   "M1-a",
+   "M1-b",
+   "M2-b",
+   "C1"
+  ],
+  "玩家@(32, 22)": [
+   "M1-b",
+   "M2-b",
+   "M3-b"
+  ],
+  "玩家@(32, 23)": [
+   "W1-a"
+  ],
+  "玩家@(32, 24)": [
+   "W1-a",
+   "W1-b"
+  ],
+  "玩家@(34, 23)": [
+   "M1-a",
+   "M1-b",
+   "M2-b",
+   "C1"
+  ],
+  "玩家@(35, 24)": [
+   "M1-b",
+   "C1"
+  ],
+  "玩家@(34, 24)": [
+   "M1-b"
+  ]
+ },
+ "person_hit_rule": {
+  "src": "UIUX U7／U11（2026-12-02）",
+  "rule": "人物點擊＝不透明像素（alpha≥0.5）∪ 軀幹框 24×40 px（框心腳底上 44 px）；透明區讓給貨品；玩家自己不接點擊",
+  "priority": [
+   "人物",
+   "貨品",
+   "架子／櫃檯",
+   "腳下格"
+  ],
+  "hover": {
+   "person": "玉色 2 px 描邊（佔位 #6aa585）",
+   "goods": "金色 2 px 框（佔位 #c9a24a）",
+   "colors": "色值待 AD 定"
+  },
+  "note": "person_box_overlaps_goods 是舊 48×72 整框（只留作對照）；torso_overlaps_goods 是新軀幹框和貨品框相交的情形，實際還要加不透明像素，要等新立牌實測"
+ },
+ "torso_overlaps_goods": {
+  "掌櫃": [
+   "M1-a",
+   "C1"
+  ],
+  "學徒": [
+   "W1-a",
+   "W2"
+  ],
+  "玩家@(34, 21)": [
+   "M1-a",
+   "M2-a"
+  ],
+  "玩家@(34, 22)": [
+   "M1-a",
+   "C1"
+  ],
+  "玩家@(32, 22)": [],
+  "玩家@(32, 23)": [
+   "W1-a"
+  ],
+  "玩家@(32, 24)": [
+   "W1-a",
+   "W1-b"
+  ],
+  "玩家@(34, 23)": [
+   "M1-b"
+  ],
+  "玩家@(35, 24)": [],
+  "玩家@(34, 24)": []
+ },
+ "wall_materials": {
+  "N_inner": "wall_smith_N",
+  "W_inner": "wall_smith",
+  "E_inner": "wall_smith",
+  "S_inner": "wall_smith",
+  "outer": "wall_smith",
+  "note": "2026-12-02 18:1x mumi 定：北內牆換亮一階貼圖；燈光倍率不改"
+ }
+}

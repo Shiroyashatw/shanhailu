@@ -1,0 +1,124 @@
+{
+ "worst_src_w": 10,
+ "per_tier": {
+  "M1": {
+   "max_items": 2,
+   "src": [
+    10,
+    9
+   ],
+   "screen_box": [
+    32,
+    32
+   ],
+   "shelf_len": 1.8125
+  },
+  "M2": {
+   "max_items": 2,
+   "src": [
+    10,
+    9
+   ],
+   "screen_box": [
+    32,
+    32
+   ],
+   "shelf_len": 1.8125
+  },
+  "M3": {
+   "max_items": 2,
+   "src": [
+    10,
+    12
+   ],
+   "screen_box": [
+    32,
+    36
+   ],
+   "shelf_len": 1.8125
+  },
+  "W1": {
+   "max_items": 2,
+   "src": [
+    10,
+    11
+   ],
+   "screen_box": [
+    32,
+    33
+   ],
+   "shelf_len": 1.7625
+  },
+  "W2": {
+   "max_items": 2,
+   "src": [
+    10,
+    12
+   ],
+   "screen_box": [
+    32,
+    36
+   ],
+   "shelf_len": 1.7625
+  },
+  "C": {
+   "max_items": 1,
+   "note": "櫃面 0.76×0.70，一件（櫃檯另有掌櫃與油燈）"
+  }
+ },
+ "total": 11,
+ "check": {
+  "goods": 11,
+  "overlaps": [
+   {
+    "a": "M1-b",
+    "b": "C1",
+    "dx": 25.8,
+    "dy": 28.7,
+    "center_dist": 38.6,
+    "overlap": true
+   }
+  ],
+  "min_center": {
+   "a": "M1-a",
+   "b": "M2-a",
+   "dx": 0.0,
+   "dy": 32.5,
+   "center_dist": 32.5,
+   "overlap": false
+  },
+  "occluded": {
+   "M1-a": {
+    "occluded_pct": 12.0,
+    "by": [
+     "M_board1.17"
+    ]
+   },
+   "M1-b": {
+    "occluded_pct": 8.0,
+    "by": [
+     "M_board1.17"
+    ]
+   },
+   "M2-a": {
+    "occluded_pct": 12.0,
+    "by": [
+     "M_board2.00"
+    ]
+   },
+   "M2-b": {
+    "occluded_pct": 8.0,
+    "by": [
+     "M_board2.00"
+    ]
+   },
+   "W1-b": {
+    "occluded_pct": 8.0,
+    "by": [
+     "wall_S_w"
+    ]
+   }
+  }
+ },
+ "problems": []
+}

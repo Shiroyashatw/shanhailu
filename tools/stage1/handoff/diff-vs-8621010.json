@@ -1,0 +1,988 @@
+{
+ "layout/huiyao-44x36-layout.json": {
+  "added": [
+   ".terraces[id=\"T2\"].edge_treatment",
+   ".props[id=\"kiln_1\"].mat_slots",
+   ".props[id=\"kiln_2\"].mat_slots",
+   ".props[id=\"kiln_3\"].mat_slots",
+   ".props[id=\"hut_gd12\"].mat_slots",
+   ".props[id=\"taxbooth\"].mat_slots",
+   ".props[id=\"forgeshed\"].mat_slots",
+   ".props[id=\"well\"].mat_slots",
+   ".props[id=\"paifang\"].mat_slots",
+   ".props[id=\"tax_barrier\"].mat_slots",
+   ".props[id=\"notice_board\"].mat_slots",
+   ".lamps[id=\"FORGE_OUT\"].lights_back_lane_R3",
+   ".occupancy_legend.e",
+   ".material_slots_note",
+   ".building_slots",
+   ".fence_mat",
+   ".lamp_mats",
+   ".terrace_mats",
+   ".ground_slots",
+   ".ground_material",
+   ".ground_material_legend",
+   ".ground_material_note"
+  ],
+  "removed": [
+   ".self_check.unreachable_groups.T2"
+  ],
+  "type": [],
+  "value": [
+   {
+    "path": ".version",
+    "old": "1.0.0",
+    "new": "1.1.0"
+   },
+   {
+    "path": ".generated",
+    "old": "2026-12-02 TA",
+    "new": "2026-12-02 17:3x TA（UIUX U1–U13、AD A1–A7 套用）"
+   },
+   {
+    "path": ".props[id=\"taxbooth\"].note",
+    "old": "GD-11；差役視野 10 格",
+    "new": "GD-11；差役視野 10 格；名稱「灰窯稅卡」UIUX U5 同意，待本地化編輯確認"
+   },
+   {
+    "path": ".props[id=\"forgeshed\"].note",
+    "old": "現有可點「鐵匠爐」（stage3d_data.js:255）；不掀頂",
+    "new": "S7 現況可點「鐵匠爐」（stage3d_data.js:255）；不掀頂；FORGE_OUT 光兼照後巷 R3（UIUX U4：兩座爐都留）"
+   },
+   {
+    "path": ".props[id=\"paifang\"].note",
+    "old": "柱在格邊 x=-3.0 與 x=+1.0（c19 西緣、c22 東緣），中間 4 格可走＝入口／出鎮口；見 questions Q-U3",
+    "new": "柱在格邊 x=-3.0 與 x=+1.0（c19 西緣、c22 東緣），中間 4 格可走；柱高 4.20 擋到主角時只畫主角剪影（ghostOf），不淡出整座牌"
+   },
+   {
+    "path": ".props[id=\"notice_board\"].note",
+    "old": "TA 補位：GD-06「門口釘著委託板」；草稿未標座標",
+    "new": "GD-06「門口釘著委託板」；(22,15) UIUX U12 同意；自由立牌（A5：向鏡頭傾斜正對）；名牌 16 px 不和鎮衙名牌擠"
+   },
+   {
+    "path": ".props[id=\"notice_board\"].src",
+    "old": "TA",
+    "new": "TA＋UIUX U12"
+   },
+   {
+    "path": ".occupancy",
+    "old": "['............................................', '..........ppp.......ppp.......",
+    "new": "['............................................', '..........ppp.......ppp......."
+   },
+   {
+    "path": ".camera_shots[id=\"V01\"].check",
+    "old": "草稿畫面框 1×；看牌坊、中軸街、皮匠鋪東門、H3；名牌不擠",
+    "new": "草稿畫面框 1×；看牌坊（柱擋主角只剪影）、中軸街、皮匠鋪東門、H3；名牌不擠"
+   },
+   {
+    "path": ".camera_shots[id=\"V05\"].want_cell",
+    "old": "[33.5, 22.5]",
+    "new": "[32.5, 23.0]"
+   },
+   {
+    "path": ".camera_shots[id=\"V05\"].target_cell",
+    "old": "[33.5, 22.5]",
+    "new": "[32.5, 23.0]"
+   },
+   {
+    "path": ".camera_shots[id=\"V05\"].target_world",
+    "old": "[11.5, 0.0, 4.5]",
+    "new": "[10.5, 0.0, 5.0]"
+   },
+   {
+    "path": ".camera_shots[id=\"V05\"].check",
+    "old": "貨品 ≥24 px、框 ≥32 px 不互疊；視野格對比 ≥3:1（影中）",
+    "new": "貨品框 ≥32 px、中心距 ≥32 不互疊；hover 跳 48×24 大圖（UI 層）；視野格對比 ≥3:1（影中）"
+   },
+   {
+    "path": ".camera_shots[id=\"V10\"].check",
+    "old": "台基 +1、台階前門格；回春藥鋪東門",
+    "new": "台基 +1、台階前門格；南／東欄杆、西／北坡邊看起來走不上去（U6）；回春藥鋪東門"
+   },
+   {
+    "path": ".camera_shots[id=\"V12\"].check",
+    "old": "客棧二樓留位不蓋；B 型門 2 格寬問題（Q-U2）",
+    "new": "客棧二樓留位不蓋；B 型門第 1 段淨寬 1.0（Q-U2 製作人第 2 段再定）"
+   },
+   {
+    "path": ".self_check.walkable",
+    "old": "1203",
+    "new": "1190"
+   },
+   {
+    "path": ".self_check.unreachable_sample",
+    "old": "[[7, 20], [7, 21], [7, 22], [7, 23], [7, 24], [8, 20], [8, 24], [9, 20], [9, 24]",
+    "new": "[]"
+   },
+   {
+    "path": ".self_check.unreachable_count",
+    "old": "13",
+    "new": "0"
+   }
+  ]
+ },
+ "interior/gd05-smith-interior.json": {
+  "added": [
+   ".door.half_deg_status",
+   ".door.texture_mirror_u",
+   ".door.texture_note",
+   ".door.leaf_cap_when_roof_lift",
+   ".goods[id=\"M1-a\"].source_px",
+   ".goods[id=\"M1-a\"].size_status",
+   ".goods[id=\"M1-a\"].art",
+   ".goods[id=\"M1-a\"].click_center_px",
+   ".goods[id=\"M1-b\"].source_px",
+   ".goods[id=\"M1-b\"].size_status",
+   ".goods[id=\"M1-b\"].art",
+   ".goods[id=\"M1-b\"].click_center_px",
+   ".goods[id=\"M2-a\"].source_px",
+   ".goods[id=\"M2-a\"].size_status",
+   ".goods[id=\"M2-a\"].art",
+   ".goods[id=\"M2-a\"].click_center_px",
+   ".goods[id=\"M2-b\"].source_px",
+   ".goods[id=\"M2-b\"].size_status",
+   ".goods[id=\"M2-b\"].art",
+   ".goods[id=\"M2-b\"].click_center_px",
+   ".goods[id=\"M3-a\"].source_px",
+   ".goods[id=\"M3-a\"].size_status",
+   ".goods[id=\"M3-a\"].art",
+   ".goods[id=\"M3-a\"].click_center_px",
+   ".goods[id=\"M3-b\"].source_px",
+   ".goods[id=\"M3-b\"].size_status",
+   ".goods[id=\"M3-b\"].art",
+   ".goods[id=\"M3-b\"].click_center_px",
+   ".goods[id=\"W1-a\"].source_px",
+   ".goods[id=\"W1-a\"].size_status",
+   ".goods[id=\"W1-a\"].art",
+   ".goods[id=\"W1-a\"].click_center_px",
+   ".goods[id=\"W1-b\"].source_px",
+   ".goods[id=\"W1-b\"].size_status",
+   ".goods[id=\"W1-b\"].art",
+   ".goods[id=\"W1-b\"].click_center_px",
+   ".goods[id=\"W2\"].source_px",
+   ".goods[id=\"W2\"].size_status",
+   ".goods[id=\"W2\"].art",
+   ".goods[id=\"W2\"].click_center_px",
+   ".goods[id=\"C1\"].source_px",
+   ".goods[id=\"C1\"].size_status",
+   ".goods[id=\"C1\"].art",
+   ".goods[id=\"C1\"].click_center_px",
+   ".roof_lift.front_row_fade",
+   ".shelves",
+   ".goods_sizes_ref",
+   ".person_hit_rule",
+   ".torso_overlaps_goods",
+   ".wall_materials"
+  ],
+  "removed": [],
+  "type": [],
+  "value": [
+   {
+    "path": ".version",
+    "old": "1.0.0",
+    "new": "1.1.0"
+   },
+   {
+    "path": ".furniture[id=\"F\"].note",
+    "old": "爐身 0.95 高，煙罩接到牆頂 2.61；火口朝南、東",
+    "new": "爐身 0.95 高，煙罩貼北牆、接到牆頂 2.61（AD A1）；火口朝南、東；掀頂後看到的室內鍛爐（戶外爐棚 (36,22) 另一座，UIUX U4）"
+   },
+   {
+    "path": ".furniture[id=\"W\"].size.h",
+    "old": "1.34",
+    "new": "1.52"
+   },
+   {
+    "path": ".furniture[id=\"W\"].height",
+    "old": "1.34",
+    "new": "1.52"
+   },
+   {
+    "path": ".furniture[id=\"W\"].note",
+    "old": "2 層；層板頂 0.36／1.34；只有後柱",
+    "new": "2 層；層板頂 0.36／1.52（2026-12-02 由 1.34 加高，拉開 W1-a／W2 點擊框）；只有後柱；前兩排，掀頂擋到人或貨時淡到 0.32"
+   },
+   {
+    "path": ".window.note",
+    "old": "草稿 NOTES.md:465「東牆窗」；AD art-refs:216 原寫鐵鋪東面 0 窗、改煙罩口 → 以草稿為準，見 conflicts",
+    "new": "草稿 NOTES.md:465「東牆窗」；AD A1（2026-12-02）同意保留東窗；煙罩在北牆（爐 F 的煙道貼北牆，煙帶佔位 #2e2218）"
+   },
+   {
+    "path": ".goods[id=\"M1-a\"].item",
+    "old": "錘",
+    "new": "鐵鎚"
+   },
+   {
+    "path": ".goods[id=\"M1-a\"].anchor_local",
+    "old": "[2.69, 0.34, 0.55]",
+    "new": "[2.69, 0.34, 0.48]"
+   },
+   {
+    "path": ".goods[id=\"M1-a\"].anchor_world",
+    "old": "[11.69, 0.34, 3.55]",
+    "new": "[11.69, 0.34, 3.48]"
+   },
+   {
+    "path": ".goods[id=\"M1-a\"].sprite_px",
+    "old": "[15, 24]",
+    "new": "[36, 18]"
+   },
+   {
+    "path": ".goods[id=\"M1-a\"].sprite_lowres",
+    "old": "[5, 8]",
+    "new": "[12, 6]"
+   },
+   {
+    "path": ".goods[id=\"M1-a\"].size_units",
+    "old": "[0.332, 0.613]",
+    "new": "[0.797, 0.46]"
+   },
+   {
+    "path": ".goods[id=\"M1-a\"].note",
+    "old": "錘頭朝上立放",
+    "new": ""
+   },
+   {
+    "path": ".goods[id=\"M1-a\"].screen_long_px",
+    "old": "24",
+    "new": "36"
+   },
+   {
+    "path": ".goods[id=\"M1-a\"].screen_center_px",
+    "old": "[260.0, 218.1]",
+    "new": "[262.2, 220.0]"
+   },
+   {
+    "path": ".goods[id=\"M1-a\"].clickbox_px",
+    "old": "[32, 32]",
+    "new": "[36, 32]"
+   },
+   {
+    "path": ".goods[id=\"M1-a\"].click_poly_px",
+    "old": "[[244.0, 202.1], [276.0, 202.1], [276.0, 234.1], [244.0, 234.1]]",
+    "new": "[[244.2, 197.0], [280.2, 197.0], [280.2, 229.0], [244.2, 229.0]]"
+   },
+   {
+    "path": ".goods[id=\"M1-b\"].item",
+    "old": "錘",
+    "new": "鐵鎚"
+   },
+   {
+    "path": ".goods[id=\"M1-b\"].anchor_local",
+    "old": "[2.69, 0.34, 1.6]",
+    "new": "[2.69, 0.34, 1.73]"
+   },
+   {
+    "path": ".goods[id=\"M1-b\"].anchor_world",
+    "old": "[11.69, 0.34, 4.6]",
+    "new": "[11.69, 0.34, 4.73]"
+   },
+   {
+    "path": ".goods[id=\"M1-b\"].sprite_px",
+    "old": "[15, 24]",
+    "new": "[36, 18]"
+   },
+   {
+    "path": ".goods[id=\"M1-b\"].sprite_lowres",
+    "old": "[5, 8]",
+    "new": "[12, 6]"
+   },
+   {
+    "path": ".goods[id=\"M1-b\"].size_units",
+    "old": "[0.332, 0.613]",
+    "new": "[0.797, 0.46]"
+   },
+   {
+    "path": ".goods[id=\"M1-b\"].note",
+    "old": "錘頭朝上立放",
+    "new": ""
+   },
+   {
+    "path": ".goods[id=\"M1-b\"].screen_long_px",
+    "old": "24",
+    "new": "36"
+   },
+   {
+    "path": ".goods[id=\"M1-b\"].screen_center_px",
+    "old": "[226.5, 234.9]",
+    "new": "[222.3, 239.9]"
+   },
+   {
+    "path": ".goods[id=\"M1-b\"].clickbox_px",
+    "old": "[32, 32]",
+    "new": "[36, 32]"
+   },
+   {
+    "path": ".goods[id=\"M1-b\"].click_poly_px",
+    "old": "[[210.5, 218.9], [242.5, 218.9], [242.5, 250.9], [210.5, 250.9]]",
+    "new": "[[204.3, 216.9], [240.3, 216.9], [240.3, 248.9], [204.3, 248.9]]"
+   },
+   {
+    "path": ".goods[id=\"M2-a\"].anchor_local",
+    "old": "[2.69, 1.17, 0.55]",
+    "new": "[2.69, 1.17, 0.48]"
+   },
+   {
+    "path": ".goods[id=\"M2-a\"].anchor_world",
+    "old": "[11.69, 1.17, 3.55]",
+    "new": "[11.69, 1.17, 3.48]"
+   },
+   {
+    "path": ".goods[id=\"M2-a\"].sprite_px",
+    "old": "[9, 24]",
+    "new": "[36, 15]"
+   },
+   {
+    "path": ".goods[id=\"M2-a\"].sprite_lowres",
+    "old": "[3, 8]",
+    "new": "[12, 5]"
+   },
+   {
+    "path": ".goods[id=\"M2-a\"].size_units",
+    "old": "[0.199, 0.613]",
+    "new": "[0.797, 0.383]"
+   },
+   {
+    "path": ".goods[id=\"M2-a\"].screen_long_px",
+    "old": "24",
+    "new": "36"
+   },
+   {
+    "path": ".goods[id=\"M2-a\"].screen_center_px",
+    "old": "[260.0, 185.6]",
+    "new": "[262.2, 189.0]"
+   },
+   {
+    "path": ".goods[id=\"M2-a\"].clickbox_px",
+    "old": "[32, 32]",
+    "new": "[36, 32]"
+   },
+   {
+    "path": ".goods[id=\"M2-a\"].click_poly_px",
+    "old": "[[244.0, 169.6], [276.0, 169.6], [276.0, 201.6], [244.0, 201.6]]",
+    "new": "[[244.2, 164.5], [280.2, 164.5], [280.2, 196.5], [244.2, 196.5]]"
+   },
+   {
+    "path": ".goods[id=\"M2-b\"].anchor_local",
+    "old": "[2.69, 1.17, 1.6]",
+    "new": "[2.69, 1.17, 1.73]"
+   },
+   {
+    "path": ".goods[id=\"M2-b\"].anchor_world",
+    "old": "[11.69, 1.17, 4.6]",
+    "new": "[11.69, 1.17, 4.73]"
+   },
+   {
+    "path": ".goods[id=\"M2-b\"].sprite_px",
+    "old": "[9, 24]",
+    "new": "[36, 15]"
+   },
+   {
+    "path": ".goods[id=\"M2-b\"].sprite_lowres",
+    "old": "[3, 8]",
+    "new": "[12, 5]"
+   },
+   {
+    "path": ".goods[id=\"M2-b\"].size_units",
+    "old": "[0.199, 0.613]",
+    "new": "[0.797, 0.383]"
+   },
+   {
+    "path": ".goods[id=\"M2-b\"].screen_long_px",
+    "old": "24",
+    "new": "36"
+   },
+   {
+    "path": ".goods[id=\"M2-b\"].screen_center_px",
+    "old": "[226.5, 202.4]",
+    "new": "[222.3, 209.0]"
+   },
+   {
+    "path": ".goods[id=\"M2-b\"].clickbox_px",
+    "old": "[32, 32]",
+    "new": "[36, 32]"
+   },
+   {
+    "path": ".goods[id=\"M2-b\"].click_poly_px",
+    "old": "[[210.5, 186.4], [242.5, 186.4], [242.5, 218.4], [210.5, 218.4]]",
+    "new": "[[204.3, 184.5], [240.3, 184.5], [240.3, 216.5], [204.3, 216.5]]"
+   },
+   {
+    "path": ".goods[id=\"M3-a\"].item",
+    "old": "盾",
+    "new": "木盾"
+   },
+   {
+    "path": ".goods[id=\"M3-a\"].anchor_local",
+    "old": "[2.69, 2.0, 0.55]",
+    "new": "[2.69, 2.0, 0.48]"
+   },
+   {
+    "path": ".goods[id=\"M3-a\"].anchor_world",
+    "old": "[11.69, 2.0, 3.55]",
+    "new": "[11.69, 2.0, 3.48]"
+   },
+   {
+    "path": ".goods[id=\"M3-a\"].sprite_px",
+    "old": "[24, 24]",
+    "new": "[36, 27]"
+   },
+   {
+    "path": ".goods[id=\"M3-a\"].sprite_lowres",
+    "old": "[8, 8]",
+    "new": "[12, 9]"
+   },
+   {
+    "path": ".goods[id=\"M3-a\"].size_units",
+    "old": "[0.531, 0.613]",
+    "new": "[0.797, 0.69]"
+   },
+   {
+    "path": ".goods[id=\"M3-a\"].note",
+    "old": "立靠",
+    "new": ""
+   },
+   {
+    "path": ".goods[id=\"M3-a\"].screen_long_px",
+    "old": "24",
+    "new": "36"
+   },
+   {
+    "path": ".goods[id=\"M3-a\"].screen_center_px",
+    "old": "[260.0, 153.2]",
+    "new": "[262.2, 150.5]"
+   },
+   {
+    "path": ".goods[id=\"M3-a\"].clickbox_px",
+    "old": "[32, 32]",
+    "new": "[36, 32]"
+   },
+   {
+    "path": ".goods[id=\"M3-a\"].click_poly_px",
+    "old": "[[244.0, 137.2], [276.0, 137.2], [276.0, 169.2], [244.0, 169.2]]",
+    "new": "[[244.2, 132.0], [280.2, 132.0], [280.2, 164.0], [244.2, 164.0]]"
+   },
+   {
+    "path": ".goods[id=\"M3-b\"].item",
+    "old": "盾",
+    "new": "木盾"
+   },
+   {
+    "path": ".goods[id=\"M3-b\"].anchor_local",
+    "old": "[2.69, 2.0, 1.6]",
+    "new": "[2.69, 2.0, 1.73]"
+   },
+   {
+    "path": ".goods[id=\"M3-b\"].anchor_world",
+    "old": "[11.69, 2.0, 4.6]",
+    "new": "[11.69, 2.0, 4.73]"
+   },
+   {
+    "path": ".goods[id=\"M3-b\"].sprite_px",
+    "old": "[24, 24]",
+    "new": "[36, 27]"
+   },
+   {
+    "path": ".goods[id=\"M3-b\"].sprite_lowres",
+    "old": "[8, 8]",
+    "new": "[12, 9]"
+   },
+   {
+    "path": ".goods[id=\"M3-b\"].size_units",
+    "old": "[0.531, 0.613]",
+    "new": "[0.797, 0.69]"
+   },
+   {
+    "path": ".goods[id=\"M3-b\"].note",
+    "old": "立靠",
+    "new": ""
+   },
+   {
+    "path": ".goods[id=\"M3-b\"].screen_long_px",
+    "old": "24",
+    "new": "36"
+   },
+   {
+    "path": ".goods[id=\"M3-b\"].screen_center_px",
+    "old": "[226.5, 169.9]",
+    "new": "[222.3, 170.5]"
+   },
+   {
+    "path": ".goods[id=\"M3-b\"].clickbox_px",
+    "old": "[32, 32]",
+    "new": "[36, 32]"
+   },
+   {
+    "path": ".goods[id=\"M3-b\"].click_poly_px",
+    "old": "[[210.5, 153.9], [242.5, 153.9], [242.5, 185.9], [210.5, 185.9]]",
+    "new": "[[204.3, 152.0], [240.3, 152.0], [240.3, 184.0], [204.3, 184.0]]"
+   },
+   {
+    "path": ".goods[id=\"W1-a\"].anchor_local",
+    "old": "[0.7275, 0.36, 2.39]",
+    "new": "[0.7275, 0.36, 2.3]"
+   },
+   {
+    "path": ".goods[id=\"W1-a\"].anchor_world",
+    "old": "[9.727, 0.36, 5.39]",
+    "new": "[9.727, 0.36, 5.3]"
+   },
+   {
+    "path": ".goods[id=\"W1-a\"].sprite_px",
+    "old": "[24, 24]",
+    "new": "[33, 33]"
+   },
+   {
+    "path": ".goods[id=\"W1-a\"].sprite_lowres",
+    "old": "[8, 8]",
+    "new": "[11, 11]"
+   },
+   {
+    "path": ".goods[id=\"W1-a\"].size_units",
+    "old": "[0.531, 0.613]",
+    "new": "[0.731, 0.844]"
+   },
+   {
+    "path": ".goods[id=\"W1-a\"].screen_long_px",
+    "old": "24",
+    "new": "33"
+   },
+   {
+    "path": ".goods[id=\"W1-a\"].screen_center_px",
+    "old": "[138.5, 215.4]",
+    "new": "[141.4, 209.4]"
+   },
+   {
+    "path": ".goods[id=\"W1-a\"].clickbox_px",
+    "old": "[32, 32]",
+    "new": "[33, 33]"
+   },
+   {
+    "path": ".goods[id=\"W1-a\"].click_poly_px",
+    "old": "[[122.5, 199.4], [154.5, 199.4], [154.5, 231.4], [122.5, 231.4]]",
+    "new": "[[124.9, 192.9], [157.9, 192.9], [157.9, 225.9], [124.9, 225.9]]"
+   },
+   {
+    "path": ".goods[id=\"W1-b\"].anchor_local",
+    "old": "[0.7275, 0.36, 3.4]",
+    "new": "[0.7275, 0.36, 3.35]"
+   },
+   {
+    "path": ".goods[id=\"W1-b\"].anchor_world",
+    "old": "[9.727, 0.36, 6.4]",
+    "new": "[9.727, 0.36, 6.35]"
+   },
+   {
+    "path": ".goods[id=\"W1-b\"].sprite_px",
+    "old": "[24, 24]",
+    "new": "[33, 33]"
+   },
+   {
+    "path": ".goods[id=\"W1-b\"].sprite_lowres",
+    "old": "[8, 8]",
+    "new": "[11, 11]"
+   },
+   {
+    "path": ".goods[id=\"W1-b\"].size_units",
+    "old": "[0.531, 0.613]",
+    "new": "[0.731, 0.844]"
+   },
+   {
+    "path": ".goods[id=\"W1-b\"].screen_long_px",
+    "old": "24",
+    "new": "33"
+   },
+   {
+    "path": ".goods[id=\"W1-b\"].screen_center_px",
+    "old": "[106.3, 231.5]",
+    "new": "[107.9, 226.2]"
+   },
+   {
+    "path": ".goods[id=\"W1-b\"].clickbox_px",
+    "old": "[32, 32]",
+    "new": "[33, 33]"
+   },
+   {
+    "path": ".goods[id=\"W1-b\"].click_poly_px",
+    "old": "[[90.3, 215.5], [122.3, 215.5], [122.3, 247.5], [90.3, 247.5]]",
+    "new": "[[91.4, 209.7], [124.4, 209.7], [124.4, 242.7], [91.4, 242.7]]"
+   },
+   {
+    "path": ".goods[id=\"W2\"].item",
+    "old": "矛",
+    "new": "長槍"
+   },
+   {
+    "path": ".goods[id=\"W2\"].anchor_local",
+    "old": "[0.7275, 1.34, 2.93]",
+    "new": "[0.7275, 1.52, 2.931]"
+   },
+   {
+    "path": ".goods[id=\"W2\"].anchor_world",
+    "old": "[9.727, 1.34, 5.93]",
+    "new": "[9.727, 1.52, 5.931]"
+   },
+   {
+    "path": ".goods[id=\"W2\"].sprite_px",
+    "old": "[60, 9]",
+    "new": "[60, 15]"
+   },
+   {
+    "path": ".goods[id=\"W2\"].sprite_lowres",
+    "old": "[20, 3]",
+    "new": "[20, 5]"
+   },
+   {
+    "path": ".goods[id=\"W2\"].size_units",
+    "old": "[1.328, 0.23]",
+    "new": "[1.68, 0.42]"
+   },
+   {
+    "path": ".goods[id=\"W2\"].note",
+    "old": "平放在層板前緣，沿架長方向（螢幕斜線）",
+    "new": ""
+   },
+   {
+    "path": ".goods[id=\"W2\"].pick_cells_local",
+    "old": "[[1, 2], [1, 3]]",
+    "new": "[[1, 2], [1, 1], [1, 3]]"
+   },
+   {
+    "path": ".goods[id=\"W2\"].pick_cells_grid",
+    "old": "[[32, 23], [32, 24]]",
+    "new": "[[32, 23], [32, 22], [32, 24]]"
+   },
+   {
+    "path": ".goods[id=\"W2\"].screen_long_px",
+    "old": "61.4",
+    "new": "60.0"
+   },
+   {
+    "path": ".goods[id=\"W2\"].screen_center_px",
+    "old": "[121.3, 195.3]",
+    "new": "[121.3, 188.3]"
+   },
+   {
+    "path": ".goods[id=\"W2\"].click_poly_px",
+    "old": "[[148.8, 183.9], [93.8, 211.4], [93.8, 179.4], [148.8, 151.9]]",
+    "new": "[[148.7, 176.9], [93.8, 204.3], [93.8, 172.3], [148.7, 144.9]]"
+   },
+   {
+    "path": ".goods[id=\"C1\"].item",
+    "old": "錘",
+    "new": "鐵鎚（直）"
+   },
+   {
+    "path": ".goods[id=\"C1\"].anchor_local",
+    "old": "[4.7, 0.8, 2.8]",
+    "new": "[4.55, 0.8, 2.4]"
+   },
+   {
+    "path": ".goods[id=\"C1\"].anchor_world",
+    "old": "[13.7, 0.8, 5.8]",
+    "new": "[13.55, 0.8, 5.4]"
+   },
+   {
+    "path": ".goods[id=\"C1\"].sprite_px",
+    "old": "[15, 24]",
+    "new": "[21, 36]"
+   },
+   {
+    "path": ".goods[id=\"C1\"].sprite_lowres",
+    "old": "[5, 8]",
+    "new": "[7, 12]"
+   },
+   {
+    "path": ".goods[id=\"C1\"].size_units",
+    "old": "[0.332, 0.613]",
+    "new": "[0.465, 0.92]"
+   },
+   {
+    "path": ".goods[id=\"C1\"].note",
+    "old": "錘頭朝上立放",
+    "new": ""
+   },
+   {
+    "path": ".goods[id=\"C1\"].screen_long_px",
+    "old": "24",
+    "new": "36"
+   },
+   {
+    "path": ".goods[id=\"C1\"].screen_center_px",
+    "old": "[252.3, 268.1]",
+    "new": "[260.3, 253.3]"
+   },
+   {
+    "path": ".goods[id=\"C1\"].clickbox_px",
+    "old": "[32, 32]",
+    "new": "[32, 36]"
+   },
+   {
+    "path": ".goods[id=\"C1\"].click_poly_px",
+    "old": "[[236.3, 252.1], [268.3, 252.1], [268.3, 284.1], [236.3, 284.1]]",
+    "new": "[[244.3, 235.3], [276.3, 235.3], [276.3, 271.3], [244.3, 271.3]]"
+   },
+   {
+    "path": ".sight_tests[[0]].use",
+    "old": "爐旁亮處（亮但被貨架擋）；可點貨：W1-a",
+    "new": "爐旁亮處（亮但被貨架擋）；可點貨：W1-a、W2"
+   },
+   {
+    "path": ".click_pairs_min[[0]].a",
+    "old": "W1-a",
+    "new": "M1-b"
+   },
+   {
+    "path": ".click_pairs_min[[0]].b",
+    "old": "W2",
+    "new": "M2-b"
+   },
+   {
+    "path": ".click_pairs_min[[0]].dx",
+    "old": "17.2",
+    "new": "0.0"
+   },
+   {
+    "path": ".click_pairs_min[[0]].dy",
+    "old": "20.1",
+    "new": "32.4"
+   },
+   {
+    "path": ".click_pairs_min[[0]].center_dist",
+    "old": "26.5",
+    "new": "32.4"
+   },
+   {
+    "path": ".click_pairs_min[[1]].a",
+    "old": "M2-a",
+    "new": "M1-a"
+   },
+   {
+    "path": ".click_pairs_min[[1]].b",
+    "old": "M3-a",
+    "new": "M2-a"
+   },
+   {
+    "path": ".click_pairs_min[[1]].dy",
+    "old": "32.4",
+    "new": "32.5"
+   },
+   {
+    "path": ".click_pairs_min[[1]].center_dist",
+    "old": "32.4",
+    "new": "32.5"
+   },
+   {
+    "path": ".click_pairs_min[[2]].a",
+    "old": "M1-a",
+    "new": "M2-a"
+   },
+   {
+    "path": ".click_pairs_min[[2]].b",
+    "old": "M2-a",
+    "new": "M3-a"
+   },
+   {
+    "path": ".click_pairs_min[[3]].a",
+    "old": "M1-b",
+    "new": "M2-b"
+   },
+   {
+    "path": ".click_pairs_min[[3]].b",
+    "old": "M2-b",
+    "new": "M3-b"
+   },
+   {
+    "path": ".click_pairs_min[[4]].a",
+    "old": "M2-b",
+    "new": "W1-a"
+   },
+   {
+    "path": ".click_pairs_min[[4]].b",
+    "old": "M3-b",
+    "new": "W1-b"
+   },
+   {
+    "path": ".click_pairs_min[[4]].dx",
+    "old": "0.0",
+    "new": "33.5"
+   },
+   {
+    "path": ".click_pairs_min[[4]].dy",
+    "old": "32.5",
+    "new": "16.8"
+   },
+   {
+    "path": ".click_pairs_min[[4]].center_dist",
+    "old": "32.5",
+    "new": "37.5"
+   },
+   {
+    "path": ".click_pairs_min[[5]].b",
+    "old": "W1-b",
+    "new": "W2"
+   },
+   {
+    "path": ".click_pairs_min[[5]].dx",
+    "old": "32.2",
+    "new": "20.2"
+   },
+   {
+    "path": ".click_pairs_min[[5]].dy",
+    "old": "16.1",
+    "new": "34.8"
+   },
+   {
+    "path": ".click_pairs_min[[5]].center_dist",
+    "old": "36.0",
+    "new": "40.2"
+   },
+   {
+    "path": ".person_box_overlaps_goods.玩家@(34, 22)",
+    "old": "['M1-a', 'M1-b', 'M2-a', 'M2-b', 'C1']",
+    "new": "['M1-a', 'M1-b', 'M2-b', 'C1']"
+   },
+   {
+    "path": ".person_box_overlaps_goods.玩家@(32, 23)",
+    "old": "['W1-a', 'W2']",
+    "new": "['W1-a']"
+   },
+   {
+    "path": ".person_box_overlaps_goods.玩家@(32, 24)",
+    "old": "['W1-a', 'W1-b', 'W2']",
+    "new": "['W1-a', 'W1-b']"
+   }
+  ]
+ },
+ "params/stage1-params.json": {
+  "added": [
+   ".standee.thin_planes_rule",
+   ".standee.lowres_rule",
+   ".standee.source_px",
+   ".goods_billboard.source_px_long_side",
+   ".goods_billboard.spear_source_px",
+   ".goods_billboard.shelf_icon_src_px",
+   ".goods_billboard.detail_view",
+   ".goods_billboard.decision",
+   ".vision_overlay.line_style",
+   ".vision_overlay.palette_ref",
+   ".vision_overlay.status",
+   ".dimensions.roof_lift.door_leaf_cap",
+   ".dimensions.door_half_note",
+   ".performance.smith_interior.calls_target",
+   ".performance.measured_pr50",
+   ".performance.expected_v11",
+   ".interaction",
+   ".material_slots",
+   ".palette",
+   ".masonry_texture"
+  ],
+  "removed": [],
+  "type": [],
+  "value": [
+   {
+    "path": ".version",
+    "old": "1.0",
+    "new": "1.1"
+   },
+   {
+    "path": ".standee.thin_planes",
+    "old": "直立薄片（旗、板、架、晾衣、告示）只 rotation.y=yaw，不後仰；垂直方向會壓成 0.866，貼圖高度要 ×1/0.866 繪或接受",
+    "new": "AD A5：自由立牌向鏡頭傾斜正對；貼牆薄面（招牌、門片、牆上掛件）照 0.866 不補；細節見 thin_planes_rule"
+   },
+   {
+    "path": ".standee.occluded_silhouette",
+    "old": "只主角：被擋時畫剪影（沿用 ghostOf），其他人不畫",
+    "new": "只主角：被擋時畫剪影（沿用 ghostOf），其他人不畫；牌坊柱（4.20）擋到主角時也只畫剪影，不淡出整座牌坊（UIUX U3）"
+   },
+   {
+    "path": ".goods_billboard.orientation",
+    "old": "直立平面，rotation.y=yaw，不後仰",
+    "new": "直立平面，rotation.y=yaw，不後仰；平面高度已 ×1/0.866（24 px＝0.613 單位），在正交鏡頭下和「傾斜正對」一樣一比一（A5 等效）"
+   },
+   {
+    "path": ".dimensions.hinge_default",
+    "old": "南門西框、東門北框；石記鐵鋪改東框（見 questions）",
+    "new": "南門西框、東門北框；石記鐵鋪改東框（AD A3 同意），門片貼圖左右鏡像"
+   },
+   {
+    "path": ".performance.draw_calls_breakdown_est.石記鐵鋪室內",
+    "old": "12",
+    "new": "5"
+   },
+   {
+    "path": ".performance.draw_calls_est_total",
+    "old": "74",
+    "new": "67"
+   },
+   {
+    "path": ".performance.triangles_est",
+    "old": "12k–18k（白模 2.6k＋細節，估）",
+    "new": "12k–18k（白模 2.8k＋細節，估）"
+   },
+   {
+    "path": ".performance.smith_interior.whitebox_tris",
+    "old": "586",
+    "new": "596"
+   }
+  ]
+ },
+ "contrast-results.json": {
+  "added": [
+   ".single[[0]].朱亮邊 #ffc8b8",
+   ".single[[1]].朱亮邊 #ffc8b8",
+   ".single[[2]].朱亮邊 #ffc8b8",
+   ".single[[3]].朱亮邊 #ffc8b8",
+   ".single[[4]].朱亮邊 #ffc8b8",
+   ".single[[5]].朱亮邊 #ffc8b8",
+   ".single[[6]].朱亮邊 #ffc8b8",
+   ".single[[7]].朱亮邊 #ffc8b8",
+   ".single[[8]].朱亮邊 #ffc8b8",
+   ".single[[9]].朱亮邊 #ffc8b8",
+   ".single[[10]].朱亮邊 #ffc8b8",
+   ".single[[11]].朱亮邊 #ffc8b8",
+   ".single[[12]].朱亮邊 #ffc8b8",
+   ".single[[13]].朱亮邊 #ffc8b8",
+   ".single[[14]].朱亮邊 #ffc8b8",
+   ".single[[15]].朱亮邊 #ffc8b8",
+   ".dual.朱.line",
+   ".dual.琥珀.line",
+   ".dual.斜線.line",
+   ".version",
+   ".mutual",
+   ".dash",
+   ".status"
+  ],
+  "removed": [
+   ".single[[0]].朱亮邊 #ffb4a0",
+   ".single[[1]].朱亮邊 #ffb4a0",
+   ".single[[2]].朱亮邊 #ffb4a0",
+   ".single[[3]].朱亮邊 #ffb4a0",
+   ".single[[4]].朱亮邊 #ffb4a0",
+   ".single[[5]].朱亮邊 #ffb4a0",
+   ".single[[6]].朱亮邊 #ffb4a0",
+   ".single[[7]].朱亮邊 #ffb4a0",
+   ".single[[8]].朱亮邊 #ffb4a0",
+   ".single[[9]].朱亮邊 #ffb4a0",
+   ".single[[10]].朱亮邊 #ffb4a0",
+   ".single[[11]].朱亮邊 #ffb4a0",
+   ".single[[12]].朱亮邊 #ffb4a0",
+   ".single[[13]].朱亮邊 #ffb4a0",
+   ".single[[14]].朱亮邊 #ffb4a0",
+   ".single[[15]].朱亮邊 #ffb4a0"
+  ],
+  "type": [],
+  "value": [
+   {
+    "path": ".dual.朱.light",
+    "old": "#ffb4a0",
+    "new": "#ffc8b8"
+   },
+   {
+    "path": ".dual.朱.worst",
+    "old": "3.01",
+    "new": "3.48"
+   }
+  ]
+ }
+}

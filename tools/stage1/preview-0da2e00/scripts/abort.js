@@ -1,0 +1,11 @@
+const { chromium } = require('playwright');
+const B='https://raw.githack.com/Shiroyashatw/shanhailu/0da2e00ecd6a24ff74b175a8502b37376bdf3c9d/index.html';
+(async()=>{ const br=await chromium.launch(); let c=await br.newContext(); let p=await c.newPage(); await p.goto(B); await p.waitForTimeout(1500);
+ await Promise.all([p.waitForNavigation({waitUntil:'load'}), p.getByText('Open the page').click()]); const st=await c.storageState(); await c.close();
+ c=await br.newContext({viewport:{width:1280,height:720},storageState:{cookies:st.cookies,origins:[]}}); p=await c.newPage();
+ const ok=new Map(), ab=[], ct={};
+ p.on('response',r=>{ const u=r.url(); ok.set(u,(ok.get(u)||0)+1); const t=(r.headers()['content-type']||'-').split(';')[0]; const ext=(u.split('?')[0].match(/\.(\w+)$/)||[,'?'])[1]; ct[ext+' '+r.status()+' '+t]=(ct[ext+' '+r.status()+' '+t]||0)+1; });
+ p.on('requestfailed',r=>ab.push(r.url()));
+ await p.goto(B+'?seed=7&fresh=1&origin=drifter&art=3e'); await p.waitForSelector('[data-testid=town]'); await p.waitForTimeout(8000);
+ console.log('aborted',ab.length,'aborted-but-also-200',ab.filter(u=>ok.get(u)).length); console.log(ab.filter(u=>!ok.get(u)));
+ console.log(JSON.stringify(ct,null,1)); await br.close(); })();

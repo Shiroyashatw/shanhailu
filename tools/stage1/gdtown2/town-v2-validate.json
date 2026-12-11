@@ -1,0 +1,2079 @@
+{
+ "source_json": "/workspace/shanhailu_gridmap_eval/scale-eval/town-layout-v2/town-v2-80x96.json",
+ "json_version": "2.0.6",
+ "checks": {
+  "walkable_cells": 6159,
+  "unreachable_from_spawn": 0,
+  "door_fronts_reachable": {
+   "hy_market": true,
+   "hy_board": true,
+   "hy_house_h2": true,
+   "hy_inn": true,
+   "hy_shrine": true,
+   "hy_relief": true,
+   "hy_apoth": true,
+   "hy_house_h4": true,
+   "hy_smith": true,
+   "hy_house_h1": true,
+   "hy_house_h3": true,
+   "hy_leather": true,
+   "hy_house_h6": true
+  },
+  "shack_fronts_reachable": {
+   "hut_gd12": true,
+   "hut_gd12_stall": true
+  },
+  "interactables_reachable": {
+   "hut_gd12_stall:market": true,
+   "hut_gd12:bone": true,
+   "gd12:fire": true,
+   "gd12:wood": true,
+   "gd12:look": true,
+   "gd12:track0": true,
+   "gd11:fire": true,
+   "gd11:wood": true,
+   "gd11:look": true,
+   "gd11:track0": true,
+   "gd11:cookstove": true,
+   "gd11:medstove": true,
+   "gd11:act_look": true,
+   "town:well": true,
+   "town:board": true,
+   "town:forge": true,
+   "dyn_base_huiyao": true,
+   "bld-hy_market": true,
+   "bld-hy_board": true,
+   "bld-hy_house_h2": true,
+   "bld-hy_inn": true,
+   "bld-hy_shrine": true,
+   "bld-hy_relief": true,
+   "bld-hy_apoth": true,
+   "bld-hy_house_h4": true,
+   "bld-hy_smith": true,
+   "bld-hy_house_h1": true,
+   "bld-hy_house_h3": true,
+   "bld-hy_leather": true,
+   "bld-hy_house_h6": true,
+   "hy_g_tree_old": true,
+   "hy_g_tree_2": true,
+   "hy_g_tree_3": true,
+   "hy_g_herb_1": true,
+   "hy_g_herb_2": true,
+   "hy_g_stone_1": true,
+   "hy_g_wood_1": true,
+   "hy_g_wood_2": true
+  },
+  "npcs_on_walkable_and_reachable": {
+   "np_qian": true,
+   "np_zhou": true,
+   "np_liu": true,
+   "np_yabo": true,
+   "np_baizhu": true,
+   "np_shigan": true,
+   "np_pijiang": true,
+   "np_miner": true,
+   "hut_gd12_stall:npc": true,
+   "hut_gd12:npc": true,
+   "crowd:squat:kiln": true,
+   "crowd:carry:kiln": true,
+   "crowd:pole:kiln": true,
+   "crowd:hatman:mule": true,
+   "crowd:beast:mule": true,
+   "peddler_1": true,
+   "peddler_2": true,
+   "peddler_3": true,
+   "peddler_4": true,
+   "peddler_5": true
+  },
+  "guard_posts_reachable": {
+   "post_toll_1": true,
+   "post_toll_2": true,
+   "post_east": true,
+   "patrol_stop_g": true,
+   "patrol_stop_in": true,
+   "patrol_stop_mk": true
+  },
+  "stations_walkable": {
+   "hy_market": true,
+   "hy_board": true,
+   "hy_house_h2": true,
+   "hy_inn": true,
+   "hy_shrine": true,
+   "hy_relief": true,
+   "hy_apoth": true,
+   "hy_house_h4": true,
+   "hy_smith": true,
+   "hy_house_h1": true,
+   "hy_house_h3": true,
+   "hy_leather": true,
+   "hy_house_h6": true
+  },
+  "trigger_adjacent_reachable": true,
+  "streets": {
+   "R1": {
+    "name": "北街",
+    "width": 3,
+    "blocked_cells": 0
+   },
+   "main": {
+    "name": "主街",
+    "width": 3,
+    "blocked_cells": 0
+   },
+   "S3": {
+    "name": "南街",
+    "width": 2,
+    "blocked_cells": 0
+   },
+   "S4": {
+    "name": "南巷",
+    "width": 2,
+    "blocked_cells": 0
+   },
+   "L1": {
+    "name": "西縱街",
+    "width": 3,
+    "blocked_cells": 0
+   },
+   "axis": {
+    "name": "中軸",
+    "width": 3,
+    "blocked_cells": 0
+   },
+   "L2": {
+    "name": "東縱街",
+    "width": 3,
+    "blocked_cells": 0
+   },
+   "WL": {
+    "name": "西巷",
+    "width": 2,
+    "blocked_cells": 0
+   },
+   "EL": {
+    "name": "東巷",
+    "width": 2,
+    "blocked_cells": 0
+   },
+   "road_s": {
+    "name": "官道（鎮口→南）",
+    "width": 3,
+    "blocked_cells": 0
+   },
+   "road_e": {
+    "name": "官道（東行→稅卡）",
+    "width": 3,
+    "blocked_cells": 0
+   }
+  },
+  "building_gap_min": [
+   2,
+   "hy_shrine",
+   "hy_relief"
+  ],
+  "building_gap_ge2": true,
+  "door_fronts_unique": true,
+  "gather_from_spawn": {
+   "hy_g_tree_old": true,
+   "hy_g_tree_2": true,
+   "hy_g_tree_3": true,
+   "hy_g_herb_1": true,
+   "hy_g_herb_2": true,
+   "hy_g_stone_1": true,
+   "hy_g_wood_1": true,
+   "hy_g_wood_2": true
+  },
+  "gather_from_gate": {
+   "hy_g_tree_old": true,
+   "hy_g_tree_2": true,
+   "hy_g_tree_3": true,
+   "hy_g_herb_1": true,
+   "hy_g_herb_2": true,
+   "hy_g_stone_1": true,
+   "hy_g_wood_1": true,
+   "hy_g_wood_2": true
+  },
+  "peddlers": {
+   "peddler_1": {
+    "cell": [
+     44,
+     38
+    ],
+    "walkable": true,
+    "from_gate": 40,
+    "from_spawn": 84,
+    "on_main_street": false,
+    "on_door_front": false,
+    "status": "定版"
+   },
+   "peddler_2": {
+    "cell": [
+     45,
+     42
+    ],
+    "walkable": true,
+    "from_gate": 37,
+    "from_spawn": 81,
+    "on_main_street": false,
+    "on_door_front": false,
+    "status": "定版"
+   },
+   "peddler_3": {
+    "cell": [
+     36,
+     43
+    ],
+    "walkable": true,
+    "from_gate": 33,
+    "from_spawn": 79,
+    "on_main_street": false,
+    "on_door_front": false,
+    "status": "定版"
+   },
+   "peddler_4": {
+    "cell": [
+     42,
+     70
+    ],
+    "walkable": true,
+    "from_gate": 6,
+    "from_spawn": 50,
+    "on_main_street": false,
+    "on_door_front": false,
+    "status": "定版"
+   },
+   "peddler_5": {
+    "cell": [
+     56,
+     36
+    ],
+    "walkable": true,
+    "from_gate": 54,
+    "from_spawn": 98,
+    "on_main_street": false,
+    "on_door_front": false,
+    "status": "定版"
+   }
+  },
+  "peddlers_ok": true,
+  "consistency_ok": true,
+  "consistency_issues": []
+ },
+ "paths": {
+  "spawn_from_world": {
+   "hy_market": 117,
+   "hy_board": 99,
+   "hy_house_h2": 96,
+   "hy_inn": 116,
+   "hy_shrine": 104,
+   "hy_relief": 96,
+   "hy_apoth": 78,
+   "hy_house_h4": 75,
+   "hy_smith": 99,
+   "hy_house_h1": 82,
+   "hy_house_h3": 63,
+   "hy_leather": 73,
+   "hy_house_h6": 91,
+   "hut_gd12": 140,
+   "hut_gd12_stall": 147,
+   "hut_gd12_stall:market": 147,
+   "hut_gd12:bone": 140,
+   "gd12:fire": 144,
+   "gd12:wood": 147,
+   "gd12:look": 140,
+   "gd12:track0": 136,
+   "gd11:fire": 8,
+   "gd11:wood": 10,
+   "gd11:look": 6,
+   "gd11:track0": 8,
+   "gd11:cookstove": 4,
+   "gd11:medstove": 10,
+   "gd11:act_look": 2,
+   "town:well": 81,
+   "town:board": 90,
+   "town:forge": 99,
+   "dyn_base_huiyao": 25,
+   "hy_g_tree_old": 70,
+   "hy_g_tree_2": 55,
+   "hy_g_tree_3": 67,
+   "hy_g_herb_1": 57,
+   "hy_g_herb_2": 47,
+   "hy_g_stone_1": 47,
+   "hy_g_wood_1": 68,
+   "hy_g_wood_2": 57,
+   "peddler_1": 84,
+   "peddler_2": 81,
+   "peddler_3": 79,
+   "peddler_4": 50,
+   "peddler_5": 98,
+   "gate_start": 46,
+   "spawn_from_world": 0,
+   "trigger(橫木)": 2
+  },
+  "gate_start": {
+   "hy_market": 71,
+   "hy_board": 53,
+   "hy_house_h2": 52,
+   "hy_inn": 72,
+   "hy_shrine": 58,
+   "hy_relief": 50,
+   "hy_apoth": 32,
+   "hy_house_h4": 31,
+   "hy_smith": 55,
+   "hy_house_h1": 36,
+   "hy_house_h3": 17,
+   "hy_leather": 29,
+   "hy_house_h6": 47,
+   "hut_gd12": 94,
+   "hut_gd12_stall": 101,
+   "hut_gd12_stall:market": 101,
+   "hut_gd12:bone": 94,
+   "gd12:fire": 98,
+   "gd12:wood": 101,
+   "gd12:look": 94,
+   "gd12:track0": 90,
+   "gd11:fire": 46,
+   "gd11:wood": 44,
+   "gd11:look": 50,
+   "gd11:track0": 54,
+   "gd11:cookstove": 46,
+   "gd11:medstove": 48,
+   "gd11:act_look": 44,
+   "town:well": 35,
+   "town:board": 44,
+   "town:forge": 55,
+   "dyn_base_huiyao": 33,
+   "hy_g_tree_old": 40,
+   "hy_g_tree_2": 35,
+   "hy_g_tree_3": 47,
+   "hy_g_herb_1": 23,
+   "hy_g_herb_2": 27,
+   "hy_g_stone_1": 19,
+   "hy_g_wood_1": 46,
+   "hy_g_wood_2": 37,
+   "peddler_1": 40,
+   "peddler_2": 37,
+   "peddler_3": 33,
+   "peddler_4": 6,
+   "peddler_5": 54,
+   "gate_start": 0,
+   "spawn_from_world": 46,
+   "trigger(橫木)": 47
+  },
+  "post_toll_1": {
+   "hy_market": 110,
+   "hy_board": 92,
+   "hy_house_h2": 89,
+   "hy_inn": 109,
+   "hy_shrine": 97,
+   "hy_relief": 89,
+   "hy_apoth": 71,
+   "hy_house_h4": 68,
+   "hy_smith": 92,
+   "hy_house_h1": 75,
+   "hy_house_h3": 56,
+   "hy_leather": 66,
+   "hy_house_h6": 84,
+   "hut_gd12": 133,
+   "hut_gd12_stall": 140,
+   "hut_gd12_stall:market": 140,
+   "hut_gd12:bone": 133,
+   "gd12:fire": 137,
+   "gd12:wood": 140,
+   "gd12:look": 133,
+   "gd12:track0": 129,
+   "gd11:fire": 7,
+   "gd11:wood": 7,
+   "gd11:look": 11,
+   "gd11:track0": 15,
+   "gd11:cookstove": 7,
+   "gd11:medstove": 9,
+   "gd11:act_look": 7,
+   "town:well": 74,
+   "town:board": 83,
+   "town:forge": 92,
+   "dyn_base_huiyao": 22,
+   "hy_g_tree_old": 63,
+   "hy_g_tree_2": 52,
+   "hy_g_tree_3": 64,
+   "hy_g_herb_1": 50,
+   "hy_g_herb_2": 44,
+   "hy_g_stone_1": 40,
+   "hy_g_wood_1": 65,
+   "hy_g_wood_2": 54,
+   "peddler_1": 77,
+   "peddler_2": 74,
+   "peddler_3": 72,
+   "peddler_4": 43,
+   "peddler_5": 91,
+   "gate_start": 39,
+   "spawn_from_world": 7,
+   "trigger(橫木)": 8
+  },
+  "post_toll_2": {
+   "hy_market": 116,
+   "hy_board": 98,
+   "hy_house_h2": 95,
+   "hy_inn": 115,
+   "hy_shrine": 103,
+   "hy_relief": 95,
+   "hy_apoth": 77,
+   "hy_house_h4": 74,
+   "hy_smith": 98,
+   "hy_house_h1": 81,
+   "hy_house_h3": 62,
+   "hy_leather": 72,
+   "hy_house_h6": 90,
+   "hut_gd12": 139,
+   "hut_gd12_stall": 146,
+   "hut_gd12_stall:market": 146,
+   "hut_gd12:bone": 139,
+   "gd12:fire": 143,
+   "gd12:wood": 146,
+   "gd12:look": 139,
+   "gd12:track0": 135,
+   "gd11:fire": 11,
+   "gd11:wood": 13,
+   "gd11:look": 9,
+   "gd11:track0": 9,
+   "gd11:cookstove": 7,
+   "gd11:medstove": 13,
+   "gd11:act_look": 1,
+   "town:well": 80,
+   "town:board": 89,
+   "town:forge": 98,
+   "dyn_base_huiyao": 28,
+   "hy_g_tree_old": 71,
+   "hy_g_tree_2": 58,
+   "hy_g_tree_3": 70,
+   "hy_g_herb_1": 56,
+   "hy_g_herb_2": 50,
+   "hy_g_stone_1": 48,
+   "hy_g_wood_1": 71,
+   "hy_g_wood_2": 60,
+   "peddler_1": 83,
+   "peddler_2": 80,
+   "peddler_3": 78,
+   "peddler_4": 49,
+   "peddler_5": 97,
+   "gate_start": 45,
+   "spawn_from_world": 3,
+   "trigger(橫木)": 2
+  },
+  "post_east": {
+   "hy_market": 72,
+   "hy_board": 54,
+   "hy_house_h2": 33,
+   "hy_inn": 27,
+   "hy_shrine": 59,
+   "hy_relief": 59,
+   "hy_apoth": 41,
+   "hy_house_h4": 20,
+   "hy_smith": 4,
+   "hy_house_h1": 63,
+   "hy_house_h3": 44,
+   "hy_leather": 22,
+   "hy_house_h6": 22,
+   "hut_gd12": 95,
+   "hut_gd12_stall": 102,
+   "hut_gd12_stall:market": 102,
+   "hut_gd12:bone": 95,
+   "gd12:fire": 99,
+   "gd12:wood": 102,
+   "gd12:look": 95,
+   "gd12:track0": 91,
+   "gd11:fire": 95,
+   "gd11:wood": 93,
+   "gd11:look": 99,
+   "gd11:track0": 103,
+   "gd11:cookstove": 95,
+   "gd11:medstove": 97,
+   "gd11:act_look": 93,
+   "town:well": 36,
+   "town:board": 45,
+   "town:forge": 8,
+   "dyn_base_huiyao": 82,
+   "hy_g_tree_old": 91,
+   "hy_g_tree_2": 86,
+   "hy_g_tree_3": 98,
+   "hy_g_herb_1": 74,
+   "hy_g_herb_2": 78,
+   "hy_g_stone_1": 70,
+   "hy_g_wood_1": 97,
+   "hy_g_wood_2": 88,
+   "peddler_1": 31,
+   "peddler_2": 26,
+   "peddler_3": 34,
+   "peddler_4": 45,
+   "peddler_5": 21,
+   "gate_start": 51,
+   "spawn_from_world": 95,
+   "trigger(橫木)": 96
+  },
+  "patrol_stop_g": {
+   "hy_market": 67,
+   "hy_board": 49,
+   "hy_house_h2": 48,
+   "hy_inn": 68,
+   "hy_shrine": 54,
+   "hy_relief": 46,
+   "hy_apoth": 28,
+   "hy_house_h4": 27,
+   "hy_smith": 51,
+   "hy_house_h1": 32,
+   "hy_house_h3": 13,
+   "hy_leather": 25,
+   "hy_house_h6": 43,
+   "hut_gd12": 90,
+   "hut_gd12_stall": 97,
+   "hut_gd12_stall:market": 97,
+   "hut_gd12:bone": 90,
+   "gd12:fire": 94,
+   "gd12:wood": 97,
+   "gd12:look": 90,
+   "gd12:track0": 86,
+   "gd11:fire": 50,
+   "gd11:wood": 48,
+   "gd11:look": 54,
+   "gd11:track0": 58,
+   "gd11:cookstove": 50,
+   "gd11:medstove": 52,
+   "gd11:act_look": 48,
+   "town:well": 31,
+   "town:board": 40,
+   "town:forge": 51,
+   "dyn_base_huiyao": 37,
+   "hy_g_tree_old": 44,
+   "hy_g_tree_2": 39,
+   "hy_g_tree_3": 51,
+   "hy_g_herb_1": 27,
+   "hy_g_herb_2": 31,
+   "hy_g_stone_1": 23,
+   "hy_g_wood_1": 50,
+   "hy_g_wood_2": 41,
+   "peddler_1": 36,
+   "peddler_2": 33,
+   "peddler_3": 29,
+   "peddler_4": 4,
+   "peddler_5": 50,
+   "gate_start": 4,
+   "spawn_from_world": 50,
+   "trigger(橫木)": 51
+  },
+  "patrol_stop_in": {
+   "hy_market": 57,
+   "hy_board": 39,
+   "hy_house_h2": 18,
+   "hy_inn": 4,
+   "hy_shrine": 62,
+   "hy_relief": 70,
+   "hy_apoth": 50,
+   "hy_house_h4": 37,
+   "hy_smith": 27,
+   "hy_house_h1": 80,
+   "hy_house_h3": 61,
+   "hy_leather": 39,
+   "hy_house_h6": 39,
+   "hut_gd12": 80,
+   "hut_gd12_stall": 87,
+   "hut_gd12_stall:market": 87,
+   "hut_gd12:bone": 80,
+   "gd12:fire": 84,
+   "gd12:wood": 87,
+   "gd12:look": 80,
+   "gd12:track0": 76,
+   "gd11:fire": 112,
+   "gd11:wood": 110,
+   "gd11:look": 116,
+   "gd11:track0": 120,
+   "gd11:cookstove": 112,
+   "gd11:medstove": 114,
+   "gd11:act_look": 110,
+   "town:well": 37,
+   "town:board": 40,
+   "town:forge": 31,
+   "dyn_base_huiyao": 99,
+   "hy_g_tree_old": 108,
+   "hy_g_tree_2": 103,
+   "hy_g_tree_3": 115,
+   "hy_g_herb_1": 91,
+   "hy_g_herb_2": 95,
+   "hy_g_stone_1": 87,
+   "hy_g_wood_1": 114,
+   "hy_g_wood_2": 105,
+   "peddler_1": 28,
+   "peddler_2": 31,
+   "peddler_3": 41,
+   "peddler_4": 62,
+   "peddler_5": 14,
+   "gate_start": 68,
+   "spawn_from_world": 112,
+   "trigger(橫木)": 113
+  },
+  "patrol_stop_mk": {
+   "hy_market": 4,
+   "hy_board": 16,
+   "hy_house_h2": 37,
+   "hy_inn": 57,
+   "hy_shrine": 9,
+   "hy_relief": 17,
+   "hy_apoth": 35,
+   "hy_house_h4": 56,
+   "hy_smith": 72,
+   "hy_house_h1": 31,
+   "hy_house_h3": 50,
+   "hy_leather": 72,
+   "hy_house_h6": 90,
+   "hut_gd12": 33,
+   "hut_gd12_stall": 38,
+   "hut_gd12_stall:market": 38,
+   "hut_gd12:bone": 33,
+   "gd12:fire": 35,
+   "gd12:wood": 38,
+   "gd12:look": 31,
+   "gd12:track0": 31,
+   "gd11:fire": 113,
+   "gd11:wood": 111,
+   "gd11:look": 117,
+   "gd11:track0": 121,
+   "gd11:cookstove": 113,
+   "gd11:medstove": 115,
+   "gd11:act_look": 111,
+   "town:well": 32,
+   "town:board": 23,
+   "town:forge": 76,
+   "dyn_base_huiyao": 100,
+   "hy_g_tree_old": 105,
+   "hy_g_tree_2": 100,
+   "hy_g_tree_3": 112,
+   "hy_g_herb_1": 88,
+   "hy_g_herb_2": 92,
+   "hy_g_stone_1": 84,
+   "hy_g_wood_1": 111,
+   "hy_g_wood_2": 102,
+   "peddler_1": 37,
+   "peddler_2": 42,
+   "peddler_3": 34,
+   "peddler_4": 67,
+   "peddler_5": 47,
+   "gate_start": 67,
+   "spawn_from_world": 113,
+   "trigger(橫木)": 114
+  }
+ },
+ "patrol_loop_cells": 184,
+ "whistle_dist": {
+  "post_toll_1": {
+   "hy_market": 77.8,
+   "hy_board": 65.8,
+   "hy_house_h2": 56.0,
+   "hy_inn": 53.0,
+   "hy_shrine": 69.0,
+   "hy_relief": 64.4,
+   "hy_apoth": 50.2,
+   "hy_house_h4": 36.7,
+   "hy_smith": 36.1,
+   "hy_house_h1": 56.9,
+   "hy_house_h3": 40.2,
+   "hy_leather": 25.5,
+   "hy_house_h6": 24.0
+  },
+  "post_toll_2": {
+   "hy_market": 82.3,
+   "hy_board": 69.5,
+   "hy_house_h2": 58.2,
+   "hy_inn": 53.2,
+   "hy_shrine": 73.8,
+   "hy_relief": 69.5,
+   "hy_apoth": 54.6,
+   "hy_house_h4": 40.0,
+   "hy_smith": 36.2,
+   "hy_house_h1": 62.4,
+   "hy_house_h3": 45.3,
+   "hy_leather": 28.6,
+   "hy_house_h6": 23.0
+  },
+  "post_east": {
+   "hy_market": 57.6,
+   "hy_board": 40.7,
+   "hy_house_h2": 23.3,
+   "hy_inn": 17.5,
+   "hy_shrine": 52.5,
+   "hy_relief": 52.0,
+   "hy_apoth": 33.0,
+   "hy_house_h4": 16.5,
+   "hy_smith": 4.0,
+   "hy_house_h1": 51.7,
+   "hy_house_h3": 33.6,
+   "hy_leather": 15.8,
+   "hy_house_h6": 15.8
+  },
+  "patrol_stop_g": {
+   "hy_market": 47.8,
+   "hy_board": 39.6,
+   "hy_house_h2": 39.3,
+   "hy_inn": 48.4,
+   "hy_shrine": 38.2,
+   "hy_relief": 32.8,
+   "hy_apoth": 22.1,
+   "hy_house_h4": 19.7,
+   "hy_smith": 36.6,
+   "hy_house_h1": 25.3,
+   "hy_house_h3": 9.4,
+   "hy_leather": 18.8,
+   "hy_house_h6": 35.9
+  },
+  "patrol_stop_in": {
+   "hy_market": 56.0,
+   "hy_board": 38.0,
+   "hy_house_h2": 17.0,
+   "hy_inn": 3.2,
+   "hy_shrine": 53.8,
+   "hy_relief": 55.7,
+   "hy_apoth": 37.6,
+   "hy_house_h4": 26.2,
+   "hy_smith": 16.3,
+   "hy_house_h1": 58.7,
+   "hy_house_h3": 43.2,
+   "hy_leather": 30.7,
+   "hy_house_h6": 30.1
+  },
+  "patrol_stop_mk": {
+   "hy_market": 3.2,
+   "hy_board": 15.0,
+   "hy_house_h2": 36.0,
+   "hy_inn": 56.0,
+   "hy_shrine": 9.0,
+   "hy_relief": 17.0,
+   "hy_apoth": 24.8,
+   "hy_house_h4": 41.2,
+   "hy_smith": 58.2,
+   "hy_house_h1": 29.1,
+   "hy_house_h3": 35.8,
+   "hy_leather": 51.9,
+   "hy_house_h6": 67.5
+  }
+ },
+ "whistle_cover18": {
+  "hy_market": [
+   "patrol_stop_mk"
+  ],
+  "hy_board": [
+   "patrol_stop_mk"
+  ],
+  "hy_house_h2": [
+   "patrol_stop_in"
+  ],
+  "hy_inn": [
+   "post_east",
+   "patrol_stop_in"
+  ],
+  "hy_shrine": [
+   "patrol_stop_mk"
+  ],
+  "hy_relief": [
+   "patrol_stop_mk"
+  ],
+  "hy_apoth": [],
+  "hy_house_h4": [
+   "post_east"
+  ],
+  "hy_smith": [
+   "post_east",
+   "patrol_stop_in"
+  ],
+  "hy_house_h1": [],
+  "hy_house_h3": [
+   "patrol_stop_g"
+  ],
+  "hy_leather": [
+   "post_east"
+  ],
+  "hy_house_h6": [
+   "post_east"
+  ]
+ },
+ "shadow": {
+  "from_json": {
+   "frustum_half": 65,
+   "near": 1,
+   "far": 122,
+   "texel_per_unit": 15.8,
+   "bias": -0.003,
+   "normalBias": 0.1
+  },
+  "recomputed": {
+   "frustum_half": 65,
+   "texel_per_unit": 15.8,
+   "near": 1,
+   "far": 122,
+   "per_phase": {
+    "dawn": {
+     "half_x": 61.8,
+     "half_y": 35.6,
+     "near": 17.0,
+     "far": 119.8
+    },
+    "day": {
+     "half_x": 61.8,
+     "half_y": 45.8,
+     "near": 24.2,
+     "far": 111.2
+    },
+    "dusk": {
+     "half_x": 61.8,
+     "half_y": 35.6,
+     "near": 17.0,
+     "far": 119.8
+    },
+    "night": {
+     "half_x": 64.7,
+     "half_y": 59.4,
+     "near": 28.4,
+     "far": 106.1
+    }
+   },
+   "unchanged": true
+  }
+ },
+ "gather_shadow": {
+  "method": "CPU 格心朝太陽取樣，與 tools/shadow_bake_bench.js、R3 maxReach 3 相同；只算互動格中心",
+  "max_reach": 3.0,
+  "fade": "1-smoothstep(2.75,3.0,run)",
+  "phases": [
+   {
+    "phase": "day",
+    "approach_hits": {
+     "hy_g_tree_old": null,
+     "hy_g_tree_2": null,
+     "hy_g_tree_3": null,
+     "hy_g_herb_1": null,
+     "hy_g_herb_2": null,
+     "hy_g_stone_1": null,
+     "hy_g_wood_1": null,
+     "hy_g_wood_2": null
+    },
+    "tree26_cells_in_band": [
+     {
+      "cell": [
+       7,
+       78
+      ],
+      "run": 1.5,
+      "fade": 1,
+      "in_fade_band": false,
+      "h": 2.6,
+      "caster": "hy_g_tree_old"
+     },
+     {
+      "cell": [
+       8,
+       78
+      ],
+      "run": 1.5,
+      "fade": 1,
+      "in_fade_band": false,
+      "h": 2.6,
+      "caster": "hy_g_tree_old"
+     },
+     {
+      "cell": [
+       9,
+       78
+      ],
+      "run": 1.75,
+      "fade": 1,
+      "in_fade_band": false,
+      "h": 2.6,
+      "caster": "hy_g_tree_old"
+     },
+     {
+      "cell": [
+       8,
+       79
+      ],
+      "run": 0.75,
+      "fade": 1,
+      "in_fade_band": false,
+      "h": 2.6,
+      "caster": "hy_g_tree_old"
+     },
+     {
+      "cell": [
+       9,
+       79
+      ],
+      "run": 1.75,
+      "fade": 1,
+      "in_fade_band": false,
+      "h": 2.6,
+      "caster": "hy_g_tree_old"
+     },
+     {
+      "cell": [
+       8,
+       80
+      ],
+      "run": 0.75,
+      "fade": 1,
+      "in_fade_band": false,
+      "h": 2.6,
+      "caster": "hy_g_tree_old"
+     },
+     {
+      "cell": [
+       17,
+       83
+      ],
+      "run": 1.5,
+      "fade": 1,
+      "in_fade_band": false,
+      "h": 2.6,
+      "caster": "hy_g_tree_2"
+     },
+     {
+      "cell": [
+       18,
+       83
+      ],
+      "run": 1.5,
+      "fade": 1,
+      "in_fade_band": false,
+      "h": 2.6,
+      "caster": "hy_g_tree_2"
+     },
+     {
+      "cell": [
+       19,
+       83
+      ],
+      "run": 1.75,
+      "fade": 1,
+      "in_fade_band": false,
+      "h": 2.6,
+      "caster": "hy_g_tree_2"
+     },
+     {
+      "cell": [
+       18,
+       84
+      ],
+      "run": 0.75,
+      "fade": 1,
+      "in_fade_band": false,
+      "h": 2.6,
+      "caster": "hy_g_tree_2"
+     },
+     {
+      "cell": [
+       19,
+       84
+      ],
+      "run": 1.75,
+      "fade": 1,
+      "in_fade_band": false,
+      "h": 2.6,
+      "caster": "hy_g_tree_2"
+     },
+     {
+      "cell": [
+       18,
+       85
+      ],
+      "run": 0.75,
+      "fade": 1,
+      "in_fade_band": false,
+      "h": 2.6,
+      "caster": "hy_g_tree_2"
+     },
+     {
+      "cell": [
+       10,
+       88
+      ],
+      "run": 1.5,
+      "fade": 1,
+      "in_fade_band": false,
+      "h": 2.6,
+      "caster": "hy_g_tree_3"
+     },
+     {
+      "cell": [
+       11,
+       88
+      ],
+      "run": 1.5,
+      "fade": 1,
+      "in_fade_band": false,
+      "h": 2.6,
+      "caster": "hy_g_tree_3"
+     },
+     {
+      "cell": [
+       12,
+       88
+      ],
+      "run": 1.75,
+      "fade": 1,
+      "in_fade_band": false,
+      "h": 2.6,
+      "caster": "hy_g_tree_3"
+     },
+     {
+      "cell": [
+       11,
+       89
+      ],
+      "run": 0.75,
+      "fade": 1,
+      "in_fade_band": false,
+      "h": 2.6,
+      "caster": "hy_g_tree_3"
+     },
+     {
+      "cell": [
+       12,
+       89
+      ],
+      "run": 1.75,
+      "fade": 1,
+      "in_fade_band": false,
+      "h": 2.6,
+      "caster": "hy_g_tree_3"
+     },
+     {
+      "cell": [
+       11,
+       90
+      ],
+      "run": 0.75,
+      "fade": 1,
+      "in_fade_band": false,
+      "h": 2.6,
+      "caster": "hy_g_tree_3"
+     }
+    ],
+    "road_cells": [],
+    "brightness": {
+     "in_shadow": {
+      "S": 0.7,
+      "T": 1.0,
+      "uTint": 1.0,
+      "uFigGain": 1.0,
+      "raw": 0.7,
+      "B": 0.7,
+      "floor_hit": false
+     },
+     "not_shadow": {
+      "S": 1.0,
+      "T": 1.0,
+      "uTint": 1.0,
+      "uFigGain": 1.0,
+      "raw": 1.0,
+      "B": 1,
+      "floor_hit": false
+     }
+    }
+   },
+   {
+    "phase": "dusk",
+    "approach_hits": {
+     "hy_g_tree_old": null,
+     "hy_g_tree_2": null,
+     "hy_g_tree_3": null,
+     "hy_g_herb_1": null,
+     "hy_g_herb_2": null,
+     "hy_g_stone_1": null,
+     "hy_g_wood_1": null,
+     "hy_g_wood_2": null
+    },
+    "tree26_cells_in_band": [
+     {
+      "cell": [
+       7,
+       78
+      ],
+      "run": 1.5,
+      "fade": 1,
+      "in_fade_band": false,
+      "h": 2.6,
+      "caster": "hy_g_tree_old"
+     },
+     {
+      "cell": [
+       8,
+       78
+      ],
+      "run": 1.5,
+      "fade": 1,
+      "in_fade_band": false,
+      "h": 2.6,
+      "caster": "hy_g_tree_old"
+     },
+     {
+      "cell": [
+       9,
+       78
+      ],
+      "run": 1.75,
+      "fade": 1,
+      "in_fade_band": false,
+      "h": 2.6,
+      "caster": "hy_g_tree_old"
+     },
+     {
+      "cell": [
+       10,
+       78
+      ],
+      "run": 2.75,
+      "fade": 1,
+      "in_fade_band": false,
+      "h": 2.6,
+      "caster": "hy_g_tree_old"
+     },
+     {
+      "cell": [
+       8,
+       79
+      ],
+      "run": 0.75,
+      "fade": 1,
+      "in_fade_band": false,
+      "h": 2.6,
+      "caster": "hy_g_tree_old"
+     },
+     {
+      "cell": [
+       9,
+       79
+      ],
+      "run": 1.75,
+      "fade": 1,
+      "in_fade_band": false,
+      "h": 2.6,
+      "caster": "hy_g_tree_old"
+     },
+     {
+      "cell": [
+       10,
+       79
+      ],
+      "run": 2.75,
+      "fade": 1,
+      "in_fade_band": false,
+      "h": 2.6,
+      "caster": "hy_g_tree_old"
+     },
+     {
+      "cell": [
+       8,
+       80
+      ],
+      "run": 0.75,
+      "fade": 1,
+      "in_fade_band": false,
+      "h": 2.6,
+      "caster": "hy_g_tree_old"
+     },
+     {
+      "cell": [
+       17,
+       83
+      ],
+      "run": 1.5,
+      "fade": 1,
+      "in_fade_band": false,
+      "h": 2.6,
+      "caster": "hy_g_tree_2"
+     },
+     {
+      "cell": [
+       18,
+       83
+      ],
+      "run": 1.5,
+      "fade": 1,
+      "in_fade_band": false,
+      "h": 2.6,
+      "caster": "hy_g_tree_2"
+     },
+     {
+      "cell": [
+       19,
+       83
+      ],
+      "run": 1.75,
+      "fade": 1,
+      "in_fade_band": false,
+      "h": 2.6,
+      "caster": "hy_g_tree_2"
+     },
+     {
+      "cell": [
+       20,
+       83
+      ],
+      "run": 2.75,
+      "fade": 1,
+      "in_fade_band": false,
+      "h": 2.6,
+      "caster": "hy_g_tree_2"
+     },
+     {
+      "cell": [
+       18,
+       84
+      ],
+      "run": 0.75,
+      "fade": 1,
+      "in_fade_band": false,
+      "h": 2.6,
+      "caster": "hy_g_tree_2"
+     },
+     {
+      "cell": [
+       19,
+       84
+      ],
+      "run": 1.75,
+      "fade": 1,
+      "in_fade_band": false,
+      "h": 2.6,
+      "caster": "hy_g_tree_2"
+     },
+     {
+      "cell": [
+       20,
+       84
+      ],
+      "run": 2.75,
+      "fade": 1,
+      "in_fade_band": false,
+      "h": 2.6,
+      "caster": "hy_g_tree_2"
+     },
+     {
+      "cell": [
+       18,
+       85
+      ],
+      "run": 0.75,
+      "fade": 1,
+      "in_fade_band": false,
+      "h": 2.6,
+      "caster": "hy_g_tree_2"
+     },
+     {
+      "cell": [
+       10,
+       88
+      ],
+      "run": 1.5,
+      "fade": 1,
+      "in_fade_band": false,
+      "h": 2.6,
+      "caster": "hy_g_tree_3"
+     },
+     {
+      "cell": [
+       11,
+       88
+      ],
+      "run": 1.5,
+      "fade": 1,
+      "in_fade_band": false,
+      "h": 2.6,
+      "caster": "hy_g_tree_3"
+     },
+     {
+      "cell": [
+       12,
+       88
+      ],
+      "run": 1.75,
+      "fade": 1,
+      "in_fade_band": false,
+      "h": 2.6,
+      "caster": "hy_g_tree_3"
+     },
+     {
+      "cell": [
+       13,
+       88
+      ],
+      "run": 2.75,
+      "fade": 1,
+      "in_fade_band": false,
+      "h": 2.6,
+      "caster": "hy_g_tree_3"
+     },
+     {
+      "cell": [
+       11,
+       89
+      ],
+      "run": 0.75,
+      "fade": 1,
+      "in_fade_band": false,
+      "h": 2.6,
+      "caster": "hy_g_tree_3"
+     },
+     {
+      "cell": [
+       12,
+       89
+      ],
+      "run": 1.75,
+      "fade": 1,
+      "in_fade_band": false,
+      "h": 2.6,
+      "caster": "hy_g_tree_3"
+     },
+     {
+      "cell": [
+       13,
+       89
+      ],
+      "run": 2.75,
+      "fade": 1,
+      "in_fade_band": false,
+      "h": 2.6,
+      "caster": "hy_g_tree_3"
+     },
+     {
+      "cell": [
+       11,
+       90
+      ],
+      "run": 0.75,
+      "fade": 1,
+      "in_fade_band": false,
+      "h": 2.6,
+      "caster": "hy_g_tree_3"
+     }
+    ],
+    "road_cells": [],
+    "brightness": {
+     "in_shadow": {
+      "S": 0.7,
+      "T": 0.61,
+      "uTint": 0.49,
+      "uFigGain": 1.86,
+      "raw": 0.2092,
+      "B": 0.651,
+      "floor_hit": true
+     },
+     "not_shadow": {
+      "S": 1.0,
+      "T": 0.61,
+      "uTint": 0.49,
+      "uFigGain": 1.86,
+      "raw": 0.2989,
+      "B": 0.651,
+      "floor_hit": true
+     }
+    }
+   },
+   {
+    "phase": "night",
+    "approach_hits": {
+     "hy_g_tree_old": null,
+     "hy_g_tree_2": null,
+     "hy_g_tree_3": null,
+     "hy_g_herb_1": null,
+     "hy_g_herb_2": null,
+     "hy_g_stone_1": null,
+     "hy_g_wood_1": null,
+     "hy_g_wood_2": null
+    },
+    "tree26_cells_in_band": [
+     {
+      "cell": [
+       6,
+       78
+      ],
+      "run": 0.75,
+      "fade": 1,
+      "in_fade_band": false,
+      "h": 2.6,
+      "caster": "hy_g_tree_old"
+     },
+     {
+      "cell": [
+       7,
+       78
+      ],
+      "run": 0.75,
+      "fade": 1,
+      "in_fade_band": false,
+      "h": 2.6,
+      "caster": "hy_g_tree_old"
+     },
+     {
+      "cell": [
+       8,
+       78
+      ],
+      "run": 1.0,
+      "fade": 1,
+      "in_fade_band": false,
+      "h": 2.6,
+      "caster": "hy_g_tree_old"
+     },
+     {
+      "cell": [
+       8,
+       79
+      ],
+      "run": 1.0,
+      "fade": 1,
+      "in_fade_band": false,
+      "h": 2.6,
+      "caster": "hy_g_tree_old"
+     },
+     {
+      "cell": [
+       16,
+       83
+      ],
+      "run": 0.75,
+      "fade": 1,
+      "in_fade_band": false,
+      "h": 2.6,
+      "caster": "hy_g_tree_2"
+     },
+     {
+      "cell": [
+       17,
+       83
+      ],
+      "run": 0.75,
+      "fade": 1,
+      "in_fade_band": false,
+      "h": 2.6,
+      "caster": "hy_g_tree_2"
+     },
+     {
+      "cell": [
+       18,
+       83
+      ],
+      "run": 1.0,
+      "fade": 1,
+      "in_fade_band": false,
+      "h": 2.6,
+      "caster": "hy_g_tree_2"
+     },
+     {
+      "cell": [
+       18,
+       84
+      ],
+      "run": 1.0,
+      "fade": 1,
+      "in_fade_band": false,
+      "h": 2.6,
+      "caster": "hy_g_tree_2"
+     },
+     {
+      "cell": [
+       9,
+       88
+      ],
+      "run": 0.75,
+      "fade": 1,
+      "in_fade_band": false,
+      "h": 2.6,
+      "caster": "hy_g_tree_3"
+     },
+     {
+      "cell": [
+       10,
+       88
+      ],
+      "run": 0.75,
+      "fade": 1,
+      "in_fade_band": false,
+      "h": 2.6,
+      "caster": "hy_g_tree_3"
+     },
+     {
+      "cell": [
+       11,
+       88
+      ],
+      "run": 1.0,
+      "fade": 1,
+      "in_fade_band": false,
+      "h": 2.6,
+      "caster": "hy_g_tree_3"
+     },
+     {
+      "cell": [
+       11,
+       89
+      ],
+      "run": 1.0,
+      "fade": 1,
+      "in_fade_band": false,
+      "h": 2.6,
+      "caster": "hy_g_tree_3"
+     }
+    ],
+    "road_cells": [],
+    "brightness": {
+     "in_shadow": {
+      "S": 0.7,
+      "T": 0.22,
+      "uTint": 0.14,
+      "uFigGain": 1.0,
+      "raw": 0.0216,
+      "B": 0.35,
+      "floor_hit": true
+     },
+     "not_shadow": {
+      "S": 1.0,
+      "T": 0.22,
+      "uTint": 0.14,
+      "uFigGain": 1.0,
+      "raw": 0.0308,
+      "B": 0.35,
+      "floor_hit": true
+     }
+    }
+   },
+   {
+    "phase": "dawn",
+    "approach_hits": {
+     "hy_g_tree_old": null,
+     "hy_g_tree_2": null,
+     "hy_g_tree_3": null,
+     "hy_g_herb_1": null,
+     "hy_g_herb_2": null,
+     "hy_g_stone_1": null,
+     "hy_g_wood_1": null,
+     "hy_g_wood_2": null
+    },
+    "tree26_cells_in_band": [
+     {
+      "cell": [
+       3,
+       78
+      ],
+      "run": 2.75,
+      "fade": 1,
+      "in_fade_band": false,
+      "h": 2.6,
+      "caster": "hy_g_tree_old"
+     },
+     {
+      "cell": [
+       4,
+       78
+      ],
+      "run": 1.75,
+      "fade": 1,
+      "in_fade_band": false,
+      "h": 2.6,
+      "caster": "hy_g_tree_old"
+     },
+     {
+      "cell": [
+       5,
+       78
+      ],
+      "run": 1.5,
+      "fade": 1,
+      "in_fade_band": false,
+      "h": 2.6,
+      "caster": "hy_g_tree_old"
+     },
+     {
+      "cell": [
+       6,
+       78
+      ],
+      "run": 1.5,
+      "fade": 1,
+      "in_fade_band": false,
+      "h": 2.6,
+      "caster": "hy_g_tree_old"
+     },
+     {
+      "cell": [
+       3,
+       79
+      ],
+      "run": 2.75,
+      "fade": 1,
+      "in_fade_band": false,
+      "h": 2.6,
+      "caster": "hy_g_tree_old"
+     },
+     {
+      "cell": [
+       4,
+       79
+      ],
+      "run": 1.75,
+      "fade": 1,
+      "in_fade_band": false,
+      "h": 2.6,
+      "caster": "hy_g_tree_old"
+     },
+     {
+      "cell": [
+       5,
+       79
+      ],
+      "run": 0.75,
+      "fade": 1,
+      "in_fade_band": false,
+      "h": 2.6,
+      "caster": "hy_g_tree_old"
+     },
+     {
+      "cell": [
+       5,
+       80
+      ],
+      "run": 0.75,
+      "fade": 1,
+      "in_fade_band": false,
+      "h": 2.6,
+      "caster": "hy_g_tree_old"
+     },
+     {
+      "cell": [
+       13,
+       83
+      ],
+      "run": 2.75,
+      "fade": 1,
+      "in_fade_band": false,
+      "h": 2.6,
+      "caster": "hy_g_tree_2"
+     },
+     {
+      "cell": [
+       14,
+       83
+      ],
+      "run": 1.75,
+      "fade": 1,
+      "in_fade_band": false,
+      "h": 2.6,
+      "caster": "hy_g_tree_2"
+     },
+     {
+      "cell": [
+       15,
+       83
+      ],
+      "run": 1.5,
+      "fade": 1,
+      "in_fade_band": false,
+      "h": 2.6,
+      "caster": "hy_g_tree_2"
+     },
+     {
+      "cell": [
+       16,
+       83
+      ],
+      "run": 1.5,
+      "fade": 1,
+      "in_fade_band": false,
+      "h": 2.6,
+      "caster": "hy_g_tree_2"
+     },
+     {
+      "cell": [
+       13,
+       84
+      ],
+      "run": 2.75,
+      "fade": 1,
+      "in_fade_band": false,
+      "h": 2.6,
+      "caster": "hy_g_tree_2"
+     },
+     {
+      "cell": [
+       14,
+       84
+      ],
+      "run": 1.75,
+      "fade": 1,
+      "in_fade_band": false,
+      "h": 2.6,
+      "caster": "hy_g_tree_2"
+     },
+     {
+      "cell": [
+       15,
+       84
+      ],
+      "run": 0.75,
+      "fade": 1,
+      "in_fade_band": false,
+      "h": 2.6,
+      "caster": "hy_g_tree_2"
+     },
+     {
+      "cell": [
+       15,
+       85
+      ],
+      "run": 0.75,
+      "fade": 1,
+      "in_fade_band": false,
+      "h": 2.6,
+      "caster": "hy_g_tree_2"
+     },
+     {
+      "cell": [
+       31,
+       87
+      ],
+      "run": 2.75,
+      "fade": 1,
+      "in_fade_band": false,
+      "h": 2.6,
+      "caster": "decor_tree_3"
+     },
+     {
+      "cell": [
+       32,
+       87
+      ],
+      "run": 1.75,
+      "fade": 1,
+      "in_fade_band": false,
+      "h": 2.6,
+      "caster": "decor_tree_3"
+     },
+     {
+      "cell": [
+       33,
+       87
+      ],
+      "run": 1.5,
+      "fade": 1,
+      "in_fade_band": false,
+      "h": 2.6,
+      "caster": "decor_tree_3"
+     },
+     {
+      "cell": [
+       6,
+       88
+      ],
+      "run": 2.75,
+      "fade": 1,
+      "in_fade_band": false,
+      "h": 2.6,
+      "caster": "hy_g_tree_3"
+     },
+     {
+      "cell": [
+       7,
+       88
+      ],
+      "run": 1.75,
+      "fade": 1,
+      "in_fade_band": false,
+      "h": 2.6,
+      "caster": "hy_g_tree_3"
+     },
+     {
+      "cell": [
+       8,
+       88
+      ],
+      "run": 1.5,
+      "fade": 1,
+      "in_fade_band": false,
+      "h": 2.6,
+      "caster": "hy_g_tree_3"
+     },
+     {
+      "cell": [
+       9,
+       88
+      ],
+      "run": 1.5,
+      "fade": 1,
+      "in_fade_band": false,
+      "h": 2.6,
+      "caster": "hy_g_tree_3"
+     },
+     {
+      "cell": [
+       33,
+       88
+      ],
+      "run": 0.75,
+      "fade": 1,
+      "in_fade_band": false,
+      "h": 2.6,
+      "caster": "decor_tree_3"
+     },
+     {
+      "cell": [
+       6,
+       89
+      ],
+      "run": 2.75,
+      "fade": 1,
+      "in_fade_band": false,
+      "h": 2.6,
+      "caster": "hy_g_tree_3"
+     },
+     {
+      "cell": [
+       7,
+       89
+      ],
+      "run": 1.75,
+      "fade": 1,
+      "in_fade_band": false,
+      "h": 2.6,
+      "caster": "hy_g_tree_3"
+     },
+     {
+      "cell": [
+       8,
+       89
+      ],
+      "run": 0.75,
+      "fade": 1,
+      "in_fade_band": false,
+      "h": 2.6,
+      "caster": "hy_g_tree_3"
+     },
+     {
+      "cell": [
+       8,
+       90
+      ],
+      "run": 0.75,
+      "fade": 1,
+      "in_fade_band": false,
+      "h": 2.6,
+      "caster": "hy_g_tree_3"
+     }
+    ],
+    "road_cells": [
+     {
+      "cell": [
+       40,
+       75
+      ],
+      "run": 2.75,
+      "fade": 1,
+      "in_fade_band": false,
+      "h": 2.6,
+      "caster": "decor_tree_1"
+     }
+    ],
+    "brightness": {
+     "in_shadow": {
+      "S": 0.7,
+      "T": 0.805,
+      "uTint": 0.71,
+      "uFigGain": 1.0,
+      "raw": 0.4001,
+      "B": 0.4,
+      "floor_hit": false
+     },
+     "not_shadow": {
+      "S": 1.0,
+      "T": 0.805,
+      "uTint": 0.71,
+      "uFigGain": 1.0,
+      "raw": 0.5715,
+      "B": 0.572,
+      "floor_hit": false
+     }
+    }
+   }
+  ],
+  "any_approach_hit_day_dusk_night": false,
+  "move_points": false,
+  "readability": "採集帶無燈。B=min(1,max(S×T×uTint,0.35)×uFigGain)。白天影中 0.70（受光 1.00），高於下限 0.35。黃昏無燈格 raw 已低於 0.35，有影／無影皆 B=0.651（×uFigGain 1.86）。夜間同樣觸及下限，B=0.35。不影響可讀性，不動數值給的座標。"
+ },
+ "gather_paths": {
+  "hy_g_tree_old": {
+   "from_gate": 40,
+   "from_spawn": 70,
+   "cell": [
+    7,
+    81
+   ]
+  },
+  "hy_g_tree_2": {
+   "from_gate": 35,
+   "from_spawn": 55,
+   "cell": [
+    17,
+    86
+   ]
+  },
+  "hy_g_tree_3": {
+   "from_gate": 47,
+   "from_spawn": 67,
+   "cell": [
+    10,
+    91
+   ]
+  },
+  "hy_g_herb_1": {
+   "from_gate": 23,
+   "from_spawn": 57,
+   "cell": [
+    22,
+    79
+   ]
+  },
+  "hy_g_herb_2": {
+   "from_gate": 27,
+   "from_spawn": 47,
+   "cell": [
+    26,
+    87
+   ]
+  },
+  "hy_g_stone_1": {
+   "from_gate": 19,
+   "from_spawn": 47,
+   "cell": [
+    29,
+    82
+   ]
+  },
+  "hy_g_wood_1": {
+   "from_gate": 46,
+   "from_spawn": 68,
+   "cell": [
+    5,
+    85
+   ]
+  },
+  "hy_g_wood_2": {
+   "from_gate": 37,
+   "from_spawn": 57,
+   "cell": [
+    20,
+    91
+   ]
+  }
+ },
+ "peddler_paths": {
+  "peddler_1": {
+   "from_gate": 40,
+   "from_spawn": 84,
+   "cell": [
+    44,
+    38
+   ]
+  },
+  "peddler_2": {
+   "from_gate": 37,
+   "from_spawn": 81,
+   "cell": [
+    45,
+    42
+   ]
+  },
+  "peddler_3": {
+   "from_gate": 33,
+   "from_spawn": 79,
+   "cell": [
+    36,
+    43
+   ]
+  },
+  "peddler_4": {
+   "from_gate": 6,
+   "from_spawn": 50,
+   "cell": [
+    42,
+    70
+   ]
+  },
+  "peddler_5": {
+   "from_gate": 54,
+   "from_spawn": 98,
+   "cell": [
+    56,
+    36
+   ]
+  }
+ },
+ "lamp_conflicts": [
+  {
+   "id": "L_APOTH",
+   "from_ad": [
+    33,
+    48
+   ],
+   "to": [
+    34,
+    48
+   ],
+   "reason": "压到 hy_apoth cell_front_out (33,48)；東移 1 格"
+  }
+ ],
+ "lamp_overlap": {
+  "method": "格中心到燈格中心距離 ≤ 該燈半徑（街燈 r=3，擺位燈籠 r=2）；只計 occupancy 為 .／s／t 的可走格",
+  "stall_ids": [
+   "L_PED3",
+   "L_PED4",
+   "L_PED5"
+  ],
+  "cells_in_3plus": [],
+  "cells_in_3plus_count": 0,
+  "cells_in_3plus_involving_stall": 0,
+  "cells_in_exactly_2": 14,
+  "cells_in_exactly_2_involving_stall": 12
+ },
+ "gaps_top": [
+  [
+   2,
+   "hy_shrine",
+   "hy_relief"
+  ],
+  [
+   3,
+   "hut_gd12",
+   "hut_gd12_stall"
+  ],
+  [
+   6,
+   "hy_apoth",
+   "hy_house_h3"
+  ],
+  [
+   6,
+   "hy_house_h4",
+   "hy_leather"
+  ],
+  [
+   6,
+   "hy_relief",
+   "hy_house_h1"
+  ],
+  [
+   7,
+   "hy_apoth",
+   "hy_house_h1"
+  ]
+ ],
+ "notes": {
+  "txt_png_from": "JSON occupancy / footprints / markers；本檔與 png、txt 由 emit_from_json.py 自 JSON 生成",
+  "lamp_posts_block_move": false,
+  "lamp_posts_note": "燈柱不寫入 occupancy（66×54 燈格為可走 .）。主街／官道路口燈不擋 3 格淨寬。"
+ }
+}
