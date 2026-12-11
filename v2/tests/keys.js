@@ -111,7 +111,7 @@ async function useItem(p, name, verb) {
     const DRAW = /\/(render|art_\w+|sound|panel_casino|audio_config|icons\w*)\.js:/;
     Math.random = function () { return DRAW.test((new Error().stack || '').split('\n')[2] || '') ? draw() : rule(); };
     window.NO_TUT = 1;   // 開新局的溪口村教學另有 keys5.js
-  }, +process.env.KEYS_SEED || 2024);   // 種子要挑開局榜上有「獵殺山豬」、打完附近有樹可撿柴的：新內容多抽幾次亂數榜單就換一組（第 33 批從 12345 換成 2024；4242 也過）
+  }, +process.env.KEYS_SEED || 2024);   // 種子要挑打完附近有樹可撿柴的（榜上沒有山豬會自己補一張）；第 33 批從 12345 換成 2024
   p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
   await p.goto(URL); await p.waitForTimeout(800);
 
@@ -132,6 +132,8 @@ async function useItem(p, name, verb) {
 
   // 3. 接委託：撞委託榜，點「獵殺山豬」，按揭榜
   const bd = await p.evaluate(() => { for (let k = 0; k < MW * MH; k++) if (OB[k] === O.BOARD) return [k % MW, (k / MW) | 0]; });
+  // 榜上沒有山豬就補一張（跟 genQuests 補的一模一樣）：榜單看亂數，新內容多抽幾次就換一組，這支要測的是鍵盤流程不是榜單的運氣
+  await p.evaluate(() => { if (S.quests.some(q => q.kind === 'kill' && q.enemy === 'boar' && q.status === 'open')) return; const [, cnt, reward] = qPool().kill.find(k => k[0] === 'boar'); S.quests.push({ id: 'q' + (++S.uid), town: 'huiyao', kind: 'kill', fixed: false, prog: 0, status: 'open', enemy: 'boar', need: cnt, title: '獵殺' + qFoeName('boar') + ' ×' + cnt, reward, due: day() + QG.kill.days }); });
   await bumpObj(p, bd); ok(/委託榜/.test(await title(p)), '撞委託榜開面板');
   const qi = await p.evaluate(() => { const r = Array.from(panelEl.querySelectorAll('.it[data-act="sel"]')).find(b => /山豬/.test(b.textContent)); return r ? r.dataset.arg : null; });
   if (ok(qi !== null, '榜上有獵殺山豬')) { await p.click(`#panel .it[data-act="sel"][data-arg="${qi}"]`); await p.waitForTimeout(100); await shot(p, 'board'); await p.locator('#panel [data-act="take"]').first().click(); await p.waitForTimeout(150); }

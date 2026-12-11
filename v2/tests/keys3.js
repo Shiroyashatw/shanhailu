@@ -186,10 +186,13 @@ const hostileNear = (r) => (p) => p.evaluate((r) => S.ents.some(e => !e.dead && 
 
   // 10. 天星關市賣貨（鹽、生鐵、煉的藥）
   // 車在路上陷泥會晚到：關市打烊（07:00 開門）就退到街上歇到開門再撞
+  // 走到櫃前才看打烊了沒：走路一步一分鐘，進關時還開著、走到就過 20:00 的也算（第 34 批的種子正好落在這裡）
+  ok(await T.bumpEnt(await near('np_jia')(p)), '撞天星關市的掌櫃');
   if (await p.evaluate(() => { const e = S.ents.find(e => e.def === 'np_jia'); return !!(e && canTrade(e)); })) {
     await T.esc(); ok(await T.waitFor(() => { const e = S.ents.find(e => e.def === 'np_jia'); return e && !canTrade(e); }, 30, null, 'KeyR'), '關市打烊，歇到開門：' + await p.evaluate(() => hhmm(S.t % 1440)));
+    ok(await T.bumpEnt(await near('np_jia')(p)), '開門了再撞掌櫃');
   }
-  ok(await T.bumpEnt(await near('np_jia')(p)), '撞天星關市的掌櫃'); await T.hb('買賣');
+  ok(await T.hb('買賣'), '掌櫃頭上按「買賣」');
   const g10 = (await T.st()).gold; const sold = await sellAll(p, ['粗鹽', '生鐵', '傷藥', '止血']);
   await T.shot('sell');
   ok(sold.length > 0 && (await T.st()).gold > g10, `賣了 ${sold.join('、')}（銀 ${g10}→${(await T.st()).gold}）`); await T.esc();
