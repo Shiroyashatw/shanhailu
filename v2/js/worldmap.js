@@ -3,7 +3,8 @@
    位置是手擺的格子（欄, 列）；沒擺的圖不畫。牌子的框色是大區（farprice.js 的 regionOf）。 */
 const WM = {
   POS: { danhu: [2, 0], zhenbei: [3.2, 0], kunlun: [1, 1], xibei: [2, 1], front: [1, 2.3], zhenxi: [2, 2], guandao: [3, 2], wild: [4, 2], miaoqun: [5.1, 2], fusang: [6.2, 2],
-    zhangze: [1.5, 3], nanhuang: [3.4, 3], fuzhao: [4.6, 3], heishui: [1, 4], qingqiu: [2.5, 4], ganyuan: [3.9, 4], qigong: [0.7, 5], yanzhou: [2.5, 5], xikou: [5.3, 0.9], xishan: [5.3, 0.1] },
+    zhangze: [1.5, 3], nanhuang: [3.4, 3], fuzhao: [4.6, 3], heishui: [1, 4], qingqiu: [2.5, 4], ganyuan: [3.9, 4], qigong: [0.7, 5], yanzhou: [2.5, 5], xikou: [5.3, 0.9], xishan: [5.3, 0.1],
+    sanwei: [1, 0], hanyuan: [4.3, 0], zhendong: [6.2, 3], zhennan: [1.6, 5], sanshen: [0.7, 5.9], zhaoyao: [1.9, 5.9] },
   COL: { xishan: '#c9a45a', beishan: '#9fc4dc', nanshan: '#e07a52', dongshan: '#8fb48a', kunlun: '#c2506a', haine: '#56a3a8', haiwai: '#b08ad0' },
   LINKS: [],
 };
@@ -28,7 +29,7 @@ function wmGraph() {
   const links = raw.filter(l => wmBeen(l[0]) || wmBeen(l[1])), show = new Set(ids.filter(wmBeen)); for (const l of links) { show.add(l[0]); show.add(l[1]); }
   // 打聽來的遠方（S.heard，teach.js tcFar）：也畫成暗的，接得上已經畫出來的就連線
   for (const l of raw) if (!links.includes(l) && (wmHeard(l[0]) || wmHeard(l[1])) && (show.has(l[0]) || wmHeard(l[0])) && (show.has(l[1]) || wmHeard(l[1]))) { links.push(l); show.add(l[0]); show.add(l[1]); }
-  return { nodes: [...show].map(id => ({ id, x: (WM.POS[id][0] - .6) * 104 + 48, y: WM.POS[id][1] * 76 + 44, been: wmBeen(id) })), links };
+  return { nodes: [...show].map(id => ({ id, x: (WM.POS[id][0] - .6) * 104 + 48, y: WM.POS[id][1] * 66 + 40, been: wmBeen(id) })), links };
 }
 function worldMapURL() {
   const [c, g] = mkc(700, 480), { nodes, links } = wmGraph(), at = (id) => nodes.find(n => n.id === id);
