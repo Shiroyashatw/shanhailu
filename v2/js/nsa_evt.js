@@ -313,7 +313,9 @@ WK_ON.nsa_letter = function () { takeItems('nsa_letter', 1); P.gold += 8; addIte
 function nsaArrowSync() { const a = S.nsa && S.nsa.arrow; if (!a) return; if (a.d !== day()) { delete S.nsa.arrow; return; } if (mapId() === a.m && OB[a.k] === 0) OB[a.k] = O.NSA_ARROW; }
 
 /* ---------- 每格畫面 ---------- */
-{ const fs0 = festSync; festSync = function () { fs0(); if (!S || !P) return; nsaVoSync(); nsaFxSync(); nsaEcSync(); nsaArrowSync(); }; }
+{ const fs0 = festSync; festSync = function () { fs0(); if (!S || !P) return; nsaVoSync(); nsaFxSync(); nsaEcSync(); nsaArrowSync(); nsaMaskSync(); }; }
+// 狐面只在青丘戴著：一離開青丘就收進包袱
+function nsaMaskSync() { const s = S.nsa; if (s && s.mask && mapId() !== 'qingqiu') { s.mask = 0; log('出了青丘，你把狐面摘下來收好。', 'sys'); } }
 // 換日：事件那幾天的一句
 { const D0 = dawn; dawn = function () {
   D0(); if (!S || P._away || !outdoors()) return; const m = mapId();

@@ -14,7 +14,7 @@ const qq2S = () => { if (!S.qq2) S.qq2 = {}; return Object.assign(S.qq2, Object.
 const qq2Roll = () => (typeof window.QQ2_FORCE === 'number' ? window.QQ2_FORCE : rnd());
 const qq2Night = (t) => { const h = Math.floor((t === undefined ? S.t : t) / 60) % 24; return h >= 19 || h < 5; };
 const qq2NightId = () => Math.floor((S.t - 300) / 1440);   // 哪一夜（19:00 到隔天 05:00 算同一夜）
-const qq2See = () => countItem(QQ2.see) > 0 || profLv('jian') >= QQ2.jian;   // 佩之不惑：帶著灌灌羽、或眼力夠
+const qq2See = () => countItem(QQ2.see) > 0 || profLv('jian') >= QQ2.jian || P.nsaGuan > S.t;   // 烤灌灌（nsa_food.js）吃了半天   // 佩之不惑：帶著灌灌羽、或眼力夠
 const qq2Cy = (x) => 64 + Math.round(2 * Math.sin(x / 9));   // 英水的中線
 
 /* ---------- 物品（特產八樣；狐市的幻貨在下面另外生） ---------- */
@@ -148,40 +148,42 @@ const QQ2_NPCS = (function () {
   const P_ = (id, n, role, job, temper, lvl, o) => Object.assign({ id, n, role, job, temper, lvl, per: 5, map: 'qingqiu' }, o);
   const robe = (cloth, hair, skin, o) => Object.assign({ head: 'short', hair, skin, body: 'robe', cloth, trim: '#e8e2d4', pants: '#4a4450' }, o);   // 白天素衣
   return [
-    P_('qq2_inn', '客店的老闆娘', '青丘客店', 'trader', 'mild', 3, { shop: 'qq2_inn', lodge: QQ2.lodge, look: robe('#d8d0c0', '#2a2228', 0, { head: 'bun', body: 'dress' }), pos: [47, 24], bed: [49, 20], sleep: [22, 6], sched: [[6, 47, 24, 1]],
-      lines: ['通鋪六兩一晚，被子曬過的。', '夜裡空場上熱鬧，買東西看清楚了再給錢。'] }),
-    P_('qq2_scholar', '借住的書生', '青丘客店', 'drifter', 'quiet', 2, { look: robe('#c8ccc4', '#1a1a22', 0, { head: 'long' }), pos: [44, 24], bed: [42, 20], sleep: [23, 7], sched: [[7, 44, 24, 1], [10, 52, 33, 2], [14, 21, 33, 2], [18, 44, 24, 1]],
-      lines: ['書上說「青丘之山，有獸焉，其狀如狐而九尾」。我來了三個月，還沒見著。', '九尾石前的供品，第二天一早總是不見了。'] }),
-    P_('qq2_winer', '酒坊掌櫃', '桂酒坊', 'trader', 'frank', 3, { shop: 'qq2_wine', look: robe('#d8d4c8', '#3a2a22', 1, { head: 'beard' }), pos: [63, 23], bed: [66, 20], sleep: [19, 7], sched: [[7, 63, 23, 1]],
-      lines: ['桂酒十兩一罈，甜，後勁慢。', '我天一黑就睡，夜裡的事別問我。'] }),
-    P_('qq2_lamp', '燈籠匠', '青丘鎮', 'trader', 'mild', 2, { lantern: 1, look: robe('#c8b898', '#4a3a2a', 2, { head: 'hat', hat: '#b89a5c', hand: 'lantern' }), pos: [71, 23], bed: [74, 21], sleep: [1, 9],
+    P_('qq2_inn', '蘇晚棠', '客店老闆娘', 'trader', 'mild', 3, { shop: 'qq2_inn', lodge: QQ2.lodge, look: robe('#d8d0c0', '#2a2228', 0, { head: 'bun', body: 'dress' }), pos: [47, 24], bed: [49, 20], sleep: [22, 6], sched: [[6, 47, 24, 1]],
+      lines: ['通鋪六兩一晚，被子曬過的。', '夜裡空場上熱鬧，買東西看清楚了再給錢。', '客人夜裡出不出門，我是不問的呢。', '灶上溫著桂酒，要喝自己舀，記帳就好。', '二樓靠窗那間的包袱，擱了三年了……不說這個。', '月明的燈，我要點到天亮，錢我出。', '英水的赤鱬拿來，我用桂酒替你醉一盤。'], warm: ['你昨夜也出去了呢。我看見的，沒跟誰說。', '灶給你留著，要煮什麼，自己動手就是。', '蘭姥說我心太軟……可那包袱，總不能扔了。'] }),
+    P_('qq2_scholar', '溫硯秋', '借住的書生', 'drifter', 'quiet', 2, { look: robe('#c8ccc4', '#1a1a22', 0, { head: 'long' }), pos: [44, 24], bed: [42, 20], sleep: [23, 7], sched: [[7, 44, 24, 1], [10, 52, 33, 2], [14, 21, 33, 2], [18, 44, 24, 1]],
+      lines: ['書上說九尾。我來了三個月，一根尾巴也沒見著。', '九尾石前的供品，第二天一早總是不見了。', '南山經第一卷，青丘排第三座山。我抄了七遍。', '書上說赤鱬人面、音如鴛鴦。江浦不肯帶我去看。', '書上說灌灌其音若呵。我聽到的像人在咳嗽。', '桂掌櫃說我三杯就倒。我記下了，是兩杯半。', '書上沒寫的，我不記。不記，就不算有。'], warm: ['昨夜我好像……不，書上沒有。我再想想。', '你說的我也記進去了，寫在書頁邊上。', '越住越覺得，書是在林子外頭寫的。'] }),
+    P_('qq2_winer', '桂守成', '桂酒坊掌櫃', 'trader', 'frank', 3, { shop: 'qq2_wine', look: robe('#d8d4c8', '#3a2a22', 1, { head: 'beard' }), pos: [63, 23], bed: [66, 20], sleep: [19, 7], sched: [[7, 63, 23, 1]],
+      lines: ['桂酒十兩一罈，甜，後勁慢。', '我天一黑就睡，夜裡的事別問我。', '先喝一杯再說。喝不了一杯的，不配買罈的。', '地窖裡那罈十年的，不賣生客。', '那書生兩杯半就倒，還硬說是三杯。', '桂花九月打，泡到開春才開罈。'], warm: ['你喝得過三杯，地窖那罈給你開一罈。', '昨夜？我睡了。……你別這樣看我。', '好酒要配赤鱬，晚棠那裡醉得最好。'] }),
+    P_('qq2_lamp', '程月明', '糊燈籠的', 'trader', 'mild', 2, { lantern: 1, look: robe('#c8b898', '#4a3a2a', 2, { head: 'hat', hat: '#b89a5c', hand: 'lantern' }), pos: [71, 23], bed: [74, 21], sleep: [1, 9],
       sched: [[9, 71, 23, 1], [16, 56, 28, 3], [18, 56, 14, 3], [20, 57, 30, 3], [23, 71, 23, 1]],
-      lines: ['鎮上每一盞燈都是我糊的。入夜前得一盞一盞點上。', '空場上那幾盞青白的燈，不是我糊的。'] }),
-    P_('qq2_kid', '孩子', '青丘鎮', 'herb', 'muddle', 1, { lively: 1, look: { head: 'short', hair: '#2a2220', skin: 1, body: 'kid', cloth: '#d8a878', kid: 1 }, pos: [72, 23], bed: [70, 21], sleep: [20, 7],
+      lines: ['鎮上每一盞燈都是我糊的。入夜前得一盞一盞點上。', '空場上那幾盞青白的燈，不是我糊的。', '還差四盞沒點，天就要黑了。', '紙要桑皮的，竹篾要青丘的，別處的不經燒。', '晚棠要燈點到天亮，全鎮就她一家。', '我怕黑。糊燈的怕黑，說出去沒人信。'], warm: ['你幫我扶著梯子，我點得快些。', '空場那盞……今晚又滅了。你也看見了吧。', '給你一盞小燈，夜裡走林子，別讓它滅。'] }),
+    P_('qq2_kid', '小葉', '青丘鎮', 'herb', 'muddle', 1, { lively: 1, look: { head: 'short', hair: '#2a2220', skin: 1, body: 'kid', cloth: '#d8a878', kid: 1 }, pos: [72, 23], bed: [70, 21], sleep: [20, 7],
       sched: [[7, 72, 23, 1], [9, 52, 33, 3], [12, 72, 30, 3], [18, 72, 23, 1]],
-      lines: ['娘說晚上不准去空場。', '我看過狐火！藍藍的，追不上。'] }),
-    P_('qq2_jader', '玉匠', '玉作坊', 'smith', 'quiet', 4, { shop: 'qq2_jade', look: robe('#b8c0c8', '#2a2a2a', 0, { head: 'bald' }), pos: [45, 39], bed: [48, 41], sleep: [19, 7], sched: [[7, 45, 39, 1]],
-      lines: ['英水河灘上撿的青石，敲開一角是綠的，那就是水玉。', `生的拿來，${QQ2.polish} 兩我替你磨。`] }),
-    P_('qq2_pawner', '當鋪朝奉', '當鋪', 'trader', 'stingy', 3, { shop: 'qq2_pawn', look: robe('#9a9aa8', '#1a1a1a', 1, { head: 'hat', hat: '#3a3a44' }), pos: [63, 39], bed: [66, 41], sleep: [21, 7], sched: [[7, 63, 39, 1]],
-      lines: ['什麼都收，價錢我說了算。', '常有人一早拿一把紅葉來當，說昨晚明明是玉珮。'] }),
-    P_('qq2_oldw', '守石的老嫗', '青丘鎮', 'herb', 'mild', 2, { look: robe('#a8a296', '#c8c4b8', 1, { head: 'bun', body: 'dress' }), pos: [72, 39], bed: [74, 41], sleep: [20, 5],
+      lines: ['娘說晚上不准去空場。', '我看過狐火！藍藍的，追不上。', '月明舅舅糊的燈，我數過，一百零三盞。', '九尾石前的果子，是誰吃掉的？'] }),
+    P_('qq2_jader', '連水生', '磨玉師傅', 'smith', 'quiet', 4, { shop: 'qq2_jade', look: robe('#b8c0c8', '#2a2a2a', 0, { head: 'bald' }), pos: [45, 39], bed: [48, 41], sleep: [19, 7], sched: [[7, 45, 39, 1]],
+      lines: ['英水河灘的青石，敲開一角是綠的，那就是水玉。', `生的拿來，${QQ2.polish} 兩我替你磨。`, '我跟你講，杜蘅收玉只給三成，自己賣十成。', '磨玉要水要慢，還要閉嘴。閉嘴我做不到。', '這塊透，那塊悶，你看不出來，我看得出來。', '玉別放當鋪，放久了沾一身銅臭。'], warm: ['我跟你講，那個杜蘅，昨天又壓了人家一半。', '你的玉我磨慢一點、磨透一點，不加錢。', '夜裡？夜裡我在家磨玉，一個人，真的。'] }),
+    P_('qq2_pawner', '杜蘅', '當鋪朝奉', 'trader', 'stingy', 3, { shop: 'qq2_pawn', look: robe('#9a9aa8', '#1a1a1a', 1, { head: 'hat', hat: '#3a3a44' }), pos: [63, 39], bed: [66, 41], sleep: [21, 7], sched: [[7, 63, 39, 1]],
+      lines: ['什麼都收，價錢我說了算。', '常有人一早拿一把紅葉來當，說昨晚明明是玉珮。', '七折。不還價。嫌少，去找連水生哭。', '這把梳子，三年前一位客人當的，沒回來贖。', '每一樣東西，我都記得是誰拿來的。', '連水生磨的玉薄，一摔就是兩塊。'], warm: ['你當過的那件，我還沒賣，給你留著。', '架上那個鈴鐺，原主是甘淵來的，人走了。', '跟你說實話，七折是對外人的。'] }),
+    P_('qq2_oldw', '蘭姥', '守石的老嫗', 'herb', 'mild', 2, { look: robe('#a8a296', '#c8c4b8', 1, { head: 'bun', body: 'dress' }), pos: [72, 39], bed: [74, 41], sleep: [20, 5],
       sched: [[5, 72, 39, 1], [7, 20, 33, 1], [11, 72, 39, 1], [14, 20, 33, 1], [17, 72, 39, 1]],
-      lines: ['九尾石前擺一顆果子、一盞酒，夜裡林子就不會騙你。', '狐火領你走，是看你順不順眼。'] }),
-    P_('qq2_farmer', '果農', '堂庭村', 'herb', 'frank', 4, { shop: 'qq2_farm', look: { head: 'hat', hair: '#3a3028', skin: 2, body: 'tunic', cloth: '#8a8a6a', hat: '#b89a5c', pants: '#4a4034' }, pos: [90, 47], bed: [87, 42], sleep: [23, 6],
+      lines: ['九尾石前擺一顆果子、一盞酒，夜裡林子就不會騙你。', '狐火領你走，是看你順不順眼。', '石頭前那位不喜歡人回頭。走了就走。', '供品第二天不見，是收下了。別多問。', '晚棠那丫頭心軟，什麼都替人收著。', '規矩老了，可老的規矩護人。'], warm: ['你供過的那顆果子，那位收了。我看得出來。', '我年輕時也跟過一回隊。……不說了。', '走夜路，口袋裡揣一片紅葉，別丟。'] }),
+    P_('qq2_farmer', '李棗生', '堂庭村的果農', 'herb', 'frank', 4, { shop: 'qq2_farm', look: { head: 'hat', hair: '#3a3028', skin: 2, body: 'tunic', cloth: '#8a8a6a', hat: '#b89a5c', pants: '#4a4034' }, pos: [90, 47], bed: [87, 42], sleep: [23, 6],
       sched: [[6, 90, 47, 3], [12, 86, 44, 1], [13, 95, 53, 3], [19, 90, 47, 1]],
-      lines: ['白猿天天夜裡來偷果子，籬笆補了又扒。', '誰肯替我守一夜園子，我給錢。'] }),
-    P_('qq2_fwife', '果農的媳婦', '堂庭村', 'herb', 'quiet', 2, { look: { head: 'bun', hair: '#2a2420', skin: 1, body: 'dress', cloth: '#9a7a6a' }, pos: [85, 43], bed: [84, 42], sleep: [21, 5], sched: [[5, 85, 43, 1], [8, 88, 52, 3], [17, 85, 43, 1]],
-      lines: ['堂庭山的白猿聰明，你趕牠，牠記仇。', '分牠們幾顆，牠們就不鬧了。'] }),
-    P_('qq2_fisher', '英水的漁人', '英水', 'trader', 'quiet', 3, { shop: 'qq2_fish', look: { head: 'hat', hair: '#4a4038', skin: 2, body: 'apron', cloth: '#6a7a7a', hat: '#a8955c' }, pos: [53, 60], bed: [96, 42], sleep: [21, 5],
+      lines: ['白猿天天夜裡來偷果子，籬笆補了又扒。', '誰肯替我守一夜園子，我給錢。', '那些猴崽子，一夜摘我半棵樹。', '杏娘老說分牠們幾顆。分了牠們更來！', '棪木果三兩，吃了不餓，走山路的都揣幾顆。'], warm: ['你守過夜，我信你。園子的事你說了算一半。', '杏娘……她是不是又往籬笆外扔果子了？'] }),
+    P_('qq2_fwife', '杏娘', '果農的媳婦', 'herb', 'quiet', 2, { look: { head: 'bun', hair: '#2a2420', skin: 1, body: 'dress', cloth: '#9a7a6a' }, pos: [85, 43], bed: [84, 42], sleep: [21, 5], sched: [[5, 85, 43, 1], [8, 88, 52, 3], [17, 85, 43, 1]],
+      lines: ['堂庭山的白猿聰明，你趕牠，牠記仇。', '分牠們幾顆，牠們就不鬧了。', '棗生脾氣大，心不壞。別跟他說我說的。', '白猿裡有一隻老的，一隻眼睛是白的。'], warm: ['那隻老的，昨晚在籬笆外頭坐了好久。', '給你留了兩顆最紅的，別讓棗生看見。'] }),
+    P_('qq2_fisher', '江浦', '英水的漁人', 'trader', 'quiet', 3, { shop: 'qq2_fish', look: { head: 'hat', hair: '#4a4038', skin: 2, body: 'apron', cloth: '#6a7a7a', hat: '#a8955c' }, pos: [53, 60], bed: [96, 42], sleep: [21, 5],
       sched: [[5, 94, 43, 1], [7, 53, 60, 2], [17, 94, 43, 1]],
-      lines: ['赤鱬長著人臉，叫起來像鴛鴦。吃了長瘡的地方會收口。', '河灘上的青石別亂扔，敲開看看。'] })
+      lines: ['赤鱬長著人臉，叫起來像鴛鴦。吃了長瘡的地方會收口。', '河灘上的青石別亂扔，敲開看看。', '看水。水渾了，鯥就上來了。', '鯥只有夏天有。冬天牠死在泥裡，夏天又活。', '赤鱬叫的那一夜，我不下網。', '書生天天問赤鱬長什麼樣。自己看嘛。', '灌灌叼網，一張網補三天。'], warm: ['清早水涼，鯥咬得勤。帶肉屑。', '赤鱬晚上靠岸，叫你也別應。', '這根竿子你拿去用，我削過的。'] })
   ];
 })();
 // 狐市的攤主（夜裡才在）：戴狐面、披斗篷、提一盞青白的燈；twin＝白天是誰
-const QQ2_FOXDEF = QQ2_FOXES.map((sh, i) => ({ id: sh, n: '戴狐面的攤主', role: '青丘狐市', job: 'trader', temper: 'mild', lvl: 6, per: 6, map: 'qingqiu', shop: sh, brave: 1,
+const QQ2_FOXDEF = QQ2_FOXES.map((sh, i) => ({ id: sh, n: ['青布攤的狐面人', '燈下攤的狐面人', '角落攤的狐面人'][i], role: '青丘狐市', job: 'trader', temper: 'mild', lvl: 6, per: 6, map: 'qingqiu', shop: sh, brave: 1,
   twin: ['qq2_winer', 'qq2_jader', ''][i], look: { head: 'hood', hair: '#2a2228', skin: i % 3, body: 'robe', cloth: ['#2e3a4a', '#3a2e3a', '#2e3a2e'][i], trim: '#c8c0a8', qqfox: 1, hand: 'lantern' },
   pos: [QQ2_STALLS[i][0], QQ2_STALLS[i][1] - 1], sched: [[0, QQ2_STALLS[i][0], QQ2_STALLS[i][1] - 1, 0]],
-  lines: ['天亮前收攤。要就快。', '這價錢，別處沒有。', '嘻。'] }));
+  lines: [['天亮前收攤。要就快。', '這價錢，別處沒有，你再走一圈也一樣。', '嫌貴？那你白天去桂家買呀。'],
+    ['你從哪裡來？走了幾天？', '你看見燈了嗎？那盞燈，是誰的？', '你問價錢？那你先說，你要它做什麼。'],
+    ['嘻。', '嘻嘻，看什麼呢。', '嘻……天快亮了喲。']][i] }));
 for (const d of QQ2_NPCS.concat(QQ2_FOXDEF)) { DEF[d.id] = d; AFF_GIFT[d.id] = GIFT_JOB[d.job] || GIFT_JOB.drifter; }
 // 客店借宿
 { const L0 = fzLodge; fzLodge = function (e) {

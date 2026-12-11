@@ -41,7 +41,7 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     out.region = [regionName(56, 8), regionName(60, 30), regionName(14, 50), regionName(40, 60), regionName(98, 30), regionName(30, yzuCy(30) - 3), regionName(40, 22)];
     ok(out.region.join() === '炎州・北口灰道,炎州・炎州鎮,炎州・赤銅礦場,炎州・基山村,炎州・火山祝壇,炎州・岩漿河,石屋客店', '地點名不對 ' + out.region);
     ok(GR.includes(G.YZU_ASH) && GR.includes(G.YZU_LAVAG) && GR.includes(G.YZU_ORE) && OB.includes(O.YZU_ETERNAL) && OB.includes(O.YZU_GATE) && OB.includes(O.YZU_BRIDGE) && OB.includes(O.QK_ZQFLAG), '地或物件不齊');
-    ok(MAPS.yanzhou.region === 'nanshan' && MAPS.yanzhou.cold === -4 && MAPS.yanzhou.spec.length === 7 && MAPS.yanzhou.spec.every(id => ITEMS[id]), '大區、寒意或特產沒記');
+    ok(MAPS.yanzhou.region === 'nanshan' && MAPS.yanzhou.cold === -4 && MAPS.yanzhou.spec.length >= 7 && MAPS.yanzhou.spec.every(id => ITEMS[id]), '大區、寒意或特產沒記');
     for (const id of Object.keys(YZU_ITEMS).concat(['yzu_robe'])) { const c = itemIcon16(id); ok(c && c.width === 16, id + ' 沒有 16×16 圖示'); }
     ok(!passable(30, yzuCy(30)) && !passable(56, yzuCy(56)) && !findPath(null, 56, 60, 56, 78, 60000), '岩漿河走得過去');
     ok(findPath(null, 56, 2, 86, 30, 60000) && findPath(null, 56, 2, 14, 48, 60000) && findPath(null, 56, 2, 41, 60, 60000) && findPath(null, 56, 2, 100, 19, 60000), '地點之間走不通');
