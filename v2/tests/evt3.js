@@ -194,7 +194,7 @@ const SHOT = process.argv[2] || path.resolve(__dirname, '../../shots');
     T.ok(px(charSprite(lk)) !== px(charSprite(Object.assign({}, lk, { fd: undefined }))), '頭目的圖跟沒加東西的一樣');
     T.ok(T.ent('fdm_sh_1') && T.ent('fdm_sh_1').def === 'fe_m_nu' && T.ent('fdm_hu_0').def === 'fe_m_hu', '魏九沒有弩手或雷豹的人不拿大刀');
     T.ok(FOE.fd_hu.hp > FOE.qq_tou.hp && FOE.fd_hu.spd < FOE.bandit.spd && FOE.fd_hu.heavy[0] > FOE.bandit.heavy[0], '雷豹不是血厚慢重');
-    T.ok(FOE.fd_sh.hp < FOE.qq_tou.hp && FOE.fd_sh.pat.includes('poison') && FOE.fd_nu.pat.includes('spell') && FOE.fd_nu.spell, '魏九不撒毒或弩手不會射');
+    T.ok(FOE.fd_sh.hp < FOE.qq_tou.hp && FOE.fd_sh.pat.includes('poison') && FOE.fd_nu.pat.includes('chant') && FOE.fd_nu.spell, '魏九不撒毒或弩手不會射');
     // 報官、帶兵端雷豹：雷豹是會狂怒的頭目、手下拿大刀
     const zhou = S.ents.find(o => o.def === 'np_zhou' && !o.dead); T.near(zhou); T.head(zhou, 'fe_report');
     T.at('wild', A.hu.flag[0], A.hu.flag[1] + 1); feudSquad().forEach((s, i) => { s.x = P.x - 1 + i; s.y = P.y + 1; }); T.bump(...A.hu.flag); T.pick(0);

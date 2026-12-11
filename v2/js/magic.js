@@ -11,7 +11,9 @@ const CHANT_STEP = 20;        // 吟唱拆成每段 20 的小步跑，畫面看�
 // 這一批放得出來的術：祝、咒兩派（引歸咒走 dun_room.js 的 dunRecall）
 const spellOk = (id) => !!(SP[id] && SCHOOL_PROF[SP[id].school]);
 // 殘卷的主動技當成招式用 combat.js 的 useTech（舊版 useSkill：崩岩擊 170%、無視防禦）
-const SKILL_TECH = { beng: { id: 'beng', name: SHL_DATA.SKILLS.beng.name, cost: SHL_DATA.SKILLS.beng.cost, cd: SHL_DATA.SKILLS.beng.cd, mult: 1.7, pierce: true } };
+// 第 37 批 7P：冷卻 3 → 5、打防禦中的只穿透一部分（吃七成，普攻吃五成）：原本對防禦中是普攻的 3.3 倍，一招打遍天下
+Object.assign(SHL_DATA.SKILLS.beng, { cd: 5, desc: '170% 傷害；對方防禦時只被擋掉三成（普攻被擋一半）。' });
+const SKILL_TECH = { beng: { id: 'beng', name: SHL_DATA.SKILLS.beng.name, cost: SHL_DATA.SKILLS.beng.cost, cd: SHL_DATA.SKILLS.beng.cd, mult: 1.7, pierce: 0.7 } };
 
 /* ---------- 會什麼、氣（舊版 4.1） ---------- */
 // 會不會：登記在本事表上的問 hasSk（skill.js）；禁術、疾行這些不在表上的照舊看陣列。P.spells／P.skills 由 learnSk 一起寫

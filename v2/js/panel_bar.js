@@ -110,7 +110,7 @@ function aimDir(d) {
 }
 function aimCancel() { AIM = null; log('收手。'); refreshHUD(); }
 // 按 Q：拿弓弩射最近的敵人，否則切換動武（F 是互動，act.js）
-function qKey() { if (isBow()) { if (canAct()) { lastAct = performance.now(); shootNearest(); } } else action('stance'); }
+function qKey() { if (isBow()) { if (canAct()) { lastAct = performance.now(); shootNearest(); } } else { const w = bowWhy(); if (w) log(w, 'bad'); action('stance'); } }
 
 const skEl = $('skills'); let lpT = 0, lpDone = false;
 skEl.addEventListener('click', (ev) => { const b = ev.target.closest('.sk'); if (!b || b.classList.contains('empty')) return; b.blur(); if (lpDone) { lpDone = false; return; } const i = b.dataset.i; skillPress(i === 'z' || i === 'x' ? i : +i); });

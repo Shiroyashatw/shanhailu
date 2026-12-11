@@ -89,7 +89,7 @@ function dySlotOk(i, kind) {
 }
 const dyFree = (b, kind) => DY_SLOTS.map((L, i) => i).filter(i => (!b || DY_SLOTS[i].b === b) && dySlotOk(i, kind));
 function pCamp(b) {
-  if (dyIn('camp', b)) return 0;
+  if (dyIn('camp', b) || day() <= 3) return 0;   // 頭三天不紮流寇營：溪東荒坡、鎮南荒地這些營離鎮到青霧藥林的路不到六格（第 37 批 7P）
   const X = dynX(); let p = (DYK.camp.w[b] || 0) * clamp(.03 + .002 * (dyB() - 30) - .002 * (dyO() - 57.5), .01, .1);
   if (X.blockCd[b] >= day()) p *= DY_CAP.clearMul;
   if (day() - X.lastCamp >= DY_CAP.dry) p *= DY_CAP.dryMul;   // 久沒生營就加倍（舊版 CAMP_DRY）
@@ -503,7 +503,7 @@ function dyEvDawn() {
   const u = wr('dyn:evn', day(), 0), n = u < .4 ? 0 : u < .85 ? 1 : 2;   // 自訂：每天 0–2 件
   for (let i = 0; i < n; i++) {
     const rec = X.evr || (X.evr = {});   // 第 37 批 7M：每種路上的事最後哪天出過；隔 DY_EV_GAP 天才再來（舊存檔沒有就補）
-    const ks = Object.keys(DYE).filter(k => !X.ev.some(e => e.kind === k) && !(day() - (rec[k] || -99) < DY_EV_GAP)).map(k => [k, dyEvW(k).w]);
+    const ks = Object.keys(DYE).filter(k => !X.ev.some(e => e.kind === k) && !(day() - (rec[k] || -99) < DY_EV_GAP) && !(day() <= 3 && (k === 'trader' || k === 'biao'))).map(k => [k, dyEvW(k).w]);   // 頭三天不出帶劫匪的路事（7P）
     if (!ks.length) break;
     let r = wr('dyn:evk', day(), i) * ks.reduce((a, b) => a + b[1], 0), kind = ks[ks.length - 1][0]; for (const [k, w] of ks) { r -= w; if (r < 0) { kind = k; break; } }
     if (dynEvent(kind)) rec[kind] = day();

@@ -119,7 +119,7 @@ const unNeed = (t) => String(t).replace(/[⟦⟧]/g, '');
 const pickHere = () => S.gitems.some(g => g.x === P.x && g.y === P.y) || (() => { const h = objHint(K(P.x, P.y)); return !!(h && h.how === '站上去按 F'); })();
 function hintText() {
   const ch = S.ents.find(e => !e.dead && e.k === 'mon' && e.charged && mdist(e, P) <= 8);   // 敵人在唸咒、蓄力（combat.js、mist.js）
-  const out = ch ? [ch.charged === 'spell' ? `${eName(ch)}正在唸咒，打到失衡可以打斷（盾擊必斷）` : `${eName(ch)}在蓄力，下一手是重擊：防禦、走開，或打到失衡打斷`] : [], gs = S.gitems.filter(g => g.x === P.x && g.y === P.y), hk = objHint(K(P.x, P.y));
+  const out = ch ? [ch.charged === 'spell' ? `${eName(ch)}${(FOE[ch.mon].verbs || {}).chant || '正在唸咒'}，打到失衡可以打斷（盾擊必斷）` : `${eName(ch)}在蓄力，下一手是重擊：防禦、走開，或打到失衡打斷`] : [], gs = S.gitems.filter(g => g.x === P.x && g.y === P.y), hk = objHint(K(P.x, P.y));
   if (!ch && typeof fightHint === 'function') { const fh = fightHint(); if (fh) out.push(fh); }   // 有敵人盯上你：牠下一手、怎麼打（combat.js）
   const front = [], f = P.face || [P.fx || 1, 0], fRest = typeof touchable === 'function' && touchable(f);   // 面前有事可做：F 做面前的，撿腳下的要按 G（act.js interactKey）
   for (const [dx, dy] of DIRS) {

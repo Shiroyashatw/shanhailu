@@ -507,7 +507,7 @@ function objBump(x, y) {
   ACT_AT = null;
   if (h && S.log[S.log.length - 1] === l0 && S.t === t0 && !PANEL && !HEAD && !ACT && !S.over && q0 === [SAY_N, FLOATS.length, mapId(), P.x, P.y].join()) log(needLine(ODEF[OB[K(x, y)]].n, h.st || '現在沒有什麼能做的'));   // 看起來能互動的，撞了至少有一句話
   const l1 = S.log[S.log.length - 1];
-  if (l1 !== l0 && S.t === t0 && !PANEL && !HEAD && !ACT) { say([x, y], l1.t, { info: 1 }); if (!l1.c) { l1.c = 'bg'; UI.log(); } if (l0 && l0.t === l1.t) { S.log.pop(); UI.log(); } }   // 連撞同一樣：泡泡照出，日誌不重複記同一句；只是說明的降成背景（訊息列不洗版，hud2.js）   // 撞了只是說明：照說明泡泡的規矩（只留一個、走開就收）
+  if (l1 !== l0 && S.t === t0 && !PANEL && !HEAD && !ACT && !dangerNear()) { say([x, y], l1.t, { info: 1 }); if (!l1.c) { l1.c = 'bg'; UI.log(); } if (l0 && l0.t === l1.t) { S.log.pop(); UI.log(); } }   // 連撞同一樣：泡泡照出，日誌不重複記同一句；只是說明的降成背景（訊息列不洗版，hud2.js）   // 撞了只是說明：照說明泡泡的規矩（只留一個、走開就收）
 }
 
 /* ---------- F：互動 ---------- */

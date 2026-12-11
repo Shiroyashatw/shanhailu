@@ -94,7 +94,7 @@ function monTurn(e) {
     stepTo(e, P.x, P.y); return;
   }
   if (e.ret) { if (dh <= 1) { e.ret = 0; e.hp = e.mhp; e._hp = e.hp; } else stepTo(e, e.hx, e.hy); return; }   // 回到窩養好傷（舊版每場戰鬥的敵人都是滿血）
-  if (notices(e)) { const fresh = !foeChasing(); alertFoe(e, true); if (fresh) fightOpen(e, 0); return; }
+  if (notices(e) && !FOE[e.mon].prey) { const fresh = !foeChasing(); alertFoe(e, true); if (fresh) fightOpen(e, 0); return; }   // 被動的獵物看見人不撲上來，挨了打才還手（tune_foe.js FOE_PREY）
   if (dh > rad) { stepTo(e, e.hx, e.hy); return; }
   if (rnd() < .3) wander(e, e.hx, e.hy, rad);
 }

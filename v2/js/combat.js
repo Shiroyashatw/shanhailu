@@ -11,6 +11,8 @@ const TECH_WHEN = {
   t_aim: '對方閃得多、或想一箭收尾時用。', t_volley: '對方還沒貼上來時先射。', t_grapple: '空手時打斷蓄力、唸咒，必定失衡。',
   t_inner: '對付護甲厚的（龜、俑、神像）。', t_bash: '對方蓄力、唸咒時用，必斷。', t_evade: '對方下一手是重擊、又來不及走開時用。'
 };
+// 第 37 批 7P：瞄準（必中＋會心 +20%）不挑對象就是普攻的 1.66 倍、冷卻只有 2，沒有對等代價 → 會心加成 +10%（約 1.55 倍；崩岩擊見 magic.js）
+if (TECH.t_aim) { TECH.t_aim.crit = 0.1; TECH.t_aim.desc = TECH.t_aim.desc.replace('會心 +20%', '會心 +10%'); }
 for (const id in TECH_WHEN) if (TECH[id] && !TECH[id].desc.includes(TECH_WHEN[id])) TECH[id].desc += TECH_WHEN[id];
 // 打鬥長兵器熟練的倍率（第 37 批 7E）：原本一天打 6 隻狼第一天就入門、第三天熟手；×0.4 後約第 1–2 天入門、第 5–6 天熟手、好手要換更強的對手打三週（量法見 audit_7E.md）。讀書、請教不打折
 const WPN_GROW = 0.4;
@@ -82,7 +84,8 @@ function foeAct(e) {
   if (k === 'guard') { e.guard = 6; UI.float(e.x, e.y, '防禦', '#9fc3e8'); return true; }
   if (k === 'charge') { e.charged = 1; e._rt = 0; log(`${n}蓄力：下一次出手必為重擊！`, 'bad'); UI.float(e.x, e.y, '蓄力', '#ff7a6b'); UI.stopAuto(); return true; }
   // 唸咒（舊版 enemyAct 的 chant）：這一手不出手，頭上一圈紫色光環慢慢填滿；填滿前打到失衡就打斷（stagger）
-  if (k === 'chant') { e.charged = 'spell'; e._rt = 0; log(`${n}開始唸〈${E.spell.name}〉：下一手必定施術！打到失衡可以打斷。`, 'bad'); UI.float(e.x, e.y, '唸咒', '#c79bff'); UI.stopAuto(); return true; }
+  // verbs.chant：弩手、射手、擲石的這一手不是唸咒，是瞄準、撿石頭（第 37 批 7P：施術前一律有這一手預兆）
+  if (k === 'chant') { const v = E.verbs && E.verbs.chant; e.charged = 'spell'; e._rt = 0; log(v ? `${n}${v}：下一手是〈${E.spell.name}〉，隔著也打得到！打到失衡可以打斷。` : `${n}開始唸〈${E.spell.name}〉：下一手必定施術！打到失衡可以打斷。`, 'bad'); UI.float(e.x, e.y, v ? '瞄準' : '唸咒', '#c79bff'); UI.stopAuto(); return true; }
   gainProf('shan', 2, E.lv);
   if (P.evade >= 1 || rnd() < clamp(dodgeChance() + (P.evade || 0), 0, 0.95)) { log(`你閃過了${n}的攻擊。`); UI.float(P.x, P.y, '閃開', '#cfd8dc'); return true; }
   const r = k === 'spell' ? E.spell.dmg : k === 'heavy' ? E.heavy || [E.dmg[0] * 2, E.dmg[1] * 2] : E.dmg, ac = (eqItem('chest') || {}).ac;
@@ -144,11 +147,12 @@ function strike(e, o) {
   const [a, b] = weaponDmg(), crit = !!o.must || rnd() < critChance(o.crit);   // must：必定會心（鎮淵古刃，affix.js）
   let d = ri(a, b) * o.mult * (P.next || 1) * (crit ? 1.6 : 1);
   if (!(o.noArmor || e.brk > 0 || (wt === 'fu' && perk('fu', 25)))) d -= foeArmor(e) / 2;
-  if (e.guard && !o.pierce) d *= 0.5;
+  const gd = e.guard ? (o.pierce === true ? 1 : o.pierce || 0.5) : 1;   // pierce：true 無視防禦；數字＝打防禦中的吃幾成（崩岩擊 0.7，第 37 批 7P）
+  d *= gd;
   d = Math.max(1, Math.round(d)); if (asleep) d *= 2;
   e.hp -= d; UI.float(e.x, e.y, '-' + d, crit ? '#f2b441' : '#fff1b0'); UI.flash(e);
-  log(`${asleep ? '你趁' + n + '睡著偷襲，' : '你'}${crit ? '一記會心，' : ''}${o.label === '普攻' ? '打中' : o.label === '一箭' ? '一箭射中' : '用' + o.label + (/箭/.test(o.label) ? '射中' : '打中')}${asleep ? '' : n}，造成 ${d} 點傷害${e.guard && !o.pierce ? '（牠架著防禦，只吃一半）' : ''}。`);
-  if (e.guard && !o.pierce) UI.float(e.x, e.y, '被擋', '#9fc3e8');
+  log(`${asleep ? '你趁' + n + '睡著偷襲，' : '你'}${crit ? '一記會心，' : ''}${o.label === '普攻' ? '打中' : o.label === '一箭' ? '一箭射中' : '用' + o.label + (/箭/.test(o.label) ? '射中' : '打中')}${asleep ? '' : n}，造成 ${d} 點傷害${gd === 0.5 ? '（牠架著防禦，只吃一半）' : gd < 1 ? '（牠架著防禦，擋掉一些）' : ''}。`);
+  if (gd < 1) UI.float(e.x, e.y, '被擋', '#9fc3e8');
   gainProf(wt, 3 * WPN_GROW, lv);
   if (e.hp > 0 && wt === 'dao' && perk('dao', 25) && rnd() < 0.2) { e.bleed = 3; log(`${n}被劃開一道口子，開始流血。`, 'good'); }
   oilHit(e);   // 刃上的淬毒油（tools.js）
@@ -196,6 +200,11 @@ function useTech(T, tgt) {
 }
 function playerShoot(e) {
   UI.bump(P, Math.sign(e.x - P.x), Math.sign(e.y - P.y)); hitOn(e, { mult: 1, label: '一箭' }); P.next = 1; passTime(2, { w: actW('attack') });
+}
+// 按 Q 卻沒拿著弓：背包裡的弓是不是穿不上、差多少（panel_bar.js qKey；第 37 批 7P）
+function bowWhy() {
+  const I = P.inv.map(i => ITEMS[i.id]).find(I => I && I.wtype === 'gong'), a = I && Object.keys(I.req || {}).find(a => attrVal(a) < I.req[a]);
+  return a ? `${I.n}要${ATTR[a].name} ${I.req[a]}，你只有 ${attrVal(a)}，還差 ${I.req[a] - attrVal(a)}，拿不起來；Q 只能切動武。` : '';
 }
 function shootNearest() { const e = nearestFoe(); if (!e) return log(`${BOW_RANGE} 格內沒有看得到的敵人。`); playerShoot(e); }
 function defendTurn() { log(hasShield() ? '你舉起盾。' : '你架起兵器防禦。'); passTime(2, { w: actW('defend'), def: 1 }); }
@@ -295,7 +304,8 @@ function fightHint() {
   const e = S.ents.filter(o => !o.dead && o.k === 'mon' && o.aw && mdist(o, P) <= BOW_RANGE).sort((a, b) => mdist(a, P) - mdist(b, P))[0];
   const how = isBow() ? 'Q 射箭' : '撞上去打', tail = `${how}・Z 防禦・走遠甩掉`;
   if (!e) return '附近有敵人・' + tail;
-  return `${eName(e)}${e.sb ? '失衡了，這一手打不了你' : '下一手：' + (INTENT_WORD[foeIntent(e)] || '攻擊')}　${tail}`;
+  const k = foeIntent(e), v = k === 'chant' && FOE[e.mon].verbs && FOE[e.mon].verbs.chant;
+  return `${eName(e)}${e.sb ? '失衡了，這一手打不了你' : '下一手：' + (v ? v + '（再下一手隔著也打得到；打到失衡可打斷）' : INTENT_WORD[k] || '攻擊')}　${tail}`;
 }
 // 倒下的面板（panels.js UI.death）：人會在哪裡、幾點醒來、丟了什麼
 function deathNote() {

@@ -80,6 +80,17 @@ const path = require('path');
     { const lw = foe('wolf', 1, 0); lw.aw = 1; lw.seen = S.t; lw.hx = lw.x + 30; lw.hy = lw.y; S.log.push({ t: '—', c: '' }); P.hp = 80; monTurn(lw); ok(lw.aw && !S.log.slice(S.log.map(m => m.t).lastIndexOf('—') + 1).some(m => /甩掉/.test(m.t)), '貼身打著的狼追過頭就「甩掉」 ' + S.log.slice(S.log.map(m => m.t).lastIndexOf('—') + 1).map(m => m.t)); lw.dead = 1; }
     { const sw = foe('wolf', 1, 0); sw.hp = sw.mhp = 9999; S.log.push({ t: '—', c: '' }); for (let i = 0; i < 20; i++) strike(sw, { mult: 1, label: '普攻' }); ok(S.log.slice(S.log.map(m => m.t).lastIndexOf('—') + 1).every(m => !/以普攻/.test(m.t)) && S.log.slice(S.log.map(m => m.t).lastIndexOf('—') + 1).some(m => /^你(一記會心，)?打中灰髯狼/.test(m.t)), '普攻的訊息 ' + S.log.slice(S.log.map(m => m.t).lastIndexOf('—') + 1).map(m => m.t).filter(t => /以普攻/.test(t))); sw.dead = 1; }
     { const ls = foe('bsx_shi', 1, 0); let er = ''; try { foeDown(ls); } catch (x) { er = x.message; } ok(!er && ls.dead, '冰蝨打死出錯 ' + er); }
+    // 第 37 批 7P：重擊、施術前一律有一手預兆；崩岩擊冷卻 5、打防禦中只穿透一部分；獵弓新角色穿得上、穿不上的弓按 Q 說差多少；被動的獵物不先動手；頭三天沒有帶劫匪的路事
+    ok(Object.keys(FOE).every(k => !(FOE[k].pat || []).includes('spell') && !((FOE[k].pat || []).includes('heavy') && FOE[k].heavy)), '還有沒預兆的重擊、施術 ' + Object.keys(FOE).filter(k => (FOE[k].pat || []).some(x => x === 'spell' || (x === 'heavy' && FOE[k].heavy))));
+    { const nu = foe('fd_nu', 3, 0); nu.pi = 0; nu.aw = 1; S.log.push({ t: '—', c: '' }); foeAct(nu); ok(nu.charged === 'spell' && /舉弩瞄準/.test(S.log[S.log.length - 1].t), '弩手放箭前沒瞄準 ' + S.log[S.log.length - 1].t); nu.dead = 1; }
+    ok(SKILL_TECH.beng.cd === 5 && SKILL_TECH.beng.pierce < 1, '崩岩擊冷卻、穿透沒改');
+    { const gw = foe('wolf', 1, 0); gw.hp = gw.mhp = 99999; gw.guard = 6; let a = 0, c = 0; P.prof.dao.lv = 30; for (let i = 0; i < 2000; i++) { a += Math.max(0, strike(gw, { mult: 1, label: '普攻' })); c += Math.max(0, strike(gw, { mult: 1.7, label: '崩岩擊', pierce: SKILL_TECH.beng.pierce })); } out.bengGuard = c / a; ok(c / a <= 2.5 && c / a > 1.7, '崩岩擊打防禦中的倍數 ' + (c / a)); gw.dead = 1; }
+    ok(ITEMS.bow.req.shen <= 10, '獵弓新角色穿不上');
+    { P.attr.shen = 10; addItem('m2_bow', 1); out.bowWhy = bowWhy(); ok(/柳葉弓要身法 11，你只有 10，還差 1/.test(out.bowWhy), 'Q 沒說弓為什麼用不了 ' + out.bowWhy); P.inv = P.inv.filter(i => i.id !== 'm2_bow'); }
+    clear(); { const gg = foe('qq2_guan', 2, 0); gg.aw = 0; gg.hx = gg.x; gg.hy = gg.y; monTurn(gg); ok(!gg.aw && !dangerNear(), '灌灌看見人就撲上來，或算成附近有敵人 ' + gg.aw + ' ' + S.ents.filter(e => !e.dead && isHostile(e) && mdist(e, P) <= 6).map(e => e.mon || e.def)); ok(FOE.qq2_guan.hp === 14, '灌灌的血沒退回 ' + FOE.qq2_guan.hp); gg.hp -= 3; monTurn(gg); ok(gg.aw, '灌灌挨打不還手'); gg.dead = 1; }
+    { const d0 = S.t, s0 = S.seed, X = dynX(); let bad = 0, n = 0; S.t = 1440 + 360; DYN_ON = true;
+      for (let i = 0; i < 40; i++) { S.seed = 5000 + i * 7919; X.ev = []; dyEvDawn(); n += X.ev.length; bad += X.ev.filter(v => v.kind === 'trader' || v.kind === 'biao').length + (pCamp('gd') + pCamp('yj') + pCamp('yk') > 0 ? 1 : 0); S.ents = S.ents.filter(e => !e.ev); }
+      X.ev = []; S.seed = s0; S.t = d0; ok(!bad && n > 0, `頭三天有帶劫匪的路事或流寇營 ${bad}（路事共 ${n}）`); }
     clear();
     const pw = foe('wolf', 3, 0); pw.poison = 2; pw.bleed = 1; const ph = pw.hp; S.tk = 0; passTime(2, {});
     ok(ph - pw.hp === 5, '敵人一拍應扣流血 2＋中毒 3，實際 ' + (ph - pw.hp));
