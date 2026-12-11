@@ -51,41 +51,42 @@ Object.assign(SHOP_CASH, { dy_market: 400, dy_smith: 300, dy_apoth: 200, dy_inn:
 /* ---------- 人（不在 NPCS：只在這張圖上，第一次來時產生；map 標在哪張圖） ---------- */
 const GD_NPCS = (function () {
   const D = SHL_DATA, LORE = SHL_LORE.NPC, npName = (s) => s.replace(/\{np:(\w+)\}/g, (_, k) => (D.NPCS[k] || { name: '' }).name);
-  const old = (id, temper, o) => { const seat = D.SEATS[D.SEAT_OF[id]], L = LORE[id];
-    return Object.assign({ id, n: D.NPCS[id].name, role: seat.title, job: seat.smell, temper, lines: L.greet.concat(L.chat).map(npName),
-      warm: L.greetFav ? [L.greetFav.known, L.greetFav.grace] : undefined }, o); };
+  // 舊版的話（招呼、見聞）照留，o.add 接在後面；o.warm 有給就換掉舊的熟人話（第 36 批，人設在 xsb_talk.js）
+  const old = (id, temper, o) => { const seat = D.SEATS[D.SEAT_OF[id]], L = LORE[id], { add, ...r } = o;
+    return Object.assign({ id, n: D.NPCS[id].name, role: seat.title, job: seat.smell, temper, lines: L.greet.concat(L.chat).map(npName).concat(add || []),
+      warm: L.greetFav ? [L.greetFav.known, L.greetFav.grace] : undefined }, r); };
   const folk = (id, role, job, sex, temper, o) => Object.assign({ id, n: NPC_GEN.nameOf(id, job, sex), role, job, temper, lines: NPC_GEN.folkLines(job, temper) }, o);
   const SOLDIER = (skin, o) => Object.assign({ head: 'helmet', hair: '#333', body: 'armor', cloth: '#3e4654', skin }, o);
   const L = (lvl, per, o) => Object.assign({ lvl, per, map: 'guandao' }, o);
   const guard = (id, sex, temper, skin, o) => folk(id, '守關兵', 'soldier', sex, temper, L(9, 5, Object.assign({ look: SOLDIER(skin), guard: 1, brave: 1 }, o)));
   return [
     // 驛站
-    old('np_zhang', 'frank', L(2, 4, { look: { head: 'bald', hair: '#9a948a', skin: 1, body: 'apron', cloth: '#6a5a44' }, pos: [71, 34], bed: [73, 31], sleep: [21, 5], sched: [[5, 71, 34, 1]], tea: 1 })),
-    old('np_ma', 'stingy', L(4, 5, { look: { head: 'hat', hair: '#3a3028', skin: 2, body: 'tunic', cloth: '#2f4a7a', hat: '#a8955c', pants: '#3a3540' }, pos: [73, 42], bed: [74, 44], sleep: [22, 6], sched: [[6, 73, 42, 1]], shop: 'yz_peddler', brave: 1 })),
-    folk('yz_ref1', '逃難的人', 'drifter', 'm', 'timid', L(2, 3, { look: { head: 'short', hair: '#3a3028', skin: 2, body: 'tunic', cloth: '#5a5048', pants: '#3a3540' }, pos: [64, 48], bed: [63, 46], sleep: [20, 5], sched: [[5, 65, 49, 3], [11, 68, 41, 2], [15, 65, 51, 2]] })),
-    folk('yz_ref2', '逃難的人', 'herb', 'f', 'mild', L(1, 3, { look: { head: 'bun', hair: '#2a2420', skin: 1, body: 'dress', cloth: '#6a5a4a' }, pos: [67, 51], bed: [68, 46], sleep: [20, 5], sched: [[6, 67, 52, 2]] })),
+    old('np_zhang', 'frank', L(2, 4, { look: { head: 'bald', hair: '#9a948a', skin: 1, body: 'apron', cloth: '#6a5a44' }, pos: [71, 34], bed: [73, 31], sleep: [21, 5], sched: [[5, 71, 34, 1]], tea: 1, add: ['鞋底是紅泥，北郊下來的吧？', '鹽一斤漲到九文了，你背的不是鹽吧？'], warm: ['老規矩，粗茶一碗。', '恩公來了，茶我泡新的。', '坐裡邊。這壺不收錢，聽我說兩句。'] })),
+    old('np_ma', 'stingy', L(4, 5, { look: { head: 'hat', hair: '#3a3028', skin: 2, body: 'tunic', cloth: '#2f4a7a', hat: '#a8955c', pants: '#3a3540' }, pos: [73, 42], bed: [74, 44], sleep: [22, 6], sched: [[6, 73, 42, 1]], shop: 'yz_peddler', brave: 1, add: ['駝背張那茶兌了三回水，您可別在那歇。', '賈掌櫃坐著賺，我跑斷腿賺。您說該跟誰買？'], warm: ['熟人了，不說虛的，這件進價三兩。', '好貨我先藏著，留給您。', '這位爺……算了，叫您一聲兄弟。'] })),
+    folk('yz_ref1', '逃難的人', 'drifter', 'm', 'timid', L(2, 3, { look: { head: 'short', hair: '#3a3028', skin: 2, body: 'tunic', cloth: '#5a5048', pants: '#3a3540' }, pos: [64, 48], bed: [63, 46], sleep: [20, 5], sched: [[5, 65, 49, 3], [11, 68, 41, 2], [15, 65, 51, 2]], lines: ['我、我就撿點破爛，不偷的。', '喬嫂的男人？我、我好像見過，好像。', '驛站的餿飯，駝背張讓我倒，我就吃。', '官道南邊那條溝，夜裡有人哭。'], warm: ['你給過我餅。我、我記得。', '這個給你，河邊撿的，亮亮的。'] })),
+    folk('yz_ref2', '逃難的人', 'herb', 'f', 'mild', L(1, 3, { look: { head: 'bun', hair: '#2a2420', skin: 1, body: 'dress', cloth: '#6a5a4a' }, pos: [67, 51], bed: [68, 46], sleep: [20, 5], sched: [[6, 67, 52, 2]], lines: ['河谷那邊有薰草，聞著像蘼蕪。苦參收。', '一簍止血草，換兩頓飯。', '我男人在南邊挖井，說好秋天來接。', '別往廢烽台那邊採，逃兵在底下。'], warm: ['今天採多了，分你一把。', '採藥的好地方，我只告訴你。'] })),
     // 渡陰關六位：店主、酒保、郎中、守關老卒、軍械匠、百夫長
-    old('np_jia', 'stingy', L(4, 6, { look: { head: 'beard', hair: '#4a4038', skin: 0, body: 'robe', cloth: '#2f4a7a', trim: '#d9b45a' }, pos: [18, 32], bed: [22, 31], sleep: [22, 6], sched: [[6, 18, 32, 1]], shop: 'dy_market' })),
-    old('np_ge', 'frank', L(3, 5, { look: { head: 'bald', hair: '#888', skin: 2, body: 'apron', cloth: '#7a5a3a' }, pos: [26, 21], sched: [[0, 26, 21, 1]], shop: 'dy_inn', inn: 1 })),
-    old('np_kushen', 'mild', L(3, 4, { look: { head: 'hood', hair: '#555', skin: 3, body: 'robe', cloth: '#5d6a3a', trim: '#3f4a2a' }, pos: [27, 33], bed: [9, 25], sleep: [21, 6], sched: [[6, 27, 33, 0], [20, 10, 27, 1]], shop: 'dy_apoth' })),
-    old('np_ding', 'quiet', L(7, 6, { look: SOLDIER(1, { head: 'beard', hair: '#bbb', cloth: '#4a4a3a' }), pos: [10, 33], sched: [[0, 10, 33, 1]], tower: 1, brave: 1 })),
-    old('np_yan', 'hot', L(8, 3, { look: { head: 'long', hair: '#2a2420', skin: 2, body: 'apron', cloth: '#4a3a32' }, pos: [14, 44], bed: [18, 46], sleep: [22, 5], sched: [[5, 14, 44, 1]], shop: 'dy_smith', brave: 1 })),
-    old('np_han', 'alert', L(9, 5, { look: SOLDIER(0, { head: 'short', body: 'armor', cloth: '#8a3a2a' }), pos: [26, 44], bed: [29, 42], sleep: [22, 6], sched: [[6, 28, 38, 3], [8, 26, 44, 1], [17, 30, 38, 3]], brave: 1 })),
-    old('np_refugee', 'timid', L(1, 3, { look: { head: 'bun', hair: '#4a4038', skin: 1, body: 'dress', cloth: '#5a4a3a' }, pos: [10, 27], bed: [11, 25], sleep: [21, 5], sched: [[5, 10, 27, 2], [9, 30, 38, 2], [13, 10, 27, 2]] })),
+    old('np_jia', 'stingy', L(4, 6, { look: { head: 'beard', hair: '#4a4038', skin: 0, body: 'robe', cloth: '#2f4a7a', trim: '#d9b45a' }, pos: [18, 32], bed: [22, 31], sleep: [22, 6], sched: [[6, 18, 32, 1]], shop: 'dy_market', add: ['鎮西總號又來要帳。帳是清的，路不好走。', '老葛的酒？敝號帳上沒有這一項。'], warm: ['自家人，這件不入帳，價錢您說。', '貴客來了，後頭有新到的，先給您看。', '敝號記著您。這話不是客套。'] })),
+    old('np_ge', 'frank', L(3, 5, { look: { head: 'bald', hair: '#888', skin: 2, body: 'apron', cloth: '#7a5a3a' }, pos: [26, 21], sched: [[0, 26, 21, 1]], shop: 'dy_inn', inn: 1, add: ['丁老七那壺我留著。別碰。', '喬嫂那半碗粥，是我放的。別說出去。'], warm: ['老樣子？', '恩公的碗，我單獨洗。坐。', '想知道哪條路好走？坐下，酒錢免了。'] })),
+    old('np_kushen', 'mild', L(3, 4, { look: { head: 'hood', hair: '#555', skin: 3, body: 'robe', cloth: '#5d6a3a', trim: '#3f4a2a' }, pos: [27, 33], bed: [9, 25], sleep: [21, 6], sched: [[6, 27, 33, 0], [20, 10, 27, 1]], shop: 'dy_apoth', add: ['溫姑嫌我只記不治。總得有人記。', '你身上有薰草味，河谷採的？我收。'], warm: ['哦，是你。坐，等我寫完這一行。', '恩公。這一行我不寫了，你先說。', '我本子上有一頁是你，別怕，是好的。'] })),
+    old('np_ding', 'quiet', L(7, 6, { look: SOLDIER(1, { head: 'beard', hair: '#bbb', cloth: '#4a4a3a' }), pos: [10, 33], sched: [[0, 10, 33, 1]], tower: 1, brave: 1, add: ['捐輸按例，一磚三兩。修完這面，三年。', '韓百夫長年輕。那一夜他不在。'], warm: ['又是你。上來吧，扶好。', '恩公。城樓上風大，這邊背風。', '十二個。天清，我指給你看落在哪。'] })),
+    old('np_yan', 'hot', L(8, 3, { look: { head: 'long', hair: '#2a2420', skin: 2, body: 'apron', cloth: '#4a3a32' }, pos: [14, 44], bed: [18, 46], sleep: [22, 5], sched: [[5, 14, 44, 1]], shop: 'dy_smith', brave: 1, add: ['奚磚三座爐，燒不透一塊好鐵。別拿來比。', '火候差一口氣，刀就脆一分。記住。'], warm: ['你那把刀該磨了，拿來。', '恩公的活，我先做。說吧。', '放下，明早來拿。錢下回再說。'] })),
+    old('np_han', 'alert', L(9, 5, { look: SOLDIER(0, { head: 'short', body: 'armor', cloth: '#8a3a2a' }), pos: [26, 44], bed: [29, 42], sleep: [22, 6], sched: [[6, 28, 38, 3], [8, 26, 44, 1], [17, 30, 38, 3]], brave: 1, add: ['霍青收錢教人，我收命。你挑一個。', '營外那排，第三個是我帶出去的。'], warm: ['站得比上回直。說吧，什麼事。', '你那份戰果，我記在冊子上了。', '軍糧分你一份。別聲張。'] })),
+    old('np_refugee', 'timid', L(1, 3, { n: '喬杏', look: { head: 'bun', hair: '#4a4038', skin: 1, body: 'dress', cloth: '#5a4a3a' }, pos: [10, 27], bed: [11, 25], sleep: [21, 5], sched: [[5, 10, 27, 2], [9, 30, 38, 2], [13, 10, 27, 2]], add: ['阿根說他見過藍布衫。阿根什麼都說見過。', '老葛嘴兇，粥是熱的。'], warm: ['你還記得幫我看？我給你補補袖子吧。', '今天我不問了。你坐，歇會兒。', '他要是回來，我第一個告訴你。'] })),
     // 守關兵：東門兩名站崗（作息一筆＝城門）；營房兩名看牢（作息寫兩筆，不算城門）；夜巡兩名帶提燈；關樓一名哨兵
-    guard('dy_g1', 'm', 'alert', 0, { pos: [37, 37], sched: [[0, 37, 37, 0]] }),
-    guard('dy_g2', 'm', 'hot', 2, { pos: [37, 40], sched: [[0, 37, 40, 0]] }),
-    guard('dy_g3', 'm', 'quiet', 1, { pos: [18, 24], sched: [[0, 18, 24, 1], [12, 18, 24, 1]] }),
-    guard('dy_g4', 'f', 'alert', 3, { pos: [20, 24], sched: [[0, 20, 24, 1], [12, 20, 24, 1]] }),
-    guard('dy_p1', 'm', 'frank', 1, { pos: [25, 38], bed: [18, 20], sleep: [7, 19], lantern: 1, sched: [[19, 30, 38, 5], [22, 18, 50, 5], [1, 30, 28, 4], [4, 20, 38, 6]] }),
-    guard('dy_p2', 'm', 'alert', 2, { pos: [20, 50], bed: [19, 20], sleep: [7, 19], lantern: 1, sched: [[19, 15, 50, 5], [22, 30, 28, 4], [1, 20, 38, 6], [4, 22, 58, 5]] }),
-    guard('dy_sentry', 'm', 'quiet', 0, { pos: [9, 32], sched: [[0, 9, 32, 0], [12, 9, 32, 0]] }),
+    guard('dy_g1', 'm', 'alert', 0, { pos: [37, 37], sched: [[0, 37, 37, 0]], lines: ['路引拿出來。沒有就等著。', '上頭說了，入夜不放人。', '擔子裡是什麼？按例要看。'] }),
+    guard('dy_g2', 'm', 'hot', 2, { pos: [37, 40], sched: [[0, 37, 40, 0]], lines: ['排隊！說了排隊！', '不歸我管，找上頭去。', '關稅？那是白虎的事，我們只看路引。'] }),
+    guard('dy_g3', 'm', 'quiet', 1, { pos: [18, 24], sched: [[0, 18, 24, 1], [12, 18, 24, 1]], lines: ['牢裡的別搭話。', '嗯。關著三個。', '……鑰匙不在我這兒。'] }),
+    guard('dy_g4', 'f', 'alert', 3, { pos: [20, 24], sched: [[0, 20, 24, 1], [12, 20, 24, 1]], lines: ['探監？等明早會客的時辰。', '送牢飯的不許帶刀。', '他說他冤。每個都說。'] }),
+    guard('dy_p1', 'm', 'frank', 1, { pos: [25, 38], bed: [18, 20], sleep: [7, 19], lantern: 1, sched: [[19, 30, 38, 5], [22, 18, 50, 5], [1, 30, 28, 4], [4, 20, 38, 6]], lines: ['夜裡別往後巷鑽，鬼市的人不認人。', '提燈借你照照，前頭有坑。', '巡完這圈，老葛那兒喝一碗。'] }),
+    guard('dy_p2', 'm', 'alert', 2, { pos: [20, 50], bed: [19, 20], sleep: [7, 19], lantern: 1, sched: [[19, 15, 50, 5], [22, 30, 28, 4], [1, 20, 38, 6], [4, 22, 58, 5]], lines: ['誰？站住，臉轉過來。', '後巷那幾個攤，上頭說不歸我們管。', '天亮前最容易出事。'] }),
+    guard('dy_sentry', 'm', 'quiet', 0, { pos: [9, 32], sched: [[0, 9, 32, 0], [12, 9, 32, 0]], lines: ['關外沒動靜。', '丁老七在樓上。別吵他。', '霧近了半里。'] }),
     // 街上的人：下了哨的兵、兩個小販、跑腿的；夜裡大多回去睡（留一個在酒肆）
-    folk('dy_s1', '下哨的兵', 'soldier', 'm', 'frank', L(6, 4, { look: SOLDIER(2, { head: 'short' }), pos: [30, 39], bed: [20, 20], sleep: [22, 6], sched: [[6, 30, 39, 4], [12, 27, 28, 3], [17, 29, 24, 2]], brave: 1 })),
-    folk('dy_s2', '下哨的兵', 'soldier', 'm', 'hot', L(6, 4, { look: SOLDIER(0, { head: 'short' }), pos: [27, 24], bed: [21, 20], sleep: [4, 12], sched: [[12, 33, 33, 3], [17, 27, 24, 2]], brave: 1 })),
-    folk('dy_v1', '賣餅的', 'trader', 'f', 'mild', L(2, 4, { look: { head: 'bun', hair: '#2e2a28', skin: 0, body: 'apron', cloth: '#a8683f' }, pos: [24, 39], bed: [9, 21], sleep: [20, 6], sched: [[6, 24, 39, 1]] })),
-    folk('dy_v2', '賣柴的', 'trader', 'm', 'stingy', L(3, 3, { look: { head: 'hat', hair: '#333', skin: 2, body: 'tunic', cloth: '#5a6a4a', hat: '#8a7a52' }, pos: [33, 50], bed: [11, 21], sleep: [20, 6], sched: [[6, 33, 50, 1]] })),
-    folk('dy_run', '跑腿的', 'kid', 'm', 'frank', L(2, 3, { look: { head: 'short', hair: '#222', skin: 1, body: 'tunic', cloth: '#6a5a3a', pants: '#3a3540' }, pos: [20, 28], bed: [22, 20], sleep: [21, 5], lively: 1, sched: [[5, 20, 28, 8], [10, 22, 50, 8], [15, 30, 38, 6]] }))
+    folk('dy_s1', '下哨的兵', 'soldier', 'm', 'frank', L(6, 4, { look: SOLDIER(2, { head: 'short' }), pos: [30, 39], bed: [20, 20], sleep: [22, 6], sched: [[6, 30, 39, 4], [12, 27, 28, 3], [17, 29, 24, 2]], brave: 1, lines: ['下哨了！走，老葛那兒去。', '站了六個時辰，腿是別人的。', '餉晚了三天，上頭說路上耽擱。'] })),
+    folk('dy_s2', '下哨的兵', 'soldier', 'm', 'hot', L(6, 4, { look: SOLDIER(0, { head: 'short' }), pos: [27, 24], bed: [21, 20], sleep: [4, 12], sched: [[12, 33, 33, 3], [17, 27, 24, 2]], brave: 1, lines: ['別擋道，我要睡覺。', '又是夜哨。輪了三回了。', '嚴鐵娘修的槍，比我爹還靠得住。'] })),
+    folk('dy_v1', '賣餅的', 'trader', 'f', 'mild', L(2, 4, { look: { head: 'bun', hair: '#2e2a28', skin: 0, body: 'apron', cloth: '#a8683f' }, pos: [24, 39], bed: [9, 21], sleep: [20, 6], sched: [[6, 24, 39, 1]], lines: ['鹽餅一文兩個，過關的都要。', '閔車轍的柴又漲了，我的餅可不能漲。', '天亮前烙一百個，晌午就沒了。', '當兵的賒帳，我記在牆上。'], warm: ['熱的，剛出鍋。拿著，不收錢。', '留了兩個鹽多的給你。'] })),
+    folk('dy_v2', '賣柴的', 'trader', 'm', 'stingy', L(3, 3, { look: { head: 'hat', hair: '#333', skin: 2, body: 'tunic', cloth: '#5a6a4a', hat: '#8a7a52' }, pos: [33, 50], bed: [11, 21], sleep: [20, 6], sched: [[6, 33, 50, 1]], lines: ['一捆三文。山上砍的不要力氣？', '廖家烙餅的嫌我柴貴，她不買試試。', '封山那年，一捆賣到十文。', '濕柴？曬兩天就乾了。'], warm: ['挑捆乾的給你。別說是我挑的。', '多給你一根。就一根。'] })),
+    folk('dy_run', '跑腿的', 'kid', 'm', 'frank', L(2, 3, { look: { head: 'short', hair: '#222', skin: 1, body: 'tunic', cloth: '#6a5a3a', pants: '#3a3540' }, pos: [20, 28], bed: [22, 20], sleep: [21, 5], lively: 1, sched: [[5, 20, 28, 8], [10, 22, 50, 8], [15, 30, 38, 6]], lines: ['我替老葛跑腿，一趟一文！', '鬼市的人說話只說半句，好怪。', '丁爺爺樓上看得到霧！', '我以後要當驛丞，騎馬跑。'] }))
   ];
 })();
 // 乘黃車與驛丞（四站各一位：灰窯南門外、官道驛站、渡陰關東門外在灰窯原與官道，鎮西東口關外在鎮西城；驛站的院子、馬廄在 mount.js stationPlace）
@@ -100,9 +101,16 @@ const COACH_ORDER = ['hy', 'yz', 'dy', 'zx'];   // 官道上由東往西，鎮�
 const COACH_LEGS = { 'hy-yz': [6, 1], 'yz-dy': [6, 1], 'hy-dy': [10, 2], 'dy-zx': [14, 3], 'yz-zx': [18, 4], 'hy-zx': [22, 5] };
 const COACH_FARE = {}; for (const k in COACH_LEGS) COACH_FARE[k] = COACH_LEGS[k][0];
 const COACH_HOURS = [7, 17];   // 發車：07:00 到 17:00（含）
+// 四站驛丞各說各的（第 36 批）：灰窯那站照舊；官道、渡陰兩站互相嫌對方誤點；鎮西那站跟驛丞牛錨泊分管車與馬
+const COACH_LINES = {
+  hy: ['乘黃車，官道上一站六兩；往鎮西遠，貴些。上車就睡，醒了就到。', '颶風、紅霧潮的日子不跑車，馬不肯走。', '吃官司的人我們不載，別為難我。', '馬廄裡的馬是驛站的，要騎自己買一匹。', '城裡不許騎馬，馬拴在外頭的樁上，丟不了。'],
+  yz: ['乘黃車，一站六兩。往鎮西遠，貴些。', '颶風、紅霧潮的日子不跑，馬不肯走。', '吃官司的不載，別為難我。', '渡陰那頭的阿稻，又說是我誤點。'],
+  dy: ['到鎮西三個時辰，十四兩。坐穩了。', '城裡不許騎馬，拴外頭樁上，丟不了。', '颶風、紅霧潮不跑。馬比人懂。', '尚阿發那頭老誤點，賴到我身上。'],
+  zx: ['回渡陰十四兩，三個時辰。', '城裡規矩多，馬拴外頭，別牽進城門。', '颶風、紅霧潮不跑車。', '驛丞只管換馬，車歸我們乘黃管。']
+};
 GD_NPCS.push(...COACH_ORDER.map((s, i) => { const c = COACH_STOPS[s]; return { id: 'coach_' + s, n: NPC_GEN.nameOf('coach_' + s, 'drifter', 'm'), role: '驛丞', job: 'drifter', temper: 'frank', lvl: 4, per: 4,
   look: { head: 'hat', hair: '#3a3028', skin: i, body: 'tunic', cloth: '#a87a2a', hat: '#e0b040', pants: '#3a3540' }, pos: c.drv, sched: [[0, c.drv[0], c.drv[1], 0]], coach: s, map: c.map,
-  lines: ['乘黃車，官道上一站六兩；往鎮西遠，貴些。上車就睡，醒了就到。', '颶風、紅霧潮的日子不跑車，馬不肯走。', '吃官司的人我們不載，別為難我。', '馬廄裡的馬是驛站的，要騎自己買一匹。', '城裡不許騎馬，馬拴在外頭的樁上，丟不了。'] }; }));
+  lines: COACH_LINES[s] || COACH_LINES.hy }; }));
 for (const d of GD_NPCS) { DEF[d.id] = d; AFF_GIFT[d.id] = d.shop ? [SHOPS[d.shop].stock[0][0], 1] : GIFT_JOB[d.job] || GIFT_JOB.drifter; }
 
 /* ---------- 驛站茶攤（第二版自訂：粗茶 2 兩、長凳小睡 2 兩兩個時辰；05–20 照舊版茶攤的營業時段） ---------- */

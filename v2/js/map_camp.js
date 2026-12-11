@@ -107,8 +107,9 @@ const MIL_RED = '#7a3a2a';
 const MIL_NPCS = (function () {
   const D = SHL_DATA, LORE = SHL_LORE.NPC, npName = (s) => s.replace(/\{np:(\w+)\}/g, (_, k) => (D.NPCS[k] || { name: '' }).name);
   const L = (lvl, per, o) => Object.assign({ lvl, per, map: 'guandao', camp: 1, brave: 1 }, o);
-  const old = (id, temper, o) => { const seat = D.SEATS[D.SEAT_OF[id]], T = LORE[id];
-    return Object.assign({ id, n: D.NPCS[id].name, role: seat.title, job: 'soldier', temper, lines: T.greet.concat(T.chat).map(npName) }, o); };
+  // 舊版的話照留，o.add 接在後面（第 36 批，人設在 xsb_talk.js）
+  const old = (id, temper, o) => { const seat = D.SEATS[D.SEAT_OF[id]], T = LORE[id], { add, ...r } = o;
+    return Object.assign({ id, n: D.NPCS[id].name, role: seat.title, job: 'soldier', temper, lines: T.greet.concat(T.chat).map(npName).concat(add || []) }, r); };
   const folk = (id, role, temper, o) => Object.assign({ id, n: NPC_GEN.nameOf(id, 'soldier', 'm'), role, job: 'soldier', temper, lines: NPC_GEN.folkLines('soldier', temper) }, o);
   const SOLD = (skin, o) => Object.assign({ head: 'helmet', hair: '#333', body: 'armor', cloth: MIL_RED, skin }, o);
   // 兵的一天：06 列隊、07 操練、08 排隊打飯、09 操練、12 校場上歇、13 操練、17 坐長桌、18 打飯、19 營裡走走、21–05 營房睡
@@ -118,21 +119,41 @@ const MIL_NPCS = (function () {
   const BED = [[62, 19], [62, 20], [62, 21], [62, 22], [66, 19], [66, 20], [66, 21]];
   const day = (i) => [[6, ...CAMP_FORM[i], 0], [7, ...DR[i], i === 6 ? 1 : 0], [8, ...Q[i], 0], [9, ...DR[i], i === 6 ? 1 : 0], [12, 73, 14, 4], [13, ...DR[i], i === 6 ? 1 : 0], [17, ...SEAT[i], i === 6 ? 1 : 0], [18, ...Q[i], 0], [19, 74, 21, 3]];
   const tm = ['alert', 'hot', 'frank', 'quiet', 'alert', 'frank'];
+  // 兵卒各說各的：家書、餉、輪換、下一仗（第 36 批）
+  const PXL = {
+    px_s1: ['營門口站住。來找誰？', '看見那排墳沒有？少看。', '下一仗在哪，上頭還沒說。'],
+    px_s2: ['再操一輪，我把木樁劈了。', '北郊來的。地乾了，只好來吃糧。', '別問餉。問了也沒有。'],
+    px_s3: ['家書是小滿念的。我娘說豬生了。', '輪換還有四十天，我數著。', '伙頭今天有肉，信我。'],
+    px_s4: ['……排隊。', '刀磨了。', '芮家的。北郊鹽井村。'],
+    px_s5: ['轅門外不許逗留。', '教頭說防住再打。我防住了。', '夜裡數三遍箭，少一支要寫條子。'],
+    px_s6: ['你也來入營？吃得飽，睡不好。', '營裡的鹽是驛站買的，九文一斤。', '我寄回家的餉，夠買一頭驢了。'],
+    px_s7: ['夜裡我站轅門。', '白天睡。別吵。', '燈油省著用。'],
+    px_s8: ['口令？……你不是營裡的，走遠點。', '夜裡霧會往這邊挪。', '有東西在叫，別應。'],
+    px_t1: ['望樓上看得到廢烽台。今晚有火。', '西邊霧牆，比昨天近。', '下面的，別靠著望樓腳。'],
+    px_t2: ['河谷有人影。是採藥的，算了。', '一個時辰換一班。我還差半個。', '風往東吹，聞得到關市的餅香。'],
+    px_t3: ['白虎的車隊過去了，三輛。', '看到了就敲鑼，沒看到就站著。', '冷。望樓上沒遮。'],
+    px_t4: ['我眼睛好，所以在這。', '十里亭今天冒煙，有人煮粥。', '看久了，霧好像在動。']
+  };
   const out = [];
-  for (let i = 0; i < 6; i++) out.push(folk('px_s' + (i + 1), '破曉兵卒', tm[i], L(6, 4, { look: SOLD(i % 4), pos: CAMP_FORM[i], bed: BED[i], sleep: [21, 5], sched: day(i), drill: DR[i] })));
-  out.push(old('np_recruit', 'timid', L(3, 3, { look: SOLD(1, { head: 'short', hair: '#3a3028' }), pos: CAMP_FORM[6], bed: BED[6], sleep: [21, 5], sched: day(6), drill: DR[6] })));
+  for (let i = 0; i < 6; i++) out.push(folk('px_s' + (i + 1), '破曉兵卒', tm[i], L(6, 4, { look: SOLD(i % 4), pos: CAMP_FORM[i], bed: BED[i], sleep: [21, 5], sched: day(i), drill: DR[i], lines: PXL['px_s' + (i + 1)] })));
+  out.push(old('np_recruit', 'timid', L(3, 3, { n: '范栓', warm: ['你、你也覺得我不是膽小吧？', '今天霍教頭誇我了。一句。'], look: SOLD(1, { head: 'short', hair: '#3a3028' }), pos: CAMP_FORM[6], bed: BED[6], sleep: [21, 5], sched: day(6), drill: DR[6] })));
   // 守夜的兩個：夜裡站轅門外，白天睡（借 s1、s2 的鋪）
   for (const [i, px] of [[7, 73], [8, 76]]) out.push(folk('px_s' + i, '破曉兵卒', i === 7 ? 'quiet' : 'alert', L(6, 6, { look: SOLD(i - 5), pos: CAMP_FORM[i], bed: BED[i - 7], sleep: [9, 17], lantern: 1,
-    sched: [[6, ...CAMP_FORM[i], 0], [7, 73, 14, 3], [8, ...Q[i], 0], [17, 74, 21, 3], [18, ...Q[i], 0], [19, 74, 21, 3], [21, px, 27, 0]] })));
-  CAMP_TOWERS.forEach(([x, y], i) => out.push(folk('px_t' + (i + 1), '望樓哨兵', 'alert', L(6, 7, { look: SOLD((i + 2) % 4), pos: [x, y], sched: [[0, x, y, 0]] }))));
-  out.push(folk('px_bai', '破曉營百夫長', 'alert', L(12, 6, { look: SOLD(2, { head: 'beard', hair: '#4a4038', trim: '#d9b45a' }), pos: [74, 9], sched: [[0, 74, 9, 0], [9, 74, 13, 4], [17, 74, 9, 1]], bai: 1 })));
-  out.push(old('np_huo', 'hot', L(11, 5, { look: SOLD(0, { head: 'beard', hair: '#2a2420' }), pos: [67, 13], sched: [[0, 67, 13, 2]], drillMaster: 1 })));
-  out.push(old('np_suanpan', 'stingy', L(4, 6, { look: { head: 'hat', hair: '#3a3028', skin: 1, body: 'robe', cloth: '#5a3a2a', trim: '#a8482a', hat: '#4a3322' }, pos: [84, 21], sched: [[0, 84, 21, 0]], shop: 'px_quarter', quarter: 1 })));
-  out.push(old('np_wen', 'mild', L(5, 6, { look: { head: 'bun', hair: '#4a4038', skin: 0, body: 'robe', cloth: '#d8ccb0', trim: '#a8482a' }, pos: [85, 14], sched: [[0, 85, 14, 1]], medic: 1 })));
+    sched: [[6, ...CAMP_FORM[i], 0], [7, 73, 14, 3], [8, ...Q[i], 0], [17, 74, 21, 3], [18, ...Q[i], 0], [19, 74, 21, 3], [21, px, 27, 0]], lines: PXL['px_s' + i] })));
+  CAMP_TOWERS.forEach(([x, y], i) => out.push(folk('px_t' + (i + 1), '望樓哨兵', 'alert', L(6, 7, { look: SOLD((i + 2) % 4), pos: [x, y], sched: [[0, x, y, 0]], lines: PXL['px_t' + (i + 1)] }))));
+  out.push(folk('px_bai', '破曉營百夫長', 'alert', L(12, 6, { look: SOLD(2, { head: 'beard', hair: '#4a4038', trim: '#d9b45a' }), pos: [74, 9], sched: [[0, 74, 9, 0], [9, 74, 13, 4], [17, 74, 9, 1]], bai: 1,
+    lines: ['點卯不到，名字畫圈。', '營裡三百人，我記得每一張臉。', '韓厲在關上招人，我在這兒養人。', '祭旗那天，旗得我扛。'], warm: ['你點卯從沒遲過。好。', '你的名字，我沒畫過圈。'] })));
+  out.push(old('np_huo', 'hot', L(11, 5, { look: SOLD(0, { head: 'beard', hair: '#2a2420' }), pos: [67, 13], sched: [[0, 67, 13, 2]], drillMaster: 1,
+    add: ['范栓那小子手抖，可他每天第一個到。', '韓厲要兵，我要活兵。不一樣。'], warm: ['握刀的手對了。練到不用想。', '今天不收錢，陪我練一輪。', '活著回來。我就這一個要求。'] })));
+  out.push(old('np_suanpan', 'stingy', L(4, 6, { look: { head: 'hat', hair: '#3a3028', skin: 1, body: 'robe', cloth: '#5a3a2a', trim: '#a8482a', hat: '#4a3322' }, pos: [84, 21], sched: [[0, 84, 21, 0]], shop: 'px_quarter', quarter: 1,
+    add: ['姚纓又多舀一勺肉。一勺二兩，我記著。', '帳上欠天星四百七十兩。睡不著就數這個。'], warm: ['多算你一文。別說出去，一文也是錢。', '你的餉我先撥了，帳晚上補。', '坐。這筆帳你幫我看看，我眼花了。'] })));
+  out.push(old('np_wen', 'mild', L(5, 6, { look: { head: 'bun', hair: '#4a4038', skin: 0, body: 'robe', cloth: '#d8ccb0', trim: '#a8482a' }, pos: [85, 14], sched: [[0, 85, 14, 1]], medic: 1,
+    add: ['苦參又來抄我的病例。抄吧，總比沒人看強。', '老褚那條腿，我保了三回了。'], warm: ['你的指甲乾淨，好。坐下喝口水。', '我留了一包藥，給你的。', '下回出霧，先來我這兒。'] })));
   out.push(folk('px_cook', '伙頭', 'frank', L(5, 4, { n: NPC_GEN.nameOf('px_cook', 'soldier', 'm'), look: { head: 'bald', hair: '#888', skin: 2, body: 'apron', cloth: '#c8b898' }, pos: [69, 19], sched: [[0, 69, 19, 0]], cook: 1,
-    lines: ['「吃飯排隊！插隊的沒肉。」', '「鍋裡是糙米和豆子，愛吃不吃。」', '「八點、十八點，鍋蓋一掀就開飯。」'] })));
-  out.push(old('np_xiaoman', 'frank', L(2, 5, { look: SOLD(1, { head: 'short', hair: '#222', body: 'tunic', cloth: '#a8482a', pants: '#3a3540' }), pos: [77, 24], sched: [[0, 77, 24, 1]], runner: 1 })));
-  out.push(old('np_wounded', 'quiet', L(4, 3, { look: SOLD(3, { head: 'short', hair: '#3a3028', body: 'tunic', cloth: '#d8ccb0' }), pos: [87, 16], bed: [87, 16], sleep: [20, 9], sched: [[0, 87, 16, 0]] })));
+    lines: ['「吃飯排隊！插隊的沒肉。」', '「鍋裡是糙米和豆子，愛吃不吃。」', '「八點、十八點，鍋蓋一掀就開飯。」', '算盤又來數我的肉了。數吧，少不了。', '炒麵一包兩文，出營的都揣兩包。'],
+    warm: ['給你留了鍋巴。', '多舀你一勺。別跟算盤說。'] })));
+  out.push(old('np_xiaoman', 'frank', L(2, 5, { look: SOLD(1, { head: 'short', hair: '#222', body: 'tunic', cloth: '#a8482a', pants: '#3a3540' }), pos: [77, 24], sched: [[0, 77, 24, 1]], runner: 1, warm: ['你要送信？我跑得比騾車快！', '我爹的名字，你要聽嗎？'] })));
+  out.push(old('np_wounded', 'quiet', L(4, 3, { look: SOLD(3, { head: 'short', hair: '#3a3028', body: 'tunic', cloth: '#d8ccb0' }), pos: [87, 16], bed: [87, 16], sleep: [20, 9], sched: [[0, 87, 16, 0]], n: '褚三川', warm: ['你又來了。坐，水在那邊。', '腿好些了。溫姑說的。'] })));
   return out;
 })();
 for (const d of MIL_NPCS) { DEF[d.id] = d; AFF_GIFT[d.id] = GIFT_JOB.soldier || GIFT_JOB.drifter; }
