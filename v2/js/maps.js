@@ -9,7 +9,7 @@
 /* V2-CA 有鎮的圖帶 town：{ id 鎮代號（SHL_DATA.PLACES）, name, rect 外框（含柵）, gates 城門的格, jail { pos 牢裡站哪、b 牢房在哪棟（BLD 代號）、evid 證物箱的格 },
  * inn { pos 客房門內、bed 客房床 }, where(x, y) 鎮內的小地名 }。律法（目擊、追捕、坐牢）跟著現在這張圖的鎮；通緝（P.law）兩鎮共用。 */
 const MAPS = { wild: { build: buildWorld, out: 1, name: '灰窯原', areas: AREAS, lairs: LAIRS, layout: LAYOUT,
-  town: { id: 'huiyao', name: TOWN_NAME, rect: TOWN, gates: [[GATE_X, TOWN[3]], [GATE_X + 1, TOWN[3]]], jail: { pos: JAIL_POS, b: 'hy_board', evid: EVID_KEY }, inn: { pos: ROOM_POS, bed: ROOM_BED } },
+  town: { id: 'huiyao', name: TOWN_NAME, rect: TOWN, ext: TOWN_EXT, gates: [[GATE_X, TOWN[3]], [GATE_X + 1, TOWN[3]]], jail: { pos: JAIL_POS, b: 'hy_board', evid: EVID_KEY }, inn: { pos: ROOM_POS, bed: ROOM_BED } },
   exits: [{ to: 'fuzhao', x: 97, y: 79, hours: 2 }, { to: 'guandao', x: 0, y: 38, hours: 1 }] } };   // dun.js 登記 guyao1、guyao2：{ build, init, name }；map_fuzhao.js 登記 fuzhao；map_guandao.js 登記 guandao
 const MAP_KEYS = ['ents', 'cont', 'gitems', 'doors', 'fires', 'seen', 'nodes', 'trk', 'tarp', 'plants'];   // plants：採過的格子（V2-KE 起每張圖各一份）
 let CUR_MAP = 'wild';   // 地圖陣列現在是哪一張（start 先 buildWorld）

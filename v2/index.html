@@ -142,6 +142,14 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 /* 下方技能欄（panel_bar.js）：八格＋防禦、待機；在 #status 那一組的中間 */
 #skills { position: relative; display: flex; gap: 4px; }
+/* 佈置那一排（home_furn.js）：佈置時換掉技能列，最左舒適級別、兩頁、一格一樣家具（共用 .gc 格子） */
+#hmbar { grid-column: 2; position: relative; display: flex; align-items: center; gap: 3px; pointer-events: auto; } #hmbar[hidden] { display: none; }
+#hmbar .hm-lv { display: grid; place-items: center; width: 46px; height: 44px; background: color-mix(in srgb, var(--panel) 94%, transparent); border: 2px solid #070b0e; font: 10.5px/1.1 var(--f-ui); color: var(--muted); }
+#hmbar .hm-lv b { font-size: 13px; color: #ffd27a; } #hmbar .hm-lv i { font-style: normal; }
+#hmbar .hm-tabs { display: grid; gap: 2px; } #hmbar .hm-tab { width: 46px; height: 21px; padding: 0; font: 11.5px var(--f-ui); color: var(--paper); background: #0f1a20; border: 1px solid #2a3d47; }
+#hmbar .hm-tab.on { border-color: var(--accent); color: var(--accent); background: #1c2c35; } #hmbar button:hover { border-color: var(--accent); }
+#hmbar .cellrow { flex-wrap: nowrap; } #hmbar .gc { width: 44px; height: 44px; } #hmbar .gc .tr { right: auto; left: 2px; }
+#hmbar .hm-none { padding: 0 8px; font: 12.5px var(--f-ui); color: var(--muted); } #hmbar .hm-more { font: 700 14px var(--f-ui); font-style: normal; color: var(--accent); }
 .sk-hint { position: absolute; left: 174px; top: 20px; transform: translate(-50%, -50%); width: max-content; padding: 2px 9px; font: 12.5px var(--f-ui); color: #b3c0c0; background: rgba(9, 14, 18, .92); border-radius: 3px; pointer-events: none; }   /* 技能列全空時的一行字（panel_bar.js） */
 .sk { position: relative; width: 40px; height: 40px; padding: 0; display: grid; place-items: center; background: color-mix(in srgb, var(--panel) 94%, transparent); border: 2px solid #070b0e; box-shadow: inset 0 0 0 1px var(--line), 3px 3px 0 rgba(0, 0, 0, .35); }
 .sk img { width: 32px; height: 32px; image-rendering: pixelated; }
@@ -825,6 +833,9 @@ button.gc:hover { border-color: var(--accent); background: #16252d; }
 <script src="js/tune_foe.js"></script>
 <script src="js/innpot.js"></script>
 <script src="js/renwu.js"></script>
+<script src="js/art_home.js"></script>
+<script src="js/home.js"></script>
+<script src="js/home_furn.js"></script>
 <script src="js/child.js"></script>
 <script src="js/input.js"></script>
 </body>

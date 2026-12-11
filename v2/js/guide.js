@@ -110,7 +110,7 @@ function gdRetire(g) { g.ret = 1; for (const k of ['gd', 'rm', 'plan', 'fold']) 
 function gdWarnOn(k) {
   if (k === 'food') return feelLv('food') >= 1 && feelFoodIdx() < 0;
   if (k === 'cold') return feelLv('cold') >= 1;
-  if (k === 'bed') return hour() >= 17 && P.gold < INN.rest && countItem('wood') < 2 && P.room <= S.t;
+  if (k === 'bed') return hour() >= 17 && P.gold < INN.rest && countItem('wood') < 2 && P.room <= S.t && !(typeof homeGuideGo === 'function' && homeGuideGo());   // 這張圖上有自己的家（home.js）就不愁
   return day() >= 3 && P.gold < 15 && !(typeof GKEYS !== 'undefined' && GKEYS.some(f => guildRank(f) >= 0)) && !activeQuests().length;
 }
 
@@ -138,7 +138,7 @@ function gdNow() {
     go: rq.giver && DEF[rq.giver] ? { who: rq.giver } : { b: Q_BOARD[qTown(rq)] || 'hy_board' }, ic: 'ui_quest' }, rqWait = rqL && !rq.giver && !boardOpen();
   if (rqL && !rqWait) out.push(rqL);   // 私人委託回去找交代的人
   const gd = g.gd, d = day(), goals = [], late = hour() >= 18;   // 18 點以後才睡得到天亮（更早住店，睡八個時辰半夜就醒）
-  const goal = (i) => { const L = GDATA.GOALS[i - 1]; const go = L.near ? gdNearGo(L.near) : null; out.push({ k: 'g' + i, text: L.near ? gdNearT(L.text, go, L.near) : L.text, tip: L.tip, go, ic: ['bedroll', 'ui_coin', 'wood', 'ui_fire'][i - 1] }); };
+  const goal = (i) => { const L = GDATA.GOALS[i - 1]; const go = L.near ? (L.near === 'inn' && typeof homeGuideGo === 'function' && homeGuideGo()) || gdNearGo(L.near) : null; out.push({ k: 'g' + i, text: L.near ? gdNearT(L.text, go, L.near) : L.text, tip: L.tip, go, ic: ['bedroll', 'ui_coin', 'wood', 'ui_fire'][i - 1] }); };
   if (gd[1] === undefined && late) goal(1);   // V2-7A：「找地方睡」傍晚排在人交代的小事前面，白天排最後（先賺錢、做手上的事）
   if (typeof tcNowLines === 'function') out.push(...tcNowLines());   // 有人教的小目標（teach.js）
   if (gd[2] === undefined && (gd[1] !== undefined || g.plan === undefined) && !activeQuests().length) goals.push(2);   // V2-7A：頭一天就說錢從哪來（挑了打算的，打算就是那條路）

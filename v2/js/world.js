@@ -11,8 +11,11 @@ const SIGNS = {};
 const K = (x, y) => y * MW + x;
 const inb = (x, y) => x >= 0 && y >= 0 && x < MW && y < MH;
 const TOWN = [60, 2, 107, 43];   // 灰窯鎮木柵的外框(含柵)
-// 在不在這張圖的鎮上（V2-CA：鎮跟著地圖換，MAPS[id].town.rect）
-const inTown = (x, y) => { const T = MAPS[mapId()].town; return !!T && x >= T.rect[0] && x <= T.rect[2] && y >= T.rect[1] && y <= T.rect[3]; };
+// 第 38 批 8A：木柵往西南推出去的一塊（宅地，home.js）；外框含柵，東邊貼著原本的西柵。鎮的範圍＝rect 加上 ext 的每一塊
+const TOWN_EXT = [[48, 34, 60, 45]];
+// 在不在這張圖的鎮上（V2-CA：鎮跟著地圖換，MAPS[id].town.rect；8A：加上 town.ext）
+const inR4 = (r, x, y) => x >= r[0] && x <= r[2] && y >= r[1] && y <= r[3];
+const inTown = (x, y) => { const T = MAPS[mapId()].town; return !!T && (inR4(T.rect, x, y) || !!(T.ext && T.ext.some(r => inR4(r, x, y)))); };
 const GATE_X = 83, FORK = [83, 56];
 // 鎮外地點:[名稱, 中心 x, 中心 y, 半寬, 半高, 選填 { wood 柴多中少蓋過舊版、nocamp 不能紮營的理由 }];邊緣用雜訊打亂,不是方塊。換圖時換成那張圖的（maps.js）
 let AREAS = [
@@ -97,6 +100,14 @@ function buildWorld() {
   // 木柵與南門
   rect(TOWN[0], TOWN[1], TOWN[2], TOWN[3], (x, y) => { if (x === TOWN[0] || x === TOWN[2] || y === TOWN[1] || y === TOWN[3]) put(x, y, O.PALISADE); });
   put(GATE_X, TOWN[3], 0); put(GATE_X + 1, TOWN[3], 0); gset(GATE_X, TOWN[3], G.COBBLE); gset(GATE_X + 1, TOWN[3], G.COBBLE);
+  // 西南推出去的宅地（8A）：西、北、南三面圍柵，原本西柵的那一段拆掉；南柵跟原本的南柵在 (61,44)、(61,45) 接上。
+  // 宅子門前兩排鋪土路接回鎮裡的西南巷（y 39–42）；新的那段街擺一盞街燈、一個木桶、牆角一棵枯樹
+  { const [x0, y0, x1, y1] = TOWN_EXT[0];
+    rect(x0, y0, x1, y1, (x, y) => { if (x === x0 || y === y0 || y === y1) put(x, y, O.PALISADE); else if (x === x1) put(x, y, 0); });
+    put(61, 44, O.PALISADE); put(61, 45, O.PALISADE);
+    rect(x0 + 1, y1 - 2, x1, y1 - 1, dirt); rect(x1 - 1, y0 + 1, x1, y1 - 1, dirt); rect(61, 40, 62, 43, dirt);
+    put(x0 + 1, y1 - 2, O.LAMP); put(x1, y0 + 1, O.DEADTREE); put(x0 + 1, y1 - 1, O.BARREL);
+    put(61, y0, O.CRATE); }   // 藥鋪西牆外原本封起來的夾縫，北頭還接著舊柵：堆一箱封住
 
   // 建築
   BLD.forEach((b, bi) => {
@@ -161,7 +172,7 @@ function buildWorld() {
   // 燈:主街、廣場、南門內外
   for (const [x, y] of [[76, 20], [91, 20], [76, 28], [91, 28], [81, 33], [86, 33], [81, 38], [86, 38], [81, 42], [86, 42], [81, 44], [86, 44], [72, 30], [95, 30], [74, 18], [61, 30], [106, 30]]) put(x, y, O.LAMP);   // 街燈貼著牆邊（客棧門前原本在 (94,20) 的那盞拿掉：跟鐵鋪牆角夾出一格寬的口子，挪到 (92,20) 又跟 (91,20) 並排像門柱）
   // 鎮內零星的枯樹與灌木
-  put(61, 28, O.DEADTREE); put(95, 27, O.BUSH); put(71, 28, O.BUSH); put(61, 40, O.DEADTREE);
+  put(61, 28, O.DEADTREE); put(95, 27, O.BUSH); put(71, 28, O.BUSH);   // (61,40) 原本的枯樹拿掉：8A 把西柵推出去以後這裡是通往宅地的路，留著會夾出一格寬的夾道
   put(61, 27, O.BARREL); put(61, 31, O.COAL); put(61, 38, O.CRATE); put(73, 31, O.BARREL); put(73, 38, O.CRATE);   // 屋與柵、屋與屋之間一格寬的夾縫：兩頭堆雜物封起來
 
   // 野徑岔口:路牌

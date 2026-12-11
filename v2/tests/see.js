@@ -66,7 +66,7 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     S.t = 10 * 1440 + 23 * 60; P.x = wolf.x + 14; P.y = wolf.y; ok(!seeVis(wolf), '夜裡 14 格外的狼還看得到'); S.t = 10 * 1440 + 10 * 60;
 
     // 6. 小地圖標記
-    out.marksWild = miniMarks().map(m => m[0]).join(''); ok(miniMarks().length === 7, '灰窯原小地圖應標 7 棟：' + out.marksWild);
+    out.marksWild = miniMarks().map(m => m[0]).join(''); ok(miniMarks().length === 8, '灰窯原小地圖應標 8 棟（七間店家＋第 38 批 8A 待售的宅子「售」）：' + out.marksWild);
     out.smith = bldTip(BLD[BIDX.hy_smith]); ok(out.smith === '石記鐵鋪：打造、修兵器、買兵器', '鐵鋪說明：' + out.smith);
     ok(bldTip(BLD[BIDX.hut1]) === '窯工棚戶：住家', '棚戶說明不對');
     ok(BLD.every(b => !/^(hy_|dy_|zx_)/.test(b.id) || BUSE[b.id] || /民居|棚|不掛牌/.test(b.n)), '有建築沒寫用途：' + BLD.filter(b => !BUSE[b.id] && !/民居|棚|不掛牌|hut/.test(b.n + b.id)).map(b => b.id));
