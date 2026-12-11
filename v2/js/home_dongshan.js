@@ -174,7 +174,7 @@ homeFurn({ id: 'zd_shrine', n: '十二神小龕', o: O.HM_ZD_SHRINE, price: 120,
   hint(k) { const q = hdsAt(k); return hdsH('換一座供', `現在供${dsGodName(HDS_GODS[(q && q.f[4]) || 0])}`); },
   state(f, k) { OVAR[k] = (f[4] || 0) % 12; } });
 homeFurn({ id: 'zd_lamp', n: '石燈', o: O.HM_ZD_LAMP, price: 60, comfort: 3, cat: 'light', where: 'any', local: true, light: 3.5, t: '小一號的石燈籠，屋裡院子都擺得，夜裡亮' });
-homeFurn({ id: 'hs_fish', n: '魚架', o: O.HM_HS_FISH, price: 70, comfort: 2, cat: 'craft', local: true, t: '掛魚肉曬乾的架子，跟野外的曬架一樣曬（看天氣），不會被野獸叼走',
+homeFurn({ id: 'hs_fish', n: '魚架', o: O.HM_HS_FISH, price: 70, comfort: 2, cat: 'craft', local: true, dry: 1, t: '掛魚肉曬乾的架子，跟野外的曬架一樣曬（看天氣），不會被野獸叼走',
   use(x, y) { dryPanel(hdsRackMake(x, y)); },
   hint(k, x, y) { const r = hdsRack(x, y); return hdsH(r ? dryLine(r) : '空的・掛魚肉'); },
   state(f, k, s) { const r = dryAt(s.map, k % MW, (k / MW) | 0); OVAR[k] = r && r.slots.length ? 1 : 0; } });
@@ -200,16 +200,9 @@ homeFurn({ id: 'ss_tub', n: '藥浴桶', o: O.HM_SS_TUB, size: [2, 1], rot: true
   for (const f of R.f) { const D = HOME_FURN[f[0]]; if (D && D.state) D.state(f, homeRoot(homeFoot(D, s.x + f[1], s.y + f[2], f[3])), s); }
   return r;
 }; }
-// 魚架：曬架寫回地圖時（dry.js dryPut）家裡那幾座不換成野外的曬架，留著魚架的圖；夜裡野獸進不了屋、不擲叼走與引狼
-{ const p0 = dryPut; dryPut = function (id) { p0(id); if (!S) return; for (const r of dryS().racks) if (r.own === 'home' && r.m === id) { const k = K(r.x, r.y); if (OB[k] === O.DRY_RACK) { OB[k] = O.HM_HS_FISH; OVAR[k] = r.slots.length ? 1 : 0; } } }; }
-{ const n0 = dryNight; dryNight = function (r, t) { if (r.own !== 'home') return n0(r, t); }; }
-// 收魚架：上面還掛著東西不收；收了把那座架子的紀錄一起拿掉
-{ const t0 = homeTake; homeTake = function (sid, i) {
-  const s = HOME_BY[sid], R = homeRec(sid), f = R && R.f[i]; if (!f || f[0] !== 'hs_fish') return t0(sid, i);
-  const D = dryS(), r = D.racks.find(q => q.own === 'home' && q.m === s.map && q.x === s.x + f[1] && q.y === s.y + f[2]);
-  if (r && r.slots.length) return '魚架上還掛著東西，先收下來才收得起來';
-  const why = t0(sid, i); if (!why && r) D.racks.splice(D.racks.indexOf(r), 1); return why;
-}; }
+// 魚架：曬架寫回地圖時（dry.js dryPut）魚架那一格不換成通用的曬架，留著魚架的圖。紀錄、夜裡不被叼、收起來都由通用的曬架管（home_furn2.js，家具寫了 dry: 1）
+const hdsIsFish = (m, x, y) => HOME_SITES.some(s => s.map === m && homeMine(s.id) && homeRec(s.id).f.some(f => f[0] === 'hs_fish' && s.x + f[1] === x && s.y + f[2] === y));
+{ const p0 = dryPut; dryPut = function (id) { p0(id); if (!S) return; for (const r of dryS().racks) if (r.own === 'home' && r.m === id && hdsIsFish(id, r.x, r.y)) { const k = K(r.x, r.y); if (OB[k] === O.DRY_RACK) { OB[k] = O.HM_HS_FISH; OVAR[k] = r.slots.length ? 1 : 0; } } }; }
 // 自鳴鐘：人在自己家（擺著自鳴鐘的那一處），卯、午、酉、子的頭一刻報一次
 function hdsChime() {
   const s = homeHere(), R = s && homeRec(s.id); if (!R || !R.f.some(f => f[0] === 'qg_clock')) return;

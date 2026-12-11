@@ -31,7 +31,10 @@ const TALKF = /_talk\.js$|[/]lines\.js$|chatter\.js$|heart\.js$|npc_names\.js$|n
 const DLG = /\b(lines|warm|say|line|bark|greet|chat|reply)\s*(:|=)\s*\[?[^\]]*$/;   // 台詞欄位裡的字面值
 const BAN = [[/銀兩不足/, '銀兩不足（改「銀兩不夠」）'], [/(\d|\})\s*個時辰/, 'N 個時辰（改「N 小時」）'], [/[一二兩三四五六七八九十]個時辰/, '幾個時辰（改「N 小時」）'],
   [/撞上去直接採/, '撞上去直接採（第一下只說明）'], [/可以互動/, '互動（改「按 F」「打交道」）']];
-const ALLOW = new Set(['v2/js/map_guandao.js:108', 'v2/js/map_guandao.js:109', 'v2/js/map_camp.js:133', 'v2/js/map_qiongqi.js:48', 'v2/js/map_zhenxi.js:142', 'v2/js/map_sanshen.js:525', 'v2/js/season3.js:394', 'v2/js/map_fusang.js:661', 'v2/js/bsx_fest.js:102', 'v2/js/map_zhenxi.js:104']);   // 人說的話（不在 lines 欄位裡、掃描認不出來的）
+// 人說的話（不在 lines 欄位裡、掃描認不出來的）：認檔名＋那句話裡的一段字（原本認行號，別的工項在同一支檔前面加一行就錯位）
+const ALLOW = [['map_guandao.js', '到鎮西三個時辰'], ['map_guandao.js', '三個時辰。'], ['map_camp.js', '一個時辰換一'], ['map_qiongqi.js', '三個時辰起鍋'], ['map_zhenxi.js', '站了六個時辰了'], ['map_zhenxi.js', '往東三個時辰到官'], ['map_zhenxi.js', '北郊兩個時辰'],
+  ['map_sanshen.js', '十個時辰'], ['season3.js', '一睡一個時辰'], ['map_fusang.js', '約八個時辰'], ['bsx_fest.js', '站了兩個時辰沒動']];
+const allowed = (rel, str) => ALLOW.some(([f, t]) => rel.endsWith('/' + f) && str.includes(t));
 let nStr = 0;
 for (const f of files) {
   const rel = path.relative(ROOT, f);
@@ -40,7 +43,7 @@ for (const f of files) {
     const where = rel + ':' + L.line;
     const r = L.s.match(RARE); ok(!r, `顯示不出來的字「${r && r[0]}」${where}`);
     if (!/audio_config/.test(rel)) { const s = [...L.s].find(ch => SIMP.has(ch)); ok(!s, `簡體字「${s}」${where}：${L.s.slice(0, 30)}`); }
-    if (TALKF.test(rel) || ALLOW.has(where) || !rel.startsWith('v2/') || DLG.test(L.pre.split(/[)};]\s*\n/).pop()) || /\b(say|chSay)\(\s*[^,()]*,\s*$/.test(L.pre)) continue;
+    if (TALKF.test(rel) || allowed(rel, L.s) || !rel.startsWith('v2/') || DLG.test(L.pre.split(/[)};]\s*\n/).pop()) || /\b(say|chSay)\(\s*[^,()]*,\s*$/.test(L.pre)) continue;
     const sys = L.s.replace(/「[^」]*」/g, '');
     for (const [re, m] of BAN) ok(!re.test(sys), `不用的叫法：${m} ${where}：${L.s.slice(0, 40)}`);
     if (/\blog\(\s*$/.test(L.pre)) { const n = [...L.s.replace(/\$\{[^}]*\}/g, '〇〇')].length; ok(n <= 72, `訊息太長（${n} 字）${where}：${L.s.slice(0, 30)}`); }

@@ -59,7 +59,7 @@ const path = require('path');
       if (sid === 'zd') {
         stand(ax, ay); const v0 = OVAR[K(ax, ay)] || 0; interactObj(ax, ay); o.god = (OVAR[K(ax, ay)] || 0) === v0 + 1 && /卯位兔神|丑位牛神/.test(S.log.slice(-1)[0].t);
         o.hint = objHint(K(ax, ay)).st; o.lamp = lt(O.HM_ZD_LAMP); o.yard = homeCells(s, 'yard').some(([x, y]) => x === bx && y === by);
-        o.fields = s.fields.length === 4 && s.fields.every(([x, y]) => !OB[K(s.x + x, s.y + y)]);
+        o.fields = s.fields.length === 4 && s.fields.every(([x, y]) => { const q = fmAt(s.map, s.x + x, s.y + y); return q && q.own === 'home'; });   // 8B 合併後：買下來那四格就是自己的田
       }
       if (sid === 'hs') {
         stand(ax, ay); addItem('fish_small', 2); interactObj(ax, ay); o.panel = !!PANEL; closePanel();
