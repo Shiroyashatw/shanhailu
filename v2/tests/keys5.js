@@ -97,7 +97,8 @@ const fightNear = (p) => async () => (await p.evaluate(() => S.ents.some(e => !e
   await p.waitForTimeout(2200);
   const st = await T.st(); ok(st.map === 'wild' && /灰窯/.test(await T.title()), `到了灰窯驛站 ${st.x},${st.y} ${st.hh}`);
   const at = await p.evaluate(() => ({ d: day(), h: hour(), gold: P.gold }));
-  ok(at.d === 1 && at.h < 15, `第 1 日下午 15 點前到（7Q）：第 ${at.d} 日 ${st.hh}`);
+  // 照直走 14:40 上下到；機器人走去找車把式的路上有時會撞到狼屍兩下、順手割了肉（約 1 小時），所以放寬到 16 點
+  ok(at.d === 1 && at.h < 16, `第 1 日下午 16 點前到（7Q）：第 ${at.d} 日 ${st.hh}`);
   ok(at.gold >= 50 && at.gold <= 75, '到站身上約 60 兩：' + at.gold);
   ok(await p.evaluate(() => S.flags.tutDone === 1 && !S.tut), 'S.flags.tutDone、教學收掉'); await T.shot('arrive');
   await T.opt('下車'); ok(!await T.title(), '按「下車」');
