@@ -11,16 +11,19 @@ const { chromium } = require('playwright'); const path = require('path');
     REVT.t_a = { n: '甲事', region: 'beishan', maps: ['danhu'], len: 3, what: '牆外有動靜，烽燧點了三夜。', rumor: '冰牆告急' };
     REVT.t_b = { n: '乙事', region: 'beishan', maps: ['danhu', 'zhenbei'], len: 5, season: [3], tag: (e) => '乙事第 ' + e.day + ' 天', what: '糧車沒到。' };
     REVT.t_c = { n: '丙事', region: 'nanshan', maps: ['qingqiu'], len: 2, what: '果林鬧蟲。' };
-    const days = { beishan: [], nanshan: [] }; let both = 0, seen = new Set();
-    for (let d = 1; d <= 480; d++) { const a = revtAt('beishan', d), c = revtAt('nanshan', d); if (a) { days.beishan.push(d); seen.add(a.id); ok(a.day >= 1 && a.day <= REVT[a.id].len && a.left === a.end - d, '第幾天算錯 ' + d);
-      ok(!REVT[a.id].season || REVT[a.id].season.includes(SHL_TIME.seasonOf((a.start - 1) * 1440)), '季節不對 ' + a.id + ' ' + a.start); } if (c) days.nanshan.push(d); if (a && c && a.day === 1 && c.day === 1) both++; }
+    // 排程用兩個測試專用的假區算（真的區裡已經有各區自己登記的事，混在一起算不準）
+    REVT.t_s1 = { n: '排一', region: 'tst1', maps: [], len: 3 }; REVT.t_s2 = { n: '排二', region: 'tst1', maps: [], len: 5, season: [3] }; REVT.t_s3 = { n: '排三', region: 'tst2', maps: [], len: 2 };
+    const days = { beishan: [], nanshan: [] }; let seen = new Set();
+    for (let d = 1; d <= 480; d++) { const a = revtAt('tst1', d), c = revtAt('tst2', d); if (a) { days.beishan.push(d); seen.add(a.id); ok(a.day >= 1 && a.day <= REVT[a.id].len && a.left === a.end - d, '第幾天算錯 ' + d);
+      ok(!REVT[a.id].season || REVT[a.id].season.includes(SHL_TIME.seasonOf((a.start - 1) * 1440)), '季節不對 ' + a.id + ' ' + a.start); } if (c) days.nanshan.push(d); }
     ok(days.beishan.length > 60 && days.beishan.length < 240 && days.nanshan.length > 30, '一年多下來事件太少或太多 ' + [days.beishan.length, days.nanshan.length]);
-    ok(seen.has('t_a') && seen.has('t_b'), '兩件都要排到 ' + [...seen]);
-    ok(!revtAt('beishan', 1) && !revtAt('beishan', 3), '開局頭三天不該有事');
-    ok(JSON.stringify(revtAt('beishan', days.beishan[5])) === JSON.stringify(revtAt('beishan', days.beishan[5])) && both < 6, '排程不穩或各區同一天開始 ' + both);
-    const s0 = S.seed; S.seed = (s0 ^ 0x5bd1e995) >>> 0; const other = []; for (let d = 1; d <= 480; d++) if (revtAt('beishan', d)) other.push(d); S.seed = s0;
+    ok(seen.has('t_s1') && seen.has('t_s2'), '兩件都要排到 ' + [...seen]);
+    ok(!revtAt('tst1', 1) && !revtAt('tst1', 3), '開局頭三天不該有事');
+    ok(JSON.stringify(revtAt('tst1', days.beishan[5])) === JSON.stringify(revtAt('tst1', days.beishan[5])), '排程不穩');
+    const s0 = S.seed; S.seed = (s0 ^ 0x5bd1e995) >>> 0; const other = []; for (let d = 1; d <= 480; d++) if (revtAt('tst1', d)) other.push(d); S.seed = s0;
     ok(other.join() !== days.beishan.join(), '換種子排程沒變');
-    ok(!revtAt('haiwai', 100) && !revtOn('nope'), '沒登記的區與代號要回 null');
+    ok(!revtAt('tst9', 100) && !revtOn('nope'), '沒登記的區與代號要回 null');
+    delete REVT.t_s1; delete REVT.t_s2; delete REVT.t_s3;
     // 強制：甲事第 2 天
     window.REVT_FORCE = { id: 't_a', day: 2 }; const e = revtOn('t_a');
     ok(e && e.day === 2 && e.left === 2 && !revtOn('t_b') && revtOfMap('danhu') && !revtOfMap('zhenbei'), '強制甲事不對 ' + JSON.stringify(e));

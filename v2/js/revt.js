@@ -18,7 +18,8 @@ function revtSlot(region, k) {
     if (ok.length > 1 && prev) ok = ok.filter(id => id !== prev.id);   // 不連著來同一件
     if (ok.length) {
       const id = ok[Math.floor(wr('revt:' + region, k, 1) * ok.length)], len = clamp(REVT[id].len || 3, 1, REVT_CFG.slot - 4);
-      const start = base + Math.floor(wr('revt:' + region, k, 2) * (REVT_CFG.slot - len - 2));   // 留在空檔裡，跟下一件至少隔兩天
+      let start = base + Math.floor(wr('revt:' + region, k, 2) * (REVT_CFG.slot - len - 2));   // 留在空檔裡，跟下一件至少隔兩天
+      if (REVT[id].season && !REVT[id].season.includes(SHL_TIME.seasonOf((start - 1) * 1440))) start = base;   // 空檔跨季：挑季節的事退回空檔頭一天（那天一定在季裡）
       if (start >= REVT_CFG.first) r = { id, start, end: start + len };
     }
   }
