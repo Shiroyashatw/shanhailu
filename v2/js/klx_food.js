@@ -108,3 +108,8 @@ const klxStoveAt = (x, y) => Object.keys(KLX_STOVE).find(p => KLX_STOVE[p].map =
   if (pl) { craftPanel('peng', pl); return true; }
   return CO0(x, y, o);
 }; }
+/* 提示列：營裡的灶不在哪棟房子裡，hint.js 認不出來，這裡補上「烹食」 */
+{ const OH0 = objHint; objHint = function (k) {
+  const pl = (OB[k] === O.STOVE || OB[k] === O.POT) && klxStoveAt(k % MW, (k / MW) | 0);
+  return pl ? { how: '撞上去', act: '烹食', t: '', st: KLX_STOVE[pl].name, off: false, need: klxCookWhy(pl) } : OH0(k);
+}; }

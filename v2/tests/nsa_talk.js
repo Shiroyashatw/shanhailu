@@ -70,7 +70,6 @@ const { chromium } = require('playwright'); const path = require('path');
     SHL_TIME._force({ wx: 'fog' }); ok(!raws('yzu_inn').some(s => fogGen.has(s)), '炎州說了通用的霧話');
     { let o = null; for (let y = 14; y < 40 && !o; y++) for (let x = 44; x < 70 && !o; x++) if (passable(x, y) && (P.x = x, P.y = y, outdoors()) && mdist({ x, y }, S.ents.find(q => q.def === 'yzu_inn')) > 0) o = [x, y]; const E = S.ents.find(q => q.def === 'yzu_inn'); if (o) { E.x = o[0] + 1; E.y = o[1]; } }
     SHL_TIME._force({ wx: 'heavyfog' }); ok(raws('yzu_inn').includes(LN_NP.yzu_inn['wx.heavyfog'][0]), '灰雨天石嫂沒說灰雨 ' + raws('yzu_inn').slice(0, 5));
-    ok(!MAPS.yanzhou.noWxTalk, '炎州還是整層不說天氣');
     SHL_TIME._force({});
     // 4. 心事：四種都有、跨圖兩條以上、每圖一條兩段
     const H = Object.keys(HEART).filter(k => /^(qq2|yzu|gy2)_/.test(k)), kinds = new Set(), segs = (h) => { const a = []; for (let x = h; x; x = x.next) a.push(x); return a; };

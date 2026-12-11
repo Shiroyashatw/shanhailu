@@ -67,6 +67,7 @@ const SHOTS = process.argv.includes('--shots'), DIR = '/tmp/claude-0/s/256272881
       T.at(10); gotoMap(mp, sx, sy + 1); T.clear(); npcSync(); const k = S.ents.find(e => e.def === who);
       k.x = DEF[who].pos[0]; k.y = DEF[who].pos[1]; k.st = 'n'; P.x = sx; P.y = sy + 1; if (!passable(P.x, P.y)) P.y = sy - 1; stock();
       closePanel(); ok(craftObj(sx, sy, OB[K(sx, sy)]) && PANEL, mp + ' 撞灶沒開烹食'); closePanel();
+      { const h = objHint(K(sx, sy)); ok(h && h.act === '烹食' && !h.need, mp + ' 灶的提示不是烹食：' + JSON.stringify(h)); }
       for (const id of Object.keys(RECIPE)) {
         const { c, plan } = cook(pl, id); ok(plan.out === id && !plan.why.length && !plan.fee, `${mp} 做不出 ${id}：${plan.out} ${plan.why}`);
         const n0 = countItem(id); T.keep(); craftMake(c); ok(countItem(id) > n0, `${mp} ${id} 沒做出來`);
