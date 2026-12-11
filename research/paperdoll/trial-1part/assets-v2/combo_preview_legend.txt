@@ -1,0 +1,9 @@
+combo_preview.png: 4 rows x 8 columns of 40x56 cells. Columns 1-4 = S W E N of the left block, 5-8 = S W E N of the right block.
+block left row 1: hair A, face A, top on, hair tint ink_black, top tint brown
+block left row 2: hair A, face A, top off, hair tint chestnut, top tint spirit_blue
+block left row 3: hair A, face B, top on, hair tint frost_white, top tint vermilion
+block left row 4: hair A, face B, top off, hair tint spirit_blue, top tint brown
+block right row 1: hair B, face A, top on, hair tint ink_black, top tint brown
+block right row 2: hair B, face A, top off, hair tint chestnut, top tint spirit_blue
+block right row 3: hair B, face B, top on, hair tint frost_white, top tint vermilion
+block right row 4: hair B, face B, top off, hair tint spirit_blue, top tint brown
