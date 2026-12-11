@@ -24,11 +24,13 @@ const CK_DISH = [
   ['r_ck_yanbai', '醃白菜', '醃', { main: null, min: 0, lead: 'salt', method: 'yan', mats: { cabbage: 1 }, items: { cabbage: 1 }, yield: 3, src: CK_SELF },
     { sat: 20, v: 2, desc: '白菜抹鹽醃進缸裡，放得久。醃一次四份（白菜多出一份）。' }]
 ];
-for (const [id, name, g, r, it] of CK_DISH) {
-  if (it) ITEMS[id] = { n: name, t: 'food', w: 1, ic: id.replace('r_', ''), sat: it.sat, heal: it.heal, cold: it.cold, fat: it.fat, v: it.v, desc: it.desc };
-  const eff = r.out ? '就是乾餅' : ['sat', 'heal', 'cold', 'fat'].filter(k => it[k]).map(k => ({ sat: '食 +', heal: '命 +', cold: '寒 −', fat: '疲累 −' }[k] + Math.abs(it[k]))).join('・');
+// 登記一道菜（各區的菜也叫這個：ckDish([id, 名字, 單字, 方子, 成品])；成品可以多帶別的物品欄位，例如 cure、buff，另給 eff 補一句效果的字；圖示自己加 ICONS.ck_xxx 與 16×16）
+function ckDish([id, name, g, r, it]) {
+  if (it) ITEMS[id] = Object.assign({ n: name, t: 'food', w: 1, ic: id.replace('r_', '') }, it);
+  const eff = r.out ? '就是乾餅' : ['sat', 'heal', 'cold', 'fat'].filter(k => it[k]).map(k => ({ sat: '食 +', heal: '命 +', cold: '寒 −', fat: '疲累 −' }[k] + Math.abs(it[k]))).concat(it.eff || []).join('・');
   if (!CK.peng.recipes.find(x => x.id === id)) CK.peng.recipes.push(Object.assign({ id, grade: 'fan', name, g, lead: null, use: {}, eff }, r));
 }
+CK_DISH.forEach(ckDish);
 
 /* ---------- 圖示（8×8；ck_ 開頭） ---------- */
 Object.assign(ICONS, {

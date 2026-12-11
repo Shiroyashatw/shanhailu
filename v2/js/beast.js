@@ -111,7 +111,7 @@ function beastLoot(E, add, o) {
   if (o.sk) sk = o.sk(sk);
   if (sk && perk('bo', 50) && (E.rare || rnd() < 0.5)) { fine = E.rare ? sk : 1; sk -= fine; }   // 剝皮 50：完整獸皮（異獸必出）
   if (o.mt) mt = o.mt(mt);
-  add('hide', sk); add('hide_fine', fine); add(o.meat || 'meat', mt);
+  add('hide', sk); add('hide_fine', fine); add(E.meatId || o.meat || 'meat', mt);   // meatId：這種獸有自己的肉（第 36 批各區的食材；沒寫就是一般的肉）
   if (E.extra) add(E.extra, 1);
   if (sk || fine) for (const d of SHL_CRAFT_DATA.SKIN_DROPS.concat(SHL_CRAFT_DATA.FORGE_SKIN)) if (rnd() < d.p) add(d.item, 1, gatherGrade(d.item, 'cai'));   // 獸膽；打造用的獸筋、獸血（品級照舊版 skinDrops 擲：看採藥熟練）
   if (perk('bo', 75) && (E.rare || rnd() < 0.15)) add('beast_core', 1);
