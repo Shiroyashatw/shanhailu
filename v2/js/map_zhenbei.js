@@ -17,6 +17,8 @@ const ZB = { cold: 5, coldIn: 2, hours: 6, brazier: -10, bath: { mins: 30, fee: 
   shut: [21, 5], watchAt: [30, 150, 270], miss: 90, pay: 6, payOk: 3, cart: { pay: 10, rep: 3 }, thief: { pay: 12, rep: 4 }, patrol: { pay: 10, rep: 3 } };
 const ZB_ENTRY = [2, 35];
 const ZB_RECT = [30, 12, 82, 58];
+// 第 38 批 8E：城牆往西推出去的一坊（宅地，home_beishan.js 的大宅）：外框含兩層城牆，東邊貼著原本的西牆（那一段拆掉）。鎮的範圍＝rect 加上 ext
+const ZB_EXT = [[13, 38, 31, 58]];
 function zbS() { if (!S.zb) S.zb = {}; return Object.assign(S.zb, Object.assign({ mem: 0, ration: -1, cf: -1, drum: -1, q1: null, q2: null, q3: null, q4: null, q5: null }, S.zb)); }
 const zbHere = () => S && mapId() === 'zhenbei' && CUR_MAP === 'zhenbei';
 const zbF = (k) => (window.ZB_FORCE || {})[k];
@@ -667,6 +669,13 @@ function buildZhenbei() {
   rect(55, 12, 57, 13, (x, y) => { put(x, y, 0); slab(x, y); }); rect(55, 57, 57, 58, (x, y) => { put(x, y, 0); slab(x, y); });
   rect(30, 34, 31, 36, (x, y) => { put(x, y, 0); slab(x, y); }); rect(81, 34, 82, 36, (x, y) => { put(x, y, 0); slab(x, y); });
   for (const [x, y] of [[54, 12], [58, 12], [54, 58], [58, 58], [30, 33], [30, 37], [82, 33], [82, 37]]) put(x, y, O.ZB_GTOWER);
+  // 8E：西南推出去的一坊。西、北、南三面兩層城牆，原本西牆 y40–56 那一段拆掉；宅子（home_beishan.js）蓋在 x15–29、y40–51，
+  // 門前一條石板街（y53–54）往東接回西南坊的石板路（y48–49），街上兩個火盆、牆根的雪堆、一垛柴
+  { const [ex0, ey0, ex1, ey1] = ZB_EXT[0];
+    rect(ex0, ey0, ex1, ey1, (x, y) => { if (x <= ex0 + 1 || y <= ey0 + 1 || y >= ey1 - 1) put(x, y, O.WALL_T); else if (x >= ex1 - 1) put(x, y, 0); });
+    rect(ex0 + 4, 53, ex1, 54, slab); rect(ex1 - 1, 48, ex1, 52, slab); slab(22, 52);
+    put(16, 54, O.ZB_BRAZIER); put(28, 52, O.ZB_BRAZIER); put(15, 53, O.FIREWOOD);
+    for (let x = ex0 + 2; x <= ex1 - 2; x++) if (h2(x, 56, 3566) < .45) put(x, 56, O.ZB_SNOWPILE, x % 3); }
   rect(55, 14, 57, 56, slab); rect(32, 34, 80, 36, slab); rect(52, 31, 60, 39, slab);
   rect(32, 48, 54, 49, slab); rect(58, 21, 71, 22, slab); rect(70, 23, 71, 33, slab); rect(58, 37, 80, 39, slab); rect(39, 22, 43, 22, slab); rect(43, 22, 43, 29, slab); rect(38, 29, 50, 29, slab);
   // 鼓樓：十字口正中
@@ -735,7 +744,7 @@ function buildZhenbei() {
   rect(38, 67, 50, 73, (x, y) => { if (((x - 44) / 6) ** 2 + ((y - 70) / 3) ** 2 < 1) gset(x, y, G.DH_ICE); });
   put(44, 70, O.ZB_ICEHOLE); rect(44, 67, 56, 67, road); rect(56, 66, 56, 67, road);
   // 植被：雲杉、禿樹、黑石；城、路、烽燧、義莊周圍空著
-  const busy = (x, y) => (x >= 28 && x <= 84 && y >= 5 && y <= 60) || (x >= 10 && x <= 20 && y >= 5 && y <= 15) || (x >= 92 && x <= 102 && y >= 5 && y <= 15) || (x >= 86 && x <= 97 && y >= 37 && y <= 50) || (x >= 36 && x <= 52 && y >= 65 && y <= 75);
+  const busy = (x, y) => (x >= 11 && x <= 84 && y >= 36 && y <= 60) || (x >= 28 && x <= 84 && y >= 5 && y <= 60) || (x >= 10 && x <= 20 && y >= 5 && y <= 15) || (x >= 92 && x <= 102 && y >= 5 && y <= 15) || (x >= 86 && x <= 97 && y >= 37 && y <= 50) || (x >= 36 && x <= 52 && y >= 65 && y <= 75);
   for (let y = 5; y < MH; y++) for (let x = 0; x < MW; x++) {
     const k = K(x, y), g = GR[k], r = h2(x, y, 3565); if (OB[k] || ROAD[k] || ZN[k] >= 0) continue;
     if (x < 2 || x > MW - 3 || y === MH - 1) { if (Math.abs(y - 35) > 1) put(x, y, r < .6 ? O.DH_SPRUCE : O.DH_BROCK, (r * 7 | 0) % (r < .6 ? 2 : 3)); continue; }
@@ -827,7 +836,7 @@ MAPS.zhenbei = {
   marks: [['鼓樓', 56, 33]],
   spec: ['zb_coat', 'zb_bolt', 'zb_yao', 'zb_yan', 'zb_li', 'zb_zhuan', 'zb_jiu'],
   get cold() { return P && inTown(P.x, P.y) ? ZB.coldIn : ZB.cold; },
-  town: { id: 'zhenbei', name: '鎮北城', rect: ZB_RECT, gates: ZB_GATES.n.concat(ZB_GATES.s, ZB_GATES.w, ZB_GATES.e), jail: { pos: ZB_JAIL, b: 'zb_jail', evid: ZB_EVID }, inn: ZB_INN, label: [56, 30], where: zbWhere },
+  town: { id: 'zhenbei', name: '鎮北城', rect: ZB_RECT, ext: ZB_EXT, gates: ZB_GATES.n.concat(ZB_GATES.s, ZB_GATES.w, ZB_GATES.e), jail: { pos: ZB_JAIL, b: 'zb_jail', evid: ZB_EVID }, inn: ZB_INN, label: [56, 30], where: zbWhere },
   ground: zbGround, fx: zbFx, tick: zhenbeiTick, build: buildZhenbei,
   init() {
     for (const k in CONT_INIT) { const c = CONT_INIT[k]; S.cont[k] = { items: c.items.map(([id, n]) => ({ id, n: Array.isArray(n) ? ri(n[0], n[1]) : n })), lock: c.lock, lock0: c.lock, z: c.z, free: c.free || 0, holy: c.holy || 0, evid: c.evid || 0 }; }

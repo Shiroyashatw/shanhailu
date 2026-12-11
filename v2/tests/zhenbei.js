@@ -54,7 +54,7 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     P.hp = maxHp(); ok(!S.over, '打怪打死了');
 
     // 4. 冷：城裡比野外暖；屋裡挨著火盆回暖；山揮醒著颳風
-    peace(); go(20, 40); const wild0 = coldRate(); go(56, 45); const town0 = coldRate(); go(64, 17); const fire0 = coldRate();
+    peace(); go(8, 42); const wild0 = coldRate(); go(56, 45); const town0 = coldRate(); go(64, 17); const fire0 = coldRate();
     out.cold = [wild0, town0, fire0]; ok(wild0 - town0 >= 3 && fire0 <= ZB.brazier, '冷得不對 ' + out.cold);
     go(100, 52); const sh = spawnFoe('zb_shanhui', 102, 52); alertFoe(sh, false); const wind = coldRate(); sh.dead = 1; go(100, 60); const calm = coldRate();
     ok(wind - calm === ZB.wind, '山揮沒颳風 ' + [wind, calm]);
