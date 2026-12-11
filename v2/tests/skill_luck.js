@@ -49,7 +49,7 @@ const SHOT = path.resolve(__dirname, '../../shots'); fs.mkdirSync(SHOT, { recurs
       dao_h1() { spot(); const e = foe('wolf'); e.bleed = 3; e.hp = 1; strike(e, { mult: 9, label: TECH.t_execute.name, sure: 1 }); },
       fu_h1() { spot(); const e = foe('wolf'); stub('weaponType', () => 'fu', () => strike(e, { mult: 99, label: '普攻', sure: 1, noArmor: 1 })); },
       quan_h1() { spot(); delete P.eq.main; const e = foe('bandit'); e.hp = 1; hitOn(e, { mult: 9, label: '普攻', sure: 1 }); },
-      qiang_h1() { spot(); const e = foe('wolf'); e.lair = 0; e.hx = e.x + 60; e.hy = e.y; e.aw = 1; e.ret = 0; e.seen = -1e9; monTurn(e);
+      qiang_h1() { spot(); const e = foe('wolf', 3); e.lair = 0; e.hx = e.x + 60; e.hy = e.y; e.aw = 1; e.ret = 0; e.seen = -1e9; monTurn(e);
         ok(P.skq.rt && P.skq.rt.lair === 0, '甩掉野獸沒記撤退');
         e.aw = 0; e.ret = 0; fightOpen(e, 1); stub('weaponType', () => 'qiang', () => { e.hp = 0; killEnt(e, P); }); },
       dun_h1() { spot(); const sh = Object.keys(SHL_DATA.BASES).find(k => SHL_DATA.BASES[k].shield); addItem(sh, 1); P.eq.off = sh; const e = foe('wolf'); e.boss = 1; e.charged = 1; P.defend = 1; P.evade = 0; P.shield = null; P.hp = 999;

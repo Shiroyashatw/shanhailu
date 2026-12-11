@@ -178,7 +178,7 @@ UI.container = containerPanel;
 // 盤查、緝拿、牢房、鎮衙的面板在 panel_law.js
 UI.death = () => {
   openPanel({ locked: 1,
-    render() { const o = S.over; return { title: '你倒下了', body: `<p class="say me">第 ${o.day} 天，你被${esc(o.cause)}擊倒，眼前一黑。</p><p class="note">${o.wanted ? '你身上有案。差役會把你押進牢房，贓物全部沒收。' : `好心人會把你抬到${BLD[BIDX.hy_shrine].n}。治療的代價是一半的銀兩。`}</p><div class="opts">${optHTML({ act: 'up', label: '睜開眼睛' })}</div>` }; },
+    render() { const o = S.over; return { title: '你倒下了', body: `<p class="say me">第 ${o.day} 天，你被${esc(o.cause)}擊倒，眼前一黑。</p><p class="note">${deathNote()}</p><div class="opts">${optHTML({ act: 'up', label: '睜開眼睛' })}</div>` }; },
     on: { up() { closePanel(); revive(); UI.log(); } } });
 };
 

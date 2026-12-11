@@ -73,7 +73,14 @@ const path = require('path');
     clear(); const bk = foe('corpse_king', 1, 0); for (let i = 0; i < 40 && !(P.bleed > 0); i++) { P.hp = 60; bk.charged = 0; bk.pi = FOE.corpse_king.pat.indexOf('bleed'); foeAct(bk); }
     bk.dead = 1; P.hp = 1; S.tk = 0; passTime(2, {}); out.bleedDie = S.over && S.over.cause;
     ok(out.bleedDie === '窯屍王留下的傷口' && S.log.slice(-1)[0].t.includes('窯屍王'), '流血致死沒寫是誰造成的 ' + out.bleedDie);
+    // 第 37 批 7E：倒下的面板講清楚在哪、幾點醒、丟多少錢；提示列說敵人下一手；沒寫皮肉的獸打死不出錯
+    { const t = panelEl.textContent; ok(/窯神廟/.test(t) && /早上八點/.test(t) && new RegExp(Math.floor(P.gold / 2) + ' 兩').test(t) && /東西都還在/.test(t), '倒下的面板沒講清楚 ' + t.slice(0, 120)); }
     S.over = null; closePanel(); P.hp = 50; clear();
+    { const hw = foe('wolf', 1, 0); hw.aw = 1; hw.pi = FOE.wolf.pat.indexOf('bleed'); out.fightHint = fightHint(); ok(/灰髯狼下一手：撕咬/.test(out.fightHint) && /撞上去打/.test(out.fightHint), '提示列沒說敵人下一手 ' + out.fightHint); hw.dead = 1; }
+    { const lw = foe('wolf', 1, 0); lw.aw = 1; lw.seen = S.t; lw.hx = lw.x + 30; lw.hy = lw.y; S.log.push({ t: '—', c: '' }); P.hp = 80; monTurn(lw); ok(lw.aw && !S.log.slice(S.log.map(m => m.t).lastIndexOf('—') + 1).some(m => /甩掉/.test(m.t)), '貼身打著的狼追過頭就「甩掉」 ' + S.log.slice(S.log.map(m => m.t).lastIndexOf('—') + 1).map(m => m.t)); lw.dead = 1; }
+    { const sw = foe('wolf', 1, 0); sw.hp = sw.mhp = 9999; S.log.push({ t: '—', c: '' }); for (let i = 0; i < 20; i++) strike(sw, { mult: 1, label: '普攻' }); ok(S.log.slice(S.log.map(m => m.t).lastIndexOf('—') + 1).every(m => !/以普攻/.test(m.t)) && S.log.slice(S.log.map(m => m.t).lastIndexOf('—') + 1).some(m => /^你(一記會心，)?打中灰髯狼/.test(m.t)), '普攻的訊息 ' + S.log.slice(S.log.map(m => m.t).lastIndexOf('—') + 1).map(m => m.t).filter(t => /以普攻/.test(t))); sw.dead = 1; }
+    { const ls = foe('bsx_shi', 1, 0); let er = ''; try { foeDown(ls); } catch (x) { er = x.message; } ok(!er && ls.dead, '冰蝨打死出錯 ' + er); }
+    clear();
     const pw = foe('wolf', 3, 0); pw.poison = 2; pw.bleed = 1; const ph = pw.hp; S.tk = 0; passTime(2, {});
     ok(ph - pw.hp === 5, '敵人一拍應扣流血 2＋中毒 3，實際 ' + (ph - pw.hp));
     refreshHUD(); P.bleed = 2; P.poison = 1; refreshHUD(); ok(/流血 2/.test($('tags').textContent) && /中毒 1/.test($('tags').textContent), '狀態卡沒顯示流血中毒');

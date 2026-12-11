@@ -83,7 +83,8 @@ function monTurn(e) {
   const dh = Math.abs(e.x - e.hx) + Math.abs(e.y - e.hy), rad = e.lair !== undefined ? LAIRS[e.lair].rad : 4;
   if (e.aw) {
     if (playerOut() && mdist(e, P) <= seeRange() + 4 && los(e.x, e.y, P.x, P.y)) e.seen = S.t;
-    if (!playerOut() || dh > LEASH || S.t - e.seen > LOST * (hasSk('shan_flee') ? SHAN_FLEE : 1)) {   // 放棄，回窩；閃躲 25 走為上：早 8% 放棄
+    const inFight = playerOut() && mdist(e, P) <= 1;   // 還貼著你打：不放棄（原本追過頭就「甩掉」，你一打牠又回頭，訊息一直重複）
+    if (!inFight && (!playerOut() || dh > LEASH || S.t - e.seen > LOST * (hasSk('shan_flee') ? SHAN_FLEE : 1))) {   // 放棄，回窩；閃躲 25 走為上：早 8% 放棄
       e.aw = 0; e.ret = 1; e._path = null;
       if (!P._away && !S.over) { gainProf('jiao', 4); log(`你甩掉了${eName(e)}。`, 'good'); }   // 舊版：撤退成功 腳力 +4
       return;
@@ -100,12 +101,13 @@ function monTurn(e) {
 
 /* ---------- 剝皮與掉落（舊版 victory、killEnemy） ---------- */
 // 有皮或肉的野獸：打死時不擲，屍體留在原地，剝皮取肉時才擲（skin.js）；沒皮沒肉的（毒蟲、沼蛭…）照舊打死就擲
-const peltOf = (E) => !!(E.beast && (E.skin[1] > 0 || E.meat[1] > 0));
+const peltOf = (E) => !!(E.beast && ((E.skin || [0, 0])[1] > 0 || (E.meat || [0, 0])[1] > 0));   // 沒寫皮肉的獸（冰窟的冰蝨、子鼠群、盲鼬）當 0：原本打死就丟錯，後面的收尾全斷
 const SKIN_HOOKS = [];   // 剝皮的產物擲完之後：f(e)，可以改 e.inv（大的升品級、異獸皮、獵手取內丹、手廢了剝不了皮）
 // 剝皮的產物：add(id, n, q) 收下；o.sk(皮)、o.mt(肉) 加減，o.meat 肉是哪一樣（skin.js 用：刀、鮮度、手生、異獸肉）。回傳有沒有剝到東西
 function beastLoot(E, add, o) {
   o = o || {};
-  let sk = ri(E.skin[0], E.skin[1]), fine = 0, mt = ri(E.meat[0], E.meat[1]);
+  const S0 = E.skin || [0, 0], M0 = E.meat || [0, 0];
+  let sk = ri(S0[0], S0[1]), fine = 0, mt = ri(M0[0], M0[1]);
   if (sk && perk('bo', 25) && rnd() < 0.5) sk += 1;
   if (sk && rnd() < affixSum('skin') / 100) sk += 1;   // 詞綴「剝皮收成」（affix.js）
   if (o.sk) sk = o.sk(sk);

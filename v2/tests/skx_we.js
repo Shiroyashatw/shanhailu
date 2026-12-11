@@ -72,8 +72,8 @@ const path = require('path');
       if (id === 'qiang_heng') ok(e2.hp < 9999, '橫掃沒打到全體');
       if (id === 'dao_tuo') ok(P.evade === 0.25, '拖刀閃避沒加 ' + P.evade);
       if (id === 'qiang_h1') ok(P.evade === 0.4, '回馬槍閃避沒加 ' + P.evade);
-      if (id === 'quan_lian') ok(S.log.filter(l => /以連環腿/.test(l.t)).length === 3, '連環腿不是三下');
-      if (id === 'gong_su') ok(S.log.filter(l => /以速射/.test(l.t)).length === 2, '速射不是兩箭');
+      if (id === 'quan_lian') ok(S.log.filter(l => /用連環腿/.test(l.t)).length === 3, '連環腿不是三下');
+      if (id === 'gong_su') ok(S.log.filter(l => /用速射/.test(l.t)).length === 2, '速射不是兩箭');
     }
     // 輕重：撩刀後搖 75、點槍 85 —— 同一頭狼的條，撩刀之後跑的是拖刀（100）的 0.75
     const barRun = (id) => { fresh(); spot(); learn(id); arm(WPN[SKT[id].prof]); const e = foe('wolf', 1, 0); e.bar = -9000; sureHit(() => skUse(id, e)); return e.bar + 9000; };

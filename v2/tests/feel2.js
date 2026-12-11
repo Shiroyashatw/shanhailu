@@ -126,7 +126,7 @@ const SHOT = path.resolve(__dirname, '../../shots'); fs.mkdirSync(SHOT, { recurs
     const fk = find(O.FARM, (k) => !fmAt(mapId(), k % MW, (k / MW) | 0)); if (fk >= 0) { stand(fk); r.farm = { hint: objHint(fk).need }; tryMove(P.face[0], P.face[1]); r.farm.log = lastLog(); }
     return r;
   });
-  const N = out.need, NEED_FOE_T = '附近有敵人・先打退或走遠';
+  const N = out.need, NEED_FOE_T = '附近有敵人・撞上去打退或走遠';
   ok(/^缺房錢・先找/.test(N.bed.hint) && N.bed.bar.need.includes(N.bed.hint) && N.bed.log.includes(N.bed.hint), '床沒說缺房錢 ' + JSON.stringify(N.bed));
   ok(/^缺開鎖針/.test(N.chest) && (N.door === 'none' || /^缺開鎖針/.test(N.door)), '箱子、門沒說缺開鎖針 ' + JSON.stringify([N.chest, N.door]));
   ok(N.tree.hint === NEED_FOE_T && N.tree.bar.need.includes(NEED_FOE_T) && N.tree.log.includes(NEED_FOE_T), '樹旁有敵人沒說 ' + JSON.stringify(N.tree));
@@ -162,7 +162,7 @@ const SHOT = path.resolve(__dirname, '../../shots'); fs.mkdirSync(SHOT, { recurs
   await p.waitForTimeout(150); await shot('rd_3_learn');
   ok(out.learn.first === 't_slash' && /學會了〈橫斬〉，在技能列第 1 格，按 1 使用/.test(out.learn.log) && /橫斬/.test(out.learn.ban), '學會橫斬沒上列或沒提示 ' + JSON.stringify(out.learn));
   // 角色面板的熟練頁看得到之後會學什麼
-  out.charp = await ev(() => { charPanel(); const t = panelEl.textContent; closePanel(); return /\d+〈[^〉]+〉/.test(t); });   // 熟練總覽小卡：下一門的門檻與名字（例「45〈拖刀〉」）
+  out.charp = await ev(() => { charPanel(); const t = panelEl.textContent; closePanel(); return /\d+ 級學〈[^〉]+〉/.test(t); });   // 熟練總覽小卡：下一門的門檻與名字（例「45 級學〈拖刀〉」）
   ok(out.charp, '角色面板看不到招式的門檻');
 
   console.log(JSON.stringify(out));

@@ -4,6 +4,16 @@
    舊版另開戰鬥畫面、時間跳到下一個人的條滿；這裡人和野獸都在地圖上，passTime 每步把你的後搖換成刻數，敵人的條照刻數加。 */
 const ATB = SHL_DATA.ATB, vOf = SHL_ATB.vOf;
 const TECH = {}; SHL_DATA.TECHS.forEach(T => TECH[T.id] = T);
+// 招式說明補一句「什麼時候用比普攻好」（舊版 TECHS 的 desc 只寫數字）
+const TECH_WHEN = {
+  t_slash: '被兩隻以上圍住時用。', t_execute: '對方流血時用最划算。', t_thrust: '對方舉著防禦（頭上藍盾）時用，不吃減半。',
+  t_sweep: '對方頭上黃「！」蓄力時用，打斷牠的重擊。', t_cleave: '對付血厚、沒在防禦的。', t_quake: '對付硬殼、護甲厚的一群（龜、神像、木人）。',
+  t_aim: '對方閃得多、或想一箭收尾時用。', t_volley: '對方還沒貼上來時先射。', t_grapple: '空手時打斷蓄力、唸咒，必定失衡。',
+  t_inner: '對付護甲厚的（龜、俑、神像）。', t_bash: '對方蓄力、唸咒時用，必斷。', t_evade: '對方下一手是重擊、又來不及走開時用。'
+};
+for (const id in TECH_WHEN) if (TECH[id] && !TECH[id].desc.includes(TECH_WHEN[id])) TECH[id].desc += TECH_WHEN[id];
+// 打鬥長兵器熟練的倍率（第 37 批 7E）：原本一天打 6 隻狼第一天就入門、第三天熟手；×0.4 後約第 1–2 天入門、第 5–6 天熟手、好手要換更強的對手打三週（量法見 audit_7E.md）。讀書、請教不打折
+const WPN_GROW = 0.4;
 const BOW_RANGE = 6, BAR_N = 8;
 const actW = (id) => SHL_ATB.act(id).w;   // 後搖：走一格、普攻 100；待機 60；道具 70；防禦 80；招式照 ATB.ACT
 
@@ -130,18 +140,19 @@ function bossRage(e) {
 function strike(e, o) {
   const wt = weaponType(), lv = foeLv(e), asleep = e.st === 's', n = eName(e);
   if (o.label === '普攻' && wuMods().noHands) o = Object.assign({}, o, { label: MGS.wuKick });   // 兩手都廢：普攻改成踢（forbid.js）
-  if (!asleep && !o.sure && rnd() > clamp(hitChance() + (o.hit || 0), 0.2, 0.99)) { UI.float(e.x, e.y, '落空', '#cfd8dc'); log(`你的${o.label}落空了。`); gainProf(wt, 1, lv); return 0; }
+  if (!asleep && !o.sure && rnd() > clamp(hitChance() + (o.hit || 0), 0.2, 0.99)) { UI.float(e.x, e.y, '落空', '#cfd8dc'); log(o.label === '普攻' ? `你沒打中${n}。` : `你的${o.label}落空了。`); gainProf(wt, 1 * WPN_GROW, lv); return 0; }
   const [a, b] = weaponDmg(), crit = !!o.must || rnd() < critChance(o.crit);   // must：必定會心（鎮淵古刃，affix.js）
   let d = ri(a, b) * o.mult * (P.next || 1) * (crit ? 1.6 : 1);
   if (!(o.noArmor || e.brk > 0 || (wt === 'fu' && perk('fu', 25)))) d -= foeArmor(e) / 2;
   if (e.guard && !o.pierce) d *= 0.5;
   d = Math.max(1, Math.round(d)); if (asleep) d *= 2;
   e.hp -= d; UI.float(e.x, e.y, '-' + d, crit ? '#f2b441' : '#fff1b0'); UI.flash(e);
-  log(`你以${o.label}${asleep ? '偷襲' : crit ? '會心一擊，' : ''}擊中${n}，造成 ${d} 點傷害。`);
-  gainProf(wt, 3, lv);
+  log(`${asleep ? '你趁' + n + '睡著偷襲，' : '你'}${crit ? '一記會心，' : ''}${o.label === '普攻' ? '打中' : o.label === '一箭' ? '一箭射中' : '用' + o.label + (/箭/.test(o.label) ? '射中' : '打中')}${asleep ? '' : n}，造成 ${d} 點傷害${e.guard && !o.pierce ? '（牠架著防禦，只吃一半）' : ''}。`);
+  if (e.guard && !o.pierce) UI.float(e.x, e.y, '被擋', '#9fc3e8');
+  gainProf(wt, 3 * WPN_GROW, lv);
   if (e.hp > 0 && wt === 'dao' && perk('dao', 25) && rnd() < 0.2) { e.bleed = 3; log(`${n}被劃開一道口子，開始流血。`, 'good'); }
   oilHit(e);   // 刃上的淬毒油（tools.js）
-  if (e.hp <= 0 && !downable(e)) { gainProf(wt, 4, lv); foeDown(e); }
+  if (e.hp <= 0 && !downable(e)) { gainProf(wt, 4 * WPN_GROW, lv); foeDown(e); }
   return d;
 }
 // 打一個人：結果交給原本的後續（惹到人、打倒）
@@ -273,4 +284,22 @@ function combatTags() {
   if (P.defend) t += `<span class="tag" style="color:#9fc3e8"${tipAt('defend')}>防禦</span>`;
   for (const e of S.ents) if (e.rage && !e.dead && dangerNear() && mdist(e, P) <= BOW_RANGE + 4) t += `<span class="tag" style="color:#ff5a4a"${tipAt('rage:' + e.id)}>怒・${eName(e)}</span>`;
   return t + magicTags();
+}
+
+/* ---------- 看得懂（第 37 批 7E）：飄字放大、敵人下一手寫成字、倒下講清楚 ---------- */
+// 敵人下一手的說法（頭上的小圖示是同一件事）
+const INTENT_WORD = { atk: '攻擊', heavy: '重擊（很痛：防禦或走開）', charge: '蓄力（再下一手是重擊）', bleed: '撕咬（會流血）', poison: '毒咬（會中毒）', drain: '吸血（自己回血）', corrupt: '紅霧（侵蝕）', guard: '防禦（這時打牠只吃一半）', chant: '唸咒（打到失衡可打斷）', spell: '施術（隔著也打得到）' };
+// 提示列（hint.js）：身邊有盯上你的敵人時，說最近那一隻下一手要做什麼，與怎麼打
+function fightHint() {
+  if (!S || S.over || !dangerNear()) return '';
+  const e = S.ents.filter(o => !o.dead && o.k === 'mon' && o.aw && mdist(o, P) <= BOW_RANGE).sort((a, b) => mdist(a, P) - mdist(b, P))[0];
+  const how = isBow() ? 'Q 射箭' : '撞上去打', tail = `${how}・Z 防禦・走遠甩掉`;
+  if (!e) return '附近有敵人・' + tail;
+  return `${eName(e)}${e.sb ? '失衡了，這一手打不了你' : '下一手：' + (INTENT_WORD[foeIntent(e)] || '攻擊')}　${tail}`;
+}
+// 倒下的面板（panels.js UI.death）：人會在哪裡、幾點醒來、丟了什麼
+function deathNote() {
+  const o = S.over, w = 8 * 60, wake = (Math.floor((S.t - w) / 1440) + 1) * 1440 + w, d = Math.floor(wake / 1440) + 1;
+  if (o.wanted) return `你身上有案。差役會把你押進牢房，贓物全部沒收。`;
+  return `好心人會把你抬到${BLD[BIDX.hy_shrine].n}（灰窯鎮），你要昏到第 ${d} 天早上八點。治傷的代價是一半的銀兩（${Math.floor(P.gold / 2)} 兩）；身上的東西都還在，野外的敵人也會回窩、養好傷。`;
 }

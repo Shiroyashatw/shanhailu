@@ -412,7 +412,7 @@ function drawFloats(now) {
       ctx.font = `700 ${fs * .92}px ${FONT}`; const w = ctx.measureText(f.text).width + fs;
       ctx.fillStyle = 'rgba(9,14,18,.9)'; ctx.fillRect(sx - w / 2, sy - fs * 1.55, w, fs * 1.6); ctx.fillStyle = '#efe6cf'; ctx.fillText(f.text, sx, sy - fs * .42);
     } else {
-      ctx.font = `700 ${fs * (f.sm ? .95 : 1.15)}px ${FONT}`; ctx.lineWidth = Math.max(3, zoom); ctx.strokeStyle = '#0d141a';
+      ctx.font = `700 ${fs * (f.sm ? .95 : f.big ? 1.5 : 1.15)}px ${FONT}`; ctx.lineWidth = Math.max(3, zoom); ctx.strokeStyle = '#0d141a';
       const iw = f.ic ? fs * 1.3 : 0, tw = ctx.measureText(f.text).width; let tx = sx + iw / 2;   // 拿到的東西：圖示在字的左邊（act.js gainFloats）
       for (const r of SAY_RECTS) {   // 撞到旁邊人的泡泡（act.js）：挪到泡泡右邊，放不下就左邊
         const L = (tx - tw / 2 - iw) / dpr, R = (tx + tw / 2) / dpr, T = (sy - fs * 1.2) / dpr, B = (sy + fs * .3) / dpr;

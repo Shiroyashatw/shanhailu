@@ -21,7 +21,7 @@ function whereBuy(id) {
 }
 // 缺一樣東西：「缺鋤頭・天星分號有賣（10 兩）」；alt：店裡沒賣時說去哪弄
 const needItem = (id, alt) => { const w = whereBuy(id) || alt; return `缺${ITEMS[id].n}${w ? '・' + w : ''}`; };
-const NEED_FOE = '附近有敵人・先打退或走遠';
+const NEED_FOE = '附近有敵人・撞上去打退或走遠';
 // 挖礦沒帶礦鎬：照樣挖得了，只是比較累（gather.js gatherFat）；提示列標出來，礦頭上的鎬子記號是灰的（art_ore.js）
 // 礦鎬店裡沒得賣，是鐵鋪鐵砧上一開始就會的圖樣（js/craft_forge.js p_pickaxe）
 const needPick = () => countItem('pickaxe') ? '' : needItem('pickaxe', '店裡沒得買，到鐵鋪的鐵砧自己打（一開始就會）') + '；空手也挖得動，只是比較累';
@@ -120,6 +120,7 @@ const pickHere = () => S.gitems.some(g => g.x === P.x && g.y === P.y) || (() => 
 function hintText() {
   const ch = S.ents.find(e => !e.dead && e.k === 'mon' && e.charged && mdist(e, P) <= 8);   // 敵人在唸咒、蓄力（combat.js、mist.js）
   const out = ch ? [ch.charged === 'spell' ? `${eName(ch)}正在唸咒，打到失衡可以打斷（盾擊必斷）` : `${eName(ch)}在蓄力，下一手是重擊：防禦、走開，或打到失衡打斷`] : [], gs = S.gitems.filter(g => g.x === P.x && g.y === P.y), hk = objHint(K(P.x, P.y));
+  if (!ch && typeof fightHint === 'function') { const fh = fightHint(); if (fh) out.push(fh); }   // 有敵人盯上你：牠下一手、怎麼打（combat.js）
   const front = [], f = P.face || [P.fx || 1, 0], fRest = typeof touchable === 'function' && touchable(f);   // 面前有事可做：F 做面前的，撿腳下的要按 G（act.js interactKey）
   for (const [dx, dy] of DIRS) {
     const x = P.x + dx, y = P.y + dy; if (!inb(x, y)) continue;
