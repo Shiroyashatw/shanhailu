@@ -75,7 +75,7 @@ const SHOT = process.env.SHOT || '/tmp/v2kc'; fs.mkdirSync(SHOT, { recursive: tr
   r = await ev(() => { T.noon(); T.at('wild', 55, 68); return { fe: T.sp('ks_kuangfu', 'ore_fe'), herb: T.sp('ks_kuangfu', 'herb_zx') }; });
   ok(r.fe > 0 && r.herb === 0, '礦戶收的不對 ' + JSON.stringify(r));
   r = await ev(() => { T.at('guandao', 105, 47); const e = T.who('ks_tanpo'); restock(); const s = S.shops.gd12_0.map(x => x.id).join(), g = P.gold, n0 = T.cnt('salt'), i = S.shops.gd12_0.findIndex(x => x.id === 'salt'); buy(e, i, 1); return { s, paid: g - P.gold, got: T.cnt('salt') - n0, lodge: T.press(T.who('ks_tanlao'), /借宿/) }; });
-  ok(r.s.startsWith('salt,bread,wood') && r.got === 1 && r.paid >= 3 && r.paid <= 5 && r.lodge === 'closed', '棚戶小攤不對 ' + JSON.stringify(r));
+  ok(r.s.startsWith('salt,bread,wood') && r.got === 1 && r.paid >= 3 && r.paid <= 8 && r.lodge === 'closed', '棚戶小攤不對 ' + JSON.stringify(r));
   r = await ev(() => { T.noon(); T.at('guandao', 76, 50); P.fat = 50; const e = T.who('ks_zhoulao'), g = P.gold; T.press(e, /粗茶/); const tea = { paid: g - P.gold, fat: P.fat };
     const k0 = P.karma, a = T.press(e, /施捨/), again = T.press(e, /施捨/); T.press(e, /過路人/); const rp = !!PANEL; closePanel(); return { tea, a, again, karma: P.karma - k0, rp }; });
   ok(r.tea.paid === 1 && r.tea.fat <= 42 && /舀/.test(r.a) && r.again === 'dis' && r.rp, '施粥棚不對 ' + JSON.stringify(r));

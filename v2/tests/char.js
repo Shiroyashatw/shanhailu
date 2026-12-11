@@ -38,7 +38,7 @@ const path = require('path');
     takeItems('mail', countItem('mail'));
     // 餓到 0 扣生命（3／時）；飽食 ≥30 時回生命
     P.hp = 50; P.sat = 0; P.fat = 0; passTime(60, { safe: 1 }); out.starve = +(50 - P.hp).toFixed(2);
-    ok(Math.abs(out.starve - 3) < 0.01, '斷糧一小時應扣 3 生命，實際 ' + out.starve);
+    ok(Math.abs(out.starve - 1) < 0.01, '斷糧一小時應扣 1 生命（7H 放慢），實際 ' + out.starve);
     P.hp = 50; P.sat = 80; passTime(60, { safe: 1 }); ok(Math.abs(P.hp - 51) < 0.01, '飽食時一小時回 1 生命');
     ok(P.sat < 80 && P.fat > 0, '飽食沒減或疲累沒加');
     // 十格裝備：攻防數字

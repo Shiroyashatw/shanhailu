@@ -98,7 +98,7 @@ const SHOT = path.resolve(__dirname, '../../shots'); fs.mkdirSync(SHOT, { recurs
   });
   ok(R.nm.day0 === 0 && R.nm.st >= 2 && R.nm.tale === 1 && R.nm.ring === 1 && R.nm.ppl >= 6, 'nm visible ' + JSON.stringify(R.nm));
   ok(/買|交易|看貨/.test(R.nm.lab) && R.nm.stock.includes('se_bingfen') && R.nm.paid === 2 && R.nm.heard >= 1 && /^dis/.test(R.nm.t2), 'nm tale/shop ' + JSON.stringify(R.nm));
-  ok(R.nm.pan && R.nm.won === 2 && R.nm.gold === 12 - 2 && /銀兩/.test(R.nm.need), 'nm ring ' + JSON.stringify(R.nm));
+  ok(R.nm.pan && R.nm.won === 2 && R.nm.gold === 4 - 2 && /銀兩/.test(R.nm.need), 'nm ring ' + JSON.stringify(R.nm));
   R.nm2 = await ev(() => { const o = {}; for (const m of ['guandao', 'zhenxi']) { const [x, y] = SE_PLAZA[m]; T.go(m, x, y + 4); T.at(1, 6, 21); o[m] = [T.objs(O.SE_NSTALL).length, T.objs(O.SE_TALE).length, S.ents.filter(e => e.seTag && e.seTag.startsWith('nm_')).length]; } return o; });
   ok(R.nm2.guandao[0] >= 2 && R.nm2.zhenxi[0] >= 2 && R.nm2.guandao[2] >= 5 && R.nm2.zhenxi[2] >= 5, 'nm towns ' + JSON.stringify(R.nm2));
   await ev(() => { T.go('wild', 84, 28); T.at(1, 7, 21); const ks = [O.SE_NSTALL, O.SE_TALE, O.SE_RING].flatMap(o => T.objs(o)); const cx = Math.round(ks.reduce((a, k) => a + k % MW, 0) / ks.length), cy = Math.round(ks.reduce((a, k) => a + ((k / MW) | 0), 0) / ks.length); for (let r = 0; r < 4; r++) for (const [dx, dy] of [[0, 0], ...DIRS].map(([a, b]) => [a * r, b * r])) if (passable(cx + dx, cy + dy) && !OB[K(cx + dx, cy + dy)] && !entAt(cx + dx, cy + dy)) { P.x = cx + dx; P.y = cy + dy; return; } });

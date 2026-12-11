@@ -32,8 +32,8 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     ok(/寒淵/.test(SIGNS[K(103, 33)]) && /8 個時辰/.test(SIGNS[K(103, 33)]), '東關路牌沒寫時辰');
     const rx0 = repOf('xuanwu'); if (rx0 >= 10) facRep('xuanwu', 9 - rx0, 'test');
     exitAsk(MW - 1, 35); ok(mapId() === 'zhenbei' && picks, '沒腰牌也沒交錢就過了東關');
-    let g0 = P.gold; choose(/交 10 兩/); ok(P.gold === g0 - 10 && S.hyn.toll === day(), '過關錢沒扣');
-    let t0 = S.t; exitGo(ex); out.trip = [mapId(), Math.round((S.t - t0) / 60), P.x, P.y];
+    let g0 = P.gold, t0 = S.t, d0 = day(); choose(/交 10 兩/); ok(P.gold === g0 - 10 && S.hyn.toll === d0, '過關錢沒扣');   // 7F：交了錢直接動身
+    if (mapId() !== 'hanyuan') exitGo(ex); out.trip = [mapId(), Math.round((S.t - t0) / 60), P.x, P.y];
     ok(mapId() === 'hanyuan' && S.t - t0 >= 480 && passable(P.x, P.y), '進不了寒淵 ' + JSON.stringify(out.trip));
     t0 = S.t; exitGo(MAPS.hanyuan.exits[0]); ok(mapId() === 'zhenbei' && S.t - t0 >= 480 && P.x >= MW - 3, '回鎮北城不對 ' + [mapId(), P.x, P.y]);
     S.hyn.toll = -1; addItem('zb_yaopai', 1); pickT = ''; exitAsk(MW - 1, 35); ok(pickT !== '東關的木欄', '有腰牌還被攔'); picks = null; exitGo(ex); ok(mapId() === 'hanyuan', '去不了寒淵 ' + mapId());

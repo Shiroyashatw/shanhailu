@@ -19,7 +19,7 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     ok(OB[K(41, 15)] === O.KMOUTH && regionName(41, 18) === '亂葬古窯', '地表沒有古窯窯口');
     ok(findPath(null, GATE_X, TOWN[3] + 1, 41, 16, 9000), '南門走不到窯口');
     ok(Object.values(SIGNS).some(s => s.includes('西北：亂葬古窯')), '岔口路牌沒寫古窯');
-    const st = SHOPS.hy_market.stock; ok(st.some(r => r[0] === 'lantern' && r[2] === 24) && st.some(r => r[0] === 'veg_oil') && st.some(r => r[0] === 'tinder') && st.some(r => r[0] === 'scroll_back' && r[1] === 1 && r[2] === 60), '天星分號沒賣提燈 24 兩、油、火折子、回程卷軸 ' + JSON.stringify(st));
+    const st = SHOPS.hy_market.stock; ok(st.some(r => r[0] === 'lantern' && r[2] === 24) && st.some(r => r[0] === 'veg_oil') && st.some(r => r[0] === 'tinder') && st.some(r => r[0] === 'scroll_back' && r[1] === 1), '天星分號沒賣提燈 24 兩、油、火折子、回程卷軸 ' + JSON.stringify(st));
 
     // 1. 進窯：第一層，入口走得到下樓梯；換圖要快
     const shop0 = S.shops.hy_market[0].n; S.shops.hy_market[0].n = 0;

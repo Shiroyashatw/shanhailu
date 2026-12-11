@@ -6,9 +6,12 @@
  * 照一般賺法（採藥一天淨賺約 37 兩，開局 60 兩），修前第 1 天就買得起短刃（30）、皮甲（34），第 4 天連馬（120）都有。
  * 目標：第一把像樣兵器或第一件甲第 3–4 天、兩樣都有第 6–8 天、馬第 12–15 天（量表見盤點檔）。只動店家的標價，物品的價值（賣掉的錢）不動。 */
 const ECO_GEAR = 5, ECO_MOUNT = 240;
-const ecoGear = (id) => { const B = SHL_DATA.BASES[id]; return !!(B && (B.dmg || B.armor)); };
-for (const sh in SHOPS) for (const r of SHOPS[sh].stock || []) if (ecoGear(r[0])) r[2] = Math.round(r[2] * ECO_GEAR);
+// 兵器、盾、身上那件甲 ×5；帽、手套、靴這些小件 ×2；禦寒的衣物（warm）是過冬用的，不調
+const ecoGear = (id) => { const B = SHL_DATA.BASES[id]; if (!B || !(B.dmg || B.armor) || B.warm) return 1; const s = slotFor(id); return s === 'main' || s === 'off' || s === 'chest' ? ECO_GEAR : 2; };
+for (const sh in SHOPS) for (const r of SHOPS[sh].stock || []) r[2] = Math.round(r[2] * ecoGear(r[0]));
 MOUNT.price = ECO_MOUNT;
+// 官道上的騾車與棚戶小攤跟渡陰關同一張圖：鹽賣得比關市收的還便宜，「同圖收價不超過買價八成」就把灰窯運鹽到關市的價差壓平了（tests/road.js）。攤上的鹽照關市的行情標
+for (const sh of ['yz_peddler', 'gd12_0']) for (const r of (SHOPS[sh] || {}).stock || []) if (r[0] === 'salt') r[2] = 7;
 
 /* ---------- 加工不白做：成品的價值至少是料的 1.2 倍（兵器、防具、皮件 1.1 倍，店家照六成收，所以價值是料的 1.1 ÷ 0.6 倍） ----------
  * 量到的：金創藥水 5 兩、料（止血草 ×2）6 兩；薑湯 4、料 6；護身符兩張 12、料 26；一張熟皮（14）做的行旅靴店家只收 7……做了比直接賣料還虧。
