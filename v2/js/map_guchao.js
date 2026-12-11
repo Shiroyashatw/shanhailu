@@ -25,12 +25,26 @@ ICON_FIX.gc_jar = ['................', '................', '.....vvvvvv.....', '
 
 /* ---------- 人：蠱母（簾後只有影子與一隻手）、門口的蠱婆、收蟲婆、賣蠱婆、小蠱女、煉藥婆 ---------- */
 const GC_SAY = {
-  mother: ['「孩子，靠近一點。我看不清你。」', '「蟲不害人。人才害人。」', '「我的孩子們，都在池子裡。」'],
-  door: ['「伸手。一滴就好，不疼的。」', '「引路蠱認得路，你跟著牠走。」', '「熟客就不用了。」'],
-  buyer: ['「蟾酥、毒藤，我都收。」', '「好東西要趁新鮮。」', '「瘴口村的人不賣給我們。你賣。」'],
-  seller: ['「引蟲香一點，野獸當你是自己人。」', '「解瘴丹，懸壺社那些人做不出來。」', '「慢慢挑，不急。」'],
-  girl: ['「我的蟲吃蟾酥。你帶來，我給你錢。」', '「別踩到牠們。」', '「蠱母說我養得好。」'],
-  brew: ['「毒藤兩份、蟾酥一份，熬到起泡。」', '「這罐子，替我送一趟。」', '「懸壺社？呵。」']
+  mother: ['孩子，靠近一點。我看不清你。', '蟲不害人。人才害人。', '我的孩子們，都在池子裡。', '先喝口茶。不喝也行，孩子。',
+    '三月養蟲，九月封罈。錯一個月，蟲就不認人。', '懸壺社的藥救人，我的蟲也救人。收的不一樣罷了。', '你身上的味道，我記住了。'],
+  door: ['伸手。一滴就好，怕什麼？', '生人進洞，先讓引路蠱認認你。', '你走路這麼重，是怕池裡的聽不見嗎？', '茶是給你的，喝不喝隨你。我可沒下東西。',
+    '桑嬤又跟你哭窮了？她那罈子裡全是銀子。', '生人進洞像蟑螂，到處亂摸。', '蟬兒，蟲罐子蓋好。跟你說幾遍了？'],
+  buyer: ['唉喲，蟾酥十二兩，我這老骨頭只出得起這個。', '毒藤七兩一份。再多，蠱母要罵我。', '瘴口村的人不賣給我們。你賣，你心好。', '唉，腿又疼了。毒沼的濕氣鑽到骨頭裡。',
+    '好東西要趁新鮮。放三天，蟲都不吃。', '阿蘿那張嘴，早晚毒死她自己。', '唉喲，解毒散八兩，賣你我還虧呢。'],
+  seller: ['慢慢挑，不急。三月的油最毒，九月的香最濃。', '引蟲香點一炷，野獸當你是自己人。', '解瘴丹二十兩。懸壺社的人做不出來呢。', '蠱毒油三十兩，抹一回咬六口。',
+    '苗婆的酒，我替她賣。錢嘛，三七分。', '喝口茶再走？今天的是蜜漬的。', '這罈別碰，是正月封的，還沒醒呢。', '苗婆的百蟲釀十八兩，解毒，就是喝了發冷。'],
+  girl: ['我的蟲吃蟾酥。你帶來，我給你錢。', '別踩到牠們。地上那條是我的。', '蠱母說我養得好。阿蘿姊說還不行。', '這罐是綠的，那罐是黑的。綠的比較乖。', '（她把蟲罐抱在懷裡，往後縮了一步。）'],
+  brew: ['毒藤兩份、蟾酥一份，熬到起泡……嗝。', '妹子，這罈別聞。聞了要睡三天。', '懸壺社？呵。他們連瘴艾都認不全。', '百蟲釀要埋足一年。急什麼。',
+    '青姑拿我的酒去賣，三七分，她七。', '我跟蠱母是同一年進洞的。那年……我說到哪了？', '喝一口？解毒的。冷是冷了點。']
+};
+// 熟了以後：蠱母說眼睛、阿蘿的毒舌變成提點、桑嬤少壓價、青姑說真話、苗婆漏底
+const GC_WARM = {
+  mother: ['我的眼睛，一年比一年不中用了。別跟阿蘿說。', '你常來。池裡的孩子們都認得你的腳步了。', '我走了以後，這池子給誰呢？'],
+  door: ['熟客不用伸手了。你身上的味兒，蟲認得。', '聽好，青姑賣的九月罈，別買。蟲還沒熟。', '蠱母眼睛不好了，你看出來了吧？別說出去。'],
+  buyer: ['你常來，蟾酥我多給你一兩。別讓阿蘿知道。', '瘴口村掛艾的那個老婆子，是我親姊姊。', '唉，三十年了。她還在村口掛艾嗎？'],
+  seller: ['跟你說實話，這罐解瘴丹是上月的。等新的。', '我想過，哪天到外頭開個藥鋪，正正經經的。', '阿蘿說我笑得假。你說呢？'],
+  girl: ['你要看我的蟲嗎？牠叫小青，會繞手指。', '阿蘿姊兇，可是她半夜會來看我的罐子。'],
+  brew: ['妹子我跟你說，蠱母看不見了。真的。我醉了。', '阿蘿想要那個位子。就蠱母裝不知道。', '我年輕時也想過出去。後來就醉了，醉到現在。']
 };
 const GC_LOOK = {
   mother: { zz: 'gc_shadow' },
@@ -42,12 +56,12 @@ const GC_LOOK = {
 };
 LW_REG.guchao = { c: ['#5a2e5e', '#4a2a3e', '#6a3a6a', '#3e2a3a', '#8a5a8e'], p: ['#2a1a2a', '#3a2a34'], y: ['#d8c050', '#5a2e5e'], h: [], b: [] };
 const GC_NPCS = [
-  { id: 'gc_mother', n: '蠱母', role: '蠱母堂堂主', job: 'priest', temper: 'proud', lvl: 9, look: GC_LOOK.mother, pos: [21, 3], sched: [[0, 21, 3, 0]], lines: GC_SAY.mother, gone: '簾子後頭的影子一晃，不見了。母池的水翻了起來。', lookAsIs: 1 },
-  { id: 'gc_door', n: '蠱婆・阿蘿', role: '守洞口的蠱婆', job: 'herb', temper: 'alert', lvl: 5, look: GC_LOOK.door, pos: [30, 34], sched: [[0, 30, 34, 1]], lines: GC_SAY.door, foe: 'gc_crone' },
-  { id: 'gc_buyer', n: '蠱婆・桑嬤', role: '收蟲的蠱婆', job: 'herb', temper: 'stingy', lvl: 5, look: GC_LOOK.buyer, pos: [11, 27], shop: 'gc_buy', sched: [[0, 11, 27, 1]], lines: GC_SAY.buyer, foe: 'gc_crone' },
-  { id: 'gc_seller', n: '蠱婆・青姑', role: '賣蠱的蠱婆', job: 'trader', temper: 'frank', lvl: 5, look: GC_LOOK.seller, pos: [45, 27], shop: 'gc_sell', sched: [[0, 45, 27, 1]], lines: GC_SAY.seller, foe: 'gc_crone' },
-  { id: 'gc_girl', n: '小蠱女・蟬兒', role: '養蟲的蠱女', job: 'herb', temper: 'timid', lvl: 3, look: GC_LOOK.girl, pos: [11, 12], jobs: ['toad'], sched: [[0, 11, 12, 2], [20, 28, 23, 3], [23, 11, 12, 2]], lines: GC_SAY.girl, foe: 'gc_crone' },
-  { id: 'gc_brew', n: '蠱婆・苗婆', role: '煉藥的蠱婆', job: 'herb', temper: 'alert', lvl: 6, look: GC_LOOK.brew, pos: [45, 12], jobs: ['plant'], sched: [[0, 45, 12, 1]], lines: GC_SAY.brew, foe: 'gc_crone' }
+  { id: 'gc_mother', n: '蠱母・藍鳳', role: '蠱母堂堂主', job: 'priest', temper: 'proud', lvl: 9, look: GC_LOOK.mother, pos: [21, 3], sched: [[0, 21, 3, 0]], lines: GC_SAY.mother, warm: GC_WARM.mother, gone: '簾子後頭的影子一晃，不見了。母池的水翻了起來。', lookAsIs: 1 },
+  { id: 'gc_door', n: '蠱婆・阿蘿', role: '守洞口的蠱婆', job: 'herb', temper: 'alert', lvl: 5, look: GC_LOOK.door, pos: [30, 34], sched: [[0, 30, 34, 1]], lines: GC_SAY.door, warm: GC_WARM.door, foe: 'gc_crone' },
+  { id: 'gc_buyer', n: '蠱婆・桑嬤', role: '收蟲的蠱婆', job: 'herb', temper: 'stingy', lvl: 5, look: GC_LOOK.buyer, pos: [11, 27], shop: 'gc_buy', sched: [[0, 11, 27, 1], [17, 29, 33, 0], [19, 11, 27, 1]], lines: GC_SAY.buyer, warm: GC_WARM.buyer, foe: 'gc_crone' },
+  { id: 'gc_seller', n: '蠱婆・青姑', role: '賣蠱的蠱婆', job: 'trader', temper: 'frank', lvl: 5, look: GC_LOOK.seller, pos: [45, 27], shop: 'gc_sell', sched: [[0, 45, 27, 1], [17, 31, 33, 0], [19, 45, 27, 1]], lines: GC_SAY.seller, warm: GC_WARM.seller, foe: 'gc_crone' },
+  { id: 'gc_girl', n: '小蠱女・蟬兒', role: '養蟲的蠱女', job: 'herb', temper: 'timid', lvl: 3, look: GC_LOOK.girl, pos: [11, 12], jobs: ['toad'], sched: [[0, 11, 12, 2], [20, 28, 23, 3], [23, 11, 12, 2]], lines: GC_SAY.girl, warm: GC_WARM.girl, foe: 'gc_crone' },
+  { id: 'gc_brew', n: '蠱婆・苗婆', role: '煉藥的蠱婆', job: 'herb', temper: 'alert', lvl: 6, look: GC_LOOK.brew, pos: [45, 12], jobs: ['plant'], sched: [[0, 45, 12, 1], [12, 44, 26, 0], [14, 45, 12, 1]], lines: GC_SAY.brew, warm: GC_WARM.brew, foe: 'gc_crone' }
 ];
 for (const d of GC_NPCS) { DEF[d.id] = Object.assign({ map: 'guchao', sfl: 'guchao', brave: 1, fence: 1 }, d); AFF_GIFT[d.id] = GIFT_JOB.herb; }
 const GCC2 = { plant: 50, out: 80, days: 3, hp: 25, bite: 6, teach: 25, ward: 12 * 60, xiang: 240, oilHits: 6, oilBeats: 5, fangRep: 3, fangPay: 40, feed: ['chan_su', 'vine_du'] };

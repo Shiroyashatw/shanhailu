@@ -31,11 +31,24 @@ Object.assign(THREAT, { bs3_hound: ['（兩個頭一起齜牙）', '呼嚕嚕—
 /* ---------- 人：門主、收料的、馴獸師、看籠的、縫獸匠；千鈞拴在合獸台邊 ---------- */
 const BS3 = { join: 30, teach: 25, merge: 80, regular: SFLC.regular };
 const BS3_SAY = {
-  lord: ['「狼的牙，虎的骨，人的心。拼起來才完整。」', '「山獵盟殺一頭，我合一頭。看誰快。」', '「別盯著我的手看。」'],
-  buyer: ['「皮、骨、筋、活的，都收。價比皮匠鋪好。」', '「活的要裝籠子，死的要新鮮。」', '「山獵盟那幫人罵我們？他們賣的是死的。」'],
-  tamer: ['「獸哨吹一聲，牠就想起回窩的路。」', '「鎮獸丸只賣熟客。」', '「別把手伸進籠子，牠們分不清誰是誰。」'],
-  keeper: ['「……」他指了指籠子，又指了指自己的嘴。', '「這一籠昨天還是兩頭。」', '「破曉的人來過一次。沒走回去。」'],
-  stitch: ['「線要用筋，針要用骨。」', '「縫歪了，牠一輩子都斜著走。」', '「千鈞是我縫過最好的。也是最後一頭。」']
+  lord: ['你這條胳膊不錯。接在狼身上，可惜了。', '山獵盟殺一頭，我合一頭。看誰快。', '狼的牙，虎的骨。少一塊都不完整。', '別盯著我的手。這隻是借來的。',
+    '千鈞吃飽了，就看著我。不吼。', '料要活的。死料接上去，三天就爛。', '外頭的人怕我，是沒見過拼好的東西。'],
+  buyer: ['獸筋論斤，六兩。皮論張，十一兩。', '活的比死的貴。籠子錢你自己出。', '異獸內丹五十二兩。出了這洞，沒人給這價。', '山獵盟罵我？他們賣死的，我賣活的。',
+    '啞六！三號籠的帳又沒記。', '皮子先抖一抖，有蟲的我不收。', '鐵嫂那份料錢，又讓她拿去買肉餵獸了。'],
+  tamer: ['手拿開。牠咬人，不咬我。', '獸哨三十六兩。吹一聲，追你的就回窩。', '乖，崽，吃。別理那個人。', '鎮獸丸熟客才賣。生人餵，餵不出好。',
+    '站遠點。你身上一股生人味，牠們不愛。', '千鈞只讓我靠近。別問為什麼。', '皮老九又剋扣肉錢。崽們一天少吃一頓。', '獸血糕八兩一塊。崽吃的，你吃也行。'],
+  keeper: ['（他指了指籠子，又指了指自己的嘴，搖搖頭。）', '（他扳著指頭數籠子，數到一半，又從頭數。）', '（他往食槽裡倒肉，濺了一身血，也不擦。）',
+    '（他朝西邊比了個拉弓的樣子，又連連搖手。）', '（他把一根骨頭塞進籠縫，裡頭的東西叼走了。）', '（他護著懷裡一團東西，看見你就背過身去。）'],
+  stitch: ['翼狼那對肉翅，我下了七百二十針。', '縫獸跟縫衣裳一樣，針腳要藏在褶子裡。', '線要用筋，針要用骨。鐵針一縫就爛。', '縫歪了，牠一輩子都斜著走。',
+    '千鈞是我縫過最好的。也是最後一頭。', '你看這條疤，一寸九針，比繡娘還密。', '鐵嫂不跟我說話。她那頭虎崽，是我下的針。']
+};
+// 熟了以後（交情 30）：門主把你當養熟的同類、皮老九透底、鐵嫂讓你餵、啞六給你看山雀、符三刀說手抖
+const BS3_WARM = {
+  lord: ['你在我這裡進出這麼多回，也算養熟了。', '千鈞今天朝我這邊轉了一下頭。你看見沒？', '有一天我也會躺上那張台子。讓三刀縫。'],
+  buyer: ['給你透個底：活狼我轉手是六十兩。', '我以前也是山獵盟的。剝皮剝得比誰都快。', '你的料我先收，帳月底再算也行。'],
+  tamer: ['來，你來餵。手放平，別抖。', '千鈞的眼睛是我那頭虎崽的。別跟門主說。', '你身上有點獸味了。牠們不躲你了。'],
+  keeper: ['（他掀開衣襟，裡頭一隻斷翅的山雀，朝你啾了一聲。）', '（他指指左邊第三籠，雙手一合，比了個咬的動作。）', '（他塞給你一塊乾肉，自己也啃一塊。）'],
+  stitch: ['實話跟你說，我的手抖了，捏不住骨針。', '門主讓我縫，我就說料不好。騙了他半年。', '哪天你要縫傷口，找我。人皮好縫。']
 };
 const BS3_LOOK = {
   lord: { head: 'wild', hair: '#2a3a2a', skin: 2, body: 'furcoat', cloth: '#6a3a24', trim: '#3a6a3a', build: 'tall', scar: 1, beardStyle: 'full' },
@@ -46,24 +59,24 @@ const BS3_LOOK = {
 };
 LW_REG.baishou = { c: ['#6a3a24', '#75502f', '#8a3a22', '#4a3020'], p: ['#3a2418', '#2a1a12'], y: ['#b5502c', '#75502f'], h: [], b: [], dirty: .5 };
 const BS3_NPCS = [
-  { id: 'bs3_lord', n: '門主・鱗山君', role: '合獸門門主', job: 'priest', temper: 'proud', lvl: 10, look: BS3_LOOK.lord, pos: [28, 9], sched: [[0, 28, 9, 1]], lines: BS3_SAY.lord, foe: 'bs3_lord', boss: 1 },
-  { id: 'bs3_buyer', n: '收料的・皮老九', role: '百獸窟收料房', job: 'trader', temper: 'stingy', lvl: 6, look: BS3_LOOK.buyer, pos: [48, 22], shop: 'bs3_shou', jobs: ['catch'], sched: [[0, 48, 22, 1]], lines: BS3_SAY.buyer, foe: 'bs3_tamer' },
-  { id: 'bs3_tamer', n: '馴獸師・鐵嫂', role: '合獸門馴獸師', job: 'hunter', temper: 'hot', lvl: 8, look: BS3_LOOK.tamer, pos: [8, 22], shop: 'bs3_sell', sched: [[0, 8, 22, 2], [12, 22, 20, 3], [15, 8, 22, 2]], lines: BS3_SAY.tamer, foe: 'bs3_tamer' },
-  { id: 'bs3_keeper', n: '看籠的・啞六', role: '百獸窟看籠的', job: 'drifter', temper: 'quiet', lvl: 6, look: BS3_LOOK.keeper, pos: [30, 24], jobs: ['lure'], sched: [[0, 30, 24, 4]], lively: 1, lines: BS3_SAY.keeper, foe: 'bs3_tamer' },
-  { id: 'bs3_stitch', n: '縫獸匠・符三刀', role: '合獸門縫獸匠', job: 'craft', temper: 'frank', lvl: 6, look: BS3_LOOK.stitch, pos: [23, 8], sched: [[0, 23, 8, 1]], lines: BS3_SAY.stitch, foe: 'bs3_tamer' },
-  { id: 'bs3_qj', n: '千鈞', role: '合獸門的獸', job: 'none', temper: 'hot', lvl: 10, look: { zz: 'bs3_qianjun' }, pos: [33, 8], sched: [[0, 33, 8, 0]], lines: ['（喉嚨裡滾著低吼）'],
+  { id: 'bs3_lord', n: '門主・鱗山君', role: '合獸門門主', job: 'priest', temper: 'proud', lvl: 10, look: BS3_LOOK.lord, pos: [28, 9], sched: [[0, 28, 9, 1]], lines: BS3_SAY.lord, warm: BS3_WARM.lord, foe: 'bs3_lord', boss: 1 },
+  { id: 'bs3_buyer', n: '收料的・皮老九', role: '百獸窟收料房', job: 'trader', temper: 'stingy', lvl: 6, look: BS3_LOOK.buyer, pos: [48, 22], shop: 'bs3_shou', jobs: ['catch'], sched: [[0, 48, 22, 1], [5, 9, 21, 0], [7, 48, 22, 1], [18, 38, 22, 0], [20, 48, 22, 1]], lines: BS3_SAY.buyer, warm: BS3_WARM.buyer, foe: 'bs3_tamer' },
+  { id: 'bs3_tamer', n: '馴獸師・鐵嫂', role: '合獸門馴獸師', job: 'hunter', temper: 'hot', lvl: 8, look: BS3_LOOK.tamer, pos: [8, 22], shop: 'bs3_sell', sched: [[0, 8, 22, 2], [12, 27, 20, 1], [15, 8, 22, 2]], lines: BS3_SAY.tamer, warm: BS3_WARM.tamer, foe: 'bs3_tamer' },
+  { id: 'bs3_keeper', n: '看籠的・啞六', role: '百獸窟看籠的', job: 'drifter', temper: 'quiet', lvl: 6, look: BS3_LOOK.keeper, pos: [30, 24], jobs: ['lure'], sched: [[0, 30, 24, 4], [12, 26, 21, 1], [15, 30, 24, 4], [18, 37, 23, 0], [20, 30, 24, 4]], lively: 1, lines: BS3_SAY.keeper, warm: BS3_WARM.keeper, foe: 'bs3_tamer' },
+  { id: 'bs3_stitch', n: '縫獸匠・符三刀', role: '合獸門縫獸匠', job: 'craft', temper: 'frank', lvl: 6, look: BS3_LOOK.stitch, pos: [26, 9], sched: [[0, 26, 9, 1]], lines: BS3_SAY.stitch, warm: BS3_WARM.stitch, foe: 'bs3_tamer' },
+  { id: 'bs3_qj', n: '千鈞', role: '合獸門的獸', job: 'none', temper: 'hot', lvl: 10, look: { zz: 'bs3_qianjun' }, pos: [33, 8], sched: [[0, 33, 8, 0]], lines: ['（喉嚨裡滾著低吼，鍊子繃得筆直。）', '（牠趴著，一隻眼睛跟著你轉。）', '（鐵嫂走過，牠把頭擱在爪子上，不吼了。）', '（背上的肉翅抖了一下，又收起來。）'],
     mute: '千鈞喉嚨裡滾著低吼，鐵鍊繃得筆直。牠沒撲過來，只是盯著你。', foe: 'bs3_qianjun' }
 ];
 for (const d of BS3_NPCS) { DEF[d.id] = Object.assign({ map: 'baishou', sfl: 'baishou', brave: 1, fence: 1, lookAsIs: 1 }, d); AFF_GIFT[d.id] = GIFT_JOB.hunter || GIFT_JOB.drifter; }
 
 /* ---------- 招牌：合一頭獸（四種；料兩樣、80 兩，找門主） ---------- */
 const BS3_PETS = {
-  wolf: { n: '翼狼', spr: 'bs3_p_wolf', need: [['live_wolf', 1], ['sinew', 3]], lvl: 24, hp: 110, trait: 'bleed', note: '灰髯狼縫上一對肉翅：快，咬一口見血。' },
-  boar: { n: '甲豬', spr: 'bs3_p_boar', need: [['live_boar', 1], ['beast_hide', 1]], lvl: 18, hp: 230, trait: 'tank', note: '山豬背上縫一層異獸皮殼：皮厚，替你擋在前頭。' },
-  snake: { n: '蛇犬', spr: 'bs3_p_snake', need: [['live_wolf', 1], ['snake_skin', 3]], lvl: 22, hp: 100, trait: 'poison', note: '狼身接一條蛇尾：尾巴一掃，帶毒。' },
-  red: { n: '赤角', spr: 'bs3_p_red', need: [['live_redboar', 1], ['beast_core', 1]], lvl: 34, hp: 200, trait: 'heavy', note: '赤鬃異豬吞下一顆異獸內丹、額上縫一對角：最兇，偶爾一撞頂翻人。' }
+  wolf: { n: '翼狼', spr: 'bs3_p_wolf', need: [['live_wolf', 1], ['sinew', 3]], lvl: 24, hp: 110, trait: 'bleed', say: ['（牠繞著你轉圈，肉翅拍得啪啪響。）', '（牠聞到血味，耳朵一下豎起來。）', '（牠咬自己翅根的線頭，咬得直哼。）'], note: '灰髯狼縫上一對肉翅：快，咬一口見血。' },
+  boar: { n: '甲豬', spr: 'bs3_p_boar', need: [['live_boar', 1], ['beast_hide', 1]], lvl: 18, hp: 230, trait: 'tank', say: ['（牠拱你的包袱，聞有沒有吃的。）', '（牠一趴就睡，背上的殼一起一伏。）', '（牠慢吞吞跟上來，蹭了蹭你的腿。）'], note: '山豬背上縫一層異獸皮殼：皮厚，替你擋在前頭。' },
+  snake: { n: '蛇犬', spr: 'bs3_p_snake', need: [['live_wolf', 1], ['snake_skin', 3]], lvl: 22, hp: 100, trait: 'poison', say: ['（狗頭搖著蹭你，後頭的蛇尾嘶了一聲。）', '（牠回頭咬自己的尾巴，尾巴也回咬牠。）', '（牠趴下來舔爪子，尾巴自己在地上畫圈。）'], note: '狼身接一條蛇尾：尾巴一掃，帶毒。' },
+  red: { n: '赤角', spr: 'bs3_p_red', need: [['live_redboar', 1], ['beast_core', 1]], lvl: 34, hp: 200, trait: 'heavy', say: ['（牠拿角頂地，刨出一個坑。）', '（你一伸手，牠就低頭亮角。）', '（牠盯著遠處，鼻子噴出兩道白氣。）', '（牠撞了一下石壁，掉下一片碎石。）'], note: '赤鬃異豬吞下一顆異獸內丹、額上縫一對角：最兇，偶爾一撞頂翻人。' }
 };
-for (const k in BS3_PETS) { const R0 = BS3_PETS[k]; DEF['bs3_pet_' + k] = { id: 'bs3_pet_' + k, n: R0.n, role: '合獸門合出來的獸', job: 'none', temper: 'hot', lvl: R0.lvl, look: { zz: R0.spr }, pos: [0, 0], sched: [[0, 0, 0, 0]], lines: ['（牠低低地吼了一聲）'], map: 'baishou' }; }
+for (const k in BS3_PETS) { const R0 = BS3_PETS[k]; DEF['bs3_pet_' + k] = { id: 'bs3_pet_' + k, n: R0.n, role: '合獸門合出來的獸', job: 'none', temper: 'hot', lvl: R0.lvl, look: { zz: R0.spr }, pos: [0, 0], sched: [[0, 0, 0, 0]], lines: R0.say, map: 'baishou' }; }
 const bs3Pet = () => S && S.ents.find(e => e.bs3 && e.follow && !e.dead);
 function bs3Merge(k) {
   const R0 = BS3_PETS[k], miss = R0.need.filter(([i, n]) => countItem(i) < n);

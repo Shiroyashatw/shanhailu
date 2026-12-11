@@ -37,24 +37,42 @@ Object.assign(THREAT, { qq3_archer: ['「看箭！」', '「別讓他靠過來�
 
 /* ---------- 人：寨主、二當家、帳房、酒頭、牢頭，三個嘍囉；牢裡一個被綁的行商 ---------- */
 const QQ3_SAY = {
-  chief: ['「我是窮奇投的胎。這山上，我說了算。」', '「官軍拿了百姓的，我拿回來。天經地義。」', '「進了這個門，就是兄弟。」'],
-  second: ['「有一票大的，敢不敢接？」', '「白虎軍的糧車每旬過一趟。」', '「天星的人看錢比命重。」'],
-  ledger: ['「有記號的貨？拿來，我收。」', '「買路牌一塊，北坡的兄弟就認得你。」', '「帳一筆一筆記著，誰也賴不掉。」'],
-  brewer: ['「窮奇燒，喝一口暖三天。」', '「石灰包，往臉上一撒，誰都睜不開眼。」', '「酒窖裡不准打架。」'],
-  jailer: ['「他家裡贖金一到，就放人。」', '「四十兩。少一文不行。」', '「人好好的，一根頭髮沒少。」'],
-  lou: ['「寨主說了算。」', '「喝！今天沒巡哨！」', '「別擋道。」'],
+  chief: ['老子是窮奇投的胎。這山上，老子說了算。', '官軍拿了百姓的，我拿回來。天經地義。', '進了這個門，就是兄弟。出了門，誰知道？', '你看什麼？誰派你來的？',
+    '喝！這碗乾了，什麼都好說。', '那幅畫是我爹畫的。誰碰一下，剁手。', '白虎軍算什麼東西？三百人，不敢上這坡。'],
+  second: ['有一票大的。敢不敢接。', '白虎軍的糧車，每旬過一趟。', '天星的人，看錢比命重。', '這條胳膊，替寨主擋的。他記不記得，兩說。',
+    '等。', '嘍囉吵，是因為酒多。酒少了，就聽話了。', '石墩是我帶上山的。他只聽我的。'],
+  ledger: ['有記號的貨？拿來，我收。六成五，不還價。', '買路牌四十兩，北坡的兄弟就認得你。', '帳一筆一筆記著，誰也賴不掉。', '這寨子裡，識字的就我一個。豎子不足與謀。',
+    '醉七又賒酒。三十七罈，一罈沒還。', '寨主不識字，畫倒是看得懂。', '骰子劉，欠帳十二兩，利滾利。'],
+  brewer: ['窮奇燒，喝一口暖三天。十兩一罈！', '石灰包，往臉上一撒，誰都睜不開眼。', '酒窖裡不准打架。要打出去打。', '二當家昨夜在寨主門口站了半宿。醉話，醉話。',
+    '算盤吳說我欠三十七罈？是三十六罈。', '大鍋肉要配窮奇燒。鐵鍋的肉，我的酒。', '馬三碗？三碗是他的量，倒是三碗就倒。'],
+  jailer: ['柵門鑰匙在我腰上。睡覺也不解。', '我以前是伙頭軍。燉肉，三個時辰起鍋。', '大鍋肉十二兩一碗。肉是大塊的。', '看人跟看火一樣。火太大，肉就柴。',
+    '寨主當年是我手下的兵。現在我聽他的。', '醉七的酒，燉肉正好。喝就算了。', '牢這邊沒你的事。要吃肉，去火塘。'],
+  l1: ['寨主說了算。二當家也說了算。', '別擋道。寨門我守。', '我以前在鹽井村挑鹽，一擔三十斤。', '鹽頭扣我工錢，我給了他一扁擔。就上來了。', '拜山錢十兩。我不收，交給帳房。'],
+  l2: ['喝！今天沒巡哨！', '我叫馬三碗，三碗不倒。四碗倒。', '以前在北口關送公文。喝醉了，丟了一份。', '丟公文要殺頭的。我就上山了，哈哈。', '醉七的酒比關上的好。關上的摻水。'],
+  l3: ['四五六……不對，是三四五。', '押大押小？別問我，我十把輸九把。', '家裡的地，三把骰子輸光了。', '算盤吳又要我還帳。我、我先贏回來。', '別、別站我後頭，擋財氣。'],
   hostage: ['「我是天星的行商……家裡人會來贖我的吧？」', '「他們不打我，就是不放我。」', '「求你了，帶個信出去。」']
+};
+// 熟了以後：寨主叫兄弟還是要問、二當家拉你站邊、算盤吳唸詩、醉七漏消息、鐵鍋留一碗；三個嘍囉說自己的事
+const QQ3_WARM = {
+  chief: ['兄弟，坐老子旁邊。……你不是官軍派的吧？', '這寨子裡，我只信醉七。他醉了也不說謊。', '老二最近話少。話少的人，心裡話多。'],
+  second: ['寨子遲早要換人。你站哪邊，想好。', '那年要不是我推他一把，倒下的是他。', '你辦事俐落。等我坐上那把椅子，你當三當家。'],
+  ledger: ['我考過三回。第三回，卷子讓雨淋花了。', '給你唸一句：「月照虎皮椅，何人是窮奇。」', '寨主的帳，我替他記了十年。他一筆都沒看過。'],
+  brewer: ['跟你說個事：糧車下旬改走南邊。醉話，醉話。', '我爹在北郊住，不知道還在不在。醉話。', '寨主那幅畫是他爹畫的？他爹連筆都沒拿過。醉話。'],
+  jailer: ['鍋底給你留了一碗，帶骨的。', '寨主以前偷我的鍋巴吃。別說出去。', '我這輩子就一口鍋。走哪背哪。'],
+  l1: ['我娘還在鹽井村。你要是路過，別說我在這。', '二當家帶我上山的。他話少，對我不壞。'],
+  l2: ['那份公文寫什麼，我到現在都不知道。', '跟你喝，我少喝一碗。給你面子。'],
+  l3: ['我發誓，這是最後一把。說了三年了。', '你手氣好，摸摸我的骰子。']
 };
 LW_REG.qiongqi = { c: ['#6a4a2e', '#8a6a44', '#5a4a32', '#6a5a40', '#4a3220'], p: ['#3a3028', '#2a2420'], y: ['#e0a030', '#6a4a2e'], h: [], b: [], dirty: .4 };
 const QQ3_NPCS = [
-  { id: 'qq3_chief', n: '寨主・雷萬山', role: '窮奇寨寨主', job: 'soldier', temper: 'proud', lvl: 10, look: QQ3_LOOK.chief, pos: [27, 18], sched: [[0, 27, 18, 1], [19, 27, 20, 2], [23, 27, 18, 1]], lines: QQ3_SAY.chief, foe: 'qq3_chief', boss: 1 },
-  { id: 'qq3_second', n: '二當家・獨臂秦', role: '窮奇寨二當家', job: 'soldier', temper: 'alert', lvl: 8, look: QQ3_LOOK.second, pos: [21, 23], jobs: ['grain', 'star'], sched: [[0, 21, 23, 1], [12, 30, 33, 2], [16, 21, 23, 1]], lines: QQ3_SAY.second, foe: 'qq3_head' },
-  { id: 'qq3_ledger', n: '帳房・算盤吳', role: '窮奇寨帳房', job: 'trader', temper: 'stingy', lvl: 4, look: QQ3_LOOK.ledger, pos: [39, 22], shop: 'qq3_fence', sched: [[0, 39, 22, 1]], lines: QQ3_SAY.ledger, foe: 'zz_bandit' },
-  { id: 'qq3_brewer', n: '酒頭・醉七', role: '窮奇寨酒頭', job: 'trader', temper: 'frank', lvl: 5, look: QQ3_LOOK.brewer, pos: [8, 20], shop: 'qq3_jiu', sched: [[0, 8, 20, 1], [20, 24, 22, 2], [23, 8, 20, 1]], lines: QQ3_SAY.brewer, foe: 'zz_bandit' },
-  { id: 'qq3_jailer', n: '牢頭・鐵鍋', role: '窮奇寨牢頭', job: 'soldier', temper: 'alert', lvl: 7, look: QQ3_LOOK.jailer, pos: [48, 9], sched: [[0, 48, 9, 1]], lines: QQ3_SAY.jailer, foe: 'qq3_head' },
-  { id: 'qq3_l1', n: '守寨門的嘍囉', role: '嘍囉', job: 'soldier', temper: 'frank', lvl: 3, look: QQ3_LOOK.lou, pos: [26, 33], sched: [[0, 26, 33, 1]], lines: QQ3_SAY.lou, foe: 'zz_bandit' },
-  { id: 'qq3_l2', n: '喝酒的嘍囉', role: '嘍囉', job: 'soldier', temper: 'frank', lvl: 3, look: QQ3_LOOK.lou, pos: [33, 23], sched: [[0, 33, 23, 2], [2, 7, 7, 1], [9, 33, 23, 2]], lines: QQ3_SAY.lou, foe: 'zz_bandit' },
-  { id: 'qq3_l3', n: '擲骰的嘍囉', role: '嘍囉', job: 'soldier', temper: 'timid', lvl: 3, look: QQ3_LOOK.lou, pos: [37, 27], sched: [[0, 37, 27, 1], [3, 9, 6, 1], [10, 37, 27, 1]], lines: QQ3_SAY.lou, foe: 'zz_bandit' },
+  { id: 'qq3_chief', n: '寨主・雷萬山', role: '窮奇寨寨主', job: 'soldier', temper: 'proud', lvl: 10, look: QQ3_LOOK.chief, pos: [27, 18], sched: [[0, 27, 18, 1], [19, 27, 20, 2], [23, 27, 18, 1]], lines: QQ3_SAY.chief, warm: QQ3_WARM.chief, foe: 'qq3_chief', boss: 1 },
+  { id: 'qq3_second', n: '二當家・獨臂秦', role: '窮奇寨二當家', job: 'soldier', temper: 'alert', lvl: 8, look: QQ3_LOOK.second, pos: [21, 23], jobs: ['grain', 'star'], sched: [[0, 21, 23, 1], [12, 28, 33, 1], [16, 21, 23, 1], [19, 26, 19, 0], [21, 21, 23, 1]], lines: QQ3_SAY.second, warm: QQ3_WARM.second, foe: 'qq3_head' },
+  { id: 'qq3_ledger', n: '帳房・算盤吳', role: '窮奇寨帳房', job: 'trader', temper: 'stingy', lvl: 4, look: QQ3_LOOK.ledger, pos: [39, 22], shop: 'qq3_fence', sched: [[0, 39, 22, 1], [18, 37, 25, 0], [20, 39, 22, 1]], lines: QQ3_SAY.ledger, warm: QQ3_WARM.ledger, foe: 'zz_bandit' },
+  { id: 'qq3_brewer', n: '酒頭・醉七', role: '窮奇寨酒頭', job: 'trader', temper: 'frank', lvl: 5, look: QQ3_LOOK.brewer, pos: [8, 20], shop: 'qq3_jiu', sched: [[0, 8, 20, 1], [20, 26, 21, 1], [23, 8, 20, 1]], lines: QQ3_SAY.brewer, warm: QQ3_WARM.brewer, foe: 'zz_bandit' },
+  { id: 'qq3_jailer', n: '牢頭・鐵鍋', role: '窮奇寨牢頭', job: 'soldier', temper: 'alert', lvl: 7, look: QQ3_LOOK.jailer, pos: [48, 9], sched: [[0, 48, 9, 1]], lines: QQ3_SAY.jailer, warm: QQ3_WARM.jailer, foe: 'qq3_head' },
+  { id: 'qq3_l1', n: '嘍囉・石墩', role: '守寨門的嘍囉', job: 'soldier', temper: 'frank', lvl: 3, look: QQ3_LOOK.lou, pos: [26, 33], sched: [[0, 26, 33, 1]], lines: QQ3_SAY.l1, warm: QQ3_WARM.l1, foe: 'zz_bandit' },
+  { id: 'qq3_l2', n: '嘍囉・馬三碗', role: '喝酒的嘍囉', job: 'soldier', temper: 'frank', lvl: 3, look: QQ3_LOOK.lou, pos: [33, 23], sched: [[0, 33, 23, 2], [2, 7, 7, 1], [9, 33, 23, 2], [15, 10, 20, 1], [18, 33, 23, 2]], lines: QQ3_SAY.l2, warm: QQ3_WARM.l2, foe: 'zz_bandit' },
+  { id: 'qq3_l3', n: '嘍囉・骰子劉', role: '擲骰的嘍囉', job: 'soldier', temper: 'timid', lvl: 3, look: QQ3_LOOK.lou, pos: [37, 27], sched: [[0, 37, 27, 1], [3, 9, 6, 1], [10, 37, 27, 1]], lines: QQ3_SAY.l3, warm: QQ3_WARM.l3, foe: 'zz_bandit' },
   { id: 'qq3_hostage', n: '被綁的行商', role: '被綁的天星行商', job: 'trader', temper: 'timid', lvl: 2, look: LOOK.trader, pos: [49, 4], sched: [[0, 49, 4, 0]], lines: QQ3_SAY.hostage, hostage: 1 }
 ];
 for (const d of QQ3_NPCS) { DEF[d.id] = Object.assign({ map: 'qiongqi', sfl: 'qiongqi', brave: 1, fence: 1 }, d); AFF_GIFT[d.id] = GIFT_JOB.soldier; }

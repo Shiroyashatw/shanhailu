@@ -27,13 +27,35 @@ Object.assign(THREAT, { yzh_servant: ['……', '（關節喀啦一聲）', '…
 
 /* ---------- 人：門主、執事、藥師、紙紮匠、傀師、縫屍匠；四具屍傀僕 ---------- */
 const YZH_SAY = {
-  lord: ['「家人吃得少，睡得久，從不頂嘴。比活人好。」', '「外面的人叫這裡殃宅。我們叫它家。」', '「想入這個家，先學會安靜。」'],
-  steward: ['「天黑才開門。規矩是門主定的。」', '「軍牌、骨頭，都收。來路我不問。」', '「家人不可碰，不可問。」'],
-  apoth: ['「鎮屍丸苦，苦才鎮得住。」', '「替身紙人只賣熟客。生人用了，招不來魂。」', '「別碰那一格抽屜。」'],
-  paper: ['「紙人的眼睛不畫。畫了，它就會看。」', '「白紙兩張、骨粉一撮，紮出來的才擋得住。」', '「外頭的紙紮鋪，紮的都是給死人用的。」'],
-  pupp: ['「家人借你三天，背東西、擋刀子都行。」', '「別叫它的名字。它沒有名字了。」', '「三天一到，它自己會走回來。」'],
-  stitch: ['「線要黑的，針要細的。」', '「門主的家人，每一個都是我縫的。」', '「上面的人不下來。你下來做什麼？」']
+  lord: ['家人吃得少，睡得久，從不頂嘴。比活人好。', '外面的人叫這裡殃宅。我們叫它家。', '想入這個家，先學會安靜。', '進門先脫帽，家規第一條。客人也一樣。',
+    '古人云，事死如事生。外頭的人只做到一半。', '他們是歇了，不是走了。走了的才不回來。', '牌位每日擦一遍。灰落在名字上，不敬。'],
+  steward: ['天黑才開門。規矩是門主定的，價是我定的。', '軍牌十四兩一塊。來路不問，成色要看。', '骨粉八兩一份。潮了的，七折。', '家人不可碰，不可問。碰了，照價賠。',
+    '白紙五兩一刀，藥房那邊也是五兩。不二價。', '門主說錢是俗物。這宅子的燈油可不是。', '一盞白燈籠一夜三文油。我算過。'],
+  apoth: ['鎮屍丸苦，苦才鎮得住。忌酒，忌辛辣。', '替身紙人只賣熟客。生人用了，招不來魂。', '別碰那一格抽屜。', '伸舌頭。白苔，你睡得少。',
+    '鎮屍丸二十二兩。活人吃了也止血，就是苦。', '三紙，又沒吃飯？過來，喝了這碗。', '撤下來的供糕，配藥正好。藥苦，糕甜。'],
+  paper: ['紙人的眼睛不畫吧。畫了，它就會看。', '白紙兩張、骨粉一撮，紮出來才擋得住。', '外頭的紙紮鋪，紮的都是給過去的人用的。', '竹篾要泡三天，不然紮歪……歪了不好看吧。',
+    '柳姊叫我吃飯，我、我紮完這個就去。', '魯師傅話好多，我插不上嘴。', '你、你別站在紙人後頭。我會嚇到。'],
+  pupp: ['家人借你三天，背東西、擋刀子都行。六十兩。', '別叫它的名字。它沒有名字了。', '三天一到，它自己會走回來。你問怎麼走？認門。', '我叫不言？我爹取的。取錯了，你說是不是？',
+    '線是我的功夫。葛七那幾針？那是補丁。', '你左肩比右肩低，背東西背的吧？我看人先看肩。', '傀走路要一頓一頓。你問為什麼？我也不知道。'],
+  stitch: ['線要黑的，針要細的。', '門主的家人，每一個都是我縫的。', '上面的人不下來。你下來做什麼？', '你手肘的節不錯。轉一圈我看看。',
+    '魯不言說是他的線？沒我的針，他牽個鬼。', '下面冷。冷才放得住。', '十年沒見太陽了。不想。']
 };
+// 熟了以後：門主當你是活著的家人、白鶴年給熟客價、柳針說抽屜、何三紙說他娘、魯不言說挑夫、葛七說師父
+const YZH_WARM = {
+  lord: ['你來得勤，坐吧。家裡難得有說話的。', '最邊上那塊空牌子，是留給我自己的。', '我歇了以後，誰替我縫？葛七手也老了。'],
+  steward: ['熟客的軍牌，我多給一兩。帳上記損耗。', '門主不看帳。這宅子是我撐的，你知道就好。', '柳針的藥價又抬了。她以為我看不出來。'],
+  apoth: ['給你多包一顆。白鶴年那邊，不用記。', '那格抽屜裡是我師父的針。他歇了十年了。', '你氣色好些了。照我說的睡，比吃什麼都強。'],
+  paper: ['你想學嗎？紅線從胸口過，手要輕。', '我娘以前也紮紙。她紮的燕子，像會飛。', '灰窯原義莊後頭，有我娘的墳。好久沒去了。'],
+  pupp: ['租你的那具，以前是個挑夫。肩上有扁擔的繭。', '它有一回晚了半天才回來。我在門口等到天亮。', '你問我怕不怕？我跟你說，我話多，就是怕。'],
+  stitch: ['我師父歇在亂葬崗。碑還是我刻的。', '你常下來，石階都讓你踩亮了。', '跟你說，我歇了以後，誰都別縫我。']
+};
+// 屍傀僕：不說話，一個慢半拍、一個學人點頭、一個擦早就乾淨的桌子、一個攥著紅繩站在棺前
+const YZH_SV = [
+  ['（它慢了半拍才抬頭，又慢了半拍低下去。）', '（你走過去了，它才轉身，對著空處讓路。）', '（它把燈籠捧在胸前，燈芯早滅了，還捧著。）'],
+  ['（你點頭，它也點頭。你停下，它還在點。）', '（它跟在執事後頭，學他攏袖子。）', '（它對著盆裡的水低頭，看了很久。）'],
+  ['（它在擦一張早就乾淨的桌子，一遍，又一遍。）', '（它把碗擺正，退一步，又擺正一次。）', '（抹布擰乾了，它還在擰。）'],
+  ['（它站在一口棺木前，手裡攥著一截紅繩。）', '（它的頭偏向一邊，像在聽牆外的什麼聲音。）', '（前頭有人笑，它轉過頭去，等了一會兒。）']
+];
 const YZH_LOOK = {
   lord: { head: 'beard', hair: '#e8e4da', skin: 1, body: 'robe', cloth: '#1e1e24', trim: '#e8e4da', hand: 'cane' },
   steward: { head: 'bald', hair: '#2a2a30', skin: 1, body: 'robe', cloth: '#e8e4da', trim: '#1e1e24', pants: '#1e1e24', hand: 'lantern' },
@@ -45,18 +67,19 @@ const YZH_LOOK = {
 };
 LW_REG.yangzhai = { c: ['#e8e4da', '#1e1e24', '#c8ccc0', '#34343c'], p: ['#1e1e24', '#2a2a30'], y: ['#1e1e24', '#e8e4da'], h: [], b: [], neat: 1 };
 const YZH_NPCS = [
-  { id: 'yzh_lord', n: '門主・殷守拙', role: '屍傀門門主', job: 'priest', temper: 'proud', lvl: 9, look: YZH_LOOK.lord, pos: [22, 12], sched: [[0, 22, 12, 1], [2, 22, 4, 3], [5, 22, 12, 1]], lines: YZH_SAY.lord, foe: 'yzh_lord', boss: 1 },
-  { id: 'yzh_steward', n: '執事・白鶴年', role: '殃宅執事', job: 'trader', temper: 'alert', lvl: 6, look: YZH_LOOK.steward, pos: [24, 31], shop: 'yzh_shou', jobs: ['bone'], sched: [[0, 24, 31, 1], [12, 38, 12, 1], [15, 24, 31, 1]], lines: YZH_SAY.steward, foe: 'yzh_steward' },
-  { id: 'yzh_apoth', n: '藥師・柳針', role: '殃宅藥師', job: 'herb', temper: 'stingy', lvl: 5, look: YZH_LOOK.apoth, pos: [6, 12], shop: 'yzh_yao', sched: [[0, 6, 12, 1]], lines: YZH_SAY.apoth, foe: 'yzh_steward' },
-  { id: 'yzh_paper', n: '紙紮匠・何三紙', role: '殃宅紙紮匠', job: 'craft', temper: 'timid', lvl: 4, look: YZH_LOOK.paper, pos: [6, 23], sched: [[0, 6, 23, 1], [20, 22, 24, 2], [22, 6, 23, 1]], lines: YZH_SAY.paper, foe: 'yzh_steward' },
-  { id: 'yzh_pupp', n: '傀師・魯不言', role: '殃宅傀師', job: 'craft', temper: 'frank', lvl: 6, look: YZH_LOOK.pupp, pos: [39, 24], sched: [[0, 39, 24, 1], [3, 38, 13, 1], [6, 39, 24, 1]], lines: YZH_SAY.pupp, foe: 'yzh_steward' },
-  { id: 'yzh_stitch', n: '縫屍匠・葛七', role: '殃宅縫屍匠', job: 'craft', temper: 'frank', lvl: 6, look: YZH_LOOK.stitch, pos: [52, 8], jobs: ['tag'], sched: [[0, 52, 8, 1]], lines: YZH_SAY.stitch, foe: 'yzh_steward' }
+  { id: 'yzh_lord', n: '門主・殷守拙', role: '屍傀門門主', job: 'priest', temper: 'proud', lvl: 9, look: YZH_LOOK.lord, pos: [22, 12], sched: [[0, 22, 12, 1], [2, 22, 4, 3], [5, 22, 12, 1]], lines: YZH_SAY.lord, warm: YZH_WARM.lord, foe: 'yzh_lord', boss: 1 },
+  { id: 'yzh_steward', n: '執事・白鶴年', role: '殃宅執事', job: 'trader', temper: 'alert', lvl: 6, look: YZH_LOOK.steward, pos: [24, 31], shop: 'yzh_shou', jobs: ['bone'], sched: [[0, 24, 31, 1], [12, 38, 12, 1], [15, 24, 31, 1], [17, 22, 14, 0], [18, 24, 31, 1]], lines: YZH_SAY.steward, warm: YZH_WARM.steward, foe: 'yzh_steward' },
+  { id: 'yzh_apoth', n: '藥師・柳針', role: '殃宅藥師', job: 'herb', temper: 'stingy', lvl: 5, look: YZH_LOOK.apoth, pos: [6, 12], shop: 'yzh_yao', sched: [[0, 6, 12, 1], [18, 6, 21, 0], [20, 6, 12, 1]], lines: YZH_SAY.apoth, warm: YZH_WARM.apoth, foe: 'yzh_steward' },
+  { id: 'yzh_paper', n: '紙紮匠・何三紙', role: '殃宅紙紮匠', job: 'craft', temper: 'timid', lvl: 4, look: YZH_LOOK.paper, pos: [6, 23], sched: [[0, 6, 23, 1], [20, 22, 24, 2], [22, 6, 23, 1]], lines: YZH_SAY.paper, warm: YZH_WARM.paper, foe: 'yzh_steward' },
+  { id: 'yzh_pupp', n: '傀師・魯不言', role: '殃宅傀師', job: 'craft', temper: 'frank', lvl: 6, look: YZH_LOOK.pupp, pos: [39, 24], sched: [[0, 39, 24, 1], [3, 38, 13, 1], [6, 39, 24, 1], [11, 39, 13, 1], [14, 39, 24, 1], [20, 24, 24, 1], [22, 39, 24, 1]], lines: YZH_SAY.pupp, warm: YZH_WARM.pupp, foe: 'yzh_steward' },
+  { id: 'yzh_stitch', n: '縫屍匠・葛七', role: '殃宅縫屍匠', job: 'craft', temper: 'frank', lvl: 6, look: YZH_LOOK.stitch, pos: [52, 8], jobs: ['tag'], sched: [[0, 52, 8, 1]], lines: YZH_SAY.stitch, warm: YZH_WARM.stitch, foe: 'yzh_steward' }
 ].concat([[1, 22, 31, 4], [2, 22, 24, 3], [3, 39, 14, 2], [4, 14, 4, 6]].map(([i, x, y, r]) => (
-  { id: 'yzh_sv' + i, n: '屍傀僕', role: '殃宅的僕役', job: 'none', temper: 'timid', lvl: 4, look: YZH_LOOK.servant, pos: [x, y], sched: [[0, x, y, r]], lively: 1, lines: ['……'],
+  { id: 'yzh_sv' + i, n: '屍傀僕', role: '殃宅的僕役', job: 'none', temper: 'timid', lvl: 4, look: YZH_LOOK.servant, pos: [x, y], sched: [[0, x, y, r]], lively: 1, lines: YZH_SV[i - 1],
     mute: '屍傀僕一聲不吭，同手同腳地讓到一邊。', foe: 'yzh_servant' })));
 for (const d of YZH_NPCS) { DEF[d.id] = Object.assign({ map: 'yangzhai', sfl: 'yangzhai', brave: 1, fence: 1 }, d); AFF_GIFT[d.id] = GIFT_JOB.drifter; }
 // 租來的屍傀：跟著你三天，替你背東西（負重 +20）、擋刀子
-DEF.yzh_hire = { id: 'yzh_hire', n: '租來的屍傀', role: '屍傀', job: 'none', temper: 'timid', lvl: 7, look: YZH_LOOK.servant, pos: [0, 0], sched: [[0, 0, 0, 0]], lines: ['……'], map: 'yangzhai' };
+DEF.yzh_hire = { id: 'yzh_hire', n: '租來的屍傀', role: '屍傀', job: 'none', temper: 'timid', lvl: 7, look: YZH_LOOK.servant, pos: [0, 0], sched: [[0, 0, 0, 0]],
+  lines: ['（它站著，等你走。）', '（走在日頭底下，它停下來，抬頭看了看天。）', '（它把包袱挪到右肩。那邊肩上有一道繭。）'], map: 'yangzhai' };
 const YZHC = { rent: 60, rentDays: 3, carry: 20, join: 30, teach: 20 };
 
 /* ---------- 店：收屍房（執事）、藥房（藥師） ---------- */

@@ -61,13 +61,14 @@ const { chromium } = require('playwright'); const path = require('path');
     window.REVT_FORCE = null;
     // 一搭一唱：分區、指名
     const M = S.ents.find(e => e !== N && e.k === 'npc' && !lnKid(e)), n0 = CHAT_DUO.length, c0 = { rv: ['t_h', 'on'] };
-    ok(!chatDuo(N, {}, M), '西山的家常在外區說了 ' + chatDuo(N, {}, M));
+    const hub = new Set(CHAT_DUO.filter(D => D[0] === 'any' && !D[4]).map(D => D[1])), leak = (a, b) => { for (let i = 0; i < 300; i++) { const D = chatDuo(a, {}, b); if (D && [...hub].some(h => D[0].includes(h))) return D[0]; } return ''; };   // 各區自己的家常可以說，西山的不行
+    ok(hub.size > 2 && !leak(N, M), '西山的家常在外區說了 ' + leak(N, M));
     CHAT_DUO.push(['any', '牆又裂了。', '補。', null, 'beishan'], ['rv_t_h', '看見沒？', '看見了。', N.def + '>' + M.def, 'danhu'], ['any', '只在別處。', '嗯。', null, 'nanshan']);
-    const seen = new Set(); for (let i = 0; i < 60; i++) { const D = chatDuo(N, c0, M); if (D) seen.add(D[0]); }
+    const seen = new Set(); for (let i = 0; i < 800; i++) { const D = chatDuo(N, c0, M); if (D) seen.add(D[0]); }
     ok([...seen].some(s => s.includes('牆又裂了')) && [...seen].some(s => s.includes('看見沒')) && ![...seen].some(s => s.includes('別處')), '分區的一搭一唱不對 ' + [...seen]);
-    const rev = new Set(); for (let i = 0; i < 40; i++) { const D = chatDuo(M, c0, N); if (D) rev.add(D[0]); } ok(![...rev].some(s => s.includes('看見沒')), '指名的對子反過來也說了');
+    const rev = new Set(); for (let i = 0; i < 300; i++) { const D = chatDuo(M, c0, N); if (D) rev.add(D[0]); } ok(![...rev].some(s => s.includes('看見沒')), '指名的對子反過來也說了');
     gotoMap('qiongqi', MAPS.qiongqi.start ? MAPS.qiongqi.start[0] : 10, MAPS.qiongqi.start ? MAPS.qiongqi.start[1] : 10); const L2 = S.ents.filter(e => e.k === 'npc' && !lnKid(e));
-    ok(L2.length >= 2 && !chatDuo(L2[0], {}, L2[1]), '西山的家常在據點裡說了');
+    ok(L2.length >= 2 && !leak(L2[0], L2[1]), '西山的家常在據點裡說了 ' + leak(L2[0], L2[1]));
     CHAT_DUO.length = n0; delete REVT.t_h; delete LN_REG.beishan;
     return fail;
   });

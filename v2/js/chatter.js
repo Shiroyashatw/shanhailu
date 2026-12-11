@@ -90,7 +90,7 @@ function chatDuo(a, c, b) {
   const on = (c.fz || []).filter(f => f.st === 'on'), v = { fest: (c.fest && c.fest.name) || (on[0] && on[0].n) || c.festPre || c.festPost || '' };
   const has = (k) => (k === 'wanted' ? P.wanted : k === 'fest' ? c.fest || on.length : c[k] && (!Array.isArray(c[k]) || c[k].length));
   const ks = CH_DUO_ORD.flatMap(k => (k === 'fz' ? on.map(f => f.id) : k === 'ev_' ? (c.evt ? ['ev_' + c.evt[0]] : []).concat(c.rv && c.rv[1] === 'on' ? ['rv_' + c.rv[0]] : []) : has(k) ? [k] : []));
-  const tr = lnTrade(DEF[a.def]), rg = typeof regionOf === 'function' ? regionOf(mapId()) : '', pair = b ? a.def + '>' + b.def : '', fit = (k) => CHAT_DUO.filter(([q, , , t, w]) => q === k && (!t || t === tr || t === a.def || t === pair) && (w ? w === rg || w === mapId() : k !== 'any' || !rg || (rg === FAR.HUB && !(typeof sflHere === 'function' && sflHere())))).map(([, l1, l2]) => [chQuote(chFill(l1, v)), chQuote(chFill(l2, v))]).filter(D => !chBusy(D[0]) && !chBusy(D[1]));
+  const tr = lnTrade(DEF[a.def]), rg = typeof regionOf === 'function' ? regionOf(mapId()) : '', pair = b ? a.def + '>' + b.def : '', fit = (k) => CHAT_DUO.filter(([q, , , t, w]) => q === k && (!t || t === tr || t === a.def || t === pair) && (t === pair || !(lnMute(a) || (b && lnMute(b)))) && (w ? w === rg || w === mapId() : k !== 'any' || !rg || (rg === FAR.HUB && !(typeof sflHere === 'function' && sflHere())))).map(([, l1, l2]) => [chQuote(chFill(l1, v)), chQuote(chFill(l2, v))]).filter(D => !chBusy(D[0]) && !chBusy(D[1]));
   const top = ks.map(fit).find(L => L.length), L = top && chR() < 0.7 ? top : fit('any');
   return L.length ? chPick(L) : null;
 }

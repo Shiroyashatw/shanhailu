@@ -854,11 +854,13 @@ const lnFirst = (book, ch) => { if (!book) return null; for (const k of ch) if (
 const lnKid = (e) => isKid(e) || !!(DEF[e.def].look && DEF[e.def].look.kid);
 // 臨時的人（事件、節、賽事、上門、行醫的病人…）有自己的固定話，不套情境話；有招牌話的照樣說
 const LN_TEMP = /^(fl_|sn_|td_|dr_|fe_|ro_|s3_|se_|yi_|wk_pt_|stir_|yu_|m2_|tn_|eb_|sk_|bz_|cult_|fj_|ka_|jy_|rd_|yh_|ty_|je_|wj_|bk_|ud_|fr_|qq_|hs_|cas_|dv_|gs_|dy_raid|px_cart|ks_nan|gv_kin|sk_)/;
-const lnResident = (e) => e.k === 'npc' && !!DEF[e.def] && (!!LN_NP[e.def] || !LN_TEMP.test(e.def));
+// 不會說話的（啞巴、屍傀、獸）：有 mute，或平常話全是括號裡的動作。只做自己的動作，不借行當話、通用話，不跟人一搭一唱（指名的對子除外）
+const lnMute = (e) => { const d = DEF[e.def], L = d && d.lines; return !!d && (!!d.mute || (Array.isArray(L) && L.length > 0 && L.every(s => /^（/.test(s)))); };
+const lnResident = (e) => e.k === 'npc' && !!DEF[e.def] && (!!LN_NP[e.def] || !LN_TEMP.test(e.def)) && !lnMute(e);
 
 // 這個人此刻的情境話：[{ s 說出口的, raw 原句, w 權重, k 對你那件事, ctx 1 }]（同一句重複出現＝權重）
 function lnLines(e, c) {
-  const d = DEF[e.def]; if (!d) return [];
+  const d = DEF[e.def]; if (!d || lnMute(e)) return [];
   const kid = lnKid(e);
   if (!kid && P.wanted && !d.guard && !d.fence) return CHAT.wanted.map(s => ({ s, raw: s, w: 1, ctx: 1 }));
   if (!kid && P.karma <= -30 && !d.fence) return CHAT.bad.map(s => ({ s, raw: s, w: 1, ctx: 1 }));
