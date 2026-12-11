@@ -21,7 +21,8 @@ function ferryWhy() {
 function ferryNo(from, to) {
   if (from === to) return '你在這裡';
   const T = FERRY_STOPS[to], L = ferryLeg(from, to);
-  if (T.shut || FERRY_STOPS[from].shut || !L || !MAPS[T.map]) return '水路還沒通';
+  if (T.shut || FERRY_STOPS[from].shut || !MAPS[T.map]) return '水路還沒通';
+  if (!L) return '這裡沒有船去，要轉船';
   return ferryWhy() || (P.gold < L.fare ? '銀兩不足' : '');
 }
 const ferryNote = () => ferryWhy() || `${FERRY_CFG.hours[0]}–${FERRY_CFG.hours[1]} 點開船`;
