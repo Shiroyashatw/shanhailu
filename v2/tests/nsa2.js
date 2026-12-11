@@ -29,6 +29,8 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     const wait = (ms) => new Promise(r => setTimeout(r, ms));
     const shoot = async (pts) => { window.NSA_FORCE = { shot: pts.slice() }; await wait(20); for (let i = 0; i < pts.length; i++) PANEL.on.go.call(PANEL); const m = NSA_SH.msg; closePanel(); window.NSA_FORCE = {}; return m; };
     P.gold = 1000; heal();
+    // 大區事件的自然排程看世界種子：這支測試只測強制出來的事（REVT_FORCE），把自然排的關掉，免得哪一局剛好排到而疊在一起
+    REVT_CFG.p = -1; _rvC.clear();
 
     // 0. 登記
     for (const id of ['nsa_huj', 'nsa_zhuhuo', 'nsa_sheri']) {
@@ -113,7 +115,7 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     setT(1, 15, 6, 10); gotoMap('ganyuan', 76, 15); passTime(2, {}); sync();
     ok(flIs('nsa_sheri') && cnt(O.NSA_PSUN) === 9 && nsaSrDown() <= 1, '射日祭早上沒有九個紙日');
     setT(1, 15, 12); passTime(2, {}); sync(); out.down = nsaSrDown();
-    ok(nsaSrDown() === 8 && NSA_SR_SUNS.filter(([x, y]) => OVAR[K(x, y)] === 1).length === 8, '午時沒射下八個 ' + nsaSrDown());
+    ok(nsaSrDown() === 8 && nsaSunKs().length === 9 && nsaSunKs().filter(k => OVAR[k] === 1).length === 8, '午時沒射下八個 ' + nsaSrDown() + ' ' + JSON.stringify(NSA_SR_SUNS.map(([x, y]) => [OB[K(x, y)] === O.NSA_PSUN ? 1 : OB[K(x, y)], OVAR[K(x, y)]])));
     const host = ent('nsa_srhost'); ok(host && opt(host, 'nsa_srshoot') && !opt(host, 'nsa_srshoot').dis, '主祭不讓人射');
     WK_ON.nsa_srshoot.call({}, host); await wait(30); ok(PANEL && PANEL.nsaSh, '射紙日的面板沒開');
     const it0 = P.inv.reduce((a, i) => a + i.n, 0) + P.gold; const m1 = await shoot([10, 6, 3]); out.sr = m1;
@@ -144,6 +146,7 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
 
     // 5. 火山悶響
     setT(1, 10, 10); window.REVT_FORCE = { id: 'nsa_volc', day: 1 }; gotoMap('yanzhou', 50, 33); passTime(2, {}); sync();
+    ok(SHL_TIME.weatherHere(S.t) !== 'heavyfog', '測試強制的晴天被火山悶響蓋掉 ' + JSON.stringify([SHL_TIME.weatherHere(S.t), SHL_TIME._forced()])); SHL_TIME._force({});   // 不強制天候：落灰
     ok(nsaVo() && SHL_TIME.weatherHere(S.t) === 'heavyfog' && cnt(O.NSA_FLOW) >= 5 && cnt(O.NSA_CARGO) === 1 && cnt(O.NSA_COPPER) === 2 && cnt(O.NSA_PRAYALT) === 1, '火山悶響的擺設不對');
     ok(ODEF[O.YZU_ADIT].hint(K(8, 41), 8, 41).off, '火山悶響礦上沒封');
     ok(!findPath(null, 41, 46, 41, 55, 300) || OB[K(41, 50)] === O.NSA_FLOW, '岩漿沒漫過往基山村的路');
@@ -202,13 +205,22 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     // 8. 路上遇到
     const enc = {};
     for (const [k, m, act] of [['picker', 'qingqiu', 'nsa_e1'], ['con', 'qingqiu', 'nsa_e2'], ['elder', 'yanzhou', 'nsa_e1'], ['thief', 'yanzhou', 'nsa_e2']]) {
-      setT(2, 3, 11); gotoMap(m, m === 'qingqiu' ? 60 : 30, m === 'qingqiu' ? 60 : 47); passTime(2, {}); nsaS().enc = {}; window.NSA_FORCE = { enc: k }; mapTick({});
+      setT(2, 3, 11); gotoMap(m, m === 'qingqiu' ? 60 : 30, m === 'qingqiu' ? 60 : 47); passTime(2, {});
+      // 進圖那兩分鐘可能已經自然遇到一個（三成的日子、10–15 時）：先收掉，再強制要測的那一個
+      { const pre = nsaEncEnt(); if (pre) { (out.pre = out.pre || []).push(k + ':' + DEF[pre.def].nsaEnc); S.ents.splice(S.ents.indexOf(pre), 1); } }
+      nsaS().enc = {}; window.NSA_FORCE = { enc: k }; mapTick({});
       const e = nsaEncEnt(); enc[k] = !!e; if (!e) { fail.push('沒遇到 ' + k); continue; }
       ok(talkOpts(e).some(o => o.act === act), k + ' 沒有選項'); const inv0 = JSON.stringify(P.inv) + P.gold; WK_ON[act].call({}, e); ok(JSON.stringify(P.inv) + P.gold !== inv0 || k === 'con', k + ' 做了沒結果');
       S.t += 10; mapTick({}); ok(!nsaEncEnt(), k + ' 做完人沒走');
     }
+    { // 做完一件之後，同一天同一張圖不會再出第二件；做長工作（passTime 超過一步）中途也不跳
+      const t0 = S.t; for (let i = 0; i < 60; i++) { S.t += 4; mapTick({}); } ok(!nsaEncEnt(), '同一天同一張圖又遇到第二件'); S.t = t0;
+      let busy = 0, idle = 0; const T0 = MAPS.yanzhou.tick; MAPS.yanzhou.tick = function (o) { T0.call(this, o); if (NSA_BUSY) busy++; else idle++; };
+      passTime(120, { safe: 1 }); const b1 = busy; busy = 0; passTime(2, {}); MAPS.yanzhou.tick = T0; const hit = !(b1 > 0 && busy === 0);
+      ok(!hit, '做長工作的中途跳了路遇'); const e2 = nsaEncEnt(); if (e2) S.ents.splice(S.ents.indexOf(e2), 1); }
     ok(nsaS().thief, '攔下小偷沒記'); const mh = ent('yzu_minehead') || (() => { const m = mkNpc(DEF.yzu_minehead); S.ents.push(m); return m; })(); if (countItem('yzu_ore') >= 3) { const g2 = P.gold; WK_ON.nsa_ore.call({}, mh); ok(P.gold > g2, '礦交回礦工頭沒賞'); }
-    setT(2, 3, 11); gotoMap('ganyuan', 40, 40); passTime(2, {}); nsaS().enc = {}; window.NSA_FORCE = { enc: 'arrow' }; mapTick({});
+    setT(2, 3, 11); gotoMap('ganyuan', 40, 40); passTime(2, {}); if (nsaS().arrow) (out.pre = out.pre || []).push('arrow');   // 進圖時自然落下的那支會被新的換掉
+    nsaS().enc = {}; window.NSA_FORCE = { enc: 'arrow' }; mapTick({});
     ok(cnt(O.NSA_ARROW) === 1, '射偏的箭沒落下來'); { const k = OB.findIndex(o => o === O.NSA_ARROW); ODEF[O.NSA_ARROW].use(k % MW, (k / MW) | 0, k); } ok(countItem('nsa_letter') === 1, '拔箭沒拿到信');
     const dc = ent('gy2_disc') || (() => { const m = mkNpc(DEF.gy2_disc); S.ents.push(m); return m; })(); WK_ON.nsa_letter.call({}, dc); ok(!countItem('nsa_letter'), '信交不出去');
     out.enc = enc;

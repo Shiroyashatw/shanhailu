@@ -49,7 +49,8 @@ const nsaVoRec = () => { const e = nsaVo(); return e ? nsaEvRec('nsa_volc', e) :
 const nsaVoChance = (pts) => clamp(NSA_VO.base + pts * NSA_VO.per, NSA_VO.base, 0.95);
 const nsaVoRes = () => nsaEvResult('nsa_volc', 10, (rec, L) => { const f = nsaF('volc'); return (f !== undefined ? f : wr('nsa:volc', L.start, 0) < nsaVoChance(rec.pts)) ? 'rumble' : 'erupt'; });
 const nsaVoPt = (n, why) => { const r = nsaVoRec(); if (!r) return; r.pts += n; log(`${why}（安山 +${n}，共 ${r.pts}：只是悶響的機會 ${Math.round(nsaVoChance(r.pts) * 100)}%）`, 'good'); };
-{ const W0 = SHL_TIME.weatherHere; SHL_TIME.weatherHere = function (t, loc) { if (!loc && S && mapId() === 'yanzhou' && nsaVo()) return 'heavyfog'; return W0.apply(this, arguments); }; }
+// 火山悶響的那幾天炎州落灰（測試強制的天候不動）
+{ const W0 = SHL_TIME.weatherHere; SHL_TIME.weatherHere = function (t, loc) { if (!loc && S && mapId() === 'yanzhou' && nsaVo() && !SHL_TIME._forced().wx) return 'heavyfog'; return W0.apply(this, arguments); }; }
 PRICE_MULTS.push((e, id) => { if (mapId() !== 'yanzhou' || !ITEMS[id] || ITEMS[id].t !== 'food') return 1; const r = nsaVoRes(); return r && r.res === 'erupt' ? NSA_VO.food : 1; });
 // 礦上封了
 { const A = ODEF[O.YZU_ADIT], U0 = A.use, H0 = A.hint;
@@ -242,10 +243,15 @@ for (const k in NSA_ENC) { const E = NSA_ENC[k]; if (E.obj) continue; const id =
 { const NT0 = npcTurn; npcTurn = function (e) { const d = DEF[e.def]; if (d && d.nsaEnc) { e._path = null; return; } return NT0(e); }; }   // 路上遇到的人站著等你
 const nsaEncS = () => { const s = nsaS(); if (!s.enc) s.enc = {}; return s.enc; };
 const nsaEncEnt = () => S.ents.find(e => DEF[e.def] && DEF[e.def].nsaEnc);
+// passTime 一次走超過一步（做事、休息）時記著：路遇只在走路、站著的時候出
+let NSA_BUSY = 0;
+{ const PT0 = passTime; passTime = function (mins) { const long = mins > 2; if (long) NSA_BUSY++; try { return PT0.apply(this, arguments); } finally { if (long) NSA_BUSY--; } }; }
 function nsaEncTick() {
   const m = mapId(), es = nsaEncS(), cur = nsaEncEnt();
   if (cur && (cur._nsaGone <= S.t || m !== cur._nsaMap)) { S.ents.splice(S.ents.indexOf(cur), 1); return; }
+  if (cur) return;   // 一次只有一個
   const f = nsaF('enc'), hr = nsaMin() / 60;
+  if (!f && NSA_BUSY) return;   // 做長工作（清井、背東西、睡覺……）的中途不跳路遇
   if (!f && (es[m] === day() || hr < 8 || hr > 17 || BIN[K(P.x, P.y)] >= 0)) return;
   const ks = Object.keys(NSA_ENC).filter(k => NSA_ENC[k].map === m); if (!ks.length) return;
   if (!f && (wr('nsa:enc:' + m, day(), 0) > 0.3 || S.t % 1440 < 600 + Math.floor(wr('nsa:enc:' + m, day(), 1) * 300))) return;   // 三成的日子，白天某個時刻
@@ -254,7 +260,8 @@ function nsaEncTick() {
   es[m] = day();
   let at = null; for (let i = 0; i < 20 && !at; i++) { const x = P.x + ri(-5, 5), y = P.y + ri(-4, 4); if (Math.abs(x - P.x) + Math.abs(y - P.y) >= 3 && passable(x, y) && !entAt(x, y)) at = [x, y]; }
   if (!at) return;
-  if (k === 'arrow') { nsaS().arrow = { d: day(), k: K(at[0], at[1]), m }; mapSet(K(at[0], at[1]), O.NSA_ARROW); log('「咻——」一支箭從崖上斜斜地落下來，插在你前面不遠的地上。箭桿上綁著一卷紙。', 'sys'); UI.stopAuto(); return; }
+  if (k === 'arrow') { const a0 = nsaS().arrow; if (a0 && a0.m === m && OB[a0.k] === O.NSA_ARROW) OB[a0.k] = 0;   // 一次只插著一支
+    nsaS().arrow = { d: day(), k: K(at[0], at[1]), m }; mapSet(K(at[0], at[1]), O.NSA_ARROW); log('「咻——」一支箭從崖上斜斜地落下來，插在你前面不遠的地上。箭桿上綁著一卷紙。', 'sys'); UI.stopAuto(); return; }
   const e = mkNpc(DEF['nsa_enc_' + k]); e.x = at[0]; e.y = at[1]; e._nsaGone = S.t + 180; e._nsaMap = m; S.ents.push(e); UI.emote(e, '!');
   log({ picker: '路邊有個背簍的人在原地打轉，像是迷了路。', con: '一個披斗篷的人從樹後閃出來，手裡晃著一條毛茸茸的尾巴。', elder: '一個背著竹簍的老人一步一步往山上挪，竹簍裡疊著灰餅。', thief: '一個礦工抱著鼓鼓的竹簍，看見你就把頭低下去。' }[k], 'sys');
 }

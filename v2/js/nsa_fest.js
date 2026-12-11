@@ -38,6 +38,8 @@ const nsaYear = () => flYear(S.t);
 const NSA_HJ_FEAST = [90, 33];
 const NSA_ZH_BRAZ = [[80, 45], [70, 48], [60, 45], [57, 30], [66, 38], [50, 45], [43, 48], [40, 52], [44, 58]];
 const NSA_SR_SUNS = [75, 76, 77, 78, 79, 80, 81, 82, 83].map(x => [x, 13]);
+// 實際擺著的紙日（擺的時候那一格有人站著，會挪到旁邊一格）：由左到右
+const nsaSunKs = () => { const ks = []; for (let y = 10; y <= 16; y++) for (let x = 70; x <= 88; x++) if (OB[K(x, y)] === O.NSA_PSUN) ks.push(K(x, y)); return ks.sort((a, b) => (a % MW) - (b % MW) || a - b); };
 FLX.nsa_huj = { n: '狐嫁女', where: '青丘・狐火林', map: 'qingqiu', at: [1, 7], days: 1, night: 1, hours: [1200, 120], crowd: [93, 50, 3, 1230, 1380],
   who: (d) => d.map === 'qingqiu' && !d.patrol && !d.nsaProc,
   deco: [[NSA_HJ_FEAST[0], NSA_HJ_FEAST[1], O.NSA_HJFEAST], [88, 31, O.NSA_HJLAN], [92, 31, O.NSA_HJLAN], [88, 35, O.NSA_HJLAN], [92, 35, O.NSA_HJLAN], [101, 20, O.NSA_HJLAN], [85, 49, O.FL_STALL, 15]] };
@@ -372,7 +374,7 @@ function nsaYsRiv(i, n) { const sk = NSA_YS_RIV[i][3]; return [1, 2, 3].reduce((
 function nsaYsBoard(n) {
   const y = nsaYs(), rows = NSA_YS_RIV.map(([, nm], i) => ({ n: nm, s: nsaYsRiv(i, n), me: 0 }));
   if (y.n === n && y.sc !== null) rows.push({ n: '你', s: y.sc, me: 1 });
-  return rows.sort((a, b) => b.s - a.s || a.me - b.me);
+  return rows.sort((a, b) => b.s - a.s || b.me - a.me);   // 同分算你贏（滿分就是魁首）
 }
 const nsaYsBoardTxt = (n) => nsaYsBoard(n).map((r, i) => `${i + 1}. ${r.n}　${r.s} 分`).join('\n');
 function nsaYsShoot() {
@@ -386,7 +388,7 @@ function nsaYsDone(pts) {
   const y = nsaYs(), n = nsaYsNo(S.t); y.sc = pts.reduce((a, p, i) => a + p * NSA_YS_ST[i].mul, 0);
   const rank = nsaYsBoard(n).findIndex(r => r.me) + 1; let msg = `你射了 ${y.sc} 分，排第 ${rank}。`;
   if (rank <= 3) { const [g, it, c] = NSA_YS.prize[rank - 1]; P.gold += g; if (it) addItem(it, c); msg += `得了 ${g} 兩${it ? `、${ITEMS[it].n} ${c} 支` : ''}。`; facRep('tiangong', rank === 1 ? NSA_YS.rep : 1, '月射'); }
-  if (rank === 1) { y.win = y.last === n - 1 ? y.win + 1 : 1; y.last = n; if (y.win >= NSA_YS.title && !y.title) { y.title = 1; loreAdd('c_nsa_ys', '月射'); msg += '連三回第一！箭師把一塊刻著「月射魁首」的木牌掛在你名下。'; } else if (y.win > 1) msg += `連 ${y.win} 回第一。`; }
+  if (rank === 1 && y.sc > 0) { y.win = y.last === n - 1 ? y.win + 1 : 1; y.last = n; if (y.win >= NSA_YS.title && !y.title) { y.title = 1; loreAdd('c_nsa_ys', '月射'); msg += '連三回第一！箭師把一塊刻著「月射魁首」的木牌掛在你名下。'; } else if (y.win > 1) msg += `連 ${y.win} 回第一。`; }
   else y.win = 0;
   log('【月射】' + msg, rank <= 3 ? 'good' : 'sys'); return msg + '\n\n' + nsaYsBoardTxt(n);
 }
@@ -416,7 +418,7 @@ function nsaFestSync() {
   const z = S.nsa && S.nsa.zh;
   nsaDeco('zhafter', m === 'yanzhou' && after('nsa_zhuhuo') && z && z.lit.length ? NSA_ZH_BRAZ.filter(([x, y]) => z.lit.some(k => Math.abs((k % MW) - x) <= 1 && Math.abs(((k / MW) | 0) - y) <= 1)).map(([x, y]) => [x, y, O.NSA_ZBRAZ, 1, 3]) : null);
   nsaDeco('srafter', m === 'ganyuan' && after('nsa_sheri') ? [[83, 13, O.NSA_PSUN, 0]] : null);
-  if (m === 'ganyuan' && flIs('nsa_sheri')) { const n = nsaSrDown(); NSA_SR_SUNS.forEach(([x, y], i) => { const k = K(x, y); if (OB[k] === O.NSA_PSUN) OVAR[k] = i < n ? 1 : 0; }); }
+  if (m === 'ganyuan' && flIs('nsa_sheri')) { const n = nsaSrDown(); nsaSunKs().forEach((k, i) => { OVAR[k] = i < n ? 1 : 0; }); }
   if (m === 'yanzhou' && z && z.y === nsaYear() && flIs('nsa_zhuhuo')) { for (const k of z.lit) if (OB[k] === O.NSA_ZBRAZ && OVAR[k] !== 1) { OVAR[k] = 1; nsaZhLights(); } }
 }
 { const fs0 = festSync; festSync = function () { fs0(); nsaFestSync(); }; }
