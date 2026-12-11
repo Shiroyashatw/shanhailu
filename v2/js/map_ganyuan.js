@@ -560,7 +560,7 @@ function buildGanyuan() {
   for (const x of [77, 83]) for (const y of [9, 14]) put(x, y, O.GY2_RAIL);
   // 弓戶村：茶棚、晾場、熬膠鍋、鵝欄
   put(45, 34, O.GY2_KETTLE); put(43, 35, O.TABLE); put(43, 36, O.BENCH); put(45, 36, O.BENCH);
-  for (const [x, y, v] of [[42, 45, 0], [44, 45, 1], [42, 47, 1], [44, 47, 0], [46, 45, 0]]) put(x, y, O.GY2_RACK, v);
+  for (const [x, y, v] of [[42, 45, 0], [43, 45, 1], [42, 47, 1], [43, 47, 0]]) put(x, y, O.GY2_RACK, v);
   put(41, 50, O.GY2_GLUE);
   rect(22, 53, 31, 58, (x, y) => { if ((x === 22 || x === 31 || y === 53 || y === 58) && !(x === 26 && y === 53)) put(x, y, O.GY2_PEN); });
   for (const [x, y, v] of [[24, 55, 0], [27, 56, 1], [29, 54, 0], [25, 57, 1]]) put(x, y, O.GY2_GOOSE, v);

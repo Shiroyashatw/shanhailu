@@ -98,7 +98,7 @@ const YZU_LAIRS = [
   { x: 48, y: 9, m: 'yzu_ash', max: 1, label: '灰裡的人形', rad: 4, night: 1 },
   { x: 26, y: 64, m: 'yzu_ash', max: 2, label: '灰裡的人形', rad: 4, night: 1 },
   { x: 70, y: 55, m: 'yzu_bifang', max: 1, label: '畢方', rad: 5, tr: [72, 54] },
-  { x: 24, y: 15, m: 'yzu_bifang', max: 1, label: '畢方', rad: 5, tr: [26, 14] },
+  { x: 16, y: 10, m: 'yzu_bifang', max: 1, label: '畢方', rad: 5, tr: [18, 9] },
   { x: 100, y: 58, m: 'yzu_gudiao', max: 1, label: '蠱雕的巢', rad: 4, tr: [97, 57] }
 ];
 Object.assign(GN, { [O.GN_YZU_ORE]: { item: 'yzu_ore', kind: 'ore' }, [O.GN_YZU_OBS]: { item: 'yzu_obsid', kind: 'ore' }, [O.GN_YZU_SULF]: { item: 'yzu_sulfur', kind: 'herb' }, [O.GN_YZU_BONE]: { item: 'yzu_bone', kind: 'herb' } });

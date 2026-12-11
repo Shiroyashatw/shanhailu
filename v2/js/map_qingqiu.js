@@ -115,7 +115,7 @@ Object.assign(GN, { [O.GN_QKLEAF]: { item: 'qq2_leaf', kind: 'herb', many: 1 }, 
 const QQ2_LAYOUT = { 北口紅葉道: [[O.GN_QKLEAF, 1]], 九尾石: [[O.GN_QKFEATHER, 1]], 青丘鎮: [], 堂庭村: [], 英水: [[O.GN_QKJADE, 3]], 狐火林: [[O.GN_QKLEAF, 2], [O.GN_QKYAN, 1]] };
 // 夜裡才有的：狐市三個攤（攤主站攤子北邊）、狐火七處
 const QQ2_STALLS = [[49, 31], [60, 31], [64, 34]];
-const QQ2_WISPS = [[30, 22], [80, 24], [24, 44], [40, 55], [74, 54], [88, 72], [30, 72]];
+const QQ2_WISPS = [[30, 22], [79, 15], [24, 44], [40, 55], [74, 54], [88, 72], [30, 72]];
 
 /* ---------- 建築（青丘鎮六間、堂庭村兩間；白牆木格窗，牆在 art_qingqiu.js 換色） ---------- */
 const QQ2_B = (id, n, x, y, w, h, door, wins, north) => ({ id, n, map: 'qingqiu', x, y, w, h, wall: O.WALL_H, floor: G.WOOD, doors: [[door, north ? y : y + h - 1, {}]], wins: wins.map(wx => [wx, north ? y : y + h - 1]) });
