@@ -175,7 +175,8 @@ function oreTags(now) {
 // 小地圖色點：看過、今天還能挖的礦（地城：照小地圖見過的格子）→ [格子 x, y, 顏色]
 function oreMiniDots() {
   const out = [], dn = !outdoors(), id = mapId();
-  for (let k = 0; k < MW * MH; k++) {
+  // 戶外只有採集點（NODE_AT）有礦，不必每一步掃全圖（7L）；地城的粗鐵礦脈擺在 OB 上，照舊掃（地城小）
+  for (const k of dn ? Array.from({ length: MW * MH }, (_, i) => i) : Object.keys(NODE_AT).map(Number)) {
     const key = (NODE_AT[k] || OB[k] === O.VEIN_FE) && oreKeyAt(k); if (!key || !canGather(k)) continue;
     if (dn ? !SEEN[k] : !(S.oreSeen && S.oreSeen[id + ':' + k])) continue;
     out.push([k % MW, (k / MW) | 0, ORE_PAL[key].dot]);

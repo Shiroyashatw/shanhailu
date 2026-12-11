@@ -72,12 +72,19 @@ function infoFit() {
   for (const s of segs) s.classList.remove('ico');
   const order = segs.filter(s => s.classList.contains('nx')).reverse().concat(segs.filter(s => s.classList.contains('ev')).reverse(), segs.filter(s => /\b(wxw|w)\b/.test(s.className)).reverse());
   for (const s of order) {
-    if (infoEl.offsetWidth <= max) break; s.classList.add('ico');
-    if (!s.dataset.tip || !statTip(s.dataset.tip)) s.dataset.tip = 'seg:' + s.textContent.replace(/^・/, '').replace(/:/g, '：');   // 沒有自己說明的段，縮掉的字放進提示框
+    if (infoEl.offsetWidth <= max) break; infoIco(s);
   }
 }
+function infoIco(s) { s.classList.add('ico'); if (!s.dataset.tip || !statTip(s.dataset.tip)) s.dataset.tip = 'seg:' + s.textContent.replace(/^・/, '').replace(/:/g, '：'); }   // 沒有自己說明的段，縮掉的字放進提示框
 TIPS.seg = (t) => t ? { t, what: '' } : null;
-function infoRender() { if (!S) return; infoTime(); infoDate(); infoFit(); }
+// 每一步都量寬度會逼瀏覽器重排版（一步 3 ms 上下，7L 量的）：字（數字不算）和視窗寬都沒變，就照上次縮的那幾段縮，不再量
+let INFO_FIT = null;
+function infoRender() {
+  if (!S) return; infoTime(); infoDate();
+  const segs = [...infoEl.querySelectorAll('.seg')], key = innerWidth + '|' + segs.map(s => s.className.replace(' ico', '') + s.textContent).join('|').replace(/\d/g, '0');   // 時鐘的數字每步都變，寬度差不多：不算變
+  if (INFO_FIT && INFO_FIT[0] === key) { for (const i of INFO_FIT[1]) infoIco(segs[i]); return; }
+  infoFit(); INFO_FIT = [key, segs.flatMap((s, i) => (s.classList.contains('ico') ? [i] : []))];
+}
 { const H0 = hudClock; hudClock = function () { H0(); infoRender(); }; }
 { const rh0 = refreshHUD; refreshHUD = function () { rh0(); infoRender(); }; }
 UI_BOX.push('info');   // 泡泡也讓開這一條（act.js）

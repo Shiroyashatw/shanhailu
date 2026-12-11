@@ -384,10 +384,11 @@ function snowCap(c, seed) {
   g.putImageData(im, 0, 0);
 }
 const OBJSPR = {}; // id -> {ox, oy, v:[[frame0, frame1]]}
+// 第一次要用（讀 .v）才畫（7L）：一千多種物件、每換一季全部重畫要好幾秒，一張圖用得到的只有幾十種
 function defObj(id, w, h, variants, frames, fn) {
-  const v = [];
-  for (let i = 0; i < variants; i++) { const fs = []; for (let f = 0; f < frames; f++) { const [c, g] = mkc(w, h); fn(g, i, f); fs.push(c); } v.push(fs); }
-  OBJSPR[id] = { ox: ((16 - w) / 2) | 0, oy: 16 - h, v };
+  let v = null; const S0 = SEASON;
+  const paint = () => { const S1 = SEASON; SEASON = S0; v = []; try { for (let i = 0; i < variants; i++) { const fs = []; for (let f = 0; f < frames; f++) { const [c, g] = mkc(w, h); fn(g, i, f); fs.push(c); } v.push(fs); } } finally { SEASON = S1; } return v; };
+  OBJSPR[id] = Object.defineProperty({ ox: ((16 - w) / 2) | 0, oy: 16 - h }, 'v', { get: () => v || paint(), set: (x) => { v = x; }, enumerable: true, configurable: true });
 }
 function flame(g, x, y, f, big) {
   const h = big ? 7 : 4, w = big ? 5 : 3;

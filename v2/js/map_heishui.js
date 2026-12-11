@@ -82,7 +82,7 @@ function hs2TideApply(redraw) {
   const st = hs2Tide(); if (st === HS2_TK) return; HS2_TK = st;
   for (const k of HS2_FLOOD) GR[k] = st === 'high' ? G.SHALLOW : HS2_GR0[k];
   for (const k of HS2_SHOAL) GR[k] = st === 'low' ? G.MUD : HS2_GR0[k];
-  for (const c of [...GCACHE.keys()]) if (c.startsWith('heishui:')) GCACHE.delete(c);   // 地表快取照 wildx.js 的做法：換了潮就重畫
+  // 地表快取照潮分開存（MAPS.heishui.gkey，7L）：滿潮、乾潮、其餘三種地表各畫一次就留著，不必每次換潮整張重畫（一次一秒多）
   if (redraw && GSEASON >= 0) { mapRedraw(); if (!P._away) log(st === 'high' ? '潮水漫上來了，低處的棧橋泡進水裡。' : st === 'low' ? '潮退了，淺灘露了出來，有的水道撐不過船。' : st === 'rise' ? '起潮了。' : '潮在退。', 'sys'); }
 }
 const hs2GhostOpen = () => { const h = hour(); return h >= 20 || h < 2; };
@@ -457,6 +457,7 @@ MAPS.heishui = {
   marks: [['黑水西渡', 8, 34], ['總壇', 88, 3], ['鬼市', 26, 10], ['黑水灘', 18, 78], ['天星碼頭', 93, 48], ['南渡', 62, 76], ['北渡', 66, 2], ['東渡', 104, 38]],
   spec: ['hs2_inkfish', 'hs2_clam', 'hs2_pearl', 'hs2_rope', 'hs2_feather', 'hs2_pole', 'hs2_balm', 'hs2_dried'],
   ground: heishuiGround, fx: heishuiFx, tick: heishuiTick, build: buildHeishui,
+  gkey: () => (HS2_FLOOD.length && GR[HS2_FLOOD[0]] === G.SHALLOW ? 'h' : HS2_SHOAL.length && GR[HS2_SHOAL[0]] === G.MUD ? 'l' : 'm'),   // 地表照潮分開快取（render.js renderGround，7L）
   init() { hs2S(); for (const d of HS2_NPCS) { const e = mkNpc(d); S.ents.push(e); refreshBag(e); } heishuiTick({ sleep: 1 }); beastInit(); }
 };
 

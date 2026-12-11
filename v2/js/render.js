@@ -37,7 +37,7 @@ function renderGround() {
   if (!S) return;   // 季節要看存檔;讀檔後第一格畫面再畫
   WALLC.clear();
   GSEASON = SEASON;
-  const M = MAPS[CUR_MAP], key = (M.out ? CUR_MAP : CUR_MAP + ':' + (M.key ? M.key() : S.dun.s + ':' + S.dun.c)) + ':' + SEASON;   // M.key：小地城（dyn.js）
+  const M = MAPS[CUR_MAP], key = (M.out ? CUR_MAP + (M.gkey ? ':' + M.gkey() : '') : CUR_MAP + ':' + (M.key ? M.key() : S.dun.s + ':' + S.dun.c)) + ':' + SEASON;   // M.gkey：同一張戶外圖地表有幾種樣子（黑水渡的潮，7L）   // M.key：小地城（dyn.js）
   if (GCACHE.has(key)) { GROUND = GCACHE.get(key); return; }
   const [c, g] = mkc(MW * 16, MH * 16), [c2, g2] = mkc(MW * 16, MH * 16);
   for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) {

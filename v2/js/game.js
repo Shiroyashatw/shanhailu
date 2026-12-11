@@ -53,13 +53,16 @@ function newGame() {
   log('口袋裡只有 60 兩銀子。在這裡要當好人還是壞人，由你決定。', 'sys');
 }
 function serialize() { return JSON.stringify(S, (k, v) => k[0] === '_' ? undefined : v); }
-function save() { try { localStorage.setItem(SAVE_KEY, serialize()); } catch (e) { /* 無法儲存時照常遊玩 */ } }
-function loadState(o) { try { if (typeof o === 'string') o = JSON.parse(o); if (!o || o.v !== 3 || !o.player || !o.ents) return false; S = o; P = S.player; mapLoad();   // 地圖陣列換成存檔那張（maps.js）
+// 存不了（空間滿了、不讓存）照常玩；說一次，存成功了才再說（7L）
+let SAVE_FAIL = 0;
+function save() { try { localStorage.setItem(SAVE_KEY, serialize()); SAVE_FAIL = 0; } catch (e) { console.warn('存檔失敗', e); if (!SAVE_FAIL++) log('存不了檔：瀏覽器的存放空間滿了，或不讓網頁存東西。遊戲照常玩，但關掉網頁就沒了。', 'bad'); } }
+// 讀不進來：丟的錯印在主控台，S、P 換回讀之前的那一局（7L）
+function loadState(o) { const S0 = S; try { if (typeof o === 'string') o = JSON.parse(o); if (!o || o.v !== 3 || !o.player || !o.ents) return false; S = o; P = S.player; mapLoad();   // 地圖陣列換成存檔那張（maps.js）
   const W = onWild() ? S.ents : S.maps.wild.ents; for (const d of NPCS) if (!W.some(e => e.def === d.id)) W.push(mkNpc(d));   // 後來加的人（岔口黑攤的攤主），舊存檔沒有就補上
   for (const id in SHOPS) if (!S.shops[id]) S.shops[id] = SHOPS[id].stock.map(([i, n]) => ({ id: i, n }));
   npcFix(); questFix(); fireSync(); trapSync(); magicFix(); sickFix(); mistFix(); for (const p of SHL_DATA.PROFS) if (!P.prof[p.id]) P.prof[p.id] = { lv: 0, xp: 0 };   // 後來加的熟練（打造、製符、製皮），舊存檔補上
   skFix();   // 本事（skill.js）：沒有 P.sk 的舊檔一次轉好、技能列定下來
-  return true; } catch (e) { return false; } }
+  return true; } catch (e) { console.error('讀檔失敗', e); if (S0 && S !== S0) { S = S0; P = S.player; try { mapLoad(); } catch (e2) { /* 換回來的那一局本來就讀得動 */ } } return false; } }
 
 /* ---------- 背包 ---------- */
 // q：品級（items.js）。同一種東西，贓的種類（st：1 或記號，black.js MARKS）、品級不同就分開疊；q 低於材料的基本品級時當基本品級
@@ -476,13 +479,16 @@ let PT_LAST = false;   // passTime 正在跑最後一步：跑完緊接著 UI.re
 // 等動作完成時 passTime 拿到真正的 o 再一步步補（時鐘撥回那一步），所以步數、每步的結算、整點與換日的次數都跟一次算完一樣
 let PT_PRE = null;
 let NPC_HOLD = 0;   // 接下來幾刻鎮民、差役、牲畜不動（tryMove 設；同伴照跟）
+// 一個系統的掛鉤丟錯：印在主控台（同一個錯只印一次），這一步其他人、其他系統照跑，回合不會整個停掉（7L）
+const HOOK_ERR = new Set();
+function hookRun(f, a, b) { try { return f(a, b); } catch (e) { const k = f.name + ':' + e.message; if (!HOOK_ERR.has(k)) { HOOK_ERR.add(k); console.error(`${f.name || '掛鉤'} 丟出例外，這一步其他的照跑：`, e); } } }
 function worldStep(tk) {
   const hold = NPC_HOLD > 0 && NPC_HOLD--;
-  const es = S.ents; for (let j = 0; j < es.length; j++) { const e = es[j]; if (!e.dead) { if (e.k === 'mon') foeTicks(e, tk); else if (!hold || e.follow) npcTurn(e); } if (es[j] !== e) j--; if (S.over) break; }   // 這一手把自己（或前面的人）從 S.ents 拿掉：退一格，下一個人才不會被跳過
-  beatTicks(tk);
-  folkTick(); lawTick(); blackTick(); stirTick();   // 記號淡掉、城門查驗、路上的行商、貨郎（black.js）
-  if (S.t % 1440 === 360) dawn();
-  if (S.t % 60 === 0) { beastHour(); if (typeof dynSync === 'function') dynSync(); }   // 遊方市集等動態地點每小時對一次（dyn.js），不等畫面下一格
+  const es = S.ents; for (let j = 0; j < es.length; j++) { const e = es[j]; if (!e.dead) { if (e.k === 'mon') hookRun(foeTicks, e, tk); else if (!hold || e.follow) hookRun(npcTurn, e); } if (es[j] !== e) j--; if (S.over) break; }   // 這一手把自己（或前面的人）從 S.ents 拿掉：退一格，下一個人才不會被跳過
+  hookRun(beatTicks, tk);
+  hookRun(folkTick); hookRun(lawTick); hookRun(blackTick); hookRun(stirTick);   // 記號淡掉、城門查驗、路上的行商、貨郎（black.js）
+  if (S.t % 1440 === 360) hookRun(dawn);
+  if (S.t % 60 === 0) { hookRun(beastHour); if (typeof dynSync === 'function') hookRun(dynSync); }   // 遊方市集等動態地點每小時對一次（dyn.js），不等畫面下一格
 }
 function ptAhead() { S.t += 2; PT_PRE.n++; PT_LAST = false; worldStep(ATB.BEAT); }   // 跑條先演一步（act.js）
 function ptFlush(o) { if (PT_PRE && PT_PRE.i < PT_PRE.n) passTime((PT_PRE.n - PT_PRE.i) * 2, o || {}); PT_PRE = null; }   // 先演掉、還沒補玩家那一半的步數補完（放棄、被打斷、動作沒叫 passTime）
@@ -491,8 +497,8 @@ function ptFlush(o) { if (PT_PRE && PT_PRE.i < PT_PRE.n) passTime((PT_PRE.n - PT
 function halfStep(o) {
   const tk = (o.w || actW('attack')) * (P._first ? (P._first = 0, FIRST_W) : 1) / vOf(playerSpeed());
   handStart(o, 1);
-  const es = S.ents; for (let j = 0; j < es.length; j++) { const e = es[j]; if (!e.dead) { if (e.k === 'mon') foeTicks(e, tk); else if (e.follow) npcTurn(e); } if (es[j] !== e) j--; if (S.over) break; }
-  if (!S.over) { beatTicks(tk); if (!outdoors()) dunSee(); trespassCheck(); }
+  const es = S.ents; for (let j = 0; j < es.length; j++) { const e = es[j]; if (!e.dead) { if (e.k === 'mon') hookRun(foeTicks, e, tk); else if (e.follow) hookRun(npcTurn, e); } if (es[j] !== e) j--; if (S.over) break; }
+  if (!S.over) { hookRun(beatTicks, tk); if (!outdoors()) dunSee(); trespassCheck(); }
   S.turn = (S.turn || 0) + 1; if (S.turn % 20 === 0) save();
   UI.refresh(); return !S.over && !S.arrest;
 }
@@ -516,15 +522,15 @@ function passTime(mins, o) {
 }
 function nightSay(o) { if (S.t % 1440 === 1260 && !o.safe && townHere()) log('夜幕降臨，家家戶戶鎖上了門。', 'sys'); }
 function tickPlayer(o) {
-  tickBody(o); campTick(); magicTick(o); lightTick(); trapSync(); sickTick(o); mapTick(o); mistTick(o);
+  hookRun(tickBody, o); hookRun(campTick); hookRun(magicTick, o); hookRun(lightTick); hookRun(trapSync); hookRun(sickTick, o); hookRun(mapTick, o); hookRun(mistTick, o);
   if (P.shadow > 0) { P.shadow--; if (P.shadow === 0) log('影行藥水的效果消失了。'); }
-  favorTick();
+  hookRun(favorTick);
 }
 // 換日：人在哪張戶外圖就換那張的（窩、地上的草）；鎮上的事（好感、委託、人事）換這張圖的鎮；節慶與獸潮、傳聞、動態地點只在灰窯原換，
 // 人不在灰窯原時等回去再補（maps.js outBack）。店的貨與本錢每張圖都補（補滿，重複補不會多）
 function dawn() {
   if (!outdoors()) return;   // 人在地城：換日等回地表再補
-  restock();
+  hookRun(restock);
   if (townHere()) { S.doors = {}; lawDaily(); for (const k in S.cont) { const c = S.cont[k]; if (c.lock0) c.lock = c.lock0; } }   // 有鎮的圖：門鎖回去、通緝消退
   for (const e of S.ents) {
     if (e.k === 'ani' && !e.dead && DEF[e.def].hen && !e.inv.length) e.inv.push({ id: 'egg', n: 1 });
@@ -538,11 +544,11 @@ function dawn() {
   // 野外丟在地上的東西（z −1）放滿三天就被路過的人撿走；開局就擺在灰窯原的那幾樣不算
   const g0 = S.gitems.length; S.gitems = S.gitems.filter(g => g.z !== -1 || (onWild() && GITEM_INIT.some(i => i.x === g.x && i.y === g.y && i.id === g.id)) || (g.dt ? day() - g.dt < 3 : (g.dt = day())));
   if (S.gitems.length < g0) log('丟在地上幾天的東西，被路過的人撿走了。');
-  if (townHere()) festDawn();   // 獸潮、節慶與換季的日誌（fest.js；兩個鎮的圖都說，節照那個鎮的）
-  beastDawn();
-  const T = townHere(); if (T) { favorDawn(T.id); npcDawn(T.id); questTick(T.id); }   // 鎮上的事跟著這張圖的鎮（V2-DA：灰窯、渡陰關各換各的）
-  if (onWild()) { rumorDawn(); if (typeof dynDawn === 'function') dynDawn(); stirDawn(); }   // npcDawn：生老病死、補人、傳聞過期（npcs.js）；dynDawn：動態地點與路上的事（dyn.js）；stirDawn：鎮上的動靜（stir.js）
-  if (typeof facDawn === 'function') facDawn();   // 城況日結、名聲淡（fac.js、towns.js；錯過的日子自己補）
+  if (townHere()) hookRun(festDawn);   // 獸潮、節慶與換季的日誌（fest.js；兩個鎮的圖都說，節照那個鎮的）
+  hookRun(beastDawn);
+  const T = townHere(); if (T) { hookRun(favorDawn, T.id); hookRun(npcDawn, T.id); hookRun(questTick, T.id); }   // 鎮上的事跟著這張圖的鎮（V2-DA：灰窯、渡陰關各換各的）
+  if (onWild()) { hookRun(rumorDawn); if (typeof dynDawn === 'function') hookRun(dynDawn); hookRun(stirDawn); }   // npcDawn：生老病死、補人、傳聞過期（npcs.js）；dynDawn：動態地點與路上的事（dyn.js）；stirDawn：鎮上的動靜（stir.js）
+  if (typeof facDawn === 'function') hookRun(facDawn);   // 城況日結、名聲淡（fac.js、towns.js；錯過的日子自己補）
   if (!P._away) log(`第 ${day()} 天。` + (onWild() ? `天亮了，${TOWN_NAME}的窯火又旺了起來。` : MAPS[mapId()].dawn || '天亮了。'), 'sys');
 }
 

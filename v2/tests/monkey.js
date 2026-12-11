@@ -1,11 +1,13 @@
-// V2-DD 亂走測試：固定亂數種子，在灰窯原（V2-LF 加前線哨）、腐骨沼、官道西段、古窯、沉淵祭窟、南荒、酉神裂口（V2-KE 加鎮西城、瘴澤、鎮西北郊、無名古塚、小地城）裡亂走、撞、按 F/Q、開關面板、點頭上與面板的按鈕，中間存讀檔幾次。
+// V2-DD 亂走測試（7L 加外區十八張戶外圖、撞有名字的東西〔灶、鍋、榜〕、交情拉高開心事）：固定亂數種子，在灰窯原（V2-LF 加前線哨）、腐骨沼、官道西段、古窯、沉淵祭窟、南荒、酉神裂口（V2-KE 加鎮西城、瘴澤、鎮西北郊、無名古塚、小地城）裡亂走、撞、按 F/Q、開關面板、點頭上與面板的按鈕，中間存讀檔幾次。
 // 只驗一件事：沒有例外（pageerror）、沒有 console.error。死了就讀檔或重來。出錯印種子、第幾步、最後 20 個動作。
 // V2-KE：每段印每步平均毫秒（只記錄，機器快慢不一）與段末的存檔大小（超過 MAX_SAVE 算失敗）。
 // SEED=7 node tests/monkey.js 只跑一個種子；STEPS 改每個種子的步數（預設 4000）
 const { chromium } = require('playwright');
 const url = 'file://' + require('path').resolve(__dirname, '../index.html');
 const SEEDS = process.env.SEED ? [+process.env.SEED] : [1, 2, 3], STEPS = +process.env.STEPS || 4000, BATCH = 250;
-const PHASES = ['wild', 'fuzhao', 'guandao', 'guyao', 'jiku', 'nanhuang', 'rift', 'zhenxi', 'zhangze', 'xibei', 'tomb', 'dynd', 'front'];   // front 放最後：押前線換了背包、案子還開著
+// 第 37 批 7L：加上外區的戶外圖（直接換過去，站在出入口或城門內）
+const OUTER = ['xikou', 'xishan', 'qingqiu', 'kunlun', 'miaoqun', 'danhu', 'heishui', 'yanzhou', 'fusang', 'ganyuan', 'zhenbei', 'qigong', 'zhaoyao', 'sanshen', 'zhendong', 'hanyuan', 'zhennan', 'sanwei'];
+const PHASES = ['wild', 'fuzhao', 'guandao', 'guyao', 'jiku', 'nanhuang', 'rift', 'zhenxi', 'zhangze', 'xibei', 'tomb', 'dynd', ...OUTER, 'front'];   // front 放最後：押前線換了背包、案子還開著
 const MAX_SAVE = 400 * 1024;   // 段末存檔的上限（位元組；V2-KE 量到一般一百 KB 上下）
 
 // 頁面裡的猴子：自己的亂數（不吃遊戲的 Math.random），每步記一筆動作
@@ -33,6 +35,12 @@ function pageMonkey() {
     }
     else if (id === 'tomb') { exitGo(MAPS.wild.exits[0]); tombEnter(1); }   // V2-KE 無名古塚
     else if (id === 'dynd') { const s = dynSpawn('relic', {}); if (s) dyEnter(s); }   // V2-KE 小地城（遺跡）
+    else if (MAPS[id] && MAPS[id].out && id !== 'front') {   // 外區（7L）：鎮的正中、出入口，或出口那格；站不住或四面被擋就往外找一格走得開的
+      const M = MAPS[id], ex = (M.exits || [])[0], at = M.town ? [(M.town.rect[0] + M.town.rect[2]) >> 1, (M.town.rect[1] + M.town.rect[3]) >> 1] : M.entry || (ex ? [ex.x, ex.y] : [50, 50]);
+      gotoMap(id, at[0], at[1]);
+      const roomy = (x, y) => x > 1 && y > 1 && x < MW - 2 && y < MH - 2 && passable(x, y) && !entAt(x, y) && DIRS.filter(([dx, dy]) => passable(x + dx, y + dy)).length >= 3;
+      if (!roomy(P.x, P.y)) for (let r = 1; r < 40; r++) { const c = []; for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) if (roomy(at[0] + dx, at[1] + dy)) c.push([at[0] + dx, at[1] + dy]); if (c.length) { P.x = c[0][0]; P.y = c[0][1]; break; } }
+    }
     else if (id === 'front') { const s = lawSt(); s.w = 40; s.felony = true; s.charges = ['kill_innocent']; P.wanted = 4; lawArrest({}); const C = lawSt().case; C.verdict = 'front'; frontStart(C); }   // V2-LF 前線哨：判押前線（judge.js 的做法），直接押過去
     if (PANEL && !PANEL.locked) closePanel();
     return mapId();
@@ -49,7 +57,13 @@ function pageMonkey() {
     if (x < 0.04 && canAct()) {   // 走到一個人旁邊撞他（亂走很少碰到人）
       const es = S.ents.filter(e => !e.dead && (e.k === 'npc' || r() < 0.2)), e = es.length && pick(es);
       const d = e && DIRS.find(([dx, dy]) => passable(e.x - dx, e.y - dy) && !entAt(e.x - dx, e.y - dy));
+      if (d && e.k === 'npc' && r() < 0.3) e.aff = Math.max(e.aff || 0, 40);   // 7L：交情夠了才開口說心事
       if (d) { P.x = e.x - d[0]; P.y = e.y - d[1]; P._path = null; auto = null; ANIM.delete('player'); key(MOVES[[[0, -1], [0, 1], [-1, 0], [1, 0]].findIndex(v => v[0] === d[0] && v[1] === d[1])]); return 'meet:' + (e.def || e.mon); }
+    }
+    if (x < 0.06 && canAct()) {   // 7L：走到一樣有名字的東西旁邊撞上去（灶、鍋、桌、榜、井……外區各有各的，亂走很少碰到）
+      const ks = []; for (let k = 0; k < MW * MH; k += 7) if (OB[k] && ODEF[OB[k]] && ODEF[OB[k]].n && !nodeHidden(k)) ks.push(k);
+      const k = ks.length && pick(ks), ox = k % MW, oy = (k / MW) | 0, d = k && DIRS.find(([dx, dy]) => passable(ox - dx, oy - dy) && !entAt(ox - dx, oy - dy));
+      if (d) { P.x = ox - d[0]; P.y = oy - d[1]; P._path = null; auto = null; ANIM.delete('player'); key(MOVES[[[0, -1], [0, 1], [-1, 0], [1, 0]].findIndex(v => v[0] === d[0] && v[1] === d[1])]); return 'obj:' + ODEF[OB[k]].n; }
     }
     if (x < 0.55) { const c = pick(MOVES); if (typeof ANIM !== 'undefined') ANIM.delete('player'); key(c, { shiftKey: r() < 0.05 }); return c; }   // 不等走路動畫，一步接一步
     if (x < 0.75) { const c = pick(KEYS); key(c); return c; }

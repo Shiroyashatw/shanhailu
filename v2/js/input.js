@@ -145,13 +145,16 @@ function start(data) {
   FLOWERS.length = 0; FIREFLY.length = 0;
   for (let k = 0, n = 0; k < MW * MH; k++) if (OB[k] === O.FLOWER && n++ % 5 === 0 && FLOWERS.length < 22) FLOWERS.push([k % MW, (k / MW) | 0]);
   for (let i = 0; FIREFLY.length < 46 && i < 400; i++) { const x = (h2(i, 1, 70) * MW) | 0, y = (h2(i, 2, 70) * MH) | 0, k = K(x, y); if (BIN[k] < 0 && (GR[k] === G.GRASS || GR[k] === G.DGRASS || GR[k] === G.SAND)) FIREFLY.push([x * 16 + 8, y * 16 + 4]); }
-  let fresh = false;
-  if (!(data && data.S && loadState(data.S))) { let sv = null; try { sv = localStorage.getItem(SAVE_KEY); } catch (e) { sv = null; } if (!(sv && loadState(sv))) { newGame(); fresh = true; } }
+  let fresh = false, bad = false;
+  const tryLoad = (o) => { try { return loadState(o); } catch (e) { console.error('讀檔失敗', e); return false; } };   // 包著 loadState 的系統丟錯也不能讓開機停掉
+  if (!(data && data.S && tryLoad(data.S))) { let sv = null; try { sv = localStorage.getItem(SAVE_KEY); } catch (e) { sv = null; }
+    if (!(sv && tryLoad(sv))) { if (sv) { bad = true; try { localStorage.setItem(SAVE_KEY + '.bad', sv); console.warn(`讀不進來的存檔另存在 localStorage「${SAVE_KEY}.bad」`); } catch (e) { console.error('讀不進來的存檔另存失敗', e); } } newGame(); fresh = true; } }   // 讀不進來的存檔另存一份，不悄悄蓋掉（7L）
   applyPreview(); resize(); refreshHUD(); UI.log();
   if (S.over) UI.death();
   else if (P.law && P.law.case) UI.jail();
   else if (S.arrest) { const g = S.ents.find(e => e.id === S.arrest && !e.dead); if (g) UI.arrest(g); else S.arrest = null; }
   else if (fresh) helpPanel(true);
+  if (bad) log(`上次的存檔讀不進來（可能是版本太舊或檔案壞了），只好重新開始。原檔另外留了一份，沒有蓋掉。`, 'bad');
   requestAnimationFrame(frame);
 }
 if (window.claude && window.claude.hot && window.claude.hot.snapshot) window.claude.hot.snapshot(() => (S ? { S: JSON.parse(serialize()) } : {}));
