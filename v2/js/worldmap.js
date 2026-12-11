@@ -3,11 +3,15 @@
    位置是手擺的格子（欄, 列）；沒擺的圖不畫。牌子的框色是大區（farprice.js 的 regionOf）。 */
 const WM = {
   POS: { danhu: [2, 0], zhenbei: [3.2, 0], kunlun: [1, 1], xibei: [2, 1], front: [1, 2.3], zhenxi: [2, 2], guandao: [3, 2], wild: [4, 2], miaoqun: [5.1, 2], fusang: [6.2, 2],
-    zhangze: [1.5, 3], nanhuang: [3.4, 3], fuzhao: [4.6, 3], heishui: [1, 4], qingqiu: [2.5, 4], ganyuan: [3.9, 4], qigong: [0.7, 5], yanzhou: [2.5, 5], xikou: [5.3, 0.9], xishan: [5.3, 0.1],
-    sanwei: [1, 0], hanyuan: [4.3, 0], zhendong: [6.2, 3], zhennan: [1.6, 5], sanshen: [0.7, 5.9], zhaoyao: [1.9, 5.9] },
+    zhangze: [1.5, 3], nanhuang: [3.4, 3], fuzhao: [4.6, 3], heishui: [1, 4], qingqiu: [2.9, 4], ganyuan: [3.9, 4], qigong: [0.6, 5], yanzhou: [2.9, 5], xikou: [5.3, 0.9], xishan: [5.3, 0.1],
+    sanwei: [1, 0], hanyuan: [4.3, 0], zhendong: [6.2, 3], zhennan: [2, 5], sanshen: [0.6, 5.9], zhaoyao: [1.5, 5.9] },
   COL: { xishan: '#c9a45a', beishan: '#9fc4dc', nanshan: '#e07a52', dongshan: '#8fb48a', kunlun: '#c2506a', haine: '#56a3a8', haiwai: '#b08ad0' },
   LINKS: [],
+  MARKS: [],   // 牌子右上角的小記號：push((圖代號) => [{ c 顏色, t 一個字, n 圖底下那行說明 }])；各地的節在下面登記，各大區的事在 revt.js
 };
+const wmMarks = (id) => WM.MARKS.flatMap(f => f(id));
+// 各地的節（fest_local.js 的 FLX）：今天在節期裡的圖標一個「節」
+WM.MARKS.push((m) => typeof FL_IDS === 'undefined' ? [] : FL_IDS.filter(id => FLX[id].map === m && flDayOf(FLX[id], S.t) >= 0).map(id => ({ c: '#e6c15a', t: '節', n: `${MAPS[m].name}：${FLX[id].n}` })));
 const wmBeen = (id) => id === mapId() || !!(S.maps && S.maps[id]);
 // 畫得出來的牌子：{ id, x, y, been }；links：[甲, 乙, 字, 虛線]（兩頭都有牌子、至少一頭去過）
 const wmHeard = (id) => !!(S.heard && S.heard[id]);
@@ -46,6 +50,8 @@ function worldMapURL() {
     g.globalAlpha = n.been ? 1 : .45; g.fillStyle = col; g.fillRect(x, y, 4, h); g.strokeStyle = col; g.lineWidth = 1; g.strokeRect(x + .5, y + .5, w - 1, h - 1); g.globalAlpha = 1;
     if (here) { g.strokeStyle = '#fff'; g.lineWidth = 2; g.strokeRect(x - 2, y - 2, w + 4, h + 4); txt('你', n.x, y - 10, 12, '#fff', 1); }
     const nm = MAPS[n.id].name; txt(nm.length > 6 ? nm.slice(0, 6) : nm, n.x + 2, n.y, 12, n.been ? '#efe6cf' : '#77828c', n.been);
+    wmMarks(n.id).forEach((k, i) => { const cx = x + w - 7 - i * 15, cy = y - 1; g.fillStyle = '#121a21'; g.beginPath(); g.arc(cx, cy, 8, 0, 7); g.fill(); g.fillStyle = k.c; g.beginPath(); g.arc(cx, cy, 6.5, 0, 7); g.fill();
+      g.font = '700 9px "Noto Sans TC", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#121a21'; g.fillText(k.t, cx, cy + .5); });
   }
   // 圖例：畫得到的大區
   const regs = [...new Set(nodes.map(n => regionOf(n.id)))]; let lx = 12;
@@ -60,7 +66,7 @@ mapPanel = function (pg) {
     render() {
       const w = this.pg;
       return { title: w ? '天下圖' : outdoors() ? '地圖' : '地圖 <small>只畫走過的地方</small>', cls: 'wide map',
-        body: tabsHTML([[0, '這一帶'], [1, '天下']], w) + `<img class="bigmap" src="${w ? worldMapURL() : bigMapURL()}" alt="地圖"><p class="note">${w ? '去過的亮著，聽過的暗著；線上是路程。' : ''}Tab 換頁，M 或 Esc 關閉。</p>` };
+        body: tabsHTML([[0, '這一帶'], [1, '天下']], w) + `<img class="bigmap" src="${w ? worldMapURL() : bigMapURL()}" alt="地圖"><p class="note">${w ? '去過的亮著，聽過的暗著；線上是路程。' + wmGraph().nodes.flatMap(n => wmMarks(n.id)).map(k => `<br>${esc(k.t)}　${esc(k.n)}`).join('') + '<br>' : ''}Tab 換頁，M 或 Esc 關閉。</p>` };
     },
     on: { pg(a) { this.pg = +a; } },
     key(c) { if (c === 'KeyM') { closePanel(); return true; } if (c === 'Tab' || c === 'ArrowLeft' || c === 'ArrowRight') { this.pg ^= 1; renderPanel(); return true; } return false; } });

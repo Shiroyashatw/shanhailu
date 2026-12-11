@@ -19,7 +19,7 @@ const FEST_12 = SD.FEST.filter(F => F.id.startsWith('fest_12_')), FEST_ID = (id)
 const FEST_IN = { huiyao: SD.FEST.filter(F => F.id !== 'rit_guanqian').concat(FEST_NEW), duyin: FEST_12.concat(FEST_ID('rit_guanqian'), FEST_ID('fest_newyear'), FEST_NEW),   // 關前祭在渡陰關
   zhenxi: FEST_12.concat(FEST_ID('fest_newyear'), FEST_NEW), cun: FEST_12.concat(FEST_ID('fest_xinzheng'), FEST_ID('fest_shenzhui')), none: [] };
 const FEST_PLACE = { guandao: 'duyin', zhenxi: 'zhenxi', xibei: 'cun', zhangze: 'cun', xikou: 'none' };   // 地圖 → 照哪一份日子；沒列的（灰窯原、腐骨沼、地城）照灰窯
-const festTown = () => FEST_PLACE[mapId()] || 'huiyao';
+const festTown = () => FEST_PLACE[mapId()] || (MAPS[mapId()] && MAPS[mapId()].region && MAPS[mapId()].region !== 'xishan' ? 'none' : 'huiyao');   // 遠方大區的圖不過灰窯的節（各區自己的節登記在 fest_local.js 的 FLX）
 const festName = (F) => (SHL_DATA.CAL_EVENTS.find(E => E.id === F.id) || F).name;
 const DECO_OF = { rit_shanshen: 'fork', fest_newyear: 'ny', rit_guanqian: 'gq', fest_xinzheng: 'xz', fest_shenzhui: 'sz', fest_fangdeng: 'fd' };   // 其餘（十二神祭、窯神祭）都在廣場擺供桌
 
