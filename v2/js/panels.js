@@ -95,12 +95,22 @@ const optHTML = (o) => `<button class="opt ${o.cls || ''}" type="button" data-ac
 // whoHTML、interactPanel、tradePanel、giftPanel 在 panel_talk.js
 function itemInfo(I) { const a = []; if (I.dmg) a.push('傷害 ' + I.dmg.join('–')); if (I.armor) a.push('護甲 +' + I.armor); if (I.cap) a.push('負重 +' + I.cap); if (I.warm) a.push('禦寒 +' + I.warm); if (I.sat) a.push('飽食 +' + I.sat); if (I.heal) a.push('生命 +' + I.heal); if (I.fat) a.push('疲累 ' + (I.fat > 0 ? '+' : '') + I.fat); if (I.buff) a.push('行竊更不易被發現'); if (I.v) a.push('價值 ' + I.v); return a.join(' · '); }
 // 兩格面板（grid.js）：左邊你的背包、右邊對方的東西。點一格選中，下方一條寫名稱與按鈕；雙擊或 Shift＋點＝直接做
-const bagList = () => P.inv.filter(it => ITEMS[it.id].t !== 'quest');
+// 背包照種類排（兵甲→吃食→藥→材料→雜物，panel_char.js INV_TABS），同類照名字、品級；只排畫面，P.inv 的順序不動
+const invRank = (it) => INV_TABS.findIndex(t => t[0] === invTab(ITEMS[it.id]));
+const invCmp = (a, b) => invRank(a) - invRank(b) || ITEMS[a.id].n.localeCompare(ITEMS[b.id].n, 'zh-Hant') || gIdx(gradeOf(b)) - gIdx(gradeOf(a)) || P.inv.indexOf(a) - P.inv.indexOf(b);
+const bagList = () => P.inv.filter(it => ITEMS[it.id].t !== 'quest').sort(invCmp);
+// 每個東西面板底下那一行按鍵（寫法一致）：tab、enter 是這個面板的 Tab、Enter 做什麼；沒有就不寫
+const keyLine = (tab, enter) => `<p class="keyl"><b>方向鍵</b> 選格${tab ? `・<b>Tab</b> ${tab}` : ''}${enter ? `・<b>Enter</b> ${enter}` : ''}・<b>數字鍵</b> 下方按鈕・<b>Esc</b> 關上</p>`;
 const bagMark = (it) => { const i = P.inv.indexOf(it); if (eqOn(i)) return 'E'; const b = barSlots().findIndex(s => s.k === 'item' && s.id === it.id); return b >= 0 ? String(b + 1) : ''; };   // 已裝備、技能欄第幾格
 const purseOf = (e) => (e.gold > 0 ? [{ id: 'gold', n: 1, purse: 1 }] : []);   // 錢袋：只看得出鼓不鼓（folk.js purseText）
 // 方向鍵在選中的那一邊移動（沒選就從左邊第一格開始）；Enter＝雙擊
 function pairKey(p, c, sides) {
   if (c === 'Enter' || c === 'NumpadEnter') { if (p.sel) p.dbl(); renderPanel(); return true; }
+  if (c === 'Tab') {   // 換到另一邊（有東西的那邊）的第一格
+    const j = p.sel ? sides.findIndex(s => s[0] === p.sel[0]) : -1;
+    for (let d = 1; d <= sides.length; d++) { const s = sides[(j + d) % sides.length]; if (s[1].length) { p.sel = [s[0], 0]; p.msg = ''; break; } }
+    renderPanel(); gridScroll(); return true;
+  }
   const side = p.sel ? p.sel[0] : sides[0][0], list = sides.find(s => s[0] === side)[1], at = p.sel ? p.sel[1] : -1, n = gridStep(c, list.length, at);
   if (n === null) return false; p.sel = n < 0 ? null : [side, n]; p.msg = ''; renderPanel(); gridScroll(); return true;
 }
@@ -115,7 +125,7 @@ function stealPanel(e) {
       const R = gridHTML(bagList(), { mark: bagMark });
       const btn = optHTML({ act: 'take', label: '下手', extra: '得手 ' + ch, cls: 'crime', dis: !it }) + optHTML({ act: 'back', label: '收手' });
       const bar = gbarHTML(it, btn, this.msg ? `<span class="bad">${esc(this.msg)}</span>` : it ? '' : (e.stoleDay === stealDay() ? HS.done + '。' : his.length ? '' : '對方身上沒有值得下手的東西。'));
-      return { title: `扒竊<small>${esc(eName(e))}</small>`, cls: 'g2w', body: `<p class="note warn tline">${note}</p>${g2HTML([esc(eName(e)) + '身上', '', L], ['你的背包', '', R])}${bar}` };
+      return { title: `扒竊<small>${esc(eName(e))}</small>`, cls: 'g2w', body: `<p class="note warn tline">${note}</p>${g2HTML([esc(eName(e)) + '身上', '', L], ['你的背包', '', R])}${bar}${keyLine('', '下手')}` };
     },
     dbl() { this.on.take.call(this); },
     key(c) { return pairKey(this, c, [['h', this.mine()]]); },
@@ -130,7 +140,7 @@ function searchPanel(e) {
       const his = (e.gold > 0 ? [{ id: 'gold', n: e.gold }] : []).concat(e.inv), it = this.sel ? his[this.sel[1]] : null;
       const L = gridHTML(his, { act: 'pick', arg: (x, k) => 'h' + k, sel: (x) => it === x }), R = gridHTML(bagList(), { mark: bagMark });
       const btn = optHTML({ act: 'all', label: HS.search, extra: HS.searchNote, cls: 'crime' }) + optHTML({ act: 'back', label: '算了' });
-      return { title: `${HS.search}<small>${esc(eName(e))}</small>`, cls: 'g2w', body: `${g2HTML([esc(eName(e)) + '身上', '', L], ['你的背包', '', R])}${gbarHTML(it, btn, his.length ? '' : '他身上什麼都沒有。')}` };
+      return { title: `${HS.search}<small>${esc(eName(e))}</small>`, cls: 'g2w', body: `${g2HTML([esc(eName(e)) + '身上', '', L], ['你的背包', '', R])}${gbarHTML(it, btn, his.length ? '' : '他身上什麼都沒有。')}${keyLine('', HS.search)}` };
     },
     dbl() { this.on.all.call(this); },
     key(c) { return pairKey(this, c, [['h', (e.gold > 0 ? [1] : []).concat(e.inv)]]); },
@@ -144,8 +154,10 @@ function containerPanel(k) {
       const it = this.side(), mine = this.sel && this.sel[0] === 'p';
       const note = (c.free ? '<p class="note ok tline">你的客房櫃子。放在這裡的東西不會被沒收。</p>' : owned ? `<p class="note warn tline">${ownerName(c.z)}的東西，拿走被看見就是偷竊${c.holy ? '（廟裡的香油箱）' : ''}。${sleepersIn(c.z) ? '屋裡有人睡著。' : ''}</p>` : '') + (c.evid ? '<p class="note tline">鎮衙的證物箱，收的是差役查扣的東西。</p>' : '');
       const L = gridHTML(c.items, { act: 'pick', arg: (x, i) => 'c' + i, sel: (x) => it === x, drag: (x, i) => 'c:' + i, zone: 'box' }), R = gridHTML(bagList(), { act: 'pick', arg: (x, i) => 'p' + i, sel: (x) => it === x, mark: bagMark, drag: (x, i) => 'p:' + i, zone: 'mine' });
-      const btn = !it ? '' : mine ? [1, 5, 'all'].map(n => optHTML({ act: 'put', arg: n, label: n === 'all' ? '全放入' : '放入 ' + n })).join('') : optHTML({ act: 'take', label: '拿走', cls: owned ? 'crime' : '' });
-      return { title: ODEF[OB[k]].n, cls: 'g2w', body: `${note}${g2HTML(['裡面', '', L], ['你的背包', '', R])}${gbarHTML(it, btn + optHTML({ act: 'close', label: '關上' }))}` };
+      const btn = (!it ? '' : mine ? [1, 5, 'all'].map(n => optHTML({ act: 'put', arg: n, label: n === 'all' ? '全放入' : '放入 ' + n })).join('') : optHTML({ act: 'take', label: '拿走', cls: owned ? 'crime' : '' }))
+        + (!owned && c.items.length ? optHTML({ act: 'all', label: '全拿' }) : '');   // 別人的東西一樣一樣偷，不給全拿
+      const hint = c.items.length ? '' : '裡面空了。';
+      return { title: ODEF[OB[k]].n, cls: 'g2w', body: `${note}${g2HTML(['裡面', '', L], ['你的背包', '', R])}${gbarHTML(it, btn + optHTML({ act: 'close', label: '關上' }), it ? '' : hint)}${keyLine('換邊', '拿一樣、放一個')}` };
     },
     dbl() { if (this.sel[0] === 'c') this.on.take.call(this); else this.on.put.call(this, 1); },
     key(c0) { return pairKey(this, c0, [['c', c.items], ['p', bagList()]]); },
@@ -157,7 +169,8 @@ function containerPanel(k) {
       return null;
     },
     on: { pick(a) { this.sel = [a[0], +a.slice(1)]; },
-      take() { const i = this.sel[1]; this.sel = null; takeFrom(k, i); },
+      take() { const i = this.sel[1]; this.sel = null; takeFrom(k, i); if (c.items.length && PANEL === this) this.sel = ['c', Math.min(i, c.items.length - 1)]; },   // 停在下一樣：連按 Enter 一樣一樣拿
+      all() { this.sel = null; while (c.items.length) { const n = c.items.length; takeFrom(k, 0); if (c.items.length === n) break; } },
       put(n) { const it = bagList()[this.sel[1]]; for (let m = n === 'all' ? it.n : +n; m > 0 && P.inv.includes(it); m--) putInto(k, P.inv.indexOf(it)); if (!P.inv.includes(it)) this.sel = null; } } });
 }
 UI.container = containerPanel;

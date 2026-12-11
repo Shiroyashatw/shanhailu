@@ -322,6 +322,9 @@ button.gc:hover { border-color: var(--accent); background: #16252d; }
 .gb-t b { font: 700 16px var(--f-story); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .gb-t b small { font: 500 12px var(--f-ui); color: var(--muted); } .gb-t b[class*="q-"] { color: var(--q); }
 .gb-t > small { font-size: 12px; color: var(--muted); } .gb-t > span { font-size: 12.5px; color: #d8cfb8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .gb-t > :only-child { color: var(--muted); }
+.gbar.none { grid-template-columns: minmax(0, 1fr) auto; min-height: 44px; } .gbar.peek .acts { opacity: .4; }
+.gb-t > .gb-n { color: #d8cfb8; } .gb-t .up { color: var(--good); } .gb-t .dn { color: var(--danger); }
+.keyl { margin: -4px 0 0; font-size: 12px; color: var(--muted); } .keyl b { color: #d8cfb8; font-weight: 600; }
 .gbar .acts { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
 .gbar .opt { padding: 4px 10px; font-size: 15px; } .gbar .opt:hover:not(:disabled) { transform: none; } .gbar .opt.def { border-color: var(--accent); }
 .gbar .bad, #gtip .bad { color: var(--danger); } .stw { color: var(--crime); } .lkw { color: #f08a9a; }
@@ -352,6 +355,7 @@ button.gc:hover { border-color: var(--accent); background: #16252d; }
 .craft .grid { max-height: 240px; } .craft .tabs .taste img { width: 20px; height: 20px; image-rendering: pixelated; }
 .craft .detail { min-height: 0; } .craft .dt-h small { margin-left: 2px; }
 .fml { display: flex; flex-wrap: wrap; align-items: center; gap: 3px; } .fml .gc { width: 44px; height: 44px; } .fml .arr { margin: 0 6px; font: 700 18px var(--f-ui); color: var(--accent); }
+.fmats { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 6px; font-size: 13px; } .fmats span { display: inline-flex; align-items: center; gap: 4px; } .fmats img { width: 20px; height: 20px; image-rendering: pixelated; } .fmats small { color: var(--muted); }
 .gc.lack { border-color: var(--danger); } .gc.lack img { opacity: .55; }
 .craft.playing .body [data-act] { pointer-events: none; }   /* 玩的時候別的鈕都不能按（換配方會換掉這一爐的料） */
 .gc.unk-ic { font: 700 24px var(--f-story); color: var(--accent); }

@@ -45,7 +45,7 @@ const defAct = (it) => itemActs(it).find(([a, n]) => a !== 'drop' && a !== 'bar'
 const eqFits = (id, s) => slotFor(id) === s || (ITEMS[id].slot === 'ring' && /^ring/.test(s));
 function invPanel() {
   openPanel({ live: 1, tab: 'all', sel: null, msg: '',
-    rows() { return P.inv.map((it, i) => i).filter(i => this.tab === 'all' || invTab(ITEMS[P.inv[i].id]) === this.tab); },
+    rows() { return P.inv.map((it, i) => i).filter(i => this.tab === 'all' || invTab(ITEMS[P.inv[i].id]) === this.tab).sort((a, b) => invCmp(P.inv[a], P.inv[b])); },   // 照種類、名字排（panels.js invCmp）
     selIdx() { return P.inv.findIndex(it => invKey(it) === this.sel); },
     render() {
       const D = SHL_DATA, [lo, hi] = weaponDmg(), lt = loadTier(), tip = (t) => ` data-g="${GTIP.push([null, t]) - 1}"`;
@@ -57,13 +57,13 @@ function invPanel() {
       const grid = gridHTML(list, { act: 'sel', arg: invKey, sel: (it) => it === P.inv[si], mark: bagMark, rows: 6, drag: (it) => 'inv:' + P.inv.indexOf(it), zone: 'bag' });
       const it = P.inv[si], d = it && defAct(it);
       const gb = gbarHTML(it, it ? itemActs(it).map(([a, n]) => optHTML({ act: a, label: n, cls: d && d[0] === a && d[1] === n ? 'def' : '' })).join('') : '',
-        this.msg ? `<span class="bad">${esc(this.msg)}</span>` : it ? '' : '點一格選取，雙擊直接用；拖到下方技能列或裝備格', 1);
+        this.msg ? `<span class="bad">${esc(this.msg)}</span>` : it ? '' : '點一格選取，雙擊直接用；拖到下方技能列或裝備格。');
       const ic = (k) => `<img src="${icoURL(k)}" alt="">`;
       const stats = `<div class="ist"><span${tip(`<b>攻擊</b>\n手上兵器一下打 ${lo}–${hi}`)}>${ic('a_attack')}<b>${lo}–${hi}</b></span><span${tip(`<b>防禦</b>\n護甲 ${armorVal()}：挨打少掉的傷害`)}>${ic('a_defend')}<b>${armorVal()}</b></span></div>`
         + `<div class="iload"${tip(`<b>負重・${LOAD_NAME[lt]}</b>\n${carryNow()}／${carryCap()} 斤。越重走得越慢、越累`)}>${ic('ui_load')}${bar(carryNow() / carryCap(), LOAD_C[lt])}<b style="color:${LOAD_C[lt]}">${Math.round(carryNow())}<small>／${carryCap()}</small></b></div>`;
       return { title: `背包<small class="igold"><img src="${icoURL('ui_coin')}" alt="銀兩">${P.gold}</small>`, cls: 'bagp', body: `<div class="inv">
 <div class="inv-me"><div class="eqg">${eqg}</div>${stats}</div>
-<div class="inv-bag"><div class="tabs">${tabs}</div>${grid}</div></div>${gb}` };
+<div class="inv-bag"><div class="tabs">${tabs}</div>${grid}</div></div>${gb}${keyLine('換分頁', '用（框起來那顆）')}` };
     },
     // 拖曳（drag.js）：背包→技能列（吃的、藥、符）、背包→裝備格＝穿上、裝備格→背包＝卸下；技能列自己的拖曳交給 barDrop
     drop(src, dst, go) {
@@ -95,6 +95,7 @@ function invPanel() {
       if (n !== null) this.sel = n < 0 ? null : invKey(P.inv[r[n]]);
       else if (c === 'Tab') { const t = INV_TABS.findIndex(x => x[0] === this.tab); this.tab = INV_TABS[(t + 1) % INV_TABS.length][0]; this.sel = null; }
       else if (c === 'Enter' || c === 'NumpadEnter') this.dbl();
+      else if (c === 'KeyI' || c === 'KeyB') { closePanel(); return true; }   // 開背包的鍵再按一次＝關上
       else return false;
       renderPanel(); gridScroll();
       return true;

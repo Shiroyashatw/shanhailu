@@ -56,9 +56,32 @@ const path = require('path');
   ok(await ev((k) => S.cont[k].items.some(x => x.id === 'bread' && x.n === 1), k), '放不進箱子');
   await p.keyboard.press('Escape');
 
-  // 說明卡：滑過格子出現在面板上、不超出畫面
+  // 第 37 批 7B：背包照種類排、裝備跟身上的比、I 再按一次關上；買賣寫得出為什麼不行；箱子全拿、Tab 換邊；鑑定用鍵盤
+  await ev(() => { closePanel(); P.inv = []; P.gold = 100; addItem('bread', 2); addItem('herb_zx', 1); addItem('saber', 1); equip('saber'); addItem('spear', 1); invPanel(); });
+  ok(await ev(() => [...panelEl.querySelectorAll('.inv-bag .gc[data-g]')].map(b => b.getAttribute('aria-label')).join() === '長刀,長槍,乾餅,止血草'), '背包沒照種類、名字排 ' + await ev(() => [...panelEl.querySelectorAll('.inv-bag .gc[data-g]')].map(b => b.getAttribute('aria-label')).join()));
+  ok(await ev(() => { PANEL.sel = invKey(P.inv.find(i => i.id === 'spear')); renderPanel(); const t = panelEl.querySelector('.gbar').textContent; return t.includes('比身上的長刀') && !!panelEl.querySelector('.gbar .dn') && t.includes('價值'); }), '裝備沒跟身上的比');
+  await p.keyboard.press('KeyI'); ok(await ev(() => !PANEL), '背包開著按 I 沒關上');
+  await ev(() => { const e = S.ents.find(x => x.def === 'np_qian'); P.x = e.x; P.y = e.y + 1; P.gold = 1; tradePanel(e); PANEL.sel = ['b', S.shops.hy_market.findIndex(s => buyPrice(e, s.id, s.q) > 1)]; renderPanel(); });
+  ok(await ev(() => panelEl.querySelector('.gbar .bad').textContent.includes('銀兩不夠') && /買價 \d+ 兩/.test(panelEl.querySelector('.gbar').textContent) && !!panelEl.querySelector('.keyl')), '買不起沒寫為什麼或沒寫買價、按鍵列');
+  await ev(() => { P.gold = 500; renderPanel(); });
+  ok(await ev(() => { const e = PANEL.e, s = S.shops.hy_market[PANEL.sel[1]], p = buyPrice(e, s.id, s.q), x = panelEl.querySelector('.gbar .opt[data-arg="5"] em'); return x && x.textContent === p * Math.min(5, s.n) + ' 兩'; }), '買 5 沒寫總價');
+  const k2 = await ev(() => { closePanel(); const k = +Object.keys(S.cont).find(k => S.cont[k].free || S.cont[k].z < 0); const c = S.cont[k]; c.lock = 0; c.items = [{ id: 'egg', n: 2 }, { id: 'herb_zx', n: 1 }]; containerPanel(k); return k; });
+  await p.keyboard.press('Tab'); ok(await ev(() => PANEL.sel && PANEL.sel[0] === 'c'), 'Tab 沒選到箱子那邊');
+  await p.keyboard.press('Tab'); ok(await ev(() => PANEL.sel && PANEL.sel[0] === 'p'), 'Tab 沒換到背包那邊');
+  await p.click('#panel .gbar .opt[data-act="all"]'); ok(await ev((k) => !S.cont[k].items.length && countItem('egg') === 2, k2), '全拿沒拿光');
+  await ev(() => { closePanel(); addItem('mail', 1, 0, 'blue'); P.inv[P.inv.length - 1].u = 1; identPanel(S.ents.find(x => x.def === 'np_qian')); });
+  await p.keyboard.press('ArrowRight'); await p.keyboard.press('Enter');
+  ok(await ev(() => !P.inv.some(x => x.u) && PANEL.got.length === 1), '鑑定面板用鍵盤鑑不了');
+  await p.keyboard.press('Escape');
+
+  // 滑過格子：有說明區的面板寫進說明區（第 37 批 7B），不另外跳說明卡；移開換回原本那一條
   await ev(() => invPanel()); await p.hover('#panel .grid .gc[data-g]');   // 背包的第一格（data-g 0 現在是裝備格的說明）
-  ok(await ev(() => { const t = $('gtip'), r = t.getBoundingClientRect(); return t.style.display === 'block' && t.textContent.includes('斤') && r.right <= innerWidth && r.bottom <= innerHeight; }), '說明卡沒出來');
+  ok(await ev(() => $('gtip').style.display !== 'block' && panelEl.querySelector('.gbar.peek .gb-t').textContent.includes('斤')), '滑過格子說明區沒換');
+  await p.mouse.move(5, 5);
+  ok(await ev(() => !panelEl.querySelector('.gbar.peek')), '滑開說明區沒換回來');
+  // 沒有說明區的面板（製作）照舊跳說明卡
+  await ev(() => { closePanel(); addItem('meat', 1); craftPanel('peng', 'fire'); }); await p.hover('#panel .grid .gc[data-g]');
+  ok(await ev(() => { const t = $('gtip'), r = t.getBoundingClientRect(); return t.style.display === 'block' && r.right <= innerWidth && r.bottom <= innerHeight; }), '說明卡沒出來');
 
   console.log(fail.length ? 'FAIL\n' + fail.join('\n') : 'grid ok');
   console.log('ERRS', JSON.stringify(errs));

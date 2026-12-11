@@ -114,21 +114,33 @@ WK_ON.ident = function (e) { const m = canTrade(e); if (m) this.line = m; else i
 HB.ident = ['scroll', '鑑定'];
 function identPanel(e) {
   const sh = idShop(e);
-  openPanel({ live: 1, got: [],
+  openPanel({ live: 1, got: [], sel: null, msg: '',
+    list() { return P.inv.filter(x => x.u); },
     render() {
-      const L = P.inv.filter(x => x.u);
-      const g = gridHTML(L, { act: 'pay', arg: (x) => P.inv.indexOf(x), br: (x) => idFee(x), no: (x) => idFee(x) > P.gold, tip: (x) => `付 ${idFee(x)} 兩請掌櫃鑑定`, rows: 2 });
-      const d = this.got.length ? `<h3>剛鑑定的</h3>${gridHTML(this.got, { rows: 1 })}` : '';
-      return { title: `請掌櫃鑑定<small>銀兩 ${P.gold}</small>`, body: `${L.length ? g : '<div class="empty">身上沒有未鑑定的東西了。</div>'}${d}<p class="note">點一件付錢。良品 4、稀有 12、傳奇 30 兩；天星聲望 25 以上半價。鑑物熟練夠的話也可以在背包裡自己看。</p>` };
+      const L = this.list(), it = P.inv.includes(this.sel) && this.sel.u ? this.sel : null, fee = it && idFee(it);
+      const g = gridHTML(L, { act: 'pick', arg: (x) => P.inv.indexOf(x), br: (x) => idFee(x), no: (x) => idFee(x) > P.gold, sel: (x) => x === it, tip: (x) => `鑑定 ${idFee(x)} 兩`, rows: 2 });
+      const d = this.got.length ? `<h3 class="sec">剛鑑定的</h3>${gridHTML(this.got, { rows: 1 })}` : '';
+      const why = this.msg ? `<span class="bad">${esc(this.msg)}</span>` : it && fee > P.gold ? `<span class="bad">銀兩不夠：要 ${fee} 兩，身上 ${P.gold} 兩</span>` : '';
+      const bar = gbarHTML(it, it ? optHTML({ act: 'pay', arg: P.inv.indexOf(it), label: '鑑定', extra: fee + ' 兩', dis: fee > P.gold }) : '', why || (it ? '' : L.length ? '點一件選取，再按「鑑定」；雙擊直接鑑。' : '身上沒有未鑑定的東西了。'));
+      const price = `良品 ${idFee({ id: 'mail', q: 'blue' })}、稀有 ${idFee({ id: 'mail', q: 'rare' })}、傳奇 ${idFee({ id: 'mail', q: 'legend' })} 兩${repOf('star') >= 25 ? '（天星聲望 25 以上，已半價）' : '；天星聲望 25 以上半價'}`;
+      return { title: `請掌櫃鑑定<small>銀兩 ${P.gold}</small>`, body: `${L.length ? g : ''}${d}<p class="note">${price}。鑑物熟練夠的話也可以在背包裡自己看。</p>${bar}${keyLine('', '鑑定')}` };
     },
-    on: { pay(i) {
-      const it = P.inv[+i]; if (!it || !it.u) return;
-      const why = canTrade(e); if (why) { log(why, 'bad'); return; }
-      const fee = idFee(it); if (P.gold < fee) { log(`銀兩不足，鑑定要 ${fee} 兩。`, 'bad'); return; }
-      P.gold -= fee; S.cash[sh] = shopCash(sh) + fee; if (typeof sfx === 'function') sfx('coin');
-      if (typeof facRep === 'function') facRep('star', r2(fee / 50), '鑑定', 1);
-      identDone(it); this.got.unshift(it); say(e, gradeOf(it) === 'legend' ? '「……這東西，你從哪裡弄來的？」' : gradeOf(it) === 'rare' ? '「好東西。收好了。」' : '「尋常貨色，倒也實用。」');
-    } } });
+    dbl() { if (this.sel) this.on.pay.call(this, P.inv.indexOf(this.sel)); },
+    key(c) {
+      if (c === 'Enter' || c === 'NumpadEnter') { this.dbl(); renderPanel(); return true; }
+      const L = this.list(), n = gridStep(c, L.length, L.indexOf(this.sel)); if (n === null) return false;
+      this.sel = n < 0 ? null : L[n]; this.msg = ''; renderPanel(); gridScroll(); return true;
+    },
+    on: { pick(i) { this.sel = P.inv[+i] || null; this.msg = ''; },
+      pay(i) {
+        const it = P.inv[+i]; if (!it || !it.u) return;
+        const why = canTrade(e); if (why) { this.msg = why; return; }
+        const fee = idFee(it); if (P.gold < fee) { this.msg = `銀兩不夠，鑑定要 ${fee} 兩。`; return; }
+        P.gold -= fee; S.cash[sh] = shopCash(sh) + fee; if (typeof sfx === 'function') sfx('coin');
+        if (typeof facRep === 'function') facRep('star', r2(fee / 50), '鑑定', 1);
+        identDone(it); this.got.unshift(it); this.msg = ''; this.sel = this.list()[0] || null;
+        say(e, gradeOf(it) === 'legend' ? '「……這東西，你從哪裡弄來的？」' : gradeOf(it) === 'rare' ? '「好東西。收好了。」' : '「尋常貨色，倒也實用。」');
+      } } });
 }
 
 /* ---------- 說明卡、格子記號（grid.js 呼叫） ---------- */

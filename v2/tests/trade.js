@@ -53,7 +53,7 @@ const path = require('path');
     go(smith); tradePanel(smith);
     ok(panelEl.querySelectorAll('.gc .br.no').length > 0, '買不起沒變紅');
     const stc = [...panelEl.querySelectorAll('.gc.dim')].find(x => x.querySelector('.mk s')); stc.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
-    ok(panelEl.querySelectorAll('.gc.dim').length === 2 && $('gtip').textContent.includes('不收贓'), '不收沒變暗或說明卡沒寫不收贓');
+    ok(panelEl.querySelectorAll('.gc.dim').length === 2 && panelEl.querySelector('.gbar').textContent.includes('不收贓'), '不收沒變暗或說明區沒寫不收贓');
     panelEl.querySelector('[data-arg="b3"]').click();   // 盾 18 兩，買得起
     const pb = buyPrice(smith, 'buckler'); g = P.gold;
     document.dispatchEvent(new KeyboardEvent('keydown', { code: 'Enter', bubbles: true }));

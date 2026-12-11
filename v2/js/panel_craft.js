@@ -7,6 +7,8 @@
  * 鍵盤：空白鍵／Enter 開始、方向鍵選配方、Backspace 清空、Esc 關閉（玩的時候 Esc 放棄這一局）。
  * V2-JD 煉藥：沒認出的藥性寫「？」，預覽只算認得的；嚐一口、請教、修爐的按鈕。 */
 const fxText = (id, I = ITEMS[id]) => [itemInfo(I).replace(/ · 價值 \d+$/, '').replace(/^價值 \d+$/, ''), I.cure ? '解毒' : '', I.cold ? '寒意 ' + (I.cold > 0 ? '+' : '−') + Math.abs(I.cold) : '', I.t === 'tool' ? ((SHL_DATA.ITEMS[id] || {}).desc || TYPE_NAME[I.t]).replace(/。.*$/, '') : ''].filter(Boolean).join(' · ');
+// 一張方子要的料（文字）：一定要的料、每組挑一樣的（魚或…）
+const recNeedTxt = (R, T) => Object.entries(Object.assign({}, R.mats, R.items)).map(([k, n]) => ITEMS[k].n + (n > 1 ? ' ' + n : '')).concat((R.anyOf || []).map(g => g.map(k => ITEMS[k].n).join('或'))).join('・') + (R.method && (T.methods || {})[R.method] ? '・' + T.methods[R.method].name : '');
 const CRAFT_ANIM = { duan: 'forge', peng: 'cook', yao: 'cook', pi: 'skin', fu: 'write' };   // 製作面板按「做」時演哪一種（anim.js TA_ANIM）
 // 一格材料（配方要的、放進去的）：右下角 ×幾、右上角身上有幾個；不夠就紅
 const cpCell = (id, n, have, tip, act, arg) => `<button class="gc${have != null && have < n ? ' lack' : ''}" type="button"${act ? ` data-act="${act}" data-arg="${arg}"` : ''} data-g="${GTIP.push([{ id, n: 1 }, tip]) - 1}" aria-label="${esc(ITEMS[id].n)}"><img src="${itemIconURL(id)}" alt="">`
@@ -29,6 +31,8 @@ function craftPanel(sk, place) {
       const c = this.c, pl = craftPlan(c), st = pl.st, res = pl.res, yao = sk === 'yao', ico = (id) => `<img src="${itemIconURL(id)}" alt="">`;
       const propTxt = (list) => list.map(([p, v]) => T.props[p].name + ' ' + (Math.round(v * 10) / 10)).join('、');
       const matTxt = (id, gm) => propTxt(T.mats[id].filter(([p]) => !yao || propsKnown(id).includes(p)).map(([p, v]) => [p, v * gm])) + (yao ? '、？'.repeat(propsHidden(id)) : '');
+      // 自己配、鍋裡空著：列出背包裡的料各帶什麼味性（藥性），看得出放哪幾樣會偏哪一類
+      const freeMats = () => { const L = Object.keys(T.mats).filter(id => countItem(id) > 0); return L.length ? `<div class="fmats">${L.map(id => `<span>${ico(id)}${esc(ITEMS[id].n)}<small>${matTxt(id, 1)}</small></span>`).join('')}</div>` : ''; };
       // 左：背包裡這種製作用得到的料（一個品級一格；剩幾個）＋身上有的引子
       const mats = Object.keys(T.mats).flatMap(id => GRADE_ORDER.filter(q => countItem(id, q) > 0).map(q => { const k = matKey(id, q); return { id, q, n: countItem(id, q) - (c.input[k] || 0), k }; }));
       const leads = sk === 'duan' ? [] : T.leadOrder.filter(l => T.leads[l].item && countItem(T.leads[l].item) && !T.mats[T.leads[l].item]).map(l => ({ id: T.leads[l].item, n: countItem(T.leads[l].item), k: 'L:' + l }));
@@ -43,14 +47,14 @@ function craftPanel(sk, place) {
       }
       // 右上：配方格子
       const recs = this.recs(), ace = P.mgAce || {};
-      const cells = recs.map(R => { const out = craftOut(sk, R), M = T.pickRecipe ? Object.assign({ [Object.keys(T.mats)[0]]: R.minCount }, R.items) : recMats(R);
+      const cells = recs.map(R => { const out = craftOut(sk, R), M = T.pickRecipe ? Object.assign({ [Object.keys(T.mats)[0]]: R.minCount }, R.items) : Object.assign({}, recMats(R), R.items);
         return { ic: itemIconURL(out), n: esc(R.name), act: 'rec', arg: R.id, sel: this.rid === R.id, dim: !this.canMake(R), br: ace[R.id] >= MGAME_ACE ? '★' : '',
           tip: `${esc(R.eff || fxText(out))}\n<small>${T.pickRecipe ? `${sk === 'pi' ? '皮料' : '礦料'} ${R.minCount}${R.items ? '・' + Object.keys(R.items).map(k => ITEMS[k].n + ' ' + R.items[k]).join('・') : ''}` : Object.keys(M).map(k => ITEMS[k].n + ' ' + M[k]).join('・')}${(R.yield || R.n || 1) > 1 ? '・一次 ' + (R.yield || R.n) + ' 個' : ''}</small>` }; });
       if (!T.pickRecipe) cells.push({ ic: mgameQURL(), n: '自己配', act: 'free', arg: '', sel: !this.rid && this.free, tip: `不照${pw}：自己放料、選${T.leadWord}和${T.methodWord}。配對了會悟出新${pw}。` });
       let right = `<h3 class="sec">${pw}<small>點一格</small></h3>${cellsHTML(cells, 1)}`;
       // 右中：材料 → 成品
       const R = this.rid && recs.find(x => x.id === this.rid), I = pl.out && ITEMS[pl.out];
-      let row = '', head = '';
+      let row = '', head = '', lack = [];
       if (R) {
         const ids = inputIds(c.input), need = [];
         if (T.pickRecipe) {
@@ -58,10 +62,11 @@ function craftPanel(sk, place) {
           if (core.length > 1) for (const k of core) need.push([k, ids[k], countItem(k)]);
           else { const k = core[0] || Object.keys(T.mats).find(m => !aux.includes(m)); need.push([k, R.minCount, countItem(k)]); }
           for (const k in R.items || {}) need.push([k, R.items[k], countItem(k)]);
-        } else for (const [k, n] of Object.entries(recMats(R))) need.push([k, n, countItem(k)]);
+        } else for (const [k, n] of Object.entries(Object.assign({}, recMats(R), R.items))) need.push([k, n, countItem(k)]);   // items：一定要有的料（薄荷水的薄荷）
         const L = sk !== 'duan' && (T.leads[c.lead] || T.leads[T.leadOrder.find(l => T.leads[l].item && (leadsOf(R) || [l]).includes(l))]);   // 還沒有引子：列第一種要帶的（缺的標紅）
         if (L && L.item && !need.some(x => x[0] === L.item)) need.push([L.item, 1, countItem(L.item)]);
         row = need.map(([k, n, h]) => cpCell(k, n, h, `要 ${n}・身上 ${h}`)).join('');
+        lack = need.filter(([k, n, h]) => h < n).map(([k, n, h]) => `${ITEMS[k].n} ${n - h}`);   // 缺的料直接寫出來（不只「還沒放材料」）
         head = `<b>${esc(R.name)}</b>`;
       } else if (Object.keys(c.input).some(k => c.input[k] > 0)) {
         row = Object.keys(c.input).filter(k => c.input[k] > 0).map(k => { const [id, q] = matOf(k); return cpCell(id, c.input[k], null, `${q === 'white' ? '' : gradeName(q) + '・'}點一下拿回`, 'take', k); }).join('');
@@ -72,7 +77,7 @@ function craftPanel(sk, place) {
       const outCell = pl.hid ? `<span class="gc unk-ic" data-g="${GTIP.push([null, `<b>還說不準</b>\n有沒認出的${T.propWord}：煉了才知道會出什麼，煉過的料會記下起作用的${T.propWord}。也可以先嚐一口${SHOPS[c.place] ? '、或付錢請教' : ''}。\n${esc(pts)}`]) - 1}">？</span>`
         : outId ? `<span class="gc${outDim ? ' dim' : ''}" data-g="${GTIP.push([{ id: outId, n: 1 }, esc([pts, I ? fxText(pl.out) : ''].filter(Boolean).join('\n'))]) - 1}"><img src="${itemIconURL(outId)}" alt="">${n > 1 ? `<b class="br">×${n}</b>` : ''}</span>` : '';
       const tip = `${I && !pl.hid ? '品級 ' + oddsText(pl.odds) + '\n' : ''}成功 ${Math.round(pl.pOk * 100)}%${pl.pOk < 1 ? `（失手：${pl.bad ? ITEMS[pl.bad].n : '材料打廢'}）` : ''}\n${pl.hours} 小時・疲累 +${pl.fat}${pl.fee ? `・${pl.fee} 兩` : ''}\n小遊戲：得心應手＝成功率、品級往好推一小步；手忙腳亂＝往壞推一小步。`;
-      const prompt = !row && !outId ? `<p class="note">${T.pickRecipe ? '選一張' + pw : `選一個${pw}，或「自己配」：點左邊的料放進來`}</p>` : '';
+      const prompt = !row && !outId ? `<p class="note">${T.pickRecipe ? '選一張' + pw : this.free ? `點左邊的料放進來（點幾下放幾件）。哪一種${T.propWord}最多、到 ${T.mainMin || 2} 點，就成那一類；放對了會悟出新${pw}。` : `選一個${pw}，或「自己配」：點左邊的料放進來`}</p>${this.free && !T.pickRecipe ? freeMats() : ''}` : '';
       let detail = prompt || `<div class="dt-h">${head}${pl.hid ? '<small>還說不準</small>' : I && !R ? `<small>${esc(I.n)}${pl.n > 1 ? ' ×' + pl.n : ''}</small>` : ''}</div><div class="fml">${row}<span class="arr">→</span>${outCell}</div>`
         + `<p class="note">成功 ${Math.round(pl.pOk * 100)}%・${pl.hours} 小時${pl.fee ? `・${pl.fee} 兩` : ''} ${qHTML(tip)}</p>`;
       if (!T.pickRecipe && !R && (this.free || row)) {   // 自己配：引子、工法
@@ -80,7 +85,7 @@ function craftPanel(sk, place) {
           + `<span class="tl">${T.methodWord}</span>${craftMethods(c).map(id => `<button class="tab${c.method === id ? ' on' : ''}" type="button" data-act="method" data-arg="${id}" title="${esc(T.methods[id].note || '')}">${T.methods[id].name}</button>`).join('')}</div>`;
       }
       if (pl.hotSeen) detail += `<p class="note bad">毒與化毒相衝，一半機會炸爐（材料全毀、受傷 ${YAO_N().blastHp}、爐要修）</p>`;
-      const why = pl.why.length ? pl.why : this.off(pl) ? ['料不夠'] : [];
+      const why = lack.length ? ['缺 ' + lack.join('、')].concat(st.why ? [st.why] : []) : pl.why.length ? pl.why : this.off(pl) ? ['料不夠'] : [];
       if (why.length && (row || outId)) detail += `<p class="note bad">${esc(why.join('；'))}</p>`;
       right += `<div class="detail" data-out="${pl.hid ? '?' : pl.out || ''}">${detail}</div>`;
       // 右下：小遊戲區
@@ -89,10 +94,10 @@ function craftPanel(sk, place) {
         + (shown ? `<b class="mg-res r${'好普差'.indexOf(shown)}">${MGAME_NAME[shown]}</b>` : '') + '</div>';
       const vet = this.rid && (P.mgAce || {})[this.rid] >= MGAME_ACE && !g, mq = this.maxQty();
       right += `<div class="acts"><span class="qty"><button class="tab" type="button" data-act="qty" data-arg="-1"${this.qty <= 1 ? ' disabled' : ''}>−</button><b>${Math.min(this.qty, mq)} 份</b><button class="tab" type="button" data-act="qty" data-arg="1"${this.qty >= mq ? ' disabled' : ''}>＋</button></span>`
-        + `<button class="btn" type="button" data-act="make"${pl.why.length || g || this.off(pl) ? ' disabled' : ''}>${T.verb}（空白鍵）</button>`
+        + `<button class="btn" type="button" data-act="make"${pl.why.length || g || this.off(pl) || !Object.values(c.input).some(n => n > 0) ? ' disabled' : ''}>${T.verb}（空白鍵）</button>`
         + (vet ? `<button class="btn ghost" type="button" data-act="vet"${pl.why.length || this.off(pl) ? ' disabled' : ''} title="得心應手過 ${MGAME_ACE} 次了：不玩，直接用普通那一檔做">照老手感做</button>` : '')
         + `<button class="btn ghost" type="button" data-act="clear">清空</button></div>`;
-      const teach = craftTeachable(c).map(R => `<button class="tab" type="button" data-act="learn" data-arg="${R.id}" title="${esc(R.eff || '')}">學「${R.name}」${R.src.teach.cost} 兩</button>`);
+      const teach = craftTeachable(c).map(R => `<button class="tab" type="button" data-act="learn" data-arg="${R.id}" data-g="${GTIP.push([null, `<b>${esc(R.name)}</b>\n${esc(R.eff || '')}\n<small>要：${esc(recNeedTxt(R, T))}</small>`]) - 1}">學「${R.name}」${R.src.teach.cost} 兩</button>`);   // 滑過去看要什麼料
       if (teach.length) right += `<div class="tabs"><span class="tl">${sk === 'duan' ? '買圖樣' : '學'}</span>${teach.join('')}</div>`;
       if (yao && SHOPS[c.place]) {   // 請教、修爐（店裡的爐）
         const fx = yaoRepairs(c).map(r => `<button class="tab" type="button" data-act="fix" data-arg="${r.key}">${r.name} ${r.cost} 兩</button>`);
@@ -100,7 +105,7 @@ function craftPanel(sk, place) {
         if (fx.length || ask) right += `<div class="tabs"><span class="tl">藥爐</span>${ask}${fx.join('')}</div>`;
       }
       requestAnimationFrame(() => { if (PANEL === this) mgameIdle(sk); });
-      return { title: `${T.name}<small>${esc(st.name)}${st.why ? `・<span class="bad">${esc(st.why)}</span>` : ''}</small>`, cls: 'wide craft' + (g ? ' playing' : ''), body: `${this.msg ? `<p class="say me">${esc(this.msg)}</p>` : ''}<div class="cp"><div>${left}</div><div>${right}</div></div>` };
+      return { title: `${T.name}<small>${esc(st.name)}${st.why ? `・<span class="bad">${esc(st.why)}</span>` : ''}</small>`, cls: 'wide craft' + (g ? ' playing' : ''), body: `${this.msg ? `<p class="say me">${esc(this.msg)}</p>` : ''}<div class="cp"><div>${left}</div><div>${right}</div></div><p class="keyl"><b>方向鍵</b> 選${pw}・<b>空白鍵</b>／<b>Enter</b> ${T.verb}・<b>Backspace</b> 清空・<b>Esc</b> 關上</p>` };
     },
     key(code) {
       if (MGAME && MGAME.panel === this) { if (code === 'Escape') { mgameStop(); renderPanel(); return true; } return mgameKey(code); }
