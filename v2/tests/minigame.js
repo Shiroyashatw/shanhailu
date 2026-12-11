@@ -130,7 +130,7 @@ const SHOT = (process.env.SHOT || '/tmp/pf_mg') + '/'; fs.mkdirSync(SHOT, { recu
     PANEL.key('Escape'); return { on, off: !MGAME, panel: !!PANEL, herb: countItem('herb_zx') }; });
   ok(esc.on && esc.off && esc.panel && esc.herb === 8, 'Esc 沒放棄這一局 ' + JSON.stringify(esc));
 
-  // 6. 得心應手三次之後：多「照老手感做」，按了不玩、用普通那一檔
+  // 6. 「直接做（普通）」一開始就有（7H：不想玩不用先得心應手三次），按了不玩、用普通那一檔；得心應手三次配方格標星
   const vet = await ev(() => {
     prep(); window.MG_TEST = '好'; craftPanel('peng', 'hy_inn'); PANEL.on.rec.call(PANEL, 'r_ck_stew');
     const has = []; for (let i = 0; i < 3; i++) { renderPanel(); has.push(!!panelEl.querySelector('[data-act="vet"]')); PANEL.on.make.call(PANEL); }
@@ -139,7 +139,7 @@ const SHOT = (process.env.SHOT || '/tmp/pf_mg') + '/'; fs.mkdirSync(SHOT, { recu
     window.ACT_FAST = true; try { btn && btn.click(); } finally { craftMake = M0; }
     return { has, btn: !!btn, seen, game: !!MGAME, n: countItem('r_ck_stew'), star: !!panelEl.querySelector('[data-act="rec"][data-arg="r_ck_stew"] .br') };
   });
-  ok(vet.has.join() === 'false,false,false' && vet.btn && vet.seen.join() === '普' && !vet.game && vet.n === 4 && vet.star, '老手鈕不對 ' + JSON.stringify(vet));
+  ok(vet.has.join() === 'true,true,true' && vet.btn && vet.seen.join() === '普' && !vet.game && vet.n === 4 && vet.star, '老手鈕不對 ' + JSON.stringify(vet));
   await ev(() => { closePanel(); craftPanel('peng', 'hy_inn'); PANEL.on.rec.call(PANEL, 'r_ck_stew'); renderPanel(); });
   await p.waitForTimeout(80); await p.screenshot({ path: SHOT + 'veteran.png' });
 

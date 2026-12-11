@@ -39,6 +39,8 @@ function skinMins(e) {
   const E = FOE[e.mon], m = (BOSKIN.mins[E.rare ? 2 : E.meat[1] >= 2 ? 1 : 0] + (isBigBeast(e) ? BOSKIN.big : 0)) * Math.max(BOSKIN.floor, 1 - BOSKIN.perLv * Math.floor(profLv('bo') / 25)) * BOSKIN.blade[bladeOf()];
   return Math.max(2, Math.round(m / 2) * 2);
 }
+// 被打斷、放棄的進度留著（e.skinT 已剝了幾分鐘，存在屍體上）：再撞或 F 接著剝
+const skinLeft = (e) => Math.max(2, skinMins(e) - (e.skinT || 0));
 // 打死有皮肉的野獸：屍體留著（beast.js 的掉落鉤子已經跳過擲皮肉）；第一次教一句
 KILL_HOOKS.push((e) => {
   if (e.k !== 'mon' || !peltOf(FOE[e.mon])) return;
@@ -49,11 +51,12 @@ KILL_HOOKS.push((e) => {
 /* ---------- 剝皮取肉（跑條，act.js；放棄不拿東西、屍體不變；敵人靠近 passTime 自己打斷） ---------- */
 function skinAt(e, go) {
   if (S.over || S.arrest || !isCorpse(e)) return;
-  if (dangerNear()) return log('附近有敵人，沒辦法專心剝皮。', 'bad');
-  const mins = skinMins(e);
-  if (!go) { actRing(mins, '剝皮取肉', () => skinAt(e, 1)); if (ACT) ACT.corpse = e; return; }
+  if (dangerNear()) return foeLog('沒辦法專心剝皮');
+  const mins = skinLeft(e);
+  if (!go) { actRing(mins, e.skinT ? '接著剝皮' : '剝皮取肉', () => skinAt(e, 1)); if (ACT) ACT.corpse = e; return; }
+  const t0 = S.t;
   for (let t = 0; t < mins; t += BOSKIN.scent.every) {
-    if (!passTime(Math.min(BOSKIN.scent.every, mins - t), {})) { if (!S.over && !S.arrest) log(`你被打斷了，${eName(e)}還沒處理完。`, 'bad'); return; }
+    if (!passTime(Math.min(BOSKIN.scent.every, mins - t), {})) { e.skinT = (e.skinT || 0) + Math.min(mins - 2, S.t - t0); if (!S.over && !S.arrest) log(`你被打斷了，${eName(e)}剝到一半：進度留著，回來再撞（或 F）接著剝，還要 ${skinLeft(e)} 分。`, 'bad'); return; }
     if (t + BOSKIN.scent.every < mins) bloodScent(e);
   }
   skinDone(e);
@@ -116,15 +119,22 @@ function bloodScent(c) {
 }; }
 { const TO0 = touchable; touchable = function (d, any) { return !!corpseAt(P.x + d[0], P.y + d[1]) || TO0(d, any); }; }
 { const BD0 = bumpDir; bumpDir = function (d) { const c = corpseAt(P.x + d[0], P.y + d[1]); if (c && canAct()) { P.face = d; if (d[0]) P.fx = d[0]; return skinAt(c); } return BD0(d); }; }
-{ const AC0 = actCancel; actCancel = function () { if (ACT && ACT.corpse) ACT.corpse.pass = 1; return AC0(); }; }
+{ const AC0 = actCancel; actCancel = function () {
+  const nd = ACT && ACT.node; if (nd) { const d = ACT.pre ? ACT.pre.n * 2 : 0, r = AC0(); if (d) { gatherKeep(nd[0], nd[1] + d); if (!S.over) log(`做到一半，進度留著：今天回來再撞就接著做，還要 ${gatherLeft(nd[0], nd[2])} 分。`); } return r; }   // 採集（gather.js）
+  const c = ACT && ACT.corpse; if (!c) return AC0();
+  const self = !dangerNear() && !S.arrest; if (self) c.pass = 1;   // 自己停手的：再撞就跨過去（F 照樣剝）；敵人靠近被打斷的不算
+  const n = ACT.pre ? ACT.pre.n * 2 : 0, r = AC0(); c.skinT = (c.skinT || 0) + n;
+  if (n && !S.over) log(`${eName(c)}剝到一半，進度留著：${self ? '站旁邊按 F' : '再撞（或 F）'}接著剝，還要 ${skinLeft(c)} 分。`);
+  return r;
+}; }
 { const HT0 = hintText; hintText = function () {
   const t = HT0(), c = DIRS.map(([dx, dy]) => corpseAt(P.x + dx, P.y + dy)).find(Boolean);
-  if (!c) return t; const one = `${eName(c)}的屍體（${dangerNear() ? NEED_MK(NEED_FOE) : '剝皮取肉・' + ROT_WORD[rotStage(c)]}）`;
+  if (!c) return t; const one = `${eName(c)}的屍體（${dangerNear() ? NEED_MK(needFoe()) : (c.skinT ? '接著剝・還要 ' + skinLeft(c) + ' 分・' : '剝皮取肉・') + ROT_WORD[rotStage(c)]}）`;
   return /F 面前：/.test(t) ? t.replace('F 面前：', 'F 面前：' + one + '　') : [t, 'F 面前：' + one].filter(Boolean).join('　｜　');   // 併進同一段，不出兩個「F 面前」
 }; }
 // 滑鼠說明（input.js tipText）
 function corpseTip(c) {
-  return `${esc(eName(c))}的屍體 <small>${ROT_WORD[rotStage(c)]}</small>\n<small>撞上去：剝皮取肉（${skinMins(c)} 分）${['', '，沒帶獵刀：慢、少一張皮', '，沒有刃器：皮全毀'][bladeOf()]}</small>`;
+  return `${esc(eName(c))}的屍體 <small>${ROT_WORD[rotStage(c)]}</small>\n<small>撞上去：${c.skinT ? '接著剝' : '剝皮取肉'}（${c.skinT ? '還要 ' : ''}${skinLeft(c)} 分）${['', '，沒帶獵刀：慢、少一張皮', '，沒有刃器：皮全毀'][bladeOf()]}</small>`;
 }
 
 /* ---------- 畫：肚皮朝天躺著；跟採集點一樣閃星，兩格內描黃邊（render.js） ---------- */
@@ -146,7 +156,7 @@ HELP_LEAD['剝皮取肉'] = '打死的野獸屍體留在原地，閃星描黃邊
 { const HP0 = helpPages; helpPages = function () {
   const p = HP0(), i = p.findIndex(x => x[0] === '野外') + 1 || p.length;
   p.splice(i, 0, ['剝皮取肉', kv([
-    ['多久', `灰髯狼這種中型 ${BOSKIN.mins[0]} 分、山豬 ${BOSKIN.mins[1]} 分、異獸 ${BOSKIN.mins[2]} 分，「大的」再 +${BOSKIN.big} 分；剝皮熟練每 25 級快一成半（最快四成）。按移動鍵或 Esc 放棄：不拿東西、屍體不動，再撞就跨過去`],
+    ['多久', `灰髯狼這種中型 ${BOSKIN.mins[0]} 分、山豬 ${BOSKIN.mins[1]} 分、異獸 ${BOSKIN.mins[2]} 分，「大的」再 +${BOSKIN.big} 分；剝皮熟練每 25 級快一成半（最快四成）。按移動鍵或 Esc 停手：剝到一半的進度留著，按 F 接著剝（自己停手的，再撞就跨過去）；被敵人打斷的再撞就接著剝`],
     ['刀', '獵刀（天星分號、山獵盟獵棚 6 兩，石記鐵鋪打得出）帶在背包就算。沒有它用刀劍斧：慢一半、少一張皮；連刃器都沒有：慢一倍、皮全毀只拿肉'],
     ['鮮度', '2 小時內全拿；2–6 小時肉剩一半；6 小時以上肉臭了、皮少一張；隔天天亮屍體就沒了。夏天、熱旱快一倍，冬天、下雪慢一倍'],
     ['血腥味', `剝的時候每 ${BOSKIN.scent.every} 分鐘可能引來最近獸窩的一隻野獸（窩旁 ${BOSKIN.scent.near} 格內更容易，雨雪減半），牠走進視野就打斷`],

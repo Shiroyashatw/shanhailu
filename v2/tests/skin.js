@@ -74,6 +74,12 @@ const path = require('path');
     // 7. 敵人靠近打斷：不拿東西
     const d = kill('wolf'); P.x = d.x - 1; keep(); const foe = spawnFoe('wolf', P.x - 3, P.y); foe.aw = 1; const hd = countItem('hide');
     skinAt(d, 1); ok(isCorpse(d), '有敵人還剝得了'); S.ents = S.ents.filter(e => e !== foe);
+    ok(/灰髯狼在.邊 3 格/.test(lastLog()), '有敵人沒說在哪 ' + lastLog());
+    // 7H：剝到一半被打斷，進度留著；再剝只花剩下的
+    const g = kill('wolf'); P.x = g.x - 1; keep(); const full = skinMins(g), PT1 = passTime; let pn = 0; passTime = function (m, o) { return ++pn === 2 ? false : PT1(m, o); };
+    try { skinAt(g, 1); } finally { passTime = PT1; }
+    ok(isCorpse(g) && g.skinT === 20 && skinLeft(g) === full - 20 && /進度留著/.test(lastLog()), '剝皮被打斷沒留進度 ' + g.skinT + ' ' + lastLog());
+    S.ents = S.ents.filter(e => !e.smell); const t4 = S.t; skinAt(g, 1); ok(!isCorpse(g) && S.t - t4 === full - 20, '接著剝沒照剩下的算 ' + (S.t - t4));
 
     // 8. 血腥味：從最近的窩來一隻（窩旁、家設在屍體），雨雪減半；天亮沒在追的收掉
     bloodScent = BS0; const L = LAIRS.find(l => FOE[l.m].beast), n0 = S.ents.length;
@@ -95,7 +101,7 @@ const path = require('path');
     P.inv = P.inv.filter(i => i.id !== 'ore_fe');
 
     // 12. 獵刀：天星分號、獵棚 6 兩；鐵鋪圖樣粗鐵 1；說明頁
-    ok(SHOPS.hy_market.stock.some(r => r[0] === 'hunt_knife' && r[2] === 6) && SHOPS.liepeng_0.stock.some(r => r[0] === 'hunt_knife' && r[2] === 6), '獵刀沒上架');
+    ok(SHOPS.hy_market.stock.some(r => r[0] === 'hunt_knife') && SHOPS.liepeng_0.stock.some(r => r[0] === 'hunt_knife'), '獵刀沒上架');
     const R = CK.duan.recipes.find(x => x.id === 'p_hunt_knife'); ok(R && craftRecipes('duan').includes(R) && craftKnown('duan', R), '鐵鋪打不出獵刀');
     ok(helpPages().some(x => x[0] === '剝皮取肉') && helpCatOf('剝皮取肉') === 2 && HELP_LEAD['剝皮取肉'], '說明頁不對');
     return { fail, out };

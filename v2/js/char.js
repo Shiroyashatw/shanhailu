@@ -105,7 +105,7 @@ function stageOf(stat, v) {
   return L.find(x => v < x.to) || L[L.length - 1];
 }
 // 每步：飽食 −3.5／時（睡著減半 −0.625／時，冬天 ×1.25；V2-RE 調，原本醒 4、睡 1.25，一天吃掉近四個乾餅）；疲累 +2／時（心志、負重加減，睡著不加）；
-// 飽食 ≥30 回 1 生命／時；斷糧扣 3／時、力竭扣 2／時，合計上限 6／時
+// 飽食 ≥30 回 1 生命／時；斷糧扣 STARVE_H（feel.js，1）／時、力竭扣 2／時，合計上限 6／時
 // o.food：每小時的飽食消耗（露宿 1），沒給照 SAT_H。o.fat：這段行動每小時的疲累（採集、撿柴照舊版給的量），沒給就是 2。寒意（clime.js）：發冷起疲累 ×1.2、寒顫起不回血、凍僵扣 1／時、凍斃扣 3／時
 // 每小時的飽食消耗、疲累累積的倍率（身體結算與狀態說明 stip.js 共用）。sickFx：病的影響（sick.js）；cf：這一刻的寒意影響
 const SAT_H = { wake: 3.5, sleep: 0.625 };   // V2-RE：一天（醒 16、睡 8）約 61，乾餅一個加一頓像樣的飯
@@ -117,7 +117,7 @@ function tickBody(o) {
   const df = o.fat !== undefined ? o.fat : 2;   // 舊版：只有累積（正值）乘心志、負重、寒意的倍率，回復量不乘
   if (!o.sleep) P.fat = clamp(P.fat + (df > 0 ? df * fatMult(cf) : df) * STEP_H, 0, 100);
   if (!o.sleep && P.sat >= 30 && !cf.noRegen && !sf.noRegen) P.hp = Math.min(maxHp(), P.hp + STEP_H);
-  const dr = [P.sat <= 0 ? 3 : 0, P.fat >= 100 ? 2 : 0, cf.drain || 0], drain = Math.min(dr[0] + dr[1] + dr[2], 6) * STEP_H;
+  const dr = [P.sat <= 0 ? STARVE_H : 0, P.fat >= 100 ? 2 : 0, cf.drain || 0], drain = Math.min(dr[0] + dr[1] + dr[2], 6) * STEP_H;
   if (!drain) return;
   P.hp -= drain;
   const w = dr[2] >= dr[0] && dr[2] >= dr[1] ? 2 : dr[0] >= dr[1] ? 0 : 1;   // 扣最多的那一項當死因（同值時凍 > 餓 > 累，照舊版）

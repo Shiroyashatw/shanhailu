@@ -101,7 +101,7 @@ function fishWhy() { if (S.over || S.arrest) return '-'; const n = fishNeed(); r
 // 缺什麼（hint.js 的 need 格式；提示列、撞水面、F 共用）
 function fishNeed() {
   if (!fishRod()) return '缺釣竿・灰窯鎮天星分號有竹釣竿（8 兩），渡陰關天星關市有好釣竿（30 兩）';
-  if (dangerNear()) return NEED_FOE;
+  if (dangerNear()) return needFoe();
   if ((typeof wxIs === 'function' && wxIs('typhoon', 'strike')) || (typeof wxWind === 'function' && wxWind().level >= 2)) return '風太大・浮漂都看不見，等風小了再來';
   return '';
 }
@@ -126,7 +126,7 @@ function fishCast(dx, dy, go) {
   if (!passTime(mins, { fat: 60 / mins })) { if (!S.over && !S.arrest) log('有動靜，你收了竿。', 'bad'); return false; }   // 一竿疲累 +1
   const f = fishF('bite'), bite = f !== undefined ? !!f : rnd() < p;
   if (!bite) { gainProf('diao', 1); log(`等了 ${mins} 分鐘，浮漂一動也不動。${bait ? '' : '（沒上餌）'}`); UI.refresh(); return true; }
-  if (bait) takeItems(bait, 1);   // 咬了鉤，餌就沒了
+  if (bait) { takeItems(bait, 1); if (!fishBaitId()) log('餌用完了：沒餌咬鉤率只剩七成。天星分號一兩三條蚯蚓，生肉也能在背包裡切成餌。', 'bad'); }   // 咬了鉤，餌就沒了
   const id = fishPick(sp, bait);
   if (FISH_KINDS[id] && FISH_KINDS[id].big) return fishFight(id, sp), true;
   fishLand(id, sp); return true;
@@ -148,7 +148,12 @@ function fishUse(sp) {
   if (!sp) return; const u = fishS().used, k = mapId() + ':' + sp.k;
   u[k] = [gday(), (u[k] && u[k][0] === gday() ? u[k][1] : 0) + 1];
   for (const q in u) if (u[q][0] !== gday()) delete u[q];
-  if (fishLeft(sp) <= 0) log('水紋散了，這裡的魚今天釣完了。');
+  if (fishLeft(sp) <= 0) log('水紋散了，這裡的魚今天釣完了。' + fishNextSpot());
+}
+// 下一處魚影在哪（照最近的說方向與格數）；都釣完了說明天再來
+function fishNextSpot() {
+  const s = fishSpotsLive().sort((a, b) => mdist(a, P) - mdist(b, P))[0];
+  return s ? `往${COMPASS[(Math.round(Math.atan2(s.y - P.y, s.x - P.x) / (Math.PI / 4)) + 8) % 8]}約 ${mdist(s, P)} 格還有一處魚影。` : '這張圖今天的魚影都釣完了，明天天亮再擺；沒魚影的水邊也能下竿，只出小雜魚和雜物。';
 }
 function fishLand(id, sp) {
   const D = FISH_KINDS[id], I = ITEMS[id];
@@ -323,17 +328,43 @@ Object.assign(HB, { fish_ord: ['fish_carp', '交魚'] });
   HEAD.on.fish_ord = function () { this.line = fishOrderGive(e); };
 }; }
 
+/* ---------- 各地的魚：照 FISH_KINDS 的 ok(c) 在各種時辰、天候、季節試一遍，推出「什麼時候有」（說明頁用；各區新加的魚不用另外寫） ---------- */
+const FISH_FLAG = [['edge', '清晨黃昏'], ['night', '夜裡'], ['rain', '雨天']];
+function fishWhen(d, kind) {
+  if (!d.ok) return '';
+  const ctx = (se, f) => ({ kind, spot: true, edge: !!f.edge, noon: false, night: !!f.night, rain: !!f.rain, se, sk: -1, redDay: false });
+  const combos = []; for (let m = 0; m < 8; m++) combos.push({ edge: m & 1 && !(m & 2), night: !!(m & 2), rain: !!(m & 4) });   // 清晨黃昏與夜裡不同時
+  let okSe = [0, 1, 2, 3].filter(se => combos.some(f => { try { return d.ok(ctx(se, f)); } catch (e) { return false; } }));
+  if (!okSe.length) return null;
+  const se = okSe[0], t = (f) => { try { return !!d.ok(ctx(se, f)); } catch (e) { return false; } }, all = combos.filter(t);
+  let when = '';
+  if (all.length < combos.length) {
+    const need = FISH_FLAG.filter(([k]) => all.every(f => f[k]));   // 一定要的（且）；不然找最少幾樣「其一就行」（或）
+    const subs = [[0], [1], [2], [0, 1], [0, 2], [1, 2]].map(ix => ix.map(i => FISH_FLAG[i])), or = subs.find(sub => combos.every(f => t(f) === sub.some(([k]) => f[k])));
+    when = need.length && combos.every(f => t(f) === need.every(([k]) => f[k])) ? need.map(x => x[1]).join('、') : or ? or.map(x => x[1]).join('或') : combos.every(f => t(f) === !f.night) ? '白天' : '看時辰天候';
+  }
+  const ss = okSe.length < 4 ? okSe.map(i => '春夏秋冬'[i]).join('') + '天' : '';
+  return [ss, when].filter(Boolean).join('・');
+}
+function fishWhereRows() {
+  const by = {}; for (const m in FISH_WATER) (by[FISH_WATER[m]] || (by[FISH_WATER[m]] = [])).push((MAPS[m] && MAPS[m].name) || m);
+  return Object.entries(by).map(([kind, ms]) => {
+    const L = Object.entries(FISH_KINDS).filter(([id, d]) => d.w > 0 && ITEMS[id] && id !== 'fish_red' && id !== 'fish_small').map(([id, d]) => [ITEMS[id].n, fishWhen(d, kind)]).filter(([, w]) => w !== null);
+    return [[...new Set(ms)].join('、'), L.map(([n, w]) => n + (w ? `（${w}）` : '')).join('、')];
+  }).filter(r => r[1]);
+}
+
 /* ---------- 說明 ---------- */
 HELP_CAT['釣魚'] = 1;
 HELP_GROUP[1].push('釣魚'); HELP_LEAD['釣魚'] = '水面上一圈圈的魚影就是魚：站在岸邊對著水撞上去或按 F 下竿。釣竿在灰窯鎮天星分號買。';
 { const HP0 = helpPages; helpPages = function () {
   const p = HP0();
   p.push(['釣魚', kv([
-    ['哪裡釣', `灰窯原、官道、瘴澤、腐骨沼、鎮西北郊、鎮西城的水面，每天天亮擺 ${FISH.SPOTS[0]}–${FISH.SPOTS[1]} 處魚影（水紋、靠近有黃框），一處 ${FISH.PER[0]}–${FISH.PER[1]} 尾。沒魚影的水邊也能下竿，咬鉤率三成、只出小雜魚和雜物`],
+    ['哪裡釣', `下面「魚」列的各地，水面上每天天亮擺 ${FISH.SPOTS[0]}–${FISH.SPOTS[1]} 處魚影（水紋、靠近有黃框），一處 ${FISH.PER[0]}–${FISH.PER[1]} 尾。沒魚影的水邊也能下竿，咬鉤率三成、只出小雜魚和雜物`],
     ['用具', '竹釣竿（天星分號 8 兩，或柴＋獸筋自己綁）；好釣竿（渡陰關天星關市 30 兩：線多撐一格、大魚多一成）。餌：蚯蚓（天星分號一兩三條，翻土也挖得到，見「種田」）、肉屑（打獵剝下的生肉在背包裡「切成餌」，一塊四份，容易引大魚；異獸肉不切）；沒餌咬鉤率 ×0.7'],
     ['等魚', `跑條 ${FISH.WAIT[0]}–${FISH.WAIT[1]} 分鐘（咬鉤率高就短），疲累 +1。清晨、黃昏 ×1.5，正午 ×0.7，雨天 ×1.3，冬天 ×0.6；大風、颶風釣不了`],
     ['拉竿', '肥鯉、銀梭、赤鱗要拉竿（1／2／3 選收線、穩住、放線）。猛衝時收線線繃 +2；掙扎時收線近一格但線繃 +1；歇力時收線近兩格。線繃滿就斷、回合用完魚脫鉤'],
-    ['魚', '小雜魚、河魚到處有；肥鯉清晨黃昏；沼鱔在沼裡夜裡、雨天；銀梭在鎮西一帶秋冬；赤鱗雷雨後一天或紅霧潮時、釣魚 75 才釣得起，一季一尾'],
+    ['魚', '處處有小雜魚；赤鱗雷雨後一天或紅霧潮時、魚影裡、釣魚 75 才釣得起，一季一尾。各地（括號是什麼時候才有）：' + fishWhereRows().map(([m, t]) => `${m}——${t}`).join('；')],
     ['賣魚', `天星分號、灰窯早市的魚販收魚，沼鱔藥鋪收、銀梭渡陰關收得貴。每家每天最多收你 ${FISH.CAP} 兩的魚。魚販每幾天掛一張「要幾尾什麼魚」的單，找他交`],
     ['下鍋', '魚＋蔥或薑煮魚湯（老窯客棧教）；河魚、肥鯉也能直接烤。生魚生吃會鬧肚子'],
     ['熟練', '25 看得出大魚的魚影、拉竿時知道魚下一步；50 小魚三成一竿兩尾、線多撐一格；75 釣得起赤鱗']])]);

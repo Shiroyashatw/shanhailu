@@ -47,6 +47,7 @@ const path = require('path');
 
     // 4. 影響：風寒輕（疲累 ×1.25、野外寒意 +1）、重（上限 −20%、腳程 ×0.75）；腹疾輕（飽食消耗 ×1.5、吃只補七成）、重（每小時掉 1）
     reset(); const hp0 = maxHp(); sickCatch('fenghan', 1, 'cold'); let f = sickFx();
+    ok(/你病了：風寒.*怎麼治：.*驅寒湯.*回春藥鋪看診/.test(lastLog()) && S.log.slice(-3).some(l => /寒顫.*擋得掉/.test(l.t)), '得病沒說怎麼治、預兆沒說怎麼擋（7H）' + lastLog());
     ok(f.fatMult === 1.25 && f.coldAdd === 1 && maxHp() === hp0, '風寒輕症影響不對 ' + JSON.stringify(f));
     sickCatch('fenghan', 1, 'cold'); f = sickFx(); out.fhSevere = [maxHp(), hp0, f.pace];
     ok(P.sick.cur.fenghan.sev === 'severe' && maxHp() === Math.round(hp0 * 0.8) && f.pace === 0.75, '風寒重症影響不對 ' + out.fhSevere);

@@ -126,10 +126,10 @@ const SHOT = path.resolve(__dirname, '../../shots'); fs.mkdirSync(SHOT, { recurs
     const fk = find(O.FARM, (k) => !fmAt(mapId(), k % MW, (k / MW) | 0)); if (fk >= 0) { stand(fk); r.farm = { hint: objHint(fk).need }; tryMove(P.face[0], P.face[1]); r.farm.log = lastLog(); }
     return r;
   });
-  const N = out.need, NEED_FOE_T = '附近有敵人・撞上去打退或走遠';
+  const N = out.need, NEED_FOE_T = '灰髯狼在';   // 7H：說是誰、在哪個方向幾格（gather.js needFoe）
   ok(/^缺房錢・先找/.test(N.bed.hint) && N.bed.bar.need.includes(N.bed.hint) && N.bed.log.includes(N.bed.hint), '床沒說缺房錢 ' + JSON.stringify(N.bed));
   ok(/^缺開鎖針/.test(N.chest) && (N.door === 'none' || /^缺開鎖針/.test(N.door)), '箱子、門沒說缺開鎖針 ' + JSON.stringify([N.chest, N.door]));
-  ok(N.tree.hint === NEED_FOE_T && N.tree.bar.need.includes(NEED_FOE_T) && N.tree.log.includes(NEED_FOE_T), '樹旁有敵人沒說 ' + JSON.stringify(N.tree));
+  ok(N.tree.hint.startsWith(NEED_FOE_T) && /先打退或走遠$/.test(N.tree.hint) && N.tree.bar.need.includes(N.tree.hint) && N.tree.log.includes(NEED_FOE_T), '樹旁有敵人沒說 ' + JSON.stringify(N.tree));
   ok(!N.fish || N.fish.need.some(t => /^缺釣竿・.*天星分號/.test(t)), '魚影沒說缺釣竿 ' + JSON.stringify(N.fish));
   ok(!N.farm || (/租/.test(N.farm.hint) && N.farm.log.includes(N.farm.hint)), '田沒說要先租 ' + JSON.stringify(N.farm));
   // 截一張提示列缺東西的樣子：站在床邊

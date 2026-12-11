@@ -26,12 +26,17 @@ const FEEL_KEYS = ['food', 'fat', 'cold', 'hp'];
 // 兩級門檻取舊版 SURVIVAL_STAGES 裡已經有後果的階：餓了（不回血）＝留意、飢餓起＝危險；疲憊／力竭；寒顫／凍僵起；生命三成／一成五
 const FEEL_LV = { food: { hungry: 1, starving: 2, out: 2 }, fat: { weary: 1, spent: 2 }, cold: { shiver: 1, numb: 2, frozen: 2 } };
 const FEEL_RAW = ['meat', 'beast_meat', 'river_fish'];   // 生吃會鬧肚子（sick.js sickRaw），不拿來建議
+// 7H（製作人定案）：斷糧掉血放慢，新角色開局不吃要撐過四天（char.js tickBody 讀這個；狀態說明 stip.js 讀 SURVIVAL_STAGES 的 fx.drain）
+const STARVE_H = 1;
+SHL_DATA.SURVIVAL_STAGES.food.find(x => x.id === 'out').fx.drain = STARVE_H;
+// 斷糧以後一路變差的幾段（生命剩幾成），每段說一句；三成、一成五由 hp 那兩句接
+const FEEL_STARVE = [[0.75, '你斷糧好一陣子了，手腳發軟，生命還剩{p}成。{eat}'], [0.5, '你餓得眼前發黑，走路打晃，生命只剩一半。{eat}']];
 const FEEL_STR = {
-  food: ['你有點餓了，飽食低於 30 就不再自然回血。{eat}', '你餓得發慌，飽食見底後每小時掉 3 點生命。{eat}'],
+  food: ['你有點餓了，飽食低於 30 就不再自然回血。{eat}', `你餓得發慌，飽食見底了，之後每小時掉 ${STARVE_H} 點生命。{eat}`],
   fat: ['你累了，出手不準、腳步發沉。去客棧住一晚，或鎮外按 R 露宿睡一覺。', '你累到極限了，每小時掉 2 點生命。現在就找地方睡。'],
   cold: ['你冷得發抖，走得慢，也不再自然回血。{warm}', '你凍得手腳發僵，每小時都在掉生命。{warm}'],
   hp: ['你傷得不輕，生命只剩三成。{heal}', '你命懸一線，再挨一下就可能倒下。{heal}'],
-  eat: '背包裡有{name}，在背包裡選它按「吃」。', noFood: '背包裡沒有吃的：老窯客棧有熱湯，天星分號有乾糧。',
+  eat: '背包裡有{name}，在背包裡選它按「吃」。', eatNow: '背包裡有{name}，按 I 吃。', noFood: '背包裡沒有吃的：老窯客棧有熱湯，天星分號有乾糧。',
   fire: '背包裡有柴，鎮外按 R 生火。', noFire: '回鎮進屋，或撿柴生火。',
   pot: '背包裡有{name}，喝了先止血。', noPot: '回鎮上歇著，窯神廟能治傷，回春藥鋪有藥。',
   corrupt: '侵蝕到了 {n}，生命上限少了 {n}。住客棧一晚 −10，或配鎮煞丹。',
@@ -66,13 +71,21 @@ function feelLv(k) {
 // 背包裡最頂飽的熟食（序號，沒有 −1）、吃的總飽食
 function feelFoodIdx() { let b = -1, v = 0; P.inv.forEach((it, i) => { const I = ITEMS[it.id]; if (I && I.t === 'food' && I.sat > v && !FEEL_RAW.includes(it.id)) { v = I.sat; b = i; } }); return b; }
 const feelFoodSum = () => P.inv.reduce((s, it) => { const I = ITEMS[it.id]; return s + (I && I.t === 'food' && I.sat > 0 && !FEEL_RAW.includes(it.id) ? I.sat * it.n : 0); }, 0);
+const feelEat = (now) => { const fi = feelFoodIdx(); return fi >= 0 ? fx(FEEL_STR[now ? 'eatNow' : 'eat'], { name: ITEMS[P.inv[fi].id].n }) : FEEL_STR.noFood; };
 function feelText(k, l) {
-  const fi = feelFoodIdx(), pot = P.inv.find(it => ITEMS[it.id] && ITEMS[it.id].heal > 0);
+  const pot = P.inv.find(it => ITEMS[it.id] && ITEMS[it.id].heal > 0);
   return fx(FEEL_STR[k][l - 1], {
-    eat: fi >= 0 ? fx(FEEL_STR.eat, { name: ITEMS[P.inv[fi].id].n }) : FEEL_STR.noFood,
+    eat: feelEat(k === 'food' && l === 2),
     warm: countItem('wood') + countItem('wood_wet') ? FEEL_STR.fire : FEEL_STR.noFire,
-    heal: pot ? fx(FEEL_STR.pot, { name: ITEMS[pot.id].n }) : FEEL_STR.noPot
+    heal: feelHurtBy() || (pot ? fx(FEEL_STR.pot, { name: ITEMS[pot.id].n }) : FEEL_STR.noPot)
   });
+}
+// 血是餓、累、凍掉的：先說那一樣怎麼解（喝藥止不了）
+function feelHurtBy() {
+  if (P.sat <= 0) return '是餓的：' + feelEat(1);
+  if (P.fat >= 100) return '是累的：去客棧住一晚，或鎮外按 R 露宿睡一覺。';
+  if (feelLv('cold') >= 2) return '是凍的：' + (countItem('wood') + countItem('wood_wet') ? FEEL_STR.fire : FEEL_STR.noFire);
+  return '';
 }
 // 日誌等下一格畫面才寫：動作自己的那一句仍是最後一句（各處的 lastLog 照舊）
 const FEEL_Q = []; let FEEL_RAF = 0;
@@ -95,6 +108,10 @@ function feelCheck() {
     F.hist.push({ t: S.t, text }); if (F.hist.length > 4) F.hist.shift();
     feelSay(text, 'bad');
   }
+  // 斷糧後一段一段變差
+  const sv = P.sat <= 0 ? FEEL_STARVE.filter(([r]) => P.hp / maxHp() <= r).length : 0;
+  if (sv > (F.sv || 0) && !feelRecent(F, 'sv' + sv)) feelSay(fx(FEEL_STARVE[sv - 1][1], { p: '一二三四五六七八九'[Math.max(0, Math.floor(P.hp / maxHp() * 10) - 1)] || '不到一', eat: feelEat(1) }), 'bad');
+  F.sv = sv;
   const tr = { corrupt: Math.floor((P.corrupt || 0) / 10), wanted: P.wanted || 0, load: loadTier() >= 2 ? loadTier() : 0 };
   for (const k in tr) {
     const v = tr[k], v0 = F.tr[k]; F.tr[k] = v;

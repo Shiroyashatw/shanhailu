@@ -106,7 +106,7 @@ function campLight() {
   if (S.over || S.arrest) return false;
   const ban = campBan(P.x, P.y); if (ban) { log(ban, 'bad'); return false; }
   if (fireNear(P.x, P.y)) { log('營火已經燒著了。'); return false; }
-  if (dangerNear()) { log('附近有敵人，沒辦法生火。', 'bad'); return false; }
+  if (dangerNear()) { foeLog('沒辦法生火'); return false; }
   const li = lightInfo(), L = CP.LIGHT;
   if (li.block) { log(li.block, 'bad'); return false; }
   if (li.lack.length) { log('生不了火：缺' + li.lack.join('、') + '。', 'bad'); return false; }
@@ -194,7 +194,7 @@ function nightFoe() {
 function campSleep() {
   if (S.over || S.arrest) return;
   const ban = campBan(P.x, P.y); if (ban) return log(ban, 'bad');
-  if (dangerNear()) return log('附近有敵人，沒辦法睡。', 'bad');
+  if (dangerNear()) return foeLog('沒辦法睡');
   if (tarpNeeded() && !pitchTarp()) return;
   const si = sleepInfo(), mins = Math.round(si.hours * 60), hit = rnd() < campRisk(S.t);
   const at = hit ? 2 * ri(1, Math.max(1, (mins >> 1) - 1)) : mins;   // 夜警擲中：睡到半路某個時刻被驚醒
@@ -219,11 +219,12 @@ function campMenu() {
       const lightNote = f ? '火已經燒著了' : li.block || (li.lack.length ? '缺' + li.lack.join('、') : `${li.hours} 小時・柴 ${li.useDry + li.useWet}${li.useWet ? `（濕柴 ${li.useWet}）` : ''}・${li.useTinder ? '火折子 1' : '鑽木取火'}`);
       const sleepNote = (si.lit ? CX.sleepTip.replace('{wake}', wake).replace('{h}', Math.round(si.hours * 10) / 10) : CX.sleepTipDark.replace('{wake}', wake))
         + `。疲累約 −${Math.round(si.rec)}${si.bedroll ? '（有鋪蓋）' : ''}${si.harsh ? '・沒遮蔽，回復減半' : shelterAt(P.x, P.y) ? `・${shelterAt(P.x, P.y)}底下淋不著雨` : ''}${si.short ? '。' + CX.shortWood.replace('{n}', si.short) : ''}`;
-      const opts = [optHTML({ act: 'sit', label: '坐一會兒', extra: '1 小時' }),
+      const foe = dangerNear() ? '附近有敵人' : '';   // 有敵人：要花時間的幾樣先灰掉，上面那句說牠在哪，不用點了才知道
+      const opts = [optHTML({ act: 'sit', label: '坐一會兒', extra: foe || '1 小時', dis: !!foe }),
         f ? optHTML({ act: 'feed', label: '添一根柴', extra: CX.fireLeft.replace('{h}', fireLeftH(f)), dis: !(countItem('wood') + countItem('wood_wet')) })
-          : optHTML({ act: 'light', label: '生火', extra: ban || lightNote, dis: !!(ban || li.block || li.lack.length) }),
-        optHTML({ act: 'sleep', label: CX.sleepTo.replace('{wake}', wake), extra: ban || '', dis: !!ban }), sickDrinkOpt(), skyOpt(), dryOpt(), optHTML({ act: 'close', label: '算了' })];   // 看天色（mist.js）   // 喝生水（sick.js）   // 搭曬架（dry.js）
-      return { title: '露宿', body: `<p class="say me">${esc(regionName(P.x, P.y))}。${ban ? esc(ban) : esc(sleepNote) + '。'}</p><div class="opts">${opts.join('')}</div>` };
+          : optHTML({ act: 'light', label: '生火', extra: ban || foe || lightNote, dis: !!(ban || foe || li.block || li.lack.length) }),
+        optHTML({ act: 'sleep', label: CX.sleepTo.replace('{wake}', wake), extra: ban || foe, dis: !!(ban || foe) }), sickDrinkOpt(), skyOpt(), dryOpt(), optHTML({ act: 'close', label: '算了' })];   // 看天色（mist.js）   // 喝生水（sick.js）   // 搭曬架（dry.js）
+      return { title: '露宿', body: `<p class="say me">${esc(regionName(P.x, P.y))}。${ban ? esc(ban) : foe ? esc(needFoe()) + '，才能坐下、生火、睡。' : esc(sleepNote) + '。'}</p><div class="opts">${opts.join('')}</div>` };
     },
     on: { sit() { closePanel(); rest(1); }, light() { closePanel(); campLight(); }, feed() { const f = fireNear(P.x, P.y); if (f) addWood(f, 1); }, sleep() { closePanel(); campSleep(); }, drink() { closePanel(); sickDrink(); }, sky() { closePanel(); skyRead(); }, rack() { closePanel(); dryBuild(); } } });
 }

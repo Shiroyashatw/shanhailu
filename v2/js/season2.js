@@ -267,7 +267,7 @@ function seTell() {
   if (s === 2 && seHvOn() && seOnce('hv:' + mapId())) log(`秋收了，${SE_FIELD[mapId()].n}一片金黃。莊頭在找人手，工錢比春耕高。`, 'good');
   if (s === 2 && seMushOn() && onWild() && an === '青霧藥林' && seOnce('mush')) log('雨後，林子裡的菌子一下子冒出來了。能吃的、能入藥的、有毒的長在一起。', 'sys');
   if (s === 3 && seHearthOn() && BIN[K(P.x, P.y)] >= 0 && SE_INNS.includes(BLD[BIN[K(P.x, P.y)]].id) && seOnce('hearth:' + mapId())) log('冬夜，客棧大堂生了一盆炭火，幾個客人圍著烤火講古。', 'sys');
-  if (s === 3 && seIceOn() && seIcePos().some(([x, y]) => Math.abs(P.x - x) + Math.abs(P.y - y) <= 5) && seOnce('ice')) log('河面結了厚冰，有幾處冰面鑿得開：鑿洞釣魚，鑿下來的冰塊可以存進客棧的冰窖，夏天賣。', 'sys');
+  if (s === 3 && seIceOn() && seIcePos().some(([x, y]) => Math.abs(P.x - x) + Math.abs(P.y - y) <= 5) && seOnce('ice')) log('河邊結了薄冰，河心的水還流著。岸邊有幾處冰面鑿得開：鑿下來的冰塊可以存進客棧的冰窖，夏天賣；鑿開的洞也能下竿。', 'sys');
 }
 
 /* ---------- 春筍與春茶、菌子：時令採集點（gather.js） ---------- */

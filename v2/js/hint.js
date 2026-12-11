@@ -28,7 +28,7 @@ const needPick = () => countItem('pickaxe') ? '' : needItem('pickaxe', '店裡�
 const needLine = (name, need) => `${name}：${need}。`;   // 撞上去、按 F 時日誌與泡泡的那一句
 function objHint(k) {
   const h = objHint0(k);   // 要花時間的事（採、挖、撿柴、追蹤…）身邊有敵人都做不了
-  if (h && h.how === '撞上去' && h.t && /小時|分/.test(h.t) && !h.off && !h.need && S && dangerNear()) { h.need = NEED_FOE; h.off = true; }
+  if (h && h.how === '撞上去' && h.t && /小時|分/.test(h.t) && !h.off && !h.need && S && dangerNear()) { h.need = needFoe(); h.off = true; }
   return h;
 }
 function objHint0(k) {
@@ -126,7 +126,7 @@ function hintText() {
     const x = P.x + dx, y = P.y + dy; if (!inb(x, y)) continue;
     const e = entAt(x, y), k = K(x, y);
     if (e) { if (!isHostile(e) && !e.follow) front.push(`${eName(e)}（${e.st === 's' ? '睡著了' : e.down ? '倒在地上' : '交談'}）`); continue; }
-    const h = objHint(k); if (h && (!h.off || h.need) && h.how !== '站上去按 F') front.push(`${ODEF[OB[wideRoot(k)]].n}（${h.act}${h.need ? '：' + NEED_MK(h.need) : ''}）`);   // 做什麼也寫：「樹（撿柴：附近有敵人…）」才看得出是哪件事做不了（7D）
+    const h = objHint(k); if (h && (!h.off || h.need || h.tag) && h.how !== '站上去按 F') front.push(`${ODEF[OB[wideRoot(k)]].n}（${h.tag && !h.need ? h.tag : h.act + (h.need ? '：' + NEED_MK(h.need) : '')}）`);   // tag：做不了但要讓人知道的狀態（田今天澆過了）
     else if (!h && typeof fishWaterAt === 'function' && fishWaterAt(x, y) && fishSpotAt(x, y, dx, dy)) { const w = fishWhy(); front.push(`魚影（${w && w !== '-' ? NEED_MK(fishNeed()) : '釣魚'}）`); }
   }
   const pk = fRest ? 'G' : 'F';

@@ -203,7 +203,7 @@ const dryNeedWood = () => (dryWood() < DRYC.wood ? `缺柴・還差 ${DRYC.wood 
 function dryOpt() { const why = dryBuildWhy() || dryNeedWood(); return optHTML({ act: 'rack', label: '搭曬架', extra: why || `柴 ${DRYC.wood} 根・${DRYC.mins} 分鐘・立在面前那一格`, dis: !!why }); }
 function dryBuild() {
   const why = dryBuildWhy() || dryNeedWood(); if (why) { log(why + '。', 'bad'); return false; }
-  if (dangerNear()) { log('附近有敵人，沒辦法搭曬架。', 'bad'); return false; }
+  if (dangerNear()) { foeLog('沒辦法搭曬架'); return false; }
   const [x, y] = dryFront();
   actRing(DRYC.mins, '搭曬架', () => {
     if (!passTime(DRYC.mins, { fat: 2 })) { if (!S.over && !S.arrest) log('你被打斷了，曬架沒搭成。', 'bad'); return; }

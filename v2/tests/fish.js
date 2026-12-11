@@ -64,6 +64,11 @@ const SHOTS = path.resolve(__dirname, '../../shots');
     // 釣到釣完：水紋散
     window.FISH_FORCE = { bite: 1, id: 'fish_small' }; for (let i = 0; i < 6; i++) tryMove(d[0], d[1]);
     if (fishSpotsLive().some(q => q.k === s.k)) f.push('釣完了魚影沒散');
+    if (!S.log.some(l => /水紋散了.*(往.+約 \d+ 格還有一處魚影|都釣完了)/.test(l.t))) f.push('魚影散了沒說下一處在哪');   // 7H
+    // 7H：說明頁「各地的魚」從條件推出來的時候
+    const W = [fishWhen(FISH_KINDS.fish_carp, 'river'), fishWhen(FISH_KINDS.fish_eel, 'swamp'), fishWhen(FISH_KINDS.fish_silver, 'cold'), fishWhen(FISH_KINDS.river_fish, 'swamp'), fishWhen(FISH_KINDS.river_fish, 'river')];
+    if (W.join('|') !== '清晨黃昏|夜裡或雨天|秋冬天||') f.push('各地的魚條件推錯 ' + W.join('|'));
+    if (!fishWhereRows().some(([m, t]) => /灰窯原/.test(m) && /肥鯉（清晨黃昏）/.test(t))) f.push('說明頁沒列灰窯原的魚');
     // F 鍵碰得到水面
     if (!touchable(d)) f.push('F 碰不到水面');
     // 大風

@@ -90,12 +90,12 @@ function craftPanel(sk, place) {
       right += `<div class="detail" data-out="${pl.hid ? '?' : pl.out || ''}">${detail}</div>`;
       // 右下：小遊戲區
       const k = MGAME_KIND[sk], g = MGAME && MGAME.panel === this ? MGAME : null, shown = g && g.res ? g.res : !g && this.last;
-      right += `<div class="mg"><canvas class="mgc" width="${MGW}" height="${MGH}"></canvas><p class="mg-tip">${g ? (g.res ? '' : g.first ? MGAME_HINT[k] : MGAME_TITLE[k]) : `${MGAME_TITLE[k]}・按開始`}</p>`
+      right += `<div class="mg"><canvas class="mgc" width="${MGW}" height="${MGH}"></canvas><p class="mg-tip">${mgameTip(k, g)}</p>`
         + (shown ? `<b class="mg-res r${'好普差'.indexOf(shown)}">${MGAME_NAME[shown]}</b>` : '') + '</div>';
-      const vet = this.rid && (P.mgAce || {})[this.rid] >= MGAME_ACE && !g, mq = this.maxQty();
+      const vet = !!this.rid && !g, mq = this.maxQty();
       right += `<div class="acts"><span class="qty"><button class="tab" type="button" data-act="qty" data-arg="-1"${this.qty <= 1 ? ' disabled' : ''}>−</button><b>${Math.min(this.qty, mq)} 份</b><button class="tab" type="button" data-act="qty" data-arg="1"${this.qty >= mq ? ' disabled' : ''}>＋</button></span>`
         + `<button class="btn" type="button" data-act="make"${pl.why.length || g || this.off(pl) || !Object.values(c.input).some(n => n > 0) ? ' disabled' : ''}>${T.verb}（空白鍵）</button>`
-        + (vet ? `<button class="btn ghost" type="button" data-act="vet"${pl.why.length || this.off(pl) ? ' disabled' : ''} title="得心應手過 ${MGAME_ACE} 次了：不玩，直接用普通那一檔做">照老手感做</button>` : '')
+        + (vet ? `<button class="btn ghost" type="button" data-act="vet"${pl.why.length || this.off(pl) ? ' disabled' : ''} title="不玩小遊戲，直接用普通那一檔做">直接做（普通）</button>` : '')
         + `<button class="btn ghost" type="button" data-act="clear">清空</button></div>`;
       const teach = craftTeachable(c).map(R => `<button class="tab" type="button" data-act="learn" data-arg="${R.id}" data-g="${GTIP.push([null, `<b>${esc(R.name)}</b>\n${esc(R.eff || '')}\n<small>要：${esc(recNeedTxt(R, T))}</small>`]) - 1}">學「${R.name}」${R.src.teach.cost} 兩</button>`);   // 滑過去看要什麼料
       if (teach.length) right += `<div class="tabs"><span class="tl">${sk === 'duan' ? '買圖樣' : '學'}</span>${teach.join('')}</div>`;

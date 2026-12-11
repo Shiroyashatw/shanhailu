@@ -120,19 +120,32 @@ function gatherAt(k) {
   if (nodePicked(k)) return log(ore ? `${nm}已經挖過了，明天天亮再來。` : `這裡的${nm}已經被採走了，明天天亮再來。`);
   doGather(k);
 }
+// 附近有敵人做不了花時間的事：說是誰、在哪個方向（同 dangerNear：6 格內看得到的最近那一隻）。hint.js、fish.js、skin.js、camp.js、farm.js、dry.js 共用
+function foeWhere() {
+  let b = null; for (const e of S.ents) if (!e.dead && isHostile(e) && mdist(e, P) <= 6 && los(e.x, e.y, P.x, P.y) && (!b || mdist(e, P) < mdist(b, P))) b = e;
+  return b ? `${eName(b)}在${COMPASS[(Math.round(Math.atan2(b.y - P.y, b.x - P.x) / (Math.PI / 4)) + 8) % 8]}邊 ${mdist(b, P)} 格` : '';
+}
+const needFoe = () => { const w = foeWhere(); return w ? w + '・先打退或走遠' : NEED_FOE; };
+const foeLog = (what) => log(`${what}：${needFoe()}。`, 'bad');
 function doGather(k, go) {
   const N = NODE_AT[k], d = GN[N.o], kind = d.kind;
   if (S.over || S.arrest || nodePicked(k) || !nodeShown(k)) return;
-  if (dangerNear()) return log('附近有敵人，沒辦法專心採。', 'bad');
-  const h = gatherHours(kind), fat = kind === 'pick' ? SHL_DATA.WILD.N.pick.fat : gatherFat(kind);
-  if (!go) return actRing(h * 60, kind === 'ore' ? '挖礦' : kind === 'pick' ? '撿' : '採集', () => doGather(k, 1));
-  if (!passTime(h * 60, { fat: fat / h })) { if (!S.over && !S.arrest) log('你被打斷了，什麼也沒採到。', 'bad'); return; }
+  if (dangerNear()) return foeLog('沒辦法專心採');
+  const h = gatherHours(kind), fat = kind === 'pick' ? SHL_DATA.WILD.N.pick.fat : gatherFat(kind), m = gatherLeft(k, h * 60);
+  if (!go) { actRing(m, (m < h * 60 ? '接著' : '') + (kind === 'ore' ? '挖礦' : kind === 'pick' ? '撿' : '採集'), () => doGather(k, 1)); if (ACT) ACT.node = [k, h * 60 - m, h * 60]; return; }
+  const t0 = S.t;
+  if (!passTime(m, { fat: fat / h })) { gatherKeep(k, h * 60 - m + S.t - t0); if (!S.over && !S.arrest) log(`你被打斷了：做了一半，進度留著，今天回來再撞就接著做（還要 ${gatherLeft(k, h * 60)} 分）。`, 'bad'); return; }
+  if (S.nodeT) delete S.nodeT[k];
   (S.nodes || (S.nodes = {}))[k] = gday();
   if (kind === 'pick') { addItem(d.item, 1); log(SHL_DATA.WILD.STR.pickWhite, 'good'); return; }
   gatherYield(N.rich ? Object.assign({ rich: 1 }, d) : d);   // 傳聞放的富脈（npcs.js）
   gatherMishap(N.a, kind);
   UI.refresh();
 }
+// 跑條中停手（移動鍵、Esc、有危險靠近）已經過去的時間也記成進度：包 actCancel 在 skin.js（act.js 比這支晚載入）
+// 被打斷的採集進度：S.nodeT = { 格: [採集日, 已做幾分] }，當天有效（天亮就不算了）
+function gatherLeft(k, full) { const v = S.nodeT && S.nodeT[k]; return v && v[0] === gday() ? Math.max(2, full - v[1]) : full; }
+function gatherKeep(k, done) { const T = S.nodeT || (S.nodeT = {}); for (const q in T) if (T[q][0] !== gday()) delete T[q]; if (done > 0) T[k] = [gday(), Math.round(done / 2) * 2]; }
 // 採到的品級（舊版 gatherGrade、GATHER_GRADE）：良品＝2% ＋ 熟練（採藥或挖礦）× 0.3%，昨天下雨 ×2；稀有 0.4%；
 // 材料的基本品級是下限，基本品級已是良品的只會往上到稀有（機率 ÷4）。也給剝皮的副產用（舊版 skinDrops 看採藥熟練）
 function gatherGrade(id, sk) {
@@ -178,7 +191,7 @@ function gatherMishap(area, kind) {
 /* ---------- 撿柴（舊版 gatherWood）：1 小時、疲累 3、野營熟練 +4；數量照地點的柴多中少，雨雪天是濕柴 ---------- */
 function gatherWood(x, y, go) {
   if (S.over || S.arrest) return;
-  if (dangerNear()) return log('附近有敵人，沒辦法撿柴。', 'bad');
+  if (dangerNear()) return foeLog('沒辦法撿柴');
   if (!go) return actRing(SHL_DATA.CAMP.GATHER.h * 60, '撿柴', () => gatherWood(x, y, 1));
   const a = areaAt(x, y), W = Object.assign({}, a && SHL_DATA.WILDS[AREA_ID[a[0]]], a && a[5]), GW = SHL_DATA.CAMP.GATHER, rg = GW.yield[W.wood] || GW.yield['中'];
   if (!passTime(GW.h * 60, { fat: GW.fat / GW.h })) return;

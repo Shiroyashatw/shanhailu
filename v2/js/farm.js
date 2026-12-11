@@ -199,6 +199,7 @@ function farmEndDay(d) {
       const C = FM_CROP[p.crop], wet = fmWet(p, d);
       if (wet) { p.grow++; p.dry = 0; } else { p.dry++; if (C.dryOk && p.dry < 5) p.grow++; }
       if (!wet && p.dry >= (C.dryOk ? 5 : 3)) { p.st = 'dead'; fmLog(p, `${C.n}連著 ${p.dry} 天沒澆水，枯死了。`, 'bad'); }
+      else if (!wet && p.dry === (C.dryOk ? 4 : 2)) fmLog(p, `${C.n}連著 ${p.dry} 天沒澆水，葉子都垂了：明天再不澆就枯死。`, 'bad');   // 枯死前一天先說
       else if (p.grow >= C.d) { p.st = 'ripe'; p.rd = 0; fmLog(p, `${C.n}熟了，可以收了。`, 'good'); }
       if (p.st === 'grow' && summer && !p.bug && fmRnd() < (p.own === 'rent' ? 0.04 : 0.08)) { p.bug = d + 1; fmLog(p, `${C.n}長蟲了，葉子上都是洞。兩天內灑薄荷水就沒事。`, 'bad'); }
       else if (p.bug && !p.bugH && d + 1 - p.bug >= 2) { p.bugH = 1; fmLog(p, `蟲把${C.n}啃了一大半，收成要減半。`, 'bad'); }
@@ -261,7 +262,7 @@ function fmDesc(p) {
   if (p.st === 'dead') return C.n + '・枯死了';
   if (p.st === 'rot') return C.n + '・爛了';
   if (p.st === 'ripe') out.push(p.rd >= fmKeep(p) ? '熟過頭了（收成減半）' : `熟了（${fmKeep(p) - p.rd} 天內收）`);
-  else out.push(fmWet(p) ? '潤' : (fmNeed(gday()) > 1 && p.wn ? '乾（熱旱，還要再澆一次）' : '乾'), `第 ${day1} 日`, `還要 ${Math.max(1, C.d - p.grow)} 日`);
+  else out.push(fmWet(p) ? '潤' : (fmNeed(gday()) > 1 && p.wn ? '乾（熱旱，還要再澆一次）' : '乾') + (p.dry ? `（已 ${p.dry} 天沒澆，${(C.dryOk ? 5 : 3) - p.dry} 天不澆就枯）` : ''), `第 ${day1} 日`, `還要 ${Math.max(1, C.d - p.grow)} 日`);
   if (p.bug) out.push('長蟲' + (p.bugH ? '（已啃壞）' : ''));
   if (p.picked) out.push('被摘過');
   if (p.flood) out.push('泡過水（收成減半）');
@@ -282,7 +283,8 @@ function fmWhat(p, x, y) {
 function fmWaterSrc(p) { return fmNearWater(P.x, P.y) ? 'here' : countItem('waterskin') && fmS().skin > 0 ? 'skin' : ''; }
 ODEF[O.FARM].hint = (k, x, y) => {
   const p = fmAt(mapId(), x, y), [act, t, why, need] = fmWhat(p, x, y), d = fmDesc(p);
-  return { how: '撞上去', act, t, st: [d, why].filter(Boolean).join('；'), off: !!why || !!need || act === '看看', need: need || '' };
+  const tag = p && p.crop && p.st === 'grow' && fmWet(p) && act === '看看' ? `今天澆過了・還要 ${Math.max(1, FM_CROP[p.crop].d - p.grow)} 日收` : '';
+  return { how: '撞上去', act, t, st: [d, why].filter(Boolean).join('；'), off: !!why || !!need || act === '看看', need: need || '', tag };
 };
 ODEF[O.FARM].use = (x, y) => farmBump(x, y);
 function farmBump(x, y) {
@@ -299,7 +301,7 @@ function farmBump(x, y) {
 // 翻土：鋤頭，20 分鐘，疲累 +4（農事 25 減半）；挖到蚯蚓的機率照 fish.js fishWormChance（兩成半，雨後五成）
 function fmTill(p, isNew) {
   if (!countItem('hoe')) return log('要鋤頭才翻得動。天星分號有賣（10 兩），石記也打得出來。', 'bad');
-  if (dangerNear()) return log('附近有敵人，沒辦法翻土。', 'bad');
+  if (dangerNear()) return foeLog('沒辦法翻土');
   actRing(20, '翻土', () => {
     if (!passTime(20, { fat: perk('nong', 25) ? 6 : 12 })) return;
     if (isNew) fmS().plots.push(p);

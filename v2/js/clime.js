@@ -14,6 +14,16 @@ function coldRate() {
   const T = SHL_TIME, t = S.t;
   return Math.max(COLD.OUT_FLOOR, T.sEff(t) + COLD.PHASE[T.phaseOf(t)] + COLD.WX[T.weatherHere(t)] + SHL_DATA.SEASON.REGION.default.COLD_OFFSET + mapCold() + wxColdAdd() - warmPts());
 }
+// 7H（製作人定案）：溫和的天氣不該凍死人。春夏秋的白天（清晨到黃昏，夜裡以外）、沒雨雪、沒寒流颶風、不在高寒的圖（北山、崑崙、本來就冷的圖）→ 寒意不累積、慢慢退；
+// 夜裡、雨雪、冬天、高寒地照原本算法。濕身（泡水等）由各圖自己的 coldRate 包裝在後面加回去
+const COLD_MILD = COLD.OUT_FLOOR, COLD_HIGH = ['beishan', 'kunlun'];
+function coldMild() {
+  const T = SHL_TIME, t = S.t, M = MAPS[mapId()] || {};
+  if (T.seasonOf(t) === 3 || T.phaseOf(t) === 'night' || mapCold() > 0 || COLD_HIGH.includes(M.region)) return false;
+  if (/rain|snow|downpour|blizzard|storm|sleet|hail/.test(T.weatherHere(t))) return false;
+  return !(typeof wxIs === 'function' && (wxIs('cold', 'strike') || wxIs('typhoon', 'strike')));
+}
+{ const C0 = coldRate; coldRate = function () { const r = C0(); return exposure() === 'outdoor' && campCold() === null && coldMild() ? Math.min(r, COLD_MILD) : r; }; }
 const coldStage = (v) => stageOf('cold', v === undefined ? P.cold || 0 : v);
 // 每步（2 分鐘）結算一次；回傳這一步開始時的寒意效果（舊版：疲累倍率、扣血看切片起點）
 function coldTick() {

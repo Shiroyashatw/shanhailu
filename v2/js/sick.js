@@ -55,13 +55,16 @@ function sickChance(id, base) {
 }
 
 /* ---------- 得、加重、好 ---------- */
-function sickOmen(id) { const x = P.sick; if (x.om[id]) return; x.om[id] = true; if (SKL[id].omen) log(SKL[id].omen, 'bad'); }
+// 預兆後面接一句怎麼擋；得了病接一句怎麼治（藥名照 SICK_MED、看診照藥鋪的價）
+const SICK_DO = { fenghan: '回鎮進屋或在營火邊暖一暖、躲雨，就擋得掉。', fuji: '別再吃生的、喝生水。', zhang: '離開瘴氣重的地方。', nong: '喝金創藥水處理傷口，或去回春藥鋪讓大夫清。', re: '找陰涼的地方歇著。' };
+const sickHow = (id) => { const m = sickMedsFor(id); return `怎麼治：${m.length ? m.join('、') + '，或' : ''}去回春藥鋪看診（${SKD.DIAG.light} 兩起）；吃飽睡一晚客棧也可能自己好。`; };
+function sickOmen(id) { const x = P.sick; if (x.om[id]) return; x.om[id] = true; if (SKL[id].omen) log(SKL[id].omen + (SICK_DO[id] || ''), 'bad'); }
 function sickGive(id, how) {
   sickFix(); const x = P.sick, c = x.cur[id];
   if (c) { if (c.sev !== 'severe') sickWorse(id); return; }
   sickOmen(id); x.om[id] = false;   // 得病之前一定先有一句預兆
   x.cur[id] = { sev: 'light', day: day(), how };
-  log(sickTx(SKS.onset, { name: SKL[id].name, sev: SKS.sev.light, fx: sickFxText(id, 'light') }), 'bad');
+  log(sickTx(SKS.onset, { name: SKL[id].name, sev: SKS.sev.light, fx: sickFxText(id, 'light') }) + '。' + sickHow(id), 'bad');
   P.hp = Math.min(P.hp, maxHp());
 }
 function sickWorse(id) {
@@ -94,7 +97,7 @@ function sickTick(o) {
   sickFix(); const x = P.sick, fx = sickFx(), out = exposure() === 'outdoor' && campCold() === null;
   // 影響：重症掉血、受寒的病在野外寒意多 +1／時、瘴病疲累到 85 就算力竭
   if (fx.drain) { P.hp -= fx.drain * STEP_H; if (P.hp <= 0) { if (o.sleep) P.hp = 1; else return playerDie(SKS.causeSick); } }   // 睡床時最少留 1（同舊版）
-  if (fx.coldAdd && out) P.cold = clamp((P.cold || 0) + fx.coldAdd * STEP_H, 0, 100);
+  if (fx.coldAdd && out && !coldMild()) P.cold = clamp((P.cold || 0) + fx.coldAdd * STEP_H, 0, 100);
   if (fx.fatCap && P.fat >= 100 - fx.fatCap) P.fat = 100;   // shortcut: 舊版是疲累封頂 85 且在 85 力竭；第二版的力竭寫死在 100，直接推到 100
   // 風寒：寒意在發冷以上累積 4 小時；野外淋雨雪 3 小時（每天最多擲一次）
   if ((P.cold || 0) >= SKC.coldStage) sickAcc('cold', 'fenghan', SKC.coldH, SKL.fenghan.base, 'cold'); else x.acc.cold = 0;

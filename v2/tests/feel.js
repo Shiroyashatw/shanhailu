@@ -40,7 +40,7 @@ const SHOT = '/tmp/v2hc';
   // 2. 生命、寒意、疲累
   await ev(() => { P.sat = 80; P.hp = maxHp() * 0.1; P.cold = 95; P.fat = 100; refreshHUD(); }); await flush();
   L = await logs();
-  ok(L.some(t => /命懸一線.*金創藥水/.test(t)) && L.some(t => /凍得手腳發僵/.test(t)) && L.some(t => /累到極限/.test(t)), '生命、寒意、疲累沒寫 ' + L.slice(-4));
+  ok(L.some(t => /命懸一線.*是累的/.test(t)) && L.some(t => /凍得手腳發僵/.test(t)) && L.some(t => /累到極限/.test(t)), '生命、寒意、疲累沒寫 ' + L.slice(-4));
   await ev(() => { P.hp = maxHp(); P.cold = 0; P.fat = 10; refreshHUD(); });
 
   // 3. 侵蝕、通緝、負重跨檔
@@ -86,6 +86,22 @@ const SHOT = '/tmp/v2hc';
   r = await ev(() => { HEAD.opts.find(o => o.label === '以後別問').fn(); return guideKey().noAsk; });
   ok(r === 1, '以後別問沒記住');
   await ev(() => { headClose(); guideKey().noAsk = 0; guideKeySave(); window.GUIDE_FORCE = false; });
+
+  // 7H：餓到掉血時，生命警示說「是餓的・去吃」，不叫你喝金創藥
+  r = await ev(() => { P.sat = 0; P.fat = 10; P.cold = 0; return feelText('hp', 1); });
+  ok(/是餓的/.test(r) && !/金創藥/.test(r), '餓到掉血卻叫你喝藥 ' + r);
+  r = await ev(() => { P.sat = 80; P.hp = maxHp(); P.fat = 10; return feelText('hp', 1); });
+  ok(!/是餓的/.test(r), '不餓也說是餓的 ' + r);
+  // 7H（製作人定案）：斷糧掉血放慢成每小時 STARVE_H；掉血時直接說「按 I 吃」；斷糧後一段一段變差都有一句；溫和的白天寒意不累積
+  r = await ev(() => { P.inv.push({ id: 'bread', n: 1 }); P.sat = 0; P.fat = 10; P.cold = 0; P.hp = maxHp(); const h0 = P.hp; passTime(60, {}); const d = h0 - P.hp;
+    P.hp = maxHp() * 0.7; feelCheck(); P.hp = maxHp() * 0.45; feelCheck(); return { d, eat: feelText('hp', 1), food: feelText('food', 2) }; }); await flush();
+  ok(r.d > 0.9 && r.d < 1.1, '斷糧一小時掉血不是 1：' + r.d); ok(/按 I 吃/.test(r.eat) && /按 I 吃/.test(r.food), '掉血時沒說按 I 吃 ' + r.eat);
+  L = await logs(); ok(L.some(t => /斷糧好一陣子.*七成.*按 I 吃/.test(t)) && L.some(t => /眼前發黑/.test(t)), '斷糧變差的兩段沒說 ' + L.slice(-3));
+  r = await ev(() => { const t0 = S.t, x0 = P.x, y0 = P.y; P.x = 29; P.y = 27; P.sat = 80; P.hp = maxHp(); const o = {};
+    const at = (se, h, wx) => { S.t = (se * 30 + 10) * 1440 + h * 60; SHL_TIME._force({ wx }); return coldRate(); };
+    o.springDay = at(0, 7, 'clear'); o.autumnDusk = at(2, 18, 'clear'); o.springNight = at(0, 23, 'clear'); o.rain = at(0, 12, 'rain'); o.winter = at(3, 12, 'clear');
+    SHL_TIME._force({}); S.t = t0; P.x = x0; P.y = y0; return o; });
+  ok(r.springDay < 0 && r.autumnDusk < 0, '溫和的白天寒意還在累積 ' + JSON.stringify(r)); ok(r.springNight > 0 && r.winter > -2 && r.rain > r.springDay, '夜裡、雨天、冬天不該變暖 ' + JSON.stringify(r));
 
   // 6. 倒下：死前最後兩條警示、最後一次吃東西
   r = await ev(() => {

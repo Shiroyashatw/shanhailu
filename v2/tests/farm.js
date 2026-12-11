@@ -54,7 +54,7 @@ const path = require('path');
     out.v1 = OVAR[K(p.x, p.y)];
     addItem('seed_ye_cai', 1); farmBump(p.x, p.y); out.crop = p.crop;
     out.hint0 = objHint(K(p.x, p.y)).act + '|' + objHint(K(p.x, p.y)).st;
-    farmBump(p.x, p.y); out.hint1 = objHint(K(p.x, p.y)).st;
+    farmBump(p.x, p.y); out.hint1 = objHint(K(p.x, p.y)).st; out.tag1 = objHint(K(p.x, p.y)).tag;   // 7H：澆過的田提示列也寫
     for (let i = 0; i < 3; i++) { T.next(); P.x = p.x; P.y = p.y + 1; farmBump(p.x, p.y); }
     T.next(); out.st = p.st; out.glow = canGather(K(p.x, p.y)); out.ripeVar = OVAR[K(p.x, p.y)] >> 1;
     const n0 = countItem('ye_cai'), t1 = S.t; P.x = p.x; P.y = p.y + 1; farmBump(p.x, p.y); out.got = countItem('ye_cai') - n0; out.harvMin = S.t - t1; out.after = [p.till, p.crop];
@@ -63,7 +63,7 @@ const path = require('path');
   });
   ok(r.noHoe, '沒鋤頭也翻得了土'); ok(r.till === 1 && r.tillMin >= 20 && r.tillMin < 26, '翻土沒花 20 分：' + r.tillMin); ok(r.fat >= 3 && r.fat <= 6, '翻土疲累不是 +4：' + r.fat);
   ok(r.v1 >> 1 === 1, '翻好的空田圖不對：' + r.v1); ok(r.crop === 'ye_cai', '下種失敗');
-  ok(/澆水/.test(r.hint0) && /乾/.test(r.hint0) && /第 1 日/.test(r.hint0) && /還要 4 日/.test(r.hint0), '說明框不對：' + r.hint0); ok(/潤/.test(r.hint1), '澆完沒變潤：' + r.hint1);
+  ok(/澆水/.test(r.hint0) && /乾/.test(r.hint0) && /第 1 日/.test(r.hint0) && /還要 4 日/.test(r.hint0), '說明框不對：' + r.hint0); ok(/潤/.test(r.hint1), '澆完沒變潤：' + r.hint1); ok(/^今天澆過了・還要 \d+ 日收$/.test(r.tag1), '澆過的田提示列沒寫：' + r.tag1);
   ok(r.st === 'ripe' && r.glow, '四天沒熟或沒閃：' + r.st); ok(r.ripeVar === 9, '熟了的青菜圖不對：' + r.ripeVar);
   ok(r.got >= 3 && r.got <= 4, '青菜收成不是 3–4：' + r.got); ok(r.harvMin >= 10 && r.harvMin < 14, '收成沒花 10 分：' + r.harvMin); ok(r.after[0] === 1 && !r.after[1], '收完沒變回空田'); ok(r.xp > 0, '農事沒長');
 
@@ -73,7 +73,7 @@ const path = require('path');
     const out = {}; T.at(0, 2);
     const a = T.plot(40, 30), b2 = T.plot(42, 30), c = T.plot(44, 30);
     T.sow(a, 'ye_cai'); T.sow(b2, 'sweet_potato');
-    T.next(2); out.a2 = a.st; T.next(); out.a3 = a.st; out.aVar = OVAR[K(a.x, a.y)] >> 1; out.b3 = [b2.st, b2.grow];
+    T.next(2); out.a2 = a.st; out.warn = S.log.slice(-12).some(l => /青菜連著 2 天沒澆水.*明天再不澆就枯死/.test(l.t)); T.next(); out.a3 = a.st; out.aVar = OVAR[K(a.x, a.y)] >> 1; out.b3 = [b2.st, b2.grow];
     T.wx = 'rain'; T.sow(c, 'herb_zx'); out.wetRain = fmWet(c); T.next(2); out.rain = [c.st, c.grow]; T.wx = 'clear';
     out.season = T.sow(T.plot(46, 30), 'corn'); out.seasonLog = T.logs(1);
     window.WX_FORCE = { event: 'drought', phase: 'strike', day: 1 }; wxEv();
@@ -81,7 +81,7 @@ const path = require('path');
     window.WX_FORCE = null;
     return out;
   });
-  ok(r.a2 === 'grow' && r.a3 === 'dead', '連三天沒澆沒枯死：' + r.a2 + '→' + r.a3); ok(r.aVar === 7, '枯苗的圖不對：' + r.aVar); ok(r.b3[0] === 'grow' && r.b3[1] === 3, '番薯不耐旱：' + r.b3);
+  ok(r.a2 === 'grow' && r.a3 === 'dead', '連三天沒澆沒枯死：' + r.a2 + '→' + r.a3); ok(r.warn, '枯死前一天沒先說（7H）'); ok(r.aVar === 7, '枯苗的圖不對：' + r.aVar); ok(r.b3[0] === 'grow' && r.b3[1] === 3, '番薯不耐旱：' + r.b3);
   ok(r.wetRain && r.rain[0] === 'grow' && r.rain[1] === 2, '下雨天沒算澆過：' + r.rain); ok(!r.season && /種不活/.test(r.seasonLog), '春天種得了玉米：' + r.seasonLog);
   ok(r.need === 2 && !r.dry1 && r.dry2, '熱旱沒要澆兩次：' + [r.need, r.dry1, r.dry2]);
 

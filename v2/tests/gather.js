@@ -65,6 +65,11 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     const fk = +nodes('赤石廢礦', O.GN_FE)[0]; P.x = fk % MW; P.y = ((fk / MW) | 0) - 1; P.fat = 0; const t1 = S.t, ore0 = countItem('ore_fe'), hp0 = P.hp = maxHp();
     doGather(fk); out.ore = { mins: S.t - t1, got: countItem('ore_fe') - ore0, fat: +P.fat.toFixed(2), kuang: P.prof.kuang.xp };
     ok(S.t - t1 === 120 && countItem('ore_fe') > ore0 && P.prof.kuang.xp > 0, '挖礦不對 ' + JSON.stringify(out.ore));
+    // 7H：挖到一半被打斷，進度留著；當天回來只花剩下的
+    const fk2 = +nodes('赤石廢礦', O.GN_FE)[1]; P.x = fk2 % MW; P.y = ((fk2 / MW) | 0) - 1; const PT0 = passTime; passTime = function (m, o) { PT0(40, o); return false; };
+    try { doGather(fk2); } finally { passTime = PT0; }
+    const t3 = S.t; ok(!nodePicked(fk2) && gatherLeft(fk2, 120) === 80 && /進度留著/.test(lastLog()), '被打斷的進度沒留 ' + gatherLeft(fk2, 120) + ' ' + lastLog());
+    doGather(fk2); ok(nodePicked(fk2) && S.t - t3 === 80, '接著挖沒照剩下的算 ' + (S.t - t3));
     P.prof.kuang.lv = 0; ok(Math.abs(gatherFat('ore') - 10) < 1e-9, '挖礦疲累應為 10'); addItem('pickaxe', 1); ok(Math.abs(gatherFat('ore') - 8.5) < 1e-9, '帶礦鎬應為 8.5'); takeItems('pickaxe', 1);
 
     // 4. 產量與熟練：採藥 50 有四成雙份，平均產量變多

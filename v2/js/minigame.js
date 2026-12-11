@@ -7,12 +7,14 @@
 // 加減集中在這裡：ok＝成功率加減（本來就 100% 的不會因為手忙腳亂變失敗）；up＝品級機率挪多少到上／下一檔（只在本來就可能出的品級之間挪，不破封頂）
 const MGAME_FX = { 好: { ok: 0.05, up: 0.15 }, 普: { ok: 0, up: 0 }, 差: { ok: -0.05, up: -0.15 } };
 const MGAME_NAME = { 好: '得心應手', 普: '普通', 差: '手忙腳亂' };
-const MGAME_ACE = 3;     // 同一張配方得心應手幾次之後，多一顆「照老手感做」（直接用普通那一檔）
+const MGAME_ACE = 3;     // 同一張配方得心應手幾次之後，配方格上標一顆星（「直接做」一開始就有）
 const MGAME_LIMIT = 5;   // 秒：沒做完就算手忙腳亂
 const MGAME_KIND = { yao: 'fire', peng: 'flip', duan: 'hammer', pi: 'cut', fu: 'stroke' };
 const MGAME_TITLE = { fire: '看火候', flip: '看熟度起鍋', hammer: '三錘', cut: '照著裁', stroke: '筆順' };
 const MGAME_HINT = { fire: '游標擺到綠區時按空白鍵', flip: '熟度環走到綠段時按空白鍵起鍋：早了生、晚了焦', hammer: '白圈縮到綠色靶圈時按空白鍵，連打三錘',
   cut: '照亮起來的箭頭，依序按方向鍵', stroke: '先記住符上的筆順，蓋住之後照順序按方向鍵' };
+// 小遊戲區底下那行字（panel_craft.js）：規則每次都寫；還沒開始多一句成敗差在哪
+const mgameTip = (k, g) => g ? (g.res ? '' : MGAME_HINT[k]) : `${MGAME_TITLE[k]}：${MGAME_HINT[k]}。做得好品級較好，手忙腳亂較差；不想玩按「直接做」`;
 let MGAME = null, MGAME_CUR = null;   // MGAME：正在玩的那一局；MGAME_CUR：做的那一刻套用哪一檔（craftPlan 看）
 
 /* ---------- 結果接到規則：做的那一刻（MGAME_CUR）才推，預覽照舊 ---------- */
@@ -97,7 +99,7 @@ const MGK = {
     r(g, t) { return 1 - (t - g.ts) / this.D; },
     hit(g, t, s) { g.sc.push(s); g.ts = t; g.fl = t; if (g.sc.length >= 3) { const n = g.sc.reduce((a, b) => a + b, 0); g.res = n >= 5 ? '好' : n >= 3 ? '普' : '差'; } },
     tick(g, t) { while (!g.res && this.r(g, t) < 0) this.hit(g, g.ts + this.D, 0); },   // 沒按：這一錘落空
-    key(g, code, t) { if (code !== 'Space' && code !== 'Enter') return; const e = Math.abs(this.r(g, t) - this.T); this.hit(g, t, e < 0.07 ? 2 : e < 0.16 ? 1 : 0); },
+    key(g, code, t) { if (code !== 'Space' && code !== 'Enter') return; const e = Math.abs(this.r(g, t) - this.T), m = 1 + Math.min(0.6, g.lv * 0.006); this.hit(g, t, e < 0.07 * m ? 2 : e < 0.16 * m ? 1 : 0); },   // 熟練越高容許的差越寬（100 時 1.6 倍）
     draw(x, g, t) {
       const cx = 74, cy = 20, R = 17;
       x.fillStyle = '#3a4048'; x.fillRect(cx - 18, cy + 8, 36, 5); x.fillRect(cx - 25, cy + 8, 7, 3); x.fillRect(cx - 8, cy + 13, 16, 6); x.fillRect(cx - 13, cy + 19, 26, 3);
@@ -113,7 +115,7 @@ const MGK = {
     init(g) { g.seq = mgSeq(4); g.i = 0; g.err = 0; },
     key(g, code, t) {
       const d = MG_DIR[code]; if (d === undefined) return;
-      if (d === g.seq[g.i]) { if (++g.i >= g.seq.length) g.res = g.err === 0 ? '好' : g.err === 1 ? '普' : '差'; } else { g.err++; g.fl = t; }
+      if (d === g.seq[g.i]) { const e = g.err - (g.lv >= 50 ? 1 : 0); if (++g.i >= g.seq.length) g.res = e <= 0 ? '好' : e === 1 ? '普' : '差'; } else { g.err++; g.fl = t; }   // 熟練 50 起錯一下照算得心應手
     },
     draw(x, g, t) {
       x.fillStyle = '#a8784a'; x.fillRect(8, 5, 104, 30); x.fillRect(6, 9, 2, 22); x.fillRect(112, 9, 2, 22); x.fillRect(12, 3, 96, 2); x.fillRect(12, 35, 96, 2);
@@ -126,7 +128,7 @@ const MGK = {
   stroke: {   // 製符：先亮出三到四筆，記住；蓋住之後照順序按方向鍵（比皮件多一個「先看再蓋住」）
     SHOW: 1.6,
     init(g) { g.seq = mgSeq(3 + (Math.random() < 0.5 ? 1 : 0)); g.i = 0; g.err = 0; },
-    shown(g, t) { return g.hide == null && t < this.SHOW; },
+    shown(g, t) { return g.hide == null && t < this.SHOW + Math.min(1, (g.lv || 0) * 0.01); },   // 熟練越高筆順亮得越久（100 時多 1 秒）
     key(g, code, t) { if (MG_DIR[code] === undefined) return; if (this.shown(g, t)) g.hide = t; MGK.cut.key(g, code, t); },
     draw(x, g, t) {
       const bad = g.fl != null && t - g.fl < 0.25;
