@@ -66,6 +66,8 @@ const { chromium } = require('playwright'); const path = require('path');
     const seen = new Set(); for (let i = 0; i < 60; i++) { const D = chatDuo(N, c0, M); if (D) seen.add(D[0]); }
     ok([...seen].some(s => s.includes('牆又裂了')) && [...seen].some(s => s.includes('看見沒')) && ![...seen].some(s => s.includes('別處')), '分區的一搭一唱不對 ' + [...seen]);
     const rev = new Set(); for (let i = 0; i < 40; i++) { const D = chatDuo(M, c0, N); if (D) rev.add(D[0]); } ok(![...rev].some(s => s.includes('看見沒')), '指名的對子反過來也說了');
+    gotoMap('qiongqi', MAPS.qiongqi.start ? MAPS.qiongqi.start[0] : 10, MAPS.qiongqi.start ? MAPS.qiongqi.start[1] : 10); const L2 = S.ents.filter(e => e.k === 'npc' && !lnKid(e));
+    ok(L2.length >= 2 && !chatDuo(L2[0], {}, L2[1]), '西山的家常在據點裡說了');
     CHAT_DUO.length = n0; delete REVT.t_h; delete LN_REG.beishan;
     return fail;
   });
