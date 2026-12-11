@@ -51,7 +51,7 @@ Object.assign(SHL_DATA.ENEMIES, {
 });
 Object.assign(FOE_SPR, {
   bsx_dongbing: { head: 'helmet', hair: '#c8d4dc', skin: 3, pale: 1, body: 'armor', cloth: '#2e3a46', pants: '#1e262e', snowy: 1, hand: 'spear' },
-  bsx_dongjiang: { head: 'helmet', hair: '#e8f2f6', skin: 3, pale: 1, body: 'armor', cloth: '#14181e', pants: '#10141a', snowy: 1, hand: 'flag', build: 'tall', beardStyle: 'full', scar: 1 },
+  bsx_dongjiang: { head: 'helmet', plume: 1, hair: '#e8f2f6', skin: 3, pale: 1, body: 'armor', cloth: '#5a1e22', pants: '#10141a', snowy: 1, hand: 'flag', build: 'tall', beardStyle: 'full', scar: 1 },   // 第 36 批：盔上一撮紅纓、暗紅甲，跟青黑的凍兵一眼分得出
   bsx_shi: { bsx: 'louse' }, bsx_rats: { bsx: 'rats' }, bsx_mangyou: { bsx: 'weasel' }, bsx_zishen: { bsx: 'zishen' }
 });
 Object.assign(THREAT, { bsx_dongbing: ['……換……防……', '（冰殼喀喀地響）', '……口令……'], bsx_dongjiang: ['……誰准你……下牆……', '（令旗一頓，地上結了一層冰）'], bsx_zishen: ['（成千的爪子刮著冰）', '……糧……'] });

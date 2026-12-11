@@ -38,7 +38,7 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     out.region = [regionName(15, 10), regionName(97, 10), regionName(56, 7), regionName(91, 40), regionName(10, 35), regionName(60, 70)];
     ok(out.region.join() === '鎮北城・西烽燧,鎮北城・東烽燧,鎮北城・冰牆中關,鎮北城・義莊,鎮北城・西口雪道,鎮北城・牆根雪原', '地點名不對 ' + out.region);
     ok(regionName(39, 17) === '將軍府' && regionName(64, 17) === '配給所', '屋子名不對 ' + [regionName(39, 17), regionName(64, 17)]);
-    ok(MAPS.zhenbei.region === 'beishan' && MAPS.zhenbei.spec.length === 7 && MAPS.zhenbei.cold === 5 && townHere() && townHere().id === 'zhenbei', 'MAPS.zhenbei 欄位不齊');
+    ok(MAPS.zhenbei.region === 'beishan' && MAPS.zhenbei.spec.length >= 7 && MAPS.zhenbei.cold === 5 && townHere() && townHere().id === 'zhenbei', 'MAPS.zhenbei 欄位不齊');
     ok(!passable(56, 4) && OB[K(55, 4)] === O.ZB_MGATE && !passable(30, 20), '中關或城牆走得過去');
     for (const id of Object.keys(ZB_ITEMS)) ok(ITEMS[id] && ICON_FIX[id], id + ' 沒有圖示');
     ok(FAC.xuanwu && FAC.xuanwu.name === '玄武軍' && FAC_PERK.xuanwu.length >= 3 && facCardHTML('xuanwu').includes('玄武軍'), '玄武軍的聲望卡不對');

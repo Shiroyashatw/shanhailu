@@ -125,40 +125,40 @@ const DH_NPCS = (function () {
   const nm = NPC_GEN.nameOf, L = DH_LOOK;
   const p = (id, role, job, sex, temper, o) => Object.assign({ id, n: o.n || nm(id + '#dh', job, sex, job === 'kid'), role, job, temper, lvl: 4, per: 5, map: 'danhu', lookAsIs: 1 }, o);
   return [
-    p('dh_fishboss', '凍魚行掌櫃', 'trader', 'm', 'stingy', { shop: 'dh_fishhall', look: L.folk('#5a6a7a', '#6a4a32', 2, { head: 'beard', beardStyle: 'full', build: 'stout' }), pos: [42, 53], bed: [46, 51], sleep: [21, 5], sched: [[5, 42, 53, 1]],
-      lines: ['冰鱒、白鰉都收，凍魚也賣。往南一路走，一條比一條值錢。', '鑿洞用冰鑹，我這兒有。', '漁場那兩面旗，誰也不肯往後挪一步。'] }),
-    p('dh_salter', '醃場的老醃工', 'miner', 'm', 'frank', { look: L.folk('#4a4a52', '#5a5048', 3, { head: 'bald', wrinkle: 1 }), pos: [21, 72], bed: [13, 62], sleep: [20, 5], sched: [[6, 21, 72, 2], [17, 15, 63, 1]],
-      lines: ['手腳快的，來醃一缸，兩個時辰六兩。', '自己釣的冰鱒拿來，三尾配一包粗鹽，醃成三條凍魚。', '鹽要下足，凍魚才放得過一季。'] }),
-    p('dh_innwife', '客店老闆娘', 'trader', 'f', 'mild', { lodge: DH.lodge, look: { head: 'bun', hair: '#2a2420', skin: 1, body: 'furcoat', cloth: '#8a4a3a', pants: '#3a2e28', blush: 1, fem: 1 }, pos: [28, 54], bed: [32, 51], sleep: [22, 5], sched: [[5, 28, 54, 2]],
-      lines: ['火炕燒得燙，一晚六兩。', '進屋先挨著炕坐，凍透的手腳一會兒就回來了。', '在外頭待一夜沒禦寒的衣裳？明天就抬回來了。'] }),
-    p('dh_furrier', '皮貨鋪皮匠', 'trader', 'm', 'quiet', { shop: 'dh_furs', look: L.folk('#6a4a32', '#d8ccb4', 2, { beardStyle: 'stubble', waist: 'knife' }), pos: [15, 54], bed: [11, 52], sleep: [21, 5], sched: [[6, 15, 54, 1]],
-      lines: ['皮帽、厚襖、氈靴，三樣穿齊了，雪地裡過得了夜。', '雪狼皮我收，拿來縫帽子。', '你那身衣裳？在這兒撐不過半天。'] }),
-    p('dh_yicheng', '驛丞', 'trader', 'm', 'mild', { shop: 'dh_post', look: L.folk('#3a4a6a', '#3a3a44', 1, { head: 'cap', beardStyle: 'goatee' }), pos: [43, 64], bed: [39, 62], sleep: [22, 5], sched: [[6, 43, 64, 1], [12, 50, 60, 2], [14, 43, 64, 1]],
-      lines: ['驛裡燒的燒酒，一口暖三個時辰。', '南邊北口關開了，這陣子來的人多了。', '矮馬跑不快，可雪再深也走得動。'] }),
-    p('dh_star', '天星的夥計', 'trader', 'm', 'frank', { shop: 'dh_star', look: L.folk('#2f4a7a', '#2f4a7a', 0, { build: 'thin' }), pos: [53, 55], bed: [41, 66], sleep: [20, 6], sched: [[6, 53, 55, 0], [19, 41, 65, 1]],
-      lines: ['天星的貨，山南山北一個價。', '釣竿、蚯蚓、柴、火折，出湖的人都在我這兒買。'] }),
-    p('dh_oldfish', '老漁人', 'hunter', 'm', 'quiet', { look: L.folk('#4a5a5a', '#5a4a3a', 2, { wrinkle: 1, beardStyle: 'long' }), pos: [37, 41], bed: [25, 62], sleep: [20, 5], sched: [[6, 37, 41, 1], [16, 30, 59, 2], [19, 26, 63, 1]],
-      lines: ['顏色深的冰別踩，底下是活水。', '公洞誰都能下竿，官洞要漁牌，冰部的洞要交情。', '冰洞夜裡就凍上，天亮得重鑿。', '有時候拉上來一條十個身子的，別怕，那是何羅魚，值錢。'] }),
-    p('dh_kid', '漁家的孩子', 'kid', 'f', 'mild', { look: { head: 'twin', hair: '#2a2420', skin: 1, body: 'furcoat', cloth: '#b85a4a', kid: 1, blush: 1 }, pos: [30, 60], bed: [25, 64], sleep: [19, 7], sched: [[7, 30, 60, 3], [12, 34, 46, 2], [17, 27, 63, 1]],
-      lines: ['我爹說冰牆那邊住著吃人的牛。', '你的鼻子凍紅了！'] }),
-    p('dh_xwchief', '玄武軍什長', 'soldier', 'm', 'alert', { dhSide: 'xw', brave: 1, lvl: 9, look: L.xw({ hand: 'flag', beardStyle: 'full' }), pos: [66, 53], bed: [61, 48], sleep: [21, 5], sched: [[5, 66, 53, 1]],
-      lines: ['官漁場的洞，有漁牌才許下竿。', '冰部的人越界偷釣，旗插得一天比一天近。', '北口關開了，可牆這邊還是玄武說了算。'] }),
-    p('dh_xwsold', '守漁場的玄武兵', 'soldier', 'm', 'quiet', { dhSide: 'xw', brave: 1, lvl: 8, look: L.xw({}), pos: [58, 43], bed: [63, 48], sleep: [21, 6], sched: [[6, 52, 43, 2], [9, 64, 43, 2], [12, 46, 42, 2], [15, 70, 42, 2], [18, 58, 44, 1]],
-      lines: ['漁牌呢？沒有就離洞遠點。', '天一黑我們就回哨裡，這冰上待不住人。'] }),
-    p('dh_wallg', '西關守兵', 'soldier', 'm', 'alert', { dhSide: 'xw', brave: 1, lvl: 10, look: L.xw({ beardStyle: 'stubble', build: 'stout' }), pos: [22, 6], sched: [[0, 22, 6, 0]],
-      lines: ['牆外的事，不是你該問的。', '關門不開。軍令下來之前，一隻鳥也別想飛過去。'] }),
-    p('dh_bbchief', '冰部頭人', 'hunter', 'm', 'quiet', { dhSide: 'bb', brave: 1, lvl: 9, look: L.bb({ beardStyle: 'full', hand: 'spear' }), pos: [97, 24], bed: [98, 22], sleep: [21, 5], sched: [[5, 97, 24, 1]],
-      lines: ['湖是北海的。', '玄武扣了我們的漁具。', '外人。換東西，可以。'] }),
-    p('dh_bbtrade', '冰部換貨的人', 'trader', 'f', 'quiet', { dhSide: 'bb', look: L.bb({ fem: 1, head: 'braid', hat: undefined }), pos: [95, 26], bed: [92, 23], sleep: [21, 5], sched: [[5, 95, 26, 1]],
-      lines: ['不要銀子。拿東西換。', '冰鱒、燒酒、乾糧，都要。'] }),
-    p('dh_bbfish', '冰部的漁人', 'hunter', 'm', 'quiet', { dhSide: 'bb', look: L.bb({}), pos: [62, 27], bed: [94, 29], sleep: [20, 5], sched: [[5, 98, 27, 1], [7, 62, 27, 1], [17, 98, 27, 1]],
-      lines: ['……', '這是冰部的洞。'] }),
-    p('dh_refugee', '冰牆下的難民', 'drifter', 'm', 'timid', { look: { head: 'wild', hair: '#4a4038', skin: 2, body: 'rag', cloth: '#6a6258', pants: '#3a342e', scarf: 1 }, pos: [35, 13], bed: [34, 11], sleep: [20, 6], sched: [[6, 35, 13, 2]],
-      lines: ['我們是從牆外過來的。關門一關，就回不去了。', '夜裡別靠近牆根，凍死的人會站起來。'] }),
-    p('dh_hunter', '邊春村的獵戶', 'hunter', 'm', 'frank', { shop: 'dh_hunt', look: L.folk('#5a5a3a', '#6a4a32', 2, { hand: 'bow', back: 'pack' }), pos: [90, 67], bed: [87, 62], sleep: [21, 5], sched: [[6, 90, 67, 2], [10, 100, 52, 3], [16, 90, 67, 2], [19, 88, 63, 1]],
-      lines: ['雪狼夜裡成群下來，白毛，雪地裡看不見。', '荒坡上的諸懷，叫起來像大雁。聽見了就跑。'] }),
-    p('dh_granny', '邊春村的老婆婆', 'herb', 'f', 'mild', { look: { head: 'bun', hair: '#d8d4cc', skin: 1, body: 'furcoat', cloth: '#6a5a72', pants: '#3a342e', wrinkle: 1, blush: 1, fem: 1 }, pos: [97, 62], bed: [101, 61], sleep: [20, 6], sched: [[6, 97, 62, 1], [11, 95, 66, 2], [15, 97, 62, 1]],
-      lines: ['冰牆底下的石縫裡長雪蓮，嚼一朵渾身發熱。', '煙囪冒煙的人家，敲門就有一碗熱湯。'] })
+    p('dh_fishboss', '凍魚行掌櫃', 'trader', 'm', 'stingy', { n: '廖利往', shop: 'dh_fishhall', look: L.folk('#5a6a7a', '#6a4a32', 2, { head: 'beard', beardStyle: 'full', build: 'stout' }), pos: [42, 53], bed: [46, 51], sleep: [21, 5], sched: [[5, 42, 53, 1]],
+      lines: ['冰鱒五兩，白鰉十四。秤在這兒，你自己看。', '凍魚九兩一條，往南走一站，多一兩。', '冰鑹六兩。鑿洞不用它，你拿牙啃？', '靳石生那缸鹽，鹹得能把魚醃活過來。', '欠我魚錢的，帳上記著，死了也記著。', '滑魚另算。赤背的，三兩一尾，不還價。', '兩面旗往哪挪我不管，魚別少就行。'], warm: ['你的帳我沒記。……記了，記在心裡。', '今天的冰鱒肥，給你挑尾帶籽的。', '算你四兩半。別跟靳石生說。'] }),
+    p('dh_salter', '醃場的老醃工', 'miner', 'm', 'frank', { n: '靳石生', look: L.folk('#4a4a52', '#5a5048', 3, { head: 'bald', wrinkle: 1 }), pos: [21, 72], bed: [13, 62], sleep: [20, 5], sched: [[6, 21, 72, 2], [12, 40, 54, 1], [13, 21, 72, 2], [17, 15, 63, 1]],
+      lines: ['來醃一缸，兩個時辰六兩，手凍掉不賠。', '三尾冰鱒一包鹽，醃成三條凍魚。懂不懂？', '這缸鹽水用了二十年，比我兒子還老。', '廖利往收的魚，有一半是隔夜的。', '鹽下少了，凍魚過不了冬，臭的。', '田錨那小子，當年在這兒偷吃過我的魚。'], warm: ['你手腳穩，鹽撒得勻。比我徒弟強。', '缸底那層老鹵，別人我不給看。', '寒淵的田錨要是見了，替我罵他兩句。'] }),
+    p('dh_innwife', '客店老闆娘', 'trader', 'f', 'mild', { n: '滕繡屏', lodge: DH.lodge, look: { head: 'bun', hair: '#2a2420', skin: 1, body: 'furcoat', cloth: '#8a4a3a', pants: '#3a2e28', blush: 1, fem: 1 }, pos: [28, 54], bed: [32, 51], sleep: [22, 5], sched: [[5, 28, 54, 2], [14, 43, 63, 1], [15, 28, 54, 2]],
+      lines: ['火炕燒得燙，一晚六兩。被子曬過的。', '進屋先挨著炕坐，手腳一會兒就回來了。', '你打南邊來？路上見著玄武的兵沒有？', '牆上換防了沒？西段是誰在守？', '炕我燒兩鋪。另一鋪？……有人要回來睡。', '荀驛丞捎的信，這個月又沒有。', '外頭睡一夜沒穿暖？天亮就抬回來了。'], warm: ['他叫郁大川，上牆三年了。你記個名字。', '那鋪炕不收錢了，你累了就躺。', '你跟我說說牆上的事，假的也行。'] }),
+    p('dh_furrier', '皮貨鋪皮匠', 'trader', 'm', 'quiet', { n: '薛茶路', shop: 'dh_furs', look: L.folk('#6a4a32', '#d8ccb4', 2, { beardStyle: 'stubble', waist: 'knife' }), pos: [15, 54], bed: [11, 52], sleep: [21, 5], sched: [[6, 15, 54, 1]],
+      lines: ['皮帽、厚襖、氈靴，三樣齊了能過夜。', '雪狼皮我收，毛口要順，縫帽子。', '你那身衣裳，在這兒撐不過半天。', '針腳一寸七針。少一針，風就進來。', '吳綺羅換皮子，從不讓價。好皮子。'], warm: ['你那件襖，領口我給你補一圈狼毛。', '量一下腳。……沒事，順手量的。'] }),
+    p('dh_yicheng', '驛丞', 'trader', 'm', 'mild', { n: '荀路平', shop: 'dh_post', look: L.folk('#3a4a6a', '#3a3a44', 1, { head: 'cap', beardStyle: 'goatee' }), pos: [43, 64], bed: [39, 62], sleep: [22, 5], sched: [[6, 43, 64, 1], [12, 50, 60, 2], [14, 43, 64, 1]],
+      lines: ['驛裡燒的燒酒，一口暖三個時辰。', '往鎮北城六個時辰，雪深就加兩個。', '矮馬叫墩子。跑不快，雪再深也走得動。', '灶能借。何羅魚湯我教，四兩。', '滕家的信，我每趟都問。每趟都沒有。'], warm: ['墩子認你了，牠只對熟人噴鼻子。', '鎮北城來的公文，我先念給你聽一段。'] }),
+    p('dh_star', '天星的夥計', 'trader', 'm', 'frank', { n: '孔行遠', shop: 'dh_star', look: L.folk('#2f4a7a', '#2f4a7a', 0, { build: 'thin' }), pos: [53, 55], bed: [41, 66], sleep: [20, 6], sched: [[6, 53, 55, 0], [19, 41, 65, 1]],
+      lines: ['天星的貨，山南山北一個價。', '釣竿、蚯蚓、柴、火折，出湖都在我這兒買。', '在這兒三年，算盤珠子凍裂了兩顆。', '廖掌櫃的秤，我是不敢看。'], warm: ['鰼鰼魚你要是釣著，帶去炎州，翻三倍。', '你先拿，錢下回一起算。'] }),
+    p('dh_oldfish', '老漁人', 'hunter', 'm', 'quiet', { n: '衛壑', look: L.folk('#4a5a5a', '#5a4a3a', 2, { wrinkle: 1, beardStyle: 'long' }), pos: [37, 41], bed: [25, 62], sleep: [20, 5], sched: [[6, 37, 41, 1], [16, 30, 59, 2], [19, 26, 63, 1]],
+      lines: ['你說，顏色深的冰，踩不踩得？', '公洞誰都能下，官洞要漁牌，冰部的洞要交情。', '冰洞夜裡凍上，天亮再鑿。這還用教？', '十個身子那條是何羅魚，別扔，值錢。', '滑魚清早咬，背上一道紅，滑得抓不住。', '封什長懂規矩，不懂冰。', '冰會叫。叫得悶的地方，別站。'], warm: ['你考過了。明早跟我去東邊那排洞。', '我年輕時喝過一碗何羅魚湯，暖了一冬。', '冰多厚？你自己說，我不告訴你了。'] }),
+    p('dh_kid', '漁家的孩子', 'kid', 'f', 'mild', { n: '小毛豆', look: { head: 'twin', hair: '#2a2420', skin: 1, body: 'furcoat', cloth: '#b85a4a', kid: 1, blush: 1 }, pos: [30, 60], bed: [25, 64], sleep: [19, 7], sched: [[7, 30, 60, 3], [12, 34, 46, 2], [17, 27, 63, 1]],
+      lines: ['我爹說冰牆那邊住著吃人的牛。', '你的鼻子凍紅了！', '我會數冰洞！一、二、……十四！', '范婆婆的湯有甜味，她放了寒莓。'] }),
+    p('dh_xwchief', '玄武軍什長', 'soldier', 'm', 'alert', { n: '封守成', dhSide: 'xw', brave: 1, lvl: 9, look: L.xw({ hand: 'flag', beardStyle: 'full' }), pos: [66, 53], bed: [61, 48], sleep: [21, 5], sched: [[5, 66, 53, 1], [9, 39, 42, 1], [10, 66, 53, 1]],
+      lines: ['官漁場的洞，有漁牌才許下竿。照例。', '冰部越界，旗插得一天比一天近。', '北口關開了，牆這邊還是玄武說了算。', '衛老頭冰看得準。就是嘴硬。', '旗桿上一道痕，是冰部挪一步。我刻的。'], warm: ['漁牌你帶著，弟兄們不會攔你。', '端木網那人，其實守信。別說是我說的。'] }),
+    p('dh_xwsold', '守漁場的玄武兵', 'soldier', 'm', 'quiet', { n: '荀尚武', dhSide: 'xw', brave: 1, lvl: 8, look: L.xw({}), pos: [58, 43], bed: [63, 48], sleep: [21, 6], sched: [[6, 52, 43, 2], [9, 64, 43, 2], [12, 46, 42, 2], [15, 70, 42, 2], [18, 58, 44, 1]],
+      lines: ['漁牌呢？沒有就離洞遠點。', '天一黑就回哨，這冰上待不住人。', '（他跺腳，跺一下咧一下嘴）凍瘡。', '換班的還沒來，我腳趾頭先沒了。'] }),
+    p('dh_wallg', '西關守兵', 'soldier', 'm', 'alert', { n: '蕭定西', dhSide: 'xw', brave: 1, lvl: 10, look: L.xw({ beardStyle: 'stubble', build: 'stout' }), pos: [22, 6], sched: [[0, 22, 6, 0]],
+      lines: ['牆外的事，不是你該問的。', '關門不開。軍令下來前，鳥也別想過。', '今天牆頭落了十一隻烏鴉。昨天十二。', '少一隻，就是有東西靠過牆。'] }),
+    p('dh_bbchief', '冰部頭人', 'hunter', 'm', 'quiet', { n: '端木網', dhSide: 'bb', brave: 1, lvl: 9, look: L.bb({ beardStyle: 'full', hand: 'spear' }), pos: [97, 24], bed: [98, 22], sleep: [21, 5], sched: [[5, 97, 24, 1]],
+      lines: ['湖是北海的。', '玄武扣了冰部的網。三張。', '外人。換東西，可以。', '旗往北挪一步，冰部記一步。', '吳綺羅心軟。冰部不軟。', '冰下有魚，夠吃。不夠賣。'], warm: ['你。冰部認得。坐火邊。', '鰼鰼魚夜裡上。十隻翅膀。冰部的洞有。', '封守成不壞。他的旗壞。'] }),
+    p('dh_bbtrade', '冰部換貨的人', 'trader', 'f', 'quiet', { n: '吳綺羅', dhSide: 'bb', look: L.bb({ fem: 1, head: 'braid', hat: undefined }), pos: [95, 26], bed: [92, 23], sleep: [21, 5], sched: [[5, 95, 26, 1], [15, 36, 14, 1], [16, 95, 26, 1]],
+      lines: ['不要銀子。拿東西換。', '冰鱒三尾，換一個骨雕。少一尾不換。', '燒酒？一罈換一張狼皮。你賺了。', '你那幾條魚，凍得不夠硬。再加一條。', '漢人的鍋好。漢人的秤不好。', '牆下那孩子？不認得。別問。'], warm: ['多給你一個。別說出去。', '童阿平那孩子的腳，長凍瘡了。', '你不算外人了。算半個。'] }),
+    p('dh_bbfish', '冰部的漁人', 'hunter', 'm', 'quiet', { n: '洪熊', dhSide: 'bb', look: L.bb({}), pos: [62, 27], bed: [94, 29], sleep: [20, 5], sched: [[5, 98, 27, 1], [7, 62, 27, 1], [17, 98, 27, 1]],
+      lines: ['……', '冰部的洞。', '（他把竿子往懷裡收了收）', '魚，沉。'], warm: ['（他往旁邊挪，讓出半個洞）', '這洞。你。'] }),
+    p('dh_refugee', '冰牆下的難民', 'drifter', 'm', 'timid', { n: '童阿平', look: { head: 'wild', hair: '#4a4038', skin: 2, body: 'rag', cloth: '#6a6258', pants: '#3a342e', scarf: 1 }, pos: [35, 13], bed: [34, 11], sleep: [20, 6], sched: [[6, 35, 13, 2]],
+      lines: ['我們從牆外來的。關門一關，就……（他回頭看）', '夜裡別靠近牆根，凍死的人會……站起來。', '牆外也有村子。有，有過。', '冰部那個姐姐，罵我，可給我吃的。', '（他縮在火邊，眼睛一直盯著牆）'], warm: ['我娘說，開關那天，牆會先響三聲。', '你要是去牆外，替我看看……算了。'] }),
+    p('dh_hunter', '邊春村的獵戶', 'hunter', 'm', 'frank', { n: '連豹', shop: 'dh_hunt', look: L.folk('#5a5a3a', '#6a4a32', 2, { hand: 'bow', back: 'pack' }), pos: [90, 67], bed: [87, 62], sleep: [21, 5], sched: [[6, 90, 67, 2], [10, 100, 52, 3], [16, 90, 67, 2], [19, 88, 63, 1]],
+      lines: ['雪狼夜裡成群下來。上回我一個打七隻。', '諸懷叫起來像大雁，聽見了……我不跑。', '雪狼肉柴，得燉兩個時辰。我燉三個。', '諸懷肉肥，一塊頂三塊狼肉。', '我腿上這道？狼咬的。不，熊。都有。', '我姨又說我吹牛了吧？她說的不算。', '狼皮十八兩，肉三兩，要不要隨你。'], warm: ['我跟你說實話：那晚我是爬樹上去的。', '那頭咬我的狼，左耳缺一塊。我記得。', '你打狼比我利索。這話別傳。'] }),
+    p('dh_granny', '邊春村的老婆婆', 'herb', 'f', 'mild', { n: '范桃', look: { head: 'bun', hair: '#d8d4cc', skin: 1, body: 'furcoat', cloth: '#6a5a72', pants: '#3a342e', wrinkle: 1, blush: 1, fem: 1 }, pos: [97, 62], bed: [101, 61], sleep: [20, 6], sched: [[6, 97, 62, 1], [11, 95, 66, 2], [15, 97, 62, 1], [16, 91, 66, 1], [17, 97, 62, 1]],
+      lines: ['冰牆底下石縫裡長雪蓮，嚼一朵渾身熱。', '西邊第三條縫那朵叫小七，別摘它。', '雪蓮跟孩子一樣，你看它，它才長。', '煙囪冒煙的人家，敲門就有一碗熱湯。', '寒莓凍著吃，越凍越甜，化了就酸。', '我那姪子連豹，嘴比弓還硬。', '山韭得在雪底下挖，挖出來是綠的。'], warm: ['小七開了。你去看了沒有？', '來，坐。湯在鍋裡，自己舀。', '大丫頭那朵給你摘吧，她老了。'] })
   ];
 })();
 for (const d of DH_NPCS) { DEF[d.id] = d; AFF_GIFT[d.id] = GIFT_JOB[d.job] || GIFT_JOB.drifter; }
@@ -251,7 +251,7 @@ function dhFish(k, go) {
   if (!(F.bite !== undefined ? F.bite : rnd() < DH.bite * (bait ? 1 : 0.8))) { gainProf('diao', 1); log('冰洞裡的浮漂一動也不動，手倒凍僵了。'); UI.refresh(); return; }
   if (bait) takeItems(bait, 1);
   const u = dhSt().used; u[k] = [gday(), (u[k] && u[k][0] === gday() ? u[k][1] : 0) + 1];
-  const id = F.id || pickWt(DH_FISH[z]);
+  const id = F.id || pickWt(DH_FISH[z].concat(typeof bsxHoleFish === 'function' ? bsxHoleFish(z) : []));   // 本地魚（bsx_food.js）
   if (FISH_KINDS[id] && FISH_KINDS[id].big) fishFight(id, null); else fishLand(id, null);
 }
 Object.assign(ODEF[O.DH_HOLE], {

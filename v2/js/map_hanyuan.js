@@ -141,28 +141,28 @@ const HYN_NPCS = (function () {
   const nm = NPC_GEN.nameOf, L = HYN_LOOK;
   const p = (id, role, job, sex, temper, o) => Object.assign({ id, n: o.n || nm(id + '#hyn', job, sex, job === 'kid'), role, job, temper, lvl: 6, per: 5, map: 'hanyuan', lookAsIs: 1 }, o);
   return [
-    p('hyn_barter', '冰部換貨的婆子', 'trader', 'f', 'quiet', { look: L.bb({ fem: 1, head: 'braid', hat: undefined, wrinkle: 1, build: 'stout' }), pos: [24, 51], bed: [27, 52], sleep: [21, 5], sched: [[5, 24, 51, 1]],
-      lines: ['不要銀子。', '拿東西來。', '冰鱒、柴、乾糧，都要。'] }),
-    p('hyn_star', '天星的收貨人', 'trader', 'm', 'frank', { shop: 'hyn_star', look: L.folk({ head: 'cap', cloth: '#2f4a7a', trim: '#d9b45a', hand: 'abacus', build: 'thin' }), pos: [34, 51], bed: [37, 52], sleep: [21, 6], sched: [[6, 34, 51, 1]],
-      lines: ['天星收鯨脂、黑石，也賣南邊來的貨。', '冰部的人不收銀子。我收。', '這裡冷得連算盤珠子都凍住。'] }),
-    p('hyn_host', '火塘屋的主人', 'trader', 'm', 'mild', { lodge: HYN.lodge, look: L.folk({ head: 'furcap', hat: '#6a5a4a', beardStyle: 'full', build: 'stout', hand: 'ladle' }), pos: [26, 60], bed: [28, 63], sleep: [23, 5], sched: [[5, 26, 60, 1]],
-      lines: [`火塘燒一夜，${HYN.lodge} 兩。`, '冰部的人不住屋，嫌屋裡悶。', '外頭睡一夜？明天就硬了。'] }),
-    p('hyn_oiler', '熬脂的漢子', 'miner', 'm', 'frank', { look: L.folk({ head: 'band', body: 'apron', cloth: '#5a4a3a', build: 'tall', hand: 'hammer' }), pos: [35, 61], bed: [38, 62], sleep: [21, 5], sched: [[5, 35, 61, 1], [12, 40, 56, 2], [14, 35, 61, 1]],
-      lines: ['鯨脂熬三遍，點燈不冒煙。', '冰部拿脂換我的鐵鍋。一口鍋換三桶。'] }),
-    p('hyn_kid', '村裡的孩子', 'kid', 'f', 'mild', { look: { head: 'twin', hair: '#1a1a1e', skin: 2, body: 'furcoat', cloth: '#8a7a62', kid: 1, blush: 1, paint: '#eef2f4' }, pos: [40, 56], bed: [42, 52], sleep: [19, 7], lively: 1,
-      sched: [[7, 40, 56, 3], [11, 48, 42, 2], [15, 40, 56, 3]], lines: ['寒淵會說話！我聽見過。', '冰部的哥哥臉上有白道道。我也要。'] }),
-    p('hyn_guard', '守營門的冰部人', 'soldier', 'm', 'alert', { brave: 1, lvl: 10, look: L.bb({ hand: 'spear', build: 'tall', beardStyle: 'stubble' }), pos: [64, 56], sched: [[0, 64, 56, 0]],
-      lines: ['外人。止步。', '有交情，進。', '帶禮來，也行。'] }),
+    p('hyn_barter', '冰部換貨的婆子', 'trader', 'f', 'quiet', { n: '牛墨雲', look: L.bb({ fem: 1, head: 'braid', hat: undefined, wrinkle: 1, build: 'stout' }), pos: [24, 51], bed: [27, 52], sleep: [21, 5], sched: [[5, 24, 51, 1]],
+      lines: ['不要銀子。', '拿東西來。', '冰鱒三尾，鯨脂一塊。', '柴四捆，海膽兩顆。', '寒莓。有就要。三顆起。', '狼皮一張，海膽三顆。不改。'], warm: ['你的東西，好。', '多一顆。拿著。', '大母愛吃寒莓凍。冰部都知道。'] }),
+    p('hyn_star', '天星的收貨人', 'trader', 'm', 'frank', { n: '賴駝鈴', shop: 'hyn_star', look: L.folk({ head: 'cap', cloth: '#2f4a7a', trim: '#d9b45a', hand: 'abacus', build: 'thin' }), pos: [34, 51], bed: [37, 52], sleep: [21, 6], sched: [[6, 34, 51, 1]],
+      lines: ['天星收鯨脂、黑石，也賣南邊來的貨。', '冰部的人不收銀子。我收。', '冷得連算盤珠子都凍住。', '海獸肉我收，往南一站漲一成。'], warm: ['黑石你撿著了拿來，我給好價。', '算盤凍住，我心裡算。你放心。'] }),
+    p('hyn_host', '火塘屋的主人', 'trader', 'm', 'mild', { n: '馬利行', lodge: HYN.lodge, look: L.folk({ head: 'furcap', hat: '#6a5a4a', beardStyle: 'full', build: 'stout', hand: 'ladle' }), pos: [26, 60], bed: [28, 63], sleep: [23, 5], sched: [[5, 26, 60, 1]],
+      lines: [`火塘燒一夜，${HYN.lodge} 兩。柴是我背來的。`, '冰部的人不住屋，嫌悶。我嫌外頭。', '我來十年了。冷了十年。明年就走。', '這件襖第三層了，還是冷。', '凍魚生是冰部教的。生的，不鬧肚子。', '灶能借。凍魚生我教你，四兩。', '外頭睡一夜？明天就硬了。'], warm: ['我娘家在南邊，院子裡有棵桂樹。', '你坐靠火那邊。我坐門口，習慣了。', '明年真走。……去年也這麼說。'] }),
+    p('hyn_oiler', '熬脂的漢子', 'miner', 'm', 'frank', { n: '田錨', look: L.folk({ head: 'band', body: 'apron', cloth: '#5a4a3a', build: 'tall', hand: 'hammer' }), pos: [35, 61], bed: [38, 62], sleep: [21, 5], sched: [[5, 35, 61, 1], [12, 40, 56, 2], [14, 35, 61, 1], [18, 27, 61, 1], [19, 35, 61, 1]],
+      lines: ['鯨脂熬三遍，點燈不冒煙！', '冰部拿脂換我的鐵鍋。一口換三桶。', '味道？什麼味道？我聞不到。', '我師父是單狐的靳石生，醃魚的。', '海獸肉腥，冰部生吃，我得烤。', '熬脂的火不能停，停了脂就結塊。'], warm: ['你站上風口，我身上的味兒我知道。', '這塊脂熬了四遍，給你點燈。', '靳老頭還活著吧？他嘴硬，命也硬。'] }),
+    p('hyn_kid', '村裡的孩子', 'kid', 'f', 'mild', { n: '小雀兒', look: { head: 'twin', hair: '#1a1a1e', skin: 2, body: 'furcoat', cloth: '#8a7a62', kid: 1, blush: 1, paint: '#eef2f4' }, pos: [40, 56], bed: [42, 52], sleep: [19, 7], lively: 1,
+      sched: [[7, 40, 56, 3], [11, 48, 42, 2], [15, 40, 56, 3]], lines: ['寒淵會說話！我聽見過。', '冰部的哥哥臉上有白道道。我也要。', '鯨脂點的燈，有一點點魚味。', '海獸寶寶是灰的，眼睛好大！'] }),
+    p('hyn_guard', '守營門的冰部人', 'soldier', 'm', 'alert', { n: '葉立功', brave: 1, lvl: 10, look: L.bb({ hand: 'spear', build: 'tall', beardStyle: 'stubble' }), pos: [64, 56], sched: [[0, 64, 56, 0]],
+      lines: ['外人。止步。', '有交情，進。帶禮來，也行。', '（骨矛一橫，又收回去）', '玄武的人來，不進。你，看情形。'] }),
     p('hyn_hunter', '獵頭・朔', 'hunter', 'm', 'quiet', { n: '朔', brave: 1, lvl: 12, look: L.bb({ head: 'wild', hand: 'spear', back: 'bow', build: 'stout', scar: 1 }), pos: [76, 54], bed: [72, 53], sleep: [21, 4],
-      sched: [[4, 76, 32, 1], [10, 76, 54, 1], [16, 76, 32, 1], [19, 76, 54, 1]], lines: ['冰下有肉。', '鑿、等、拉。', '玄武扣了我們的橇。'] }),
-    p('hyn_campw', '營帳的女人', 'trader', 'f', 'mild', { look: L.bb({ fem: 1, head: 'braid', hat: undefined, hand: 'basket' }), pos: [81, 56], bed: [85, 52], sleep: [21, 5], sched: [[5, 81, 56, 1]],
-      lines: ['脂、皮、骨，換得到燈。', '火塘別讓它滅。'] }),
+      sched: [[4, 76, 32, 1], [10, 76, 54, 1], [12, 99, 50, 1], [13, 76, 54, 1], [16, 76, 32, 1], [19, 76, 54, 1]], lines: ['冰下有肉。', '鑿、等、拉。', '玄武扣了冰部的橇。', '今早東邊冰裂了一道。三步長。', '淵邊有腳印。不是人的。', '鮨魚叫，像小孩哭。別怕。是魚。', '雪狼往南走了。牠們聞到了什麼。'], warm: ['你拉的那頭，冰部吃了三天。', '明天天亮。冰部漁場。你來。', '我聽見冰下有聲音。……不是魚。'] }),
+    p('hyn_campw', '營帳的女人', 'trader', 'f', 'mild', { n: '舒通匯', look: L.bb({ fem: 1, head: 'braid', hat: undefined, hand: 'basket' }), pos: [81, 56], bed: [85, 52], sleep: [21, 5], sched: [[5, 81, 56, 1]],
+      lines: ['脂、皮、骨，換得到燈。', '火塘別讓它滅。', '孩子們臉上的白紋，是大母畫的。', '海獸上冰那幾天，營裡沒人睡。'], warm: ['你帳邊的雪，我替你掃了。', '冰燈點著了，就不怕黑。'] }),
     p('hyn_keeper', '守窟人・石牙', 'soldier', 'm', 'quiet', { n: '石牙', brave: 1, lvl: 14, look: L.bb({ head: 'hood', hand: 'spear', back: 'shield', build: 'stout', beardStyle: 'full', wrinkle: 1 }), pos: [100, 48], sched: [[0, 100, 48, 0]],
-      lines: ['冰窟。自己人進。', '冰試。三件事。', '淵看著你。'] }),
+      lines: ['冰窟。自己人進。', '冰試。三件事。', '淵看著你。', '雪窩一夜，冰下一頭，淵邊到天亮。', '手伸出來。……還軟。不行。', '大母說進，就進。我說了不算。'], warm: ['你的臉，冰部記得。', '進吧。火在左邊。', '朔說你拉得穩。朔不誇人。'] }),
     p('hyn_priest', '祀者・寒衣', 'herb', 'f', 'quiet', { n: '寒衣', look: L.sisi({ fem: 1, wrinkle: 1, hand: 'staff' }), pos: [52, 24], bed: [51, 26], sleep: [1, 6], sched: [[6, 52, 24, 1]],
-      lines: ['寒淵底下連著北海。', '我們不冷。北海神分了我們一口氣。', '夜裡別一個人站在岸邊。'] }),
-    p('hyn_priest2', '年輕的祀者', 'herb', 'm', 'timid', { look: L.sisi({ hair: '#2a2420', head: 'short', build: 'thin', hand: 'bowl' }), pos: [56, 25], bed: [57, 27], sleep: [22, 5], sched: [[5, 56, 25, 1], [11, 50, 40, 2], [13, 56, 25, 1]],
-      lines: ['赤腳？冰不咬我們。', '供品要送到淵東的供冰台。'] })
+      lines: ['寒淵底下連著北海。', '冰部不冷。底下那位分了一口氣。', '夜裡別一個人站在岸邊。', '淵裡有人叫你，別應。不是人。', '供品是魚和鹽。底下那位不吃銀子。', '卓渭那孩子，腳還怕冰。', '鮨魚吃了，心不亂。夜裡聽聲音的人要吃。'], warm: ['你在岸邊站過一夜，底下那位記得。', '大母問起過你。', '赤腳站一會兒吧。冰不咬自己人。'] }),
+    p('hyn_priest2', '年輕的祀者', 'herb', 'm', 'timid', { n: '卓渭', look: L.sisi({ hair: '#2a2420', head: 'short', build: 'thin', hand: 'bowl' }), pos: [53, 25], bed: [57, 27], sleep: [22, 5], sched: [[5, 53, 25, 1], [11, 50, 40, 2], [13, 53, 25, 1]],
+      lines: ['赤腳？冰不咬我們。……還是有點咬。', '供品要送到淵東的供冰台。', '寒衣說我腳還怕冰。我在練。', '淵邊的聲音，我、我還沒聽過。'], warm: ['你的腳也凍紅了。跟我一樣。', '寒衣其實誇過你。小聲誇的。'] })
   ];
 })();
 for (const d of HYN_NPCS) { DEF[d.id] = d; AFF_GIFT[d.id] = GIFT_JOB[d.job] || GIFT_JOB.drifter; }
@@ -270,8 +270,8 @@ function hynThing(k) {
 // 海獸：就地剝皮割脂；冰試、獵頭的差事記上
 { const fl0 = fishLand; fishLand = function (id, sp) {
   fl0(id, sp); if (id !== 'hyn_seal') return;
-  takeItems('hyn_seal', countItem('hyn_seal')); addItem('hyn_hide', 1); addItem('hyn_fat', 2);
-  log('你在冰上把海獸剝了：一張海獸皮、兩塊鯨脂。', 'good');
+  takeItems('hyn_seal', countItem('hyn_seal')); addItem('hyn_hide', 1); addItem('hyn_fat', 2); if (ITEMS.bsx_shourou) addItem('bsx_shourou', 2);
+  log(`你在冰上把海獸剝了：一張海獸皮、兩塊鯨脂${ITEMS.bsx_shourou ? '、兩塊海獸肉' : ''}。`, 'good');
   const s = hynS(); if (s.trial && s.trial.st === 'on' && !s.trial.hunt) { s.trial.hunt = 1; log('冰試：從冰下獵回一頭東西——成了。', 'good'); }
   if (s.q1 && s.q1.st === 'on') s.q1.got = 1;
   UI.refresh();
@@ -593,11 +593,11 @@ MAPS.hanyuan = {
 /* ---------- 冰窟（室內圖 hyn_cave，lair_sf.js 的框架）：大廳、議事冰台、冰室、工坊；冰階下去是深層 ---------- */
 const HYN_CAVE_NPCS = [
   { id: 'hyn_mother', n: '大母・禺姜', role: '北海冰部的大母', job: 'herb', temper: 'proud', lvl: 14, look: HYN_LOOK.bb({ fem: 1, head: 'long', hat: undefined, hair: '#e8eef2', wrinkle: 1, hand: 'staff', build: 'tall', cloth: '#e8e4d8', trim: '#5a5a52' }),
-    pos: [30, 19], bed: [34, 18], sleep: [22, 5], sched: [[5, 30, 19, 1], [12, 30, 28, 2], [14, 30, 19, 1]], lines: ['北海不急。', '冰會說話。聽得懂的，才是冰部的人。', '玄武守牆。我們守淵。'] },
-  { id: 'hyn_smith', n: '冰匠・骨老', role: '冰部的冰匠', job: 'trader', temper: 'quiet', lvl: 8, look: HYN_LOOK.bb({ head: 'bald', hat: undefined, hand: 'hammer', build: 'stout', beardStyle: 'long' }),
-    pos: [51, 30], bed: [54, 33], sleep: [21, 5], sched: [[5, 51, 30, 1]], lines: ['皮三張，脂兩塊，一件衣。', '骨頭比鐵聽話。', '銀子？融了也不暖。'] },
-  { id: 'hyn_store', n: '守冰室的阿洄', role: '冰室的守糧人', job: 'hunter', temper: 'mild', lvl: 6, look: HYN_LOOK.bb({ head: 'band', hat: undefined, hand: 'bowl', build: 'thin' }),
-    pos: [10, 31], bed: [12, 33], sleep: [21, 5], sched: [[5, 10, 31, 1]], lines: ['一冬的口糧，都在這裡。', '自己人，一天一份。'] }
+    pos: [30, 19], bed: [34, 18], sleep: [22, 5], sched: [[5, 30, 19, 1], [12, 30, 28, 2], [14, 30, 19, 1]], lines: ['北海不急。', '冰會說話。聽得懂的，才是冰部的人。', '玄武守牆。我們守淵。', '禺彊吐一口氣，冰部醒一冬。', '朔是好獵人。話少，眼睛多。', '寒莓凍，要凍三夜才好吃。'], warm: ['坐近一點。冰不咬你了。', '你身上有淵邊的氣味。好。', '骨老說你的衣裳快好了。'] },
+  { id: 'hyn_smith', n: '骨老', role: '冰部的冰匠', job: 'trader', temper: 'quiet', lvl: 8, look: HYN_LOOK.bb({ head: 'bald', hat: undefined, hand: 'hammer', build: 'stout', beardStyle: 'long' }),
+    pos: [51, 30], bed: [54, 33], sleep: [21, 5], sched: [[5, 51, 30, 1]], lines: ['皮三張，脂兩塊，一件衣。', '骨頭比鐵聽話。', '銀子？融了也不暖。', '樺樹茸燒的火，不冒煙，骨不裂。'], warm: ['你的衣裳，針腳我多縫了一道。', '骨頭裡有聲音。你聽。'] },
+  { id: 'hyn_store', n: '阿洄', role: '冰室的守糧人', job: 'hunter', temper: 'mild', lvl: 6, look: HYN_LOOK.bb({ head: 'band', hat: undefined, hand: 'bowl', build: 'thin' }),
+    pos: [10, 31], bed: [12, 33], sleep: [21, 5], sched: [[5, 10, 31, 1]], lines: ['一冬的口糧，都在這裡。', '自己人，一天一份。', '海獸肉一百二十塊，鯨脂八十。我天天數。', '冰室不能點火。點了，肉就醒了。'], warm: ['今天的海膽大，給你挑一顆。', '朔每回打獵回來，先來我這兒。'] }
 ];
 for (const d of HYN_CAVE_NPCS) { DEF[d.id] = Object.assign({ map: 'hyn_cave', sfl: 'hyn', brave: 1, foe: 'hyn_warrior', per: 5, lookAsIs: 1 }, d); AFF_GIFT[d.id] = GIFT_JOB[d.job] || GIFT_JOB.drifter; }
 const HYN_IN = [29, 41], HYN_DEEP_IN = [53, 6], HYN_DEEP_UP = [54, 5], HYN_STAIR_AT = [50, 13];
@@ -717,7 +717,7 @@ const HYN_SLED_AT = [108, 38];
   SIGNS[K(103, 33)] = `「往冰牆東關・寒淵」\n東關開了。過關憑腰牌，或玄武軍的熟人（聲望 10）；都不是的交 ${HYN.toll} 兩過關錢。\n寒淵約 ${HYN.hours} 個時辰，路上沒有人家。\n—— 玄武軍`;
   exitPlace('zhenbei');
 }; }
-DEF.zb_ge.lines = ['往東是寒淵。東關開了，過關要查。', '義莊在東門外，往北拐。', '寒淵那邊是冰部的地方，他們不收銀子。'];
+DEF.zb_ge.lines = ['往東是寒淵。東關開了，過關要查。', '義莊在東門外，往北拐。', '寒淵那邊是冰部的地方，他們不收銀子。', '今天出關六個，回來四個。照例。'];   // 東門守兵羅儉：數出關的人
 Object.assign(ODEF[O.ZB_BLOCK], { use() { UI.info('路障', '拒馬挪到了路邊，上頭的木牌還掛著。往寒淵的路開了，木欄那裡玄武兵查過往的人。'); } });
 const hynBarOk = () => countItem('zb_yaopai') > 0 || repOf('xuanwu') >= 10 || (S.hyn && S.hyn.toll === day());
 function hynBarAsk() {

@@ -143,7 +143,7 @@ Object.assign(ODEF[O.BSX_QUEUE], { use() { UI.info('排隊領糧的人', ODEF[O.
 Object.assign(ODEF[O.BSX_BOARD], { use() { UI.info('釘上的門板', ODEF[O.BSX_BOARD].t); }, hint() { return { how: '撞上去', act: '看', t: '', st: '', off: false }; } });
 
 /* ========== 海獸上冰 ========== */
-const BSX_SEAL = { hunt: 90, dirs: ['北', '東', '南', '西'], win: { hyn_hide: 3, hyn_fat: 3 }, rep: 2, spareRep: 3, down: 0.7, up: 1.3, upDays: 4, goods: ['hyn_hide', 'hyn_fat', 'hyn_seal', 'hide', 'dh_pelt'] };
+const BSX_SEAL = { hunt: 90, dirs: ['北', '東', '南', '西'], win: { hyn_hide: 3, hyn_fat: 3, bsx_shourou: 3 }, rep: 2, spareRep: 3, down: 0.7, up: 1.3, upDays: 4, goods: ['hyn_hide', 'hyn_fat', 'hyn_seal', 'hide', 'dh_pelt', 'bsx_shourou'] };
 const bsxSealDir = (ev) => (bsxF('dir') !== undefined ? bsxF('dir') : Math.floor(wr('bsx:seal', ev.start, 0) * 4));
 function bsxSealHunt(dir) {
   const e = bsxEvOn('bsx_seal'); if (!e) return '「獸下水了。明年吧。」';

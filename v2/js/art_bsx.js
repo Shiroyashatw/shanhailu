@@ -9,6 +9,7 @@ Object.assign(GC, { [G.BSX_DFLOOR]: '#3a4652', [G.BSX_DPATH]: '#2c343c', [G.BSX_
 Object.assign(O, { BSX_CRACK: 6000, BSX_FROZE: 6001, BSX_PILLAR: 6002, BSX_WALL: 6003, BSX_UP: 6004, BSX_DN: 6005, BSX_RHOLE: 6006, BSX_LAMPST: 6007, BSX_BONES: 6008, BSX_ZALTAR: 6009,
   BSX_RANK: 6010, BSX_FLAG: 6011, BSX_DRUM: 6012, BSX_STONE: 6013, BSX_FIRE: 6014, BSX_LOG: 6015, BSX_LAMPS: 6016, BSX_SCALE: 6017, BSX_CROWD: 6018,
   BSX_BREACH: 6019, BSX_RECRUIT: 6020, BSX_QUEUE: 6021, BSX_CONVOY: 6022, BSX_HOARD: 6023, BSX_SEAL: 6024, BSX_BOARD: 6025, BSX_MEET: 6026, BSX_SUPPLY: 6027 });
+Object.assign(O, { BSX_STOVE: 6600, GN_BSX_JIU: 6601, GN_BSX_MEI: 6602, GN_BSX_RONG: 6603 });   // 第 36 批 VA：灶、三種採集點
 (function () {
   const d = (id, n, b, l, t, mini) => { ODEF[id] = { n, b: !!b, s: false, l: l || 0, t: t || '' }; if (mini) ODEF[id].mini = mini; };
   d(O.BSX_CRACK, '冰牆裂隙', 1, 0, '', '#0e1820'); d(O.BSX_FROZE, '冰裡封著的東西', 1, 0, '', '#9cc4d4'); d(O.BSX_PILLAR, '冰柱', 1, 0, '一根從地上長到頂的冰柱，滑溜溜的。', '#cfeaf4');
@@ -23,6 +24,7 @@ Object.assign(O, { BSX_CRACK: 6000, BSX_FROZE: 6001, BSX_PILLAR: 6002, BSX_WALL:
   d(O.BSX_QUEUE, '排隊領糧的人', 1, 0, '一個挨一個，手裡捏著糧牌，沒人說話。', '#4a5a6a'); d(O.BSX_CONVOY, '陷住的糧隊', 1, 0, '', '#6a5a4a');
   d(O.BSX_HOARD, '一堆糧袋', 1, 0, '', '#8a7a5a'); d(O.BSX_SEAL, '海獸', 1, 0, '', '#5a5a5e'); d(O.BSX_BOARD, '釘上的門板', 1, 0, '店門口橫釘了兩塊木板：鬧過事，暫不開門。', '#6a5040');
   d(O.BSX_MEET, '路上碰到的', 1, 0, '', '#e8c080'); d(O.BSX_SUPPLY, '送上牆的箭油', 1, 0, '', '#6a5a3a');
+  d(O.BSX_STOVE, '灶', 1, 3, '', '#8a4a32'); d(O.GN_BSX_JIU, '山韭', 1); d(O.GN_BSX_MEI, '寒莓', 1); d(O.GN_BSX_RONG, '枯樺', 1);
 })();
 
 /* ---------- 地城的地與牆（畫進底圖） ---------- */
@@ -177,6 +179,33 @@ function buildBsxSprites() {
     else { R(g, OUT, 2, 9, 12, 6); R(g, '#c8c8cc', 3, 10, 10, 4); R(g, '#5a5a62', 3, 10, 5, 2); R(g, OUT, 11, 6, 5, 5); R(g, '#d8d8dc', 12, 7, 3, 3); R(g, '#0a0a0c', 14, 8, 1, 1); R(g, '#c83a2a', 10, 11, 2, 1); R(g, OUT, 3 + f, 14, 2, 3); R(g, OUT, 10 - f, 14, 2, 3); }
   });
   defObj(O.BSX_SUPPLY, 16, 16, 1, 1, (g) => { sh(g, 0, 14, 16); R(g, OUT, 1, 6, 8, 9); R(g, '#7a5a3a', 2, 7, 6, 7); for (let i = 0; i < 4; i++) R(g, '#c8c8d0', 3 + i, 2, 1, 6); R(g, OUT, 9, 5, 6, 10); R(g, '#3a3a30', 10, 6, 4, 8); R(g, '#c8a840', 10, 8, 4, 1); });
+  // 第 36 批 VA：灶（磚砌，灶口的火，頂上一口鐵鍋冒白氣）
+  defObj(O.BSX_STOVE, 16, 20, 1, 2, (g, v, f) => {
+    sh(g, 0, 18, 16); R(g, OUT, 0, 6, 16, 13); R(g, '#8a4a32', 1, 7, 14, 11); for (let y = 9; y < 18; y += 3) R(g, '#6a3a26', 1, y, 14, 1);
+    R(g, OUT, 4, 12, 8, 6); R(g, '#1a0e08', 5, 13, 6, 5); flame(g, 6, 17, f, 0);
+    R(g, OUT, 2, 3, 12, 5); R(g, '#3a3a40', 3, 4, 10, 3); R(g, '#5a5a62', 3, 4, 10, 1); R(g, 'rgba(236,240,244,.7)', 5 + f, 0, 2, 3); R(g, 'rgba(236,240,244,.5)', 9 - f, 1, 2, 2);
+  });
+  // 山韭：雪裡冒出一叢細綠葉；採過剩一個雪窩
+  defObj(O.GN_BSX_JIU, 16, 16, 2, 1, (g, v) => {
+    sh(g, 3, 13, 10); R(g, '#f2f6f8', 3, 12, 10, 2); R(g, '#c8d4dc', 4, 13, 8, 1);
+    if (v) { R(g, '#8a9aa4', 6, 12, 4, 1); return; }
+    for (const [x, h] of [[5, 7], [7, 9], [8, 6], [10, 8], [11, 5]]) { R(g, OUT, x - 1, 12 - h, 3, h + 1); R(g, '#5a9a3a', x, 12 - h, 1, h); }
+    R(g, '#8ac85a', 7, 4, 1, 2); R(g, '#f0ece0', 6, 11, 5, 1);
+  });
+  // 寒莓：雪上一叢矮灌木掛紅果；採過只剩枝
+  defObj(O.GN_BSX_MEI, 16, 16, 2, 1, (g, v) => {
+    sh(g, 2, 13, 12); blob(g, 8, 9, 6, 4, 6602, [OUT, '#2e4a34', '#3a6a44', '#5a8a5a']); R(g, '#eef4f8', 3, 6, 4, 1); R(g, '#eef4f8', 9, 5, 4, 1);
+    if (v) return;
+    for (const [x, y] of [[4, 9], [7, 8], [10, 10], [12, 8], [6, 11], [9, 6]]) { R(g, OUT, x - 1, y - 1, 3, 3); R(g, '#d8323a', x, y, 1, 1); }
+  });
+  // 枯樺：白皮黑紋的樹樁，側面一顆黑疙瘩（樺樹茸）；採過只剩樹樁
+  defObj(O.GN_BSX_RONG, 16, 20, 2, 1, (g, v) => {
+    sh(g, 2, 18, 12); R(g, OUT, 4, 2, 8, 17); R(g, '#e8e4dc', 5, 3, 6, 15); R(g, '#c8c4bc', 9, 3, 2, 15);
+    for (const [x, y] of [[5, 5], [8, 8], [6, 12], [9, 15], [7, 3]]) R(g, '#2a2a2a', x, y, 2, 1);
+    R(g, OUT, 4, 1, 8, 2); R(g, '#b8b0a4', 5, 1, 6, 1);
+    if (v) return;
+    R(g, OUT, 10, 8, 5, 6); R(g, '#2a2420', 11, 9, 3, 4); R(g, '#c8902a', 12, 10, 1, 2);
+  });
 }
 { const BR0 = buildRoadSprites; buildRoadSprites = function () { BR0(); buildBsxSprites(); }; }
 
@@ -224,4 +253,20 @@ const BSX_ICON = {
   bsx_supply: [['................', '..I.I.I.........', '..I.I.I.........', '..ooooooo.......', '..oWoWoWo.......', '..oWoWoWo..ooo..', '..oWoWoWo.oJJJo.', '..oRRRRRo.oJjJo.', '..oWoWoWo.oJJJo.', '..oWoWoWo.oJJJo.', '..oWoWoWo.oJJJo.', '..oRRRRRo.oJJJo.', '..oWoWoWo..ooo..', '..ooooooo.......', '................', '................'], { I: '#c8c8d0', W: '#a87a54', R: '#8a2a22', J: '#6a5a3a', j: '#e8c060' }],
   bsx_tang: [['................', '.....w...w......', '......w...w.....', '.....w...w......', '................', '..oooooooooooo..', '..oSSSSSSSSSSo..', '..oSsSSSSSsSSo..', '...oSSSSSSSSo...', '...oBBBBBBBBo...', '....oBBBBBBo....', '.....oooooo.....', '................', '................', '................', '................'], { S: '#c89a5a', s: '#e8c88a', B: '#7a5a3a', w: '#e8eef2' }]
 };
+// 第 36 批 VA：北山的魚、肉、草木與菜
+Object.assign(BSX_ICON, {
+  bsx_hua: [['................', '................', '................', '................', '..........ooo...', '.oo....oooRRRo..', 'oRRoooRRRRRRRRo.', '.oRRRRRRRRRRkRRo', '.oSSSSSSSSSSSSSo', 'oSSoooSSSSSSSSo.', '.oo...oooSSSoo..', '.........ooo....', '................', '................', '................', '................'], { R: '#c8462e', S: '#c8b89a', k: '#0d0c0a' }],
+  bsx_xi: [['................', '....o.o.o.o.....', '...oFoFoFoFo....', '...oFFFFFFFFo...', 'oo.oBBBBBBBBBo..', 'oBooBBBBBBBBBBo.', 'oBBBBbBBbBBBkBBo', 'oBooBBBBBBBBBBo.', 'oo.oBBBBBBBBBo..', '...oFFFFFFFFo...', '...oFoFoFoFo....', '....o.o.o.o.....', '................', '................', '................', '................'], { F: '#9ac0e0', B: '#5a7a9a', b: '#3a5a7a', k: '#0d0c0a' }],
+  bsx_yi: [['................', '................', '..........o.o...', '.........oEoEo..', '.oo.....oHHHHHo.', 'oSSoooooHHkHHHo.', '.oSSSSSSSHHHHHHo', '.oSSsSSsSHHHHNNo', 'oSSoooooHHHHHHo.', '.oo.....oHHHHo..', '.........oooo...', '................', '................', '................', '................', '................'], { S: '#7a8a96', s: '#5a6a76', H: '#a88a62', E: '#6a4a32', N: '#2a1a10', k: '#0d0c0a' }],
+  bsx_langrou: [['................', '................', '.....oooooo.....', '...ooMMMMMMoo...', '..oMMMmMMMMMMo..', '.oMMMMMMMmMMMMo.', '.oMmMMMMMMMMMWo.', 'oMMMMMMmMMMMWWo.', 'oMMMMMMMMMMMWWoo', '.oMMmMMMMMMWWoWo', '..oMMMMMMMWWo.oo', '...ooMMMMWWo....', '.....oooooo.....', '................', '................', '................'], { M: '#9a4a42', m: '#7a3a34', W: '#e8e0d0' }],
+  bsx_zhurou: [['................', '................', '................', '..oooooooooooo..', '.oWWWWWWWWWWWWo.', '.oWWWwWWWWWwWWo.', '.oMMMMMMMMMMMMo.', '.oMMmMMMMMmMMMo.', '.oWWWWWWWWWWWWo.', '.oMMMMMMmMMMMMo.', '.oMmMMMMMMMMMMo.', '..oooooooooooo..', '................', '................', '................', '................'], { M: '#b85a4a', m: '#8a3a30', W: '#f0e8d8', w: '#d8ccb8' }],
+  bsx_shourou: [['................', '................', '................', '....oooooooo....', '..ooGGGGGGGGoo..', '.oGGRRRRRRRRGGo.', 'oGRRRrRRRRRRRRGo', 'oGRRRRRRRrRRRRGo', 'oGRRrRRRRRRRRRGo', 'oGRRRRRRRRRrRRGo', '.oGRRRRRRRRRRGo.', '..ooGGGGGGGGoo..', '....oooooooo....', '................', '................', '................'], { G: '#5a5a5e', R: '#8a2a2a', r: '#6a1a1e' }],
+  bsx_jiucai: [['................', '....o..o..o.....', '...oGo.oGooGo...', '...oGooGGoGo....', '....oGoGoGGo....', '....oGGGGGo.....', '.....oGGGGo.....', '.....oGgGGo.....', '.....ogGgGo.....', '.....oRRRRo.....', '.....oGgGgo.....', '.....oWWWWo.....', '.....oWWWWo.....', '......oWWo......', '......o..o......', '................'], { G: '#5a9a3a', g: '#3a7a2a', R: '#c84a3a', W: '#f0ece0' }],
+  bsx_mei: [['................', '................', '.......oo.......', '......oLLo......', '.....oLLo.......', '...ooo.ooo......', '..oRRro.oRRo....', '..oRwRoooRwRo...', '..oRRRooRRRRo...', '...oooRRwRRoo...', '.....oRRRRRo....', '......ooooo.....', '....WWWWWWWW....', '................', '................', '................'], { R: '#d8323a', r: '#a82028', w: '#ffd8d8', L: '#3a7a4a', W: '#e8f0f4' }],
+  bsx_rong: [['................', '..oooooooooo....', '..oWWWWWWWWo....', '..oWkWWWWkWo....', '..oWWWWWWWWoo...', '..oWWoooooKKo...', '..oWoKKKKKKKKo..', '..oWoKkKKYKKKKo.', '..oWoKKKKKKkKKo.', '..oWoKKYKKKKKo..', '..oWWoKKKKKKo...', '..oWWWooooooo...', '..oWkWWWWkWo....', '..oWWWWWWWWo....', '..oooooooooo....', '................'], { W: '#e8e4dc', k: '#3a3a3a', K: '#2a2420', Y: '#c8902a' }],
+  r_bsx_heluo: [['................', '....w...w.......', '.....w...w......', '....w...w.......', '................', '.oooooooooooooo.', '.oSSSSSSSSSSSSo.', '.oSRRSSgSSRRSSo.', '..oSSSgSSSSSSo..', '..oBBBBBBBBBBo..', '...oBbBBBBBbo...', '....oBBBBBBo....', '.....oooooo.....', '................', '................', '................'], { S: '#f0ece0', R: '#dc6350', g: '#5fa04a', B: '#5a6a7a', b: '#8a9aaa', w: '#e8eef2' }],
+  r_bsx_langdun: [['................', '.....w..w.......', '......w..w......', '.....w..w.......', '..oooooooooooo..', '.oBBMMgBBMMgBBo.', '.oBMMBBgMMBBBBo.', 'ooJJJJJJJJJJJJoo', 'oJJjJJJJJJJJjJJo', '.oJJJJJJJJJJJJo.', '.oJJJJJJJJJJJJo.', '..oJJJJJJJJJJo..', '...oooooooooo...', '................', '................', '................'], { B: '#8a5a32', M: '#6a3020', g: '#5fa04a', J: '#7a5a44', j: '#a07a5a', w: '#e8eef2' }],
+  r_bsx_yusheng: [['................', '................', '................', '................', '................', '...oooooooooo...', '..oPPPPPPPPPPo..', '.oPpWpWpWpWPPPo.', 'oPPWpWpWpWpPYYPo', 'oPPpWpWpWpWPYYPo', '.oPPPPPPPPPPPPo.', '..oooooooooooo..', '................', '................', '................', '................'], { P: '#c8d4dc', p: '#f0b8a8', W: '#f8f0ec', Y: '#f0e0a0' }],
+  r_bsx_meizhou: [['................', '....w...w.......', '.....w...w......', '....w...w.......', '................', '.oooooooooooooo.', '.oCCCCCCCCCCCCo.', '.oCRCCCRCCCRCCo.', '..oCCRCCCCRCCo..', '..oBBBBBBBBBBo..', '...oBBBBBBBBo...', '....oBBBBBBo....', '.....oooooo.....', '................', '................', '................'], { C: '#c8a878', R: '#d8323a', B: '#6a5a4a', w: '#e8eef2' }]
+});
 for (const id in BSX_ICON) ICON_FIX[id] = () => fixPX(BSX_ICON[id][0].map(r => r.slice(0, 16)), Object.assign({ o: '#0d0c0a' }, BSX_ICON[id][1]));
