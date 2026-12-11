@@ -27,7 +27,7 @@ const path = require('path');
         const nb = DIRS.map(([dx, dy]) => K(x + dx, y + dy));
         if (nb.some(n => before.has(n)) && !nb.some(n => after.has(n))) out.cut.push(`${B.id} 摸不到 ${ODEF[OB[k]].n} ${x},${y}`);
       }
-      for (const d of Object.values(DEF)) for (const q of d && d.pos ? [d.pos, d.bed, ...(d.sched || []).map(s => [s[1], s[2]])] : []) if (q && mine.has(K(q[0], q[1]))) out.cut.push(`${B.id} 壓到 ${d.n} 的站位`);
+      for (const d of Object.values(DEF)) for (const q of d && d.pos && (d.map || 'wild') === m ? [d.pos, d.bed, ...(d.sched || []).map(s => [s[1], s[2]])] : []) if (q && mine.has(K(q[0], q[1]))) out.cut.push(`${B.id} 壓到 ${d.n} 的站位`);
     }
     for (let k = 0; k < MW * MH; k++) if (OB[k] === O.FURNACE) { const id = BLD[ZN[k]] ? BLD[ZN[k]].id : ''; const want = /smith|forge/.test(id) ? 0 : /inn/.test(id) ? 1 : 2; if (OVAR[k] % 3 !== want) out.var.push(`${id} 爐 ${OVAR[k]}`); }
     return out;

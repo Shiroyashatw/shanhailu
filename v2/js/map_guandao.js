@@ -235,7 +235,7 @@ const gdNorth = (x) => x <= 37 ? 18 : 18 + Math.round(5 * vnoise(x / 7, 0, 701))
 const gdSouth = (x) => x <= 37 ? 60 : Math.round(65 + 4 * vnoise(x / 6, 0, 702) + Math.max(0, 9 - Math.abs(x - 56)) * .9);
 const gdRiver = (y) => 55.5 + (y < 33 || y > 46 ? 2 * Math.sin((y - 46) * .15) : 0);
 function buildGuandao() {
-  GR = new Uint8Array(MW * MH).fill(G.STEPPE); OB = new Uint16Array(MW * MH); ROAD = new Uint8Array(MW * MH); ZN = new Int8Array(MW * MH).fill(-1); BIN = new Int8Array(MW * MH).fill(-1);
+  GR = new Uint16Array(MW * MH).fill(G.STEPPE); OB = new Uint16Array(MW * MH); ROAD = new Uint8Array(MW * MH); ZN = new Int8Array(MW * MH).fill(-1); BIN = new Int8Array(MW * MH).fill(-1);
   const put = (x, y, o) => { if (inb(x, y)) OB[K(x, y)] = o; };
   const wide = (x, y, o) => { put(x, y, o); put(x + 1, y, O.WIDE); };
   const gset = (x, y, g) => { if (inb(x, y)) GR[K(x, y)] = g; };

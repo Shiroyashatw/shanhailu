@@ -38,7 +38,7 @@ FOE_SPR.xs_cub = FOE_SPR.wolf;
 FEST_PLACE.xishan = 'none';
 
 function buildXishan() {
-  GR = new Uint8Array(MW * MH).fill(G.DGRASS); OB = new Uint16Array(MW * MH); ROAD = new Uint8Array(MW * MH); ZN = new Int8Array(MW * MH).fill(-1); BIN = new Int8Array(MW * MH).fill(-1);
+  GR = new Uint16Array(MW * MH).fill(G.DGRASS); OB = new Uint16Array(MW * MH); ROAD = new Uint8Array(MW * MH); ZN = new Int8Array(MW * MH).fill(-1); BIN = new Int8Array(MW * MH).fill(-1);
   const put = (x, y, o) => { if (inb(x, y)) OB[K(x, y)] = o; };
   // 能走的：路兩旁四、五格，加上路北生火的空地
   const open = (x, y) => x >= 34 && x <= 78 && (Math.abs(y - XS_PY(x)) + (vnoise(x / 3, y / 3, 1137) - .5) * 2.4 < 4.6 || mdist({ x, y }, { x: XS_FIRE[0], y: XS_FIRE[1] }) <= 3);

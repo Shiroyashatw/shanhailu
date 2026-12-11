@@ -283,7 +283,7 @@ Object.assign(ODEF[O.KL_LITTER], { use(x, y, k) { const e = klWho('kl_medic'); i
 
 /* ---------- 生成 ---------- */
 function buildKunlun() {
-  GR = new Uint8Array(MW * MH).fill(G.KLSCREE); OB = new Uint16Array(MW * MH); ROAD = new Uint8Array(MW * MH); ZN = new Int8Array(MW * MH).fill(-1); BIN = new Int8Array(MW * MH).fill(-1);
+  GR = new Uint16Array(MW * MH).fill(G.KLSCREE); OB = new Uint16Array(MW * MH); ROAD = new Uint8Array(MW * MH); ZN = new Int8Array(MW * MH).fill(-1); BIN = new Int8Array(MW * MH).fill(-1);
   const put = (x, y, o, v) => { if (!inb(x, y)) return; const k = K(x, y); OB[k] = o; if (v !== undefined) OVAR[k] = v; };
   const rect = (x0, y0, x1, y1, fn) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (inb(x, y)) fn(x, y); };
   const sign = (x, y, t) => { put(x, y, O.SIGN); SIGNS[K(x, y)] = t; };

@@ -178,7 +178,7 @@ for (const d of ZX_NPCS) { DEF[d.id] = d; AFF_GIFT[d.id] = d.shop && SHOPS[d.sho
 
 /* ---------- 生成 ---------- */
 function buildZhenxi() {
-  GR = new Uint8Array(MW * MH).fill(G.STEPPE); OB = new Uint16Array(MW * MH); ROAD = new Uint8Array(MW * MH); ZN = new Int8Array(MW * MH).fill(-1); BIN = new Int8Array(MW * MH).fill(-1);
+  GR = new Uint16Array(MW * MH).fill(G.STEPPE); OB = new Uint16Array(MW * MH); ROAD = new Uint8Array(MW * MH); ZN = new Int8Array(MW * MH).fill(-1); BIN = new Int8Array(MW * MH).fill(-1);
   const put = (x, y, o, v) => { if (!inb(x, y)) return; OB[K(x, y)] = o; if (v !== undefined) OVAR[K(x, y)] = v; };
   const wide = (x, y, o, w, h, v) => { for (let dy = 0; dy < (h || 1); dy++) for (let dx = 0; dx < (w || 2); dx++) put(x + dx, y - dy, O.WIDE); put(x, y, o, v); };
   const gset = (x, y, g) => { if (inb(x, y)) GR[K(x, y)] = g; };

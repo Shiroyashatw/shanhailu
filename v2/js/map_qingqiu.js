@@ -344,7 +344,7 @@ Object.assign(ODEF[O.QK_PASSGATE], { use() { UI.info('南口關', '兩根門柱�
 
 /* ---------- 生成 ---------- */
 function buildQingqiu() {
-  GR = new Uint8Array(MW * MH).fill(G.QK_LEAF); OB = new Uint16Array(MW * MH); ROAD = new Uint8Array(MW * MH); ZN = new Int8Array(MW * MH).fill(-1); BIN = new Int8Array(MW * MH).fill(-1);
+  GR = new Uint16Array(MW * MH).fill(G.QK_LEAF); OB = new Uint16Array(MW * MH); ROAD = new Uint8Array(MW * MH); ZN = new Int8Array(MW * MH).fill(-1); BIN = new Int8Array(MW * MH).fill(-1);
   const put = (x, y, o, v) => { if (!inb(x, y)) return; OB[K(x, y)] = o; if (v !== undefined) OVAR[K(x, y)] = v; };
   const gset = (x, y, g) => { if (inb(x, y)) GR[K(x, y)] = g; };
   const rect = (x0, y0, x1, y1, fn) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (inb(x, y)) fn(x, y); };
