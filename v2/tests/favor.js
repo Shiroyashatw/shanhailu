@@ -61,7 +61,7 @@ const path = require('path');
     ok(calls.grace[1] === SHL_LORE.NPC.np_liu.greetFav.grace && calls.hate[1] === SHL_LORE.NPC.np_liu.greetFav.cold && calls.kin[1] === SHL_LORE.NPC.np_liu.greetFav.known, '店主沒照檔次換招呼');
     // 角色面板的狀態區
     S.favor.v = 20; charPanel(); out.row = panelEl.querySelector('.stats').textContent;
-    ok(out.row.includes('灰窯鎮熟面'), '角色面板沒寫地方好感'); closePanel();
+    ok(out.row.includes('灰窯鎮面熟'), '角色面板沒寫地方好感'); closePanel();
     // 檔次變化寫進訊息、存讀檔帶著
     fresh(); favorAdd(3, 'alms'); S.favor.v = 14; favorAdd(1, 'alms'); S.t += 1440; favorAdd(1, 'alms');
     out.log = S.log.slice(-3).map(x => x.t); ok(out.log.some(t => t.includes('當你是熟客')), '升檔沒寫訊息');

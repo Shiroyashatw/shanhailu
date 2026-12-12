@@ -29,7 +29,7 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
   });
   ok(r.g1 >= 1 && /好感 \+\d/.test(r.log1), '送禮的訊息寫好感加多少：' + r.log1);
   ok(r.g2 === 1 && /今天已經收過你的禮/.test(r.log2), '同一天第二份只算 +1、訊息說清楚：' + r.g2 + ' ' + r.log2);
-  ok(r.nx === '再 5 到點頭' && r.nx2 === '再 14 到老交情' && r.nx3 === '', '離下一階還差多少：' + [r.nx, r.nx2, r.nx3]);
+  ok(r.nx === '再 5 到認識' && r.nx2 === '再 14 到老交情' && r.nx3 === '', '離下一階還差多少：' + [r.nx, r.nx2, r.nx3]);
   // 灰窯客棧的柳三娘收進別張圖：去官道再看
   await p.evaluate(() => { gotoMap('guandao', 30, 40); const e = S.ents.find(e => e.k === 'npc' && DEF[e.def].n && !DEF[e.def].guard); talkLine(e); window._gd = e.def; closePanel(); });
   await p.keyboard.press('KeyC'); await p.waitForTimeout(100);

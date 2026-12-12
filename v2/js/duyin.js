@@ -156,7 +156,7 @@ function taxHead(g) {
 }
 
 /* ---------- 人：老葛的私鹽道、難民婦人的軍牌、關樓捐輸、鬼市洗貨（接在 panel_talk.js 的頭上按鈕） ---------- */
-Object.assign(HB, { yanlu: ['ui_rumor', '門路'], tag: ['dogtag', '軍牌'], dgive: ['ui_coin', '捐輸'] });
+Object.assign(HB, { yanlu: ['ui_rumor', '門路'], tag: ['dogtag', '軍牌'], dgive: ['ui_coin', '捐'] });
 const yanluFree = () => FV_ORDER.indexOf(favorTier('duyin')) >= FV_ORDER.indexOf('known');   // 熟面以上他自己說
 const refugeeQ = () => S.quests.find(q => q.id === 'b_refugee');
 { const to0 = talkOpts;
@@ -168,7 +168,7 @@ const refugeeQ = () => S.quests.find(q => q.id === 'b_refugee');
     const q = e.def === 'np_refugee' && refugeeQ();
     if (q && q.status === 'open') add.push({ act: 'tag', label: '問她的難處', extra: '丈夫的軍牌' });
     else if (q && q.status === 'active') add.push({ act: 'tag', label: '交還軍牌', extra: countItem('dogtag') ? `賞 ${questReward(q)} 兩` : '身上沒有軍牌（逃兵身上會有）', dis: !countItem('dogtag') });
-    if (e.def === 'np_ding') { const f = fvToday(fvState('duyin')); add.push({ act: 'dgive', label: '捐輸', extra: `10 兩・${townName('duyin')}好感${f.don < FV.DONATE.dayCap ? ' +1' : '（今天到頂了）'}`, dis: P.gold < 10 }); }
+    if (e.def === 'np_ding') { const f = fvToday(fvState('duyin')); add.push({ act: 'dgive', label: '捐', extra: `10 兩・${townName('duyin')}人緣${f.don < FV.DONATE.dayCap ? ' +1' : '（今天到頂了）'}`, dis: P.gold < 10 }); }
     o.splice(i < 0 ? o.length : i, 0, ...add); return o;
   };
 }

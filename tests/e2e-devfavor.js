@@ -82,7 +82,7 @@ const ev = (page, body) => page.evaluate('(() => {' + PRE + body + '})()');
     G.setOverlay('journal'); G.setJournalTab('favor'); K.emit();
     r.rows = document.querySelectorAll('details[data-testid^=fav-]').length; r.tiers = Array.from(document.querySelectorAll('[data-testid^=fav-tier-]')).map((e) => e.textContent);
     return r;`);
-  check('[驗收 1] 新局 10 個地方都是 0、生面；記事「地方」頁列出 10 行', a1.places === 10 && a1.all0 && a1.rows === 10 + a1.rg + a1.wild && a1.tiers.every((t) => t.indexOf('生面') === 0), a1);
+  check('[驗收 1] 新局 10 個地方都是 0、生面；記事「地方」頁列出 10 行', a1.places === 10 && a1.all0 && a1.rows === 10 + a1.rg + a1.wild && a1.tiers.every((t) => t.indexOf('陌生') === 0), a1);
   await shot(page, 'devfavor-01-journal-start.png');
   await ev(page, `G.setOverlay(null); K.emit(); return 1;`);
 

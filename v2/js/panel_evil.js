@@ -61,7 +61,7 @@ TIPS.evil = () => {
   const E = evS(), id = E.in, h = Object.keys(E.host).find(k => E.host[k] > 0);
   if (id) return { t: `${EVIL[id].n}・${EVIL[id].ranks[E.rank]}`, what: `門功 ${E.merit}。按 J 看「門派」頁。`, now: countItem(EVIL[id].mark.item) ? `身上帶著${EVIL[id].mark.n}：進城會被盤查、正派的門不讓進。` : '', fix: `目擊者 ${E.wit.length} 人。` };
   if (h) return { t: `${EVIL[h].n}追殺`, what: `敵意 ${E.host[h]}。每天第一次出城，可能遇上${EVIL[h].hunt.title}。`, fix: `回窩裡賠 ${evPayCost(h)} 兩了結。` };
-  return { t: '身分曝光', what: Object.keys(E.outed).map(t => TW_NAME[t] || t).join('、') + '的人知道你是道上的人：好感 −10、正派的門不讓進。', fix: '脫離門派後，到鴉巢或渡陰關募兵處交帳。' };
+  return { t: '身分曝光', what: Object.keys(E.outed).map(t => TW_NAME[t] || t).join('、') + '的人知道你是道上的人：人緣 −10、正派的門不讓進。', fix: '脫離門派後，到鴉巢或渡陰關募兵處交帳。' };
 };
 
 /* ---------- 說明頁 ---------- */
@@ -71,7 +71,7 @@ TIPS.evil = () => {
     ['入夥', `找到當家的（窩在南邊小路西側的刺叢裡），先接投名狀：${Q.oath.days} 天內劫一趟過路的，再交 ${Q.oath.give.silver} 兩或 ${Q.oath.give.marked} 件贓物`],
     ['三階', `${Q.ranks.join(' → ')}：門功 ${Q.merit[1]} 加守卡上評一次升${Q.ranks[1]}（發寨旗）；門功 ${Q.merit[2]}、入夥滿 ${Q.days[2]} 天、探過一次巡邏升${Q.ranks[2]}。善名以上升不了最後一階`],
     ['差事', '當家的頭上每天一件：守卡、劫道、銷贓、探巡邏；小頭目多收刀，當家多劫鏢。交差加門功，逾期扣 1。小頭目以上，對野外的人「下手」多一個喚獸哨（三天一次）'],
-    ['被認出來', `身上帶寨旗進城，城門的差役可能攔下盤查（認了記通匪 +${EVD.MARK_GATE.banditKin}）；入夥後幹壞事被看見，看見的人記著你（最多 ${EVD.WITNESS.cap} 人、${EVD.WITNESS.keep} 天），人在他的鎮上時每天 ${EVD.WITNESS.p * 100}% 去告發。身分曝光：那鎮好感 ${EVD.OUTED.favor}，藥鋪、窯神廟、破曉營的帳不讓進`],
+    ['被認出來', `身上帶寨旗進城，城門的差役可能攔下盤查（認了記通匪 +${EVD.MARK_GATE.banditKin}）；入夥後幹壞事被看見，看見的人記著你（最多 ${EVD.WITNESS.cap} 人、${EVD.WITNESS.keep} 天），人在他的鎮上時每天 ${EVD.WITNESS.p * 100}% 去告發。身分曝光：那鎮人緣 ${EVD.OUTED.favor}，藥鋪、窯神廟、破曉營的帳不讓進`],
     ['叛寨', `隨時能走，但不能再回來。寨裡記仇（敵意 ${Q.hunt.start}，寨旗沒交回再 +${Q.hunt.noFlag}），出城可能遇上追兵；回窩裡賠錢（敵意 × ${Q.hunt.pay} 兩）了結。脫離後到鴉巢或渡陰關募兵處交帳，曝光就解除`],
     ['清剿', '入夥的人不能接清匪的委託。端了路障（拒馬翻倒、五天沒人守）或斷路幫窩，匪勢下降，寨裡也記你一筆']])]);
   return p;

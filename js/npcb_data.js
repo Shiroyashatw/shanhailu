@@ -49,7 +49,7 @@
   D.REL_STR = {
     tab: '人情簿',
     head: '認得你的人：熟識看他跟你多熟，人情是他欠你幾份（負的是你欠他），仇是他恨你多深。只在「他本人」那裡有效。',
-    tier: { none: '生人', nod: '點頭', known: '熟人', old: '老交情' },
+    tier: { none: '生人', nod: '認識', known: '熟人', old: '老交情' },
     chou: { rift: '嫌隙', feud: '結怨', blood: '血仇' },
     mark: { known: '熟', old: '老', rift: '嫌', feud: '怨', blood: '仇' },
     k: { fam: '熟識', qing: '人情', chou: '仇' },

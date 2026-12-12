@@ -106,7 +106,7 @@
       find: [330, 330],
       ev: { id: 'extort', shop: 'yj15_0', name: '有人勒索藥農', x: 760, y: 110, ic: 'bandit', label: '勒索',
         text: '兩個生面孔堵在藥農棚前，一個翻簍子，一個伸手要錢。',
-        opts: { fight: ['趕走', '入戰・劫匪 ×2'], talk: ['調停', '說服檢定・成了付 {fee} 兩了事'], join: ['跟著分一份', '拿 {n} 兩・藥農好感 −8・算一件惡事'] },
+        opts: { fight: ['趕走', '入戰・劫匪 ×2'], talk: ['調停', '說服檢定・成了付 {fee} 兩了事'], join: ['跟著分一份', '拿 {n} 兩・藥農人緣 −8・算一件惡事'] },
         talkOk: '你幫著說了幾句，塞了 {fee} 兩，兩人罵罵咧咧地走了。', talkFail: '他們不買你的帳。', talkPoor: '銀兩不足。',
         joinDone: '你跟著翻了兩個簍子，分到 {n} 兩。藥農看你的眼神變了。',
         heard: '有人在青霧藥林勒索藥農', gone: '勒索藥農的人走了。', bad: '藥農被勒索過，這幾天不給好價（本地貨 ×{m}）', badTag: '不給好價' },
@@ -207,7 +207,7 @@
     findPt: '找', findTip: '委託：{title}', findOk: '你翻了一陣，找到了。', findNo: '找了一個小時，沒找到。', findDone: '委託「{title}」辦好了，回{shop}交付。',
     guardCome: '天快亮的時候，{loc}外面有東西撲過來！', guardDone: '守住了。委託「{title}」辦好了，回{shop}交付。',
     flagGone: '主打結束了，委託「{title}」作廢。',
-    mark: '有單', markTip: '新的本地委託：{list}', journal: '{shop}：{call}{fresh}', fresh: '・有新單', incense: '討一炷香', incenseNote: '熟面：每天一炷', incenseGot: '祠婆從供桌下摸出一炷香給你。',
+    mark: '有單', markTip: '新的本地委託：{list}', journal: '{shop}：{call}{fresh}', fresh: '・有新單', incense: '討一炷香', incenseNote: '面熟：每天一炷', incenseGot: '祠婆從供桌下摸出一炷香給你。',
   };
   STR.ev = { title: '{loc}・{name}', leave: '先不管', leaveNote: '這件事會留著', left: '你沒插手。', gone: '這件事已經過去了。', pt: '{label}', tip: '本地事件：{name}',
     gate: '路口有卡', gateText: '斷路幫的人還在岔口收錢：「買路錢 {fee} 兩。」', gpay: '繳錢', gpayNote: '{fee} 兩・今天不再攔你', gforce: '硬闖', gforceNote: '入戰・劫匪 ×2', gback: '回頭', gbackNote: '不進岔口', poor: '銀兩不足。', paid: '繳了 {fee} 兩，橫木抬了起來。',

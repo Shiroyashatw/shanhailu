@@ -10,7 +10,7 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 .npc-row small { color: var(--muted); margin-right: 8px; font-variant-numeric: tabular-nums; }
 .npc-h { font: 700 14px var(--f-story); margin: 6px 0 4px; color: var(--accent); }
 </style>`);
-const NPC_TABS = [{ id: 'chron', name: '世間誌' }, { id: 'rumor', name: '傳聞' }];
+const NPC_TABS = [{ id: 'chron', name: '人事' }, { id: 'rumor', name: '傳聞' }];
 // 世間誌：鎮上各職位現在是誰（出缺、代理、新任）＋近事
 function chronTabHTML() {
   const N = S.npc, seatsOf = (town) => SEAT_DEFS.filter(d => !SEAT[d.id].kid && SEAT[d.id].town === town).map(d => {
