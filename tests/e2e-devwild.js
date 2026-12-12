@@ -595,7 +595,7 @@ const ui = (page, body) => ev(page, body + '; K.commit(); return true;');
   const q3 = await ev(page, qMarks);
   check('[c-驗收 15] 去過岔口那一輪：不亮；換了新的一輪：岔口亮「有單」，移上去看得到哪幾間（黑攤、小祠）；沒去過的地點（腐骨沼…）不亮', q0 === '' && /^chakou:新的本地委託：/.test(q1) && /岔口黑攤/.test(q1) && /岔口小祠/.test(q1) && !/fuzhao|qingwu|kugu/.test(q1) && qt && qt.shown && /岔口黑攤/.test(qt.txt), { q0, q1, qt });
   check('[c-驗收 15] 進黑攤看過：剩小祠；兩間都看過：滅', /^chakou:新的本地委託：岔口小祠$/.test(q2) && q3 === '', { q2, q3 });
-  check('[c-驗收 15] 風物冊：每間分店一行，寫好感的稱呼和有沒有新單', jq.every((t) => t && /生面・客官/.test(t)) && jq.every((t) => /有新單/.test(t)), jq);
+  check('[c-驗收 15] 風物冊：每間分店一行，寫好感的稱呼和有沒有新單', jq.every((t) => t && /陌生・客官/.test(t)) && jq.every((t) => /有新單/.test(t)), jq);
 
   // ================= c-驗收 17：讀檔重算 =================
   const BRD = `return Object.keys(WL.SHOPS).map((b) => b + '=' + WL.board(b).map((x) => x.key + ':' + x.title + ':' + x.pay + ':' + x.gift.join('/')).join('/')).join('\\n');`;
