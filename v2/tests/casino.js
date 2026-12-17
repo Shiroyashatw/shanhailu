@@ -86,7 +86,7 @@ delete global.window;
   const r3 = await p.evaluate(() => {
     const fail = [], out = {}, ok = (c, m) => { if (!c) fail.push(m); }, c = casX();
     closePanel(); window.CAS_ANIM = false; P.x = 10; P.y = 63; interactObj(10, 62);
-    ok(PANEL && PANEL.draw === slotDraw, '撞搖錢匣沒開面板');
+    ok(PANEL && PANEL.boxi && PANEL.boxi.g === 'slot', '撞搖錢匣沒開面板');   // 第 39 批 9A：搖錢匣改走博戲的共用面板（boxi.js）
     let g0 = P.gold; window.CAS_REELS = [['dijiang', 'dijiang', 'dijiang']]; const a = slotPull();
     ok(a && a.ret === 80 && P.gold === g0 + 79, '三帝江不是 80 ' + JSON.stringify(a));
     c.pot = 333.4; g0 = P.gold; window.CAS_REELS = [['fei', 'fei', 'fei']]; const j = slotPull();
@@ -104,7 +104,7 @@ delete global.window;
     ok(!off.length, '搖錢匣出圖的比例跟輪帶不合 ' + off.join('、'));
     return { fail, out };
   });
-  await p.evaluate(() => { closePanel(); window.CAS_ANIM = true; casPanelSlot(1); window.CAS_REELS = [['xuangui', 'xuangui', 'xuangui']]; slotGo(); });
+  await p.evaluate(() => { closePanel(); window.CAS_ANIM = true; casPanelSlot(1); window.CAS_REELS = [['xuangui', 'xuangui', 'xuangui']]; PANEL.on.go(); renderPanel(); });
   await p.waitForTimeout(1100); await shot('搖錢匣轉動中');
   await p.waitForTimeout(1400); await shot('搖錢匣中獎');
   // 4. 突查那一夜：客人散、門閂上；人在裡面推得開門出去
