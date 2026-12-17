@@ -285,12 +285,12 @@ function lighting(now, pp) {
     lg.globalCompositeOperation = 'destination-out';
     const hole = (cx, cy, r) => { const gr = lg.createRadialGradient(cx, cy, 0, cx, cy, r); gr.addColorStop(0, 'rgba(0,0,0,.92)'); gr.addColorStop(.55, 'rgba(0,0,0,.5)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); lg.fillStyle = gr; lg.fillRect(cx - r, cy - r, r * 2, r * 2); };
     const vis = [];
-    for (const L of LIGHTS) { const cx = L.x * 16 + 8 - camx, cy = L.y * 16 + (L.o === O.LAMP ? -8 : 4) - camy, r = L.r * 16 * (1 + Math.sin(now / 170 + L.x * 3) * .035); if (cx < -r || cy < -r || cx > VW + r || cy > VH + r) continue; hole(cx, cy, r); vis.push([cx, cy, r]); }
+    for (const L of LIGHTS) { const cx = L.x * 16 + 8 - camx, cy = L.y * 16 + (L.o === O.LAMP ? -8 : 4) - camy, r = L.r * 16 * (1 + Math.sin(now / 170 + L.x * 3) * .035); if (cx < -r || cy < -r || cx > VW + r || cy > VH + r) continue; hole(cx, cy, r); vis.push([cx, cy, r, L.c]); }   // L.c：燈自己的光色 'r,g,b'（勢力的燈，facdress.js）
     BLD.forEach((b, bi) => { if (!LIT[bi]) return; for (const w of b.wins) { const cx = w[0] * 16 + 8 - camx, cy = w[1] * 16 + 10 - camy, r = 34; if (cx < -r || cy < -r || cx > VW + r || cy > VH + r) continue; hole(cx, cy, r); vis.push([cx, cy, r]); } });
     hole(pp[0] * 16 + 8 - camx, pp[1] * 16 + 6 - camy, (3.1 + lightVal()) * 16);   // 提燈、火把照得遠一點（dun.js）
     vg.drawImage(lightC, 0, 0);
     vg.globalCompositeOperation = 'lighter';
-    for (const [cx, cy, r] of vis) { const rr = r * .75, gr = vg.createRadialGradient(cx, cy, 0, cx, cy, rr); gr.addColorStop(0, `rgba(255,170,70,${.2 * a})`); gr.addColorStop(1, 'rgba(255,170,70,0)'); vg.fillStyle = gr; vg.fillRect(cx - rr, cy - rr, rr * 2, rr * 2); }
+    for (const [cx, cy, r, c] of vis) { const rr = r * .75, gr = vg.createRadialGradient(cx, cy, 0, cx, cy, rr), lc = c || '255,170,70'; gr.addColorStop(0, `rgba(${lc},${(c ? .34 : .2) * a})`); gr.addColorStop(1, `rgba(${lc},0)`); vg.fillStyle = gr; vg.fillRect(cx - rr, cy - rr, rr * 2, rr * 2); }
     vg.globalCompositeOperation = 'source-over';
   }
   if (hh >= 17.5 && hh < 20) R(vg, `rgba(255,120,50,${.11 * (1 - Math.abs(hh - 18.75) / 1.25)})`, 0, 0, VW, VH);
