@@ -87,7 +87,7 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
 
     // 7. 護送祝火：送到祝火台、送基山村半路滅、帶出圖滅
     at(9); S.rep.yanzhu = 0; S.yzu.escD = -1; S.yzu.esc = null;
-    { const s = near('yzu_sihuo'); ok(talkOpts(s, 0).some(o => o.act === 'yzu_esc' && !o.dis), '司火沒有護送的按鈕');
+    { const s = near('yzu_sihuo'); ok(talkOpts(s, 0).some(o => o.act === 'yzu_esc' && o.dis && /差事牌/.test(o.extra)), '司火的護送沒改到差事牌');   // 第 39 批 9K：護送祝火改掛到大殿前的差事牌（舊的做法還留著給做到一半的）
       yzuEscStart('tai'); ok(S.yzu.esc && countItem('yzu_ember') === 1, '沒拿到火種');
       ok(talkOpts(s, 0).some(o => o.act === 'yzu_esc' && o.dis), '火種在手上還能再領');
       P.x = 64; P.y = 52; at(9, 'rain'); for (let i = 0; i < 5; i++) yanzhouTick({}); const f1 = S.yzu.esc.f; ok(f1 < 100, '灰雨裡火沒變小');

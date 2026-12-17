@@ -133,6 +133,7 @@ function fqDaily() { if (!S || !S.quests) return; fqS(); for (const q of fqAll()
 /* ---------- 地上的記號：到某處做事（at）、帶傷兵（lead） ---------- */
 function fqUse(q, go) {
   const T = FQ_T[q.fq], t = q.t; if (q.ok) return;
+  if (T.use) return T.use(q, go);   // 改掛的舊玩法：撞記號照舊玩法走（fach_*.js）
   if (T.kind === 'carry') {   // 送到某處的貨點
     if (countItem(t.item) < q.need) return log(`${ITEMS[t.item].n}少了，交不了。`, 'bad');
     takeItems(t.item, q.need); q.t.handed = 1; return fqDone(q, T.doneLine);
