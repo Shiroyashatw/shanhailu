@@ -359,7 +359,7 @@ const crWindTxt = (h) => (h.mud > 0 ? '風大拿手' : h.mud < 0 ? '怕風' : '�
 const crWindy = (d) => !!sw3Gale(crStart(d));
 function crField(d) { const r = rcRng(rcSeed(d, 11)), L = CR_B.map(h => h.i); for (let i = L.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [L[i], L[j]] = [L[j], L[i]]; } return L.slice(0, 6); }
 const CRO = new Map();
-function crOdds(d) {
+function cwOdds(d) {
   const key = d + (crWindy(d) ? 'w' : ''); if (CRO.has(key)) return CRO.get(key);
   const H = crField(d).map(i => CR_B[i]), wind = crWindy(d), r = rcRng(rcSeed(d, 12)), w = H.map(() => 0), pl = H.map(() => 0);
   for (let n = 0; n < RC_MC; n++) { const o = rcRun(H, wind, r).order; w[o[0]]++; pl[o[0]]++; pl[o[1]]++; }
@@ -388,7 +388,7 @@ function crResolve(d, quiet) {
   }
 }
 // 每一步：過了 17 點的那幾天照順序結算；很久沒來只補最近五天的名次
-function crSync() {
+function cwSync() {
   if (!S || !S.t) return; const R = beiS().crow, upto = S.t >= crStart(crDay()) ? crDay() : crDay() - 1;
   if (R.last < upto - 5) R.last = upto - 5;
   while (R.last < upto) { const d = ++R.last; crResolve(d, d < upto - 1); }
@@ -398,13 +398,13 @@ function crBet(j, t, bet) {
   if (w) { log(w, 'bad'); return false; }
   if (S.t >= crStart(d)) { log('今天的鴉飛過了，明天 12 點再來押。', 'bad'); return false; }
   if (!(bet >= 1 && bet <= 30)) return false;
-  const o = crOdds(d)[t][j]; P.gold = bxR2(P.gold - bet); beiS().crow.bets.push({ d, h: j, t, bet, o });
+  const o = cwOdds(d)[t][j]; P.gold = bxR2(P.gold - bet); beiS().crow.bets.push({ d, h: j, t, bet, o });
   log(`押了${CR_B[crField(d)[j]].n}${t === 'win' ? '獨贏' : '位置'} ${bet} 兩（中了拿回 ${bxR2(bet * o)} 兩）。`); save(); return true;
 }
 function crWatch() {
   const d = crDay(), wait = crStart(d) - S.t; if (wait < 0 || wait > BCR.watch) return false;
   crFlush(); BCRA.hold = d; BCRA.held = []; const g0 = P.gold; crResult(d);   // 先算好（測試塞的名次表在走時間時會被賽馬那邊拿走）
-  if (wait > 0) passTime(wait, { safe: 1 }); crSync(); if (S.over) { crFlush(); return false; }
+  if (wait > 0) passTime(wait, { safe: 1 }); cwSync(); if (S.over) { crFlush(); return false; }
   BCRA.pay = bxR2(P.gold - g0); P.gold = g0;
   const st = crResult(d), F = crField(d);
   Object.assign(BCRA, { mode: 'race', d, t0: performance.now(), done: !casAnimOn(), msg: `今天這一場：${st.order.slice(0, 3).map((j, i) => `${['頭一個', '二', '三'][i]}${CR_B[F[j]].n}`).join('、')}。` });
@@ -413,11 +413,11 @@ function crWatch() {
 }
 const crStatus = () => { const d = crDay(), w = crStart(d) - S.t; return w <= 0 ? '今天的鴉飛過了，明天 12 點再來押。' : `今天 ${BCR.at} 點放鴉，還有${w >= 60 ? ` ${Math.floor(w / 60)} 小時` : ''}${w % 60 ? ` ${w % 60} 分` : ''}${crWindy(d) ? '・峰上風大' : '・峰上風小'}。`; };
 function crPanel() {
-  crSync(); Object.assign(BCRA, { mode: 'card', msg: '', done: true });
+  cwSync(); Object.assign(BCRA, { mode: 'card', msg: '', done: true });
   casOpenPanel({
     cas: 1, boxi: { s: 'sw_crow', g: 'crow' }, draw: crDraw,
     render() {
-      const d = crDay(), busy = BCRA.mode === 'race' && !BCRA.done, dd = busy ? BCRA.d : d, F = crField(dd), od = crOdds(dd), R = beiS().crow, h = CR_B[F[BCRA.sel]];
+      const d = crDay(), busy = BCRA.mode === 'race' && !BCRA.done, dd = busy ? BCRA.d : d, F = crField(dd), od = cwOdds(dd), R = beiS().crow, h = CR_B[F[BCRA.sel]];
       const w = boxiWhy('sw_crow', 'crow', BCRA.bet), shut = S.t >= crStart(d), wait = crStart(d) - S.t, first = !bxS().seen.crow;
       const form = (i) => (R.form[i] || []).join(' ') || '沒飛過';
       const crows = cellsHTML(F.map((hi, j) => ({ ic: crIconURL(j), n: `${CR_BANDN[j]}帶・${CR_B[hi].n}`, tip: `近五場：${form(hi)}\n${crWindTxt(CR_B[hi])}`, act: 'sel', arg: j, sel: j === BCRA.sel, br: od[BCRA.type][j] })), 0);
@@ -529,7 +529,7 @@ boxiSite('zb_inn_sb', {
 { const T0 = boxiTick; boxiTick = function () {
   T0();
   beiCrew('zhenbei', JD_OPP.map(o => o.id), bxOpenAt(BX.S.zb_jiaodi));
-  crSync(); if (!(PANEL && PANEL.draw === crDraw)) crFlush();
+  cwSync(); if (!(PANEL && PANEL.draw === crDraw)) crFlush();
 }; }
 
 /* ---------- 告訴人哪裡有得玩：大地圖記號、鎮民多一句、角色面板的稱呼、說明頁 ---------- */

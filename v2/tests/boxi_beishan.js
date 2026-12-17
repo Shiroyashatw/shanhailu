@@ -19,7 +19,7 @@ const SHOT = (process.env.LOGDIR || '/tmp') + '/v2boxi'; fs.mkdirSync(SHOT, { re
   const sim = await p.evaluate(() => {
     const fail = [], out = {}, ok = (c, m) => { if (!c) fail.push(m); };
     S.seed = 20261217; CRO.clear(); window.SW3_GALE = false;
-    let bw = 0, rw = 0, rp = 0; for (let d = 0; bw < 10000; d++) { if (d % 3 === 0) window.SW3_GALE = !window.SW3_GALE; const o = crOdds(d), s0 = rcRun(crField(d).map(i => CR_B[i]), crWindy(d), rcRng(91000 + d)); bw += 6; rw += o.win[s0.order[0]]; rp += o.place[s0.order[0]] + o.place[s0.order[1]]; }
+    let bw = 0, rw = 0, rp = 0; for (let d = 0; bw < 10000; d++) { if (d % 3 === 0) window.SW3_GALE = !window.SW3_GALE; const o = cwOdds(d), s0 = rcRun(crField(d).map(i => CR_B[i]), crWindy(d), rcRng(91000 + d)); bw += 6; rw += o.win[s0.order[0]]; rp += o.place[s0.order[0]] + o.place[s0.order[1]]; }
     delete window.SW3_GALE; out.crow = [rw / bw, rp / bw];
     let r = rcRng(9101), ret = 0; for (let n = 0; n < 10000; n++) { window.BOXI_FIX = [[6 + Math.floor(r() * 12), 6 + Math.floor(r() * 12)]]; ret += BX.G.diaobi.play({ bet: 1 }).ret; } out.diaobi = ret / 10000; delete window.BOXI_FIX;
     for (const [n, v] of [['放鴉賽獨贏', out.crow[0]], ['放鴉賽位置', out.crow[1]], ['冰釣比大小', out.diaobi]]) ok(v >= 0.85 && v <= 0.95, `${n}一萬局回收 ${(v * 100).toFixed(2)}% 不在 85–95%`);
@@ -105,7 +105,7 @@ const SHOT = (process.env.LOGDIR || '/tmp') + '/v2boxi'; fs.mkdirSync(SHOT, { re
     S.t += 3 * 60; mapTick({}); ok(S.ents.some(e => e.def === 'sw3_crowman'), '記名次的人不在');
     out.hint = hintLine(objHint(K(...CR_AT))); ok(/押放鴉賽/.test(out.hint) && /17 點放鴉/.test(out.hint), '名次板提示列不對 ' + out.hint);
     ODEF[O.BEI_CROWB].use(); ok(PANEL && PANEL.draw === crDraw && /近五場/.test(panelEl.textContent) && /老嘎/.test(panelEl.textContent) && /峰上風/.test(panelEl.textContent), '面板上看不到近五場、老嘎的話、風');
-    const d = crDay(), od = crOdds(d), g0 = P.gold; ok(crBet(3, 'win', 10) && crBet(3, 'place', 5) && P.gold === g0 - 15, '押不上');
+    const d = crDay(), od = cwOdds(d), g0 = P.gold; ok(crBet(3, 'win', 10) && crBet(3, 'place', 5) && P.gold === g0 - 15, '押不上');
     window.BOXI_FIX = [[3, 1, 0, 2, 4, 5]]; const F = crField(d);
     ok(crWatch() && S.t === crStart(d), '等著看時間不對');
     const want = Math.round((10 * od.win[3] + 5 * od.place[3]) * 100) / 100; ok(Math.abs(P.gold - (g0 - 15 + want)) < 0.02, `中了沒照賠率領：${P.gold - g0 + 15}／${want}`);

@@ -216,6 +216,19 @@ hqInn('hy_inn_hq', { n: '老窯客棧', map: 'wild', at: [97, 16], pos: [97, 17]
 hqInn('dy_inn_hq', { n: '關下酒肆', map: 'guandao', at: [25, 25], pos: [25, 24], fx: 0, w: 3 });
 hqInn('zx_inn_hq', { n: '西城客棧', map: 'zhenxi', at: [60, 35], pos: [60, 36], fx: 0, w: 4 });
 hqInn('yz_tea_hq', { n: '官道驛站', map: 'guandao', at: [66, 37], pos: [66, 36], fx: 0, w: 1, hours: [17, 23] });
+// 別區的客店也划：各有一個本地酒客（桌子用店裡現成的）
+[
+  ['zb_inn_hq', '鎮北客店', 'zhenbei', [40, 45], [39, 45], { n: '皮貨客老韓', f: 2, q: 5, look: { head: 'hat', hair: '#3a3028', skin: 2, body: 'tunic', cloth: '#5a4a40', hat: '#7a6a58', pants: '#2a2622' },
+    lines: ['「北邊冷，不喝兩碗手都伸不直。」', '「哥倆好！哥倆好！」', '「今年的皮子好，雪下得早。」'], sec: '「那張白狐皮……是拿石灰水漂的。賣了三十兩。我到現在都繞著那家走。」' }],
+  ['zn_inn_hq', '鎮南客店', 'zhennan', [40, 39], [40, 38], { n: '鹽販阿滿', f: 4, q: 3, look: { head: 'kerchief', hair: '#2a2018', skin: 3, body: 'tunic', cloth: '#7a4a3a', pants: '#3a3028' },
+    lines: ['「南邊熱，酒要喝涼的。」', '「四季財！來不來？」', '「鹽這東西，走一趟山路重一趟。」'], sec: '「我那鹽……下雨天摻過沙。就那一回。那家的小孩後來見了我還喊叔。」' }],
+  ['zd_inn_hq', '鎮東客店', 'zhendong', [39, 49], [40, 49], { n: '船工老秦', f: 1, q: 4, look: { head: 'short', hair: '#6a6458', skin: 3, body: 'tunic', cloth: '#3a5a6a', pants: '#2a3038' },
+    lines: ['「船靠了岸，人才算活著回來。」', '「一點紅——」', '「海上不許喝，上了岸補回來。」'], sec: '「那回起大浪，我說是繩子自己斷的……是我砍的。不砍，一船人都得下去。貨主到今天還在找那根繩子。」' }],
+  ['zy_inn_hq', '招搖客店', 'zhaoyao', [55, 49], [55, 48], { n: '採藥的老桂', f: 5, q: 0, look: { head: 'beard', hair: '#8a8478', skin: 2, body: 'tunic', cloth: '#4a6a4a', pants: '#3a3a2a' },
+    lines: ['「山上下來，先喝一碗壓壓驚。」', '「五魁首！」', '「桂花開的時候，這店裡坐不下人。」'], sec: '「我說我在崖上見過祝餘草成片地長……沒有的事。我就是怕人家說我老了、爬不上去了。」' }],
+  ['hs_inn_hq', '船屋客棧', 'heishui', [41, 31], [40, 31], { n: '撐船的老莫', f: 0, q: 2, look: { head: 'hat', hair: '#2a2622', skin: 3, body: 'tunic', cloth: '#2a3a3a', hat: '#4a4a3a', pants: '#22282a' },
+    lines: ['「黑水渡的規矩：酒桌上的話，下了桌不算。」', '「寶拳！」', '「夜裡的船錢，比白天貴一倍。」'], sec: '「有一夜我載過一個人，到了對岸他沒給錢，我也沒敢要。……第二天盟裡的人來問，我說那夜沒出船。」' }]
+].forEach(([sid, n, map, at, pos, hq]) => hqInn(sid, { n, map, at, pos, put: false, hq }));
 hqInn('qq_hall_hq', { n: '聚義堂', map: 'qiongqi', at: [34, 20], put: false, who: 'qq3_l2',
   hq: { f: 3, q: 3, sec: '「三碗不倒……四碗倒。我、我其實兩碗就暈了。前頭那兩碗，是水。」' },
   why: () => !S.ents.some(e => e.def === 'qq3_l2' && !e.dead) ? '馬三碗不在。' : evIn() === 'qq' || sflTier('qiongqi') >= 1 ? '' : '這張桌子寨裡的人才上：入了夥，或是在寨裡混熟了。',
