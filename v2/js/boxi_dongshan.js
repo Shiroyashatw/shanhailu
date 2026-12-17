@@ -228,7 +228,8 @@ boxiSite('qg_gear', {
   n: '奇肱碼頭', map: 'qigong', at: GB_AT, games: ['gearslot'], hours: [8, 22], bet: [1, 3], cap: 0, big: 60,
   put: GB_AT.map(([x, y], i) => [x, y, O.BXD_GEAR, i]),
   npc: { id: 'qg_gbman', n: '肱阿條', role: '奇肱碼頭・替齒輪匣上弦的', job: 'trader', look: { head: 'wild', hair: '#6a4a2a', skin: 2, body: 'tunic', cloth: '#5a4a30', pants: '#3a3028' },
-    pos: [100, 46], fx: -1, lines: ['「一天上三回弦，匣子才轉得順。」', '「鎖一個輪再拉？行，注照付。」', '「四個飛車？我上弦二十年，見過兩回。」', '「孩子別碰，手會被齒輪咬。」'] }
+    pos: [100, 46], fx: -1, lines: ['「一天上三回弦，匣子才轉得順。」', '「鎖一個輪再拉？行，注照付。」', '「四個飛車？我上弦二十年，見過兩回。」', '「孩子別碰，手會被齒輪咬。」'],
+    warm: ['「你拉的時候別急，等它停穩再看。」', '「告訴你：剛上完弦那一刻鐘，輪子最老實。」'] }
 });
 Object.assign(ODEF[O.BXD_GEAR], { use: boxiUse, hint: boxiHint });
 
@@ -291,7 +292,8 @@ boxiSite('qg_fly', {
   n: '奇肱飛車場', map: 'qigong', at: [[32, 18]], games: ['feiche'], hours: [9, 16], bet: [1, 30], cap: 200, big: 80,
   put: [[32, 18, O.BXD_FLYB], [33, 18, O.WIDE]],
   npc: { id: 'qg_fcclerk', n: '肱算盤', role: '奇肱飛車場・押注的棚子', job: 'trader', look: { head: 'hat', hair: '#3a3028', skin: 2, body: 'robe', cloth: '#2a4a6a', trim: '#d9b45a', hat: '#2a2622' },
-    pos: [32, 19], fx: 0, lines: ['「看風袋。風袋直了，怕風的車就別押。」', '「押了就到看台上等，飛完當場算。」', '「雨大不飛，押的錢也不收。」'] },
+    pos: [32, 19], fx: 0, lines: ['「看風袋。風袋直了，怕風的車就別押。」', '「押了就到看台上等，飛完當場算。」', '「雨大不飛，押的錢也不收。」', '「帳我一筆一筆記，少一文你來找我。」'],
+    warm: ['「老主顧了。今天三號車換了新弦，你自己看。」', '「我自己不押。算盤打久了，知道誰賺。」'] },
   why: fcWhy,
   own: { feiche(bet, pick) {
     const k = fcNext(S.t), j = +pick.slice(1), o = fcOdds(k)[j], F = fcField(k);
@@ -335,8 +337,16 @@ boxiSite('hs_inn_sb', {
     pos: [46, 30], fx: -1, lines: ['「一單一認，錢貨兩清。開！」', '「黑水盟的規矩：桌上不許動刀。」', '「孩子上樓睡覺去，這桌不是你玩的。」'] }
 });
 
+// 管場子的兩個人也是奇肱國的住戶：照 hwx_talk.js 的規矩各有幾條情境話
+Object.assign(LN_NP, lnBook({
+  qg_gbman: { 'revt.hwx_haywire.on': '機關亂了，匣子我先鎖上，免得亂吐錢。', 'fest.hwx_feiche.on': '飛車會這幾天，拉匣子的人排到碼頭外。',
+    'wx.rain': '下雨齒輪發澀，我多上一回油。', 'wx.wind': '海風大，銅鏽得快。', dusk: '天黑前再上一回弦，就收了。', 'you.back': '又來了？今天匣子還沒吐過大的。' },
+  qg_fcclerk: { 'revt.hwx_haywire.on': '機關一亂，車不敢飛，今天不收注。', 'fest.hwx_feiche.on': '飛車會的注，比平常大三倍。',
+    'wx.rain': '雨天不飛。你押的我原樣退。', 'wx.wind': '風這麼大，押輕車的要想清楚。', noon: '中午那一場人最多，要押趁早。', 'you.back': '回來了？上回那輛車今天又排第一道。' }
+}));
+
 /* ================= 三身國不擺賭 ================= */
-if (DEF.ss3_inn) DEF.ss3_inn.lines = [].concat(DEF.ss3_inn.lines || [], '「三身國的人不賭。三個身子一條心，贏了誰、輸了誰都是自己。想賭，坐船去黑水渡。」');
+if (DEF.ss3_inn) DEF.ss3_inn.lines = [].concat(DEF.ss3_inn.lines || [], '「三身國的人不賭。贏了誰、輸了誰都是自己。」', '「想賭？坐船去黑水渡。」');
 
 /* ---------- 說明頁「博戲」多幾列 ---------- */
 { const HP0 = helpPages; helpPages = function () {

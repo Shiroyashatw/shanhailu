@@ -66,8 +66,9 @@ function fdsApply(m) {
   const sites = FDS_SITES.filter(s => s.map === m); if (!sites.length) return;
   // 不能擺的格子：每個門外那一格、鎮民平常站的格子（pos、床、作息表）
   const ban = new Set();
-  for (let k = 0; k < MW * MH; k++) if (OB[k] === O.DOOR) for (const [dx, dy] of DIRS) { const x = k % MW + dx, y = ((k / MW) | 0) + dy; if (inb(x, y)) ban.add(K(x, y)); }
+  for (let k = 0; k < MW * MH; k++) if (OB[k] === O.DOOR || OB[k] === O.HM_SHUT) for (const [dx, dy] of DIRS) { const x = k % MW + dx, y = ((k / MW) | 0) + dy; if (inb(x, y)) ban.add(K(x, y)); }
   for (const id in DEF) { const d = DEF[id]; if ((d.map || 'wild') !== m) continue; for (const s of [d.pos, d.bed].concat((d.sched || []).map(s => [s[1], s[2]]))) if (s && inb(s[0], s[1])) ban.add(K(s[0], s[1])); }
+  for (const t in TN_LAY) { const L = TN_LAY[t]; if (L.rmap === m) for (const c of [L.cboard, L.mat, L.bai, L.med].concat(L.flags)) ban.add(K(c[0], c[1])); if (L.fmap === m) ban.add(K(L.board[0], L.board[1])); }   // 大會要擺榜、彩旗、墊子的格子
   let cuts = fdsCuts();
   for (const s of sites) {
     const face = fdsFace(s), [ox, oy] = FDS_DIR[face], sx = -oy, sy = ox, [dx0, dy0] = s.door, front = K(dx0 + ox, dy0 + oy);
@@ -142,5 +143,5 @@ facDressAdd({ fac: 'xuanwu', map: 'zhenbei', door: [42, 25], face: 'e', b: 'zb_b
 facDressAdd({ fac: 'dawn', map: 'guandao', door: [74, 26], face: 'n', flags: 2, slots: { flag: [[3, -2], [5, 2], [4, -3]], mark: [[4, -1], [3, -1]], lamp: [[2, -5]], mark2: [[5, -1], [5, -2]] } });   // 破曉營的轅門（門外是官道，擺在門裡）
 facDressAdd({ fac: 'heishui', map: 'guandao', door: [31, 55], face: 's' });   // 渡陰後巷鬼市口：巷口北邊那塊空地，朝巷子
 facDressAdd({ fac: 'heishui', map: 'zhaoyao', door: [78, 58], b: 'zy_wareb', slots: { flag: [[3, 2], [3, -3]], mark: [[3, -3], [3, 3]], lamp: [[4, 2]], mark2: [[4, -2]] } });   // 招搖後碼頭倉房（晚潮後的南山鬼市）：門前一排貨箱，擺到貨箱外面
-facDressAdd({ fac: 'heishui', map: 'heishui', door: [50, 57], face: 's' });   // 黑水渡碼頭：苦力頭那排泊位的棧橋邊
+facDressAdd({ fac: 'heishui', map: 'heishui', door: [40, 57], face: 's' });   // 黑水渡碼頭：苦力頭那排泊位的棧橋邊（往西挪開，不擋待售那間宅子的門面）
 facDressAdd({ fac: 'star', map: 'heishui', door: [95, 41], face: 's' });   // 天星水路碼頭

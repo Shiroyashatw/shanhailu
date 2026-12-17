@@ -89,7 +89,7 @@ function feFxSync() {
   for (const sh in SHOPS) if (SHOPS[sh].stock) SHOPS[sh].stock = SHOPS[sh].stock.filter(r => !r.fe);
   for (const x of feFxNow('stock')) {
     const sp = SHOPS[x.shop]; if (!sp || !ITEMS[x.id]) continue; const row = [x.id, x.n, x.p || Math.max(1, Math.round((ITEMS[x.id].v || 5) * 1.5))]; row.fe = 1; sp.stock.push(row);
-    const st = S.shops && S.shops[x.shop]; if (st && !x.put) { st.push({ id: x.id, n: x.n }); x.put = 1; }
+    const st = S.shops && S.shops[x.shop]; if (st && !x.put) { const r0 = st.find(r => r.id === x.id); if (r0) r0.n = Math.max(r0.n, x.n); else st.push({ id: x.id, n: x.n }); x.put = 1; }   // 架上已有這樣貨就補到那個數，不另加一列（每三天開窯一次，不然架子越來越長）
   }
 }
 { const L0 = loadState; loadState = function () { const r = L0.apply(this, arguments); if (r) feFxSync(); return r; }; }

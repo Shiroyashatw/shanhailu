@@ -357,7 +357,7 @@ function lwFixed(d, base) {
 // 同組裡排在前面的人用掉的輪廓（他們各自也只看更前面的，所以不管先算誰結果都一樣）；撞到就換下一種組合
 function lwUnique(d, base, st) {
   lwIdx(d); const gi = LW_GRP[d.id]; let f, taken = null;
-  if (gi) { taken = new Set(); for (const id of LW_MEM[gi.g]) { if (id === d.id) break; const x = DEF[id], L = x && x.look; if (L && !L.spr && !L.mist && !L.zz && !L.fd && !(LOOK_SIG[id] && LW_ORIG[id] === L)) taken.add(lwSil(lwFixed(x, L).f)); } }
+  if (gi) { taken = new Set(); let me = false; for (const id of LW_MEM[gi.g]) { if (id === d.id) { me = true; continue; } const x = DEF[id], L = x && x.look; if (me && !(x && x.lookAsIs)) continue;   /* 排在後面但樣子寫死的人（lookAsIs）也要避開 */ if (L && !L.spr && !L.mist && !L.zz && !L.fd && !(LOOK_SIG[id] && LW_ORIG[id] === L)) taken.add(lwSil(lwFixed(x, L).f)); } }
   for (let b = 0; b < 16; b++) { f = lwDerive(d, base, st, b); if (!taken || !taken.has(lwSil(f))) break; }
   return f;
 }

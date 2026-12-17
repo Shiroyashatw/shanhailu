@@ -300,7 +300,8 @@ HB.fq_open = ['ui_quest', '差事'];
   const o = to0(e, sub, atk); if (sub || e.k !== 'npc' || e.st === 's' || isHostile(e)) return o;
   const B = fqBoardOf(e); if (!B) return o;
   const n = fqOpen(B.f).length, m = fqMine(B.f), give = fqAll().some(q => q.t.to === B.id && fqReady(q, B.id));
-  o.splice(Math.min(1, o.length), 0, { act: 'fq_open', label: `${fqName(B.f)}的差事`, extra: give ? '有東西要交' : m && fqCanClaim(m, B.id) ? '可以交差' : n ? `今天 ${n} 件` : '今天接完了' });
+  const ti = o.findIndex(x => x.act === 'trade');   // 有買賣的人：差事排在買賣後面，數字鍵 2 還是買賣
+  o.splice(ti >= 0 ? ti + 1 : Math.min(1, o.length), 0, { act: 'fq_open', label: `${fqName(B.f)}的差事`, extra: give ? '有東西要交' : m && fqCanClaim(m, B.id) ? '可以交差' : n ? `今天 ${n} 件` : '今天接完了' });
   return o;
 }; }
 { const ip0 = interactPanel; interactPanel = function (e, line) {

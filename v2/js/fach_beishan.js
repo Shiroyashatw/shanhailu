@@ -170,7 +170,7 @@ feDef('fe_xw_crack', { f: ['xuanwu'], n: '冰牆裂口', w: 2, days: 2, what: '�
 feDef('fe_xw_snow', { f: ['xuanwu'], n: '大雪封關', w: 2, days: 3, what: '大雪封了西口，糧車上不來。配給所這幾天配給減半，排隊的人有話說。', rumor: '鎮北大雪封關，配給減半',
   at: { zhenbei: [77, 44] },
   props: [[-2, 0, ...fhP('grain')], [2, 0, ...fhP('grain')]],
-  crew: [['xwclerk', 0, 2, { n: '配給所的書吏', role: '大雪封關', job: 'trader', temper: 'stingy', look: FHL.xwc, lines: ['「一人一塊，多的沒有。」', '「我也只領一塊。」'] }],
+  crew: [['xwclerk', 0, 2, { n: '配給書吏', role: '大雪封關', job: 'trader', temper: 'stingy', look: FHL.xwc, lines: ['「一人一塊，多的沒有。」', '「我也只領一塊。」'] }],
     ['xwwife', -3, 2, { n: '排隊的婦人', role: '大雪封關', job: 'drifter', temper: 'frank', look: FHL.folk, lines: ['「一塊磚，家裡三張嘴。」', '「將軍府裡也只吃一塊？我不信。」'] }],
     ['xwvet', 3, 2, { n: '排隊的老兵', role: '大雪封關', job: 'soldier', temper: 'proud', look: FHL.xw, lines: ['「當年守牆，半個月沒糧也守下來了。」', '「少說兩句，雪總會停。」'] }]],
   acts: (ev, e) => e.def.startsWith('fe_xwclerk_') ? [
@@ -184,8 +184,8 @@ feDef('fe_xw_snow', { f: ['xuanwu'], n: '大雪封關', w: 2, days: 3, what: '�
 feDef('fe_bh_whale', { f: ['beihai'], n: '鯨落', w: 2, days: 3, what: '一頭鯨擱在淵東的冰邊。冰部照規矩分肉：先祀北海，再分各帳，外人排在最後。', rumor: '寒淵冰邊擱了一頭鯨',
   at: { hanyuan: [85, 34] },
   props: [[-1, -1, O.FH_WHALE, 0], [0, -1, O.WIDE, 0], [1, -1, O.WIDE, 0]],
-  crew: [['bhcut', -3, 1, { n: '分鯨的老獵手', role: '鯨落', job: 'hunter', temper: 'proud', look: FHL.bh, lines: ['「頭一刀給北海。第二刀給各帳。外人等著。」', '「規矩是海定的，不是我定的。」'] }],
-    ['bhkid', 3, 1, { n: '割肉的冰部人', role: '鯨落', job: 'hunter', temper: 'frank', look: FHL.bh, lines: ['「這頭鯨夠全營吃一冬。」', '「脂要先割，肉凍了就割不動了。」'] }]],
+  crew: [['bhcut', -3, 1, { n: '分鯨老手', role: '鯨落', job: 'hunter', temper: 'proud', look: FHL.bh, lines: ['「頭一刀給北海。第二刀給各帳。外人等著。」', '「規矩是海定的，不是我定的。」'] }],
+    ['bhkid', 3, 1, { n: '割肉的人', role: '鯨落', job: 'hunter', temper: 'frank', look: FHL.bh, lines: ['「這頭鯨夠全營吃一冬。」', '「脂要先割，肉凍了就割不動了。」'] }]],
   acts: (ev, e) => e.def.startsWith('fe_bhcut_') ? [
     { label: '照規矩排隊領一份', extra: '1 小時・鯨脂 ×2・冰部聲望 +1', fn: (ev) => { feBusy(ev, 60, '排隊', () => { addItem('hyn_fat', 2); fqRepAdd('beihai', 1, '照規矩領鯨'); ev.res = 'rule'; log('輪到你了。老獵手割了兩塊脂給你，點了點頭。', 'good'); }); return ''; } },
     { label: '幫著割肉分肉', extra: '3 小時・鯨脂 ×1・冰部聲望 +3', fn: (ev) => { feBusy(ev, 180, '割肉', () => { addItem('hyn_fat', 1); fqRepAdd('beihai', 3, '幫著分鯨'); log('你跟冰部的人一起割到天黑，手上的油怎麼也洗不掉。', 'good'); feEnd(ev, 'help'); }); return ''; } },
@@ -196,8 +196,8 @@ feDef('fe_bh_whale', { f: ['beihai'], n: '鯨落', w: 2, days: 3, what: '一頭�
 feDef('fe_bh_tongue', { f: ['beihai'], n: '冰舌裂開', w: 1, days: 2, what: '寒淵的冰舌裂了兩道縫，祭壇站不住了。冰部的人在把供器往岸上抬。', rumor: '寒淵的冰舌裂了，祭壇要搬',
   at: { hanyuan: [54, 23] },
   props: [[-3, 0, ...fhP('crack')], [3, 0, ...fhP('crack')]],
-  crew: [['bhlift', -2, 2, { n: '抬供器的冰部人', role: '冰舌裂開', job: 'hunter', temper: 'quiet', look: FHL.bh, lines: ['「別踩縫邊。」', '「北海神不能泡進黑水裡。」'] }],
-    ['bhlift2', 2, 2, { n: '抬供器的冰部人', role: '冰舌裂開', job: 'hunter', temper: 'timid', look: FHL.bh, lines: ['「冰在響。你聽見沒有？」', '「快一點，快一點。」'] }]],
+  crew: [['bhlift', -2, 2, { n: '抬供器的人', role: '冰舌裂開', job: 'hunter', temper: 'quiet', look: FHL.bh, lines: ['「別踩縫邊。」', '「北海神不能泡進黑水裡。」'] }],
+    ['bhlift2', 2, 2, { n: '抬供器的人', role: '冰舌裂開', job: 'hunter', temper: 'timid', look: FHL.bh, lines: ['「冰在響。你聽見沒有？」', '「快一點，快一點。」'] }]],
   acts: (ev, e) => e.def.startsWith('fe_bhlift_') ? [
     { label: '幫著把供器抬上岸', extra: '2 小時・冰部聲望 +2', fn: (ev) => { feBusy(ev, 120, '抬供器', () => { fqRepAdd('beihai', 2, '幫著搬祭壇'); log('供器一件一件抬上了岸，祀者在新的地方插下三根骨樁。', 'good'); feEnd(ev, 'help'); }); return ''; } },
     { label: '拿鯨脂點燈守著冰縫', extra: countItem('hyn_fat') ? '鯨脂 ×1・冰部聲望 +1' : '身上沒有鯨脂', dis: !countItem('hyn_fat'), fn: (ev) => { if (!fhGive('hyn_fat', 1)) return '身上沒有鯨脂。'; fqRepAdd('beihai', 1, '點燈守冰縫'); ev.res = 'lamp'; return '「有燈，夜裡就看得見縫在哪。」'; } }] : [],
@@ -320,24 +320,24 @@ function fhFloor(g) {
 // { id, m, at: [開始分, 結束分]（一天裡的分鐘）, crew: [[代號, 從 x, y, 到 x, y, DEF 欄位]], act 飄的字, col, lines }
 const FH_RIT = [
   { id: 'xw_sweep', m: 'zhenbei', at: [300, 360], act: '沙——', col: '#e8f4fa', lines: ['「一夜的雪，又是半尺。」', '「掃乾淨了好開門。」', '「晨鼓響了，手腳快點。」'],
-    crew: [['sw1', 55, 15, 54, 10, { n: '掃雪的玄武兵', hand: 'broom' }], ['sw2', 57, 15, 58, 10, { n: '掃雪的玄武兵', hand: 'broom' }]] },
+    crew: [['sw1', 55, 15, 54, 10, { n: '掃雪兵', r: '掃雪的玄武兵', hand: 'broom' }], ['sw2', 57, 15, 58, 10, { n: '掃雪兵', r: '掃雪的玄武兵', hand: 'broom' }]] },
   { id: 'xw_drum', m: 'zhenbei', at: [1240, 1280], act: '咚！', col: '#f2b04a', lines: ['「關城門——」', '「宵禁了！街上的回家！」', '「咚——咚——咚——」'],
-    crew: [['dr1', 60, 38, 58, 36, { n: '擂鼓的玄武兵', hand: 'club' }]] },
+    crew: [['dr1', 60, 38, 58, 36, { n: '擂鼓兵', r: '擂鼓的玄武兵', hand: 'club' }]] },
   { id: 'bh_aurora', m: 'hanyuan', at: [1320, 1410], act: '～', col: '#a8f0d8', lines: ['「北海在上——」', '「光下來了，海聽見了。」', '「別看水。看光。」'],
-    crew: [['au1', 58, 30, 51, 22, { n: '祭光的冰部人' }], ['au2', 59, 30, 57, 22, { n: '祭光的冰部人' }], ['au3', 60, 30, 54, 26, { n: '祭光的冰部人', hand: 'staff' }]] },
+    crew: [['au1', 58, 30, 51, 22, { n: '祭光人', r: '祭光的冰部人' }], ['au2', 59, 30, 57, 22, { n: '祭光人', r: '祭光的冰部人' }], ['au3', 60, 30, 54, 26, { n: '祭光人', r: '祭光的冰部人', hand: 'staff' }]] },
   { id: 'cw_dusk', m: 'sanwei', at: [1080, 1140], act: '嘎——', col: '#c8b0f8', lines: ['「回——來——」', '「十九隻……二十隻。齊了。」', '「東邊那群晚了，霧大。」'],
     crew: [['du1', 14, 13, 19, 18, { n: '收鴉的鴉衛', hand: 'staff' }]] },
   { id: 'hs_feed', m: 'kunlun', at: [420, 480], act: '吼——！', col: '#ff9a6a', lines: ['「開飯了！別搶！」', '「撲什麼撲，欄是鐵的。」', '「這塊給三欄那頭，牠今天乖。」'],
-    crew: [['fd1', 67, 74, 68, 65, { n: '餵獸的馴獸師', hand: 'club' }], ['fd2', 66, 74, 64, 68, { n: '提肉桶的門人', hand: 'basket' }]] },
+    crew: [['fd1', 67, 74, 68, 65, { n: '餵獸師', r: '餵獸的馴獸師', hand: 'club' }], ['fd2', 66, 74, 64, 68, { n: '提桶門人', r: '提肉桶的門人', hand: 'basket' }]] },
   { id: 'hs_feed2', m: 'kunlun', at: [1020, 1080], act: '吼——！', col: '#ff9a6a', lines: ['「晚飯了！」', '「千鈞那份先留著。」'],
-    crew: [['fd3', 67, 74, 68, 65, { n: '餵獸的馴獸師', hand: 'club' }]] },
+    crew: [['fd3', 67, 74, 68, 65, { n: '餵獸師', r: '餵獸的馴獸師', hand: 'club' }]] },
   { id: 'yw_sit', m: 'kunlun', at: [890, 930], still: [900, 915], act: '……', col: '#ff8090', lines: ['（他閉上眼，不出聲了。）', '「坐霧。」', '（霧燈的光一下亮了起來。）'],
-    crew: [['si1', 14, 63, 24, 63, { n: '來坐霧的門人' }]] }
+    crew: [['si1', 14, 63, 24, 63, { n: '坐霧門人', r: '來坐霧的門人' }]] }
 ];
 const FH_RIT_IDS = new Set();
-for (const R0 of FH_RIT) for (const [c, x0, y0, x1, y1, d] of R0.crew) {
+for (const R0 of FH_RIT) for (const [ci, [c, x0, y0, x1, y1, d]] of R0.crew.entries()) {
   const id = `fh_r_${c}`, F = { zhenbei: FHL.xw, hanyuan: FHL.bh, sanwei: FHL.cw, kunlun: R0.id === 'yw_sit' ? FHL.yw : FHL.hs }[R0.m];
-  FH_RIT_IDS.add(id); DEF[id] = { id, n: d.n, role: d.n, job: 'soldier', temper: 'quiet', lvl: 5, per: 3, brave: 1, map: R0.m, look: Object.assign({}, F, d.hand ? { hand: d.hand } : null), pos: [x0, y0], sched: [[0, x1, y1, 0]], lines: R0.lines, fhRit: R0.id };
+  FH_RIT_IDS.add(id); DEF[id] = { id, n: d.n, role: d.r || d.n, job: 'soldier', temper: 'quiet', lvl: 5, per: 3, brave: 1, map: R0.m, look: Object.assign({}, F, d.hand ? { hand: d.hand } : null), pos: [x0, y0], sched: [[0, x1, y1, 0]], lines: R0.lines.filter((_, i) => i % R0.crew.length === ci), fhRit: R0.id };
 }
 const fhMin = () => S.t % 1440;
 const fhRitOn = (R0) => !window.FH_RIT_OFF && R0.m === CUR_MAP && fhMin() >= R0.at[0] && fhMin() < R0.at[1];
