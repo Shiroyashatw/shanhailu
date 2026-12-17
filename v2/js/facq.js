@@ -186,7 +186,7 @@ function fqMarks() {
 { const fs0 = festSync; festSync = function () { fs0(); if (!S || !P || !OB) return; hwxObjs('fq', fqMarks()); }; }
 const fqAtCell = (x, y) => fqAll().find(q => q.t.at && q.t.at.m === CUR_MAP && q.t.at.x === x && q.t.at.y === y && q.t.at.fix);
 Object.assign(ODEF[O.FQ_MARK], {
-  use(x, y) { const q = fqAtCell(x, y); if (!q) return; const h = ODEF[O.FQ_MARK].hint(K(x, y), x, y); if (h && !h.off && FQ_T[q.fq].kind !== 'carry' && bumpAsk(K(x, y), x, y, h)) return; fqUse(q); },
+  use(x, y) { const q = fqAtCell(x, y); if (!q) return; fqUse(q); },   // 撞的那一下 objBump 已經問過「再撞一下」，這裡不再問（問兩次會永遠做不成）
   hint(k, x, y) {
     const q = fqAtCell(x, y); if (!q) return null; const T = FQ_T[q.fq], night = q.t.night && !(hour() >= 20 || hour() < 4);
     return { how: '撞上去', act: T.kind === 'carry' ? `交${ITEMS[q.t.item].n}` : T.act || '做事', t: T.kind === 'carry' ? '' : q.t.night && T.dawnEnd ? '到天亮' : `${q.t.hrs || T.hrs || 1} 小時`, st: `${fqName(q.f)}的差事：${q.title}${night ? '・入夜才做' : ''}`, off: night };

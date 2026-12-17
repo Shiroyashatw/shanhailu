@@ -134,8 +134,8 @@ const SHOT = (process.env.LOGDIR || '/tmp') + '/v2boxixs'; fs.mkdirSync(SHOT, { 
     ok(r && r.out.run.order[0] === 2 && r.ret === bxR2(10 * c.o[2]) && S.t - t0 === 30 && P.gold === bxR2(g0 - 10 + r.ret), '賽腳力塞名次沒照付');
     ok(xsS('ft').form[c.H[2].i].slice(-1)[0] === 1, '腳夫近三趟沒記');
     // 三張新的骰寶桌
-    ok(OB[K(27, 23)] === O.BX_SBT && OB[K(10, 67)] === O.BX_SBT, '渡陰關的骰寶桌沒擺');
-    S.t = Math.floor(S.t / 1440) * 1440 + 19 * 60; mapTick({}); window.BOXI_FIX = [[4, 5, 6]]; r = boxiPlay('dy_inn_sb', 'sicbo', 'big', 10); ok(r && r.ret === 19, '關下酒肆的骰寶不能玩');
+    ok(OB[K(10, 67)] === O.BX_SBT && !BX.S.dy_inn_sb, '鬼市骰坊的骰寶桌沒擺');   // 關下酒肆太窄，不擺骰寶桌
+    S.t = Math.floor(S.t / 1440) * 1440 + 19 * 60; mapTick({});
     gotoMap('zhenxi', 62, 34); mapTick({}); ok(OB[K(63, 35)] === O.BX_SBT && S.ents.some(e => e.def === 'zx_sbman'), '西城客棧沒有骰寶桌');
     ok(BX.S.gm_dice_sb && BX.S.gm_dice_sb.lic === false, '鬼市骰坊的骰寶桌沒登記');
     const hp = helpPages().find(x => x[0] === '博戲'); ok(hp && /鬥雞/.test(hp[1]) && /划拳/.test(hp[1]) && /賽腳力/.test(hp[1]), '說明頁沒寫西山的玩法');

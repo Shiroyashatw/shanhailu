@@ -41,7 +41,7 @@ const path = require('path');
       calm(); gotoMap('guandao', 30, 45); at(9); calm();
       const T = FQ_T[id], f = T.f, g0 = P.gold, r0 = rep();
       const w = force(id, BID[f]); const q = fqMine(f);
-      ok(!w && q, `${id} 接不了：${w}`); if (!q) continue;
+      ok(!w && q && q.fq === id, `${id} 接不了：${w}`); if (!q || q.fq !== id) continue;
       ok(S.quests.includes(q) && q.kind === 'fq' && q.town === 'fq', `${id} 沒進委託清單`);
       if (T.kind === 'at' || T.kind === 'lead' || (T.kind === 'carry' && q.t.at)) {
         gotoMap(q.t.at.m, 5, 5); calm(); festSync();
@@ -57,17 +57,19 @@ const path = require('path');
         }
       } else if (T.kind === 'kill') {
         if (q.t.m) gotoMap(q.t.m, 5, 5); calm();
-        for (let i = 0; i < q.need; i++) { const p = freeNear(P.x, P.y); const e = spawnFoe(q.t.foes[0], p[0], p[1]); killEnt(e, P); }
+        for (let i = 0; i < q.need; i++) { const p = freeNear(P.x, P.y) || [P.x, P.y]; const e = spawnFoe(q.t.foes[0], p[0], p[1]); killEnt(e, P); }
       } else if (T.kind === 'give') addItem(q.t.item, q.need);
       else if (T.kind === 'carry') {
         ok(countItem(q.t.item) === q.need, `${id} 沒拿到要帶的東西`);
-        const B = FQ_B[q.t.to]; ok(B && B.f === f && B.m !== 'guandao', `${id} 目的地不對 ${B && B.id}`);
+        const B = FQ_B[q.t.to]; ok(B && B.m !== 'guandao', `${id} 目的地不對 ${B && B.id}`);   // 目的地可以是別家的牌子（射日宗送箭到朱雀營）
         if (q.t.dep) ok(g0 - P.gold === q.t.dep, `${id} 押金沒扣`);
       }
+      if (T.tfin) T.tfin(q);   // 接舊玩法的差事（巡街、試射、護送…）：樣板自己給的測試鉤，直接把舊玩法做完
       ok(fqReady(q) || T.kind === 'carry', `${id} 做完了還不能交 ${q.prog}/${q.need}`);
       const bid = T.kind === 'carry' && q.t.to ? q.t.to : BID[f]; const B = FQ_B[bid]; gotoMap(B.m, 5, 5); calm();
       const gb = P.gold; fqClaim(q, bid);
       ok(!S.quests.includes(q), `${id} 交不了差`);
+      if (S.quests.includes(q)) S.quests.splice(S.quests.indexOf(q), 1);   // 交不了的先拿掉，免得同一家下一件接不了、後面整串跟著錯
       const r1 = rep(), ex = T.foe || {};
       ok(r1[f] - r0[f] >= T.rep - 0.01, `${id} 聲望沒加 ${r0[f]}→${r1[f]}`);
       for (const k in ex) ok(r0[k] - r1[k] >= ex[k] - 0.01, `${id} 得罪的${k}沒扣`);

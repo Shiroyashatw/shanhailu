@@ -267,8 +267,7 @@ boxiSite('yz_foot', {
 /* ================= 西山各處的骰寶桌（9A 的骰寶） ================= */
 const xsSbMan = (id, n, role, pos, cloth) => ({ id, n, role, job: 'trader', look: { head: 'short', hair: '#2a2622', skin: 2, body: 'tunic', cloth, pants: '#2a2622' }, pos, fx: -1,
   lines: ['「買定離手，開！」', '「大小一賠一，圍骰通殺。」', '「孩子回家去，這桌不是你玩的。」'] });
-boxiSite('dy_inn_sb', { n: '關下酒肆', map: 'guandao', at: [[27, 23]], games: ['sicbo'], hours: [17, 24], bet: [1, 20], cap: 120, big: 60,
-  put: [[27, 23, O.BX_SBT], [28, 23, O.WIDE]], npc: xsSbMan('dy_sbman', '搖盅的齊瞎子', '關下酒肆・骰寶桌', [28, 24], '#4a4a5a') });
+// 關下酒肆不擺骰寶桌：屋裡只有一條走道，兩格寬的桌子怎麼擺都會擋住櫃台後面或東邊的門（road 測試查得到）。渡陰關要賭骰寶去鬼市骰坊；酒肆留划拳。
 boxiSite('zx_inn_sb', { n: '西城客棧', map: 'zhenxi', at: [[63, 35]], games: ['sicbo'], hours: [17, 24], bet: [1, 20], cap: 120, big: 60,
   put: [[63, 35, O.BX_SBT], [64, 35, O.WIDE]], npc: xsSbMan('zx_sbman', '搖盅的柳三娘', '西城客棧・骰寶桌', [65, 35], '#7a3a4a') });
 boxiSite('gm_dice_sb', { n: CASD.name, map: 'guandao', at: [[10, 67]], games: ['sicbo'], bet: [2, 50], cap: 200, big: 100, lic: false,
@@ -285,6 +284,6 @@ const xsSiteAt = (x, y) => { const s = boxiSiteAt(x, y); return s && s.xs ? s : 
     ['鬥雞', `鎮西城市集南邊的雞場，白天開。押紅布或黑布，賠率照勝率扣一成。跟莊家買一隻自己養（${XS.ckBuy} 兩）：一天餵一回、練一回，一天下場一次，贏了 ${XS.ckPrize} 兩，輸了養傷`],
     ['划拳', '灰窯老窯客棧、渡陰關關下酒肆、鎮西西城客棧、官道驛站，傍晚以後有酒客。看他愛出幾、愛喊幾；你喝多了伸不出那麼多手指。窮奇寨聚義堂也划，寨裡的人才上桌'],
     ['賽腳力', '官道驛站白天：三個腳夫挑擔子跑到十里亭來回，押誰先回'],
-    ['骰寶', '灰窯老窯客棧之外，關下酒肆、西城客棧傍晚也開，鬼市骰坊開市時有一張大注的']]);
+    ['骰寶', '灰窯老窯客棧之外，西城客棧傍晚也開，鬼市骰坊開市時有一張大注的']]);
   return p;
 }; }
