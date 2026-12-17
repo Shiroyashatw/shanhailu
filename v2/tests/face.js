@@ -28,9 +28,9 @@ const path = require('path');
       const D = FE[id];
       gotoMap(m, 5, 5); calm(); festSync();
       const [ax, ay] = D.at[m], st = freeNear(ax, ay + 4) || [ax, ay + 3], n0 = reachN(st[0], st[1]);
-      const l0 = S.log.length, ev = feStart(id, m);
+      const lm = S.log[S.log.length - 1], ev = feStart(id, m);   // 訊息列滿 90 則會從頭丟，用最後一則當界線
       ok(ev && feAt(m) === ev, `${id}@${m} 沒開起來`);
-      ok(S.log.slice(l0).some(l => /【勢力】/.test(l.t || l.text || l)), `${id}@${m} 訊息列沒說`);
+      ok(S.log.slice(S.log.indexOf(lm) + 1).some(l => /【勢力】/.test(l.t || l.text || l)), `${id}@${m} 訊息列沒說`);
       ok(wmMarks(m).some(x => x.t === '勢'), `${id}@${m} 天下圖沒有標記`);
       S.npc.heard = S.npc.heard || []; const ru = rumorNew(); ok(ru && ru.kind === 'fe', `${id}@${m} 沒有傳聞`); { const r2 = rumorNew(); ok(!r2 || r2.sk !== ru.sk, `${id}@${m} 傳聞重複`); }
       festSync();
@@ -40,14 +40,14 @@ const path = require('path');
       const n1 = reachN(st[0], st[1]), blk = props.filter(([dx, dy, o]) => ODEF[o].b).length;
       ok(n1 >= n0 - blk - D.crew.length - 2, `${id}@${m} 擺設截斷了路（少了 ${n0 - n1} 格）`);
       if (m === Object.keys(D.at)[0]) {   // 插手一次（每件事件第一張圖）
-        const r0 = { dawn: repOf('dawn'), star: repOf('star'), hs: hsRep() }, g0 = P.gold;
+        const repAll = () => Object.fromEntries(Object.keys(FQ_F).map(f => [f, fqRepOf(f)])), r0 = repAll(), g0 = P.gold;
         if (D.acts) {
           const e = S.ents.find(x => x.def === `fe_${D.crew[0][0]}_${m}`); interactPanel(e);
           const row = headRows()[0].find(o => /^fe\d/.test(o.act)); ok(row, `${id} 人頭上沒有插手的鈕`);
-          if (row) { if (D.f.length === 2) ok(/天星聲望 \+3・黑水聲望 −3/.test(row.extra), '兩家對上沒寫明兩邊的聲望'); HEAD.on[row.act].call(HEAD); }
+          if (row) { if (D.f.length === 2) ok((row.extra.match(/聲望 [+−]/g) || []).length >= 2, `${id} 兩家對上沒寫明兩邊的聲望：${row.extra}`); HEAD.on[row.act].call(HEAD); }
           headClose();
         } else if (D.use) { for (let j = 0; j < 3; j++) { const pr = (D.props(ev))[2 + j]; if (!pr) continue; ACT_AT = [ax + pr[0], ay + pr[1]]; D.use(ev, 2 + j, ax + pr[0], ay + pr[1]); HEAD.opts[0].fn(); headClose(); } ACT_AT = null; }
-        const r1 = { dawn: repOf('dawn'), star: repOf('star'), hs: hsRep() };
+        const r1 = repAll();
         ok(JSON.stringify(r0) !== JSON.stringify(r1) || P.gold !== g0, `${id} 插手沒有後果`);
         out.ev[id] = [ev.res, Object.keys(r1).map(k => +(r1[k] - r0[k]).toFixed(1)).join(','), P.gold - g0];
       }

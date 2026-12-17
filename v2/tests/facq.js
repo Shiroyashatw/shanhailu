@@ -17,7 +17,8 @@ const path = require('path');
     newGame(); closePanel();
     const calm = () => { P.hp = maxHp(); P.sat = 100; P.fat = 0; S.over = null; S.arrest = null; P.wanted = 0; closePanel(); headClose(); for (const e of S.ents) if (e.k === 'mon') e.dead = 1; };
     const at = (h) => { S.t = Math.floor(S.t / 1440) * 1440 + h * 60; };
-    const rep = () => ({ dawn: repOf('dawn'), star: repOf('star'), hs: hsRep() });
+    const rep = () => Object.fromEntries([...new Set([...Object.keys(FQ_F), ...Object.values(FQ_T).flatMap(T => Object.keys(T.foe || {}))])].map(f => [f, fqRepOf(f)]));   // 每一家（第二波各區加的、只被得罪的也算）
+    const rep30 = () => { facS().dawn = 30; facS().star = 30; hsS().rep = 30; for (const f in FQ_F) if (fqRepOf(f) < 30) fqRepAdd(f, 30 - fqRepOf(f)); };
     at(9);
 
     // ---- 牌子：每家兩件、同一天不變、換天就換 ----
@@ -27,14 +28,14 @@ const path = require('path');
     // 清獸巢在哪塊牌子接，就清那附近的窩
     { let o = null; for (let d = 0; d < 60 && !o; d++) { S.t += 1440; o = fqOffers('dawn').find(x => x.id === 'd_den'); } S.fq.of = {};
       ok(o, '六十天都沒擲到清獸巢'); if (o) { ok(fqLocal(o.t, 'wild').m === 'wild' && fqLocal(o.t, 'guandao').m === 'wild', '灰窯／官道的牌子接清獸巢，不在灰窯原'); ok(fqLocal(o.t, 'zhenxi').m === 'xibei', '鎮西的牌子接清獸巢，不在西北郊'); } }
-    const seen = new Set(), t0 = S.t; for (let d = 0; d < 30; d++) { S.t += 1440; for (const f of ['dawn', 'star', 'hs']) fqOffers(f).forEach(o => seen.add(o.id)); }
+    const seen = new Set(), t0 = S.t; for (let d = 0; d < 30; d++) { S.t += 1440; for (const f in FQ_F) fqOffers(f).forEach(o => seen.add(o.id)); }
     S.t = t0; out.seen = seen.size; ok(seen.size === Object.keys(FQ_T).length, '三十天裡有樣板從沒上過牌 ' + [...seen].length);
     ok(Object.values(FQ_T).filter(T => T.f === 'dawn').length >= 5 && Object.values(FQ_T).filter(T => T.f === 'star').length >= 5 && Object.values(FQ_T).filter(T => T.f === 'hs').length >= 5, '三家不是各五件以上');
 
     // ---- 每件樣板：塞進今天的牌子、接、做、交 ----
     const force = (id, bid) => { const T = FQ_T[id], X = fqS(); X.of[T.f] = [{ k: id + ':' + X.d, id, t: T.gen({ f: T.f, d: X.d, r: (j) => wr('t:' + id, X.d, j), pick: (a, j) => a[0] }) }]; X.took[T.f] = []; return fqTake(T.f, id + ':' + X.d, bid); };
-    const BID = { dawn: 'fq_dawn_np_han', star: 'fq_star_np_jia', hs: 'fq_hs_gs_ya' };
-    facS().dawn = 30; facS().star = 30; hsS().rep = 30;
+    const BID0 = { dawn: 'fq_dawn_np_han', star: 'fq_star_np_jia', hs: 'fq_hs_gs_ya' }, BID = new Proxy(BID0, { get: (o, f) => o[f] || (fqBoardsOf(f)[0] || {}).id });   // 第二波加的勢力：用它自己的第一塊牌子
+    rep30();
     out.done = {};
     for (const id in FQ_T) {
       calm(); gotoMap('guandao', 30, 45); at(9); calm();
@@ -73,7 +74,7 @@ const path = require('path');
       ok(P.gold - gb >= q.reward, `${id} 沒拿到銀兩 ${P.gold - gb}`);
       out.done[id] = [q.reward, r1[f] - r0[f]];
       fqS().took[f] = []; delete fqS().of[f];
-      facS().dawn = 30; facS().star = 30; hsS().rep = 30;
+      rep30();
     }
     calm(); gotoMap('guandao', 30, 45); calm();
 

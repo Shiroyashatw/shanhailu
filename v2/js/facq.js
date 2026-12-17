@@ -174,7 +174,7 @@ function fqTick() {
 // 地上的牌子與記號：每格畫面對一次（照 hwx_fest.js hwxObjs，地圖換了自己重擺）
 function fqMarks() {
   const out = [];
-  for (const B of Object.values(FQ_B)) if (B.x != null && B.m === CUR_MAP) out.push([B.x, B.y, O.FQ_BOARD, FQ_BOARD_V[B.f] * 2 + (fqNew(B.f) ? 1 : 0)]);
+  for (const B of Object.values(FQ_B)) if (B.x != null && B.m === CUR_MAP) out.push([B.x, B.y, O.FQ_BOARD, (FQ_BOARD_V[B.f] || 0) * 2 + (fqNew(B.f) ? 1 : 0)]);
   for (const q of fqAll()) {
     const T = FQ_T[q.fq], a = q.t.at;
     if (!a || a.m !== CUR_MAP || q.ok || q.t.led || (T.kind === 'carry' && q.t.handed)) continue;

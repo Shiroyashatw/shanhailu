@@ -11,6 +11,9 @@ Object.assign(O, { FQ_BOARD: 7050, FQ_MARK: 7051, FE_PROP: 7052, FE_GLOW: 7053 }
 })();
 // 差事牌的樣子：0 破曉、1 天星、2 黑水，各 ×2（有沒看過的新差事）；記號 FQ_MARK 的樣子照 FQ_MARK_V
 const FQ_BOARD_V = { dawn: 0, star: 1, hs: 2 };
+// 其餘各家（9C 的 FDS_SET 有的）一律同一種板子：板頂這家的色帶、板上貼這家的徽。fqFac 的代號跟 FDS 不同的，自己設別名（FQ_BOARD_V.hst = FQ_BOARD_V.hs）
+const FQ_BOARD_X = Object.keys(FDS_SET).filter(f => f !== 'heishui' && !(f in FQ_BOARD_V));
+FQ_BOARD_X.forEach((f, i) => { FQ_BOARD_V[f] = 3 + i; }); FQ_BOARD_V.heishui = FQ_BOARD_V.hs;
 const FQ_MARK_V = { post: 0, stall: 1, door: 2, hurt: 3, tea: 4, lamp: 5, sacks: 6, stake: 7 };
 const FE_PROP_V = { dummy: 0, tent: 1, wagon: 2, crate: 3, mat: 4, cargo: 5, rack: 6, pot: 7 };
 const FE_GLOW_V = { fire: 0, lamp: 1 };
@@ -18,7 +21,16 @@ const FE_GLOW_V = { fire: 0, lamp: 1 };
   const sh = (g, x, y, w) => { R(g, 'rgba(20,16,30,.2)', x + 1, y - 1, w - 2, 1); R(g, 'rgba(20,16,30,.24)', x, y, w, 2); };
   // 差事牌：兩根樁撐一塊橫板，頂上一條這家的色帶；板上貼兩張單，有新的插一面小旗
   const COL = [['#f2b04a', '#a8701e'], ['#7fb6f0', '#3a6ea8'], ['#5a8a90', '#24343c']];
-  defObj(O.FQ_BOARD, 16, 22, 6, 1, (g, v) => {
+  defObj(O.FQ_BOARD, 16, 22, 6 + FQ_BOARD_X.length * 2, 1, (g, v) => {
+    if (v >= 6) {
+      const f = FQ_BOARD_X[(v - 6) >> 1], S0 = FDS_SET[f];
+      sh(g, 1, 20, 14); R(g, OUT, 2, 8, 3, 13); R(g, OUT, 11, 8, 3, 13); R(g, '#6b4424', 3, 9, 1, 11); R(g, '#6b4424', 12, 9, 1, 11);
+      R(g, OUT, 0, 3, 16, 11); R(g, '#8a6038', 1, 4, 14, 9); R(g, '#a87446', 1, 4, 14, 1); R(g, S0.cloth, 1, 4, 14, 2); R(g, S0.trim, 1, 4, 14, 1);
+      R(g, '#efe6cf', 9, 7, 5, 5); for (const y of [8, 10]) R(g, '#5a5040', 10, y, 3, 1);
+      g.drawImage(fdsEmb(f, 6), 2, 6);
+      if (v & 1) { R(g, OUT, 12, 0, 4, 6); R(g, '#d8433b', 13, 1, 2, 4); }
+      return;
+    }
     const [c, c2] = COL[v >> 1];
     sh(g, 1, 20, 14); R(g, OUT, 2, 8, 3, 13); R(g, OUT, 11, 8, 3, 13); R(g, '#6b4424', 3, 9, 1, 11); R(g, '#6b4424', 12, 9, 1, 11);
     R(g, OUT, 0, 3, 16, 11); R(g, '#8a6038', 1, 4, 14, 9); R(g, '#a87446', 1, 4, 14, 1);
