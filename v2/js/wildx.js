@@ -505,7 +505,7 @@ const wjBigP = (lv) => { let p = 0; WJN.bigLv.forEach((t, i) => { if (lv >= t) p
 
 /* ---------- 本地委託：野外分店門口的小木牌 ---------- */
 const wjRound = (d) => Math.floor((d - 1) / WJQ.every);
-const wjFav = (bid, n) => { const X = wjS(), v0 = X.fav[bid] || 0; X.fav[bid] = clamp(Math.round((v0 + n) * 10) / 10, FV.MIN, FV.MAX); if (n) log(`${SHOPS[bid].n}人緣 ${n > 0 ? '+' : '−'}${Math.abs(n)}（${FV_STR.call[favorTierOf(X.fav[bid])]}）。`, n > 0 ? 'good' : 'bad'); };
+const wjFav = (bid, n) => { const X = wjS(), v0 = X.fav[bid] || 0; X.fav[bid] = clamp(Math.round((v0 + n) * 10) / 10, FV.MIN, FV.MAX); if (n) log(`${SHOPS[bid].n}好感 ${n > 0 ? '+' : '−'}${Math.abs(n)}（${FV_STR.call[favorTierOf(X.fav[bid])]}）。`, n > 0 ? 'good' : 'bad'); };
 const wjTierOf = (bid) => favorTierOf((S.wj && S.wj.fav[bid]) || 0);
 const wjKin = (bid) => FV_ORDER.indexOf(wjTierOf(bid)) >= FV_ORDER.indexOf('kin');
 const wjPick = (arr, u, i) => arr[(Math.floor(u * arr.length) + (i || 0)) % arr.length];
@@ -569,10 +569,10 @@ function wjBoardPanel(bid) {
       let det = '<p class="note">選一張看內容。</p>';
       if (c) {
         const v = c.q || c.sp, acts = [];
-        if (c.sp) acts.push(optHTML({ act: 'take', label: '接下', extra: `${v.pay} 兩＋${wjGift(v.gift)}・人緣 +${v.fav}` }));
+        if (c.sp) acts.push(optHTML({ act: 'take', label: '接下', extra: `${v.pay} 兩＋${wjGift(v.gift)}・好感 +${v.fav}` }));
         if (c.q && wjReady(c.q)) acts.push(optHTML({ act: 'claim', label: '交付', extra: `得銀 ${c.q.reward} 兩＋${wjGift(c.q.wjgift)}` }));
         const need = c.q && !wjReady(c.q) ? (c.q.kind === 'collect' ? `${wjName(c.q.item)} ${countItem(c.q.item)}／${c.q.need}` : `到${c.q.where}找（地上有記號的地方）`) : '';
-        const st = [['委託', esc(c.q ? c.q.title : v.title)], ['地點', WJ_NAME[WJ_SHOP[bid].loc]], ['報酬', `${v.pay || v.reward} 兩＋${wjGift(v.wjgift || v.gift)}`], ['人緣', '+' + (v.fav || v.wjfav)]];
+        const st = [['委託', esc(c.q ? c.q.title : v.title)], ['地點', WJ_NAME[WJ_SHOP[bid].loc]], ['報酬', `${v.pay || v.reward} 兩＋${wjGift(v.wjgift || v.gift)}`], ['好感', '+' + (v.fav || v.wjfav)]];
         if (need) st.push(['進度', need]);
         det = `<div class="dt-h"><img src="${ic(v)}" alt=""><b>${esc(c.q ? c.q.title : v.title)}</b><small>${{ collect: '收', wjfind: '找' }[v.kind]}${(c.q ? c.q.wjflag : c.sp.key === 'f') ? '・主打' : ''}</small></div>
 <div class="stats qst">${st.map(([a, b]) => `<div><span>${a}</span><b>${b}</b></div>`).join('')}</div><p class="note">${v.kind === 'collect' ? '帶齊了回這塊木牌交。' : `到${WJ_NAME[WJ_SHOP[bid].loc]}找地上可疑的痕跡，撞上去找 1 小時（探幽檢定 ${wjPc(WJQ.find.chk)}）。`}</p>${acts.length ? `<div class="acts">${acts.join('')}</div>` : ''}`;
@@ -804,9 +804,9 @@ document.head.insertAdjacentHTML('beforeend', `<style>
     ['動手或不打', '撞那個地點的獵物、霧心芝或骨層：動手是打贏全部守著的（獸王牙、霧心芝這種一輪一份的只在打贏時有）；不打是遠遠跟著（追蹤檢定）、只採外圈（採藥檢定）、只撿岸邊的（不用檢定），失手就驚動牠們'],
     ['大商隊', `掌櫃的貨照店價 ×${WJ_CV.mark}、不講價；收購單上的兩樣照行情 ×${WJ_CV.buyMul}，有上限。護送一程 ${WJ_CV.escortH} 小時，路上會被攔，打贏 ${WJ_CV.escortSilver.join('／')} 兩`],
     ['本事', `追蹤 ${WJN.skillLv} 起看得到岔口的暗記（良品包袱）與獸徑的暗徑（大獸）；採藥 ${WJN.skillLv} 起看得到藥林的霧隱草；挖礦 ${WJN.skillLv} 起摸得到骨丘的鏽脈深段。追蹤野獸時，追蹤 ${WJN.bigLv.join('／')} 起有 ${WJN.bigP.map((p) => p * 100 + '%').join('／')} 追到「大的」，皮肉品級高一級`],
-    ['本地委託', `岔口黑攤、水寨貨棚門口的小木牌（貼著紅籤＝有新單）。每 ${WJQ.every} 天一輪、${WJQ.n.join('–')} 張，熟人多一張；報酬是委託榜的 ${WJQ.pay} 倍加一樣東西，交了人緣 +${WJQ.fav}。主打期間最後一張換成收主打的貨`],
+    ['本地委託', `岔口黑攤、水寨貨棚門口的小木牌（貼著紅籤＝有新單）。每 ${WJQ.every} 天一輪、${WJQ.n.join('–')} 張，熟人多一張；報酬是委託榜的 ${WJQ.pay} 倍加一樣東西，交了好感 +${WJQ.fav}。主打期間最後一張換成收主打的貨`],
     ['本地事件', `每 ${WJE.every.join('–')} 天一件、留 ${WJE.dur} 天：岔口斷路幫設卡、藥林有人勒索藥農、獵戶的營夜裡被獸群圍、水寨有人陷在沼裡。不管的話後果留 ${WJE.bad} 天`],
-    ['風物頁', '勢力面板（J）的「風物」：去過的地點、常駐與時令特產、要本事的點、主打的狀態、分店的人緣。大地圖上「季」當季、「主」主打、「單」有新單'],
+    ['風物頁', '勢力面板（J）的「風物」：去過的地點、常駐與時令特產、要本事的點、主打的狀態、分店的好感。大地圖上「季」當季、「主」主打、「單」有新單'],
     ['今天這裡', '每天第一次走進一個野外地點，記事裡寫一行今天這裡有什麼']])]);
   return p;
 }; }

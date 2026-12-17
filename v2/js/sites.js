@@ -160,7 +160,7 @@ function ksRival() {
   const X = ksX(), F = S.wj.fav;
   for (const bid of ['liepeng_0', 'xunshou_0']) {
     const v = F[bid] || 0, v0 = X.fv[bid] === undefined ? v : X.fv[bid], r = ksRivalOf(bid);
-    if (v > v0) { F[r] = clamp(Math.round(((F[r] || 0) - (v - v0)) * 10) / 10, FV.MIN, FV.MAX); log(`${SHOPS[r].n}那邊聽說了，人緣 −${Math.round((v - v0) * 10) / 10}。`, 'bad'); }
+    if (v > v0) { F[r] = clamp(Math.round(((F[r] || 0) - (v - v0)) * 10) / 10, FV.MIN, FV.MAX); log(`${SHOPS[r].n}那邊聽說了，好感 −${Math.round((v - v0) * 10) / 10}。`, 'bad'); }
   }
   for (const bid of ['liepeng_0', 'xunshou_0']) X.fv[bid] = F[bid] || 0;
 }
@@ -568,10 +568,10 @@ document.head.insertAdjacentHTML('beforeend', `<style>
     ['十里亭', '撞石桌歇腳 2 小時、疲累 −20、不收錢；亭子底下下雨也淋不著，大雨大雪在這裡露宿不算沒遮蔽。舊坑道口旁一格也一樣'],
     ['五種「看」', '各半小時：看石（附近三處的方向與時數）、看碑（一條見聞）、看蹄痕（下一波獸潮）、看霧牆（侵蝕 +2）、看標竿（今天腐骨沼的路險 ×0.9）'],
     ['岔口小祠', '線香上香；跟小祠混成面熟，祠婆每天給一炷香。祠前的木牌有人託找東西'],
-    ['獵棚與馴獸棚', `枯骨獸徑。獵棚收皮肉內丹（本地貨每天收 ${ksCapOf('liepeng_0')} 兩為止）、賣夾子與獸腦；馴獸棚全收、夾子 10 兩。兩邊此消彼長：一邊人緣升，另一邊降`],
+    ['獵棚與馴獸棚', `枯骨獸徑。獵棚收皮肉內丹（本地貨每天收 ${ksCapOf('liepeng_0')} 兩為止）、賣夾子與獸腦；馴獸棚全收、夾子 10 兩。兩邊此消彼長：一邊好感升，另一邊降`],
     ['引薦', '馴獸棚收籠中獸（36／54／160，一天兩頭）要引薦：黑攤成交三次、黑水聲望 10、或幫合獸門套過活獸。沼蠱草棚要在水寨請酒打聽〈沼蠱師〉'],
     ['本地委託', '藥農棚、獵棚、馴獸棚、沼蠱草棚、小祠門口都有木牌；獵棚多了「獵」與「守一夜」（跟獵頭說，守到後半夜打退一波）'],
-    ['面熟', '跟分店混成面熟（人緣）以後，每天頭一次跟店主買賣，他會從底下多拿出一樣：' + Object.keys(WJ_SHOP).filter((b) => ksExtra(b) && ITEMS[ksExtra(b)[0]]).map((b) => SHOPS[b].n + ITEMS[ksExtra(b)[0]].n).join('、')],
+    ['面熟', '跟分店混成面熟（好感）以後，每天頭一次跟店主買賣，他會從底下多拿出一樣：' + Object.keys(WJ_SHOP).filter((b) => ksExtra(b) && ITEMS[ksExtra(b)[0]]).map((b) => SHOPS[b].n + ITEMS[ksExtra(b)[0]].n).join('、')],
     ['出事不管', '勒索藥農沒人管：藥農棚的本地貨 ×0.9。獸群夜襲沒人管：獵棚關門修柵欄'],
     ['採集小點', '十一處，每處每天 1–2 份；神骨堆十五天才補一次；狼跡、蛭水窪是追蹤，追到就打']])]);
   return p;
