@@ -164,7 +164,7 @@ const SHOT = (process.env.LOGDIR || '/tmp') + '/v2cupx'; fs.mkdirSync(SHOT, { re
     ok(c.off && P.gold === g1 + D.fee && !cupTurn(D), '停辦沒退報名費'); S.t += 1440; mapTick({});
     // 押冠軍（沒報名）：照 CUP_WIN 指定冠軍
     c = cupGo('cxck', 'post'); mapTick({}); const fav = c.F[3]; ok(cupBet('cxck', fav, 5), '押不了冠軍');
-    window.CUP_WIN = (a, b) => (c.E[a] === fav ? a : c.E[b] === fav ? b : a);
+    window.CUP_WIN = (a, b) => (!c.E ? -1 : c.E[a] === fav ? a : c.E[b] === fav ? b : a);
     cupGo('cxck', 2); S.t += 61; const g2 = P.gold; mapTick({}); window.CUP_WIN = null;
     ok(c.done && c.E[c.champ] === fav && P.gold === bxR2(g2 + 5 * c.bet.o), '押中了沒照賠率付');
     S.t += 1440; mapTick({});
@@ -225,9 +225,9 @@ const SHOT = (process.env.LOGDIR || '/tmp') + '/v2cupx'; fs.mkdirSync(SHOT, { re
   for (let i = 0; i < 60 && !await p.evaluate(() => CXK.done); i++) await p.waitForTimeout(200);
   await shot('w11_ck_fight_end'); await p.keyboard.press('Enter'); await p.waitForTimeout(300);
   // 找雞販：往西走到他旁邊撞
-  w = await walk(70, 53); await p.keyboard.press('ArrowLeft'); await p.waitForTimeout(400);
+  w = await walk(70, 53); for (let i = 0; i < 4 && !await p.evaluate(() => !!HEAD); i++) { await p.keyboard.press('ArrowLeft'); await p.waitForTimeout(400); }   // 雞販會挪步：沒撞到就再撞
   const head = await p.evaluate(() => (HEAD ? document.body.innerText.match(/大賽・餵一口[^\n]*/) : null));
-  if (!head) fails.push('實走：撞雞販沒有「大賽・餵一口」（走到 ' + w + '）');
+  if (!head) fails.push('實走：撞雞販沒有「大賽・餵一口」（走到 ' + w + '）' + JSON.stringify(await p.evaluate(() => { const e = S.ents.find(e => e.def === 'zx_ckman'); return [!!HEAD, HEAD && HEAD.e.def, e && [e.x, e.y], [P.x, P.y], !!cxCkBreak(), PANEL && PANEL.title]; })));
   await shot('w12_ck_feed_menu');
   const h0 = await p.evaluate(() => S.cup.cur.cxck.cxh);
   const opt = p.locator('button.hb[data-act="cx_feed"]').first(); if (await opt.count()) { await opt.click(); await p.waitForTimeout(300); }

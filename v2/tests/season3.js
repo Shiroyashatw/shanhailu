@@ -140,7 +140,7 @@ const SHOT = path.resolve(__dirname, '../../shots'); fs.mkdirSync(SHOT, { recurs
   R.wash = await ev(() => {
     T.go('wild', 30, 36); T.at(1, 8, 10);
     const st = T.objs(O.S3_WASH), ppl = S.ents.filter(e => /^s3_wash/.test(e.def)).length, lab = T.labels(T.ent('s3_wash1')).join('|');
-    const h0 = S.npc.heard.length; T.near(st[0]); s3Hear(1); const heard = S.npc.heard.length - h0, txt = S.npc.heard[S.npc.heard.length - 1].text;
+    const h0 = S.npc.heard.length; T.near(st[0]); s3Hear(1); const hw = S.npc.heard.slice(h0).filter(h => /^洗衣埠/.test(h.text)), heard = hw.length, txt = hw.length ? hw[hw.length - 1].text : '';
     s3Hear(); const kick = /趕|快走/.test(T.logs(3)), hint = T.hint(st[0]).st;
     T.at(1, 8, 21); const night = T.objs(O.S3_WASH).length;
     T.go('guandao', 56, 36); T.at(1, 9, 10); const gd = [T.objs(O.S3_WASH).length, S.ents.filter(e => /^s3_wash/.test(e.def)).length];

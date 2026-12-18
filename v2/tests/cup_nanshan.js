@@ -15,7 +15,7 @@ const SHOT = (process.env.LOGDIR || '/tmp') + '/v2cup_ns'; fs.mkdirSync(SHOT, { 
   await p.goto(url); await p.waitForFunction(() => typeof S !== 'undefined' && S && S.ents);
   const shot = async (n) => { await p.waitForTimeout(300); await p.screenshot({ path: `${SHOT}/${n}.png` }); };
   let fails = [];
-  const run = async (name, fn, arg) => { const r = await p.evaluate(fn, arg).catch(e => ({ fail: ['例外 ' + e.message.split('\n').slice(0, 3).join(' ')] })); console.log(name, JSON.stringify(r.out || {})); fails = fails.concat(r.fail.map(f => name + '：' + f)); return r; };
+  const run = async (name, fn, arg) => { const r = await p.evaluate(fn, arg).catch(e => ({ fail: ['例外 ' + e.message.split('\n').slice(0, 3).join(' ')] })); console.log(name, JSON.stringify(r.out || {}), r.fail.join('；')); await p.evaluate(() => { window.CUP_WIN = null; window.CUP_OFF = false; }); fails = fails.concat(r.fail.map(f => name + '：' + f)); return r; };
 
   // 1. 登記
   await run('登記', () => {
@@ -153,7 +153,7 @@ const SHOT = (process.env.LOGDIR || '/tmp') + '/v2cup_ns'; fs.mkdirSync(SHOT, { 
   await run('押冠軍・停辦', () => {
     closePanel(); const fail = [], ok = (c, m) => { if (!c) fail.push(m); };
     gotoMap('zhaoyao', 48, 45); P.gold = 300; const D = CUP.cnqx; let c = cupGo('cnqx', 'post'); mapTick({});
-    ok(cupBet('cnqx', c.F[0], 5), '押不了'); window.CUP_WIN = (a, b) => (c.E[a] === c.F[0] ? a : c.E[b] === c.F[0] ? b : a);
+    ok(cupBet('cnqx', c.F[0], 5), '押不了'); window.CUP_WIN = (a, b) => (!c.E ? -1 : c.E[a] === c.F[0] ? a : c.E[b] === c.F[0] ? b : a);
     const g0 = P.gold; cupGo('cnqx', 2); S.t += 61; mapTick({}); window.CUP_WIN = null;
     ok(c.done && c.E[c.champ] === c.F[0] && P.gold === bxR2(g0 + 5 * c.bet.o), '押中沒照賠率付'); S.t += 1440; mapTick({});
     gotoMap('ganyuan', 57, 52); c = cupGo('cnsr', 'post'); cupSign('cnsr'); const g1 = P.gold; window.CUP_OFF = true; cupGo('cnsr', 'day'); mapTick({}); window.CUP_OFF = false;
