@@ -108,7 +108,7 @@ const SHOT = (process.env.LOGDIR || '/tmp') + '/v2boxins'; fs.mkdirSync(SHOT, { 
     while (bxSt('zy_cric').n < CR_MAX) { bxSt('zy_cric').net = 0; window.BOXI_FIX = [1]; boxiPlay('zy_cric', 'cric', 'red', 1); }
     ok(/六場都鬥完了|6 場都鬥完了/.test(boxiWhy('zy_cric', 'cric', 1)), '第七場還能鬥');
     // 入冬：死光
-    let w = d + 1; while (SHL_TIME.seasonOf(w * 1440 + 720) !== 3) w++; S.t = w * 1440 + 720; mapTick({}); ok(bxnS().cric.length === 0 && /不叫了/.test(S.log.slice(-1)[0].t), '入冬蟋蟀沒死');
+    let w = d + 1; while (SHL_TIME.seasonOf(w * 1440 + 720) !== 3) w++; S.t = w * 1440 + 720; mapTick({}); ok(bxnS().cric.length === 0 && S.log.slice(-6).some(l => /不叫了/.test(l.t)), '入冬蟋蟀沒死');   // 同一步還有別的訊息（報時、大賽立榜）
     out.rec = S.boxi.st.cric;
     return { fail, out };
   });

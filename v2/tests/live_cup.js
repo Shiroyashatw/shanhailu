@@ -24,6 +24,7 @@ const OUT = process.env.SHOTS_1H || '';
   await ev(() => {
     closePanel(); LV_PAUSE = 1; window.CHAT_OFF = 1;
     // 頭上的話：記下每一句（時刻、字）
+    sjAt = function () { return [1, 8]; };   // 曬經（雅集跟著它）的日子照那一年的天氣挪：測試釘在夏 8 日，不然撥時間會差幾天
     window.LCL = []; const l0 = log; log = function (t, c) { LCL.push([S.t, t]); return l0.apply(this, arguments); };   // 訊息列：S.log 只留 90 條，另外記
     window.LCQ = []; const s0 = say; say = function (at, t, o) { if (at && at.k) LCQ.push([S.t, t, !!(o && o.chat), at.def]); return s0.apply(this, arguments); };
     // 一拍：人別餓別累，野獸清掉，然後走一拍

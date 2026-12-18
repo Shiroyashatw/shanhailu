@@ -59,7 +59,12 @@ lvHoldAdd(function ljHeat() {
   return lvSoft(yzuHeatSt(clamp(yzuS().heat + yzuHeatRate() * STEP_H, 0, 100)) <= 1, '太熱：熱得要掉血了。進屋、找陰涼、喝水退熱；按一下鍵時間照走。');
 });
 /* 七、找路：睡著的人擋在走道上（營帳兩排草蓆），把那一格當牆重找；路遠（鎮東城的農人從營房走回西南的田，找路的上限 3000 格不夠）找不到就放寬到整張圖再找一次，還是找不到一小時內不再試 */
+let LJ_STEP = 0;   // 借過（byP）會再叫 stepTo：裡面那一次不重找，否則「避睡著的人」跟「避你」互相把路改回去、叫到堆疊爆掉
 { const S0 = stepTo; stepTo = function (e, tx, ty, maxN) {
+  if (LJ_STEP) return S0.apply(this, arguments);
+  LJ_STEP = 1; try { return ljStep.call(this, S0, arguments, e, tx, ty, maxN); } finally { LJ_STEP = 0; }
+}; }
+function ljStep(S0, args, e, tx, ty, maxN) {
   const p = e._path, tk = K(tx, ty);
   if (p && p.length && e._pt === tk) {
     const nk = p[p.length - 1], o = nk !== tk && entAt(nk % MW, (nk / MW) | 0);
@@ -71,8 +76,8 @@ lvHoldAdd(function ljHeat() {
     const q = findPath(e, e.x, e.y, tx, ty, 3000) || findPath(e, e.x, e.y, tx, ty, MW * MH);
     if (q && q.length) { e._path = q; e._pt = tk; } else { e._ljFar = S.t + 60; e._ljFarK = tk; }
   }
-  return S0.apply(this, arguments);
-}; }
+  return S0.apply(this, args);
+}
 /* 八、追不到就放棄的野獸（炎州的畢方、灰屍：你站在牠拴繩外）回窩又看見你、又追、又「甩掉」：掛五天洗版、白拿腳力。
  * 放棄時記下你站的那格；你沒離開那格之前牠不再發覺你（挨了打照樣還手：beast.js monTurn 的 hit 那段不經過 notices） */
 { const M0 = monTurn; monTurn = function (e) { const aw = e.aw; const r = M0.apply(this, arguments); if (aw && !e.aw && e.ret) e._ljLost = K(P.x, P.y); return r; }; }
