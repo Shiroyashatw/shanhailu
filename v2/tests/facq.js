@@ -29,7 +29,7 @@ const path = require('path');
     { let o = null; for (let d = 0; d < 60 && !o; d++) { S.t += 1440; o = fqOffers('dawn').find(x => x.id === 'd_den'); } S.fq.of = {};
       ok(o, '六十天都沒擲到清獸巢'); if (o) { ok(fqLocal(o.t, 'wild').m === 'wild' && fqLocal(o.t, 'guandao').m === 'wild', '灰窯／官道的牌子接清獸巢，不在灰窯原'); ok(fqLocal(o.t, 'zhenxi').m === 'xibei', '鎮西的牌子接清獸巢，不在西北郊'); } }
     const seen = new Set(), t0 = S.t; for (let d = 0; d < 30; d++) { S.t += 1440; for (const f in FQ_F) fqOffers(f).forEach(o => seen.add(o.id)); }
-    S.t = t0; out.seen = seen.size; ok(seen.size === Object.keys(FQ_T).length, '三十天裡有樣板從沒上過牌 ' + [...seen].length);
+    S.t = t0; out.seen = seen.size; { const L = Object.keys(FQ_T).filter(id => !FQ_T[id].extra); ok(L.every(id => seen.has(id)), '三十天裡有樣板從沒上過牌 ' + L.filter(id => !seen.has(id)).join(',')); }   // extra：只在特定時候另外加上牌的（悶響時的送祝火，fix40.js）
     ok(Object.values(FQ_T).filter(T => T.f === 'dawn').length >= 5 && Object.values(FQ_T).filter(T => T.f === 'star').length >= 5 && Object.values(FQ_T).filter(T => T.f === 'hs').length >= 5, '三家不是各五件以上');
 
     // ---- 每件樣板：塞進今天的牌子、接、做、交 ----

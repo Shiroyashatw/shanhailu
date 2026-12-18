@@ -227,7 +227,7 @@ function flJiqi(kind) {
   });
   if (kind === 'gold') { if (P.gold < FLJ.gold) return log('銀兩不夠。', 'bad'); P.gold -= FLJ.gold; }
   else { if (countItem('ration') < FLJ.food) return log(needItem('ration') + `（要 ${FLJ.food} 份）。`, 'bad'); takeItems('ration', FLJ.food); }
-  flMark('fl_jq'); facRep('dawn', kind === 'gold' ? 2 : 1, '祭旗捐輸'); log(`你把${kind === 'gold' ? ` ${FLJ.gold} 兩` : ` ${FLJ.food} 份乾糧`}放上祭桌，軍需官在冊子上記了你的名字。`, 'good'); UI.refresh();
+  flMark('fl_jq'); facRep('dawn', kind === 'gold' ? 2 : 1, '祭旗捐'); log(`你把${kind === 'gold' ? ` ${FLJ.gold} 兩` : ` ${FLJ.food} 份乾糧`}放上祭桌，軍需官在冊子上記了你的名字。`, 'good'); UI.refresh();
 }
 function flJiuSteal() {
   if (flDid('fl_jsteal')) return log('剩下的酒罈都在百夫長眼皮底下。');

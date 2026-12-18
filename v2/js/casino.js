@@ -292,8 +292,6 @@ function casSit() {
 Object.assign(ODEF[O.STOOL], { use(x, y) { if (OVAR[K(x, y)] !== 2) { const e = entAt(x, y); return log(e ? `${eName(e)}坐在那裡。` : '那是別家的位子；你的位子在南邊那張凳子。'); } casSit(); },
   hint(k) { return OVAR[k] === 2 ? { how: '撞上去', act: '入座', t: '湊廿一', st: casWhy(), off: !!casWhy() } : null; } });
 Object.assign(ODEF[O.CTABLE], { use() { casSit(); }, hint() { return { how: '撞上去', act: '入座', t: '湊廿一・一桌四家', st: casWhy(), off: !!casWhy() }; } });
-Object.assign(ODEF[O.SLOTM], { use(x, y) { const w = casWhy(); if (w) return log(w, 'bad'); if (typeof casPanelSlot === 'function') casPanelSlot(OVAR[K(x, y)] || 0); },
-  hint() { return { how: '撞上去', act: '拉搖錢匣', t: '一拉 1 兩', st: casWhy(), off: !!casWhy() }; } });
 ODEF[O.CURTAIN].hint = () => null; ODEF[O.OLAMP].hint = () => null;
 
 /* ---------- 讀檔：同桌外地人的名字、樣子照存檔放回 DEF ---------- */

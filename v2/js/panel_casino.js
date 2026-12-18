@@ -1,5 +1,5 @@
 'use strict';
-/* V2-EB 的面板：骰坊的湊廿一、搖錢匣；鬥坑的名冊牌、押注、生死狀、挑對手（後半在下面）。
+/* V2-EB 的面板：骰坊的湊廿一（搖錢匣第 40 批併進 boxi.js 的共用面板）；鬥坑的名冊牌、押注、生死狀、挑對手（後半在下面）。
  * 面板裡一塊 canvas，rAF 自己畫（renderPanel 重建 DOM 時 canvas 換新，迴圈畫到新的那塊上）；結果在按下去那一刻就定了（casino.js），畫面只是一張一張翻出來。
  * 測試 ACT_FAST 下動畫直接跳到底；要拍發到一半的樣子設 window.CAS_ANIM = true。 */
 (function () {
@@ -176,99 +176,10 @@ function casPanelBJ() {
 setInterval(() => { if (PANEL && PANEL.draw === bjDraw && !bjBusy() && BJA.wasBusy) renderPanel(); BJA.wasBusy = bjBusy(); }, 100);
 
 /* ================= 搖錢匣 ================= */
-const SLA = { spin: null, parts: [], chain: 0, last: null, strip: null, flash: 0 };
-const SLW = 880, SLH = 400, SYMS = ['fei', 'dijiang', 'xuangui', 'dangkang', 'wenyao', 'gear'];
-function slotStrip() { if (!SLA.strip) { SLA.strip = []; for (const [k, n] of SL.reel) for (let i = 0; i < n; i++) SLA.strip.push(k); for (let i = SLA.strip.length - 1; i > 0; i--) { const j = (i * 7 + 3) % (i + 1); [SLA.strip[i], SLA.strip[j]] = [SLA.strip[j], SLA.strip[i]]; } } return SLA.strip; }
-function slotGo() {
-  if (SLA.spin && !SLA.spin.end) return false;
-  const res = slotPull(); if (!res) { SLA.chain = 0; renderPanel(); return false; }
-  const now = performance.now(), fast = !casAnimOn();
-  SLA.spin = { res, t0: now, stops: fast ? [0, 0, 0] : [900, 1250, 1600].map(x => now + x), end: fast ? now : 0, paid: false };
-  if (fast) slotPaid(now);
-  UI.refresh(); return true;
-}
-function slotPaid(now) {
-  const s = SLA.spin; if (s.paid) return; s.paid = true; s.end = now; SLA.last = s.res;
-  if (s.res.ret > 0 && casAnimOn()) spray(SLA, SLW / 2, 300, s.res.jp ? 120 : Math.min(40, 4 + s.res.ret), now, s.res.jp || s.res.ret >= 15);
-  if (s.res.jp) SLA.flash = now;
-  if (SLA.chain > 0) { SLA.chain--; setTimeout(() => { if (PANEL && PANEL.draw === slotDraw && SLA.chain >= 0) { if (!slotGo()) SLA.chain = 0; } }, casAnimOn() ? 350 : 0); }
-  if (PANEL && PANEL.draw === slotDraw) renderPanel();
-}
-function slotDraw(g, W, H, now) {
-  const c = casX(), s = SLA.spin, strip = slotStrip(), sc = 3;
-  g.fillStyle = '#140c08'; g.fillRect(0, 0, W, H);
-  if (SLA.flash && now - SLA.flash < 2500 && ((now / 120) | 0) % 2) { g.fillStyle = 'rgba(242,210,122,.18)'; g.fillRect(0, 0, W, H); }
-  // 櫃子
-  const bx = 250, by = 30, bw = 380, bh = 330;
-  g.fillStyle = '#1a0e08'; g.fillRect(bx - 6, by - 6, bw + 12, bh + 12); g.fillStyle = '#6a3a22'; g.fillRect(bx, by, bw, bh); g.fillStyle = '#8a5030'; g.fillRect(bx, by, 8, bh); g.fillStyle = '#4a2a1a'; g.fillRect(bx + bw - 8, by, 8, bh);
-  g.fillStyle = '#a87a2a'; g.fillRect(bx, by, bw, 6); g.fillRect(bx, by + 222, bw, 6); g.fillStyle = '#6a4a1a'; g.fillRect(bx, by + bh - 6, bw, 6);
-  // 頂上：累積獎
-  g.fillStyle = '#0d0806'; g.fillRect(bx + 40, by + 16, bw - 80, 40); g.strokeStyle = '#d8aa4a'; g.lineWidth = 2; g.strokeRect(bx + 40, by + 16, bw - 80, 40);
-  ctext(g, `累積獎・三飛車 ${Math.floor(c.pot)} 兩`, bx + bw / 2, by + 36, { al: 'center', b: 1, sz: 18, c: '#f2d27a' });
-  // 小燈
-  for (let i = 0; i < 10; i++) { const on = ((now / (s && !s.end ? 90 : 400)) | 0) % 2 === i % 2; g.fillStyle = on ? '#ffe27a' : '#5a3a1a'; g.fillRect(bx + 22 + i * 36, by + 66, 8, 8); }
-  // 三個輪窗
-  for (let r = 0; r < 3; r++) {
-    const wx = bx + 40 + r * 104, wy = by + 84, ww = 92, wh = 126;
-    g.fillStyle = OUT; g.fillRect(wx - 4, wy - 4, ww + 8, wh + 8); g.fillStyle = '#efe6cf'; g.fillRect(wx, wy, ww, wh);
-    g.save(); g.beginPath(); g.rect(wx, wy, ww, wh); g.clip();
-    const res = s ? s.res.r[r] : SLA.last ? SLA.last.r[r] : SYMS[r + 1], spinning = s && !s.end && now < s.stops[r];
-    let off; const si = strip.indexOf(res) + strip.length * 4;
-    if (spinning) off = ((now - s.t0) / 1000) * 14 + r * 3.3;   // 一秒十四格
-    else { off = si; const st = s && !s.end ? now - s.stops[r] : 999; if (st < 160) off = si - 0.25 * Math.sin(st / 160 * Math.PI); }   // 停下來彈一下
-    const base = Math.floor(off), frac = off - base;
-    for (let j = -2; j <= 2; j++) { const k = strip[((base + j) % strip.length + strip.length) % strip.length], y = wy + wh / 2 - 30 + (j - frac) * 64; g.drawImage(DKART.sym(k), wx + ww / 2 - 30, y, 20 * sc, 20 * sc); }
-    if (spinning) { g.fillStyle = 'rgba(239,230,207,.35)'; g.fillRect(wx, wy, ww, wh); }
-    const gr = g.createLinearGradient(0, wy, 0, wy + wh); gr.addColorStop(0, 'rgba(0,0,0,.45)'); gr.addColorStop(.25, 'rgba(0,0,0,0)'); gr.addColorStop(.75, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,.45)'); g.fillStyle = gr; g.fillRect(wx, wy, ww, wh);
-    g.restore();
-    if (!spinning && s) ctext(g, CSTR.sym[res], wx + ww / 2, wy + wh + 12, { al: 'center', sz: 12, c: '#e8c878' });
-  }
-  g.strokeStyle = 'rgba(184,48,42,.8)'; g.lineWidth = 2; g.beginPath(); g.moveTo(bx + 30, by + 147); g.lineTo(bx + bw - 30, by + 147); g.stroke();   // 中線
-  // 出銀口
-  g.fillStyle = '#d8aa4a'; g.fillRect(bx + bw / 2 - 60, by + 252, 120, 14); g.fillStyle = '#0d0806'; g.fillRect(bx + bw / 2 - 50, by + 266, 100, 30);
-  // 拉桿：拉下去 200ms
-  const pull = s && now - s.t0 < 400 ? Math.sin(Math.min(1, (now - s.t0) / 400) * Math.PI) : 0, lx = bx + bw + 22, ly = by + 160;
-  g.fillStyle = '#4a4a54'; g.fillRect(lx - 4, ly - 6, 16, 40); const ty = ly - 110 + pull * 110;
-  g.strokeStyle = '#6e6e7a'; g.lineWidth = 6; g.beginPath(); g.moveTo(lx + 4, ly); g.lineTo(lx + 4, ty); g.stroke();
-  g.fillStyle = OUT; g.beginPath(); g.arc(lx + 4, ty, 14, 0, 7); g.fill(); g.fillStyle = '#b8302a'; g.beginPath(); g.arc(lx + 4, ty, 11, 0, 7); g.fill(); g.fillStyle = '#ee6a5c'; g.fillRect(lx - 2, ty - 6, 4, 4);
-  // 左邊：賠率
-  ctext(g, '賠率', 40, 40, { b: 1, sz: 15, c: '#e8c878' });
-  [['fei', '累積獎'], ['dijiang', 80], ['xuangui', 30], ['dangkang', 15], ['wenyao', 8]].forEach(([k, p], i) => {
-    for (let j = 0; j < 3; j++) g.drawImage(DKART.sym(k), 30 + j * 30, 60 + i * 50, 30, 30);
-    ctext(g, String(p), 130, 76 + i * 50, { sz: 14, c: k === 'fei' ? '#f2d27a' : '#efe6cf' });
-  });
-  ctext(g, '雜三獸（無空齒）退 1', 30, 322, { sz: 12, c: '#9bb0ab' });
-  g.drawImage(DKART.sym('gear'), 30, 336, 26, 26); ctext(g, '空齒：什麼都不是', 62, 349, { sz: 12, c: '#9bb0ab' });
-  // 右邊：這一拉
-  const L = s && s.end ? s.res : null;
-  if (L) {
-    const jp = L.jp, three = L.r[0] === L.r[1] && L.r[1] === L.r[2];
-    ctext(g, jp ? '三飛車！' : L.ret ? (three ? '三' + CSTR.sym[L.r[0]] : CSTR.mix) : CSTR.none, 760, 150, { al: 'center', b: 1, sz: jp ? 26 : 20, c: L.ret ? '#f2d27a' : '#9bb0ab' });
-    if (L.ret) ctext(g, `+${L.ret} 兩`, 760, 186, { al: 'center', b: 1, sz: 22, c: '#8fd07f' });
-  }
-  ctext(g, `今晚 ${c.sn}/${SL.pulls} 拉`, 760, 260, { al: 'center', sz: 13, c: '#9bb0ab' });
-  ctext(g, `今晚淨 ${c.net > 0 ? '+' : ''}${c.net} 兩`, 760, 282, { al: 'center', sz: 13, c: c.net >= 0 ? '#8fd07f' : '#ee6a5c' });
-  if (s && !s.paid && now >= s.stops[2]) slotPaid(now);
-  drawParts(g, SLA, now, H - 14);
-}
-function casPanelSlot(i) {
-  SLA.spin = null; SLA.chain = 0;
-  casOpenPanel({
-    cas: 1, draw: slotDraw,
-    render() {
-      const c = casNight(), w = casWhy(), sp = !!(SLA.spin && !SLA.spin.end), dis = sp || !!w || c.sn >= SL.pulls || P.gold < SL.cost;
-      const msg = w || (c.sn >= SL.pulls ? CSTR.slotFull : SLA.chain ? `連拉中，還有 ${SLA.chain} 拉……` : sp ? '輪子轉著……' : `${CSTR.slotNote}。按住空白鍵一直拉。`);
-      return { title: `${CSTR.slotTitle} <small>${['左', '中', '右'][i] || ''}邊那台・身上 ${Math.floor(P.gold)} 兩</small>`, cls: 'cas',
-        body: `${cvHTML(SLW, SLH)}<p class="note">${esc(msg)}</p><div class="row">${optHTML({ act: 'pull', label: CSTR.pull, extra: '空白鍵', cls: 'hot', dis })}${optHTML({ act: 'ten', label: CSTR.pull10, extra: '十兩', dis: dis || P.gold < 10 })}${SLA.chain ? optHTML({ act: 'stop', label: '停手', extra: '' }) : ''}${optHTML({ act: 'leave', label: '起身', extra: 'Esc', dis: sp })}</div>` };
-    },
-    on: { pull() { slotGo(); }, ten() { SLA.chain = 9; slotGo(); }, stop() { SLA.chain = 0; }, leave() { SLA.chain = 0; closePanel(); } },
-    key(c) {
-      if (c === 'Space' || c === 'Enter') { slotGo(); return true; }
-      if (c === 'Escape') { SLA.chain = 0; return !!(SLA.spin && !SLA.spin.end); }
-      return false;
-    }
-  });
-}
+// 面板與結算都在 boxi.js 的共用押注面板（鬼市那三台照舊由 casino.js 的 slotPull 結算）；這裡只留輪帶的排列（art_boxi.js bxDrawSlot 畫轉輪用）
+const SYMS = ['fei', 'dijiang', 'xuangui', 'dangkang', 'wenyao', 'gear'];
+let SL_STRIP = null;
+function slotStrip() { if (!SL_STRIP) { SL_STRIP = []; for (const [k, n] of SL.reel) for (let i = 0; i < n; i++) SL_STRIP.push(k); for (let i = SL_STRIP.length - 1; i > 0; i--) { const j = (i * 7 + 3) % (i + 1); [SL_STRIP[i], SL_STRIP[j]] = [SL_STRIP[j], SL_STRIP[i]]; } } return SL_STRIP; }
 
 /* ================= 鬥坑 ================= */
 const pitLook = (q) => q === 'me' ? plook() : pitE(q) ? pitE(q).look : (typeof FOE_SPR['pit_' + q] === 'object' ? FOE_SPR['pit_' + q] : { spr: FOE_SPR['pit_' + q] || 'wolf' });

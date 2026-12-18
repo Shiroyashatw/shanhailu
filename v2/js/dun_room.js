@@ -58,6 +58,7 @@ const CAREFUL = 1.5;
 const trapDisP = () => clamp(TR.dis0 + profLv('tanyou') * TR.disTan, TR.dis0, TR.disMax);
 // 每走一步（dun.js mapStepped）：腳下有沒察覺的陷阱就中；看得到、2 格內的陷阱各判一次察覺
 function roomStepped() {
+  if (!S.dun || !mapId().startsWith('guyao')) return false;   // 三巢、黑水總壇這類室內圖不是窯底（之前一走就報錯）
   const f = curF(), F = dunLayout(f), st = dst(f); let hit = false;
   F.traps.forEach((t, i) => {
     const k = trapK(t), s = st.tr[i] || 0; if (s >= 2) return;

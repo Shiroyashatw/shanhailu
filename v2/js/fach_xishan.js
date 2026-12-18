@@ -188,10 +188,12 @@ fqTpl('y_ship', { f: 'yaobang', n: '押窯貨', kind: 'carry', mk: 'sacks', w: 2
   doneLine: '兩箱窯貨交到了鎮西東市。回窯幫交差。' });
 
 /* ---------- 白虎軍 ---------- */
-fqTpl('w_patrol', { f: 'warlord', n: '巡邊', kind: 'at', mk: 'stake', w: 3, pay: 16, rep: 2, days: 2, act: '查界樁', hrs: 0.5, prof: 'tan',
-  say: '「北郊的界樁一路查過去，查到最遠那一根。樁倒了扶起來，有人動過就記著。」', note: '沿北郊的土路往東北走，到最遠那根界樁查半小時。',
-  gen: (c) => Object.assign(fqAt(c, [['xibei', 104, 24, '北郊最遠的界樁'], ['xibei', 86, 58, '枯柳村外的界樁']], 'stake'), { title: '巡邊・查界樁', alts: null }),
-  doneLine: '界樁查完了，有兩根讓人挪過。回白虎軍交差。' });
+fqTpl('w_patrol', { f: 'warlord', n: '巡邊', kind: 'at', mk: 'stake', w: 3, pay: 16, rep: 2, days: 2, act: '查界樁', hrs: 0.5, prof: 'tan', need: 3,
+  say: '「北郊三根界樁一趟查完：最遠那根、枯柳村外那根、西邊官道口那根，順序你自己排。樁倒了扶起來，有人動過就記著。」', note: '北郊三根界樁，一根查半小時；路上碰到的事，處理得好交差時多給。',
+  gen: () => ({ at: { m: BW_STAKES[0][0], x: BW_STAKES[0][1], y: BW_STAKES[0][2], n: BW_STAKES[0][3] }, ss: BW_STAKES.map(([m, x, y, n]) => ({ m, x, y, n })), title: '巡邊・查三根界樁' }),
+  took: (q) => { q.where = '鎮西北郊・三根界樁'; }, use: (q) => bwPatrolUse(q),   // 三根樁、碰到的事在 fix40.js
+  tfin: (q) => { for (const a of q.t.ss) if (!a.done) { bwAim(q, a); bwPatrolUse(q); headClose(); } },
+  doneLine: '三根界樁都查完了。回白虎軍交差。' });
 fqTpl('w_gate', { f: 'warlord', n: '城門查夾帶', kind: 'at', mk: 'post', w: 2, pay: 18, rep: 2, days: 2, act: '查夾帶', hrs: 2, prof: 'jian', foe: { hs: 1 },
   say: '「東口關今天人多。站兩個時辰，箱子打開看，夾帶的扣下來。」', note: '到東口關的記號那裡查兩小時。查到的多半是黑水那條線上的貨。',
   gen: (c) => Object.assign(fqAt(c, [['zhenxi', 98, 41, '東口關']], 'post'), { title: '東口關查夾帶' }),
@@ -309,20 +311,17 @@ feDef('fe_yb_fall', { f: ['yaobang'], n: '窯塌', w: 1, days: 1, what: '鎮北�
   end: (ev) => ev.res === 'help' ? { line: '磚搬開了，壓著的窯工只斷了一條腿。窯幫的人這幾天守著塌窯修補。', fx: [{ k: 'guard', f: 'yaobang', m: ev.m, days: 3 }] }
     : ev.res === 'doc' ? { line: '大夫來得及時，壓著的窯工保住了。窯幫的人這幾天守著塌窯修補。', fx: [{ k: 'guard', f: 'yaobang', m: ev.m, days: 3 }] }
     : { line: '塌窯的人自己挖出來了，傷得不輕。少了一口窯，灰窯這幾天的貨貴了一成。', fx: [{ k: 'price', shop: 'hy_market', mult: 1.1, days: 3 }] } });
-// 白虎軍：秋操——校場比武，玩家可以下場
-const XJ_SPAR = () => Math.min(0.85, 0.35 + (P.lvl || 1) * 0.05);
+// 白虎軍：秋操——校場比武，玩家可以下場（在白灰圈裡真打，fix40.js bwQiuStart）
 feDef('fe_wl_qiu', { f: ['warlord'], n: '秋操', w: 2, days: 2, what: '白虎軍在校場大操，伍長在找人下場跟營裡的好手比一場。', rumor: '白虎軍在校場大操比武',
-  ok: (d) => SHL_TIME.seasonOf((d - 1) * 1440) === 2,
+  ok: (d) => SHL_TIME.seasonOf((d - 1) * 1440) === 2 && !bwQiuBusy(),   // 大會用著校場那幾天不操（fix40.js）
   at: { zhenxi: [26, 27] },
-  props: [[-3, -1, ...feP('rack')], [3, -1, ...feP('dummy')]],
-  crew: [['wlq', -2, 1, { n: '主操的伍長', role: '秋操', job: 'soldier', temper: 'alert', look: XJ_ELK.bhwu, lines: ['「誰下場？贏了賞，輸了也賞一碗酒。」', '「別留手，這是操，不是演。」'] }],
-    ['wlq2', 1, 0, { n: '營裡的好手', role: '秋操', job: 'soldier', temper: 'proud', look: XJ_ELK.bh, lines: ['「來啊。」', '「白虎軍的槍，不跟你客氣。」'] }]],
+  props: [[-6, -1, ...feP('rack')], [4, -2, ...feP('dummy')]],   // 擺在白灰圈外
+  crewOn: (ev, r) => !(r === 'wlq2' && ev.st.bwF),   // 下場打的時候好手在圈裡（tnFightStart 生的那個）
+  crew: [['wlq', -6, 1, { n: '主操的伍長', role: '秋操', job: 'soldier', temper: 'alert', look: XJ_ELK.bhwu, lines: ['「誰下場？贏了賞，輸了也賞一碗酒。」', '「別留手，這是操，不是演。」'] }],
+    ['wlq2', 4, 1, { n: '營裡的好手', role: '秋操', job: 'soldier', temper: 'proud', look: XJ_ELK.bh, lines: ['「來啊。」', '「白虎軍的槍，不跟你客氣。」'] }]],
   acts: (ev, e) => e.def.startsWith('fe_wlq_') && !ev.st.did ? [
-    { label: '下場比一場', extra: `1 小時・勝算約 ${Math.round(XJ_SPAR() * 100)}%・贏了 20 兩、白虎軍聲望 +3；輸了白虎軍聲望 +1`, fn: (ev) => { feBusy(ev, 60, '比武', () => {
-      ev.st.did = 1; const win = (window.XJ_WIN !== undefined ? window.XJ_WIN : rnd() < XJ_SPAR()); gainProf('qiang', 6); gainProf('dun', 3);
-      if (win) { P.gold += 20; fqRepAdd('warlord', 3, '秋操下場贏了'); log('你把營裡的好手掀翻在地。伍長賞了 20 兩。', 'good'); ev.res = 'win'; }
-      else { P.hp = Math.max(1, P.hp - 10); fqRepAdd('warlord', 1, '秋操下場'); log('你讓營裡的好手一槍桿掃倒了。伍長拍拍你：「敢下場就是好漢。」', 'bad'); ev.res = 'lose'; } }); return ''; } },
-    { label: '在場邊擂鼓', extra: '30 分鐘・白虎軍聲望 +1', fn: (ev) => { feBusy(ev, 30, '擂鼓', () => { ev.st.did = 1; fqRepAdd('warlord', 1, '秋操擂鼓'); ev.res = 'drum'; }); return ''; } }] : [],
+    { label: '在場邊擂鼓', extra: '30 分鐘・白虎軍聲望 +1', dis: !!ev.st.bwF, fn: (ev) => { feBusy(ev, 30, '擂鼓', () => { ev.st.did = 1; fqRepAdd('warlord', 1, '秋操擂鼓'); ev.res = 'drum'; }); return ''; } },
+    { label: '下場比一場', extra: ev.st.bwF ? '圈畫好了，走進去就開打' : '在白灰圈裡真打・不致死・贏了 20 兩、白虎軍聲望 +3；輸了白虎軍聲望 +1', dis: !!ev.st.bwF, fn: (ev) => bwQiuStart(ev) }] : [],
   end: (ev) => ({ line: ev.res === 'win' ? '秋操收了。校場上都在說有個外人掀翻了營裡的好手，這幾天營門多站了兩個兵。' : '秋操收了。這幾天營門多站了兩個兵。', fx: [{ k: 'guard', f: 'warlord', m: ev.m, days: 3 }] }) });
 // 白虎軍：邊哨失聯——北郊的哨好幾天沒回報，去看是怎麼了
 feDef('fe_wl_post', { f: ['warlord'], n: '邊哨失聯', w: 2, days: 3, what: '北郊一處邊哨三天沒回報。哨上只剩一頂歪掉的帳篷，一個兵坐在地上。', rumor: '白虎軍北郊的邊哨失聯了',

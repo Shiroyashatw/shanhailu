@@ -150,6 +150,7 @@ function bxDrawSlot(g, W, H, now, A) {
     ctext(g, out.jp ? '三飛車！' : r.ret ? (out.r[0] === out.r[1] && out.r[1] === out.r[2] ? '三' + CSTR.sym[out.r[0]] : CSTR.mix) : CSTR.none, 760, 120, { al: 'center', b: 1, sz: out.jp ? 26 : 20, c: r.ret ? '#f2d27a' : '#9bb0ab' });
     if (r.ret) ctext(g, `+${r.ret} 兩`, 760, 156, { al: 'center', b: 1, sz: 22, c: '#8fd07f' });
   }
+  if (A.sid === 'gm_dice') { const c = casNight(); ctext(g, `今晚 ${c.sn}/${SL.pulls} 拉・淨 ${c.net > 0 ? '+' : ''}${c.net} 兩`, 760, 250, { al: 'center', sz: 13, c: '#9bb0ab' }); }   // 鬼市骰坊一晚限拉（casino.js）
 }
 
 /* ---------- 賽馬的馬：mount.js 的側身（朝左）換毛色、鞍布換號色；回 24×21 的 canvas ---------- */

@@ -235,4 +235,4 @@ boxiSite('gm_dice', {
   why: () => casWhy() || (casNight().sn >= SL.pulls ? CSTR.slotFull : ''),
   own: { slot() { const r = slotPull(); return r && { ret: r.ret, out: r, txt: r.r.map(k => CSTR.sym[k]).join('・') + '，' + (r.jp ? '三飛車，開了累積獎' : r.ret ? '中了' : CSTR.none) }; } }
 });
-casPanelSlot = (i) => boxiOpen('gm_dice', 'slot', i);
+const casPanelSlot = (i) => boxiOpen('gm_dice', 'slot', i);   // 舊的開法（測試、說明頁）：開共用面板
