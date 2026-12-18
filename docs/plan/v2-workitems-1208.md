@@ -3003,3 +3003,5 @@ BA、BB、BC 與第 29 批的 AB 都合併了；AC（測試穩定）還在做，
 - `lore`（重跑才過）：動作列的探查沒反應，原本就有的計時偶發。
 
 修完後沒有再整套重跑；跑的是受影響的十二支（`live_step live_soak live boxi_nanshan jy lore mil home smoke road_folk camp npcs`，十一支一次過、`jy` 重跑才過）加 `live_cup` 三次。
+
+可玩版（artifact）更新成 `1797625826-8de7`（425 支腳本，遊戲程式等同 `aedea5a2`）；`main` 快轉到這份收尾的 commit。
