@@ -209,20 +209,20 @@ function drawEnt(e, p, now) {
   const spr = look.mist ? mistSprite(look.mist, now / 240 + (e._seed || 0)) : charSprite(bl, ap ? ap.t.up : e.up), top = look.mist ? null : charTop(bl, ap ? ap.t.up : e.up);   // 紅霧妖會飄（art_mist.js）；top：斗笠、髮髻、槍尖這些高過一格的（art_char.js）
   if (!isP) seeRing(e, sx, sy, now);   // 腳下的敵意圈（see.js）
   R(vg, 'rgba(20,16,30,.28)', sx + 3, sy + 13, 10, 2); R(vg, 'rgba(20,16,30,.28)', sx + 4, sy + 15, 8, 1);
-  const bob = !ap && !ANIM.has(e.id) && e.st !== 's' && (((now + e._seed * 7) / 480) | 0) % 2 ? 1 : 0;
+  const bob = 0, wk = wklPose(e, ap, now, spr, look);   // 呼吸、轉頭、獸的小動作、白氣（walk.js；原本整個人上下一格的換成只抬上身）
   const fl = FLASH.get(e.id); if (fl) { if (fl < now) FLASH.delete(e.id); else if (((now / 55) | 0) % 2) return; }
   const dy = sy - 3 - Math.round(p[2]) - bob;
   if (isP && P.shadow > 0) vg.globalAlpha = .55;
   const mv = ANIM.get(e.id), L = spr.legs;
   vg.save(); if ((ap ? ap.t.fx : e.fx) < 0) { vg.translate(sx + 16, dy); vg.scale(-1, 1); } else vg.translate(sx, dy);
-  if (top) vg.drawImage(top, ap ? ap.fr[3] : 0, (ap ? ap.fr[4] : 0) - top.h);
+  if (top) vg.drawImage(top, (ap ? ap.fr[3] : 0) + wk.hx, (ap ? ap.fr[4] : 0) - top.h - wk.b);
   if (L && mv && mv.type === 'move') {   // 走路:左右腳交替抬起
     const ph = ((now - mv.t0) / mv.dur < .5 ? 0 : 1) ^ ((e.x + e.y) & 1);
     vg.drawImage(spr, 0, 0, 16, L, 0, 0, 16, L);
     vg.drawImage(spr, 3, L, 5, 16 - L, 3, L - (ph ? 0 : 1), 5, 16 - L); vg.drawImage(spr, 8, L, 5, 16 - L, 8, L - (ph ? 1 : 0), 5, 16 - L);
     vg.drawImage(spr, 0, L, 3, 16 - L, 0, L, 3, 16 - L); vg.drawImage(spr, 13, L, 3, 16 - L, 13, L, 3, 16 - L);   // 兩側（手上的桿子、腰上掛的）不跟著腳抬
-  } else if (ap && !look.mist && !look.spr) taDraw(spr, ap, look); else vg.drawImage(spr, 0, 0);
-  vg.restore();
+  } else if (ap && !look.mist && !look.spr) taDraw(spr, ap, look); else wklDraw(spr, wk);
+  wklPuff(wk); vg.restore();
   vg.globalAlpha = 1;
   if (isP) return;
   if (e.follow) R(vg, '#8fd07f', sx + 7, dy - 4, 2, 2);
