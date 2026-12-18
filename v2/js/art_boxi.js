@@ -113,9 +113,9 @@ function bxDrawSicbo(g, W, H, now, A) {
   if (r && done) {
     const d = out.d, tt = d[0] + d[1] + d[2], tri = d[0] === d[1] && d[1] === d[2], win = r.ret > A.bet;
     ctext(g, tri ? `圍骰 ${d[0]}` : `${tt} 點・${tt >= 11 ? '大' : '小'}`, cx, 32, { al: 'center', b: 1, sz: 20, c: '#f2d27a' });
-    ctext(g, r.ret > 0 ? `+${bxR2(r.ret - A.bet)} 兩` : `−${A.bet} 兩`, cx, H - 20, { al: 'center', b: 1, sz: 18, c: win ? '#8fd07f' : r.ret < A.bet ? '#ee6a5c' : '#efe6cf' });
+    ctext(g, r.ret > 0 ? `+${bxR2(r.ret - A.bet)} ${A.unit || '兩'}` : `−${A.bet} ${A.unit || '兩'}`, cx, H - 20, { al: 'center', b: 1, sz: 18, c: win ? '#8fd07f' : r.ret < A.bet ? '#ee6a5c' : '#efe6cf' });
   } else ctext(g, r ? '搖……' : '押好就開', cx, 32, { al: 'center', b: 1, sz: 18, c: '#efe6cf' });
-  ctext(g, `你押：${A.pick ? sbName(A.pick) : '—'}　${A.bet} 兩`, 40, 36, { sz: 14, c: '#e8c878' });
+  ctext(g, `你押：${A.pick ? sbName(A.pick) : '—'}　${A.bet} ${A.unit || '兩'}`, 40, 36, { sz: 14, c: '#e8c878' });
 }
 
 /* ---------- 搖錢匣：三個輪真的轉，一個一個停 ---------- */

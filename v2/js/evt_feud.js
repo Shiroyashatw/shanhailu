@@ -287,7 +287,8 @@ function feudLeadHead(e) {
   const s = feudSide(e), n = FEUD.LEAD[s].n, o = feudOther(s);
   headOpen({ kind: 'ent', e, line: pick(DEF[e.def].lines),
     rows() {
-      const x = feudEv().d, w = feudArm(), r = [{ act: 'fe_ask', label: '問話' }];
+      const ev = feudEv(); if (!ev) return [[{ act: 'leave', label: '走開' }]];   // 火併剛結束、頭目的泡泡還開著
+      const x = ev.d, w = feudArm(), r = [{ act: 'fe_ask', label: '問話' }];
       if (!x.ally && !x.report) r.push({ act: 'fe_join', label: `投靠${n}`, extra: '幫他打贏・贏了你是功臣', cls: 'crime' });
       if (x.ally === s) r.push({ act: 'fe_job', label: '討差事' });
       if (feudSweep() === s && x.ally !== s) r.push({ act: 'fe_talk', label: '跟他談', extra: x.talkD === day() ? '今天談過了' : `勸他收手・說服 ${Math.round(stTalk() * 100)}%`, dis: x.talkD === day() });
@@ -295,6 +296,7 @@ function feudLeadHead(e) {
       return [r];
     },
     on: {
+      leave() { headClose(); },
       fe_ask() { this.line = s === 'hu' ? `「屠三老了，窮奇寨要一個鎮得住的人。魏九那算盤精？他只配給我管帳。」` : `「雷豹那莽夫當家，斷路幫遲早被官兵剿光。跟著我，買路錢收得規規矩矩，大家有飯吃。」`; headRender(); },
       fe_join() { const x = feudEv().d; if (x.ally || x.report) return; x.ally = s; this.line = `「好！從今天起你是${n}的人。去把${FEUD.LEAD[o].n}的營端了，或者夜裡燒了他的棚。」`; lawDeed('consort', false); log(`你投靠了${feudName(s)}。`, 'crime'); headRender(); UI.refresh(); },
       fe_talk() {

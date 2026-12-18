@@ -99,7 +99,7 @@ for (const o of JD_OPP) beiNpc(o.id, o.n, o.role, 'soldier', o.look, o.pos, o.li
   return null;
 }; }
 // 連贏三個的稱呼：鎮北城的人招呼時叫你角抵手
-{ const G0 = greetLine; greetLine = function (e) { const g = G0(e); return e && e.k === 'npc' && mapId() === 'zhenbei' && S.boxi && S.boxi.bei && S.boxi.bei.jd.title ? '角抵手，' + g : g; }; }
+// 招呼時叫「角抵手」改走 cup.js 的 cupCall（大賽、鍛劍大會、角抵手一個入口）
 
 const BJDA = { mode: 'card', oi: 0, bet: 2, st: null, rng: null, last: 0, msg: '', done: true };
 function jdWhy(bet) { const w = boxiWhy('zb_jiaodi', 'jiaodi', bet); return w; }
