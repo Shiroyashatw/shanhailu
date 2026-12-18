@@ -21,8 +21,8 @@ const SHOT = (process.env.LOGDIR || '/tmp') + '/v2cup'; fs.mkdirSync(SHOT, { rec
   // 1. 登記、日曆、說明頁
   await run('登記', () => {
     const fail = [], ok = (c, m) => { if (!c) fail.push(m); };
-    ok(CUP_IDS.slice(0, 3).join() === 'jw,dw,yz', '三場沒登記');
-    ok(!FEST_EXTRA.some(f => /^cup_/.test(f.id)), '跟節同一天的大賽不該另外登記日曆');
+    ok(CUP_IDS.slice(0, 3).join() === 'jw,dw,yz', '三場沒登記');   // 第二波的大賽排在後面
+    ok(!FEST_EXTRA.some(f => /^cup_/.test(f.id) && CUP[f.id.slice(4)].fest), '跟節同一天的大賽不該另外登記日曆');
     const pg = helpPages().find(x => x[0] === '大賽'); ok(pg && /酒王會/.test(pg[1]) && /賭王會/.test(pg[1]) && /驛傳大賽/.test(pg[1]) && /還沒比過/.test(pg[1]), '說明頁沒有大賽那一頁');
     ok(HELP_GROUP[1].indexOf('大賽') === HELP_GROUP[1].indexOf('博戲') + 1, '大賽沒排在博戲後面');
     for (const id of CUP_IDS) { const D = CUP[id]; ok(D.foes.every(f => f.n.length <= 5 && f.say && DEF[f.id]), id + ' 對手名字超過五字或沒有一句話'); ok(D.crowd.every(c => c[2].length <= 6), id + ' 圍觀的名字太長'); }
