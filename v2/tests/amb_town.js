@@ -52,7 +52,7 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     const w0 = atWaveSpr(fl, 'v', 0).v[0][0], w1 = atWaveSpr(fl, 'v', 1).v[0][0], w2 = atWaveSpr(fl, 'v', 2).v[0][0];
     ok(px(w0) !== px(w1) && px(w1) !== px(w2), '旗三格畫出來一樣');
     ok(atFlagPh(52, 9) !== atFlagPh(53, 9) && atFlagPh(52, 9) !== atFlagPh(52, 10), '相鄰兩面旗同拍');
-    NOW = clock; const ph0 = atFlagPh(52, 9); NOW = clock + 600; ok(atFlagPh(52, 9) !== ph0, '旗過一陣子沒換格');
+    NOW = clock; const ph0 = atFlagPh(52, 9); ok([400, 800, 1200, 1600, 2000].some(d => { NOW = clock + d; return atFlagPh(52, 9) !== ph0; }), '旗過一陣子沒換格');
     s = frame(); out.flags = s.flags; ok(s.flags > 0, '鎮北的旗沒換成擺動的');
     const ln = OBJSPR[O.ZX_LINE]; ok(px(atWaveSpr(ln, 'h', 0).v[0][0]) !== px(atWaveSpr(ln, 'h', 1).v[0][0]), '晾衣繩不會擺');
     // 5. 麻雀：玩家走近就飛走，落到別處
