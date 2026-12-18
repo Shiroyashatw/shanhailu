@@ -49,17 +49,17 @@ function lvTres() {
   return `擅闖：${BLD[z].n}要關門了，你還在裡面。先出去，世界鐘才往下走。`;
 }
 // 餓、累、冷（1J）：說一句、停到你按一下鍵或點一下（LV_ACK），之後照走；真的掉血時「掉血」那一條再擋。情況解了就忘掉
-const LV_ACK = {}, LV_SOFT = ['餓了', '累了', '太冷'], lvSoft = (on, w) => { const t = lvTag(w); if (!on) { LV_ACK[t] = 0; return ''; } return LV_ACK[t] ? '' : w; };
+const LV_ACK = {}, LV_SOFT = ['餓了', '累了', '太冷', '淋雨'], lvSoft = (on, w) => { const t = lvTag(w); if (!on) { LV_ACK[t] = 0; return ''; } return LV_ACK[t] ? '' : w; };
 function lvBody() {
   const cf = coldStage(P.cold || 0).fx || {}, cn = coldStage(Math.min(100, (P.cold || 0) + Math.max(0, coldRate()) * STEP_H * 2)).fx || {};
   const soft = [lvSoft(P.sat - satRate({}) * STEP_H * 1.5 <= 0, '餓了：你餓得撐不住了，再站下去要掉血。先吃點東西；按一下鍵時間照走。'),
     lvSoft(P.fat >= 99.5, '累了：你累得站不穩，再站下去要掉血。找地方睡一覺；按一下鍵時間照走。'),
-    lvSoft(cf.drain || cn.drain, '太冷：凍得要掉血了。回鎮上進屋、或生火取暖；按一下鍵時間照走。')].find(Boolean);
-  if (soft) return soft;
+    lvSoft(cf.drain || cn.drain, '太冷：凍得要掉血了。回鎮上進屋、或生火取暖；按一下鍵時間照走。'),
+    lvSoft(exposure() === 'outdoor' && campCold() === null && !sheltered() && SKC.wetWx.includes(SHL_TIME.weatherHere(S.t)), '淋雨：你站在雨雪裡，淋久了會著涼。找個屋簷躲一躲；按一下鍵時間照走。')].find(Boolean);   // 掛著淋三小時會得風寒（sick.js）
   if (sickFx().drain) return '病重：病得在掉血。去看病、吃藥。';
   if (P.bleed > 0 || P.poison > 0) return P.bleed > 0 ? '流血：傷口在流血。' : '中毒：毒在發作。';
   if (typeof mistPhase === 'function' && mistPhase() === 'strike' && inMistZone()) return '紅霧：你站在紅霧裡，侵蝕會一點點上來。先離開這一帶。';
-  return '';
+  return soft || '';   // 說一句就照走的排在非停不可的後面
 }
 // 自己報了名的大賽、比武、軍中點卯：輪到你時停
 function lvDue() {
@@ -87,7 +87,7 @@ function lvWhy(now) {
   if (LV_PAUSE) return '暫停';
   if (now - LV_IN > LV_IDLE) return '歇著';
   if (P._chant || dangerNear() || S.ents.some(e => !e.dead && (e._law || (e.st === 'h' && e.k === 'npc' && !e.follow)))) return '對峙';
-  for (const f of [lvTres, lvBody, lvDue].concat(LV_HOLDS)) { const r = hookRun(f); if (r) return r; }
+  for (const f of [lvTres, lvDue, lvBody].concat(LV_HOLDS)) { const r = hookRun(f); if (r) return r; }
   if (LV_HURT) return '掉血：站著也在掉血，世界鐘先停下。動一下就繼續。';
   return '';
 }

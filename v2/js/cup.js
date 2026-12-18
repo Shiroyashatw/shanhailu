@@ -412,6 +412,7 @@ function cupEnts() {
     F.forEach((f, i) => { if (D.wait[i]) who.push([D.foes[f].id, ...D.wait[i]]); });
     for (const [def, x, y] of who) {
       keep.add(def); if (S.ents.some(e => e.def === def && !e.dead)) continue;
+      if (typeof lcSkip === 'function' && lcSkip(D, def)) continue;   // live_cup.js：還沒走到、或散場走掉了
       const e = mkNpc(DEF[def]); if (!entAt(x, y) && !(P.x === x && P.y === y) && passable(x, y)) { e.x = x; e.y = y; } else placeNear(e, x, y);
       e.cupC = id; e.cupAt = [x, y]; S.ents.push(e);
     }
