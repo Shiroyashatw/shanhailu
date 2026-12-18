@@ -38,10 +38,10 @@
 | 1B | 人的動作：走路、站姿、手上的事 | 一 | `wk` | `walk.js`、`art_walk.js`、`tests/walk.js` | 不用 |
 | 1C | 天地的動態：水、風、草木、鳥 | 一 | `am` | `amb.js`、`art_amb.js`、`tests/amb.js` | 不用 |
 | 1D | 鎮上的動態：炊煙、燈火、旗、小動物 | 一 | `at` | `amb_town.js`、`art_amb_town.js`、`tests/amb_town.js` | 7900–7939（盡量不用） |
-| 1E | 時辰的聲與景：晨鐘暮鼓、更夫、開市收市 | 二 | `sc` | 第一波合併後寫 | 7940–7959 |
-| 1G | 路上的人：各區過路的行旅 | 二 | `rd2` | 第一波合併後寫 | 不用 |
-| 1H | 大賽與節慶照時間現場演 | 二 | `lc` | 第一波合併後寫 | 不用 |
-| 1J | 全區掛機巡檢與平衡 | 二 | `lj` | 第一波合併後寫 | 不用 |
+| 1E | 時辰的聲與景：晨鐘暮鼓、更夫、開市收市 | 二 | `sc` | `shichen.js`、`art_shichen.js`、`tests/shichen.js` | 7940–7959 |
+| 1G | 路上的人：各區過路的行旅 | 二 | `rf` | `road_folk.js`、`art_road_folk.js`、`tests/road_folk.js` | 不用 |
+| 1H | 大賽與節慶照時間現場演 | 二 | `lc` | `live_cup.js`、`tests/live_cup.js` | 不用 |
+| 1J | 全區掛機巡檢與平衡 | 二 | `lj` | `live_fix.js`、`tests/live_soak.js` | 不用 |
 
 第一波四項互不相依：1B、1C、1D 只看真實時間（畫面那一圈的 `now`），不等世界鐘。第二波用 1A 的介面（合併後寫成 `api_1A.md`）。
 
