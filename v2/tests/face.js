@@ -82,6 +82,10 @@ const path = require('path');
     out.soak = { starts, maxOn, dup, early, day: day(), kinds: [...new Set(S.face.hist.map(h => h.key))].length };
     ok(starts >= 6 && starts <= 15, `60 天開了 ${starts} 件，不在 6–15`);
     ok(maxOn <= 2 && !dup && !early, `同時超過兩件、同圖兩件或第 7 天前就開 ${maxOn}/${dup}/${early}`);
+    // 同一樣貨的痕跡重複加：只延日子，貨單與架上都只有一列（換日一天會叫好幾次）
+    { const fx0 = S.face.fx.length; for (let i = 0; i < 5; i++) feFx({ k: 'stock', shop: 'hy_market', id: 'pill_wen', n: 2, days: 3 });
+      ok(S.face.fx.length === fx0 + 1 && SHOPS.hy_market.stock.filter(r => r[0] === 'pill_wen').length === 1 && S.shops.hy_market.filter(r => r.id === 'pill_wen').length === 1, '同一樣貨的痕跡疊了好幾列 ' + S.face.fx.length + '/' + fx0);
+      S.face.fx = S.face.fx.filter(x => x.id !== 'pill_wen'); feFxSync(); }
     return { fail, out };
   });
   console.log(JSON.stringify(r.out));

@@ -80,7 +80,13 @@ function feDawn() { const X = feS(); for (let n = 0; X.day < day() && n < 60; n+
 { const D0 = dawn; dawn = function () { D0(); if (S && !S.over) feDawn(); }; }
 
 /* ---------- 痕跡 ---------- */
-function feFx(x, ev) { const X = feS(); X.fx.push(Object.assign({}, x, ev ? { ev: ev.id, until: ev.d1 } : { until: day() + (x.days || 3) - 1 })); feFxSync(); }
+function feFx(x, ev) {
+  const X = feS(), until = ev ? ev.d1 : day() + (x.days || 3) - 1;
+  // 同一家店同一樣貨還在架上：只把日子往後延，不另記一筆（換日一天會叫好幾次；不然架上同一樣貨重複好幾列）
+  const old = x.k === 'stock' && X.fx.find(y => y.k === 'stock' && y.shop === x.shop && y.id === x.id && y.until >= day());
+  if (old) { old.until = Math.max(old.until, until); old.n = Math.max(old.n, x.n); } else X.fx.push(Object.assign({}, x, ev ? { ev: ev.id, until } : { until }));
+  feFxSync();
+}
 const feFxNow = (k) => (S && S.face ? S.face.fx.filter(x => x.k === k && x.until >= day()) : []);
 PRICE_MULTS.push((e) => { const sh = e && shopOf(e); if (!sh || !S || !S.face) return 1; let m = 1; for (const x of feFxNow('price')) if (x.shop === sh) m *= x.mult; return m; });
 // 多的貨：寫進那家店的貨單（帶記號，到期拿掉）；今天的架上也補上
