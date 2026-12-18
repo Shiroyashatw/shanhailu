@@ -369,6 +369,7 @@ function draw(now) {
   if (NIGHT) for (const e of S.ents) { if (e.dead || e.k !== 'npc' || e.st === 's') continue; const bi = BIN[K(e.x, e.y)]; if (bi >= 0) LIT[bi] = 1; }
   vg.fillStyle = '#0d141a'; vg.fillRect(0, 0, VW, VH);
   vg.drawImage(GROUND[fr], -camx, -camy);
+  amGround(now);   // 水面、風吹過的草、冰的亮點、地城的滴水（amb.js）
   const x0 = Math.max(0, (camx >> 4) - 1), x1 = Math.min(MW - 1, ((camx + VW) >> 4) + 1), y0 = Math.max(0, (camy >> 4) - 1), y1 = Math.min(MH - 1, ((camy + VH) >> 4) + 2);
   const dn = !outdoors();
   for (const g of S.gitems) { if (dn && !VIS[K(g.x, g.y)]) continue; if (g.x < x0 || g.x > x1 || g.y < y0 || g.y > y1) continue; const sx = g.x * 16 - camx, sy = g.y * 16 - camy; R(vg, 'rgba(20,16,30,.3)', sx + 4, sy + 13, 8, 1); vg.drawImage(itemIcon(g.id), sx + 4, sy + 5 - (((now / 600 + g.x) | 0) % 2)); }
