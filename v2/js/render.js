@@ -367,6 +367,7 @@ function draw(now) {
   camy = VH >= mh ? -((VH - mh) >> 1) : clamp(Math.round(pp[1] * 16 + 8 - VH / 2), 0, mh - VH);
   NIGHT = na > .25; LIT.length = 0;   // 窗戶:夜裡屋內有人醒著才亮
   if (NIGHT) for (const e of S.ents) { if (e.dead || e.k !== 'npc' || e.st === 's') continue; const bi = BIN[K(e.x, e.y)]; if (bi >= 0) LIT[bi] = 1; }
+  if (typeof atLitFix === 'function') atLitFix(hh);   // 窗一家一家亮、深夜一家一家熄（amb_town.js）
   vg.fillStyle = '#0d141a'; vg.fillRect(0, 0, VW, VH);
   vg.drawImage(GROUND[fr], -camx, -camy);
   amGround(now);   // 水面、風吹過的草、冰的亮點、地城的滴水（amb.js）
