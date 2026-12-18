@@ -133,7 +133,7 @@ function bxnDrawFantan(g, W, H, now, A) {
   // 左：四門方墊；押的那幾門亮，開出來的那門金
   const q = { 1: [40, 52], 2: [130, 52], 3: [130, 142], 4: [40, 142] }, on = A.pick ? (A.pick[0] === 'f' ? [+A.pick[1]] : A.pick[0] === 'j' ? [+A.pick[1], +A.pick[2]] : A.pick === 'odd' ? [1, 3] : [2, 4]) : [];
   for (const n of [1, 2, 3, 4]) { const [x, y] = q[n], hit = r && done && out.m === n; g.fillStyle = hit ? '#c8902a' : on.includes(n) ? '#a83a2a' : '#5a1e16'; g.fillRect(x, y, 84, 84); g.strokeStyle = '#efe6cf'; g.lineWidth = 2; g.strokeRect(x, y, 84, 84); ctext(g, '一二三四'[n - 1], x + 42, y + 42, { al: 'center', b: 1, sz: 34, c: hit ? '#fff4c0' : '#efe6cf' }); }
-  ctext(g, A.pick === 'odd' || A.pick === 'even' ? `你押${A.pick === 'odd' ? '單（一、三）' : '雙（二、四）'}` : `你押：${A.pick ? bxnFtName(A.pick) : '—'}　${A.bet} 兩`, 40, 34, { sz: 14, c: '#e8c878' });
+  ctext(g, A.pick === 'odd' || A.pick === 'even' ? `你押${A.pick === 'odd' ? '單（一、三）' : '雙（二、四）'}` : `你押：${A.pick ? bxnFtName(A.pick) : '—'}　${A.bet} ${A.unit || '兩'}`, 40, 34, { sz: 14, c: '#e8c878' });
   // 中：一堆銅錢、碗、竹籤
   const cx = 470, cy = 150, n = out ? out.n : 30, coins = bxnCoins(n), pulls = Math.ceil(n / 4) - 1, T0 = 500, T1 = (FT_MS - 900) / Math.max(1, pulls);
   const gone = !r ? 0 : done ? pulls * 4 : Math.max(0, Math.min(pulls, Math.floor((t - T0) / T1))) * 4, lift = !r ? 0 : Math.min(1, t / 350);
@@ -148,7 +148,7 @@ function bxnDrawFantan(g, W, H, now, A) {
   if (r && done) {
     ctext(g, `剩 ${out.m} 個・開${'一二三四'[out.m - 1]}`, cx, 34, { al: 'center', b: 1, sz: 20, c: '#f2d27a' });
     ctext(g, `一共 ${out.n} 個銅錢，四個四個撥了 ${pulls} 回`, cx, H - 34, { al: 'center', sz: 13, c: '#c8b8a0' });
-    ctext(g, r.ret > 0 ? `+${bxR2(r.ret - A.bet)} 兩` : `−${A.bet} 兩`, 780, H - 40, { al: 'center', b: 1, sz: 20, c: r.ret > A.bet ? '#8fd07f' : '#ee6a5c' });
+    ctext(g, r.ret > 0 ? `+${bxR2(r.ret - A.bet)} ${A.unit || '兩'}` : `−${A.bet} ${A.unit || '兩'}`, 780, H - 40, { al: 'center', b: 1, sz: 20, c: r.ret > A.bet ? '#8fd07f' : '#ee6a5c' });
   }
 }
 
