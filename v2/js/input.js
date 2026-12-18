@@ -136,6 +136,7 @@ function frame(now) {
     if (held) { lastAct = now; auto = null; tryMove(held[0], held[1], heldAtk); }
     else if (auto) { lastAct = now; autoStep(); }
   }
+  lvFrame(now);   // 世界鐘（live.js）
   draw(now);
 }
 
