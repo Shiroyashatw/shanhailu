@@ -35,7 +35,7 @@ function boxiSite(id, def) {
     if (def.map === 'wild') { const W0 = buildWorld; buildWorld = function () { const r = W0.apply(this, arguments); put(); return r; }; }   // 開局直接叫 buildWorld（input.js），換回灰窯叫 MAPS.wild.build
   }
   if (def.npc) {
-    const n = def.npc; DEF[n.id] = Object.assign({ job: 'trader', temper: 'quiet', lvl: 4, sched: [[0, n.pos[0], n.pos[1], n.fx || 0]], lines: [] }, n);
+    const n = def.npc; DEF[n.id] = Object.assign({ job: 'trader', temper: 'quiet', lvl: 4, sched: [[0, n.pos[0], n.pos[1], 0]], lines: [] }, n);
     AFF_GIFT[n.id] = GIFT_JOB[DEF[n.id].job] || GIFT_JOB.drifter;
   }
   return def;

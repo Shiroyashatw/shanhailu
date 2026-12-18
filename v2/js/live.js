@@ -48,11 +48,14 @@ function lvTres() {
   if (!S.ents.some(e => !e.dead && e.k === 'npc' && !e.follow && !DEF[e.def].fence && ZN[K(e.x, e.y)] === z)) return '';
   return `擅闖：${BLD[z].n}要關門了，你還在裡面。先出去，世界鐘才往下走。`;
 }
+// 餓、累、冷（1J）：說一句、停到你按一下鍵或點一下（LV_ACK），之後照走；真的掉血時「掉血」那一條再擋。情況解了就忘掉
+const LV_ACK = {}, LV_SOFT = ['餓了', '累了', '太冷'], lvSoft = (on, w) => { const t = lvTag(w); if (!on) { LV_ACK[t] = 0; return ''; } return LV_ACK[t] ? '' : w; };
 function lvBody() {
-  if (P.sat - satRate({}) * STEP_H * 1.5 <= 0) return '餓了：你餓得撐不住了，再站下去要掉血。先吃點東西。';
-  if (P.fat >= 99.5) return '累了：你累得站不穩，再站下去要掉血。找地方睡一覺。';
   const cf = coldStage(P.cold || 0).fx || {}, cn = coldStage(Math.min(100, (P.cold || 0) + Math.max(0, coldRate()) * STEP_H * 2)).fx || {};
-  if (cf.drain || cn.drain) return '太冷：凍得要掉血了。回鎮上進屋、或生火取暖。';
+  const soft = [lvSoft(P.sat - satRate({}) * STEP_H * 1.5 <= 0, '餓了：你餓得撐不住了，再站下去要掉血。先吃點東西；按一下鍵時間照走。'),
+    lvSoft(P.fat >= 99.5, '累了：你累得站不穩，再站下去要掉血。找地方睡一覺；按一下鍵時間照走。'),
+    lvSoft(cf.drain || cn.drain, '太冷：凍得要掉血了。回鎮上進屋、或生火取暖；按一下鍵時間照走。')].find(Boolean);
+  if (soft) return soft;
   if (sickFx().drain) return '病重：病得在掉血。去看病、吃藥。';
   if (P.bleed > 0 || P.poison > 0) return P.bleed > 0 ? '流血：傷口在流血。' : '中毒：毒在發作。';
   if (typeof mistPhase === 'function' && mistPhase() === 'strike' && inMistZone()) return '紅霧：你站在紅霧裡，侵蝕會一點點上來。先離開這一帶。';
@@ -110,7 +113,7 @@ function lvFrame(now) {
   lvTick();
 }
 // 任何按鍵、點擊：重新數一拍、不算歇著；滑鼠動一下也不算歇著
-for (const t of ['keydown', 'pointerdown', 'wheel']) addEventListener(t, () => { const n = performance.now(); LV_IN = n; LV_LAST = n; LV_HURT = 0; }, true);
+for (const t of ['keydown', 'pointerdown', 'wheel']) addEventListener(t, () => { const n = performance.now(); LV_IN = n; LV_LAST = n; LV_HURT = 0; if (t !== 'wheel' && LV_SOFT.includes(lvTag(LV_WHY))) LV_ACK[lvTag(LV_WHY)] = 1; }, true);
 addEventListener('pointermove', () => { LV_IN = performance.now(); }, true);
 // T：暫停・繼續（面板、對話、跑條時不理）
 addEventListener('keydown', (ev) => {

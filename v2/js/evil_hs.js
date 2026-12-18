@@ -185,7 +185,7 @@ function hsCarWant() {
     HS_CAR.forEach((id, k) => {
       const i = head - k, def = /dk/.test(id) ? 'hs_dk' : id;
       if (i >= HS_ROUTE.length) { out[id] = null; return; }   // 進了黑水的門
-      const at = i < 0 ? (def === 'hs_dk' ? HSB.tether[k - 1] : HSB.stage[k ? 1 : 0]) : HS_ROUTE[i];
+      const at = i < 0 ? (def === 'hs_dk' ? HSB.tether[k - 1] : HSB.stage[0]) : HS_ROUTE[i];   // 1J：還沒出發的水客等在 stage[0]（stage[1] 就是 HS_ROUTE[0]，前面的人走到那裡會疊在一起）
       out[id] = OB[K(...at)] === O.CLIFF ? null : { def, at, load: def === 'hs_dk' };   // 鑽進亂石堆（沒打聽到私鹽道的人看不到那段路）
     });
   }
