@@ -5,10 +5,13 @@
  *   每匹有三個看不到的底（快、耐、性子）與合不合泥地；看得到的是近五場名次、馬夫一句話、泥地拿不拿手。
  *   一場怎麼跑：rcRun 一格一格推（前段耐力差的搶跑、後段沒力的掉速、性子烈的忽快忽慢）；賠率照同一套跑四百回的勝率算：派彩＝1＋(1／勝率－1)×0.85（贏的部分莊家抽一成五）。
  *   押注：獨贏（頭馬）、位置（前二），開跑前都能押；跑完當下結算（人不在場也照付，訊息列寫一句）。
- * 自己下場：有自己的馬、馬在身邊（騎著或在這張圖），一天一次、報名費 5 兩，跟五匹場上的馬跑一場：按住空白鍵催馬，催太兇馬力見底會掉速，留力到最後直線；
- *   名次照你的催法與馬的底（中等）算；頭馬 40 兩、二 15、三 5，頭馬加鎮西人緣 1。第二版沒有騎術熟練，不加。
- * 存檔 S.boxi.race { last 結算到哪一場, form {馬: [近五場名次]}, bets [{ k 場次, h 馬, t 'win'|'place', bet, o 派彩倍數 }], rode 下場的那天 }，缺了補。
- * 測試：window.BOXI_FIX＝[名次表]（下一場照這個順序到，畫面照樣跑）；window.BOXI_RIDE＝'smart'|'mash'|'idle'（下場不用真的按，直接照這種催法算完）。 */
+ * 自己下場（V2-0B 併進正賽）：有自己的馬、馬在身邊，一天一次、報名費 5 兩，報進下一場正賽佔 6 號道（名單、賠率、看台上都是你的馬）；那一場你不能押。
+ *   開跑前回棚子按「上場」（等到開跑），按住空白鍵催馬，催太兇馬力見底會掉速，留力到最後直線；你跑出來的名次就是那一場的名次，押那一場的照這個賠。
+ *   開跑時不在場（沒按上場）算棄權，報名費不退，那一場照原本的第六匹跑。馬的底照騎術（ride.js rdHorse）；頭馬 40 兩、二 15、三 5，頭馬加鎮西人緣 1；跑完長騎術。
+ * 存檔 S.boxi.race { last 結算到哪一場, form {馬: [近五場名次]}, bets [{ k 場次, h 馬, t 'win'|'place', bet, o 派彩倍數 }], rode 下場的那天,
+ *   in 報名的那一場 { k, n 馬名, done 跑完了, o 跑出來的名次表, x 棄權或停賽 }｜null }，缺了補。
+ * 測試：window.BOXI_FIX＝[名次表]（人在鎮西時，下一場照這個順序到，畫面照樣跑；長度不是六的、人在別張圖時不拿，留給別的玩法）；
+ *   window.BOXI_RIDE＝'smart'|'mash'|'idle'（下場不用真的按，直接照這種催法算完）。 */
 const RC_T = [10, 12, 14, 16];
 // 十四匹：名字、毛色（暗到亮四階）、鬃、快 spd、耐 sta、性子 tmp（0 穩、10 烈）、泥地 mud（1 拿手、−1 怕）
 const RC_H = [
@@ -70,38 +73,48 @@ function rcField(k) {   // 這一場的六匹（名單裡的編號）
 const rcWx = (k) => SHL_TIME.weatherHere(rcStart(k));
 const rcSnow = (k) => /snow|blizzard/.test(rcWx(k));
 const rcMud = (k) => /rain|downpour/.test(rcWx(k));
+// 你報了這一場（沒棄權）就回報名的那筆
+const rcMine = (k) => { const R = rcS(); return R.in && R.in.k === k && !R.in.x ? R.in : null; };
+// 這一場的六匹（馬的底）：你報了就佔 6 號道
+function rcHs(k) { const H = rcField(k).map(i => RC_H[i]), me = rcMine(k); if (me) H[5] = rdHorse(me.n); return H; }
 const RCO = new Map();   // 賠率快取
 function rcOdds(k) {
-  if (RCO.has(k)) return RCO.get(k);
-  const H = rcField(k).map(i => RC_H[i]), mud = rcMud(k), r = rcRng(rcSeed(k, 2)), w = H.map(() => 0), pl = H.map(() => 0);
-  for (let n = 0; n < RC_MC; n++) { const o = rcRun(H, mud, r).order; w[o[0]]++; pl[o[0]]++; pl[o[1]]++; }
+  const me = rcMine(k), key = me ? k + 'm' + rideFx().t : k;
+  if (RCO.has(key)) return RCO.get(key);
+  const H = rcHs(k), mud = rcMud(k), r = rcRng(rcSeed(k, 2)), w = H.map(() => 0), pl = H.map(() => 0), urge = me ? (i, st) => i === 5 && RC_AUTO.smart(st) : undefined;
+  for (let n = 0; n < RC_MC; n++) { const o = rcRun(H, mud, r, urge).order; w[o[0]]++; pl[o[0]]++; pl[o[1]]++; }
   const f = (c) => Math.min(80, Math.round((1 + (RC_MC / Math.max(1, c) - 1) * RC_CUT) * 10) / 10);
-  const o = { win: w.map(f), place: pl.map(c => Math.max(1.1, f(c))) }; RCO.set(k, o); if (RCO.size > 40) RCO.delete(RCO.keys().next().value); return o;
+  const o = { win: w.map(f), place: pl.map(c => Math.max(1.1, f(c))) }; RCO.set(key, o); if (RCO.size > 40) RCO.delete(RCO.keys().next().value); return o;
 }
-// 真的跑：同一個種子；測試塞了名次表就把跑出來的軌跡照名次重新分給各匹
+// 真的跑：同一個種子；你下場跑過的那一場照你跑出來的名次（me.o）；測試塞了名次表（只在鎮西、只拿六匹的名次表）就把跑出來的軌跡照名次重新分給各匹
 const RCT = new Map();   // 跑過的軌跡（給畫面；不存檔）
 function rcResult(k) {
   if (RCT.has(k)) return RCT.get(k);
-  const H = rcField(k).map(i => RC_H[i]), st = rcRun(H, rcMud(k), rcRng(rcSeed(k, 3))), fix = bxFix();
+  const me = rcMine(k), F0 = window.BOXI_FIX, st = rcRun(rcHs(k), rcMud(k), rcRng(rcSeed(k, 3)));
+  const fix = me && me.o ? me.o.slice() : mapId() === 'zhenxi' && F0 && Array.isArray(F0[0]) && F0[0].length === 6 ? bxFix() : null;
   if (fix) { const tr = st.tr.map(row => row.slice()), fin = st.fin.slice(); fix.forEach((hi, place) => { const from = st.order[place]; st.tr.forEach((row, t) => { row[hi] = tr[t][from]; }); st.fin[hi] = fin[from]; }); st.order = fix.slice(); }
   RCT.set(k, st); if (RCT.size > 12) RCT.delete(RCT.keys().next().value); return st;
 }
 
 /* ---------- 存檔與結算 ---------- */
-function rcS() { const B = bxS(), r = B.race || (B.race = {}); if (r.last === undefined) r.last = -1; if (!r.form) r.form = {}; if (!r.bets) r.bets = []; if (r.rode === undefined) r.rode = -1; return r; }
+function rcS() { const B = bxS(), r = B.race || (B.race = {}); if (r.last === undefined) r.last = -1; if (!r.form) r.form = {}; if (!r.bets) r.bets = []; if (r.rode === undefined) r.rode = -1; if (r.in === undefined) r.in = null; return r; }
 // 看著跑的那一場：結果先不寫進訊息列，跑完才寫（RCA.hold／held，rcFlush）
 const RC_LOG = (s, k) => { s = s.length > 70 ? s.slice(0, 69) + '…' : s; if (RCA.hold === k) RCA.held.push(s); else log(s, 'sys'); };
 function rcFlush() { if (RCA.pay) { P.gold = bxR2(P.gold + RCA.pay); RCA.pay = 0; RCA.net0 = undefined; UI.refresh(); } if (RCA.hold === undefined || RCA.hold < 0) return; const L = RCA.held; RCA.hold = -1; RCA.held = []; for (const s of L) log(s, 'sys'); }
 function rcResolve(k, quiet) {
   const R = rcS(), mine = R.bets.filter(b => b.k === k); R.bets = R.bets.filter(b => b.k !== k);
-  const no = `${RC_T[k % 4]} 點那一場`;
+  const no = `${RC_T[k % 4]} 點那一場`, me = rcMine(k);
+  if (me && !me.done) {   // 報了沒上場：下雪停賽退報名費，不然算棄權
+    me.x = 1; const snow = rcSnow(k); if (snow) P.gold = bxR2(P.gold + RC_FEE); else boxiRec('zx_race', 'ride', RC_FEE, 0);
+    if (!quiet) RC_LOG(snow ? `跑馬場下雪停賽，${me.n}的報名費退回來了。` : `${no}開跑時你不在場，${me.n}算棄權，報名費不退。`, k);
+  }
   if (rcSnow(k)) { for (const b of mine) P.gold = bxR2(P.gold + b.bet); if (mine.length && !quiet) RC_LOG(`跑馬場下雪停賽，${no}押的 ${mine.reduce((a, b) => a + b.bet, 0)} 兩退回來了。`, k); return; }
-  const F = rcField(k), o = rcResult(k).order;
-  o.forEach((hi, place) => { const f = R.form[F[hi]] || (R.form[F[hi]] = []); f.push(place + 1); if (f.length > 5) f.shift(); });
+  const F = rcField(k), H = rcHs(k), o = rcResult(k).order;
+  o.forEach((hi, place) => { if (H[hi].i < 0) return; const f = R.form[F[hi]] || (R.form[F[hi]] = []); f.push(place + 1); if (f.length > 5) f.shift(); });
   for (const b of mine) {
     const hit = b.t === 'win' ? o[0] === b.h : o[0] === b.h || o[1] === b.h, ret = hit ? bxR2(b.bet * b.o) : 0;
     P.gold = bxR2(P.gold + ret);
-    if (!quiet) RC_LOG(`${no}：頭馬${RC_H[F[o[0]]].n}。你押${RC_H[F[b.h]].n}${b.t === 'win' ? '獨贏' : '位置'}，${hit ? `中了，領 ${ret} 兩` : '沒中'}。`, k);
+    if (!quiet) RC_LOG(`${no}：頭馬${H[o[0]].n}。你押${H[b.h].n}${b.t === 'win' ? '獨贏' : '位置'}，${hit ? `中了，領 ${ret} 兩` : '沒中'}。`, k);
     boxiRec('zx_race', 'race', b.bet, ret, (t) => RC_LOG(t, k));
   }
 }
@@ -162,14 +175,21 @@ const rcMeHere = () => !!(S.mount && S.mount.own && (mountRiding() || mountHere(
 function rcRideWhy() {
   if (!S.mount || !S.mount.own) return '要有自己的馬';
   if (!rcMeHere()) return '馬不在身邊';
-  if (rcS().rode === day()) return '今天跑過了';
+  const R = rcS(), k = rcKeyNext(S.t);
+  if (R.rode === day()) return '今天跑過了';
+  if (Math.floor(rcStart(k) / 1440) > Math.floor(S.t / 1440)) return '今天的四場跑完了';
+  if (rcSnow(k)) return '下雪停賽';
+  if (R.bets.some(b => b.k === k)) return '這一場你押了注';
   return boxiWhy('zx_race', 'ride', RC_FEE);
 }
+// 報了還沒跑的那一場（下一場就是它）
+const rcPend = () => { const me = rcMine(rcKeyNext(S.t)); return me && !me.done ? me : null; };
 function rcStatus(k) {
   const t = rcStart(k), d = t - S.t;
   if (Math.floor(t / 1440) > Math.floor(S.t / 1440)) return '今天的四場跑完了，明天 10 點再來。';
   if (rcSnow(k)) return '下雪，跑馬場今天停賽。';
-  return `下一場 ${RC_T[k % 4]} 點開跑，還有${d >= 60 ? ` ${Math.floor(d / 60)} 小時` : ''}${d % 60 ? ` ${d % 60} 分` : ''}${rcMud(k) ? '・下雨，泥地' : ''}。`;
+  const me = rcMine(k);
+  return `下一場 ${RC_T[k % 4]} 點開跑，還有${d >= 60 ? ` ${Math.floor(d / 60)} 小時` : ''}${d % 60 ? ` ${d % 60} 分` : ''}${rcMud(k) ? '・下雨，泥地' : ''}${me && !me.done ? `・${me.n}在這一場` : ''}。`;
 }
 function racePanel() {
   raceSync(); RCA.mode = 'card'; RCA.k = rcKeyNext(S.t); RCA.ride = null;
@@ -178,23 +198,24 @@ function racePanel() {
     render() {
       const k = rcKeyNext(S.t); if (RCA.mode === 'card') RCA.k = k;   // 畫面上的那一場（RCA.k）可能是剛跑完的；押注照下一場（k）
       const busy = RCA.mode !== 'card' && !RCA.done, riding = busy && RCA.mode === 'ride', kk = busy && RCA.mode === 'race' ? RCA.k : k;   // 還在跑：格子照正在跑的那一場，不先換成下一場
-      const F = rcField(kk), od = rcOdds(kk), R = rcS(), h = RC_H[F[RCA.sel]];
+      const F = rcField(kk), H6 = rcHs(kk), od = rcOdds(kk), R = rcS(), h = H6[RCA.sel], pend = !busy && rcPend();
       const w = boxiWhy('zx_race', 'race', RCA.bet), shut = rcSnow(k) || Math.floor(rcStart(k) / 1440) > Math.floor(S.t / 1440), wait = rcStart(k) - S.t;
       const form = (i) => (R.form[i] || []).join(' ') || '沒跑過';
-      const horses = cellsHTML(F.map((hi, j) => ({ ic: rcIconURL(hi, j), n: `${j + 1} 號・${RC_H[hi].n}`, tip: `近五場：${form(hi)}\n${rcMudTxt(RC_H[hi])}`, act: 'sel', arg: j, sel: j === RCA.sel, br: od[RCA.type][j] })), 0);
+      const horses = cellsHTML(H6.map((x, j) => ({ ic: x.i < 0 ? rcIconURL(-1, j) : rcIconURL(F[j], j), n: `${j + 1} 號・${x.n}${x.i < 0 ? '（你）' : ''}`, tip: x.i < 0 ? `你自己騎・騎術 ${rideLv()}` : `近五場：${form(x.i)}\n${rcMudTxt(x)}`, act: 'sel', arg: j, sel: j === RCA.sel, br: od[RCA.type][j] })), 0);
       const types = cellsHTML([['win', '獨贏', '押的馬跑第一才中'], ['place', '位置', '押的馬跑進前二就中，賠得少']].map(([id, n, tip]) => ({ ic: bxTokURL(n[0]), n, tip, act: 'type', arg: id, sel: RCA.type === id })), 0);
       const chips = cellsHTML([1, 2, 5, 10, 20, 50].map(n => ({ ic: bxChipURL(n), n: `押 ${n} 兩`, act: 'bet', arg: n, sel: n === RCA.bet, br: n, dim: P.gold < n })), 0);
-      const mine = R.bets.filter(b => b.k === k).map(b => `${RC_H[F[b.h]].n}${b.t === 'win' ? '獨贏' : '位置'} ${b.bet} 兩（×${b.o}）`).join('、');
-      const rw = rcRideWhy(), first = !bxS().seen.race;
-      const info = `${h.n}（${RC_CLOTHN[RCA.sel]}鞍布）・近五場 ${form(h.i)}・${rcMudTxt(h)}・馬夫：「${rcSay(h)}」`;
-      const note = (RCA.done && RCA.msg ? RCA.msg + (RCA.betMsg || '') + ' ' : '') + (w || rcStatus(k) + (mine ? ` 你押了：${mine}。` : ''));
+      const mine = R.bets.filter(b => b.k === k).map(b => `${H6[b.h].n}${b.t === 'win' ? '獨贏' : '位置'} ${b.bet} 兩（×${b.o}）`).join('、');
+      const rw = rcRideWhy(), first = !bxS().seen.race, waitT = `等${wait >= 60 ? ` ${Math.floor(wait / 60)} 小時` : ''}${wait % 60 ? ` ${wait % 60} 分` : ''}・`;
+      const info = h.i < 0 ? `${h.n}（${RC_CLOTHN[RCA.sel]}鞍布）・你自己騎・騎術 ${rideLv()}・這一場你不能押` : `${h.n}（${RC_CLOTHN[RCA.sel]}鞍布）・近五場 ${form(h.i)}・${rcMudTxt(h)}・馬夫：「${rcSay(h)}」`;
+      const note = (RCA.done && RCA.msg ? RCA.msg + (RCA.betMsg || '') + ' ' : '') + (w || rcStatus(k) + (pend ? ' 佔 6 號道，開跑前按「上場」，人不在算棄權。' : '') + (mine ? ` 你押了：${mine}。` : ''));
       return { title: `鎮西跑馬場 <small>身上 ${bxR2(P.gold)} 兩・今天這裡 ${bxSign(busy && RCA.net0 !== undefined ? RCA.net0 : bxSt('zx_race').net)} 兩</small>`, cls: 'cas bxp',
-        body: `${cvHTML(880, 300)}${first ? '<p class="note">六匹跑一圈。押獨贏（頭馬）或位置（前二）；賠率寫在馬的右下角，押 1 兩中了拿回那麼多。<br>看近五場、馬夫的話、下雨合不合泥地。開跑前都能押，跑完當下結算。<br>純看運氣：贏的部分莊家抽一成五。自己有馬，一天能報名下場一次。</p>' : ''}`
+        body: `${cvHTML(880, 300)}${first ? '<p class="note">六匹跑一圈。押獨贏（頭馬）或位置（前二）；賠率寫在馬的右下角，押 1 兩中了拿回那麼多。<br>看近五場、馬夫的話、下雨合不合泥地。開跑前都能押，跑完當下結算。<br>純看運氣：贏的部分莊家抽一成五。自己有馬，一天能報名一次：排進下一場，佔 6 號道。</p>' : ''}`
           + (riding ? '' : `<div class="bxrow"><span>押哪匹</span>${horses}</div><p class="note">${esc(info)}</p><div class="bxrow"><span>押法</span>${types}<span style="flex:0 0 12px"></span>${chips}</div>`)   // 自己下場時押注那幾排收起來
           + `<p class="note bxres">${busy ? '……' : esc(note)}</p><div class="row">`
-          + optHTML({ act: 'go', label: `押下去・${RCA.bet} 兩`, extra: 'Enter', cls: 'hot', dis: busy || !!w || shut })
-          + optHTML({ act: 'watch', label: '看這場', extra: shut ? '' : `等${wait >= 60 ? ` ${Math.floor(wait / 60)} 小時` : ''}${wait % 60 ? ` ${wait % 60} 分` : ''}・W`, dis: busy || shut || wait > 240 || !!boxiWhy('zx_race', 'race') })
-          + optHTML({ act: 'ride', label: `下場・${RC_FEE} 兩`, extra: rw ? rw.replace(/。$/, '') : '自己騎・R', dis: busy || !!rw })
+          + optHTML({ act: 'go', label: `押下去・${RCA.bet} 兩`, extra: pend ? '這場有你' : 'Enter', cls: pend ? '' : 'hot', dis: busy || !!w || shut || !!pend })
+          + (pend ? optHTML({ act: 'ride', label: `上場・${pend.n}`, extra: `${waitT}R`, cls: 'hot', dis: busy || wait > 240 })
+            : optHTML({ act: 'watch', label: '看這場', extra: shut ? '' : `${waitT}W`, dis: busy || shut || wait > 240 || !!boxiWhy('zx_race', 'race') })
+            + optHTML({ act: 'ride', label: `報名下場・${RC_FEE} 兩`, extra: rw ? rw.replace(/。$/, '') : `排進 ${RC_T[k % 4]} 點那場・R`, dis: busy || !!rw }))
           + optHTML({ act: 'leave', label: '離開', extra: 'Esc', dis: busy }) + '</div>' };
     },
     on: {
@@ -222,29 +243,39 @@ function raceBet(j, t, bet) {
   if (rcSnow(k)) { log('下雪，跑馬場今天停賽。', 'bad'); return false; }
   if (Math.floor(rcStart(k) / 1440) > Math.floor(S.t / 1440)) { log('今天的四場跑完了，明天 10 點再來。', 'bad'); return false; }
   if (!(bet >= 1 && bet <= 50)) return false;
+  if (rcMine(k)) { log('這一場你自己下場，不能押。', 'bad'); return false; }
   const o = rcOdds(k)[t][j]; P.gold = bxR2(P.gold - bet); rcS().bets.push({ k, h: j, t, bet, o });
   log(`押了${RC_H[rcField(k)[j]].n}${t === 'win' ? '獨贏' : '位置'} ${bet} 兩（中了拿回 ${bxR2(bet * o)} 兩）。`); save(); return true;
 }
 // 等到開跑、看這一場：時間走到開跑那一刻，跑完當下結算（raceSync），畫面照軌跡演
 function raceWatch() {
   const k = rcKeyNext(S.t), d = rcStart(k) - S.t; if (d > 240 || rcSnow(k)) return false;
+  if (rcPend()) { log('這一場你要上場，按「上場」。', 'bad'); return false; }
   rcFlush(); RCA.hold = k; RCA.held = [];
   const g0 = P.gold; RCA.net0 = bxSt('zx_race').net;   // 開跑那一刻（passTime 裡）就結算了，要在等之前記
   if (d > 0) passTime(d, { safe: 1 });
   raceSync(); if (S.over) { rcFlush(); return false; }
   Object.assign(RCA, { mode: 'race', k, t0: performance.now(), done: !casAnimOn() });
   RCA.pay = bxR2(P.gold - g0); P.gold = g0;   // 彩金跑完才進口袋（存檔裡已經算進去）
-  const st = rcResult(k), F = rcField(k);
-  RCA.msg = `${RC_T[k % 4]} 點那一場：${st.order.slice(0, 3).map((j, i) => `${['頭馬', '二', '三'][i]}${RC_H[F[j]].n}`).join('、')}。`;
+  const st = rcResult(k), H = rcHs(k);
+  RCA.msg = `${RC_T[k % 4]} 點那一場：${st.order.slice(0, 3).map((j, i) => `${['頭馬', '二', '三'][i]}${H[j].n}`).join('、')}。`;
   RCA.betMsg = RCA.held.map(x => x.replace(/^.*?。/, '')).join('');
   if (RCA.done) rcFlush();
   UI.refresh(); return true;
 }
-// 自己下場：扣報名費、時間走半小時、開跑；ACT_FAST 或 BOXI_RIDE 直接照那種催法算完
+// 自己下場：還沒報就報進下一場（扣報名費）；報了就是上場——等到開跑、跑那一場；ACT_FAST 或 BOXI_RIDE 直接照那種催法算完
 function raceRide() {
+  const pend = rcPend(); if (pend) return rcGo(rcKeyNext(S.t), pend);
   const w = rcRideWhy(); if (w) { log(/。$/.test(w) ? w : `下不了場：${w}。`, 'bad'); return false; }
-  const R = rcS(); R.rode = day(); P.gold = bxR2(P.gold - RC_FEE); passTime(30, { safe: 1 });
-  const k = day() * 4 + 99, H = rcField(k).slice(0, 5).map(i => RC_H[i]).concat([RC_ME]), mud = /rain|downpour/.test(SHL_TIME.weatherHere(S.t)), rng = rcRng(rcSeed(k, 4) + (S.t % 997));
+  const R = rcS(), k = rcKeyNext(S.t); R.rode = day(); R.in = { k, n: S.mount.n }; P.gold = bxR2(P.gold - RC_FEE);
+  log(`你把${S.mount.n}報進 ${RC_T[k % 4]} 點那一場，佔 6 號道。開跑前回棚子按「上場」，人不在算棄權。`, 'good'); save(); return true;
+}
+function rcGo(k, me) {
+  if (!rcMeHere()) { log(`${me.n}不在身邊，牽過來才上得了場。`, 'bad'); return false; }
+  const d = rcStart(k) - S.t; if (d > 240) { log(`還早，${RC_T[k % 4]} 點才開跑。`, 'bad'); return false; }
+  const w2 = 2 * Math.floor((d - 1) / 2); if (w2 > 0) passTime(w2, { safe: 1 });   // 停在開跑前一兩分鐘（passTime 兩分鐘一步）：開跑那一刻 raceSync 就結算，要先跑完
+  if (S.over || rcPend() !== me) return false;
+  const H = rcHs(k), mud = rcMud(k), rng = rcRng(rcSeed(k, 3));
   const auto = window.BOXI_RIDE || (!casAnimOn() ? 'idle' : null);
   RCA.ride = { H, mud, rng, st: rcNew(H, rng), press: -1e9, auto, last: performance.now(), k };
   Object.assign(RCA, { mode: 'ride', t0: performance.now(), done: false, msg: '' });
@@ -255,12 +286,13 @@ const RC_TICK = 160;   // 毫秒一格（一場六十多格，十秒上下）
 const RC_AUTO = { smart: (st) => st.pos[5] > 70, mash: () => true, idle: () => false };
 function rcUrge(i, st) { if (i !== 5) return false; const A = RCA.ride; return A.auto ? RC_AUTO[A.auto](st) : performance.now() - A.press < 260; }
 function rcRideEnd() {
-  const A = RCA.ride; A.st.order = rcOrder(A.st); const place = A.st.order.indexOf(5), prize = RC_PRIZE[place];
-  P.gold = bxR2(P.gold + prize); boxiRec('zx_race', 'ride', RC_FEE, prize);
+  const A = RCA.ride, me = rcMine(A.k); A.st.order = rcOrder(A.st); const place = A.st.order.indexOf(5), prize = RC_PRIZE[place];
+  if (me) { me.o = A.st.order.slice(); me.done = 1; RCT.set(A.k, A.st); }   // 這一場的名次就是你跑出來的（rcResult）
+  P.gold = bxR2(P.gold + prize); boxiRec('zx_race', 'ride', RC_FEE, prize); gainProf('qima', place === 0 ? 10 : 5);
   if (place === 0 && typeof favorAdd === 'function') favorAdd(1, '在跑馬場跑了頭馬', 'zhenxi');
   RCA.done = !casAnimOn() || !!A.auto; A.place = place;
   RCA.msg = `你的馬跑第 ${place + 1}${prize ? `，領 ${prize} 兩` : ''}。`;
-  log(`下場跑馬：第 ${place + 1}${prize ? `，領 ${prize} 兩彩金` : '，沒拿到彩金'}。`, place === 0 ? 'good' : '');
+  log(`下場跑馬：第 ${place + 1}${prize ? `，領 ${prize} 兩彩金` : '，沒拿到彩金'}。騎術長了（${rideLv()}）。`, place === 0 ? 'good' : '');
   if (S.mount) S.mount.acc = S.mount.acc || 0;
   save();
 }
@@ -272,12 +304,11 @@ function rcDraw(g, W, H, now) {
   g.fillStyle = '#eeeee6'; g.fillRect(0, 48, W, 4); g.fillRect(0, H - 22, W, 4);
   const L = 60, X1 = W - 70, lane = (H - 80) / 6;
   g.fillStyle = '#a07848'; g.fillRect(0, 54, W, H - 78); for (let i = 0; i < 160; i++) { g.fillStyle = 'rgba(60,40,20,.25)'; g.fillRect((i * 97) % W, 56 + (i * 31) % (H - 82), 3, 1); }
-  let st, F, H6, names;
+  let st, H6, names;
   if (RCA.mode === 'ride' && RCA.ride) {
-    const A = RCA.ride; st = A.st; H6 = A.H; names = H6.map(h => h.i < 0 ? (S.mount && S.mount.n) || h.n : h.n);
+    const A = RCA.ride; st = A.st; H6 = A.H; names = H6.map(h => h.n);
     if (!RCA.done && !A.auto) { while (now - A.last >= RC_TICK && !rcDone(st)) { A.last += RC_TICK; rcStep(st, A.H, A.mud, A.rng, rcUrge); } if (rcDone(st) && A.place === undefined) { rcRideEnd(); RCA.done = true; renderPanel(); } }
-  } else if (RCA.mode === 'race') { st = rcResult(RCA.k); F = rcField(RCA.k); H6 = F.map(i => RC_H[i]); names = H6.map(h => h.n); }
-  else { F = rcField(RCA.k); H6 = F.map(i => RC_H[i]); names = H6.map(h => h.n); }
+  } else { if (RCA.mode === 'race') st = rcResult(RCA.k); H6 = rcHs(RCA.k); names = H6.map(h => h.n); }
   const mud = RCA.mode === 'ride' ? RCA.ride.mud : rcMud(RCA.k); if (mud) { g.fillStyle = 'rgba(60,40,30,.35)'; g.fillRect(0, 54, W, H - 78); }
   // 時間：比賽照軌跡內插；ride 用現在推到的那一格
   let tt = 0; if (st) { if (RCA.mode === 'race') { tt = casAnimOn() ? (now - RCA.t0) / RC_TICK : 1e9; if (tt >= st.tr.length - 1 + 6 && !RCA.done) { RCA.done = true; rcFlush(); renderPanel(); } } else tt = st.tr.length - 1 + (RCA.done ? 0 : Math.min(1, (now - RCA.ride.last) / RC_TICK)); }
@@ -297,8 +328,8 @@ function rcDraw(g, W, H, now) {
   else if (RCA.mode === 'card') ctext(g, rcStatus(RCA.k), 20, 24, { sz: 14, b: 1, c: '#f2d27a' });
 }
 // 押哪匹的小圖：馬的側身（朝右）加號碼
-function rcIconURL(hi, j) {
-  return bxURL(`rh${hi}_${j}`, 32, 32, (g) => { g.save(); g.translate(28, 6); g.scale(-1, 1); g.drawImage(bxHorse(RC_H[hi].coat, RC_H[hi].mane, RC_CLOTH[j], 0), 0, 0); g.restore(); bxText(g, String(j + 1), 6, 7, 11, RC_CLOTH[j] === '#2a2a30' ? '#efe6cf' : RC_CLOTH[j]); });
+function rcIconURL(hi, j) {   // hi −1＝你的馬
+  return bxURL(`rh${hi}_${j}`, 32, 32, (g) => { g.save(); g.translate(28, 6); g.scale(-1, 1); g.drawImage(hi < 0 ? bxHorse(MT_C.b, MT_C.mane, RC_CLOTH[j], 0) : bxHorse(RC_H[hi].coat, RC_H[hi].mane, RC_CLOTH[j], 0), 0, 0); g.restore(); bxText(g, String(j + 1), 6, 7, 11, RC_CLOTH[j] === '#2a2a30' ? '#efe6cf' : RC_CLOTH[j]); });
 }
 // 撞押注的棚子開這個面板（不是共用面板：賽馬是先押、到點才跑）
 Object.assign(ODEF[O.BX_BOOTH], { use() { const w = boxiWhy('zx_race', 'race'); if (w) return log(w, 'bad'); racePanel(); }, hint() { const w = boxiWhy('zx_race', 'race'); return { how: '撞上去', act: '押賽馬', t: '押 1–50 兩', st: w ? w.replace(/[。：].*$/, '') : rcStatus(rcKeyNext(S.t)).replace(/。$/, ''), off: !!w }; } });

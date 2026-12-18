@@ -43,7 +43,7 @@ const DIR = process.argv[2] || '/tmp/v2wb';
     for (const g of WB_TABS()) { PANEL.tab = g.id; renderPanel(); const c = panelEl.querySelectorAll('.wbc'); cards += c.length; zero += panelEl.querySelectorAll('.wbc.z').length;
       ok(c.length === SHL_DATA.PROFS.filter(x => x.grp === g.id).length, '小卡數不對 ' + g.id);
       if (g.id === 'shu') ok(/還沒有人教過你/.test(panelEl.textContent), '術空的時候沒寫還沒有人教過你'); }
-    ok(cards === SHL_DATA.PROFS.length && cards === 31, '總覽小卡不是 31 張 ' + cards); ok(zero >= 25, '0 級的沒變淡 ' + zero);
+    ok(cards === SHL_DATA.PROFS.length && cards === 32, '總覽小卡不是 32 張（V2-0B 加了騎術）' + cards); ok(zero >= 25, '0 級的沒變淡 ' + zero);
     ok(!panelEl.querySelector('[data-act="mbar"]'), '舊的「放上技能列」按鈕還在');
     PANEL.tab = 'wu'; renderPanel();
     ok(/武藝/.test(panelEl.querySelector('.wbgh').textContent) && /會了 \d+／\d+ 門本事/.test(panelEl.querySelector('.wbgh').textContent), '總覽沒有組名或會了幾門');

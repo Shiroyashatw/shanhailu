@@ -8,6 +8,7 @@
  *   06:00 自己走回最近的驛站（付草料錢牽回）；換圖騎著的跟著、沒騎的留著；口哨把同一張圖、不太遠的馬叫過來；騎著負重 +MOUNT.cap；搭車馬一起運。
  * 麻布袋（V2-MA）：有 SACK_CARRY 就把馬登記進去（id 'horse'、cap 1），馬背上有袋子（S.sack.on.horse）就畫一只橫搭的袋子；對方的檔不在照常運作。
  * 存檔 S.mount { own, n 名字, map, x, y, d 朝向, ride 騎著, tie 拴著, since 放下的時刻, lost 自己走回的那一站（要付草料錢）, acc 騎馬省下的分鐘 }，缺了補 { own: 0 }。
+ * 騎術（ride.js rideFx）：摔馬機率、上下馬的分鐘、口哨多遠照騎術每十點一檔；MOUNT.fall／onMins／offMins／whistle 是生手那一檔的數字（rideFx(0)）。
  * 測試：window.MT_FALL（ACT_FAST 下摔馬的機率，沒給是 0）、mountDawn(1)（強制走回驛站）。 */
 const MOUNT = { price: 120, haul: 4, feed: 5, cap: 15, onMins: 4, offMins: 2, time: 0.5, spd: 1.4, fall: 0.25, fallHurt: 3, whistle: 30, stray: 360, gap: 62, anim: 65, near: 12 };
 const MT_NAMES = ['棗兒', '火炭', '追風', '老紅', '黑蹄', '赤霞', '小栗'];
@@ -105,11 +106,12 @@ function mountOn() {
   const M = mountHere(); if (!M || mtDist(M) !== 1 || S.over || S.arrest) return false;
   if (M.lost) { say([M.x, M.y], `${M.n}拴在驛站的馬廄裡。找驛丞付 ${MOUNT.feed} 兩草料錢才牽得走。`, { info: 1 }); return false; }
   const at = [M.x, M.y];
-  return actRing(MOUNT.onMins, '上馬', () => {
+  const on = rideFx().on;   // 騎術越熟上馬越快（ride.js）
+  return actRing(on, '上馬', () => {
     if (!mountHere() || mtDist(M) !== 1) return false;
     const fx = P.x, fy = P.y; P.face = [at[0] - fx, at[1] - fy]; if (P.face[0]) P.fx = P.face[0];
     M.ride = 1; M.tie = 0; M.lost = null; mountSync(); UI.anim(P, fx, fy); P.x = at[0]; P.y = at[1]; P._path = null;
-    passTime(MOUNT.onMins, {}); log(`你踩著鐙翻身上了${M.n}的背。`, 'good'); UI.float(P.x, P.y, '上馬', '#f2b441');
+    passTime(on, {}); log(`你踩著鐙翻身上了${M.n}的背。`, 'good'); UI.float(P.x, P.y, '上馬', '#f2b441');
     return true;
   });
 }
@@ -121,13 +123,13 @@ function mountOff(auto, quiet) {
   M.ride = 0; M.map = mapId(); M.x = spot[0]; M.y = spot[1]; M.d = mtFace(); M.tie = s || mtHitched(spot) ? 1 : 0; M.since = S.t;
   mountSync(); UI.float(P.x, P.y, '下馬', '#f2b441');
   log(s ? `你下了馬，把${M.n}牽到${COACH_STOPS[s].n}的拴馬樁拴好。` : `你下了馬${auto ? '（騎著做不了）' : ''}，${M.n}${M.tie ? '拴在樁上' : '站在一旁'}。`);
-  if (!quiet) passTime(MOUNT.offMins, {});
+  if (!quiet && rideFx().off) passTime(rideFx().off, {});
   UI.refresh(); return true;
 }
 function mountWhistle() {
   const M = mountHere(); if (!M || S.over || S.arrest) return false;
   if (M.lost) { say(P, `${M.n}在${COACH_STOPS[M.lost].n}的馬廄裡，口哨叫不出來。`); return false; }
-  if (mtDist(M) > MOUNT.whistle) { log(`太遠了，${M.n}聽不見口哨。`); return false; }
+  if (mtDist(M) > rideFx().whistle) { log(`太遠了，${M.n}聽不見口哨。`); return false; }
   const spot = mtFree(P.x, P.y);
   if (!spot || !findPath(null, M.x, M.y, spot[0], spot[1], 8000)) { log(`${M.n}聽見了，可是過不來。`); return false; }
   M.d = spot[0] < M.x ? 0 : spot[0] > M.x ? 1 : spot[1] < M.y ? 2 : 3; M.x = spot[0]; M.y = spot[1]; M.tie = 0; M.since = S.t;
@@ -147,10 +149,11 @@ function mountFall() {
   if (!mountRiding()) return false;
   if (!mountOff(1, 1)) return false;
   S.mount.tie = 0; P.hp -= MOUNT.fallHurt; UI.float(P.x, P.y, '摔馬', '#ff7a6b'); log(`你被打得從馬背上摔了下來！生命 −${MOUNT.fallHurt}。`, 'bad');
+  gainProf('qima', 2);   // 摔一次也長一點騎術
   if (P.hp <= 0) playerDie('摔馬');
   return true;
 }
-{ const FL0 = UI.flash; UI.flash = (e) => { FL0(e); if (e === P && mountRiding() && rnd() < (window.ACT_FAST ? window.MT_FALL || 0 : MOUNT.fall)) mountFall(); }; }   // 玩家挨打都會閃（combat.js foeAct、game.js attack）
+{ const FL0 = UI.flash; UI.flash = (e) => { FL0(e); if (e === P && mountRiding() && rnd() < (window.ACT_FAST ? window.MT_FALL || 0 : rideFx().fall)) mountFall(); }; }   // 玩家挨打都會閃（combat.js foeAct、game.js attack）
 
 /* ---------- 騎著走：時間減半、動畫快、野獸照速度比 ---------- */
 { const SM0 = stepMins; stepMins = function () {
@@ -267,7 +270,7 @@ HB.horse = ['mt_horse', '馬'];
 /* ---------- HUD：「騎馬」標籤與說明、動作列的上馬／下馬／口哨、V 鍵 ---------- */
 { const ST0 = stirTags; stirTags = function () { return ST0() + (mountRiding() ? `<span class="tag" style="color:#e8a860"${tipAt('mount')}>騎馬</span>` : ''); }; }
 TIPS.mount = () => mountRiding() ? { t: `騎馬・${S.mount.n}`, what: '騎在馬背上趕路。',
-  now: `每走一步花的時間減半（飢餓、疲累跟著少）；野獸追你時算你的腳程 ×${MOUNT.spd}；馬鞍袋負重 +${MOUNT.cap}。被打到有 ${Math.round(MOUNT.fall * 100)}% 會摔下來。`,
+  now: `每走一步花的時間減半（飢餓、疲累跟著少）；野獸追你時算你的腳程 ×${MOUNT.spd}；馬鞍袋負重 +${MOUNT.cap}。被打到有 ${Math.round(rideFx().fall * 100)}% 會摔下來（騎術 ${rideLv()}）。`,
   left: '', fix: `按 V 或動作列「下馬」。城裡、屋裡、地城、棧道、沼水騎不進去；動手、拔武器、採集撿柴這類跑條的事會先自動下馬。` } : null;
 const mtBtn = (() => { const b = document.createElement('button'); b.type = 'button'; b.dataset.a = 'mount'; b.id = 'a-mount'; b.hidden = true;
   $('bar').insertBefore(b, $('bar').querySelector('[data-a="stance"]')); b.addEventListener('click', () => { mountKey(); b.blur(); }); return b; })();
@@ -303,10 +306,11 @@ HELP_GROUP[6].splice(1, 0, '馬與驛站'); HELP_LEAD['馬與驛站'] = '城鎮�
     ['驛站', '灰窯南門外、官道驛站、渡陰關東門外、鎮西東口關外各一座：驛旗、乘黃車與候車牌、馬廄、拴馬樁、草料、水槽。大地圖、小地圖上的黃點是驛旗'],
     ['乘黃車', `找驛丞「乘車」，挑一格城鎮付錢，一覺醒來就到那一站。官道上一段 ${COACH_FARE['hy-yz']} 兩・1 小時；渡陰往鎮西 ${COACH_FARE['dy-zx']} 兩・3 小時、灰窯往鎮西 ${COACH_FARE['hy-zx']} 兩・5 小時。${COACH_HOURS[0]}–${COACH_HOURS[1]} 點發車；颶風、紅霧潮停駛；身上有案不載`],
     ['買馬', `驛丞「馬」：一匹 ${MOUNT.price} 兩，一人一匹，買下就拴在那一站的拴馬樁上`],
-    ['上馬・下馬', `走到馬旁邊按 F 或 V 上馬（跑條 ${MOUNT.onMins} 分鐘）；騎著按 V 或動作列「下馬」（${MOUNT.offMins} 分鐘）。在驛站附近、城門口下馬，馬自己牽到驛站的拴馬樁`],
-    ['騎著', `每步花的時間減半，飢餓疲累跟著少；野獸追你時算你的腳程 ×${MOUNT.spd}（狼這類慢一點的追不上，最快的蟲與蠱追得上）；被打到有 ${Math.round(MOUNT.fall * 100)}% 摔下來（生命 −${MOUNT.fallHurt}）；馬鞍袋負重 +${MOUNT.cap}`],
+    ['上馬・下馬', `走到馬旁邊按 F 或 V 上馬（跑條 ${rideFx().on} 分鐘）；騎著按 V 或動作列「下馬」（${rideFx().off} 分鐘）。在驛站附近、城門口下馬，馬自己牽到驛站的拴馬樁`],
+    ['騎著', `每步花的時間減半，飢餓疲累跟著少；野獸追你時算你的腳程 ×${MOUNT.spd}（狼這類慢一點的追不上，最快的蟲與蠱追得上）；被打到會摔下來（生命 −${MOUNT.fallHurt}）；馬鞍袋負重 +${MOUNT.cap}`],
+    ['騎術', `行走的一項熟練：騎著趕路、跑馬場自己下場、摔馬都會長。每十點一檔，生手時摔馬 ${Math.round(rideFx(0).fall * 100)}%、上馬 ${rideFx(0).on} 分、口哨 ${rideFx(0).whistle} 格；宗師時摔馬 ${Math.round(rideFx(100).fall * 100)}%、上馬 ${rideFx(100).on} 分、口哨 ${rideFx(100).whistle} 格，自己下場的馬也快得多。角色面板的熟練頁寫著現在這一檔`],
     ['不能騎', '城裡（城門前停下）、屋裡、地城與窯口、棧道、沼水。動手、拔武器、採集撿柴這類要跑條的事會先自動下馬'],
-    ['放著不管', `拴在驛站或拴馬樁旁邊是安全的；丟在野外過一夜，早上 6 點自己走回最近的驛站，去那裡付 ${MOUNT.feed} 兩草料錢牽回。同一張圖上 ${MOUNT.whistle} 格內，按 V 吹口哨叫牠過來`],
+    ['放著不管', `拴在驛站或拴馬樁旁邊是安全的；丟在野外過一夜，早上 6 點自己走回最近的驛站，去那裡付 ${MOUNT.feed} 兩草料錢牽回。同一張圖上 ${rideFx().whistle} 格內，按 V 吹口哨叫牠過來`],
     ['換圖・搭車', `騎著走出圖邊，馬跟著；沒騎的留在原地。搭乘黃車時馬在身邊（騎著或拴在這一站）就一起上車，多 ${MOUNT.haul} 兩，到站拴好`],
     ['麻布袋', '袋子可以橫搭在馬背上：手空出來、走路不慢，但誰都看得一清二楚']])]);
   return p;

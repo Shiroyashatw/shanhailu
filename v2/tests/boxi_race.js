@@ -1,6 +1,6 @@
 // V2-9A 鎮西跑馬場：場子蓋在東口關外（欄杆、看台、押注的棚子、馬廄、終點旗門、機台；從東口關走得到棚子前）、掌櫃與馬夫的時辰、
 // 提示列寫下一場幾點、押注（扣錢、記下）、等開賽看一場（塞名次：中了照賠率領、近五場更新、記錄）、今天跑完了、下雪停賽（押的退回）、下雨泥地、
-// 自己下場（沒馬不行、一天一次、報名費、催法：留力的比一路猛催的與不催的好）、大地圖與天下圖的記號。截圖到 LOGDIR 或 /tmp/v2boxi
+// 自己下場（沒馬不行、一天一次、報名費、催法：留力的比一路猛催的與不催的好；V2-0B 併進正賽、棄權）、大地圖與天下圖的記號。截圖到 LOGDIR 或 /tmp/v2boxi
 const { chromium } = require('playwright');
 const path = require('path'), fs = require('fs');
 const url = 'file://' + path.resolve(__dirname, '../index.html');
@@ -62,10 +62,20 @@ const SHOT = (process.env.LOGDIR || '/tmp') + '/v2boxi'; fs.mkdirSync(SHOT, { re
     // 催法：一路猛催、不催、留到最後才催，各跑四百場比平均名次
     const avg = {}; for (const m of ['smart', 'mash', 'idle']) { let s = 0; for (let n = 0; n < 400; n++) { const H = rcField(n * 7 + 3).slice(0, 5).map(i => RC_H[i]).concat([RC_ME]), st = rcRun(H, false, rcRng(300 + n), (i, x) => i === 5 && RC_AUTO[m](x)); s += st.order.indexOf(5) + 1; } avg[m] = s / 400; }
     out.avg = avg; ok(avg.smart < avg.mash && avg.smart < avg.idle - 0.5, '留力的催法沒比較好 ' + JSON.stringify(avg));
-    window.BOXI_RIDE = 'smart'; const g3 = P.gold, t3 = S.t;
-    ok(raceRide() && rcS().rode === day() && S.t - t3 === 30, '下不了場');
+    // V2-0B 下場併進正賽：報名排進下一場佔 6 號道、名單上看得到、自己那場不能押；上場等到開跑、跑出來的名次就是那一場的名次
+    window.BOXI_RIDE = 'smart'; const g3 = P.gold, k8 = rcKeyNext(S.t);
+    ok(raceRide() && rcS().rode === day() && rcS().in.k === k8 && P.gold === g3 - RC_FEE && S.boxi.st.ride === undefined, '報不上名');
+    racePanel(); ok(/棗兒（你）/.test(panelEl.innerHTML) && /上場・棗兒/.test(panelEl.textContent) && /6 號道/.test(panelEl.textContent), '面板上看不到自己的馬在那一場 ' + panelEl.textContent.slice(-300));
+    ok(rcHs(k8)[5].i < 0 && rcOdds(k8).win.length === 6 && /棗兒在這一場/.test(rcStatus(k8)), '那一場的名單、賠率沒算進你的馬'); closePanel();
+    ok(!raceBet(0, 'win', 1) && /不能押/.test(S.log.slice(-1)[0].t), '自己下場的那一場還能押');
+    ok(raceRide() && rcStart(k8) - S.t >= 1 && rcStart(k8) - S.t <= 2, '上場沒等到開跑 ' + (rcStart(k8) - S.t));
     const pl = RCA.ride.place; ok(Math.abs(P.gold - (g3 - RC_FEE + RC_PRIZE[pl])) < 0.01 && S.boxi.st.ride.n === 1, `下場的彩金不對：第 ${pl + 1}，${P.gold - g3}`);
+    passTime(4, { safe: 1 }); ok(rcResult(k8).order.indexOf(5) === pl && rcS().last >= k8 && !(rcS().form[undefined]), '那一場的名次不是你跑出來的');
     ok(/今天跑過了/.test(rcRideWhy()) && !raceRide(), '一天能下場兩次');
+    // 報了沒上場：棄權，報名費不退，那一場照原本的第六匹跑
+    at(11, 0, Math.floor(S.t / 1440) + 1); mapTick({}); const g4 = P.gold, k9 = rcKeyNext(S.t);
+    ok(raceRide() && rcMine(k9), '第二天報不上名'); S.t = rcStart(k9) + 3; raceSync();
+    ok(rcS().in.x && !rcMine(k9) && P.gold === g4 - RC_FEE && S.log.some(l => /算棄權/.test(l.t)) && rcHs(k9)[5].i >= 0, '沒上場沒算棄權');
     delete window.BOXI_RIDE;
     return { fail, out };
   });
@@ -78,7 +88,7 @@ const SHOT = (process.env.LOGDIR || '/tmp') + '/v2boxi'; fs.mkdirSync(SHOT, { re
   await p.waitForTimeout(6000); await shot('賽馬跑到一半');
   await p.waitForTimeout(7000); await shot('賽馬跑完');
   const r2 = await p.evaluate(() => { const fail = []; if (!RCA.done || !/頭馬/.test(panelEl.textContent)) fail.push('看完一場面板上沒寫名次'); return { fail }; });
-  await p.evaluate(() => { closePanel(); rcS().rode = -1; S.mount = { own: 1, n: '棗兒', map: 'zhenxi', x: P.x, y: P.y, d: 0, ride: 1 }; racePanel(); PANEL.on.ride(); renderPanel(); });
+  await p.evaluate(() => { closePanel(); rcS().rode = -1; S.mount = { own: 1, n: '棗兒', map: 'zhenxi', x: P.x, y: P.y, d: 0, ride: 1 }; racePanel(); PANEL.on.ride(); PANEL.on.ride(); renderPanel(); });   // 報名、上場
   for (let i = 0; i < 30; i++) { await p.keyboard.down('Space'); await p.waitForTimeout(120); await p.keyboard.up('Space'); await p.waitForTimeout(60); }
   await shot('自己下場');
   await p.waitForFunction(() => RCA.done, null, { timeout: 20000 });
