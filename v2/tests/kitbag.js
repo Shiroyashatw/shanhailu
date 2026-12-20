@@ -36,7 +36,7 @@ const fs = require('fs');
     ok(row(N, 'light').off && row(N, 'anti').off && row(N, 'fire').off && row(N, 'med').need === 1, '當天來回的單子不對 ' + JSON.stringify(N));
     ok(row(N, 'food').need === Math.ceil(12 * 1.3), '當天來回吃的不對');
     // 暗的三層、冷、有毒的地城：往地城名冊（trip.js 的 TP_DUN）放兩座假的
-    Object.assign(TP_DUN, { kbt: { n: '試窯', floors: 3, dark: true, cold: true, poison: true, groups: [], lords: [] }, kbw: { n: '亮洞', floors: 2, groups: [], lords: [] } });
+    Object.assign(TP_DUN, { kbt: { n: '試窯', floors: 3, dark: true, cold: true, poison: true, groups: [], lords: [], f: () => 0 }, kbw: { n: '亮洞', floors: 2, groups: [], lords: [], f: () => 0 } });
     const R0 = tpRisk; tpRisk = () => 0;
     N = kbNeed({ id: 'kbt', hours: 6 });
     ok(row(N, 'food').need === Math.ceil((6 + 4.5) * 1.3), '地城吃的不對');
@@ -91,7 +91,7 @@ const fs = require('fs');
   await p.keyboard.press('Escape');
   await p.waitForFunction(() => !PANEL);
   // 有目的地：暗的地城（第二波遠行狀會這樣登記）
-  await ev(() => { TP_DUN.kbt = { n: '古窯', floors: 3, dark: true, groups: [], lords: [] }; window.KB_T_DEST = { id: 'kbt', hours: 6, n: '古窯' }; });
+  await ev(() => { TP_DUN.kbt = { n: '古窯', floors: 3, dark: true, groups: [], lords: [], f: () => 0 }; window.KB_T_DEST = { id: 'kbt', hours: 6, n: '古窯' }; });
   await p.keyboard.press('KeyI');
   await p.waitForSelector('.kbc.short[data-kb="light"]');
   await p.hover('.kbc[data-kb="light"]');

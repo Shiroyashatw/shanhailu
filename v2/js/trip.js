@@ -96,7 +96,7 @@ for (const [id, kind, n] of [['dyrelic', 'relic', '遺跡'], ['dyruin', 'ruin', 
     only: kind === 'relic' ? ['bone_relic', 'blood_moss'] : [],
     f: () => (tpDy(kind) ? maps.indexOf(mapId()) + 1 : 0),
     boss: () => { const x = tpDy(kind); return !!x && (S.dyn.sites || []).some(s => s.id === x.id) && tpKilled(maps[maps.length - 1]); } });
-  Object.defineProperty(TP_DUN[id], 'at', { get: () => { const s = S && tpDySite(kind); return s ? [s.x, s.y] : null; }, enumerable: true });
+  Object.defineProperty(TP_DUN[id], 'at', { get: () => { const s = S && tpDySite(kind), L = s && DY_SLOTS[s.slot]; return L ? [L.x, L.y] : null; }, enumerable: true });
 }
 // 玩家現在在哪一座的第幾層
 function tpDun() { if (!S) return null; for (const id in TP_DUN) { const D = TP_DUN[id], f = D.f(); if (f > 0) return { id, f, def: D }; } return null; }

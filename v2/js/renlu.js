@@ -128,6 +128,7 @@ function rlDaily() {
   if (R.pw >= RL.RUMOR && S.npc) { const r = { d, kind: 'renlu', text: '聽說渡陰關的難民棚又少了人，夜裡有人被帶進後巷。', a: '渡陰關' }; S.npc.heard.push(r); if (S.npc.heard.length > 30) S.npc.heard.shift(); rlLog('難民棚又少了人。'); }
   const m = rlCampFree(); if (m >= 0 && R.lastIn !== d && (R.lastIn || 0) < d - 1) { R.lastIn = d; rlNew('camp', m); rlLog('難民棚來了一個新面孔，抱著鋪蓋在空草蓆上坐下。', 'sys'); }
   R.ppl = R.ppl.filter(r => !(r.at === 'held' && r.until < d) && !['gone', 'home'].includes(r.at));
+  { const sh = R.ppl.filter(r => r.at === 'shelter'), n = sh.length - RL.SHELTER.length; if (n > 0) { const old = new Set(sh.slice(0, n)); R.ppl = R.ppl.filter(r => !old.has(r)); } }   // 收容處只有四個鋪位：早到的已經安頓走了，名單不留（不然一直長、站位也疊在一起）
   if (R.o && (R.o.st === 'done' || R.o.st === 'cut')) R.o = null;
   if (!R.o && !rlShut() && !rlAway() && !(R.raid && !R.raidDone) && rlRoll('order', RL.ORDER * R.pw / 50)) rlOrder();
 }
