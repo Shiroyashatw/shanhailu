@@ -9,7 +9,7 @@
  * 2A 的 TP_DUN、tpRisk 與 2C 的 wnBad 還沒合併時一律 typeof 擋著：沒有地城資料照「不暗、不冷、沒毒」、險度照「穩」。 */
 const KB = {
   margin: 1.3,        // 吃的、光照算出來的時數再多帶三成（總設計）
-  floorH: 1.5,        // 地城每層大約待多久（小時，總設計定的起算數）
+  floorH: 2,          // 地城每層大約待多久（小時）。總設計起算 1.5；2J 實走四座暗地城第 1 層待了 1.8～6 小時，兩趟光在半路燒完，改 2
   dayH: 24,           // 在外每滿 24 小時要過一夜
   nightWood: 4,       // 一夜燒幾根柴：露宿睡 8 小時 ÷ 晴天一根燒 2 小時（camp.js CAMP.BURN）
   med: [1, 2, 3],     // 傷藥幾份：穩／吃力／凶險
@@ -77,9 +77,16 @@ function kbNeed(dest) {
   const L = kbLeft(), d = kbDun(dest.id), inH = d ? d.floors * KB.floorH : 0, tot = (+dest.hours || 0) + inH;
   const risk = dest.id && typeof tpRisk === 'function' ? clamp(tpRisk(dest.id) | 0, 0, 2) : 0;
   const nights = Math.floor(tot / KB.dayH);
+  // 光與生火共用柴和火折子：先留夠過夜生火的，剩下的才算紮火把（2J：兩欄各算各的會讓人以為一捆柴兩頭用）
+  let lightHave = L.light;
+  if (d && d.dark && nights) {
+    const wood = countItem('wood'), tin = countItem('tinder'), drill = typeof perk === 'function' && perk('ying', SHL_DATA.CAMP.LIGHT.drillLv);
+    const fw = Math.max(0, Math.min(wood + countItem('wood_wet'), nights * KB.nightWood) - countItem('wood_wet')), ft = drill ? 0 : Math.min(tin, nights);
+    lightHave -= (Math.min(wood, tin) - Math.max(0, Math.min(wood - fw, tin - ft))) * kbTorchH();
+  }
   const out = [
     { k: 'food', need: Math.ceil(tot * KB.margin), have: Math.floor(L.food), why: `來回 ${Math.round(dest.hours)} 小時${inH ? `＋裡面 ${inH} 小時` : ''}，多帶三成` },
-    d && d.dark ? { k: 'light', need: Math.ceil(inH * KB.margin), have: Math.floor(L.light), why: `${d.n}是暗的：${d.floors} 層，每層約 ${KB.floorH} 小時，多帶三成` }
+    d && d.dark ? { k: 'light', need: Math.ceil(inH * KB.margin), have: Math.floor(lightHave), why: `${d.n}是暗的：${d.floors} 層，每層約 ${KB.floorH} 小時，多帶三成` }
       : { k: 'light', need: 0, have: Math.floor(L.light), off: 1, why: d ? `${d.n}不暗，用不到` : '不進暗的地城就用不到' },
     { k: 'fire', need: nights, have: L.fire, off: !nights, why: nights ? `要在外面過 ${nights} 夜，一夜 ${KB.nightWood} 根柴、1 個火折子` : '當天來回，不用過夜' },
     { k: 'med', need: KB.med[risk], have: L.med, why: `險度${['穩', '吃力', '凶險'][risk]}，帶 ${KB.med[risk]} 份` },
@@ -122,7 +129,7 @@ const kbShelf = (e) => { const sh = shopOf(e); return (id) => (S.shops[sh] || []
 // 這家鋪子照單補齊：[[id, 份數]…]（同一樣合起來）
 function kbFillPlan(e) {
   const pr = kbShelf(e), m = {};
-  for (const r of kbNeed()) for (const [id, n] of kbPlan(r, pr)) m[id] = Math.max(m[id] || 0, n);   // 光與生火都要柴、火折子：取大的那一邊（shortcut: 兩欄共用柴時少算一點，2J 實走再看）
+  for (const r of kbNeed()) for (const [id, n] of kbPlan(r, pr)) m[id] = (m[id] || 0) + n;   // 光與生火都要柴、火折子：光那一欄已經先扣了生火要留的，兩邊加起來
   return Object.entries(m).filter(([, n]) => n > 0);
 }
 function kbFillCost(e) { const sh = shopOf(e); return kbFillPlan(e).reduce((s, [id, n]) => { const st = S.shops[sh].filter(x => x.id === id && !x.q).reduce((a, x) => a + x.n, 0); return s + Math.min(n, st) * buyPrice(e, id); }, 0); }
@@ -179,7 +186,7 @@ function kbTip(r, L) {
 function kbRowHTML() {
   const d = kbDest(), L = kbLeft(), rows = kbNeed(d);
   const cells = rows.map(r => {
-    const v = r.k === 'warm' ? (r.ok ? '夠' : '不夠') : kbShort(r.k, r.k === 'food' || r.k === 'light' ? (r.k === 'food' ? L.food : L.light) : r.have);
+    const v = r.k === 'warm' ? (r.ok ? '夠' : '不夠') : kbShort(r.k, r.k === 'food' ? L.food : r.have);
     return `<span class="kbc${r.off ? ' off' : r.ok ? '' : ' short'}" data-kb="${r.k}" data-g="${GTIP.push([null, kbTip(r, L)]) - 1}"><img src="${itemIconURL(KB_IC[r.k])}" alt="${KB_N[r.k]}"><small>${v}</small></span>`;
   }).join('');
   return `<div class="kbrow" data-testid="kbrow"><span class="kbd" data-g="${GTIP.push([null, '<b>行囊單</b>\n照目的地算身上的東西夠不夠：白的夠、紅的不夠、暗的用不到。只是建議，不擋你出門。\n在賣這些東西的鋪子裡，買賣面板上可以「照單補齊」。']) - 1}">行囊單・<b>${esc(d.n)}</b></span>${cells}</div>`;

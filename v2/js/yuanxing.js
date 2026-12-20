@@ -192,7 +192,13 @@ function yxTick() {
 
 /* ---------- 尋：東西放在第 N 層的一間房裡（到了那一層才挑格子；地城換輪就換地方） ---------- */
 const yxKey = (q) => { const D = TP_DUN[q.dun], m = D.maps[q.N - 1], M = MAPS[m]; let k = ''; try { k = M && M.key ? M.key() : ''; } catch (err) { k = ''; } return k + '|' + (D.reset ? tpCyc(D.reset) : 0); };
-// 從站的地方走得到、離得最遠的一格房間地板（四周八格都走得通、附近沒有滑冰）
+// 找路時能踩的格：走得通、不是陷阱機關（名字帶 TRAP、PIT、HOLE、PLATE、LAVA、SPIKE 的都繞開）、不是滑冰；塗山狐塚撞得開的真紙門可以過。
+// 擺設（裂口的石拱、地上的羽毛）走得過去就算（2J：原本連擺設都繞，裂口第 4 層有時只走得到樓梯邊 25 格，東西擺不下去）
+const yxPaper = (k) => O.NSA_PDOOR !== undefined && OB[k] === O.NSA_PDOOR;
+let YX_HAZ = null;
+const yxHaz = (o) => (YX_HAZ || (YX_HAZ = new Set(Object.keys(O).filter(n => /TRAP|PIT|HOLE|PLATE|LAVA|SPIKE/.test(n)).map(n => O[n])))).has(o);
+const yxStep = (x, y) => inb(x, y) && (passable(x, y) || yxPaper(K(x, y))) && !yxHaz(OB[K(x, y)]) && !(typeof bsxSlick === 'function' && bsxSlick(K(x, y)));
+// 從站的地方繞開陷阱、機關走得到、離得最遠的一格房間地板（四周八格都走得通、附近沒有滑冰）
 function yxSpot() {
   const seen = new Int32Array(MW * MH).fill(-1), q = [K(P.x, P.y)]; seen[q[0]] = 0; let best = null, bestAny = null;
   const room = (x, y) => { for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (!passable(x + dx, y + dy) || OB[K(x + dx, y + dy)]) return false; return true; };
@@ -200,7 +206,7 @@ function yxSpot() {
   for (let h = 0; h < q.length; h++) {
     const c = q[h], x = c % MW, y = (c / MW) | 0;
     if (seen[c] >= 6 && !OB[c] && !entAt(x, y) && !slick(x, y)) { bestAny = c; if (room(x, y)) best = c; }
-    for (const [dx, dy] of DIRS) { const nx = x + dx, ny = y + dy; if (!inb(nx, ny) || !passable(nx, ny)) continue; const k = K(nx, ny); if (seen[k] >= 0) continue; seen[k] = seen[c] + 1; q.push(k); }
+    for (const [dx, dy] of DIRS) { const nx = x + dx, ny = y + dy; if (!yxStep(nx, ny)) continue; const k = K(nx, ny); if (seen[k] >= 0) continue; seen[k] = seen[c] + 1; q.push(k); }
   }
   const k = best != null ? best : bestAny; return k == null ? null : [k % MW, (k / MW) | 0];
 }
@@ -256,17 +262,18 @@ kbDestAdd(() => { const L = yxAll().filter(x => !yxReady(x)), q = L.find(x => tr
 /* ---------- 每個有榜的鎮備得了貨：照那塊榜會發的狀的行囊單，缺的讓現成的一家鋪子補賣（執行時加貨，不改地圖檔的貨表） ---------- */
 // [鋪子, [[東西, 份數]…]]；價錢照別家現成的標價（沒人賣的裘衣照物品的價值）
 const YX_SHOP = [
-  ['hy_leather', [['qiu', 2]]], ['dy_market', [['qiu', 2]]], ['zx_market', [['qiu', 2]]],
-  ['zb_starshop', [['wood', 20], ['antidote', 3], ['qiu', 2]]],
-  ['zd_starshop', [['wood', 20], ['qiu', 2]]], ['zd_yaoshop', [['antidote', 3]]],
-  ['zn_s_star', [['wood', 20], ['antidote', 3]]],
+  ['hy_leather', [['qiu', 2]]], ['dy_market', [['qiu', 2]]], ['zx_market', [['qiu', 2], ['wood', 30], ['tinder', 16]]],
+  ['zb_starshop', [['wood', 20], ['tinder', 8], ['antidote', 3], ['qiu', 2]]],
+  ['zd_starshop', [['wood', 20], ['tinder', 8], ['qiu', 2]]], ['zd_yaoshop', [['antidote', 3]]],
+  ['zn_s_star', [['wood', 30], ['tinder', 16], ['antidote', 3]]],
   ['qq2_inn', [['wood', 20], ['tinder', 8], ['pot_hp', 6], ['antidote', 3], ['wn_strip', 6]]],
   ['kl_quarter', [['wood', 20], ['tinder', 8], ['antidote', 3], ['qiu', 2]]],
   ['hs2_gear', [['wood', 20], ['tinder', 8]]],
   ['qg_parts', [['wood', 20], ['tinder', 8]]], ['qg_food', [['pot_hp', 6], ['wn_strip', 6]]]
 ];
 const yxPrice = (id) => { for (const s in SHOPS) { const r = SHOPS[s].stock.find(x => x[0] === id); if (r) return r[2]; } return ITEMS[id] ? ITEMS[id].v || 1 : 1; };
-for (const [sh, rows] of YX_SHOP) if (SHOPS[sh]) for (const [id, n] of rows) if (ITEMS[id] && !SHOPS[sh].stock.some(r => r[0] === id)) SHOPS[sh].stock.push([id, n, yxPrice(id)]);
+// 已經在賣的，每天的份數不夠就補到這個數（2J：天星分號的火折子一天 4 個，過兩夜又要紮火把的狀買不齊；每層算 2 小時後，渡陰關、鎮南去裂口、崑崙墟的火把也買不齊）
+for (const [sh, rows] of YX_SHOP) if (SHOPS[sh]) for (const [id, n] of rows) { if (!ITEMS[id]) continue; const r = SHOPS[sh].stock.find(x => x[0] === id); if (r) r[1] = Math.max(r[1], n); else SHOPS[sh].stock.push([id, n, yxPrice(id)]); }
 // 舊存檔：今天的貨架還沒有，當場補上
 let YX_SHOPPED = null;
 { const rh0 = refreshHUD; refreshHUD = function () {
@@ -279,6 +286,7 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 .yxh { padding: 6px 8px 2px; font-size: 12px; color: #9fd8cf; border-top: 1px solid #2c3d45; margin-top: 4px; letter-spacing: 1px; }
 .yxp .say { color: var(--paper); font: 14px var(--f-story); margin: 6px 0; }
 .yxp .kbline { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.yxp .yxr { margin-right: 4px; font-weight: 700; font-size: 12px; }
 .yxp .yxk { display: inline-block; min-width: 1.4em; padding: 0 4px; margin-right: 4px; background: #2f6a66; color: #f2f2f2; text-align: center; font-size: 12px; }
 </style>`);
 // 列：手上的（辦成了的排前面）＋這塊榜今天還沒接的
@@ -286,13 +294,13 @@ const yxRows = (bid) => yxAll().slice().sort((a, b) => yxReady(b) - yxReady(a)).
 const yxRK = (x) => (x.q ? x.q.id : x.o.k);
 function yxRowHTML(x, sel) {
   const c = x.q || x.o, st = x.q ? (yxReady(x.q) ? '<span class="eq">可交</span>' : '<span class="qa">已接</span>') : '';
-  return `<button class="it${sel ? ' sel' : ''}" type="button" data-act="yxsel" data-arg="${yxRK(x)}"><img src="${yxIcon(x.q ? yxO(c) : c)}" alt=""><span><i class="yxk">${YX_KN[x.q ? c.yx : c.kind]}</i>${esc(x.q ? c.title : yxTitle(c))}${st}</span><span class="q">${x.q ? questDueText(x.q) : `${c.days} 天內`}</span><span class="p">${x.q ? c.reward : c.pay} 兩</span></button>`;
+  return `<button class="it${sel ? ' sel' : ''}" type="button" data-act="yxsel" data-arg="${yxRK(x)}"><img src="${yxIcon(x.q ? yxO(c) : c)}" alt=""><span><i class="yxk">${YX_KN[x.q ? c.yx : c.kind]}</i>${yxRisk(c.dun).replace('<b ', '<b class="yxr" ')}${esc(x.q ? c.title : yxTitle(c))}${st}</span><span class="q">${x.q ? questDueText(x.q) : `${c.days} 天內`}</span><span class="p">${x.q ? c.reward : c.pay} 兩</span></button>`;
 }
 // 行囊單：照這張狀的目的地，身上夠的白、不夠的紅（kitbag.js 的格子）
 function yxKbHTML(id, hrs) {
   const L = kbLeft();
   return `<div class="kbline">${kbNeed({ id, hours: hrs }).filter(r => !r.off).map(r => {
-    const v = r.k === 'warm' ? (r.ok ? '夠' : '不夠') : r.k === 'food' || r.k === 'light' ? kbShort(r.k, r.k === 'food' ? L.food : L.light) : `${r.have}/${r.need}`;
+    const v = r.k === 'warm' ? (r.ok ? '夠' : '不夠') : r.k === 'food' || r.k === 'light' ? kbShort(r.k, r.k === 'food' ? L.food : r.have) : `${r.have}/${r.need}`;
     return `<span class="kbc${r.ok ? '' : ' short'}" data-g="${GTIP.push([null, `<b>${KB_N[r.k]}</b>\n${r.why}\n要 ${kbUnit(r.k, r.need)}，身上 ${kbUnit(r.k, r.have)}`]) - 1}"><img src="${itemIconURL(KB_IC[r.k])}" alt="${KB_N[r.k]}"><small>${v}</small></span>`; }).join('')}</div>`;
 }
 function yxDetHTML(bid, key) {

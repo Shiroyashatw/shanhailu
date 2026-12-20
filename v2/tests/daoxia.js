@@ -1,6 +1,6 @@
 // 第 42 批 2D 倒下（daoxia.js）：
 // 一、在哪醒：每張圖（含地城、室內）都有著落；每個醒來的地方站得住、走得出去、在鎮裡、這個鎮治得了傷
-// 二、每個大區倒一次（野外、地城裡各一）：醒在那一區的鎮、收穫留成行囊、帶出門的與穿著的不動、帶一處重傷、醒來那一句
+// 二、每個大區倒一次（野外、地城裡各一）：醒在那一區的鎮、收穫留成行囊、帶出門的與穿著的不動、帶一處重傷（灰窯原與古窯是輕傷，2J）、醒來那一句
 // 三、行囊：撿回（手上有同一種）、過期、地城換輪挪到入口、地城沒了挪到洞口外、第二次倒下、存讀檔、追蹤那一列
 // 四、不適用：開局前 3 天、身上有案、鬥坑、切磋木人、比武、沉船灣的潮
 // 五、倒下的畫面寫著收穫會留下
@@ -45,8 +45,8 @@ const OUT = process.env.SHOTS_2D || '/tmp/v2daoxia'; fs.mkdirSync(OUT, { recursi
 
   // 二、每個大區倒一次：野外、地城
   const ENTER = { guyao: 'dunEnter()', nsald: 'nsaLdEnter()', bsxd: 'bsxdEnter(1)', dsxsf: 'sfEnter()', klxnest: 'klxnEnter()', hwxt: 'hwxTEnter()', tomb: 'tombEnter(1)' };
-  const CASES = [['wild', 'huiyao'], ['guandao', 'duyin'], ['zhangze', 'zhenxi'], ['ganyuan', 'qingqiu'], ['yanzhou', 'zhennan'], ['danhu', 'zhenbei'], ['fusang', 'zhendong'], ['sanwei', 'kunlun'], ['qigong', 'sanshen'],
-    ['@guyao', 'huiyao'], ['@nsald', 'zhennan'], ['@bsxd', 'zhenbei'], ['@dsxsf', 'zhendong'], ['@klxnest', 'kunlun'], ['@hwxt', 'sanshen']];
+  const CASES = [['wild', 'huiyao'], ['guandao', 'duyin'], ['zhangze', 'zhenxi'], ['ganyuan', 'qingqiu'], ['yanzhou', 'zhennan'], ['danhu', 'zhenbei'], ['fusang', 'zhendong'], ['sanwei', 'kunlun'], ['qigong', 'qigong'], ['sanshen', 'sanshen'],
+    ['@guyao', 'huiyao'], ['@nsald', 'zhennan'], ['@bsxd', 'zhenbei'], ['@dsxsf', 'zhendong'], ['@klxnest', 'kunlun'], ['@hwxt', 'qigong']];
   for (const [where, key] of CASES) {
     const r = await ev(([where, key, enter]) => {
       dxCalm(); delete S.dxbag; const o = {};
@@ -59,13 +59,13 @@ const OUT = process.env.SHOTS_2D || '/tmp/v2daoxia'; fs.mkdirSync(OUT, { recursi
         o.wake = mapId() === A.m && P.x === A.at[0] && P.y === A.at[1];
         o.bag = !!b && b.m === at[0] && Math.abs(b.x - at[1]) + Math.abs(b.y - at[2]) <= 2 && b.items.length === 1 && b.items[0].id === 'ore_fe' && b.items[0].n === 3;
         o.inv = countItem('ore_fe') === 0 && countItem('saber') === 1 && P.eq.main === 'saber';
-        o.wn = wnBad(); const L = dxLog(n0); o.line = /醒來。/.test(L) && L.includes(DEF[A.by].n) && /留在了.+3 天內回去撿得回來/.test(L) && /帶出門的東西都還在/.test(L) && !/身上的東西都還在/.test(L);
+        o.wn = WN.EASY_MAPS.includes(at[0]) ? wnList().length === 1 && !wnBad() : wnBad(); const L = dxLog(n0); o.line = /醒來。/.test(L) && L.includes(DEF[A.by].n) && /留在了.+3 天內回去撿得回來/.test(L) && /帶出門的東西都還在/.test(L) && !/身上的東西都還在/.test(L);
         o.dun = where[0] !== '@' || (b && b.d === where.slice(1));
         if (!(o.wake && o.bag && o.line)) o.L = L;
       } catch (e) { o.err = e.message + e.stack.split('\n')[1]; }
       return o;
     }, [where, key, ENTER[where.slice(1)]]);
-    ok(!r.err && r.trip && r.wake && r.bag && r.inv && r.wn && r.line && r.dun, `倒在${where}：醒在 ${key}、收穫留成行囊、刀還在手上、帶重傷、醒來那一句 ` + JSON.stringify(r));
+    ok(!r.err && r.trip && r.wake && r.bag && r.inv && r.wn && r.line && r.dun, `倒在${where}：醒在 ${key}、收穫留成行囊、刀還在手上、帶傷（灰窯原與古窯輕、別處重）、醒來那一句 ` + JSON.stringify(r));
   }
 
   // 三、行囊：撿回（手上有同一種）、存讀檔、追蹤那一列、第二次倒下、過期
@@ -160,7 +160,7 @@ const OUT = process.env.SHOTS_2D || '/tmp/v2daoxia'; fs.mkdirSync(OUT, { recursi
   for (let i = 0; i < 40 && !await ev(() => !!S.over); i++) { await p.keyboard.press('ArrowRight'); await T.idle(); if (await ev(() => !S.over && !S.ents.some(e => e.mon === 'wolf' && !e.dead))) await ev(() => { const e = spawnFoe('wolf', P.x + 1, P.y); e.aw = 1; P.hp = 4; }); }
   await p.waitForFunction(() => !!PANEL && /倒下/.test(panelEl.textContent), null, { timeout: 30000 });
   const dn = await ev(() => panelEl.textContent);
-  ok(/會留在這裡/.test(dn) && /3 天內回來撿得回去/.test(dn) && /帶出門的東西都還在/.test(dn) && /重傷/.test(dn) && /窯神廟/.test(dn), '倒下的畫面寫著收穫會留在這裡、帶出門的都還在、會帶傷 ' + dn.slice(0, 200));
+  ok(/會留在這裡/.test(dn) && /3 天內回來撿得回去/.test(dn) && /帶出門的東西都還在/.test(dn) && /輕傷/.test(dn) && /窯神廟/.test(dn), '倒下的畫面寫著收穫會留在這裡、帶出門的都還在、會帶傷 ' + dn.slice(0, 200));
   await shot('d1death');
   await p.locator('#panel .opt', { hasText: '睜開眼睛' }).click();
   await p.waitForFunction(() => !PANEL && !S.over);

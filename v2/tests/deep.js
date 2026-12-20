@@ -137,7 +137,7 @@ const OUT = process.env.SHOTS_2F || '/tmp/v2deep'; fs.mkdirSync(OUT, { recursive
   const GM = await ev(() => GY_MOUTH);
   await T.walkTo(GM, true);
   const hb0 = await ev(() => $('hintbar').textContent);
-  ok(/^進去是亂葬古窯（(穩|吃力|凶險)）：/.test(hb0), '實走：走到窯口邊，提示列「' + hb0 + '」');
+  ok(/^F [^・]+・進去是亂葬古窯（(穩|吃力|凶險)）：/.test(hb0), '實走：走到窯口邊，提示列帶著按鍵與那一句（2J）「' + hb0 + '」');
   await shot('f1mouth');
   await T.press(T.KEY[await ev(() => (GY_MOUTH[0] - P.x) + ',' + (GY_MOUTH[1] - P.y))] || 'ArrowUp');
   const go = p.locator('#onmap .opt:not([disabled])', { hasText: '走進窯口' }).first();
@@ -146,7 +146,7 @@ const OUT = process.env.SHOTS_2F || '/tmp/v2deep'; fs.mkdirSync(OUT, { recursive
   const dn = await ev(() => { S.ents = S.ents.filter(e => e.k !== 'mon'); for (let k = 0; k < MW * MH; k++) if (OB[k] === O.DSTAIR_DN) return [k % MW, (k / MW) | 0]; return null; });
   await T.walkTo(dn, true);
   const hb1 = await ev(() => $('hintbar').textContent);
-  ok(/^再往下是第 2 層（(穩|吃力|凶險)）：光還撐 .*吃的 .*傷藥/.test(hb1), '實走：走到往下的樓梯旁，提示列「' + hb1 + '」');
+  ok(/^F [^・]+・再往下是第 2 層（(穩|吃力|凶險)）：光還撐 .*吃的 .*傷藥/.test(hb1), '實走：走到往下的樓梯旁，提示列帶著按鍵與那一句（2J）「' + hb1 + '」');
   await shot('f2stair');
   // 回鎮：在南門外放好這一趟，按鍵走進鎮，撞柳三娘
   await ev(() => { gotoMap('wild', GATE_X, TOWN[3] + 6); S.ents = S.ents.filter(e => e.k !== 'mon'); UI.refresh(); S.trip.t0 = S.t - 600; S.trip.kills = 5; P.wounds = [{ k: 'cut', s: 2, t: S.t, by: '', b: 0 }]; });

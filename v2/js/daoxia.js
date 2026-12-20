@@ -22,21 +22,22 @@ const DX_AT = {
   zhendong: { m: 'zhendong', at: [53, 51], by: 'zd_doctor', w: '鎮東城的藥局' },
   kunlun: { m: 'kunlun', at: [80, 52], by: 'kl_medic', w: '破曉最前線的傷兵營' },
   heishui: { m: 'heishui', at: [52, 48], by: 'hs2_herb', w: '黑水渡的藥攤邊' },
-  sanshen: { m: 'sanshen', at: [48, 40], by: 'ss3_doc', w: '三身國的換骨工坊' }
+  sanshen: { m: 'sanshen', at: [48, 40], by: 'ss3_doc', w: '三身國的換骨工坊' },
+  qigong: { m: 'qigong', at: [92, 33], by: 'qg_inn', w: '奇肱國的外人客棧' }
 };
-// 戶外圖 → 醒在哪個鎮：西山照舊回灰窯廟，渡陰關一帶在渡陰關，鎮西以西在鎮西；奇肱國沒有治傷的人，海外一律在三身國
+// 戶外圖 → 醒在哪個鎮：西山照舊回灰窯廟，渡陰關一帶在渡陰關，鎮西以西在鎮西；海外照奇肱、三身兩邊各回各的
 const DX_MAP = {
   wild: 'huiyao', fuzhao: 'huiyao', nanhuang: 'huiyao', front: 'huiyao', xikou: 'huiyao', xishan: 'huiyao',
   guandao: 'duyin', zhenxi: 'zhenxi', zhangze: 'zhenxi', xibei: 'zhenxi',
   qingqiu: 'qingqiu', ganyuan: 'qingqiu', yanzhou: 'zhennan', zhennan: 'zhennan', zhaoyao: 'zhennan',
   danhu: 'zhenbei', zhenbei: 'zhenbei', hanyuan: 'zhenbei', miaoqun: 'zhendong', fusang: 'zhendong', zhendong: 'zhendong',
-  kunlun: 'kunlun', sanwei: 'kunlun', heishui: 'heishui', qigong: 'sanshen', sanshen: 'sanshen'
+  kunlun: 'kunlun', sanwei: 'kunlun', heishui: 'heishui', qigong: 'qigong', sanshen: 'sanshen'
 };
 const DX_IN = { ds_cellar: 'miaoqun', fsg_hollow: 'fusang', dynd1: 'wild', dynd2: 'wild' };   // 不在地城名冊、不是勢力據點的室內圖
 // 崑崙沒有登記的鎮：破曉最前線的營（營房、伙房一圈與傷兵營，火盆圈內）
 TP_TOWN.kunlun = { n: '破曉最前線', r: [KL_CAMP, KL_MED] };
 // 醒來的鎮要治得了傷：南山兩鎮、北山沒有大夫，找現成的人（守石的老嫗懂草藥、萬神神龕本來就義診、破曉分營的什長包紮慣了）
-WN_DOC.push('qq2_oldw', 'zn_wanshen', 'zb_dawnsgt');
+WN_DOC.push('qq2_oldw', 'zn_wanshen', 'zb_dawnsgt', 'qg_inn');   // 奇肱國：外人客棧的石嫂（黑水嫁過來的，照顧外人慣了；主線定案要有一位）
 
 /* ---------- 在哪醒 ---------- */
 // 室內、地城 → 它外面那張戶外圖
@@ -62,6 +63,7 @@ let DX_KIND = '', DX_FREE = 0, DX_MADE = null;   // 打倒你的那一下算哪�
 }; }
 { const TS0 = trapSpring; trapSpring = function () { const r = TS0.apply(this, arguments); if (S.over && !DX_KIND) DX_KIND = 'bone'; return r; }; }
 const dxKind = (o) => DX_KIND || (/毒|咒/.test(o.cause) ? 'inner' : 'cut');
+const dxEasy = () => WN.EASY_MAPS.includes(mapId());   // 灰窯原與亂葬古窯倒下：醒來帶的是輕皮肉傷（主線定案）
 const dxFree = (o) => !o || o.wanted || dxPit(o) || DX_FREE || o.day <= DX_N.EARLY;
 // 這一格放不了（有東西、有人、是樓梯）就找最近的空格
 function dxSpot(x, y) {
@@ -91,12 +93,12 @@ tpFallAdd(function dxFall(T) {
 });
 // 醒來：說東西在哪、加一處重傷
 { const RV0 = revive; revive = function () {
-  const o = S.over, free = dxFree(o), kind = o && dxKind(o);
+  const o = S.over, free = dxFree(o), kind = o && dxKind(o), easy = dxEasy();
   const r = RV0.apply(this, arguments);
   if (o && !o.wanted) {
     const b = DX_MADE;
     log(free ? '身上的東西都還在。' : `${b ? `這一趟撿的東西（值 ${b.v} 兩）留在了${b.n}，${DX_N.DAYS} 天內回去撿得回來，「眼下」勾著就指路。` : ''}帶出門的東西都還在。`, free || !b ? 'sys' : 'bad');
-    if (!free && typeof wnAdd === 'function') { wnAdd(kind, 2, o.cause); UI.refresh(); }
+    if (!free && typeof wnAdd === 'function') { WN_SAID.clear(); wnAdd(easy ? 'cut' : kind, easy ? 1 : 2, o.cause, easy); UI.refresh(); }
   }
   DX_KIND = ''; DX_FREE = 0; DX_MADE = null;
   return r;
@@ -107,7 +109,7 @@ tpFallAdd(function dxFall(T) {
   const at = dxWake(o), wake = (Math.floor((S.t - 480) / 1440) + 1) * 1440 + 480, d = Math.floor(wake / 1440) + 1, free = dxFree(o);
   const v = free ? 0 : tpHaul().filter(h => ITEMS[h.it.id] && ITEMS[h.it.id].t !== 'quest').reduce((s, h) => s + tpPrice(h.it) * h.n, 0), has = !free && tpHaul().some(h => ITEMS[h.it.id] && ITEMS[h.it.id].t !== 'quest');
   return `好心人會把你抬到${at.w}，你要昏到第 ${d} 天早上八點。治傷的代價是一半的銀兩（${Math.floor(P.gold / 2)} 兩）`
-    + (free ? '；身上的東西都還在' : `；${has ? `這一趟撿的東西${v ? `（值 ${v} 兩）` : ''}會留在這裡，${DX_N.DAYS} 天內回來撿得回去，` : ''}帶出門的東西都還在，醒來身上會帶一處重傷`)
+    + (free ? '；身上的東西都還在' : `；${has ? `這一趟撿的東西${v ? `（值 ${v} 兩）` : ''}會留在這裡，${DX_N.DAYS} 天內回來撿得回去，` : ''}帶出門的東西都還在，醒來身上會帶一處${dxEasy() ? '輕' : '重'}傷`)
     + '。野外的敵人也會回窩、養好傷。';
 }; }
 
@@ -148,10 +150,15 @@ Object.assign(ODEF[O.DX_BAG] = { n: '遺落的行囊', b: true, s: false, l: 0, 
   use() { dxPick(); },
   hint() { const b = S.dxbag; return { how: '撞上去', act: '撿回行囊', t: '', st: b ? `${b.items.length} 樣・值 ${b.v} 兩・還有 ${dxLeft(b)} 天` : '', off: false }; }
 });
-// 指路：這張圖上就指它，在地城裡就指洞口
+// 往上（往洞口）的那一格：各座地城的上樓梯（試煉塔往下才是出口）；往下的照 deep.js DP_DN
+const DX_UP = ['DSTAIR_UP', 'DSTAIR_OUT', 'DYUP', 'JK_UP', 'RK_UP', 'BSX_UP', 'NSB_UP', 'KLX_UP', 'HWX_TDN', 'HWX_WUP', 'DSX_SFUP', 'NSA_LDEXIT'].map(n => O[n]).filter(o => o !== undefined);
+function dxStair(L) { let best = null, bd = 1e9; for (let k = 0; k < MW * MH; k++) if (L.includes(OB[k])) { const d = Math.abs(k % MW - P.x) + Math.abs(((k / MW) | 0) - P.y); if (d < bd) { bd = d; best = [k % MW, (k / MW) | 0]; } } return best; }
+// 指路：這張圖上就指它；人在同一座地城的別層，指通往那一層的樓梯（2J）；在外面指洞口
 function dxGo(b) {
   const D = b.d && TP_DUN[b.d];
   if (mapId() === b.m || !D || !D.at) return { m: b.m, x: b.x, y: b.y, n: `遺落的行囊・剩 ${dxLeft(b)} 天` };
+  const fb = D.maps.indexOf(b.m) + 1, fc = D.maps.indexOf(mapId()) + 1, st = fc > 0 && dxStair(fb > fc ? DP_DN : DX_UP);
+  if (st) return { m: mapId(), x: st[0], y: st[1], n: `往${fb > fc ? '下' : '上'}到第 ${fb} 層・剩 ${dxLeft(b)} 天` };
   return { m: D.map, x: D.at[0], y: D.at[1], n: `${D.n}第 ${D.maps.indexOf(b.m) + 1} 層・剩 ${dxLeft(b)} 天` };
 }
 TRK_LEAD.push(() => { const b = S.dxbag; return b ? [{ k: 'ldxbag', text: '撿回行囊', go: dxGo(b), ic: 'dx_bag' }] : []; });   // 第二行寫還有幾天（右欄窄，寫在第一行會被截掉）

@@ -11,8 +11,8 @@ const TP_N = {
   KEEP: 12,            // 行程頁留最近 12 趟（總設計）
   TOP: 3,              // 一趟記收穫的前幾樣（行程頁、提示框）
   EQ_SELL: 0.6,        // 裝備照店裡的收法六成（trade.js sellPrice）
-  RISK: [0.35, 0.8],   // 一場平均掉的命 ÷ 現在的生命：不到 0.35 穩、不到 0.8 吃力、再多凶險（試算見回報）
-  BOSS_W: 0.5          // 首領那一場只算一半（打不打首領可以選；一般的怪躲不掉）
+  RISK: [0.35, 1.0],   // 一場平均掉的命 ÷ 現在的生命：不到 0.35 穩、不到 1 吃力、再多凶險（2J：上限 0.8→1，鎮上那一檔去裂口、古塚整趟模擬九成回得來，不該是凶險）
+  BOSS_W: 0.7          // 首領那一場打個七折（打不打首領可以選；一般的怪躲不掉）。2J 實走：0.5 時鴟巢穴、無皋水府標「吃力」，帶鎮上那一檔進去回不來，改 0.7 才標「凶險」
 };
 const TP_RISK_N = ['穩', '吃力', '凶險'];
 
@@ -207,7 +207,9 @@ function tpEnd() {
   const rec = { t0: T.t0, t1: T.t1, from: T.from, to: T.to, maps: T.maps.slice(0, 8), dun: T.dun, kills: T.kills, boss: T.boss, val: T.val, top: top.sort((a, b) => b[1] - a[1]).slice(0, TP_N.TOP), wn: tpWn(), low: Math.round(T.low * 100) / 100, fell: T.fell };
   const L = S.trips || (S.trips = []); L.unshift(rec); if (L.length > TP_N.KEEP) L.length = TP_N.KEEP;
   const bits = [tpWhere(T)]; if (T.kills) bits.push(`打倒 ${T.kills} 個`);
-  bits.push(T.val ? `帶回值 ${T.val} 兩的東西` : '空手回來'); if (rec.wn) bits.push(`身上 ${rec.wn} 處傷`);
+  const bag = T.fell && S.dxbag && S.dxbag.t >= T.t0 ? S.dxbag : null;   // 倒下那一趟：收穫留在遺落的行囊裡（daoxia.js）
+  if (bag) rec.left = [bag.n, bag.v];
+  bits.push(T.val ? `帶回值 ${T.val} 兩的東西` : bag ? `收穫留在${bag.n}的行囊裡` : '空手回來'); if (rec.wn) bits.push(`身上 ${rec.wn} 處傷`);
   const tell = !S.flags.tpTold && (S.flags.tpTold = 1);   // 第一次才說紀錄在哪
   log(`這一趟${tpOut(T.t1 - T.t0)}：${bits.join('，')}${T.fell ? '，最後倒下了' : ''}。${tell ? '（角色面板「行程」頁有紀錄）' : ''}`, T.fell ? 'bad' : 'sys');
   for (const f of TP_END) hookRun(f, T);
@@ -261,7 +263,7 @@ function tpTabHTML(pn) {
   const dun = Object.keys(r.dun || {}).filter(id => TP_DUN[id]).map(id => `${TP_DUN[id].n}第 ${r.dun[id]} 層`).join('、');
   const rows = [['出門', `${tpDay(r.t0)}・從${r.from || '鎮上'}`], [r.fell ? '倒下' : '回到', `${tpDay(r.t1)}・${r.fell ? '昏過去被人救回' : r.to || '鎮上'}（共 ${tpDur(r.t1 - r.t0)}）`],
     ['走過', r.maps.map(tpMapName).join('、')], ['地城', dun || '沒下'], ['打倒', `${r.kills} 個${r.boss.length ? '（首領：' + r.boss.map(b => FOE[b] ? FOE[b].name : b).join('、') + '）' : ''}`],
-    ['帶回', r.val ? `值 ${r.val} 兩：${r.top.map(([id, n]) => `${ITEMS[id] ? ITEMS[id].n : id}×${n}`).join('、')}` : '空手'],
+    ['帶回', r.val ? `值 ${r.val} 兩：${r.top.map(([id, n]) => `${ITEMS[id] ? ITEMS[id].n : id}×${n}`).join('、')}` : r.left ? `收穫（值 ${r.left[1]} 兩）留在${r.left[0]}` : '空手'],
     ['傷', r.wn ? `${r.wn} 處` : '沒有'], ['最低生命', `${Math.round(r.low * 100)}%`]];
   return now + cellsHTML(cells, Math.ceil(TP_N.KEEP / GRID_COLS)) + `<div class="stats qst">${rows.map(([a, b]) => `<div><span>${a}</span><b>${esc(b)}</b></div>`).join('')}</div>`;
 }

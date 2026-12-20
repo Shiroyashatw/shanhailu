@@ -167,7 +167,7 @@ const MAX_SAVE = 400 * 1024;   // 存檔上限（7L 改玩到第 120 天，門�
   /* ---------- 三、玩到第 DAYS 天、去過所有圖（7L：加外區、八種大事輪流起、按 F）：存檔大小、哪些陣列一直長、走路有沒有變慢 ---------- */
   const big = await p.evaluate(async ([days, PH]) => {
     let i = 0; const EV = [['drought', 'huiyao'], ['feud', 'huiyao'], ['flood', 'huiyao'], ['king', 'huiyao'], ['plague', 'huiyao'], ['rotate', 'zhenxi'], ['snow', 'huiyao'], ['tide', 'duyin']]; let ev = 0;
-    const grow = {}, snap = (tag) => { const walk = (o, path, dep) => { if (!o || typeof o !== 'object' || dep > 3) return; const n = Array.isArray(o) ? o.length : Object.keys(o).length; if (n >= 20) (grow[path] || (grow[path] = {}))[tag] = n; for (const k in o) if (k[0] !== '_' && o[k] && typeof o[k] === 'object' && !(o[k] instanceof Uint8Array)) walk(o[k], path + '.' + (/^\d+$/.test(k) ? '#' : k), dep + 1); }; walk(S, 'S', 0); };
+    const grow = {}, snap = (tag) => { const walk = (o, path, dep) => { if (!o || typeof o !== 'object' || dep > 3) return; const n = Array.isArray(o) ? o.length : Object.keys(o).length; if (n >= 20) (grow[path] || (grow[path] = {}))[tag] = n; for (const k in o) if (k[0] !== '_' && o[k] && typeof o[k] === 'object' && !(o[k] instanceof Uint8Array)) walk(o[k], path + '.' + (/^\d+$/.test(k) ? '#' : k), dep + 1); }; walk(S, 'S', 0); (grow['@map'] || (grow['@map'] = {}))[tag] = mapId(); };
     const per = [], sizes = {};
     while (day() < days) {
       const id = PH[i++ % PH.length]; __k.go(id);
@@ -181,7 +181,9 @@ const MAX_SAVE = 400 * 1024;   // 存檔上限（7L 改玩到第 120 天，門�
     }
     snap('end');
     const q = Math.max(3, (per.length / 5) | 0), avg = (a) => a.reduce((x, v) => x + v, 0) / a.length;
-    const growing = Object.entries(grow).filter(([k, v]) => v[30] && v.end > v[30] * 2 && v.end >= 50).map(([k, v]) => `${k} ${v[30]}→${v.end}`);
+    // S.ents 是「眼前這張圖」的人：兩次取樣不在同一張圖（黑水渡 21 人、灰窯 78 人）就不比；各圖存著的人照查
+    const sameMap = grow['@map'][30] === grow['@map'].end;
+    const growing = Object.entries(grow).filter(([k, v]) => k !== '@map' && (k !== 'S.ents' || sameMap) && v[30] && v.end > v[30] * 2 && v.end >= 50).map(([k, v]) => `${k} ${v[30]}→${v.end}`);
     const evs = (S.evt.hist || []).map(h => h.key);
     const s = serialize(), by = {};
     for (const k in S) by[k] = (JSON.stringify(S[k], (kk, v) => kk[0] === '_' ? undefined : v) || '').length;

@@ -10,7 +10,7 @@
  * 給別項：wnAdd(k, s, by) wnList() wnBad() wnFx() wnHeal('bed'|'doc'|'camp')。 */
 const WN = {
   MAX: 4, EARLY: 3,          // 最多 4 處（總設計）；開局前 3 天不受（共同規則）
-  BIG: 0.25, LOW: 0.2, WORSE_P: 0.3,   // 一下掉四分之一、生命兩成以下（總設計）；變重的機率先求保守
+  BIG: 0.15, LOW: 0.35, WORSE_P: 0.5,   // 2J 實走與整趟模擬後調（原 0.25／0.2／0.3 太鬆：吃力的地城回來幾乎不帶傷）：一下掉一成五、生命三成五以下又挨打一半機會加重
   EASY_MAPS: ['wild', 'guyao1', 'guyao2'],   // 灰窯原與它的亂葬古窯：最弱的一圈（tune_foe.js），只會輕皮肉傷
   BLEED: [0, 2, 3],          // 沒包紮的皮肉傷每小時掉幾點（輕 2、重 3；醒著自然回血 1／時，輕傷淨掉 1；最少留 1 點）
   CAP: { maxHp: -0.4, pace: 0.6, carry: 0.7, hit: -0.2, fatMult: 1.8 },   // 全部疊起來的上限：生命上限最多降四成（總設計）
@@ -84,9 +84,10 @@ function wnSay(k, s, by, worse) {
   if (WN_SAID.has(key)) return; WN_SAID.add(key);
   const part = WN_PART[k] ? pick(WN_PART[k]) : '', who = by ? by + '那一下' : '這一下';
   if (worse) return log(`你身上的${WN_NAME[k]}裂得更開了：重${WN_NAME[k]}。露宿好不了，回鎮睡床或找大夫治傷。`, 'bad');
-  log(k === 'cut' ? `${by ? by + '撕開' : '一下撕開'}了你的${part}：皮肉傷。包紮起來（金創藥水、止血散、止血草、乾淨布條），不然會一直流血。`
-    : k === 'bone' ? `${who}傷了你的${part}：筋骨傷。走得慢、背得少、打不準；乾淨布條加木柴綁個夾板，回鎮睡床或找大夫。`
-    : `${who}震得你氣血翻湧：內傷。累得快、不回血；包紮沒用，回鎮睡床或找大夫。`, 'bad');
+  const hv = s === 2 ? '重' : '';   // 倒下醒來的那一處是重傷：字上要看得出來
+  log(k === 'cut' ? `${by ? by + '撕開' : '一下撕開'}了你的${part}：${hv}皮肉傷。包紮起來（金創藥水、止血散、止血草、乾淨布條），不然會一直流血。`
+    : k === 'bone' ? `${who}傷了你的${part}：${hv}筋骨傷。走得慢、背得少、打不準；乾淨布條加木柴綁個夾板，回鎮睡床或找大夫。`
+    : `${who}震得你氣血翻湧：${hv}內傷。累得快、不回血；包紮沒用，回鎮睡床或找大夫。`, 'bad');
 }
 // 直接加一處（只看新手保護）；滿了：最輕的那一處變重，都是重傷就不再加。light：只許輕傷（灰窯原）。回加成了沒
 function wnAdd(k, s, by, light) {
@@ -241,7 +242,9 @@ TIPS.wn = function (i) {
     fix: `${w.b || w.k === 'inner' ? '' : WN_HOW[w.k] + '。'}在床上睡一夜好一級；大夫治傷當場好一級（${WN.FEE[w.s]} 兩）${w.k === 'cut' && w.s === 1 ? '；包紮過的露宿也會好' : '；露宿好不了'}。` };
 };
 { const SC0 = sickCharHTML; sickCharHTML = function () {
-  const L = wnList(), h = SC0(); if (!L.length) return h;
+  const L = wnList(); let h = SC0(); if (!L.length) return h;
+  // sick.js 自己的「傷口」籤跟皮肉傷同一個圖：有傷勢時只留傷勢這邊（化膿寫在皮肉傷的說明裡）；病況只剩它就整段不出
+  h = h.replace(/<span class="schip" data-sick="wound"[^>]*><img[^>]*><i class="sdots[^"]*">(<b><\/b>)*<\/i><\/span>/, '').replace('<div class="sec">病況</div><div class="schips"></div>', '');
   const chips = L.map((w, i) => `<span class="schip" data-wn="${i}"${chStTip('wn:' + i)}><img src="${wnIco(w.k)}" alt="">${sickDots(w.s === 2 ? 'severe' : 'light')}<em>${WN_NAME[w.k].replace('傷', '')}${w.b ? (w.k === 'bone' ? '・夾板' : '・紮') : ''}</em></span>`);
   return h + `<div class="sec">傷勢</div><div class="schips">${chips.join('')}</div>`;
 }; }

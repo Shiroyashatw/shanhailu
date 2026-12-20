@@ -60,8 +60,9 @@ let DP_MEMO = ['', ''];
   const t = H0.apply(this, arguments); if (!S || !P || S.tut) return t;
   const key = [mapId(), P.x, P.y, S.t, P.hp, P.inv.length, P.inv.reduce((s, i) => s + i.n, 0)].join(',');
   if (DP_MEMO[0] !== key) DP_MEMO = [key, [dpStairLine()].concat(dpOnceLines()).filter(Boolean).join('　｜　')];
-  // 面前只有那道樓梯（洞口）時，這一句已經說了它，原本那段「F 面前：下樓梯」讓位，免得整列太長被截掉
-  return DP_MEMO[1] && /^F 面前：[^　｜]*$/.test(t) ? DP_MEMO[1] : [DP_MEMO[1], t].filter(Boolean).join('　｜　');
+  // 面前只有那道樓梯（洞口）時，按鍵縮成「F 下樓梯・」放在這一句前頭，免得整列太長被截掉、又看得到按哪個鍵
+  const f = DP_MEMO[1] && t.match(/^F 面前：([^　｜]*)$/);
+  return f ? `F ${f[1]}・${DP_MEMO[1]}` : [DP_MEMO[1], t].filter(Boolean).join('　｜　');
 }; }
 { const rh0 = refreshHUD; refreshHUD = function () { const r = rh0.apply(this, arguments); if (S && P && !S.over && !S.tut) dpOnceCheck(); return r; }; }
 

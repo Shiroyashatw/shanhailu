@@ -83,15 +83,18 @@ const nextStep = ([x, y, on]) => {
           if (kind === 'qu') addItem(q.it, q.need);
           else {
             S.ents = S.ents.filter(e => e.k !== 'mon'); (0, eval)(enter); S.ents = S.ents.filter(e => e.k !== 'mon' || e.boss || D.lords.includes(e.mon));
-            const fl = D.maps[(kind === 'qing' ? D.bossAt : q.N) - 1]; if (mapId() !== fl) gotoMap(fl, P.x, P.y);
-            { const seen = new Uint8Array(MW * MH); let best = null;   // 跳層的落點可能在牆裡或封死的小角落：一律挪到最大的一片地板上
+            const fl = D.maps[(kind === 'qing' ? D.bossAt : q.N) - 1]; let up = null; if (mapId() !== fl) { gotoMap(fl, P.x, P.y); up = dxStair(DX_UP); if (up) { P.x = up[0]; P.y = up[1]; if (q.xa && q.xa.m === fl) { if (OB[K(q.xa.x, q.xa.y)] === O.YX_CACHE) mapSet(K(q.xa.x, q.xa.y), 0); delete q.xa; } } } const land = [P.x, P.y];
+            if (!up) { const seen = new Uint8Array(MW * MH); let best = null;   // 跳層的落點照真的下樓：站到往上的樓梯上（2J）；沒有往上的樓梯，落點可能在牆裡或封死的小角落：挪到最大的一片地板上
               for (let k0 = 0; k0 < MW * MH; k0++) { if (seen[k0] || !passable(k0 % MW, (k0 / MW) | 0)) continue; const q2 = [k0]; seen[k0] = 1;
                 for (let h = 0; h < q2.length; h++) for (const [dx, dy] of DIRS) { const x = q2[h] % MW + dx, y = ((q2[h] / MW) | 0) + dy; if (!inb(x, y) || seen[K(x, y)] || !passable(x, y)) continue; seen[K(x, y)] = 1; q2.push(K(x, y)); }
                 if (!best || q2.length > best.length) best = q2; }
               P.x = best[0] % MW; P.y = (best[0] / MW) | 0; }
             if (kind === 'qing') { if (id === 'hwxt') hwxSolve(5); else { if (id === 'hwxw') hwwBossWake('測試'); for (const e of S.ents.filter(e => !e.dead && e.k === 'mon' && (e.boss || D.lords.includes(e.mon)))) killEnt(e, P); } }
             UI.refresh(); festSync(); UI.refresh();
-            if (kind === 'xun') { o.spot = q.xa && OB[K(q.xa.x, q.xa.y)] === O.YX_CACHE; o.hint = q.xa && ODEF[O.YX_CACHE].hint(0, q.xa.x, q.xa.y); if (q.xa) interactObj(q.xa.x, q.xa.y); UI.refresh(); festSync(); o.gone = q.xa && OB[K(q.xa.x, q.xa.y)] !== O.YX_CACHE; }
+            if (kind === 'xun') { o.spot = q.xa && OB[K(q.xa.x, q.xa.y)] === O.YX_CACHE;
+              { const seen = new Uint8Array(MW * MH), st = [K(P.x, P.y), K(land[0], land[1])]; seen[st[0]] = seen[st[1]] = 1; let hit = false;   // 從下樓落腳的地方（或站的地方）繞開陷阱、機關、滑冰走得到（2J）
+                for (let h = 0; h < st.length && !hit; h++) for (const [dx, dy] of DIRS) { const x = st[h] % MW + dx, y = ((st[h] / MW) | 0) + dy; if (q.xa && x === q.xa.x && y === q.xa.y) { hit = true; break; } if (!yxStep(x, y) || seen[K(x, y)]) continue; seen[K(x, y)] = 1; st.push(K(x, y)); }
+                o.reach = hit; } o.hint = q.xa && ODEF[O.YX_CACHE].hint(0, q.xa.x, q.xa.y); if (q.xa) interactObj(q.xa.x, q.xa.y); UI.refresh(); festSync(); o.gone = q.xa && OB[K(q.xa.x, q.xa.y)] !== O.YX_CACHE; }
           }
           UI.refresh(); o.done[kind] = !!q.ok;
           gotoMap(B.m, B.x, B.y + 1); UI.refresh();
@@ -105,7 +108,7 @@ const nextStep = ([x, y, on]) => {
     }, [id, ENTER[id]]);
     all.push(r);
     const want = ['tan', 'qing', 'qu', 'xun'].filter(k => r.kinds.includes(k));
-    ok(!r.err && want.length >= 2 && want.every(k => r.done[k] === true && r.paid[k] === true) && (!r.kinds.includes('xun') || (r.spot && r.gone && r.hint && /撿/.test(r.hint.act))),
+    ok(!r.err && want.length >= 2 && want.every(k => r.done[k] === true && r.paid[k] === true) && (!r.kinds.includes('xun') || (r.spot && r.reach && r.gone && r.hint && /撿/.test(r.hint.act))),
       `地城 ${id}：每種狀辦成、交得了 ` + JSON.stringify(r));
   }
   ok(all.filter(r => r.kinds.includes('tan')).length >= 10 && all.filter(r => r.kinds.includes('xun')).length >= 14 && all.filter(r => r.kinds.includes('qu')).length >= 12, '合用的地城太少 ' + all.map(r => r.id + ':' + r.kinds.join('')).join(' '));
