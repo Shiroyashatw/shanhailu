@@ -35,15 +35,16 @@ const fs = require('fs');
     let N = kbNeed(); const row = (N, k) => N.find(x => x.k === k);
     ok(row(N, 'light').off && row(N, 'anti').off && row(N, 'fire').off && row(N, 'med').need === 1, '當天來回的單子不對 ' + JSON.stringify(N));
     ok(row(N, 'food').need === Math.ceil(12 * 1.3), '當天來回吃的不對');
-    // 暗的三層、冷、有毒的地城（2A 還沒合併：測試放一份假的 TP_DUN 與 tpRisk）
-    window.TP_DUN = { kbt: { n: '試窯', floors: 3, dark: true, cold: true, poison: true }, kbw: { n: '亮洞', floors: 2 } };
+    // 暗的三層、冷、有毒的地城：往地城名冊（trip.js 的 TP_DUN）放兩座假的
+    Object.assign(TP_DUN, { kbt: { n: '試窯', floors: 3, dark: true, cold: true, poison: true, groups: [], lords: [] }, kbw: { n: '亮洞', floors: 2, groups: [], lords: [] } });
+    const R0 = tpRisk; tpRisk = () => 0;
     N = kbNeed({ id: 'kbt', hours: 6 });
     ok(row(N, 'food').need === Math.ceil((6 + 4.5) * 1.3), '地城吃的不對');
     ok(row(N, 'light').need === Math.ceil(4.5 * 1.3) && !row(N, 'light').ok && !row(N, 'light').off, '暗的地城光不對');
     ok(row(N, 'anti').need === 1 && row(N, 'warm').need === 2 && !row(N, 'warm').ok, '有毒／冷的不對');
     ok(row(N, 'fire').off, '當天來回還要生火');
     N = kbNeed({ id: 'kbw', hours: 30 }); ok(row(N, 'light').off && row(N, 'anti').off && row(N, 'fire').need === 1, '不暗沒毒的地城不對');
-    window.tpRisk = () => 2; ok(row(kbNeed({ id: 'kbt', hours: 6 }), 'med').need === 3, '凶險沒帶 3 份藥'); delete window.tpRisk;
+    tpRisk = () => 2; ok(row(kbNeed({ id: 'kbt', hours: 6 }), 'med').need === 3, '凶險沒帶 3 份藥'); tpRisk = R0;
     window.wnBad = () => true;
     // 出鎮那一問多兩句：暗的地城沒有光、身上有重傷
     kbDestAdd(() => window.KB_T_DEST || null);
@@ -90,7 +91,7 @@ const fs = require('fs');
   await p.keyboard.press('Escape');
   await p.waitForFunction(() => !PANEL);
   // 有目的地：暗的地城（第二波遠行狀會這樣登記）
-  await ev(() => { window.TP_DUN = { kbt: { n: '古窯', floors: 3, dark: true } }; window.KB_T_DEST = { id: 'kbt', hours: 6, n: '古窯' }; });
+  await ev(() => { TP_DUN.kbt = { n: '古窯', floors: 3, dark: true, groups: [], lords: [] }; window.KB_T_DEST = { id: 'kbt', hours: 6, n: '古窯' }; });
   await p.keyboard.press('KeyI');
   await p.waitForSelector('.kbc.short[data-kb="light"]');
   await p.hover('.kbc[data-kb="light"]');
