@@ -138,6 +138,7 @@ function feelSnap() {
 }
 function feelHandIn(q) {
   const t = qTown(q), g = q.giver && DEF[q.giver];
+  if (!g && !q.fq && q.town !== 'poxiao' && q.kind !== 'deliver') return '委託達成：回任何一塊委託榜交付';   // 第 43 批：榜上的討伐、收購、地城，哪一塊榜都收
   return fx(FEEL_STR.questDone, { town: townName(t), where: g ? '找' + g.n : BLD[BIDX[Q_BOARD[t] || 'hy_board']].n });
 }
 function feelBanDiff() {

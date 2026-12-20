@@ -167,7 +167,7 @@ const nextStep = ([x, y]) => {   // 避開人的 BFS（照 yuanxing.js 測試）
   // 八、給第二波的介面：qbGenAdd 貼一張假的委託（青丘的討伐）、qbRowAdd 加一列假的懸賞（不用接，另有按鈕）與一列置頂；各接一次
   await fresh();
   const api = await ev(() => {
-    const o = {}; let tracked = 0;
+    const o = {}; let tracked = 0; QB_GEN.length = 0;   // 只看假的這一張（3B 的 qregion.js 也往青丘貼）
     qbGenAdd((bid, d) => (bid === 'yx_qq' ? [{ kind: 'kill', enemy: 'wolf', need: 2, title: '灰髯狼 ×2', reward: 50, due: d + 3, why: '狐市的人託的：狼叼走了羊。', hrs: 4, risk: 1, where: '青丘外' }] : []));
     qbRowAdd((bid) => [{ key: 'bt:1', type: 'bounty', ic: icoURL('bandit'), name: '黑鬚韓', risk: 2, due: '5 天', pay: '120 兩', why: '劫了三趟鹽車。',
       cells: [{ ic: 'pin', n: '最後出沒', t: '灰窯原・東北', tip: '走近了才看得到人。' }, { risk: 2, n: '險度', t: '凶險', tip: '' }], kb: { id: null, hours: 6 },

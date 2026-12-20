@@ -9,7 +9,7 @@
 const QB = { fixMax: 3, early: 7 };   // 沒有人緣系統的鎮手上幾張；開局前幾天灰窯不貼凶險的
 // [鎮名, 大區（yuanxing.js YX_R 的鍵；黑水渡是海內，沒有自己的地城）, 一塊榜最多貼幾張]
 const QB_META = { yx_hy: ['灰窯鎮', 'xs', 6], yx_dy: ['渡陰關', 'xs', 6], yx_zx: ['鎮西城', 'xs', 6], yx_zb: ['鎮北城', 'bs', 6], yx_zd: ['鎮東城', 'ds', 6],
-  yx_zn: ['鎮南城', 'ns', 6], yx_qq: ['青丘鎮', 'ns', 4], yx_kl: ['破曉前線', 'kl', 4], yx_hs: ['黑水渡', 'hn', 4], yx_qg: ['奇肱國', 'hw', 4] };
+  yx_zn: ['鎮南城', 'ns', 6], yx_qq: ['青丘鎮', 'ns', 5], yx_kl: ['破曉前線', 'kl', 5], yx_hs: ['黑水渡', 'hn', 5], yx_qg: ['奇肱國', 'hw', 5] };
 const QB_AT = { yx_hy: [81, 19], yx_dy: [23, 49] };   // 灰窯、渡陰關用現成的委託榜（world.js、map_guandao.js）
 const QB_BOARD = {};
 for (const b in QB_META) { const Y = YX_B[b], [n, region, cap] = QB_META[b], xy = QB_AT[b] || [Y.x, Y.y];

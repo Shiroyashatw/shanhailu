@@ -58,7 +58,7 @@ const SHOT = '/tmp/v2hc';
     const a = $('facban').textContent; S.t = 10 * 1440 + 10 * 60; questClaim(q); const c = $('facban').textContent;
     return { a, c };
   });
-  ok(/委託達成：回灰窯鎮・鎮衙交付/.test(r.a) && /交付委託「收止血草」，得銀 20 兩/.test(r.c), '委託橫幅不對 ' + JSON.stringify(r));
+  ok(/委託達成：回任何一塊委託榜交付/.test(r.a) && /交付委託「收止血草」，得銀 20 兩/.test(r.c), '委託橫幅不對 ' + JSON.stringify(r));
   r = await ev(() => { const seen = [], f0 = facBanner; facBanner = (t, k) => { seen.push(t); return f0(t, k); }; gd('xuanhu').rank = 0; P.prof.cai.lv = 10; addItem('herb_zx', 1, 0, 'rare'); refreshHUD(); facBanner = f0; return { t: seen, n: $('facban').children.length }; });
   ok(r.n === 3 && r.t.some(t => /入會：懸壺社・採藥人/.test(t)) && r.t.some(t => /採藥熟練度到了 10/.test(t)) && r.t.some(t => /得到稀有/.test(t)), '入會、熟練、稀有橫幅不對 ' + JSON.stringify(r));
   await p.waitForTimeout(500);

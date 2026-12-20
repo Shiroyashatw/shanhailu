@@ -14,10 +14,10 @@
 | yx_zb | 鎮北城 | zhenbei | bs | zhenbei | — | 6 |
 | yx_zd | 鎮東城 | zhendong | ds | zhendong | — | 6 |
 | yx_zn | 鎮南城 | zhennan | ns | zhennan | — | 6 |
-| yx_qq | 青丘鎮 | qingqiu | ns | null | huli | 4 |
-| yx_kl | 破曉前線 | kunlun | kl | null | dawn | 4 |
-| yx_hs | 黑水渡 | heishui | hn | null | hst | 4 |
-| yx_qg | 奇肱國 | qigong | hw | null | qianji | 4 |
+| yx_qq | 青丘鎮 | qingqiu | ns | null | huli | 5 |
+| yx_kl | 破曉前線 | kunlun | kl | null | dawn | 5 |
+| yx_hs | 黑水渡 | heishui | hn | null | hst | 5 |
+| yx_qg | 奇肱國 | qigong | hw | null | qianji | 5 |
 
 每筆還有 `x, y`（榜那一格）、`big`（是不是城）。一張圖最多一塊榜。
 
