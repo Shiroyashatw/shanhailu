@@ -48,7 +48,7 @@ const SHOT = '/tmp/v2la'; fs.mkdirSync(SHOT, { recursive: true });
     return { fail, out };
   });
 
-  // 2. 懸賞榜：交過的固定懸賞不再貼（過幾天、存讀檔都一樣）；每種委託有自己的標籤；副標的張數照好感
+  // 2. 懸賞榜：交過的固定懸賞不再貼（過幾天、存讀檔都一樣）；每種委託有自己的標籤；抬頭「手上 n／m」的 m 照好感（第 43 批 3A 改）
   await run(() => {
     const fail = [], out = {}, ok = (c, m) => { if (!c) fail.push(m); };
     at(10); P.x = 34; P.y = 20;
@@ -63,15 +63,15 @@ const SHOT = '/tmp/v2la'; fs.mkdirSync(SHOT, { recursive: true });
     S.quests.push({ id: 'tideT', town: 'huiyao', kind: 'tide', g: '潮', enemy: 'wolf', title: '擊退獸潮', need: 4, reward: 50, due: day() + 3, fixed: false, prog: 0, status: 'active', taken: day(), fm: 1, where: '灰窯原' });
     boardPanel(); PANEL.sel = 'tideT'; renderPanel();
     const t = document.querySelector('#panel') ? document.querySelector('#panel').innerHTML : document.body.innerHTML;
-    ok(/<small>獸潮/.test(t), '獸潮那張沒標獸潮');
-    out.sub = (t.match(/每天補滿(\d)張/) || [])[1]; ok(+out.sub === questMax('huiyao'), '副標的張數不是 questMax ' + out.sub);
+    ok(/擊退獸潮/.test(panelEl.querySelector('.qbc').textContent) && panelEl.querySelector('.qbc .dt-h small').textContent === '討伐', '獸潮那張沒標獸潮（第 43 批 3A：歸在討伐）');
+    out.sub = (panelEl.querySelector('h2').textContent.match(/手上 \d／(\d)/) || [])[1]; ok(+out.sub === questMax('huiyao'), '抬頭的張數不是 questMax ' + out.sub);
     return { fail, out };
   });
   await shot('01_board_tide');
   await run(() => {
     closePanel(); S.quests = S.quests.filter(q => q.id !== 'tideT');
     gotoMap('zhenxi', 100, 40); at(10); P.x = 34; P.y = 20; ODEF[O.ZX_BOUNTY].use(34, 19);
-    const t = document.body.innerHTML; return { fail: /長期貼固定懸賞/.test(t) ? [] : ['鎮西的榜副標不對'], out: {} };
+    const t = document.body.innerHTML; return { fail: /委託榜・鎮西城/.test(t) && /瘴蟾|窮奇/.test(t) ? [] : ['鎮西的榜抬頭不對'], out: {} };
   });
   await shot('02_zx_board');
 

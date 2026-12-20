@@ -127,13 +127,13 @@ const path = require('path');
       const o = {}; helpPanel(); gdHelpTo('出門'); o.page = /一趟/.test(panelEl.textContent) && /行囊單/.test(panelEl.textContent) && /倒下/.test(panelEl.textContent) && panelEl.querySelectorAll('.keys img').length >= 8; closePanel();
       const said = (re) => S.log.filter(l => re.test(l.t)).length;
       gotoMap('zhenxi', YX_B.yx_zx.x, YX_B.yx_zx.y + 1); yxPanel('yx_zx'); closePanel(); yxPanel('yx_zx'); closePanel();
-      twAtBoard('yx_hy'); boardPanel(); closePanel(); o.yx = said(/^遠行狀：去一座地城/) === 1;
+      twAtBoard('yx_hy'); boardPanel(); closePanel(); o.yx = said(/^委託榜：上面一排是類型/) === 1;
       P.wounds = []; wnAdd('cut', 1, '巡檢'); wnAdd('bone', 1, '巡檢'); o.wn = said(/^傷不會自己好/) === 1;
       for (let i = 0; i < 2; i++) { S.over = null; P.hp = maxHp(); TP_G = null; gotoMap('wild', 40, 70); S.ents = S.ents.filter(e => e.k !== 'mon'); UI.refresh(); addItem('hide', 1); UI.refresh(); P.hp = 1; playerDie('巡檢'); closePanel(); revive(); }
       o.bag = said(/^地城換了一輪，行囊會挪到/) === 1;
       return o;
     });
-    ok(tut.page, '說明「出門」頁：圖示配短句'); ok(tut.yx, '第一次看到遠行榜說一次'); ok(tut.wn, '第一次受傷說一次'); ok(tut.bag, '第一次留下行囊說一次');
+    ok(tut.page, '說明「出門」頁：圖示配短句'); ok(tut.yx, '第一次看到委託榜說一次'); ok(tut.wn, '第一次受傷說一次'); ok(tut.bag, '第一次留下行囊說一次');
 
     // ---------- 四、世界鐘開著：洞口掛一天、鎮外掛一天 ----------
     await fresh();

@@ -1,4 +1,4 @@
-// V2-N 委託榜：開局榜上的張數與內容、接討伐後殺狼記數、交付賞金倍率、收集扣物品、逾期、每天補到 3 張、存讀檔、榜上的標記與狀態卡
+// V2-N 委託榜（第 43 批 3A 起面板在 qboard.js：列是 .qbr、打烊的按鈕變暗）：開局榜上的張數與內容、接討伐後殺狼記數、交付賞金倍率、收集扣物品、逾期、每天補到 3 張、存讀檔、榜上的標記與狀態卡
 const { chromium } = require('playwright');
 const url = 'file://' + require('path').resolve(__dirname, '../index.html');
 (async () => {
@@ -38,7 +38,7 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     interactObj(81, 19);
     out.markAfter = OVAR[bk];
     ok(out.markBefore === 1 && out.markAfter === 0, '新委託的標記不對 ' + out.markBefore + '→' + out.markAfter);
-    ok(panelEl.querySelectorAll('.it:not([data-act="yxsel"])').length === 5 && panelEl.textContent.includes('灰髯狼 ×3') && panelEl.textContent.includes('古窯清理'), '榜的面板應列出 5 張（兩張懸賞＋三張每日）');
+    ok([...panelEl.querySelectorAll('.qbr')].filter(r => !/^yx_/.test(r.dataset.arg)).length === 5 && panelEl.textContent.includes('灰髯狼 ×3') && panelEl.textContent.includes('古窯清理'), '榜的面板應列出 5 張（兩張懸賞＋三張每日）');
 
     // 3. 接灰髯狼（從面板點），接之前殺的不算，接之後殺的算；打完回榜交付，議價 25 ×1.1
     const w0 = spawnFoe('wolf', P.x + 30, P.y); killEnt(w0, P);
@@ -75,8 +75,8 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     // 5. 關門時不能接
     const oq = open()[0]; S.t = (day() - 1) * 1440 + 1200; questTake(oq);
     ok(oq.status === 'open' && lastLog().includes('打烊'), '鎮衙打烊時還能接委託');
-    boardPanel(); out.shutBtns = panelEl.querySelectorAll('[data-act="take"],[data-act="claim"]').length; closePanel();   // V2-AB：打烊只能看榜，不顯示揭榜、交付鈕
-    ok(!out.shutBtns, '打烊後委託榜還顯示揭榜或交付鈕');
+    boardPanel(); out.shutBtns = panelEl.querySelectorAll('[data-act="take"]:not(.dim),[data-act="claim"]:not(.dim)').length; closePanel();   // V2-AB：打烊只能看榜；第 43 批 3A 起按鈕留著、變暗
+    ok(!out.shutBtns, '打烊後委託榜的揭榜或交付鈕沒變暗');
     noon();
 
     // 6. 逾期：接了的撕榜並記一筆；固定懸賞接下後 30 天沒交也撕榜；每天天亮補到 3 張

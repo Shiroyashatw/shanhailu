@@ -2,8 +2,9 @@
 /* 第 42 批 2B 遠行狀與各區的遠行榜（總設計 docs/specs/batch42/README.md「遠行狀」、說明 b42_2B.md）。
  * 遠行狀是委託的一種，目的地一律是地城名冊（trip.js TP_DUN）裡的一座。四種：探（走到第 N 層）、清（打倒這一輪的首領）、
  *   取（帶回只有那裡才有的東西 n 份，交狀時收走）、尋（上一隊把東西落在第 N 層的一間房裡，撿回來）。全部照 TP_DUN 的欄位生成、判完成，不改地城的檔。
- * 哪裡接：灰窯鎮、渡陰關現成的委託榜多一欄「遠行」；另外八塊遠行榜（YX_B）。每塊榜每天清晨換、最多 3 張，只發這一區與鄰區的地城，同一座同一天不重複；同時最多接 2 張。
- * 接了的狀放進 S.quests（kind 'yx'、town 'yx'：quest.js 的換日不碰它），右欄委託、追蹤、眼下、行囊單（kbDestAdd）都看得到；交狀在任何一塊有遠行的榜。
+ * 第 43 批 3A 起畫面上一律叫「委託」「委託榜」（地城委託）：十塊榜（YX_B，登記表在 qboard.js QB_BOARD）同一個面板、同一個上限（qbFullWhy）。
+ * 每塊榜每天清晨換 1–2 張（qbDunN），自己這一區的優先，鄰區的最多 1 張；同一座同一天不重複；有固定清理的（古窯、祭窟）不另發「清」。
+ * 接了的狀放進 S.quests（kind 'yx'、town 'yx'：quest.js 的換日不碰它），右欄委託、追蹤、眼下、行囊單（kbDestAdd）都看得到；交狀在任何一塊委託榜。
  * 存檔 S.yx = { d 牌子是哪天的, of { 榜: [當天的狀] }, took { 榜: [接過的鍵] }, seen { 榜: 看過哪天的牌 }, n 交過幾張 }；狀本身在 S.quests：
  *   { id, town 'yx', kind 'yx', yx 種類, dun 地城, N 第幾層, it 東西, need, prog, status 'active', taken, due, reward, fm, bd 哪塊榜接的, hrs 來回路程, why 由來第幾句, ok 辦成了, xa 尋的東西放在哪 { m, x, y, key } }。 */
 
@@ -14,12 +15,13 @@ const YX = {
   kind: { tan: 0.8, qing: 1.5, qu: 1, xun: 1.1 },   // 種類的倍數：探最省事、清要打首領；取另加東西的價錢
   tanF: 0.1,            // 探：第 3 層起每深一層再 +0.1
   slack: 3,             // 期限＝來回路程換成天＋3
-  per: 3, max: 2,       // 一塊榜最多 3 張；同時最多接 2 張
+  per: 2,               // 一塊榜最多 2 張（第 43 批 3A；手上的張數跟委託共用 qbFullWhy）
   rep: 1,               // 交狀：這塊榜所在地的人緣（或那一區勢力的聲望）+1
   quBig: 40             // 取：一份值 40 兩以上的要 1 份，便宜的要 2 份
 };
 const YX_KN = { tan: '探', qing: '清', qu: '取', xun: '尋' };
 const YX_RC = ['#8fd07f', '#f2c14e', '#ff6a5a'];   // 險度三種顏色
+const YX_NOQING = { guyao: 1, jiku: 1 };   // 這兩座有固定的清理（古窯清理、祭窟巫祝），歸成地城・清，不另發
 
 /* ---------- 各塊榜：圖、格子、發哪幾座、交狀加誰的人緣／聲望 ---------- */
 const YX_R = { xs: ['guyao', 'tomb', 'jiku', 'rift'], bs: ['bsxd', 'bsxz'], ds: ['dsxsd', 'dsxsf'], ns: ['nsatz', 'nsald', 'nsbwb', 'nsbcu'], kl: ['klxd', 'klxnest'], hw: ['hwxt', 'hwxw'] };
@@ -27,14 +29,14 @@ const YX_XS = [].concat(YX_R.xs, YX_R.bs, YX_R.ds, YX_R.ns, YX_R.kl);   // 西�
 const YX_B = {
   yx_hy: { m: 'wild', q: 'huiyao', n: '灰窯鎮衙的委託榜', duns: YX_XS, town: 'huiyao' },
   yx_dy: { m: 'guandao', q: 'duyin', n: '渡陰關的募兵榜', duns: YX_XS, town: 'duyin' },
-  yx_zx: { m: 'zhenxi', x: 85, y: 37, n: '鎮西城東門裡的遠行榜', duns: YX_XS, town: 'zhenxi' },
-  yx_zb: { m: 'zhenbei', x: 34, y: 32, n: '鎮北城西門裡的遠行榜', duns: YX_R.bs.concat(YX_R.xs), town: 'zhenbei' },
-  yx_zd: { m: 'zhendong', x: 44, y: 38, n: '鎮東城西門裡的遠行榜', duns: YX_R.ds.concat(YX_R.xs), town: 'zhendong' },
-  yx_zn: { m: 'zhennan', x: 82, y: 30, n: '鎮南城東門裡的遠行榜', duns: YX_R.ns.concat(YX_R.xs), town: 'zhennan' },
-  yx_qq: { m: 'qingqiu', x: 51, y: 21, n: '青丘鎮北口的遠行榜', duns: YX_R.ns, fac: 'huli' },
-  yx_kl: { m: 'kunlun', x: 76, y: 27, n: '破曉最前線的遠行榜', duns: YX_R.kl.concat(YX_R.xs), fac: 'dawn' },
-  yx_hs: { m: 'heishui', x: 38, y: 35, n: '黑水渡西口的遠行榜', duns: YX_R.hw.concat(YX_R.xs), fac: 'hst' },
-  yx_qg: { m: 'qigong', x: 95, y: 38, n: '奇肱碼頭的遠行榜', duns: YX_R.hw, fac: 'qianji' }
+  yx_zx: { m: 'zhenxi', x: 85, y: 37, n: '鎮西城東門裡的委託榜', duns: YX_XS, town: 'zhenxi' },
+  yx_zb: { m: 'zhenbei', x: 34, y: 32, n: '鎮北城西門裡的委託榜', duns: YX_R.bs.concat(YX_R.xs), town: 'zhenbei' },
+  yx_zd: { m: 'zhendong', x: 44, y: 38, n: '鎮東城西門裡的委託榜', duns: YX_R.ds.concat(YX_R.xs), town: 'zhendong' },
+  yx_zn: { m: 'zhennan', x: 82, y: 30, n: '鎮南城東門裡的委託榜', duns: YX_R.ns.concat(YX_R.xs), town: 'zhennan' },
+  yx_qq: { m: 'qingqiu', x: 51, y: 21, n: '青丘鎮北口的委託榜', duns: YX_R.ns, fac: 'huli' },
+  yx_kl: { m: 'kunlun', x: 76, y: 27, n: '破曉最前線的委託榜', duns: YX_R.kl.concat(YX_R.xs), fac: 'dawn' },
+  yx_hs: { m: 'heishui', x: 38, y: 35, n: '黑水渡西口的委託榜', duns: YX_R.hw.concat(YX_R.xs), fac: 'hst' },
+  yx_qg: { m: 'qigong', x: 95, y: 38, n: '奇肱碼頭的委託榜', duns: YX_R.hw, fac: 'qianji' }
 };
 const YX_QB = { huiyao: 'yx_hy', duyin: 'yx_dy' };   // 現成的兩塊委託榜
 // 地上的榜：蓋圖時擺上去（不改地圖檔）
@@ -68,7 +70,7 @@ const YX_TALE = {
   hwxw: { by: ['三身國工坊的老鍾託的：井底的動靜又大了，他想知道下面怎麼了。', '三身國的拾荒人託的：井裡的舊部件拿上來還能用。'], it: ['tag', '工坊的舊號牌', '上一隊下井撿料的工人退上來時，掛在腰上的號牌掉在井裡。'] }
 };
 const YX_IC = { tag: ITEMS.dogtag ? ITEMS.dogtag.ic : 'a_bone', pack: 'bag', token: 'a_bone' };
-for (const id in YX_TALE) { const t = YX_TALE[id].it; if (t) ITEMS['yx_x_' + id] = { n: t[1], t: 'quest', v: 0, w: 0, ic: YX_IC[t[0]], desc: t[2] + '交到遠行榜。' }; }
+for (const id in YX_TALE) { const t = YX_TALE[id].it; if (t) ITEMS['yx_x_' + id] = { n: t[1], t: 'quest', v: 0, w: 0, ic: YX_IC[t[0]], desc: t[2] + '交到委託榜。' }; }
 // 不發「尋」：試煉塔每層是機關題，多擺一樣東西會擋住推銅塊、踩地磚的路
 const yxXunOk = (id) => !!ITEMS['yx_x_' + id] && id !== 'hwxt';
 // 取的候選：只有那裡才有、賣得掉的（委託用的東西、殘卷不算）
@@ -88,7 +90,7 @@ const yxPay = (risk, hrs, kind, N, it, need) => Math.round((YX.base[risk] + YX.p
 function yxKinds(id) {
   const D = TP_DUN[id], a = [];
   if (D.bossAt >= 2) a.push('tan');
-  if (!D.boss()) a.push('qing');
+  if (!D.boss() && !YX_NOQING[id]) a.push('qing');
   if (yxQuIds(id).length) a.push('qu');
   if (yxXunOk(id)) a.push('xun');
   return a;
@@ -96,12 +98,15 @@ function yxKinds(id) {
 // 這塊榜今天能發的地城（進得去、有路、有種類可發）
 const yxPool = (bid) => YX_B[bid].duns.filter(id => TP_DUN[id] && TP_DUN[id].at && yxGateOk(id) && yxHours(YX_B[bid].m, id) && yxKinds(id).length);
 const yxNear = (m, id) => 1 / (1 + yxHours(m, id) / 12);   // 近的地城比較常上榜（來回 12 小時的是隔壁的一半）
+// 先貼近的（第 43 批 3A）：自己這一區的優先，鄰區的最多 1 張；開局前幾天灰窯不貼凶險的
 function yxOffers(bid) {
   const X = yxS(); if (X.of[bid]) return X.of[bid];
-  const B = YX_B[bid], pool = yxPool(bid), out = [];
-  while (out.length < YX.per && pool.length) {
-    let u = rnd() * pool.reduce((a, d) => a + yxNear(B.m, d), 0), i = 0; while (i < pool.length - 1 && (u -= yxNear(B.m, pool[i])) >= 0) i++;
-    const id = pool.splice(i, 1)[0], D = TP_DUN[id], kind = pick(yxKinds(id)), hrs = yxHours(B.m, id), risk = clamp(tpRisk(id) | 0, 0, 2);
+  const B = YX_B[bid], own = YX_R[QB_BOARD[bid].region] || [], early = bid === 'yx_hy' && day() <= QB.early, per = qbDunN(bid), out = [];
+  const pool = yxPool(bid).filter(id => !(early && tpRisk(id) >= 2));
+  while (out.length < per && pool.length) {
+    const mine = pool.filter(id => own.includes(id)), from = mine.length ? mine : out.some(o => !own.includes(o.dun)) ? [] : pool; if (!from.length) break;
+    let u = rnd() * from.reduce((a, d) => a + yxNear(B.m, d), 0), i = 0; while (i < from.length - 1 && (u -= yxNear(B.m, from[i])) >= 0) i++;
+    const id = from[i]; pool.splice(pool.indexOf(id), 1); const D = TP_DUN[id], kind = pick(yxKinds(id)), hrs = yxHours(B.m, id), risk = clamp(tpRisk(id) | 0, 0, 2);
     const o = { k: bid + ':' + X.d + ':' + out.length, dun: id, kind, hrs, risk, why: Math.floor(rnd() * 2), days: Math.ceil(hrs / 24) + YX.slack, need: 1 };
     if (kind === 'tan' || kind === 'xun') o.N = kind === 'tan' ? 2 + Math.floor(rnd() * (D.bossAt - 1)) : 1 + Math.floor(rnd() * D.bossAt);
     if (kind === 'qu') { o.it = pick(yxQuIds(id)); o.need = (ITEMS[o.it].v || 0) >= YX.quBig ? 1 : 2; }
@@ -138,7 +143,7 @@ const yxO = (q) => ({ kind: q.yx, dun: q.dun, N: q.N, it: q.it, need: q.need, wh
 
 /* ---------- 接、辦成、交、放棄、過期 ---------- */
 function yxWhyNot(bid, o) {
-  if (yxAll().length >= YX.max) return `手上已經有 ${YX.max} 張遠行狀`;
+  const full = qbFullWhy(bid); if (full) return full;
   if (o.kind === 'qing' && TP_DUN[o.dun].boss()) return '這一輪的首領已經倒了，等換輪';
   if (!boardOpen()) return `榜 ${hhmm(Q_HOURS[0])} 才開`;
   return '';
@@ -150,10 +155,10 @@ function yxTake(bid, k) {
     reward: o.pay, fm: 1, bd: bid, hrs: o.hrs, why: o.why, title: yxTitle(o), where: `${yxMapN(o.dun)}・${yxDN(o.dun)}` };
   S.quests.push(q); (yxS().took[bid] = yxS().took[bid] || []).push(k);
   trkX()['q' + q.id] = 1; TRK_V++;   // 接了就勾著追蹤：指路指到洞口
-  log(`接下遠行狀：${q.title}（第 ${q.due} 日前，來回約 ${o.hrs} 小時）。行囊單照這張狀算。`, 'good');
+  log(`接下委託：${q.title}（第 ${q.due} 日前，來回約 ${o.hrs} 小時）。行囊單照這張算。`, 'good');
   UI.refresh(); return '';
 }
-function yxDone(q, line) { if (q.ok) return; q.ok = 1; q.prog = q.need; log(line || `遠行狀「${q.title}」辦成了，回任何一塊遠行榜交。`, 'good'); UI.float(P.x, P.y, '辦成了', '#8fd07f'); }
+function yxDone(q, line) { if (q.ok) return; q.ok = 1; q.prog = q.need; log(line || `委託「${q.title}」辦成了，回任何一塊委託榜交。`, 'good'); UI.float(P.x, P.y, '辦成了', '#8fd07f'); }
 const yxReady = (q) => (q.yx === 'qu' ? countItem(q.it) >= q.need : !!q.ok);
 const yxGive = (q) => { if (q.yx === 'xun' && countItem(q.it)) takeItems(q.it, countItem(q.it)); };   // 尋的東西：交了、撕了都收走
 function yxClaim(q, bid) {
@@ -163,9 +168,9 @@ function yxClaim(q, bid) {
   yxGive(q);
   q.status = 'claimed'; P.gold += q.reward; S.stats.bounties = (S.stats.bounties || 0) + 1; gainProf('yi', 4);
   S.quests.splice(S.quests.indexOf(q), 1);
-  log(`交了遠行狀「${q.title}」，得銀 ${q.reward} 兩。`, 'good');
+  log(`交付委託「${q.title}」，得銀 ${q.reward} 兩。`, 'good');
   const B = YX_B[bid] || yxBoardOf(q);
-  if (B.town) favorAdd(YX.rep, '交遠行狀', B.town); else fqRepAdd(B.fac, YX.rep, '交遠行狀');
+  if (B.town) favorAdd(YX.rep, '交委託', B.town); else fqRepAdd(B.fac, YX.rep, '交委託');
   if (!yxS().n) log('貼榜的人在你的名字旁畫了一道：「頭一趟就回得來，下回的路遠一點也敢給你。」', 'npc');   // 第一次交：多一句話，不多給錢
   yxS().n++;
   UI.refresh(); return '';
@@ -173,10 +178,10 @@ function yxClaim(q, bid) {
 function yxDrop(q) {
   if (!q || q.status !== 'active') return;
   yxGive(q); S.quests.splice(S.quests.indexOf(q), 1);
-  log(`你撕下了遠行狀「${q.title}」。`, 'bad'); UI.refresh();
+  log(`你撕下了委託「${q.title}」。`, 'bad'); UI.refresh();
 }
 // 每天：過了期限照委託的規矩撕掉（不另罰）
-function yxDaily() { if (!S || !S.quests) return; yxS(); for (const q of yxAll()) if (day() > q.due) { yxGive(q); S.quests.splice(S.quests.indexOf(q), 1); log(`遠行狀「${q.title}」逾期，已被撕榜。`, 'bad'); } }
+function yxDaily() { if (!S || !S.quests) return; yxS(); for (const q of yxAll()) if (day() > q.due) { yxGive(q); S.quests.splice(S.quests.indexOf(q), 1); log(`委託「${q.title}」逾期，已被撕榜。`, 'bad'); } }
 { const D0 = dawn; dawn = function () { D0(); if (S && !S.over) yxDaily(); }; }
 // 辦成了沒：全讀 TP_DUN（f()、boss()）與背包
 function yxTick() {
@@ -184,9 +189,9 @@ function yxTick() {
     const D = TP_DUN[q.dun]; if (!D) continue;
     if (q.yx === 'qu') { q.prog = Math.min(q.need, countItem(q.it)); if (q.prog >= q.need && !q.ok) yxDone(q); else if (q.prog < q.need) q.ok = 0; continue; }
     if (q.ok) continue;
-    if (q.yx === 'tan' && D.f() >= q.N) yxDone(q, `到了${D.n}第 ${D.f()} 層：遠行狀「${q.title}」辦成了，回任何一塊遠行榜交。`);
+    if (q.yx === 'tan' && D.f() >= q.N) yxDone(q, `到了${D.n}第 ${D.f()} 層：委託「${q.title}」辦成了，回任何一塊委託榜交。`);
     else if (q.yx === 'qing' && D.boss()) yxDone(q);
-    else if (q.yx === 'xun' && countItem(q.it) > 0) yxDone(q, `撿到了${ITEMS[q.it].n}：遠行狀「${q.title}」辦成了，帶回任何一塊遠行榜交。`);
+    else if (q.yx === 'xun' && countItem(q.it) > 0) yxDone(q, `撿到了${ITEMS[q.it].n}：委託「${q.title}」辦成了，帶回任何一塊委託榜交。`);
   }
 }
 
@@ -225,16 +230,16 @@ function yxCaches() {
 const yxCacheAt = (x, y) => yxAll().find(q => q.xa && q.xa.m === CUR_MAP && q.xa.x === x && q.xa.y === y && !q.ok);
 Object.assign(ODEF[O.YX_CACHE], {
   use(x, y) { const q = yxCacheAt(x, y); if (!q) return; addItem(q.it, 1); UI.refresh(); },   // 撿起來：yxTick 判辦成（下一次畫面更新，物件也跟著收掉）
-  hint(k, x, y) { const q = yxCacheAt(x, y); return q ? { how: '撞上去', act: `撿${ITEMS[q.it].n}`, t: '', st: `遠行狀：${q.title}`, off: false } : null; }
+  hint(k, x, y) { const q = yxCacheAt(x, y); return q ? { how: '撞上去', act: `撿${ITEMS[q.it].n}`, t: '', st: `委託：${q.title}`, off: false } : null; }
 });
 
 /* ---------- 地上的榜：撞上去看；有沒看過的新狀插一面小旗 ---------- */
 const yxBoardCell = (x, y) => Object.keys(YX_B).find(bid => YX_B[bid].m === CUR_MAP && YX_B[bid].x === x && YX_B[bid].y === y);
 Object.assign(ODEF[O.YX_BOARD], {
-  use(x, y) { const bid = yxBoardCell(x, y); if (bid) yxPanel(bid); },
+  use(x, y) { const bid = yxBoardCell(x, y); if (bid) boardPanel(bid); },
   hint(k, x, y) {
-    const bid = yxBoardCell(x, y); if (!bid) return null; const n = yxOpen(bid).length, r = yxAll().filter(yxReady).length;
-    return { how: '撞上去', act: '看遠行狀', t: '', st: [boardOpen() ? '' : `${hhmm(Q_HOURS[0])} 開・現在只能看`, r ? `有 ${r} 張可交` : '', n ? `今天 ${n} 張可接${yxNew(bid) ? '（有新的）' : ''}` : '今天的接完了'].filter(Boolean).join('，'), off: false };
+    const bid = yxBoardCell(x, y); if (!bid) return null; const r = activeQuests().filter(q => !q.giver && questReady(q)).length;
+    return { how: '撞上去', act: '看委託', t: '', st: [boardOpen() ? '' : `${hhmm(Q_HOURS[0])} 開・現在只能看`, r ? `有 ${r} 張可交` : '', yxNew(bid) ? '有新的' : ''].filter(Boolean).join('，'), off: false };
   }
 });
 function yxMark() { for (const bid in YX_B) { const B = YX_B[bid]; if (B.m === CUR_MAP && B.x != null && OB[K(B.x, B.y)] === O.YX_BOARD) OVAR[K(B.x, B.y)] = yxNew(bid) ? 1 : 0; } }
@@ -255,7 +260,7 @@ kbDestAdd(() => { const L = yxAll().filter(x => !yxReady(x)), q = L.find(x => tr
 { const T0 = TIPS.qh; TIPS.qh = (id) => {
   const q = S.quests.find(x => String(x.id) === id); if (!q || !q.yx) return T0(id);
   return { t: q.title, rows: [['誰給的', yxBoardOf(q).n], ['去哪', q.where], ['做什麼', yxGoal(yxO(q))], ['險度', TP_RISK_N[clamp(tpRisk(q.dun) | 0, 0, 2)]], ['給什麼', `${q.reward} 兩`], ['期限', questDueText(q)]],
-    fix: yxReady(q) ? '辦成了：回任何一塊遠行榜（灰窯、渡陰關的委託榜也收）交。' : '' };
+    fix: yxReady(q) ? '辦成了：回任何一塊委託榜交。' : '' };
 }; }
 { const rh0 = refreshHUD; refreshHUD = function () { const r = rh0.apply(this, arguments); if (S && P && S.quests && !S.over) { yxTick(); yxMark(); } return r; }; }
 
@@ -281,21 +286,7 @@ let YX_SHOPPED = null;
   return rh0.apply(this, arguments);
 }; }
 
-/* ---------- 面板：一列一張、右邊細節（委託榜那一欄與遠行榜共用） ---------- */
-document.head.insertAdjacentHTML('beforeend', `<style>
-.yxh { padding: 6px 8px 2px; font-size: 12px; color: #9fd8cf; border-top: 1px solid #2c3d45; margin-top: 4px; letter-spacing: 1px; }
-.yxp .say { color: var(--paper); font: 14px var(--f-story); margin: 6px 0; }
-.yxp .kbline { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-.yxp .yxr { margin-right: 4px; font-weight: 700; font-size: 12px; }
-.yxp .yxk { display: inline-block; min-width: 1.4em; padding: 0 4px; margin-right: 4px; background: #2f6a66; color: #f2f2f2; text-align: center; font-size: 12px; }
-</style>`);
-// 列：手上的（辦成了的排前面）＋這塊榜今天還沒接的
-const yxRows = (bid) => yxAll().slice().sort((a, b) => yxReady(b) - yxReady(a)).map(q => ({ q })).concat(yxOpen(bid).map(o => ({ o })));
-const yxRK = (x) => (x.q ? x.q.id : x.o.k);
-function yxRowHTML(x, sel) {
-  const c = x.q || x.o, st = x.q ? (yxReady(x.q) ? '<span class="eq">可交</span>' : '<span class="qa">已接</span>') : '';
-  return `<button class="it${sel ? ' sel' : ''}" type="button" data-act="yxsel" data-arg="${yxRK(x)}"><img src="${yxIcon(x.q ? yxO(c) : c)}" alt=""><span><i class="yxk">${YX_KN[x.q ? c.yx : c.kind]}</i>${yxRisk(c.dun).replace('<b ', '<b class="yxr" ')}${esc(x.q ? c.title : yxTitle(c))}${st}</span><span class="q">${x.q ? questDueText(x.q) : `${c.days} 天內`}</span><span class="p">${x.q ? c.reward : c.pay} 兩</span></button>`;
-}
+/* ---------- 面板：畫在 qboard.js（委託榜）；這裡留內容卡上的行囊單 ---------- */
 // 行囊單：照這張狀的目的地，身上夠的白、不夠的紅（kitbag.js 的格子）
 function yxKbHTML(id, hrs) {
   const L = kbLeft();
@@ -303,64 +294,5 @@ function yxKbHTML(id, hrs) {
     const v = r.k === 'warm' ? (r.ok ? '夠' : '不夠') : r.k === 'food' || r.k === 'light' ? kbShort(r.k, r.k === 'food' ? L.food : r.have) : `${r.have}/${r.need}`;
     return `<span class="kbc${r.ok ? '' : ' short'}" data-g="${GTIP.push([null, `<b>${KB_N[r.k]}</b>\n${r.why}\n要 ${kbUnit(r.k, r.need)}，身上 ${kbUnit(r.k, r.have)}`]) - 1}"><img src="${itemIconURL(KB_IC[r.k])}" alt="${KB_N[r.k]}"><small>${v}</small></span>`; }).join('')}</div>`;
 }
-function yxDetHTML(bid, key) {
-  const x = yxRows(bid).find(r => String(yxRK(r)) === String(key)); if (!x) return '<p class="note">選一張狀看內容。</p>';
-  const q = x.q, o = q ? yxO(q) : x.o, D = TP_DUN[o.dun], acts = [];
-  if (x.o) { const why = yxWhyNot(bid, o); acts.push(optHTML({ act: 'yxtake', label: '接下', extra: why || `${o.days} 天內辦成`, dis: !!why })); }
-  if (q && yxReady(q)) acts.push(optHTML({ act: 'yxclaim', label: '交狀', extra: boardOpen() ? `得銀 ${q.reward} 兩・${yxRepN(bid)} +${YX.rep}` : `榜 ${hhmm(Q_HOURS[0])} 才開`, dis: !boardOpen() }));
-  if (q) acts.push(optHTML({ act: 'yxdrop', label: '放棄', extra: '撕了不罰', cls: 'danger' }));
-  const st = [['去哪', `${esc(D.n)}（${esc(yxMapN(o.dun))}）`], ['做什麼', `<i class="yxk">${YX_KN[o.kind]}</i>${hl(yxGoal(o))}`], ['來回路程', `約 ${o.hrs} 小時`], ['險度', yxRisk(o.dun)],
-    ['酬勞', `${o.pay} 兩・${yxRepN(bid)} +${YX.rep}`], ['期限', q ? questDueText(q) + `（第 ${q.due} 日前）` : `${o.days} 天`]];
-  if (q && q.yx === 'qu') st.push(['進度', `${Math.min(q.need, countItem(q.it))}／${q.need}`]);
-  const env = [D.dark ? '暗' : '', D.cold ? '冷' : '', D.poison ? '有毒' : '', D.fog ? '有霧' : ''].filter(Boolean).join('、');
-  return `<div class="dt-h"><img src="${yxIcon(o)}" alt=""><b>${esc(q ? q.title : yxTitle(o))}</b><small>遠行狀・${D.floors} 層${env ? '・' + env : ''}</small></div>
-<p class="say">${esc(yxWhy(o))}</p><div class="stats qst">${st.map(([a, b]) => `<div><span>${a}</span><b>${b}</b></div>`).join('')}</div>
-<p class="note">行囊單（照這張狀算；白的夠、紅的不夠）：</p>${yxKbHTML(o.dun, o.hrs)}
-<p class="note">辦成了回任何一塊遠行榜交（灰窯、渡陰關的委託榜也收）。過期撕榜，放棄不罰。</p>${acts.length ? `<div class="acts">${acts.join('')}</div>` : ''}`;
-}
-// 榜上沒狀可發時說為什麼
-function yxEmpty(bid) {
-  if (yxOffers(bid).length) return '今天的遠行狀接完了，明早換新的。';
-  const lock = YX_B[bid].duns.filter(id => YX_GATE[id] && !yxGateOk(id)).map(id => `${yxDN(id)}要${YX_GATE[id][1]}`);
-  return lock.length ? `這一帶的地城你還進不去：${lock.join('；')}。` : '這一帶的地城今天都沒有要託人辦的事，明早再來看。';
-}
-// 面板裡的三個動作（遠行榜、委託榜那一欄共用）
-function yxOn(pn, bid) {
-  pn.on.yxsel = function (k) { this.yx = k; };
-  pn.on.yxtake = function () { const x = yxRows(bid).find(r => r.o && r.o.k === this.yx); if (x && !yxTake(bid, x.o.k)) this.yx = null; };
-  pn.on.yxclaim = function () { const x = yxRows(bid).find(r => r.q && r.q.id === this.yx); if (x && !yxClaim(x.q, bid)) this.yx = null; };
-  pn.on.yxdrop = function () { const x = yxRows(bid).find(r => r.q && r.q.id === this.yx); if (x) { yxDrop(x.q); this.yx = null; } };
-}
-function yxPanel(bid) {
-  const B = YX_B[bid]; yxS().seen[bid] = yxS().d; yxDaily(); yxMark();
-  const pn = { live: 1, yx: null,
-    render() {
-      const L = yxRows(bid), cur = L.find(r => String(yxRK(r)) === String(this.yx)) || L[0], k = cur ? yxRK(cur) : null;
-      const rows = L.map(r => yxRowHTML(r, r === cur)).join('') || emptyHTML(yxEmpty(bid));
-      const shut = boardOpen() ? '' : `<p class="note warn">${hhmm(Q_HOURS[0])}–${hhmm(Q_HOURS[1])} 開榜：現在可以看，接狀、交狀要等開了。</p>`;
-      return { title: `遠行榜<small>${esc(B.n)}・每天清晨換、最多 ${YX.per} 張・同時接 ${YX.max} 張</small>`, cls: 'wide yxp',
-        body: `${shut}<div class="qb"><div class="list">${rows}</div><div class="detail">${k ? yxDetHTML(bid, k) : '<p class="note">榜上空著。</p>'}</div></div>` };
-    },
-    key(code) { const L = yxRows(bid), n = code === 'ArrowDown' || code === 'KeyS' ? 1 : code === 'ArrowUp' || code === 'KeyW' ? -1 : 0; if (!n || !L.length) return false;
-      const i = Math.max(0, L.findIndex(r => String(yxRK(r)) === String(this.yx))); this.yx = yxRK(L[clamp(i + n, 0, L.length - 1)]); renderPanel(); return true; },
-    on: {} };
-  yxOn(pn, bid); openPanel(pn);
-}
-// 灰窯、渡陰關的委託榜：清單下面多一欄「遠行」，選了遠行的那一張，右邊換成遠行狀的細節
-{ const BP0 = boardPanel; boardPanel = function () {
-  BP0.apply(this, arguments); const bid = YX_QB[hereTown()], pn = PANEL; if (!bid || !pn || pn.yxWrap) return;
-  pn.yxWrap = 1; pn.yx = null; yxS().seen[bid] = yxS().d; yxDaily(); yxMark();
-  const r0 = pn.render, s0 = pn.on.sel;
-  pn.render = function () {
-    const o = r0.call(this), L = yxRows(bid);
-    const rows = `<div class="yxh">遠行・地城的委託（同時接 ${YX.max} 張）</div>` + (L.map(r => yxRowHTML(r, String(yxRK(r)) === String(this.yx))).join('') || emptyHTML(yxEmpty(bid)));
-    if (this.yx != null) o.body = o.body.replace(/class="it sel/g, 'class="it');
-    o.body = o.body.replace('</div><div class="detail">', rows + '</div><div class="detail">');
-    if (this.yx != null) o.body = o.body.replace(/<div class="detail">[\s\S]*<\/div><\/div>$/, `<div class="detail">${yxDetHTML(bid, this.yx)}</div></div>`);
-    o.cls = (o.cls || '') + ' yxp';
-    return o;
-  };
-  pn.on.sel = function (id) { this.yx = null; return s0.call(this, id); };
-  const k0 = pn.key; pn.key = function (c) { const r = k0.call(this, c); if (r) { this.yx = null; renderPanel(); } return r; };
-  yxOn(pn, bid); renderPanel();
-}; }
+// 舊的入口（第 42 批的遠行榜）：開同一塊委託榜
+function yxPanel(bid) { boardPanel(bid); }

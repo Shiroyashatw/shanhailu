@@ -75,16 +75,15 @@ function questDueText(q) {
 // 舊版 questWhere：討伐寫出在哪裡打得到（QUEST_GEN.where），收集帶回灰窯鎮
 const questWhere = (q) => q.where || (q.kind === 'deliver' ? '送到' + townName(q.to) + '的榜' : q.kind === 'clear' ? '亂葬古窯' : q.kind === 'kill' ? QG.where[q.enemy] || '荒野' : '帶回' + townName(qTown(q)));   // q.where：動態地點的委託（dyn.js）、祭窟洞口
 const questHave = (q) => q.kind === 'collect' ? Math.min(q.need, countItem(q.item)) : q.kind === 'deliver' ? Math.min(1, countItem('parcel')) : q.prog;
-// 能不能在這裡交：討伐、收集回發榜的鎮；送貨到目的地的鎮
+// 能不能交：討伐、收集辦成了任何一塊委託榜都收（第 43 批 3A）；私人委託回發的鎮；送貨要站在目的地那塊榜的圖上（qboard.js qbTo、qbAt）
 function questReady(q) {
-  const here = hereTown();
-  if (q.kind === 'deliver') return q.status === 'active' && q.to === here && countItem('parcel') > 0;
-  return qTown(q) === here && (q.status === 'done' || (q.status === 'active' && q.kind === 'collect' && countItem(q.item) >= q.need));
+  if (q.kind === 'deliver') return q.status === 'active' && !!qbAt() && qbTo(q) === qbAt() && countItem('parcel') > 0;
+  return (!q.giver || qTown(q) === hereTown()) && (q.status === 'done' || (q.status === 'active' && q.kind === 'collect' && countItem(q.item) >= q.need));
 }
 const activeQuests = () => S.quests.filter(q => q.status === 'active' || q.status === 'done');
 // 這個鎮的榜：本地發的（私人委託不上）＋要送到這裡的
 const boardQuests = () => { const t = hereTown(); return S.quests.filter(q => q.status !== 'claimed' && !q.giver && (qTown(q) === t || (q.kind === 'deliver' && q.to === t && q.status === 'active'))); };
-const boardName = () => BLD[BIDX[Q_BOARD[hereTown()] || 'hy_board']].n;
+const boardName = () => '委託榜';
 const boardOpen = () => { const m = S.t % 1440; return m >= Q_HOURS[0] && m < Q_HOURS[1]; };
 const hhmm = (m) => String(m / 60 | 0).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
 
@@ -111,7 +110,7 @@ function questClaim(q, giver) {
   q.status = 'claimed'; P.gold += r; S.stats.bounties = (S.stats.bounties || 0) + 1;
   gainProf('yi', 4);
   log('交付委託「' + q.title + '」，得銀 ' + r + ' 兩' + (q.deposit ? '（含退還押金）' : ''), 'good');
-  favorAdd(FV.QUEST, 'quest');   // 舊版 quest.claimed → 地方好感 +1
+  if (q.giver) favorAdd(FV.QUEST, 'quest'); else qbRepAdd(q);   // 舊版 quest.claimed → 地方好感 +1；榜上的加發榜那個鎮的（qboard.js）
   if (q.kind === 'deliver' && typeof facRep === 'function') facRep('star', 2, '送貨');   // 天星聲望（V2-DC）
   if (q.id === 'b_refugee' && DEED.return_tag_kin) lawDeed('return_tag_kin', true);   // 替遺屬找回軍牌（舊版重善）
   UI.refresh();
@@ -148,7 +147,7 @@ KILL_HOOKS.push((e) => {
     if (q.status !== 'active' || q.site || (q.kind !== 'kill' && q.kind !== 'clear') || q.enemy !== (FOE[e.mon].base || e.mon)) continue;   // 精英也算本種
     if (q.dun && e.clear !== q.dun) continue;
     q.prog = Math.min(q.need, q.prog + 1);
-    if (q.prog >= q.need) { q.status = 'done'; q.due = null; log('委託「' + q.title + '」已達成，回' + townName(qTown(q)) + '交付。', 'good'); }
+    if (q.prog >= q.need) { q.status = 'done'; q.due = null; log('委託「' + q.title + '」已達成，' + (q.giver ? '回' + townName(qTown(q)) : '回任何一塊委託榜') + '交付。', 'good'); }
   }
 });
 

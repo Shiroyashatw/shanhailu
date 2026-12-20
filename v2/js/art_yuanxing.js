@@ -2,7 +2,7 @@
 /* 第 42 批 2B 遠行榜的畫（物件 7960–7979）：遠行榜（跟委託榜同一個樣子的木板，多一支斜靠的行杖、板角掛一雙草鞋）、
  * 「尋」的東西（上一隊留在地城某一層的木牌、行囊、信物）。規則在 yuanxing.js。畫法照 art.js（俯視、16×16、左上受光、外框 OUT、不畫屋頂）。 */
 Object.assign(O, { YX_BOARD: 7960, YX_CACHE: 7961 });
-ODEF[O.YX_BOARD] = { n: '遠行榜', b: true, s: false, l: 0, t: '' };
+ODEF[O.YX_BOARD] = { n: '委託榜', b: true, s: false, l: 0, t: '' };
 ODEF[O.YX_CACHE] = { n: '上一隊留下的東西', b: true, s: false, l: 0, t: '' };
 const YX_CACHE_V = { tag: 0, pack: 1, token: 2 };
 (function buildYxSprites() {

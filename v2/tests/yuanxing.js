@@ -1,4 +1,4 @@
-// 第 42 批 2B 遠行狀與遠行榜：每種樣板在每座合用的地城生成、辦成、交得了；每塊榜走得到、不擋路；換日換狀；同時 2 張；過期；存讀檔；
+// 第 42 批 2B 遠行狀與遠行榜（第 43 批 3A 起併進委託榜：同一個面板、手上的張數跟委託共用、畫面上叫「委託」）：每種樣板在每座合用的地城生成、辦成、交得了；每塊榜走得到、不擋路；換日換狀；同時 2 張；過期；存讀檔；
 // 每塊榜的每一種狀照單補齊買得齊；最後實走一段（真的按鍵：灰窯鎮衙的榜看、接，走到古窯窯口下去，撿回上一隊的記路牌，走回來交）。
 // 用法：node v2/tests/yuanxing.js [截圖資料夾]
 const { chromium } = require('playwright');
@@ -48,18 +48,18 @@ const nextStep = ([x, y, on]) => {
     }
     return out;
   });
-  for (const r of pos) ok(r.on && r.near && r.lost === 0 && r.door >= 3 && r.gate >= 3 && r.h === '看遠行狀', `榜 ${r.bid} 擺得不對 ` + JSON.stringify(r));
-  ok(pos.length === 8, '新的遠行榜不是 8 塊：' + pos.length);
+  for (const r of pos) ok(r.on && r.near && r.lost === 0 && r.door >= 3 && r.gate >= 3 && r.h === '看委託', `榜 ${r.bid} 擺得不對 ` + JSON.stringify(r));
+  ok(pos.length === 8, '地上新擺的榜不是 8 塊：' + pos.length);
 
   // 二、每塊榜的狀：最多 3 張、同一座不重複、只發這塊榜的地城、進不去的不發；榜上沒狀時說為什麼
   const gen = await ev(() => {
     const o = {}; for (const bid in YX_B) { const L = yxOffers(bid); o[bid] = { n: L.length, uniq: new Set(L.map(x => x.dun)).size === L.length, own: L.every(x => YX_B[bid].duns.includes(x.dun)), gated: L.some(x => YX_GATE[x.dun] && !yxGateOk(x.dun)),
       full: L.every(x => x.hrs > 0 && x.pay > 0 && x.days === Math.ceil(x.hrs / 24) + YX.slack && /託的/.test(yxWhy(x)) && yxGoal(x)) }; }
-    const B0 = YX_B.yx_qg.duns; YX_B.yx_qg.duns = ['hwxt']; S.yx.of.yx_qg = undefined; o.lock = yxOffers('yx_qg').length === 0 && /試煉塔要/.test(yxEmpty('yx_qg')); YX_B.yx_qg.duns = B0; S.yx.of.yx_qg = undefined;
+    const B0 = YX_B.yx_qg.duns; YX_B.yx_qg.duns = ['hwxt']; S.yx.of.yx_qg = undefined; o.lock = yxOffers('yx_qg').length === 0; YX_B.yx_qg.duns = B0; S.yx.of.yx_qg = undefined;
     return o;
   });
-  for (const bid in gen) if (bid !== 'lock') ok(gen[bid].n >= 1 && gen[bid].n <= 3 && gen[bid].uniq && gen[bid].own && !gen[bid].gated && gen[bid].full, `榜 ${bid} 的狀不對 ` + JSON.stringify(gen[bid]));
-  ok(gen.lock, '進不去的地城：榜上沒寫要什麼');
+  for (const bid in gen) if (bid !== 'lock') ok(gen[bid].n >= 1 && gen[bid].n <= 2 && gen[bid].uniq && gen[bid].own && !gen[bid].gated && gen[bid].full, `榜 ${bid} 的狀不對 ` + JSON.stringify(gen[bid]));
+  ok(gen.lock, '進不去的地城也發了');
 
   // 三、每種樣板在每座合用的地城：生成、辦成（全讀 TP_DUN 與背包）、在榜上交（得銀、人緣或聲望 +1、狀拿掉）
   const ENTER = { guyao: 'dunEnter()', tomb: 'tombEnter(1)', jiku: 'jkEnter()', rift: 'rkEnter()', bsxd: 'bsxdEnter(1)', bsxz: 'bsxzEnter()', dsxsd: 'sdEnter()', dsxsf: 'sfEnter()',
@@ -119,15 +119,15 @@ const nextStep = ([x, y, on]) => {
     const o = {}; gotoMap('zhenxi', YX_B.yx_zx.x, YX_B.yx_zx.y + 1);
     const a = yxOffers('yx_zx').map(x => x.k).join(); o.d0 = S.yx.d;
     S.t += 1440; dawn(); const b2 = yxOffers('yx_zx').map(x => x.k).join(); o.newDay = S.yx.d === o.d0 + 1 && a !== b2;
-    // 三張都接：第三張不給
-    const L = yxOffers('yx_zx'); while (L.length < 3) L.push(Object.assign({}, L[0], { k: 'yx_zx:x:' + L.length, dun: L[0].dun }));
-    for (const x of L) yxTake('yx_zx', x.k); o.two = yxAll().length === 2 && /手上已經有 2 張/.test(yxWhyNot('yx_zx', L[2]));
+    // 四張都接：手上的張數跟委託共用（鎮西 3 張），第四張不給
+    const L = yxOffers('yx_zx'); while (L.length < 4) L.push(Object.assign({}, L[0], { k: 'yx_zx:x:' + L.length, dun: L[0].dun }));
+    for (const x of L) yxTake('yx_zx', x.k); o.two = yxAll().length === 3 && /手上已滿 3／3/.test(yxWhyNot('yx_zx', L[3]));
     // 存讀檔
     const s = serialize(), n0 = yxAll().map(q => q.title).join(); loadState(s); o.load = yxAll().map(q => q.title).join() === n0 && !!S.yx && S.yx.d === yxDay();
     // 放棄
-    const g0 = P.gold, q1 = yxAll()[0]; yxDrop(q1); o.drop = yxAll().length === 1 && P.gold === g0;
+    const g0 = P.gold, q1 = yxAll()[0]; yxDrop(q1); o.drop = yxAll().length === 2 && P.gold === g0;
     // 過期
-    const q2 = yxAll()[0]; q2.due = day() - 1; dawn(); o.exp = yxAll().length === 0 && S.log.slice(-6).some(l => /逾期，已被撕榜/.test(l.t));
+    for (const q2 of yxAll()) q2.due = day() - 1; dawn(); o.exp = yxAll().length === 0 && S.log.slice(-6).some(l => /逾期，已被撕榜/.test(l.t));
     // 這一輪首領倒了：不發「清」
     const B0 = TP_DUN.guyao.boss; TP_DUN.guyao.boss = () => true; o.noQing = !yxKinds('guyao').includes('qing'); TP_DUN.guyao.boss = B0;
     // 舊存檔沒有 S.yx：照常
@@ -136,7 +136,7 @@ const nextStep = ([x, y, on]) => {
     window.LIVE_TEST = 1; lvSet({ on: 1 }); const d1 = S.yx.d; let n = 0; while (yxDay() === d1 && n++ < 2000) lvTick(); o.live = yxOffers('yx_zx') && S.yx.d === d1 + 1; lvSet({ on: 0 });
     return o;
   });
-  ok(life.newDay, '換日沒換狀'); ok(life.two, '同時接 2 張的上限不對'); ok(life.load, '存讀檔後狀不見了'); ok(life.drop, '放棄扣了錢或沒拿掉');
+  ok(life.newDay, '換日沒換狀'); ok(life.two, '手上的上限不對'); ok(life.load, '存讀檔後狀不見了'); ok(life.drop, '放棄扣了錢或沒拿掉');
   ok(life.exp, '過期沒撕'); ok(life.noQing, '首領倒了還發「清」'); ok(life.old, '舊存檔沒有遠行的欄位就壞了'); ok(life.live, '世界鐘開著換日沒換狀 ' + JSON.stringify(life));
 
   // 五、每塊榜的每一種狀：在那個鎮的鋪子照單補齊，買得齊（空背包、錢夠）
@@ -160,14 +160,14 @@ const nextStep = ([x, y, on]) => {
   });
   ok(!shop.length, '照單補齊買不齊：' + shop.join('；'));
 
-  // 六、灰窯鎮衙的委託榜多一欄「遠行」：選了遠行那一張，右邊換成遠行狀；接、交
+  // 六、灰窯鎮衙的委託榜上的地城委託：選了那一張，右邊是它的內容卡（路程、險度、行囊單）；接、交
   await fresh();
   const hy = await ev(() => {
     gotoMap('wild', GATE_X, TOWN[3] - 3); boardPanel(); const o = {};
-    o.col = /遠行・地城的委託/.test(panelEl.textContent) && panelEl.querySelectorAll('[data-act="yxsel"]').length > 0;
-    const k = panelEl.querySelector('[data-act="yxsel"]').dataset.arg; PANEL.on.yxsel.call(PANEL, k); renderPanel();
-    o.det = /行囊單/.test(panelEl.textContent) && /來回路程/.test(panelEl.textContent) && /險度/.test(panelEl.textContent) && panelEl.querySelectorAll('.kbc').length >= 3 && !!panelEl.querySelector('[data-act="yxtake"]');
-    PANEL.on.yxtake.call(PANEL); renderPanel(); o.took = yxAll().length === 1 && trkOn('q' + yxAll()[0].id);
+    o.col = panelEl.querySelectorAll('.qbr[data-arg^="yx_hy:"]').length > 0;
+    const k = panelEl.querySelector('.qbr[data-arg^="yx_hy:"]').dataset.arg; PANEL.sel = k; renderPanel();
+    o.det = /來回/.test(panelEl.textContent) && !!panelEl.querySelector('.qbsw') && panelEl.querySelectorAll('.kbc').length >= 3 && !!panelEl.querySelector('.qbc [data-act="take"]');
+    panelEl.querySelector('.qbc [data-act="take"]').click(); o.took = yxAll().length === 1 && trkOn('q' + yxAll()[0].id);
     o.hud = /委託/.test($('qhud').textContent) && $('qhud').textContent.includes(yxAll()[0].title);
     o.tip = TIPS.qh(String(yxAll()[0].id)).rows.some(r => r[0] === '險度');
     o.kb = kbDest().id === yxAll()[0].dun;
@@ -191,10 +191,10 @@ const nextStep = ([x, y, on]) => {
   ok(await walk(board), '走不到灰窯的委託榜');
   await p.waitForTimeout(150); const d1 = await ev((xy) => [xy[0] - P.x, xy[1] - P.y], board); await p.keyboard.press(KEY[d1.join(',')]);
   await p.waitForFunction(() => PANEL && /委託榜/.test(panelEl.querySelector('h2').textContent));
-  await p.click('#panel [data-act="yxsel"]');
-  await p.waitForSelector('#panel [data-act="yxtake"]');
+  await p.click('#panel .qbr[data-arg^="yx_hy:"]');
+  await p.waitForSelector('#panel .qbc [data-act="take"]');
   await p.screenshot({ path: `${SHOT}/board_hy.png` });
-  await p.click('#panel [data-act="yxtake"]');
+  await p.click('#panel .qbc [data-act="take"]');
   await p.waitForFunction(() => yxAll().length === 1);
   await p.screenshot({ path: `${SHOT}/board_took.png` });
   await p.keyboard.press('Escape');
@@ -222,21 +222,21 @@ const nextStep = ([x, y, on]) => {
   ok(await walk(board), '走不回榜');
   await p.waitForTimeout(150); const d3 = await ev((xy) => [xy[0] - P.x, xy[1] - P.y], board); await p.keyboard.press(KEY[d3.join(',')]);
   await p.waitForFunction(() => PANEL && /委託榜/.test(panelEl.querySelector('h2').textContent));
-  await p.click('#panel [data-act="yxsel"]');
-  await p.waitForSelector('#panel [data-act="yxclaim"]');
+  await p.click('#panel .qbr.rdy');
+  await p.waitForSelector('#panel .qbc [data-act="claim"]:not(.dim)');
   const g0 = await ev(() => P.gold);
-  await p.click('#panel [data-act="yxclaim"]');
+  await p.click('#panel .qbc [data-act="claim"]');
   await p.waitForFunction(() => yxAll().length === 0);
   await p.screenshot({ path: `${SHOT}/claimed.png` });
   const end = await ev((g0) => ({ gold: P.gold - g0, tag: countItem('yx_x_guyao'), log: S.log.slice(-6).map(l => l.t).join('｜') }), g0);
-  ok(end.gold > 0 && end.tag === 0 && /交了遠行狀/.test(end.log) && /頭一趟/.test(end.log), '交狀不對 ' + JSON.stringify(end));
+  ok(end.gold > 0 && end.tag === 0 && /交付委託/.test(end.log) && /頭一趟/.test(end.log), '交狀不對 ' + JSON.stringify(end));
   await p.keyboard.press('Escape');
 
-  // 八、鎮西城的遠行榜：撞上去開面板
+  // 八、鎮西城東門的委託榜：撞上去開面板
   await ev(() => { closePanel(); const B = YX_B.yx_zx; gotoMap('zhenxi', B.x, B.y + 2); S.t = Math.floor(S.t / 1440) * 1440 + 600; outBack(S.t); UI.refresh(); });
-  ok(await walk(await ev(() => [YX_B.yx_zx.x, YX_B.yx_zx.y])), '走不到鎮西的遠行榜');
+  ok(await walk(await ev(() => [YX_B.yx_zx.x, YX_B.yx_zx.y])), '走不到鎮西的委託榜');
   await p.waitForTimeout(150); const d4 = await ev(() => [YX_B.yx_zx.x - P.x, YX_B.yx_zx.y - P.y]); await p.keyboard.press(KEY[d4.join(',')]);
-  await p.waitForFunction(() => PANEL && /遠行榜/.test(panelEl.querySelector('h2').textContent));
+  await p.waitForFunction(() => PANEL && /委託榜・鎮西城/.test(panelEl.querySelector('h2').textContent));
   await p.screenshot({ path: `${SHOT}/board_zx.png` });
   await p.keyboard.press('Escape');
 
