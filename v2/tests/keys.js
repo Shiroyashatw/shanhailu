@@ -135,7 +135,7 @@ async function useItem(p, name, verb) {
   // 榜上沒有山豬就補一張（跟 genQuests 補的一模一樣）：榜單看亂數，新內容多抽幾次就換一組，這支要測的是鍵盤流程不是榜單的運氣
   await p.evaluate(() => { if (S.quests.some(q => q.kind === 'kill' && q.enemy === 'boar' && q.status === 'open')) return; const [, cnt, reward] = qPool().kill.find(k => k[0] === 'boar'); S.quests.push({ id: 'q' + (++S.uid), town: 'huiyao', kind: 'kill', fixed: false, prog: 0, status: 'open', enemy: 'boar', need: cnt, title: '獵殺' + qFoeName('boar') + ' ×' + cnt, reward, due: day() + QG.kill.days }); });
   await bumpObj(p, bd); ok(/委託榜/.test(await title(p)), '撞委託榜開面板');
-  const qi = await p.evaluate(() => { const r = Array.from(panelEl.querySelectorAll('.it[data-act="sel"]')).find(b => /山豬/.test(b.textContent)); return r ? r.dataset.arg : null; });
+  const qi = await p.evaluate(() => { const r = Array.from(panelEl.querySelectorAll('.it[data-act="sel"]')).find(b => /山豬/.test(b.textContent) && !/^bt:/.test(b.dataset.arg)); return r ? r.dataset.arg : null; });
   if (ok(qi !== null, '榜上有獵殺山豬')) { await p.click(`#panel .it[data-act="sel"][data-arg="${qi}"]`); await p.waitForTimeout(100); await shot(p, 'board'); await p.locator('#panel [data-act="take"]').first().click(); await p.waitForTimeout(150); }
   const quest = await p.evaluate(() => { const q = S.quests.find(q => q.status === 'active' && q.enemy === 'boar'); return q && q.id; });
   ok(!!quest, '揭了山豬的榜'); await shot(p, 'board_taken'); await p.keyboard.press('Escape'); await p.waitForTimeout(100);
@@ -216,7 +216,7 @@ async function useItem(p, name, verb) {
   for (let i = 0; i < 12 && !await p.evaluate(() => boardOpen()); i++) { await p.keyboard.press('KeyR'); await p.waitForTimeout(120); await idle(p); if (await title(p)) await p.keyboard.press('Escape'); }
   const g7 = (await state(p)).gold;
   await bumpObj(p, bd); ok(/委託榜/.test(await title(p)), '回鎮撞委託榜');
-  const qa = await p.evaluate(() => { const r = Array.from(panelEl.querySelectorAll('.it[data-act="sel"]')).find(b => /山豬/.test(b.textContent)); return r ? r.dataset.arg : null; });
+  const qa = await p.evaluate(() => { const r = Array.from(panelEl.querySelectorAll('.it[data-act="sel"]')).find(b => /山豬/.test(b.textContent) && !/^bt:/.test(b.dataset.arg)); return r ? r.dataset.arg : null; });
   if (qa !== null) { await p.click(`#panel .it[data-act="sel"][data-arg="${qa}"]`); await p.waitForTimeout(100); }
   await shot(p, 'turnin'); const tb = p.locator('#panel [data-act="turnin"], #panel [data-act="done"], #panel .opt', { hasText: /交/ });
   if (ok(await tb.count() > 0, '有交差的按鈕')) { await tb.first().click(); await p.waitForTimeout(200); }

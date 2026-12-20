@@ -69,7 +69,7 @@ const bread = (p) => p.evaluate(() => P.inv.filter(i => i.id === 'bread').reduce
   await walkTo(p, bd); const d = await p.evaluate((xy) => [xy[0] - P.x, xy[1] - P.y], bd); await p.keyboard.press(KEY[d.join(',')]); await p.waitForTimeout(200);
   ok(/委託榜/.test(await title(p)), '撞委託榜開面板');
   const q0 = await p.evaluate(() => S.quests.filter(q => q.status === 'active').length);
-  await p.click('#panel .it[data-act="sel"]'); await p.waitForTimeout(80); const take = p.locator('#panel [data-act="take"]');
+  await p.click('#panel .it[data-act="sel"]:not([data-arg^="bt:"])'); await p.waitForTimeout(80); const take = p.locator('#panel [data-act="take"]');
   if (await take.count()) { await take.first().click(); await p.waitForTimeout(100); ok(await p.evaluate(() => S.quests.filter(q => q.status === 'active').length) === q0 + 1, '揭榜後多一件進行中的委託'); }
   else ok(false, '委託榜第一列沒有揭榜鈕');
   await p.keyboard.press('Escape');

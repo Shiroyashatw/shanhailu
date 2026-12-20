@@ -38,7 +38,7 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     interactObj(81, 19);
     out.markAfter = OVAR[bk];
     ok(out.markBefore === 1 && out.markAfter === 0, '新委託的標記不對 ' + out.markBefore + '→' + out.markAfter);
-    ok([...panelEl.querySelectorAll('.qbr')].filter(r => !/^yx_/.test(r.dataset.arg)).length === 5 && panelEl.textContent.includes('灰髯狼 ×3') && panelEl.textContent.includes('古窯清理'), '榜的面板應列出 5 張（兩張懸賞＋三張每日）');
+    ok([...panelEl.querySelectorAll('.qbr')].filter(r => !/^(yx_|bt:)/.test(r.dataset.arg)).length === 5 && panelEl.textContent.includes('灰髯狼 ×3') && panelEl.textContent.includes('古窯清理'), '榜的面板應列出 5 張（兩張懸賞＋三張每日）');
 
     // 3. 接灰髯狼（從面板點），接之前殺的不算，接之後殺的算；打完回榜交付，議價 25 ×1.1
     const w0 = spawnFoe('wolf', P.x + 30, P.y); killEnt(w0, P);

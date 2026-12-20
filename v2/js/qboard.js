@@ -18,6 +18,14 @@ const qbAt = () => { const m = mapId(); return Object.keys(QB_BOARD).find(b => Q
 const qbOfTown = (t) => Object.keys(QB_BOARD).find(b => QB_BOARD[b].town === t) || null;
 const qbBoardOfQ = (q) => (QB_BOARD[q.bd] ? q.bd : qbOfTown(qTown(q)));
 const qbTo = (q) => (QB_BOARD[q.to] ? q.to : qbOfTown(q.to));
+// 辦成了指回哪塊榜：最近的一塊（哪一塊都收）。最近的就是發榜那塊（灰窯、渡陰）回 null，照 track.js 原本的指法（指到門口那塊榜）
+function qbNear(q) {
+  if (q.kind === 'deliver' || q.fq || q.town === 'poxiao') return null;
+  let best = null, bh = Infinity;
+  for (const b in QB_BOARD) { const B = QB_BOARD[b], r = B.m === mapId() ? { hours: 0 } : wmRoute(mapId(), B.m); if (r && r.hours < bh) { bh = r.hours; best = b; } }
+  if (!best || Q_BOARD[QB_BOARD[best].town] && QB_BOARD[best].town === qTown(q)) return null;
+  const B = QB_BOARD[best]; return { m: B.m, x: B.x, y: B.y, n: '委託榜（' + B.n + '）' };
+}
 
 /* ---------- 五種類型 ---------- */
 const QB_TYPE = { kill: '討伐', bounty: '懸賞', collect: '收購', deliver: '送貨', dun: '地城' };
@@ -172,9 +180,8 @@ function qbQRow(q, bid) {
 function qbRows(bid) {
   yxOffers(bid); qbGen(bid);
   const held = S.quests.filter(q => (q.status === 'active' || q.status === 'done') && !q.giver && !q.fq && q.town !== 'poxiao');
-  let L = [];
-  for (const fn of QB_ROWS) L = L.concat(fn(bid) || []);
-  L = L.concat(held.map(q => qbQRow(q, bid)), qbOpenQ(bid).map(q => qbQRow(q, bid)), yxOpen(bid).map(o => qbYxRow(o, null, bid)));
+  let L = held.map(q => qbQRow(q, bid)).concat(qbOpenQ(bid).map(q => qbQRow(q, bid)), yxOpen(bid).map(o => qbYxRow(o, null, bid)));
+  for (const fn of QB_ROWS) L = L.concat(fn(bid) || []);   // 第二波加的列（懸賞）排在委託後面；置頂、可交的照下面的排序往上
   return L.map((r, i) => [r, i]).sort((a, b) => (b[0].pin | 0) - (a[0].pin | 0) || (b[0].ready | 0) - (a[0].ready | 0) || (b[0].held | 0) - (a[0].held | 0) || a[1] - b[1]).map(x => x[0]);
 }
 

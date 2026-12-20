@@ -168,6 +168,7 @@ const nextStep = ([x, y]) => {   // 避開人的 BFS（照 yuanxing.js 測試）
   await fresh();
   const api = await ev(() => {
     const o = {}; let tracked = 0; QB_GEN.length = 0;   // 只看假的這一張（3B 的 qregion.js 也往青丘貼）
+    if (typeof btS === 'function') { btS(); S.bt = []; S.btx = { d: btDawnDay(), nx: Object.fromEntries(Object.keys(BT_POOL).map(r => [r, 1e9])), seq: 0 }; }   // 3C 的懸賞另外有測試：這裡只看假的那兩列
     qbGenAdd((bid, d) => (bid === 'yx_qq' ? [{ kind: 'kill', enemy: 'wolf', need: 2, title: '灰髯狼 ×2', reward: 50, due: d + 3, why: '狐市的人託的：狼叼走了羊。', hrs: 4, risk: 1, where: '青丘外' }] : []));
     qbRowAdd((bid) => [{ key: 'bt:1', type: 'bounty', ic: icoURL('bandit'), name: '黑鬚韓', risk: 2, due: '5 天', pay: '120 兩', why: '劫了三趟鹽車。',
       cells: [{ ic: 'pin', n: '最後出沒', t: '灰窯原・東北', tip: '走近了才看得到人。' }, { risk: 2, n: '險度', t: '凶險', tip: '' }], kb: { id: null, hours: 6 },
@@ -244,6 +245,10 @@ const nextStep = ([x, y]) => {   // 避開人的 BFS（照 yuanxing.js 測試）
     ok(await walk(B), '走不到 ' + bid); await p.waitForTimeout(120); await bump(B);
     await p.screenshot({ path: `${SHOT}/${f}.jpg` }); await p.keyboard.press('Escape');
   }
+  // 十、辦成了指回最近的一塊榜：人在青丘指青丘那塊；人在灰窯原（發榜的鎮）照舊指鎮衙門口那塊
+  { const g = await ev(() => { const q = { id: 'tq', town: 'huiyao', kind: 'kill', enemy: 'wolf', need: 1, prog: 1, title: '灰髯狼 ×1', reward: 10, due: day() + 9, status: 'done' }; S.quests.push(q);
+      qbAtB('yx_qq'); const a = trkQGo(q); gotoMap('wild', GATE_X, TOWN[3] + 1); const b = trkQGo(q); S.quests.pop(); return { a, b }; });
+    ok(g.a && g.a.m === 'qingqiu' && g.a.x === 0 + (await ev(() => QB_BOARD.yx_qq.x)) && g.b && g.b.b === 'hy_board', '辦成了沒指回最近的榜 ' + JSON.stringify(g)); }
   } catch (e) { fail.push('例外：' + e.message.split('\n')[0] + ' ' + JSON.stringify(await ev(() => ({ m: mapId(), x: P.x, y: P.y, panel: !!PANEL, log: S.log.slice(-4).map(l => l.t) })))); }
   console.log(errs.length ? 'ERRORS:\n' + errs.join('\n') : '');
   console.log(fail.length ? 'FAIL:\n' + fail.join('\n') : 'qboard OK');

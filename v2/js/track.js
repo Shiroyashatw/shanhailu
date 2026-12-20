@@ -16,7 +16,7 @@ function trkTop(out) {
   return out.filter((x, i) => i < 2 || trkOn(x.k)).slice(0, 3);
 }
 // 委託要指哪裡：做好了回去交（私人的找交代的人，榜上的回榜）；送貨、討伐、清剿去那裡（guide.js gdQuestGo）
-const trkQGo = (q) => (feelReady(q) ? (q.giver && DEF[q.giver] ? { who: q.giver } : { b: Q_BOARD[qTown(q)] || 'hy_board' }) : gdQuestGo(q));
+const trkQGo = (q) => (feelReady(q) ? (q.giver && DEF[q.giver] ? { who: q.giver } : (typeof qbNear === 'function' && qbNear(q)) || { b: Q_BOARD[qTown(q)] || 'hy_board' }) : gdQuestGo(q));
 
 // 心事（heart.js）要指哪裡：做好了回去找他、帶話找那個人、看一眼去那個地方；要東西、要打的不指（第 37 批 7F）
 const trkHGo = (k) => { const c = typeof htCur === 'function' && htCur(k); if (!c || !c.s) return null; const w = c.H.want;

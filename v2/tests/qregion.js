@@ -61,7 +61,7 @@ const nextStep = ([x, y]) => {   // 避開人的 BFS；走到旁邊一格就停�
       for (const bid in QB_BOARD) {
         S.quests = S.quests.filter(q => q.town !== 'qb');   // 每天從空的榜看（手上沒有接的）
         const rows = qbRows(bid), mine = S.quests.filter(q => q.town === 'qb' && q.bd === bid && q.status === 'open');
-        if (rows.filter(r => !r.held).length > QB_BOARD[bid].cap) bad.push(`${bid} 第 ${d} 天超過上限`);
+        if (rows.filter(r => !r.held && r.type !== 'bounty').length > QB_BOARD[bid].cap) bad.push(`${bid} 第 ${d} 天超過上限`);
         if (bid === 'yx_hy' || bid === 'yx_dy') { if (mine.length) bad.push(bid + ' 貼了第二波的'); continue; }
         const c = (k) => mine.filter(q => q.kind === k).length;
         if (!mine.length || c('kill') > 2 || c('collect') > 2 || c('deliver') > 1) bad.push(`${bid} 第 ${d} 天比例 ${c('kill')}/${c('collect')}/${c('deliver')}`);
