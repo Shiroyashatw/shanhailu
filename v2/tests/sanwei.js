@@ -173,7 +173,8 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     return { okk, map: mapId(), at: [P.x, P.y], region: regionName(P.x, P.y), npcs: S.ents.filter(e => e.k === 'npc').length, badge: S.sw3 && S.sw3.badge, inv: S.sw3 && S.sw3.inv, crack: OVAR[ck], raven: countItem('sw3_raven') }; });
   if (!(r2.okk && r2.map === 'sanwei' && r2.at[0] === 60 && /三青鳥巢/.test(r2.region) && r2.npcs >= 10 && r2.badge && r2.inv.join() === '2,2,2' && r2.crack === 1 && r2.raven === 1)) r.fail.push('讀檔後不在三危或狀態丟了 ' + JSON.stringify(r2));
   // 走回崑崙丘
-  const r3 = await p.evaluate(() => { const e = MAPS.sanwei.exits[0]; exitGo(e); return [mapId(), P.x, P.y, !!S.over]; });
+  const r3 = await p.evaluate(() => { const e = MAPS.sanwei.exits[0]; P.sat = 100; P.wounds = []; P.hp = maxHp();   // 前面打了一路：四道重傷、飽食剩一成七，六小時的路會餓倒（第 42 批的傷勢）；這裡只測走不走得回去
+    exitGo(e); return [mapId(), P.x, P.y, !!S.over]; });
   if (!(r3[0] === 'kunlun' && r3[2] <= 2)) r.fail.push('回不了崑崙丘 ' + r3);
   console.log(JSON.stringify(r.out));
   console.log('ERRS', JSON.stringify(errs.slice(0, 8)));

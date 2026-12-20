@@ -121,7 +121,7 @@ const nextStep = ([x, y]) => {   // 避開人的 BFS；走到旁邊一格就停�
     btGo('wild'); bb.due = day();
     S.t = day() * 1440 + 360 - 2; passTime(4, {}); o.gone = bb.st === 3 && ((S.maps.guandao || {}).ents || []).every(e => e.bt !== bb.id);
     o.rumor = S.npc.heard.some(h => h.kind === 'bt' && h.text.includes(bb.name));
-    const txt = new Set(); for (let i = 0; i < 12; i++) { const x = btNew('bs', day()); btEnd(x, day()); txt.add(S.npc.heard[S.npc.heard.length - 1].text.replace(x.name, '')); } o.two = txt.size === 2;
+    const txt = new Set(); for (let i = 0; i < 12; i++) { const x = btNew('bs', day()); x.trk = 1; btEnd(x, day()); txt.add(S.npc.heard[S.npc.heard.length - 1].text.replace(x.name, '')); } o.two = txt.size === 2;
     // 打倒了、撤榜之後 3 天內照領
     const kb = btNew('xs', day(), 'xs_lang'); btDown(kb); kb.due = day(); S.t = day() * 1440 + 360 - 2; passTime(4, {});
     o.late = kb.st === 3 && btCan(kb) && qbRows('yx_hy').some(r => r.key === 'bt:' + kb.id && r.ready);

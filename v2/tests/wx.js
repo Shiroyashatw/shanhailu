@@ -168,7 +168,8 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     // 鴉巢：3 兩、三天
     facS().crow = 8; const yc = mkNpc(DEF.yc_crow); P.gold = 10; ycPanel(yc);
     const row = HEAD.rows().flat().find(x => x.act === 'yc_wx'); ok(row && /3 兩・未來 3 日/.test(row.extra), '鴉巢問天候的價錢不對：' + (row && row.extra));
-    HEAD.on.yc_wx.call(HEAD); ok(P.gold === 7 && (lastLog().match(/第 \d+ 日/g) || []).length === 3, '鴉巢沒說三天：' + lastLog()); headClose();
+    HEAD.on.yc_wx.call(HEAD); const ycL = S.log.slice(-3).map(l => l.t).find(t => /第 \d+ 日/.test(t)) || lastLog();   // 後面可能跟一句行程的結算（第 42 批），不一定是最後一句
+    ok(P.gold === 7 && (ycL.match(/第 \d+ 日/g) || []).length === 3, '鴉巢沒說三天：' + ycL); headClose();
     // 橫幅與眼下
     window.GUIDE_FORCE = true; wxS().said = ''; wxS().ban = ''; document.querySelectorAll('#facban .fb').forEach(e => e.remove());
     passTime(2, { safe: 1 }); ok([...document.querySelectorAll('#facban .fb')].some(e => /颶風明天要來/.test(e.textContent)), '颶風前兆沒有橫幅');

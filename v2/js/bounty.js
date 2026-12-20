@@ -162,15 +162,18 @@ function btNew(r, d, key) {
   return null;
 }
 function btEnd(b, d, other) {
-  const was = b.st; b.st = 3; b.end = d; b.trk = 0;
+  const was = b.st, trk = b.trk; b.st = 3; b.end = d; b.trk = 0;
   if (was !== 0) return;
   btEntsOff(b, false);
-  btRumor(other || wr('bt:end:' + b.id, d, 0) < .5 ? `聽說${b.name}被別處來的人收拾了，懸賞撤了。` : `聽說${b.name}跑出了${BT_RN[b.region]}，懸賞撤了。`, b);
+  btRumor(other || wr('bt:end:' + b.id, d, 0) < .5 ? `聽說${b.name}被別處來的人收拾了，懸賞撤了。` : `聽說${b.name}跑出了${BT_RN[b.region]}，懸賞撤了。`, b, trk);
 }
 const BT_RN = { xs: '西山', bs: '北山', ds: '東山', ns: '南山', kl: '崑崙', hn: '海內', hw: '海外' };
-function btRumor(text, b) {
-  if (S.npc && S.npc.heard) { S.npc.heard.push({ d: day(), kind: 'bt', text }); if (S.npc.heard.length > 30) S.npc.heard.shift(); }
-  if (b && (b.region === btRegion(mapId()) || countItem(b.tok))) log(text, 'sys');
+function btRumor(text, b, trk) {
+  const mine = !b || trk || countItem(b.tok);   // 自己追蹤的、身上有信物的、自己領賞的
+  if (!mine && b.region !== btRegion(mapId())) return;   // 別區撤榜的不記
+  if (S.npc && S.npc.heard) { const H = S.npc.heard, old = H.filter(h => h.kind === 'bt'); if (old.length >= 2) H.splice(H.indexOf(old[0]), 1);   // 懸賞的傳聞最多留兩則：每兩三天撤一張，不然會把聽來的傳聞（只留 30 則）洗掉
+    H.push({ d: day(), kind: 'bt', text }); if (H.length > 30) H.shift(); }
+  if (b && mine) log(text, 'sys');   // 沒追蹤的撤榜不佔訊息列
 }
 if (typeof RUMOR_NAME === 'object') RUMOR_NAME.bt = '懸賞';
 function btDay(d) {
