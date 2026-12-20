@@ -20,6 +20,7 @@ const OUT = process.env.SHOTS_1A || '';
     await p.waitForFunction(() => typeof S !== 'undefined' && S && P && typeof lvFrame === 'function');
     await ev(() => {
       closePanel(); S.ents = S.ents.filter(e => e.k !== 'mon'); P.sat = 80; P.fat = 0; P.hp = maxHp();
+      SHL_TIME.weatherHere = () => 'clear';   // 天氣釘成晴：抽到下雨會被「淋雨」的提醒停住，跟這支要量的無關
       window.LVQ = { beats: [], dawn: 0 }; lvBeatAdd(function lvqBeat() { LVQ.beats.push(performance.now()); });
       if (!window.LVQ_D) { window.LVQ_D = 1; const d0 = dawn; dawn = function () { LVQ.dawn++; return d0.apply(this, arguments); }; }
     });
@@ -217,6 +218,17 @@ const OUT = process.env.SHOTS_1A || '';
   ok(await ev(() => LV.on === 0 && /打開世界鐘/.test(panelEl.textContent)), '說明頁關不掉');
   await p.locator('#panel .opt', { hasText: '打開世界鐘' }).first().click();
   await p.keyboard.press('Escape');
+
+  // 玩家那邊（不是自動化）：預設關，資訊列沒有小標，站著時間不走；說明頁打開後才走，重開還記得
+  { const q = await b.newPage({ viewport: { width: 1280, height: 800 } });
+    await q.addInitScript(() => { window.NO_TUT = 1; Object.defineProperty(navigator, 'webdriver', { get: () => false }); });
+    await q.goto(url); await q.waitForFunction(() => typeof S !== 'undefined' && S && typeof lvLive === 'function');
+    await q.evaluate(() => { try { localStorage.removeItem(LV_KEY); } catch (e) { /* 沒有就算了 */ } }); await q.reload(); await q.waitForFunction(() => typeof S !== 'undefined' && S && typeof lvLive === 'function');
+    await q.keyboard.press('Escape'); const t0 = await q.evaluate(() => { closePanel(); return S.t; }); await q.mouse.move(600, 400); await q.waitForTimeout(2600);
+    out.real = await q.evaluate((t0) => ({ on: LV.on, live: lvLive(), dt: S.t - t0, seg: !!document.querySelector('#lvseg') }), t0);
+    ok(out.real.on === 0 && !out.real.live && out.real.dt === 0 && !out.real.seg, '玩家那邊預設不是關著 ' + JSON.stringify(out.real));
+    await q.evaluate(() => lvSet({ on: 1 })); await q.reload(); await q.waitForFunction(() => typeof S !== 'undefined' && S && typeof lvLive === 'function');
+    ok(await q.evaluate(() => LV.on === 1 && lvLive()), '玩家自己打開後重開沒記得'); await q.evaluate(() => localStorage.removeItem(LV_KEY)); await q.close(); }
 
   console.log(JSON.stringify(out));
   console.log('ERRS', JSON.stringify(errs.slice(0, 8)));

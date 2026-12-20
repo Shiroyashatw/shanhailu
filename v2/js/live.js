@@ -4,23 +4,25 @@
  * 畫面那一圈（input.js frame）每格叫 lvFrame(now)；玩家自己推了時間（S.t 變了）或按了鍵、點了滑鼠，就從那一刻重新數一拍。
  * 自己停（lvWhy 回原因）：面板、對話、跑條、瞄準…（不標）；對峙、教學、歇著、暫停；快出事之前（擅闖、餓、累、凍、病、流血、紅霧、上場、比武、點卯、掉血）訊息列說一句。
  * 別項接：lvHoldAdd(fn)：fn() 回 '' 或「小標」或「小標：訊息列的一句」；lvBeatAdd(fn)：每一拍走完叫一次。設定記在 localStorage（不進存檔）。
- * 測試：自動化瀏覽器（navigator.webdriver）底下預設關，window.LIVE_TEST = 1 才開；lvTick() 直接走一拍。介面寫在 docs/specs/batch41/api_1A.md。 */
+ * 預設關（製作人 12/20：先只留畫面的動態）：玩家在說明（H）「時間」頁自己打開才走，選過的記在 localStorage。
+ * 測試：自動化瀏覽器（navigator.webdriver）底下 window.LIVE_TEST = 1 才走（沒選過就當開著）；lvTick() 直接走一拍。介面寫在 docs/specs/batch41/api_1A.md。 */
 const LV_KEY = 'shl-live';
 const LV_IV = [2000, 1000, 500];   // 慢、中、快：一拍幾毫秒
 const LV_SPN = ['慢', '中', '快'];
 const LV_IDLE = 120000;            // 兩分鐘沒碰鍵盤滑鼠：歇著
 const LV_QUIET = ['面板', '對話', '跑條', '瞄準', '動作', '切走', '開局'];   // 這些停的時候小標不寫字
-const LV = { on: 1, sp: 1, told: 0 };
-try { const v = JSON.parse(localStorage.getItem(LV_KEY)); if (v) { LV.on = v.on ? 1 : 0; LV.sp = [0, 1, 2].includes(v.sp) ? v.sp : 1; LV.told = v.told ? 1 : 0; } } catch (e) { /* 私密視窗或內容壞了：照預設 */ }
+const LV = { on: 0, sp: 1, told: 0, set: 0 };   // 預設關（製作人：先留畫面的動態）；set＝玩家自己開關過，才照存的
+try { const v = JSON.parse(localStorage.getItem(LV_KEY)); if (v) { LV.set = v.set ? 1 : 0; LV.on = v.set && v.on ? 1 : 0; LV.sp = [0, 1, 2].includes(v.sp) ? v.sp : 1; LV.told = v.told ? 1 : 0; } } catch (e) { /* 私密視窗或內容壞了：照預設 */ }
 const lvSave = () => { try { localStorage.setItem(LV_KEY, JSON.stringify(LV)); } catch (e) { /* 存不了就只在這次有效 */ } };
 let LV_PAUSE = 0, LV_LAST = 0, LV_IN = 0, LV_T = -1, LV_WHY = '', LV_WT = -1e9, LV_SAID = '', LV_HURT = 0, LV_BADGE = '';
 const LV_HOLDS = [], LV_BEATS = [], LV_MS = { n: 0, sum: 0, max: 0 };
+if (!LV.set && navigator.webdriver) LV.on = 1;   // 自動化底下沒選過就當開著：測試設了 LIVE_TEST 就走，不用每支先開
 const lvLive = () => !!LV.on && (!navigator.webdriver || !!window.LIVE_TEST);
 const lvSlide = () => Math.min(700, LV_IV[LV.sp] * 0.5);   // 世界鐘那一拍裡人挪一格的補間（平常 120 毫秒）
 
 function lvHoldAdd(fn) { LV_HOLDS.push(fn); }
 function lvBeatAdd(fn) { LV_BEATS.push(fn); }
-function lvSet(o) { if ('on' in o) LV.on = o.on ? 1 : 0; if ('sp' in o && [0, 1, 2].includes(+o.sp)) LV.sp = +o.sp; lvSave(); LV_WT = -1e9; lvBadge(); }
+function lvSet(o) { if ('on' in o) { LV.on = o.on ? 1 : 0; LV.set = 1; } if ('sp' in o && [0, 1, 2].includes(+o.sp)) LV.sp = +o.sp; lvSave(); LV_WT = -1e9; lvBadge(); }
 function lvPause(b) { LV_PAUSE = b === undefined ? !LV_PAUSE : !!b; LV_WT = -1e9; lvBadge(); }
 function lvOn() { return lvLive() && !lvWhy(); }
 
