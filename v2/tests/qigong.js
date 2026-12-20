@@ -178,7 +178,7 @@ const SHOT = process.argv[2];
     const qh = objHint(K(104, 42)); ok(qh && qh.act === '搭渡船' && !qh.off, '奇肱碼頭的船撞上去不是搭渡船 ' + JSON.stringify(qh));
     window.FERRY_FORCE = 'calm'; ok(ferryGo('qg', 'he') && mapId() === 'heishui' && P.x === 104 && P.y === 40, '搭不回黑水東渡');
     at(7); P.sat = 100; P.hp = maxHp(); P.cold = 0;   // 一趟船 18 小時、飽食掉六成：回程前照玩家會做的先吃飽（不吃會在船上餓倒）
-    out.back = ferryNo('he', 'qg'); ok(ferryGo('he', 'qg') && mapId() === 'qigong', '搭不回奇肱 ' + out.back + '/' + hour() + '/' + P.gold + '/' + S.over);
+    out.back = ferryNo('he', 'qg'); ok(ferryGo('he', 'qg') && mapId() === 'qigong', '搭不回奇肱 ' + out.back + '/' + hour() + '/' + P.gold + '/' + JSON.stringify(S.over) + JSON.stringify({ w: P.wounds, sick: P.sick && P.sick.cur, mh: maxHp() }) + S.log.slice(-5).map(l => l.t).join('／'));
     window.FERRY_FORCE = null; peace(); go(91, 33); save();
     return { fail, out };
   });
