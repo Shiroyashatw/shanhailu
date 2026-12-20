@@ -130,7 +130,7 @@ function qbYxRow(o, q, bid) {
   const env = [D.dark ? '暗' : '', D.cold ? '冷' : '', D.poison ? '有毒' : '', D.fog ? '有霧' : ''].filter(Boolean).join('、');
   return { key: held ? String(q.id) : o.k, type: 'dun', sub: YX_KN[o.kind], ic: yxIcon(o), name: qbYxName(o), risk: qbRisk(o.dun), due, pay: `${o.pay} 兩`, held, ready,
     why: qbWhy(yxWhy(o)), whyTip: yxWhy(o),
-    cells: [{ ic: 'pin', n: '去哪', t: qbCut(D.n, 6), tip: `${D.n}（${yxMapN(o.dun)}）・${D.floors} 層${env ? '・' + env : ''}\n${yxGoal(o)}` },
+    cells: [{ ic: 'pin', n: '去哪', t: qbCut(D.n, 12), tip: `${D.n}（${yxMapN(o.dun)}）・${D.floors} 層${env ? '・' + env : ''}\n${yxGoal(o)}` },
       { ic: 'road', n: '路程', t: `來回 ${o.hrs} 時`, tip: `來回約 ${o.hrs} 小時（不算在裡面的時候）` },
       { risk: qbRisk(o.dun), n: '險度', t: TP_RISK_N[qbRisk(o.dun)], tip: QB_RISK_TIP },
       { ic: 'due', n: '期限', t: due, tip: held ? `第 ${q.due} 日前交。過期撕榜。` : `接下後 ${o.days} 天內辦成、交付。過期撕榜。` },
@@ -152,7 +152,7 @@ function qbQRow(q, bid) {
   const where = dun ? TP_DUN[dun].n : q.kind === 'deliver' ? QB_BOARD[qbTo(q)].n : q.kind === 'collect' && !q.where ? '' : questWhere(q);
   const dueTip = q.fixed && !q.giver ? (q.status === 'open' ? `接下後 ${longDays(q)} 天內交付，逾期撕榜。` : '逾期撕榜。') : q.kind === 'deliver' ? '逾期押金沒收。' : '逾期撕榜。';
   const cells = [];
-  if (where) cells.push({ ic: 'pin', n: '去哪', t: qbCut(where, 7), tip: where });
+  if (where) cells.push({ ic: 'pin', n: '去哪', t: qbCut(where, 12), tip: where });
   if (hrs) cells.push({ ic: 'road', n: '路程', t: `來回 ${hrs} 時`, tip: `來回約 ${hrs} 小時` });
   if (risk != null) cells.push({ risk, n: '險度', t: TP_RISK_N[risk], tip: QB_RISK_TIP });
   cells.push({ ic: 'due', n: '期限', t: due, tip: (q.due ? `第 ${q.due} 日前。` : '') + dueTip });
@@ -187,7 +187,7 @@ function qbRowHTML(r, sel) {
 }
 const qbBtnHTML = (b, cls) => (b ? `<button class="opt ${cls}${b.dis ? ' dim' : ''}" type="button" data-act="${b.act}" aria-disabled="${!!b.dis}"${qbTip(b.label, b.tip)}><span>${b.label}</span></button>` : '');
 function qbCardHTML(r) {
-  const cells = r.cells.map(c => `<span class="qbcl"${qbTip(c.n, c.tip)}>${c.risk != null ? `<i class="qbsw" style="background:${YX_RC[c.risk]}"></i>` : `<img src="${qbIco(c.ic)}" alt="${c.n}">`}<b>${c.t}</b>${c.rep ? `<img class="rp" src="${c.rep}" alt="">` : ''}</span>`).join('');
+  const cells = r.cells.map(c => `<span class="qbcl${String(c.t).length > 7 ? ' w' : ''}"${qbTip(c.n, c.tip)}>${c.risk != null ? `<i class="qbsw" style="background:${YX_RC[c.risk]}"></i>` : `<img src="${qbIco(c.ic)}" alt="${c.n}">`}<b>${c.t}</b>${c.rep ? `<img class="rp" src="${c.rep}" alt="">` : ''}</span>`).join('');
   return `<div class="dt-h"><img src="${r.ic}" alt=""><b>${esc(r.name)}</b><small>${QB_TYPE[r.type]}${r.sub ? '・' + r.sub : ''}</small></div>`
     + (r.why ? `<p class="say"${r.whyTip ? qbTip('由來', r.whyTip) : ''}>${esc(r.why)}</p>` : '')
     + `<div class="qbcells">${cells}</div>${r.kb ? yxKbHTML(r.kb.id, r.kb.hours) : ''}<div class="acts">${qbBtnHTML(r.btn, 'main')}${qbBtnHTML(r.drop, 'danger')}</div>`;
@@ -249,6 +249,7 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 .qbc .say { margin: 2px 0; font: 14px var(--f-story); color: var(--paper); }
 .qbcells { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin: 4px 0; }
 .qbcl { display: flex; align-items: center; gap: 6px; min-width: 0; padding: 2px 6px; background: #111c22; border: 1px solid #2a3d47; font-size: 13px; white-space: nowrap; overflow: hidden; cursor: help; }
+.qbcl.w { grid-column: span 2; }   /* 字長的那格佔一整排，不截字 */
 .qbcl img { width: 24px; height: 24px; image-rendering: pixelated; flex: none; } .qbcl img.rp { width: 18px; height: 18px; margin-left: auto; }
 .qbcl b { font-weight: 500; overflow: hidden; text-overflow: ellipsis; }
 .qbsw { flex: none; width: 16px; height: 16px; margin: 4px; box-shadow: 0 0 0 1px #000; }
