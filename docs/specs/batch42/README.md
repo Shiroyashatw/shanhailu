@@ -78,6 +78,8 @@
 
 第一波三項互不相依（各管各的狀態）；彼此要用到的只有下面這幾個名字，先照這個寫、對方還沒合併就用 `typeof 名字 === 'function'` 擋著：
 
+（第一波已經合併：2A 的介面以 `api_2A.md` 為準——「只有這裡才有的東西」是 `only`、現在第幾層是 `f()`。）
+
 - 2A：`tpOn()` 在不在外；`tpCur()` 這一趟（沒有＝null）；`tpHaul()` → `[{ it 背包裡那一筆, n 這一趟到手的份數 }]`；`tpHaulVal()` 兩；`tpDun()` → `{ id, f 第幾層（1 起）, def }` 或 null；`TP_DUN[id]`；`tpRisk(id)` → 0／1／2；`tpEndAdd(fn(trip))`。
 - 2C：`wnAdd(種類, 輕重, 誰打的)`、`wnList()`、`wnBad()` 有沒有重傷、`wnHeal(怎麼治)`。
 - 2E：`kbLeft()`、`kbNeed({ id 地城, hours 來回路程 })`。

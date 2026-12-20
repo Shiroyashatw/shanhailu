@@ -45,7 +45,7 @@ const fs = require('fs');
     ok(row(N, 'fire').off, '當天來回還要生火');
     N = kbNeed({ id: 'kbw', hours: 30 }); ok(row(N, 'light').off && row(N, 'anti').off && row(N, 'fire').need === 1, '不暗沒毒的地城不對');
     tpRisk = () => 2; ok(row(kbNeed({ id: 'kbt', hours: 6 }), 'med').need === 3, '凶險沒帶 3 份藥'); tpRisk = R0;
-    window.wnBad = () => true;
+    P.wounds = [{ k: 'cut', s: 2, t: S.t, by: '', b: 1 }];   // 一處包紮過的重傷（wound.js 的 wnBad 看它）
     // 出鎮那一問多兩句：暗的地城沒有光、身上有重傷
     kbDestAdd(() => window.KB_T_DEST || null);
     window.KB_T_DEST = { id: 'kbt', hours: 6, n: '試窯' };
@@ -54,7 +54,7 @@ const fs = require('fs');
     ok(/試窯是暗的，身上沒有光/.test(m) && /重傷/.test(m), '出鎮那一問沒多兩句 ' + m);
     ok(!/暗的/.test(feelRisk(8, true)), '露宿那一問也加了');
     addItem('tinder', 1); ok(!/暗的/.test(feelRisk(12, false)), '有火把材料還說沒光');
-    delete window.wnBad;
+    P.wounds = [];
     // 照單補齊：天星分號（賣乾餅、柴、火折子、油、提燈）
     const q = S.ents.find(e => e.def === 'np_qian'); P.x = q.x; P.y = q.y + 1;
     P.inv = []; P.gold = 500; const g0 = P.gold;

@@ -77,20 +77,20 @@ function unequip(slot) { const it = slotIt(slot); if (!it) return; P.eq[slot] = 
 function fixEq() { for (const s of EQ_SLOTS) if (P.eq[s] && eqCount(P.eq[s], slotIt(s)) > invCount(slotIt(s))) P.eq[s] = null; }   // 那一件離手後清掉對應的格
 
 /* ---------- 生命、負重（舊版 maxHp、carryCap、totalWt、loadBand） ---------- */
-function maxHp() { return sickHp(curseHp(Math.max(10, 50 + attrVal('ti') * 3 + affixSum('hp') - (P.corrupt || 0)))); }   // 借命咒、咒噬・重（magic.js）；重症（sick.js）；侵蝕每點 −1（mist.js）
+function maxHp() { return wnHp(sickHp(curseHp(Math.max(10, 50 + attrVal('ti') * 3 + affixSum('hp') - (P.corrupt || 0))))); }   // 借命咒、咒噬・重（magic.js）；重症（sick.js）；侵蝕每點 −1（mist.js）
 function carryNow() {
   let w = P.inv.reduce((s, it) => s + (ITEMS[it.id].w || 0) * it.n, 0);
   if (perk('qing', 25)) for (const s of EQ_SLOTS) { const I = eqItem(s); if (I && I.ac === 'light') w -= I.w / 2; }
   return w;
 }
-function carryCap() { return Math.round((40 + attrVal('ti') * 4) * (1 + profLv('fuz') * 0.005)) + ((eqItem('belt') || {}).cap || 0); }
+function carryCap() { return Math.round((Math.round((40 + attrVal('ti') * 4) * (1 + profLv('fuz') * 0.005)) + ((eqItem('belt') || {}).cap || 0)) * wnFx().carry); }   // 筋骨傷（wound.js）
 function loadTier() { const r = carryNow() / carryCap(); return r <= 0.4 ? 0 : r <= 0.75 ? 1 : r <= 1 ? 2 : 3; }   // 0 輕快 1 平常 2 沉重 3 蹣跚
 const LOAD_NAME = SHL_DATA.TIME.PACE_NAMES;
 function loadMult(t) { return [1, perk('fuz', 25) ? 0.91 : 0.82, perk('fuz', 50) ? 0.7 : 0.6, 0.4][t]; }
 const LOAD_FAT = [1, 1.2, 1.5, 2];
 // 每走一步花的分鐘（V2-PH）：基本 1 分，腳程倍率小於 1 時多花；累在 P.pace，滿 2 分鐘（一刻）才回 2、4…，不滿回 0（半步：game.js halfStep）
 function stepMins() {
-  const m = loadMult(loadTier()) * (P.fat >= 80 ? 0.85 : 1) * wxPace() * sickFx().pace;
+  const m = loadMult(loadTier()) * (P.fat >= 80 ? 0.85 : 1) * wxPace() * sickFx().pace * wnFx().pace;
   P.pace = (P.pace || 0) + 1 / m; let n = 0;
   while (P.pace >= 2) { P.pace -= 2; n += 2; }
   return n;
@@ -110,13 +110,13 @@ function stageOf(stat, v) {
 // 每小時的飽食消耗、疲累累積的倍率（身體結算與狀態說明 stip.js 共用）。sickFx：病的影響（sick.js）；cf：這一刻的寒意影響
 const SAT_H = { wake: 3.5, sleep: 0.625 };   // V2-RE：一天（醒 16、睡 8）約 61，乾餅一個加一頓像樣的飯
 const satRate = (o) => (o.food !== undefined ? o.food : o.sleep ? SAT_H.sleep : SAT_H.wake) * SHL_DATA.SEASON.FOOD_MULT[SHL_TIME.seasonOf(S.t)] * sickFx().foodMult;
-const fatMult = (cf) => clamp(1 - (attrVal('xin') - 10) * 0.02, 0.6, 1.3) * (1 - affixSum('fatred') / 100) * LOAD_FAT[loadTier()] * (cf.fatMult || 1) * curseFat() * sickFx().fatMult;
+const fatMult = (cf) => clamp(1 - (attrVal('xin') - 10) * 0.02, 0.6, 1.3) * (1 - affixSum('fatred') / 100) * LOAD_FAT[loadTier()] * (cf.fatMult || 1) * curseFat() * sickFx().fatMult * wnFx().fatMult;
 function tickBody(o) {
   const sf = sickFx(), cf = coldTick();
   P.sat = clamp(P.sat - satRate(o) * STEP_H, 0, 100);
   const df = o.fat !== undefined ? o.fat : 2;   // 舊版：只有累積（正值）乘心志、負重、寒意的倍率，回復量不乘
   if (!o.sleep) P.fat = clamp(P.fat + (df > 0 ? df * fatMult(cf) : df) * STEP_H, 0, 100);
-  if (!o.sleep && P.sat >= 30 && !cf.noRegen && !sf.noRegen) P.hp = Math.min(maxHp(), P.hp + STEP_H);
+  if (!o.sleep && P.sat >= 30 && !cf.noRegen && !sf.noRegen && !wnFx().noRegen) P.hp = Math.min(maxHp(), P.hp + STEP_H);
   const dr = [P.sat <= 0 ? STARVE_H : 0, P.fat >= 100 ? 2 : 0, cf.drain || 0], drain = Math.min(dr[0] + dr[1] + dr[2], 6) * STEP_H;
   if (!drain) return;
   P.hp -= drain;
@@ -144,7 +144,7 @@ function armorVal() {
   }
   return Math.round(a);
 }
-function hitChance() { return clamp(0.86 + profLv(weaponType()) * 0.0015 + (attrVal('shen') - 10) * 0.005 - (P.fat >= 80 ? 0.15 : 0) - (P.sat < 20 ? 0.05 : 0) + (coldFx().hit || 0) + curseHit() + sickFx().hit, 0.3, 0.98); }   // 寒顫 −10%、凍僵 −15%（coldFx 在 combat.js）
+function hitChance() { return clamp(0.86 + profLv(weaponType()) * 0.0015 + (attrVal('shen') - 10) * 0.005 - (P.fat >= 80 ? 0.15 : 0) - (P.sat < 20 ? 0.05 : 0) + (coldFx().hit || 0) + curseHit() + sickFx().hit + wnFx().hit, 0.3, 0.98); }   // 寒顫 −10%、凍僵 −15%（coldFx 在 combat.js）
 function dodgeChance() { return clamp(0.1 + profLv('shan') * 0.002 + (attrVal('shen') - 10) * 0.01, 0.02, 0.45); }
 // 受擊減傷（舊版 enemyAct）：護甲 ar 減 ar/(ar+30)，空手領悟「卸力」再 −15%
 function hurtMult() { const ar = armorVal(); return (1 - ar / (ar + 30)) * (!P.eq.main && perk('quan', 25) ? 0.85 : 1); }
