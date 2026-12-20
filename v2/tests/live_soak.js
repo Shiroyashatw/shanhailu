@@ -63,6 +63,7 @@ const MS_MAX = 8;
         else if (tag === '餓了') { P.sat = 80; R.meals++; }
         else if (tag === '累了') { P.fat = 0; R.sleeps++; }
         else if (tag === '太冷') P.cold = 0;
+        else if (tag === '淋雨') LV_ACK['淋雨'] = 1;   // 玩家按一下鍵、時間照走（軟的停）；以前沒解、整場雨世界不走，雨停後人還在幾小時前的位置
         else if (tag === '太熱') yzuS().heat = 0;
         else if (tag === '宵禁') P.room = S.t + 600;   // 住店拿憑條
         else if (tag === '流血' || tag === '中毒') P.bleed = P.poison = 0;
