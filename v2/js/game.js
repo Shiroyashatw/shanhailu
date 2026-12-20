@@ -274,11 +274,12 @@ function confiscate() {
   if (n) log(`差役沒收了你身上的 ${n} 件${qx ? '贓物與違禁品' : '贓物'}，鎖進了${BLD[BIDX[jailOf().b]].n}的證物箱。`, 'bad');
 }
 function revive() {
-  const o = S.over;
-  if (!(o && o.wanted && townHere()) && !onWild()) gotoMap('wild', TEMPLE_POS[0], TEMPLE_POS[1]);   // 在地城、腐骨沼、官道上倒下：抬回鎮上；在渡陰關身上有案就關在那裡
+  const o = S.over, at = typeof dxWake === 'function' ? dxWake(o) : null;   // 醒在哪、誰救的（daoxia.js：倒在哪一區就在那一區的鎮；身上有案回 null）
+  if (at) { if (mapId() !== at.m) gotoMap(at.m, at.x, at.y); }
+  else if (!(o && o.wanted && townHere()) && !onWild()) gotoMap('wild', TEMPLE_POS[0], TEMPLE_POS[1]);   // 在地城、腐骨沼、官道上倒下：抬回鎮上；在渡陰關身上有案就關在那裡
   S.over = null; const next8 = (Math.floor((S.t - 480) / 1440) + 1) * 1440 + 480;
   if (o && o.wanted) { P.hp = maxHp(); P.sat = Math.max(P.sat, 45); log(`你在${jailName()}裡醒來。`, 'sys'); return lawArrest({ by: `你倒下時身上還背著「${tierName()}」，差役把你抬進牢裡` }); }   // 身上有案：被抬進牢裡
-  const lost = Math.floor(P.gold / 2); P.gold -= lost; calmTown(); P.x = TEMPLE_POS[0]; P.y = TEMPLE_POS[1]; log(`你在${regionName(P.x, P.y)}醒來。${NPCS.find(d => d.priest).n}救了你，並「代為保管」了 ${lost} 兩銀子。`, 'sys');
+  const lost = Math.floor(P.gold / 2); P.gold -= lost; calmTown(); P.x = at ? at.x : TEMPLE_POS[0]; P.y = at ? at.y : TEMPLE_POS[1]; log(`你在${at ? at.w : regionName(P.x, P.y)}醒來。${at ? at.by : NPCS.find(d => d.priest).n}救了你，並「代為保管」了 ${lost} 兩銀子。`, 'sys');
   P.hp = maxHp(); P.sat = Math.max(P.sat, 45); P.bleed = P.poison = 0; P.shield = null; P._away = 1;
   while (S.t < next8) { S.t += 2; const es = S.ents; for (let j = 0; j < es.length; j++) { const e = es[j]; if (!e.dead) npcTurn(e); if (es[j] !== e) j--; } if (S.t % 1440 === 360) dawn(); }
   P._away = 0; for (const e of S.ents) if (e.k === 'mon' && !e.dead) { e.x = e.hx; e.y = e.hy; e.aw = e.ret = 0; e._path = null; }

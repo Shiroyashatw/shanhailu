@@ -38,5 +38,5 @@ ITEMS.bow.req = { shen: 10 };
 const FIGHT_WORDS = /^([-+]\d+|閃開|落空|被擋|擋下|防禦|蓄力|唸咒|瞄準|狂怒|破甲|打斷！|遊身|護身|定魄|失衡)$/;
 { const F0 = UI.float; UI.float = (x, y, text, color) => { F0(x, y, text, color); const f = FLOATS[FLOATS.length - 1]; if (f && f.text === text && FIGHT_WORDS.test(text)) { f.big = 1; f.dur = 1400; } }; }
 
-// 倒下醒來：說昏了多久（銀兩、地點 game.js revive 已經說了）
-{ const RV0 = revive; revive = function () { const t0 = S.t, w = S.over && S.over.wanted; RV0(); if (!w && S.t > t0) log(`你昏了 ${Math.round((S.t - t0) / 60)} 小時，身上的東西都還在。`, 'sys'); }; }
+// 倒下醒來：說昏了多久（銀兩、地點 game.js revive 已經說了；東西還在不在、行囊留在哪 daoxia.js 說）
+{ const RV0 = revive; revive = function () { const t0 = S.t, w = S.over && S.over.wanted; RV0(); if (!w && S.t > t0) log(`你昏了 ${Math.round((S.t - t0) / 60)} 小時。`, 'sys'); }; }
