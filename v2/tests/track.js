@@ -64,7 +64,7 @@ const SHOT = process.env.SHOT || '/tmp/v2bb'; fs.mkdirSync(SHOT, { recursive: tr
   chk(await ev(async () => {
     const fail = [], ok = (c, msg) => { if (!c) fail.push(msg); };
     S.quests.find(q => q.id === 'bbq').status = 'claimed'; gX().ev.bed = 1; gdTick(); UI.refresh();
-    ok(!('qbbq' in S.trk) && !('g1' in S.trk), '做完了勾沒清掉 ' + JSON.stringify(S.trk));
+    ok(!('qbbq' in S.trkq) && !('g1' in S.trkq), '做完了勾沒清掉 ' + JSON.stringify(S.trkq));
     ok((await marks()).a.length === 0, '做完了還在畫');
     return fail;
   }));
@@ -92,9 +92,9 @@ const SHOT = process.env.SHOT || '/tmp/v2bb'; fs.mkdirSync(SHOT, { recursive: tr
     const fail = [], ok = (c, msg) => { if (!c) fail.push(msg); };
     const [id, k] = BB_LOST, v = S.dyn.ev.find(x => x.id === id), e = dyEvEnt(v);
     // 點掉也記住：不會被再勾回去
-    trkSet(k, 0); UI.refresh(); ok(S.trk[k] === 0 && !wfAt().length, '點掉藥農那一列還在指');
+    trkSet(k, 0); UI.refresh(); ok(S.trkq[k] === 0 && !wfAt().length, '點掉藥農那一列還在指');
     trkSet(k, 1); P.x = 31; P.y = 57; e.x = 30; e.y = 57; dynTick(); UI.refresh();
-    ok(!S.dyn.ev.includes(v) && !(k in S.trk) && !gdNow().some(x => x.k === k), '帶到了那一列沒消失 ' + JSON.stringify(S.trk));
+    ok(!S.dyn.ev.includes(v) && !(k in S.trkq) && !gdNow().some(x => x.k === k), '帶到了那一列沒消失 ' + JSON.stringify(S.trkq));
     // 逃兵：押送時講南門與方位，眼下一列
     const d = dynEvent('deserter', [70, 58]), de = dyEvEnt(d); P.x = de.x; P.y = de.y + 1; if (!passable(P.x, P.y)) P.y = de.y - 1;
     UI.interact(de); HEAD.on.dv_seize.call(HEAD); const s2 = SAYS.map(s => s.el.textContent).join('|');
@@ -128,11 +128,22 @@ const SHOT = process.env.SHOT || '/tmp/v2bb'; fs.mkdirSync(SHOT, { recursive: tr
   // 8. 舊存檔：沒有 trk 欄位 → 讀得進來、都沒勾、沒箭頭；教學中的舊存檔照樣勾著
   chk(await ev(async () => {
     const fail = [], ok = (c, msg) => { if (!c) fail.push(msg); };
-    newGame(); closePanel(); delete S.trk; const s = JSON.stringify(S);
+    newGame(); closePanel(); delete S.trk; delete S.trkq; const s = JSON.stringify(S);
     ok(loadState(s), '舊存檔讀不進來'); UI.refresh();
     ok(!document.querySelector('.trk.on') && (await marks()).a.length === 0, '舊存檔有勾或箭頭');
-    window.NO_TUT = 0; newGame({ tut: 1 }); closePanel(); window.NO_TUT = 1; delete S.trk; ok(loadState(JSON.stringify(S)), '教學中的舊存檔讀不進來'); UI.refresh();
+    window.NO_TUT = 0; newGame({ tut: 1 }); closePanel(); window.NO_TUT = 1; delete S.trk; delete S.trkq; ok(loadState(JSON.stringify(S)), '教學中的舊存檔讀不進來'); UI.refresh();
     ok(trkOn('tut') && (await marks()).a.length === 1, '教學中的舊存檔沒勾著');
+    return fail;
+  }));
+
+  // 9. 勾不跟著圖走：換圖、追獸跡都不會把勾清掉；舊存檔存在 S.trk 的勾搬得過來
+  chk(await ev(() => {
+    const fail = [], ok = (c, msg) => { if (!c) fail.push(msg); };
+    newGame(); closePanel(); trkX().zz = 1;
+    gotoMap('guandao', 60, 40); ok(trkX().zz === 1, '換圖後勾沒了');
+    S.trk = { lair: 0, until: S.t + 180 }; ok(trkX().zz === 1 && S.trk.lair === 0, '追獸跡把勾蓋掉了');
+    gotoMap('wild', 100, 20); ok(trkX().zz === 1, '換回來勾沒了');
+    delete S.trkq; S.trk = { zz: 1 }; ok(trkX().zz === 1 && !S.trk, '舊存檔的勾沒搬過來');
     return fail;
   }));
 

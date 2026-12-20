@@ -7,7 +7,7 @@
 // 勾著的列：[{ go, url 小圖示 }]；畫面每一格都問，同一回合、勾沒變就只算一次
 let WF_C = null;
 function wfList() {
-  const k = [S, S.t, S.turn, TRK_V, JSON.stringify(S.trk || 0)];   // 事情了結時勾被清掉（track.js）也要重算
+  const k = [S, S.t, S.turn, TRK_V, JSON.stringify(S.trkq || 0)];   // 事情了結時勾被清掉（track.js）也要重算
   if (WF_C && k.every((v, i) => v === WF_C[0][i])) return WF_C[1];
   const L = gdNow().filter(x => x.go && trkOn(x.k)).map(x => ({ k: x.k, go: x.go, url: icoURL(x.ic || 'ui_quest') }));
   for (const q of activeQuests()) { const kq = 'q' + q.id, go = trkOn(kq) && !L.some(x => x.k === kq) && trkQGo(q); if (go) L.push({ k: kq, go, url: q.kind === 'collect' || q.kind === 'deliver' || SHL_DATA.ENEMIES[q.enemy] ? qIcon(q) : icoURL('ui_quest') }); }

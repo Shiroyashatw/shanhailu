@@ -1,9 +1,10 @@
 'use strict';
 /* V2-BB 追蹤：右邊「眼下」「委託」每一列前面一個勾；勾了才指路（wayfind.js 畫邊上的箭頭與小地圖的點，教學的箭頭在 tut.js），不勾不畫。
- * 列的鍵（存 S.trk = { 鍵: 1 勾／0 點掉 }，沒有＝沒勾）：q<委託 id>（眼下與委託同一件就同一個勾）、w／g／p／y／c 眼下的提醒、小目標、打算、消息、有人教的（guide.js、teach.js 給 k）、
+ * 列的鍵（存 S.trkq = { 鍵: 1 勾／0 點掉 }，沒有＝沒勾）：q<委託 id>（眼下與委託同一件就同一個勾）、w／g／p／y／c 眼下的提醒、小目標、打算、消息、有人教的（guide.js、teach.js 給 k）、
  *   l… 帶人、護送、送東西這類「要到某個地方」的事（TRK_LEAD 給列；第一次出現就勾上，是你剛答應的）、tut 教學那一步（沒存過＝勾著；換步沿用）。
  * 事情了結：委託不在手上、帶人的事沒了、眼下那一列不在了，那一鍵就刪掉。 */
-const trkX = () => S.trk || (S.trk = {});
+// 勾存在 S.trkq（整個世界一份）。原本存在 S.trk，跟獸跡追蹤（beast.js，每張圖各一份）撞了名：換圖勾就沒了。舊存檔的 S.trk 是勾就搬過來。
+function trkX() { if (!S.trkq) { const o = S.trk && !('lair' in S.trk) ? S.trk : null; S.trkq = o || {}; if (o) S.trk = null; } return S.trkq; }
 const trkOn = (k) => !!k && !!S && (k === 'tut' ? trkX().tut !== 0 : !!trkX()[k]);
 let TRK_V = 0;   // 勾一下就變：wayfind.js 的快取跟著重算
 function trkSet(k, v) { trkX()[k] = v ? 1 : 0; TRK_V++; UI.refresh(); }
@@ -55,7 +56,7 @@ function trkLeads() {
 }; }
 // 手上的委託不在了：那一勾清掉
 { const rh0 = refreshHUD; refreshHUD = function () {
-  if (S && P && S.trk) for (const k in S.trk) if ((k[0] === 'q' && !activeQuests().some(q => 'q' + q.id === k)) || (k[0] === 'h' && !trkHGo(k.slice(1)))) delete S.trk[k];
+  if (S && P) for (const k in trkX()) if ((k[0] === 'q' && !activeQuests().some(q => 'q' + q.id === k)) || (k[0] === 'h' && !trkHGo(k.slice(1)))) delete S.trkq[k];
   return rh0.apply(this, arguments);
 }; }
 
