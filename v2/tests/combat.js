@@ -23,7 +23,7 @@ const path = require('path');
     const foe = (id, dx, dy) => { const e = spawnFoe(id, P.x + dx, P.y + dy); e.bar = 0; return e; };
     const clear = () => { for (const e of S.ents) if (e.k === 'mon') e.dead = 1; P.bleed = P.poison = 0; P.shield = null; P.cds = {}; };
     // 1. 速度高的敵人比你多出手：毒蟲（速度 14，有效 12）對你（10）
-    let n = 0; const mt = monTurn; monTurn = () => { n++; };   // 只數出手，不動
+    let n = 0; const mt = monTurn; monTurn = (e) => { if (!e.zq) n++; };   // 野外的坐騎（tame.js）會在這張圖上出沒，不算進來   // 只數出手，不動
     const bug = foe('bug', 3, 0); for (let i = 0; i < 30; i++) endTurn();
     out.bugActs = n; ok(n >= 34 && n <= 38, '毒蟲 30 手應出手約 36 次，實際 ' + n);
     n = 0; bug.dead = 1; const boar = foe('boar', 3, 0); for (let i = 0; i < 30; i++) endTurn();

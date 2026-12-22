@@ -56,7 +56,7 @@ function hlBuild() {
   each(() => Object.values(SHL_DATA.ENEMIES).forEach(e => put(e.name, 'x')));
   // 人：鎮民（職業、路人的稱呼不算）、接班的人、上一任、玩家
   const who = (n) => { n = String(n || ''); if (!n || /的/.test(n) || HL_ROLE.test(n)) return; put(n, 'p'); const m = n.match(/」(.+)$|・(.+)$/); if (m) put(m[1] || m[2], 'p'); };
-  each(() => Object.values(DEF).forEach(d => who(d.n)));
+  each(() => Object.values(DEF).forEach(d => d.pwPet || who(d.n)));
   each(() => { for (const k in S.npc.seats) { const st = S.npc.seats[k]; who(st.p && st.p.n); who(st.last && st.last.n); who(st.pv); } });
   each(() => put(P.name, 'p'));
   return T;

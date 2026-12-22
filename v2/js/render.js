@@ -378,7 +378,7 @@ function draw(now) {
   const rows = new Array(y1 - y0 + 1);
   const addE = (e, p) => { const r = Math.ceil(p[1] - .001) - y0; if (r < 0 || r > y1 - y0 || p[0] < x0 - 1 || p[0] > x1 + 1) return; (rows[r] || (rows[r] = [])).push([e, p]); };
   for (const e of S.ents) if ((!e.dead || isCorpse(e)) && (!dn || VIS[K(e.x, e.y)])) addE(e, rpos(e, now));   // 屍體（skin.js）
-  addE(P, pp);
+  addE(P, pp); if (typeof pwDrawList === 'function') for (const e of pwDrawList()) addE(e, rpos(e, now));   // 寵物（pet.js，不在 S.ents）
   for (let y = y0; y <= y1; y++) {
     for (let x = x0; x <= x1; x++) { const k = y * MW + x, o = OB[k]; if (o) drawObj(o, x, y, k, fr); }
     const r = rows[y - y0]; if (r) for (const [e, p] of r) (e.dead ? drawCorpse : drawEnt)(e, p, now);
