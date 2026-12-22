@@ -174,6 +174,7 @@ const RCA = { mode: 'card', k: -1, t0: 0, sel: 0, type: 'win', bet: 5, ride: nul
 const rcMeHere = () => !!(S.mount && S.mount.own && (mountRiding() || mountHere()));
 function rcRideWhy() {
   if (!S.mount || !S.mount.own) return '要有自己的馬';
+  if (typeof zqRaceWhy === 'function' && zqRaceWhy()) return zqRaceWhy();   // 只收馬與野馬（tame.js）
   if (!rcMeHere()) return '馬不在身邊';
   const R = rcS(), k = rcKeyNext(S.t);
   if (R.rode === day()) return '今天跑過了';

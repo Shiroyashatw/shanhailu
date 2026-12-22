@@ -11,6 +11,10 @@
  * 騎術（ride.js rideFx）：摔馬機率、上下馬的分鐘、口哨多遠照騎術每十點一檔；MOUNT.fall／onMins／offMins／whistle 是生手那一檔的數字（rideFx(0)）。
  * 測試：window.MT_FALL（ACT_FAST 下摔馬的機率，沒給是 0）、mountDawn(1)（強制走回驛站）。 */
 const MOUNT = { price: 120, haul: 4, feed: 5, cap: 15, onMins: 4, offMins: 2, time: 0.5, spd: 1.4, fall: 0.25, fallHurt: 3, whistle: 30, stray: 360, gap: 62, anim: 65, near: 12 };
+// 現在這一匹的數字（tame.js 照種類換；沒有 tame.js 就是馬）
+function mtStat(n) { return MOUNT[n]; }
+const mtFall = () => Math.max(0, Math.round((mtStat('fall') - 0.02 * rideFx().t) * 100) / 100);   // 馬＝rideFx().fall
+const mtWhistle = () => rideFx().whistle + mtStat('whistle') - MOUNT.whistle;
 const MT_NAMES = ['棗兒', '火炭', '追風', '老紅', '黑蹄', '赤霞', '小栗'];
 // 驛站的擺設（座標照各圖；park 是拴馬樁前面拴馬的格子）
 const STN = {
@@ -67,7 +71,7 @@ function rideBlock(x, y) {
   if (inTown(x, y)) return '城裡不許騎馬';
   if (ZN[k] >= 0) return '屋裡騎不了馬';
   if (g === G.BOARD) return '棧道太窄，馬上不去';
-  if (typeof wetGround === 'function' && wetGround(g)) return '沼水太深，馬不肯下';
+  if (typeof wetGround === 'function' && wetGround(g) && !(g === G.SHALLOW && mtStat('wade'))) return '沼水太深，馬不肯下';
   if (OB[k] === O.KMOUTH) return '窯口太低，馬進不去';
   return '';
 }
@@ -96,7 +100,7 @@ function mountSync() {
   if (!M || !M.own || M.ride || M.map !== CUR_MAP) return;
   let k = K(M.x, M.y);
   if (OB[k] !== O.MT_HORSE && (OB[k] || entAt(M.x, M.y) || (P.x === M.x && P.y === M.y))) { const p = mtFree(M.x, M.y); if (p) { M.x = p[0]; M.y = p[1]; k = K(M.x, M.y); } }
-  OB[k] = O.MT_HORSE; OVAR[k] = (M.d || 0) + (mountSack() ? 4 : 0); MT_AT = [CUR_MAP, k]; mtPaint(k);
+  OB[k] = O.MT_HORSE; OVAR[k] = (M.d || 0) + (mountSack() ? 4 : 0) + (typeof zqKi === 'function' ? zqKi(M.k) * 8 : 0); MT_AT = [CUR_MAP, k]; mtPaint(k);
 }
 const mtPaint = (k) => { if (typeof miniPaint === 'function' && typeof MINI_G !== 'undefined' && MINI_G) miniPaint(k); };
 const mtFace = () => { const f = P.face || [P.fx || 1, 0]; return f[1] < 0 ? 2 : f[1] > 0 ? 3 : f[0] > 0 ? 1 : 0; };
@@ -129,7 +133,7 @@ function mountOff(auto, quiet) {
 function mountWhistle() {
   const M = mountHere(); if (!M || S.over || S.arrest) return false;
   if (M.lost) { say(P, `${M.n}在${COACH_STOPS[M.lost].n}的馬廄裡，口哨叫不出來。`); return false; }
-  if (mtDist(M) > rideFx().whistle) { log(`太遠了，${M.n}聽不見口哨。`); return false; }
+  if (mtDist(M) > mtWhistle()) { log(`太遠了，${M.n}聽不見口哨。`); return false; }
   const spot = mtFree(P.x, P.y);
   if (!spot || !findPath(null, M.x, M.y, spot[0], spot[1], 8000)) { log(`${M.n}聽見了，可是過不來。`); return false; }
   M.d = spot[0] < M.x ? 0 : spot[0] > M.x ? 1 : spot[1] < M.y ? 2 : 3; M.x = spot[0]; M.y = spot[1]; M.tie = 0; M.since = S.t;
@@ -153,19 +157,19 @@ function mountFall() {
   if (P.hp <= 0) playerDie('摔馬');
   return true;
 }
-{ const FL0 = UI.flash; UI.flash = (e) => { FL0(e); if (e === P && mountRiding() && rnd() < (window.ACT_FAST ? window.MT_FALL || 0 : rideFx().fall)) mountFall(); }; }   // 玩家挨打都會閃（combat.js foeAct、game.js attack）
+{ const FL0 = UI.flash; UI.flash = (e) => { FL0(e); if (e === P && mountRiding() && mtStat('fall') && rnd() < (window.ACT_FAST ? window.MT_FALL || 0 : mtFall())) mountFall(); }; }   // 玩家挨打都會閃（combat.js foeAct、game.js attack）
 
 /* ---------- 騎著走：時間減半、動畫快、野獸照速度比 ---------- */
 { const SM0 = stepMins; stepMins = function () {
   const n = SM0(); if (!mountRiding()) return n;
-  const M = S.mount; M.acc = (M.acc || 0) + n * MOUNT.time; let out = 0; while (M.acc >= 2) { M.acc -= 2; out += 2; } return out;
+  const M = S.mount; M.acc = (M.acc || 0) + n * mtStat('time'); let out = 0; while (M.acc >= 2) { M.acc -= 2; out += 2; } return out;
 }; }
 // 不花時間的那一步＝走路的半步（game.js halfStep）：野獸照刻數跑行動條，同伴跟上，其他人與時間不動
 const mountBeat = (o) => halfStep(o || {});
-{ const PS0 = playerSpeed; playerSpeed = function () { const v = PS0(); return mountRiding() ? Math.round(v * MOUNT.spd * 10) / 10 : v; }; }
-{ const CC0 = carryCap; carryCap = function () { return CC0() + (mountRiding() ? MOUNT.cap : 0); }; }   // 馬鞍袋
-{ const AN0 = UI.anim; UI.anim = (e, fx, fy) => { AN0(e, fx, fy); if (e === P && mountRiding()) { const a = ANIM.get(P.id); if (a) a.dur = MOUNT.anim; } }; }
-const stepGap = () => (mountRiding() ? MOUNT.gap : 118);   // input.js 按住方向鍵連走的間隔
+{ const PS0 = playerSpeed; playerSpeed = function () { const v = PS0(); return mountRiding() ? Math.round(v * mtStat('spd') * 10) / 10 : v; }; }
+{ const CC0 = carryCap; carryCap = function () { return CC0() + (mountRiding() ? mtStat('cap') : 0); }; }   // 馬鞍袋
+{ const AN0 = UI.anim; UI.anim = (e, fx, fy) => { AN0(e, fx, fy); if (e === P && mountRiding()) { const a = ANIM.get(P.id); if (a) a.dur = mtStat('anim'); } }; }
+const stepGap = () => (mountRiding() ? mtStat('gap') : 118);   // input.js 按住方向鍵連走的間隔
 
 // 騎著往前：騎不進去的格子停下來說為什麼；撞敵人、動武時先下馬
 { const TM0 = tryMove; tryMove = function (dx, dy, atk) {
@@ -248,6 +252,7 @@ function mountMenu(e) {
   const text = !M.own ? `${name}：「一匹馬 ${MOUNT.price} 兩，鞍轡都配好了。騎著趕路快一倍，馬鞍袋還能多掛些東西。城裡不許騎，拴在城外的樁上就行。」`
     : M.lost && M.lost !== s ? `${name}：「你的${M.n}？聽說自己走回${COACH_STOPS[M.lost].n}去了。」`
       : M.lost ? `${name}：「${M.n}昨晚自己摸回來了，吃了一夜的草料，${MOUNT.feed} 兩。」` : `${name}：「你的${M.n}在${mtWhere(M)}。」`;
+  if (typeof zqMenuOpts === 'function') opts.push(...zqMenuOpts(e, s));   // 換一匹、野外的坐騎（tame.js）
   if (!opts.length) return say(e, text.replace(/^.*?：/, ''));
   headOpen({ kind: 'obj', at: [e.x, e.y], title: '馬', text, opts });
 }
@@ -270,7 +275,7 @@ HB.horse = ['mt_horse', '馬'];
 /* ---------- HUD：「騎馬」標籤與說明、動作列的上馬／下馬／口哨、V 鍵 ---------- */
 { const ST0 = stirTags; stirTags = function () { return ST0() + (mountRiding() ? `<span class="tag" style="color:#e8a860"${tipAt('mount')}>騎馬</span>` : ''); }; }
 TIPS.mount = () => mountRiding() ? { t: `騎馬・${S.mount.n}`, what: '騎在馬背上趕路。',
-  now: `每走一步花的時間減半（飢餓、疲累跟著少）；野獸追你時算你的腳程 ×${MOUNT.spd}；馬鞍袋負重 +${MOUNT.cap}。被打到有 ${Math.round(rideFx().fall * 100)}% 會摔下來（騎術 ${rideLv()}）。`,
+  now: `每走一步花的時間減半（飢餓、疲累跟著少）；野獸追你時算你的腳程 ×${mtStat('spd')}；馬鞍袋負重 +${mtStat('cap')}。被打到有 ${Math.round(mtFall() * 100)}% 會摔下來（騎術 ${rideLv()}）。`,
   left: '', fix: `按 V 或動作列「下馬」。城裡、屋裡、地城、棧道、沼水騎不進去；動手、拔武器、採集撿柴這類跑條的事會先自動下馬。` } : null;
 const mtBtn = (() => { const b = document.createElement('button'); b.type = 'button'; b.dataset.a = 'mount'; b.id = 'a-mount'; b.hidden = true;
   $('bar').insertBefore(b, $('bar').querySelector('[data-a="stance"]')); b.addEventListener('click', () => { mountKey(); b.blur(); }); return b; })();

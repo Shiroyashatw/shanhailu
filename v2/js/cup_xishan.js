@@ -32,7 +32,7 @@ cupDef('cxbh', {
   foes: CX_RIDERS,
   prize: { gold: [80, 30, 15], cup: 'cup_cxbh', title: '白虎盃魁首', rep: ['warlord', 3] },
   meS: () => clamp(4 + Math.floor(rideLv() / 20), 1, 9),
-  need: (k) => (k === 'sign' ? (S.mount && S.mount.own ? '' : '要有自己的馬才能下場，沒有馬可以押冠軍')
+  need: (k) => (k === 'sign' ? (S.mount && S.mount.own ? (typeof zqRaceWhy === 'function' ? zqRaceWhy() : '') : '要有自己的馬才能下場，沒有馬可以押冠軍')
     : rcMeHere() ? '' : '把你的馬牽到跑馬場（騎著或帶在身邊）才上得了場。'),
   board: [96, 24], flags: [[98, 22, 0], [100, 23, 1], [104, 23, 2], [106, 22, 3]],
   wait: [[94, 25], [95, 25], [97, 25], [98, 25], [105, 25], [107, 25], [109, 25], [110, 25]],

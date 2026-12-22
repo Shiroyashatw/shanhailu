@@ -35,51 +35,54 @@ const MT_SIDE = [
   '........oaaaaaaaaaaaoomo',
   '.........ooooooooooo.oMo',
   '.....................oo.'];
-function mtSide(g, f, sack) {
-  const c = MT_C.b, pal = { o: OUT, a: c[1], b: c[2], c: c[3], m: MT_C.mane, M: MT_C.mane2, w: MT_C.blaze };
+function mtSide(g, f, sack, C = MT_C) {
+  const c = C.b, pal = { o: OUT, a: c[1], b: c[2], c: c[3], m: C.mane, M: C.mane2, w: C.blaze };
   R(g, 'rgba(20,16,30,.26)', 5, 19, 17, 2);
   // 腿：前腿 x9、x11，後腿 x16、x18；走路時一前一後交替抬起（遠的那兩條暗一點）
   for (const [x, up, far] of [[9, f, 0], [11, 1 - f, 1], [16, 1 - f, 1], [18, f, 0]]) {
-    const len = 7 - up; R(g, OUT, x - 1, 13, 3, len + 1); R(g, far ? c[0] : c[1], x, 13, 1, len - 1); R(g, MT_C.hoof, x, 12 + len, 1, 1);
+    const len = 7 - up; R(g, OUT, x - 1, 13, 3, len + 1); R(g, far ? c[0] : c[1], x, 13, 1, len - 1); R(g, C.hoof, x, 12 + len, 1, 1);
   }
   MT_SIDE.forEach((r, y) => { for (let x = 0; x < r.length; x++) if (r[x] !== '.') R(g, pal[r[x]], x, y, 1, 1); });
-  if (f) { R(g, MT_C.mane, 23, 12, 1, 3); }   // 尾巴甩一下
-  // 鞍：土黃鞍墊、深褐鞍、鐙
-  R(g, OUT, 11, 5, 7, 5); R(g, MT_C.cloth, 12, 6, 5, 3); R(g, MT_C.cloth2, 12, 8, 5, 1); R(g, MT_C.saddle, 12, 5, 5, 2); R(g, MT_C.saddle2, 13, 5, 2, 1);
-  R(g, OUT, 14, 10, 1, 2); R(g, '#8a8c96', 13, 12, 3, 1);
+  if (f) { R(g, C.mane, 23, 12, 1, 3); }   // 尾巴甩一下
+  if (C.deco) C.deco(g, 0, f);   // 各種坐騎自己的角、耳、紋（art_tame.js）
+  // 鞍：土黃鞍墊、深褐鞍、鐙（野的沒有）
+  if (!C.bare) { R(g, OUT, 11, 5, 7, 5); R(g, C.cloth, 12, 6, 5, 3); R(g, C.cloth2, 12, 8, 5, 1); R(g, C.saddle, 12, 5, 5, 2); R(g, C.saddle2, 13, 5, 2, 1);
+  R(g, OUT, 14, 10, 1, 2); R(g, '#8a8c96', 13, 12, 3, 1); }
   if (sack) mtSack(g, 9, 0);
 }
 // 背面（朝上；看得到臀、背、鬃與兩耳）
-function mtUp(g, f, sack) {
-  const c = MT_C.b;
+function mtUp(g, f, sack, C = MT_C) {
+  const c = C.b;
   R(g, 'rgba(20,16,30,.26)', 5, 18, 12, 2);
   for (const [x, y, up] of [[7, 9, f], [14, 9, 1 - f], [7, 15, 1 - f], [14, 15, f]]) { R(g, OUT, x - 1, y, 3, 4 - up); R(g, c[0], x, y, 1, 3 - up); }
-  R(g, OUT, 10 + f, 16, 3, 4); R(g, MT_C.mane, 11 + f, 16, 1, 3);   // 尾巴
+  R(g, OUT, 10 + f, 16, 3, 4); R(g, C.mane, 11 + f, 16, 1, 3);   // 尾巴
   R(g, OUT, 6, 5, 10, 12); R(g, OUT, 7, 17, 8, 1); R(g, c[2], 7, 6, 8, 11); R(g, c[3], 7, 6, 2, 10); R(g, c[1], 14, 6, 1, 11); R(g, c[1], 8, 16, 6, 1);
   R(g, c[1], 10, 14, 2, 2);   // 臀溝
   R(g, OUT, 8, 1, 6, 7); R(g, c[2], 9, 2, 4, 5); R(g, c[3], 9, 2, 1, 4);   // 頸、頭頂
   R(g, OUT, 8, 0, 2, 2); R(g, OUT, 12, 0, 2, 2); R(g, c[1], 8, 0, 1, 1); R(g, c[1], 13, 0, 1, 1);   // 兩耳
-  R(g, MT_C.mane, 10, 1, 2, 8);
-  R(g, OUT, 7, 8, 8, 6); R(g, MT_C.cloth, 8, 9, 6, 4); R(g, MT_C.saddle, 9, 9, 4, 3); R(g, MT_C.saddle2, 9, 9, 2, 1);
+  R(g, C.mane, 10, 1, 2, 8);
+  if (C.deco) C.deco(g, 2, f);
+  if (!C.bare) { R(g, OUT, 7, 8, 8, 6); R(g, C.cloth, 8, 9, 6, 4); R(g, C.saddle, 9, 9, 4, 3); R(g, C.saddle2, 9, 9, 2, 1); }
   if (sack) mtSack(g, 3, 6);
 }
 // 正面（朝下；頭在下、看得到白鼻樑與兩眼，尾巴在上）
-function mtDown(g, f, sack) {
-  const c = MT_C.b;
+function mtDown(g, f, sack, C = MT_C) {
+  const c = C.b;
   R(g, 'rgba(20,16,30,.26)', 5, 18, 12, 2);
-  R(g, OUT, 10 + f, 0, 3, 4); R(g, MT_C.mane, 11 + f, 0, 1, 3);   // 尾巴
+  R(g, OUT, 10 + f, 0, 3, 4); R(g, C.mane, 11 + f, 0, 1, 3);   // 尾巴
   for (const [x, y, up] of [[7, 3, f], [14, 3, 1 - f]]) { R(g, OUT, x - 1, y, 3, 3 - up); R(g, c[0], x, y, 1, 2 - up); }   // 後腿露在兩邊
   R(g, OUT, 6, 2, 10, 12); R(g, c[2], 7, 3, 8, 10); R(g, c[3], 7, 3, 2, 9); R(g, c[1], 14, 3, 1, 10);
-  for (const [x, up] of [[7, f], [14, 1 - f]]) { R(g, OUT, x - 1, 12, 3, 7 - up); R(g, c[1], x, 12, 1, 5 - up); R(g, MT_C.hoof, x, 17 - up, 1, 1); }   // 前腿
+  for (const [x, up] of [[7, f], [14, 1 - f]]) { R(g, OUT, x - 1, 12, 3, 7 - up); R(g, c[1], x, 12, 1, 5 - up); R(g, C.hoof, x, 17 - up, 1, 1); }   // 前腿
   R(g, OUT, 8, 10, 6, 9); R(g, c[2], 9, 11, 4, 7); R(g, c[3], 9, 11, 1, 6); R(g, c[1], 9, 17, 4, 1);   // 頸與頭
-  R(g, MT_C.blaze, 10, 12, 2, 5); R(g, OUT, 9, 13, 1, 1); R(g, OUT, 12, 13, 1, 1); R(g, OUT, 10, 17, 1, 1); R(g, OUT, 11, 17, 1, 1);   // 白鼻樑、眼、鼻孔
+  R(g, C.blaze, 10, 12, 2, 5); R(g, OUT, 9, 13, 1, 1); R(g, OUT, 12, 13, 1, 1); R(g, OUT, 10, 17, 1, 1); R(g, OUT, 11, 17, 1, 1);   // 白鼻樑、眼、鼻孔
   R(g, OUT, 8, 9, 2, 2); R(g, OUT, 12, 9, 2, 2); R(g, c[1], 8, 9, 1, 1); R(g, c[1], 13, 9, 1, 1);   // 耳
-  R(g, MT_C.mane, 10, 7, 2, 4);
-  R(g, OUT, 7, 4, 8, 6); R(g, MT_C.cloth, 8, 5, 6, 4); R(g, MT_C.saddle, 9, 5, 4, 3); R(g, MT_C.saddle2, 9, 5, 2, 1);
+  R(g, C.mane, 10, 7, 2, 4);
+  if (C.deco) C.deco(g, 3, f);
+  if (!C.bare) { R(g, OUT, 7, 4, 8, 6); R(g, C.cloth, 8, 5, 6, 4); R(g, C.saddle, 9, 5, 4, 3); R(g, C.saddle2, 9, 5, 2, 1); }
   if (sack) mtSack(g, 3, 2);
 }
 // 馬的圖：MT_SPR[d][sack][f]，d：0 朝左、1 朝右、2 朝上、3 朝下；24×21，畫在格子左上 (−4, −5)
-const MT_SPR = [];
+const MT_SPR = [], MT_SPRK = {};   // MT_SPRK[種類]：其他坐騎同樣排法的圖（art_tame.js）
 function buildMountSprites() {
   MT_SPR.length = 0;
   for (let d = 0; d < 4; d++) { MT_SPR.push([]); for (let s = 0; s < 2; s++) { MT_SPR[d].push([]); for (let f = 0; f < 2; f++) {
@@ -135,7 +138,7 @@ const mtDir = () => { const f = P.face || [P.fx || 1, 0]; return f[1] < 0 ? 2 : 
 function drawRider(p, now) {
   const sx = Math.round(p[0] * 16 - camx), sy = Math.round(p[1] * 16 - camy), d = mtDir(), mv = ANIM.get(P.id), moving = mv && mv.type === 'move';
   const fr = moving ? ((now - mv.t0) / mv.dur < .5 ? 0 : 1) : 0, bob = moving ? fr : ((now / 700) | 0) % 2;
-  const im = MT_SPR[d] && MT_SPR[d][mountSack() ? 1 : 0][fr]; if (!im) return;
+  const SP = MT_SPRK[S.mount.k] || MT_SPR, im = SP[d] && SP[d][mountSack() ? 1 : 0][fr]; if (!im) return;
   if (P.shadow > 0) vg.globalAlpha = .55;
   vg.drawImage(im, sx - 4, sy - 5 - bob);
   const spr = charSprite(plook(), d === 2), rx = d === 0 ? sx + 2 : d === 1 ? sx - 2 : sx, ry = sy - 10 - bob - (d === 3 ? 3 : d === 2 ? 1 : 0);

@@ -12,7 +12,7 @@ const WM = {
 const wmMarks = (id) => WM.MARKS.flatMap(f => f(id));
 // 第 37 批 7M：騎著馬走路口，跨圖路程打七折（四捨五入、至少 1 小時）；渡船、乘黃車不是出口，不算。
 // 出口的 hours 換成照「現在騎不騎」算的值，出口選單、提示列、天下圖、路程說明、真的走（maps.js exitGo）都讀同一個數
-const WM_RIDE = 0.7, wmRideH = (h) => (typeof mountRiding === 'function' && mountRiding() ? Math.max(1, Math.round(h * WM_RIDE)) : h);
+const WM_RIDE = 0.7, wmRideH = (h) => (typeof mountRiding === 'function' && mountRiding() ? Math.max(1, Math.round(h * (mtStat('wm') || WM_RIDE))) : h);
 function wmRideExits() {
   for (const id in MAPS) for (const e of MAPS[id].exits || []) if (!(Object.getOwnPropertyDescriptor(e, 'hours') || { get: 1 }).get) {
     let h = e.hours; Object.defineProperty(e, 'hours', { get: () => wmRideH(h), set: (v) => { h = v; }, enumerable: true, configurable: true });
