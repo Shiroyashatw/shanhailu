@@ -1,6 +1,6 @@
 'use strict';
 /* 第 44 批 4E 的畫：野外的寵物三種（貂、猴、鷹）的走、坐、睡、頭像，牠們的詞綴圖示（12×12），說明頁「元素」那張表的小圖。
- * 畫法照 art_pet.js（16×16、方塊拼身體、外框 pwShape）；野外沒套住時借 ZQ_WSPR（tame.js 畫野外那一隻、馴服小遊戲都讀它）。規則在 beast_fix.js。 */
+ * 畫法照 art_pet.js（16×16，pwSpr 認 PW_DRAW 的 side、down、up、sit、sleep）；野外沒套住時借 ZQ_WSPR（tame.js 畫野外那一隻、馴服小遊戲都讀它）。規則在 beast_fix.js。 */
 
 // 毛色：欄位照 PW_FUR（a 底、A 暗、b 亮、w 臉與肚子、e 眼睛）；h 鷹的頭色
 const SY_FUR = {
@@ -14,148 +14,53 @@ const SY_FUR = {
     { n: '黑', a: '#2e2a2a', A: '#1c1a1a', b: '#4a4444', w: '#8a8078', h: '#3a3434', e: '#f0c030' },
     { n: '白頭', a: '#5a4028', A: '#3e2c1a', b: '#7a5a38', w: '#c8a878', h: '#f0ece0', e: '#f0c030' }]
 };
-const SY_BEAK = '#e8b830';
-
-/* ---------- 貂：長身子、短腿、蓬尾巴 ---------- */
-function syDiaoSide(g, F, f, col) {
-  pwShadow(g, 2, 13);
-  const leg = (x, up) => [x, 12, 1, up ? 1 : 2, F.A];
-  pwShape(g, [[4, 9, 10, 3, F.a], [2, 8, 3, 3, F.a], [1, 9, 1, 2, F.w], f ? [14, 6, 2, 4, F.a] : [14, 7, 2, 4, F.a], leg(5, f), leg(7, !f), leg(11, !f), leg(13, f)]);
-  R(g, F.b, 5, 9, 8, 1); R(g, F.w, 5, 11, 8, 1); R(g, F.A, 14, f ? 6 : 7, 2, 1);
-  R(g, OUT, 3, 7, 1, 1); R(g, F.e, 3, 9, 1, 1); R(g, OUT, 1, 9, 1, 1);
-  if (col) R(g, col, 5, 9, 1, 3);
-}
-function syDiaoDown(g, F, f, col) {
-  pwShadow(g, 5, 7);
-  pwShape(g, [[6, 5, 4, 3, F.a], [6, 8, 4, 5, F.a], [6, 13, 1, f ? 1 : 2, F.A], [9, 13, 1, f ? 2 : 1, F.A], [10, 11, 3, 2, F.a]]);
-  R(g, OUT, 5, 4, 1, 1); R(g, OUT, 10, 4, 1, 1); R(g, F.w, 7, 7, 2, 1); R(g, F.w, 7, 9, 2, 3);
-  R(g, F.e, 6, 6, 1, 1); R(g, F.e, 9, 6, 1, 1); R(g, OUT, 7, 7, 2, 1);
-  if (col) R(g, col, 6, 8, 4, 1);
-}
-function syDiaoUp(g, F, f, col) {
-  pwShadow(g, 5, 7);
-  pwShape(g, [[6, 3, 4, 3, F.a], [6, 6, 4, 6, F.a], [6, 12, 1, f ? 1 : 2, F.A], [9, 12, 1, f ? 2 : 1, F.A], [f ? 7 : 8, 12, 2, 3, F.a]]);
-  R(g, OUT, 5, 2, 1, 1); R(g, OUT, 10, 2, 1, 1); R(g, F.b, 7, 6, 2, 5); R(g, F.A, f ? 7 : 8, 14, 2, 1);
-  if (col) R(g, col, 6, 6, 4, 1);
-}
-function syDiaoSit(g, F, f, col) {   // 後腳站起來張望
-  pwShadow(g, 4, 8);
-  pwShape(g, [[6, 6, 4, 7, F.a], [6, 2, 4, 4, F.a], [10, 11, 4, 2, F.a], [6, 13, 1, 1, F.A], [9, 13, 1, 1, F.A]]);
-  R(g, OUT, 5, 1, 1, 1); R(g, OUT, 10, 1, 1, 1); R(g, F.w, 7, 4, 2, 2); R(g, F.w, 7, 7, 2, 5);
-  R(g, F.e, 6, 3, 1, 1); R(g, F.e, 9, 3, 1, 1); R(g, OUT, 7, 4, 2, 1);
-  R(g, F.A, 7, 8, 1, 1); R(g, F.A, 8, 8, 1, 1);   // 縮在胸前的前爪
-  R(g, F.A, 13, f ? 11 : 12, 1, 1);
-  if (col) R(g, col, 6, 6, 4, 1);
-}
-function syDiaoFace(g, F, col) {
-  pwShape(g, [[3, 5, 10, 8, F.a], [5, 13, 6, 1, F.a]]);
-  R(g, OUT, 3, 3, 2, 2); R(g, F.A, 3, 4, 2, 1); R(g, OUT, 11, 3, 2, 2); R(g, F.A, 11, 4, 2, 1);
-  R(g, F.b, 4, 5, 8, 1); R(g, F.w, 5, 9, 6, 4);
-  R(g, F.e, 5, 7, 2, 2); R(g, F.e, 9, 7, 2, 2); R(g, '#fff', 5, 7, 1, 1); R(g, '#fff', 9, 7, 1, 1);
-  R(g, OUT, 7, 9, 2, 1); R(g, OUT, 7, 11, 2, 1);
-  if (col) R(g, col, 5, 14, 6, 1);
-}
-
-/* ---------- 猴：圓臉、彎腰、捲尾巴 ---------- */
-function syHouSide(g, F, f, col) {
-  pwShadow(g, 3, 10);
-  pwShape(g, [[6, 7, 5, 4, F.a], [3, 4, 5, 5, F.a], [6, 11, 1, f ? 2 : 3, F.A], [10, 11, 1, f ? 3 : 2, F.A], [4, 9, 1, f ? 3 : 4, F.A], [11, 4, 1, 6, F.a], [12, f ? 2 : 3, 2, 1, F.a]]);
-  R(g, F.w, 3, 6, 3, 3); R(g, F.b, 7, 7, 3, 1); R(g, OUT, 6, 4, 1, 1);
-  R(g, F.e, 4, 6, 1, 1); R(g, OUT, 3, 8, 1, 1);
-  if (col) R(g, col, 6, 8, 1, 2);
-}
-function syHouDown(g, F, f, col) {
-  pwShadow(g, 4, 8);
-  pwShape(g, [[5, 2, 6, 5, F.a], [5, 7, 6, 5, F.a], [4, 8, 1, f ? 3 : 4, F.A], [11, 8, 1, f ? 4 : 3, F.A], [6, 12, 1, f ? 1 : 2, F.A], [9, 12, 1, f ? 2 : 1, F.A], [4, 4, 1, 2, F.w], [11, 4, 1, 2, F.w]]);
-  R(g, F.w, 6, 4, 4, 3); R(g, F.w, 7, 8, 2, 3);
-  R(g, F.e, 6, 4, 1, 1); R(g, F.e, 9, 4, 1, 1); R(g, OUT, 7, 6, 2, 1);
-  if (col) R(g, col, 5, 7, 6, 1);
-}
-function syHouUp(g, F, f, col) {
-  pwShadow(g, 4, 8);
-  pwShape(g, [[5, 2, 6, 5, F.a], [5, 7, 6, 5, F.a], [4, 8, 1, 3, F.A], [11, 8, 1, 3, F.A], [6, 12, 1, f ? 1 : 2, F.A], [9, 12, 1, f ? 2 : 1, F.A], [12, 6, 1, 6, F.a], [13, f ? 5 : 6, 1, 2, F.a]]);
-  R(g, F.b, 6, 3, 4, 1); R(g, F.A, 7, 8, 2, 3);
-  if (col) R(g, col, 5, 7, 6, 1);
-}
-function syHouSit(g, F, f, col) {   // 蹲著抓癢
-  pwShadow(g, 3, 10);
-  pwShape(g, [[5, 8, 6, 4, F.a], [5, 3, 6, 5, F.a], [4, 4, 1, 2, F.w], [11, 4, 1, 2, F.w], [11, 11, 3, 1, F.a], [13, 9, 1, 2, F.a], [f ? 3 : 4, f ? 4 : 8, 1, 3, F.A]]);
-  R(g, F.w, 6, 5, 4, 3); R(g, F.w, 7, 9, 2, 2); R(g, F.A, 5, 11, 6, 1);
-  R(g, F.e, 6, 5, 1, 1); R(g, F.e, 9, 5, 1, 1); R(g, OUT, 7, 7, 2, 1);
-  if (col) R(g, col, 5, 8, 6, 1);
-}
-function syHouFace(g, F, col) {
-  pwShape(g, [[3, 2, 10, 11, F.a], [1, 6, 2, 3, F.w], [13, 6, 2, 3, F.w]]);
-  R(g, F.w, 4, 5, 8, 7); R(g, F.a, 7, 5, 2, 2); R(g, F.b, 4, 2, 8, 1);
-  R(g, F.e, 5, 6, 2, 2); R(g, F.e, 9, 6, 2, 2); R(g, '#fff', 5, 6, 1, 1); R(g, '#fff', 9, 6, 1, 1);
-  R(g, OUT, 7, 9, 1, 1); R(g, OUT, 8, 9, 1, 1); R(g, OUT, 6, 11, 4, 1);
-  if (col) R(g, col, 5, 13, 6, 1);
-}
-
-/* ---------- 鷹：勾嘴、收著的翅膀、黃腳 ---------- */
-function syYingSide(g, F, f, col) {
-  pwShadow(g, 4, 9);
-  pwShape(g, [[6, 5, 5, 7, F.a], [4, 3, 4, 3, F.h || F.a], [11, 9, 3, 3, F.A]]);
-  R(g, OUT, 2, 4, 2, 2); R(g, SY_BEAK, 3, 4, 1, 2); R(g, SY_BEAK, 2, 5, 1, 1);   // 勾嘴
-  R(g, F.A, 8, 6, 4, 5); R(g, F.b, 8, 6, 3, 1); R(g, F.w, 6, 8, 2, 3);
-  R(g, F.e, 5, 4, 1, 1);
-  R(g, SY_BEAK, 7, 12, 1, f ? 1 : 2); R(g, SY_BEAK, 9, 12, 1, f ? 2 : 1);
-  if (col) R(g, col, 6, 6, 1, 2);
-}
-function syYingDown(g, F, f, col) {
-  pwShadow(g, 4, 8);
-  pwShape(g, [[6, 2, 4, 4, F.h || F.a], [5, 6, 6, 6, F.a], [3, 6, 2, f ? 4 : 5, F.A], [11, 6, 2, f ? 4 : 5, F.A]]);
-  R(g, SY_BEAK, 7, 5, 2, 1); R(g, OUT, 7, 6, 2, 1); R(g, F.w, 6, 7, 4, 4);
-  R(g, F.e, 6, 3, 1, 1); R(g, F.e, 9, 3, 1, 1);
-  R(g, SY_BEAK, 6, 12, 1, 2); R(g, SY_BEAK, 9, 12, 1, 2);
-  if (col) R(g, col, 5, 6, 6, 1);
-}
-function syYingUp(g, F, f, col) {
-  pwShadow(g, 4, 8);
-  pwShape(g, [[6, 2, 4, 4, F.h || F.a], [5, 6, 6, 6, F.a], [3, 6, 2, 5, F.A], [11, 6, 2, 5, F.A], [6, 12, 4, f ? 2 : 3, F.A]]);
-  R(g, F.b, 6, 7, 4, 1); R(g, F.A, 7, 8, 2, 3);
-  if (col) R(g, col, 5, 6, 6, 1);
-}
-function syYingSit(g, F, f, col) {   // 張一下翅膀
-  pwShadow(g, 3, 10);
-  pwShape(g, [[6, 2, 4, 4, F.h || F.a], [5, 6, 6, 6, F.a], f ? [1, 4, 4, 4, F.A] : [3, 6, 2, 5, F.A], f ? [11, 4, 4, 4, F.A] : [11, 6, 2, 5, F.A]]);
-  R(g, SY_BEAK, 7, 5, 2, 1); R(g, OUT, 7, 6, 2, 1); R(g, F.w, 6, 7, 4, 4);
-  R(g, F.e, 6, 3, 1, 1); R(g, F.e, 9, 3, 1, 1);
-  R(g, SY_BEAK, 6, 12, 1, 2); R(g, SY_BEAK, 9, 12, 1, 2);
-  if (col) R(g, col, 5, 6, 6, 1);
-}
-function syYingFace(g, F, col) {
-  pwShape(g, [[4, 2, 8, 10, F.h || F.a], [5, 12, 6, 2, F.a]]);
-  R(g, F.b, 5, 2, 6, 1);
-  R(g, OUT, 4, 5, 3, 3); R(g, F.e, 5, 6, 1, 1); R(g, OUT, 9, 5, 3, 3); R(g, F.e, 10, 6, 1, 1);
-  R(g, OUT, 6, 8, 4, 5); R(g, SY_BEAK, 7, 8, 2, 3); R(g, SY_BEAK, 7, 11, 1, 1);
-  if (col) R(g, col, 5, 14, 6, 1);
-}
-// 睡：縮成一團（貂捲尾巴；猴抱膝；鷹把頭埋進翅膀）
-function sySleep(kind) {
-  return (g, F, f, col) => {
-    pwShadow(g, 3, 10); const up = f ? 0 : 1;
-    if (kind === 'diao') { pwShape(g, [[4, 9 + up, 9, 4 - up, F.a], [3, 11, 3, 2, F.a]]); R(g, F.b, 5, 9 + up, 7, 1); R(g, F.A, 9, 11, 4, 2); R(g, OUT, 4, 11, 1, 1); }
-    else if (kind === 'hou') { pwShape(g, [[5, 7 + up, 6, 6 - up, F.a], [5, 4 + up, 6, 4, F.a], [11, 12, 3, 1, F.a]]); R(g, F.w, 6, 6 + up, 4, 2); R(g, OUT, 6, 6 + up, 1, 1); R(g, OUT, 9, 6 + up, 1, 1); R(g, F.A, 5, 10, 6, 1); }
-    else { pwShape(g, [[5, 5 + up, 6, 7 - up, F.a], [6, 4 + up, 3, 2, F.h || F.a]]); R(g, F.A, 5, 6 + up, 6, 3); R(g, F.b, 6, 6 + up, 4, 1); R(g, SY_BEAK, 6, 12, 1, 2); R(g, SY_BEAK, 9, 12, 1, 2); }
-    if (col) R(g, col, 6, 10, 1, 2);
-  };
-}
-const SY_DRAW = {
-  diao: { side: syDiaoSide, down: syDiaoDown, up: syDiaoUp, sit: syDiaoSit, sleep: sySleep('diao'), face: syDiaoFace },
-  hou: { side: syHouSide, down: syHouDown, up: syHouUp, sit: syHouSit, sleep: sySleep('hou'), face: syHouFace },
-  ying: { side: syYingSide, down: syYingDown, up: syYingUp, sit: syYingSit, sleep: sySleep('ying'), face: syYingFace }
+/* ---------- 貂：長身子、短腿、蓬尾巴；坐著是後腳站起來張望 ---------- */
+const SY_DIAOH = ['3....2', '333322', '3e22e2', '22ww21', '.wkkw.'];
+const SY_DIAO = {
+  side(G, F, pose) { cbQuad(G, Object.assign({}, CB['zz:klx_marten'], { top(H, q, dx, dy) { cbSet(H, 9, 10 + dy, 'C'); cbSet(H, 9, 11 + dy, 'C'); } }), pose); pwUp1(G); },
+  down(G, F, pose) { cbPut(G, pose === 'w1' || pose === 'w2' ? ['.33', '332', '21.'] : ['33.', '332', '.21'], 10, 8); cbPut(G, ['.CCCC.', '32ww21', '32ww21', '2wwww1'], 5, 8); pwLegs(G, 5, 9, 12, pose, '1'); cbPut(G, SY_DIAOH, 5, 3); },
+  up(G, F, pose) { pwLegs(G, 5, 9, 11, pose, '1'); cbPut(G, ['.CCCC.', '332221', '322221', '322221', '.2211.'], 5, 7); cbPut(G, ['3....2', '333322', '332222', '322221', '.2221.'], 5, 2); cbPut(G, pose === 'w1' || pose === 'w2' ? ['.33', '332', '221', '11.'] : ['33.', '332', '221', '.11'], 7, 10); },
+  sit(G, F, pose) { cbPut(G, pose === 's1' ? ['..33', '.332', '221.'] : ['....', '.333', '2221'], 10, 11); cbPut(G, ['.CCCC.', '32ww21', '31ww11', '32ww21', '32ww21', '32ww21', '2wwww1', '11..11'], 5, 6); cbPut(G, SY_DIAOH.map((r, i) => i === 2 && pose === 'pat' ? '002200' : r), 5, 1); }
 };
-// pwSpr 只畫得出貓狗的睡相與臉：有自己的 sleep、face 就換掉
-{ const S0 = pwSpr; pwSpr = function (kind, c, col) {
-  const key = kind + c + (col ? 1 : 0), fresh = !PW_SPR[key], out = S0.apply(this, arguments), D = SY_DRAW[kind];
-  if (fresh && D) {
-    const F = SY_FUR[kind][c] || SY_FUR[kind][0], cc = col ? PW_RED : null;
-    out.sleep = [0, 1].map(f => { const [cv, g] = mkc(16, 16); D.sleep(g, F, f, cc); return cv; });
-    { const [cv, g] = mkc(16, 16); D.face(g, F, cc); out.face = cv; }
-  }
-  return out;
-}; }
+/* ---------- 猴：圓臉、彎腰、長尾巴捲上來 ---------- */
+const SY_HOUH = ['..3333..', '.333322.', '33www222', 'wwewweww', '.wwkkww.', '..wwww..'];
+const SY_HOUD = { floor: 14, body: [['..aaaaa', '.aaaaaaa', 'aaaaaaaa', 'aa11aaa.'], 4, 7], head: [['.aaa..', 'aa33a.', 'a3ww2.', 'wweww.', 'a2wwk.', '..ww..'], 9, 3],
+  tail: [[['.33.', '3..3', '3...', '.3..', '..22'], 1, 4], [['33..', '3.3.', '3...', '32..', '..22'], 1, 4], [['33..', '..32'], 1, 7]], leg: { y: 11, n: 4, x: [4, 6, 9, 11], ft: 'w' } };
+const SY_HOU = {
+  side(G, F, pose) { cbQuad(G, Object.assign({}, SY_HOUD, { top(H, q, dx, dy) { cbSet(H, 9, 9 + dy, 'C'); cbSet(H, 10, 9 + dy, 'C'); cbSet(H, 11, 9 + dy, 'C'); } }), pose); pwUp1(G); },
+  down(G, F, pose) { const u = PW_STEP[pose] || [0, 0]; cbPut(G, ['.33', '3.3', '..2', '.2.'], 11, 4 + u[0]); cbPut(G, ['..CCCC..', '332ww221', '3.2ww2.1', '3.2ww2.1', 'w.2221.w'], 4, 7); pwLegs(G, 6, 8, 12, pose, 'w'); cbPut(G, SY_HOUH, 4, 1); },
+  up(G, F, pose) { const u = PW_STEP[pose] || [0, 0]; cbPut(G, ['..CCCC..', '33322221', '3.3222.1', '3.3222.1', 'w.2221.w'], 4, 7); pwLegs(G, 6, 8, 12, pose, 'w'); cbPut(G, ['..3333..', '.333322.', '33332222', 'w332222w', '.322222.', '..2222..'], 4, 1); cbPut(G, u[0] ? ['.33.', '3..3', '...2', '222.'] : ['33..', '3..3', '...2', '222.'], 9, 8); },
+  sit(G, F, pose) { const f = pose === 's1'; cbPut(G, ['.33', '3.3', '..3', '222'], 11, f ? 9 : 10); cbPut(G, ['..CCCC..', '.32ww21.', '332ww221', '322ww221', '3w2222w1', 'ww1..1ww'], 4, 8); cbPut(G, SY_HOUH.map((r, i) => i === 3 && pose === 'pat' ? 'w00ww00w' : i === 4 && pose === 'pat' ? '.wkwwkw.' : r), 4, 2); if (f) cbPut(G, ['w', '3', '3', '2'], 3, 5); }   // 第二格舉手搔頭
+};
+/* ---------- 鷹：勾嘴、黃腳。停在地上；走的時候是貼地低飛 ---------- */
+const syFlap = (pose) => ({ w0: 0, w1: 1, w2: 2, w3: 1 }[pose]);
+const SY_WING = [['3.....', '33....', '233...', '.2233.', '..1122'], ['......', '333333', '222222', '1.1.11'], ['...333', '..3322', '.3221.', '221...', '11....']];   // 舉、平、壓
+const syWings = (G, f) => { const W = SY_WING[f], y = f ? 4 + f : 3; cbPut(G, W, 0, y); cbPut(G, W.map(r => [...r].reverse().join('').replace(/3/g, '2')), 10, y); };
+const SY_YINGH = ['.IIIH.', 'IIHHHH', 'IeHHeJ', 'IHyyHJ', '.HyYJ.', '..Y...'];
+const SY_YING = { sh: [3, 9], fly: 1,
+  side(G, F, pose) {
+    const f = syFlap(pose);
+    if (f === undefined) { for (const x of [7, 9]) { cbSet(G, x, 12, 'y'); cbSet(G, x, 13, 'y'); cbSet(G, x + 1, 13, 'y'); } cbPut(G, ['.....33..', '...333322', '..3332222', '.33322www', '1122222ww', '11.1222w.', '1...111..'], 2, 5); cbPut(G, ['3332.', '32212', '.2111', '..11.'], 3, 7); cbPut(G, ['.IIH..', 'IIHHH.', 'IHkeyy', '.HHH.Y', '.CC...'], 8, 2); return; }
+    cbPut(G, ['1.........', '1123332222', '.112222ww2', '...11www..'], 1, 8); cbPut(G, ['.IIH.', 'IIkeyy', 'HHHH.Y', '.CC..'], 9, 6); cbSet(G, 6, 12, 'y'); cbSet(G, 5, 12, 'y');
+    cbPut(G, [['33.....', '333....', '2333...', '12333..', '.12333.', '..12222'], ['33.....', '2333333', '1222222', '.1.1111'], ['..33333', '.333222', '33222..', '2221...', '11.....']][f], 2, [2, 6, 8][f]);
+  },
+  down(G, F, pose) {
+    const f = syFlap(pose);
+    if (f === undefined) { for (const x of [6, 9]) { cbSet(G, x, 12, 'y'); cbSet(G, x, 13, 'y'); } cbPut(G, ['.3wwww2.', '33wWwW21', '33wwww21', '32WwWw11', '3.wwww.1', '1..ww..1'], 4, 6); cbPut(G, SY_YINGH, 5, 1); return cbPut(G, ['CCCC'], 6, 6); }
+    syWings(G, f);
+    cbPut(G, ['3wwww2', '3wWWw1', '.wwww.', '..11..'], 5, 7); cbPut(G, SY_YINGH, 5, 2); cbSet(G, 6, 11, 'y'); cbSet(G, 9, 11, 'y');
+  },
+  up(G, F, pose) {
+    const f = syFlap(pose);
+    if (f === undefined) { for (const x of [6, 9]) cbSet(G, x, 13, 'y'); cbPut(G, ['.3CCCC1.', '33322221', '33221221', '32212211', '32.22.11', '1.1221.1', '..1111..'], 4, 6); return cbPut(G, ['.IIHH.', 'IIHHHH', 'IHHHHJ', 'IHHHJJ', '.HHHJ.'], 5, 1); }
+    syWings(G, f);
+    cbPut(G, ['332221', '322211', '.2211.', '.1111.', '1.11.1'], 5, 7); cbPut(G, ['.IIHH.', 'IIHHHH', 'IHHHHJ', '.CCCC.'], 5, 3);
+  },
+  sit(G, F, pose) { if (pose === 's0' || pose === 'pat') { SY_YING.down(G, F, 's0'); if (pose === 'pat') { cbPut(G, ['k'], 6, 3); cbPut(G, ['k'], 9, 3); cbSet(G, 5, 3, 'k'); cbSet(G, 10, 3, 'k'); } return; }   // 坐著＝停著；第二格抖一下翅膀
+    cbPut(G, ['33.', '333', '232', '122', '.11'], 1, 5); cbPut(G, ['.22', '222', '222', '221', '11.'], 12, 5); SY_YING.down(G, F, 's0'); },
+  sleep(G, F, pose) { const u = pose === 's1' ? 0 : 1; for (const x of [6, 9]) cbSet(G, x, 13, 'y'); cbPut(G, ['..3332..', '.333222.', '33322221', '33222221', '32222211', '32212211', '.221211.', '..1111..'].slice(u), 4, 5 + u); cbPut(G, ['.IIH.', 'IIHHH', 'IH00H', '.HHyH'], 6, 5 + u); }   // 頭縮進胸口
+};
+const SY_DRAW = { diao: SY_DIAO, hou: SY_HOU, ying: SY_YING };
 // 剪影的頭像（貓狗攤「野外的」那一排，沒見過的）
 const SY_SIL = {};
 function syFaceURL(kind, sil) {
@@ -168,7 +73,7 @@ function syFaceURL(kind, sil) {
 // 野外那一隻、馴服小遊戲：借 tame.js 的 ZQ_WSPR（24×21，0 朝左、1 朝右；兩步）
 function syWildSpr(kind) {
   const s = pwSpr(kind, 0, 0);
-  ZQ_WSPR[kind] = [0, 1].map(d => [0, 1].map(f => { const [cv, g] = mkc(24, 21); if (d) { g.translate(24, 0); g.scale(-1, 1); } g.drawImage(s.side[f], 4, 5); return cv; }));
+  ZQ_WSPR[kind] = [0, 1].map(d => s.side.map(im => { const [cv, g] = mkc(24, 21); if (d) { g.translate(24, 0); g.scale(-1, 1); } g.drawImage(im, 4, 5); return cv; }));   // [站, 走四步]
 }
 
 /* ---------- 詞綴圖示（12×12，色盤照 PW_ICP） ---------- */
@@ -195,3 +100,46 @@ const SY_HPIC = {
 };
 const SY_HPU = {};
 function syHpIco(k) { if (SY_HPU[k]) return SY_HPU[k]; const [c, g] = mkc(12, 12); PX(g, SY_HPIC[k], PW_ICP, 0, 0); return (SY_HPU[k] = c.toDataURL()); }
+
+/* ---------- 第 45 批 5B 的接縫（這支在所有 art_*.js 之後：獸的樣子最外面換一層） ---------- */
+// 野外還沒套住的貂、猴、鷹：走路換步
+function cbPetWild(k, d, go, f) { const W = ZQ_WSPR[k][d]; return W[go ? 1 + f : 0] || W[0]; }
+// 寵物的姿勢：走四步、被摸瞇眼（頭上冒心那一下）；其餘照 pet.js
+{ const PP0 = pwPose; pwPose = function (e, now) {
+  const a = ANIM.get(e.id), r = PP0(e, now); if (a && a.type === 'move') return [r[0], 1 + ((now - a.t0) / a.dur < 0.5 ? 0 : 1) + (((e.x + e.y) & 1) << 1)];
+  return now - (e._ht || -9e9) < 1100 && r[0] !== 'sleep' ? ['pat', 0] : r;
+}; }
+// 圖鑑、屍體、頭像、劇情畫面這些直接要一張圖的：重畫過的獸給站著那一格；野外的坐騎給頭與前半身（16×16）
+const CB_BUSTC = new Map();
+function cbMountHead(k) {
+  let c = CB_BUSTC.get(k); if (c) return c; let g; [c, g] = mkc(16, 16);
+  const P0 = ZQ_CATCH[k] && ZQ_CATCH[k].spr || k;
+  if (ZQ_LOOK[P0]) g.drawImage(mtFrame(P0, 1, 0, 's0', 1), -8, -1 - (ZQ_LOOK[P0].sk === 'ox' ? 3 : 0)); else { g.translate(16, 0); g.scale(-1, 1); g.drawImage(pwSpr(P0, 0, 0).side[0], 0, 0); }
+  CB_BUSTC.set(k, c); return c;
+}
+{ const CS0 = charSprite; charSprite = function (look, back) {
+  const g = look && CB_GRAZE[look.spr], c = look && cbImg(cbLook(look), g ? g[1] : 's0'); if (c) return c;
+  if (look && typeof look.spr === 'string' && look.spr.startsWith('zq_')) return cbMountHead(look.spr.slice(3));
+  return CS0(look, back);
+}; }
+// 野外的坐騎沒有登記 FOE_SPR，原本會畫成狼
+{ const FL0 = foeLook, ZL = {}; foeLook = function (mon) { const k = typeof mon === 'string' && mon.startsWith('zq_') ? mon.slice(3) : ''; return k && ZQ_CATCH[k] && !FOE_SPR[mon] ? ZL[k] || (ZL[k] = { spr: mon }) : FL0(mon); }; }
+// 拿牠去做頭像（懸賞卡、提示框）：側臉，跟驛站的卡同一張臉
+{ const BU0 = bustURL, ZB = new Map(); bustURL = function (look, mood, sc = 2) {
+  const k = look && typeof look.spr === 'string' && look.spr.startsWith('zq_') && ZQ_CATCH[look.spr.slice(3)] ? look.spr.slice(3) : ''; if (!k) return BU0.apply(this, arguments);
+  const key = k + sc; if (ZB.has(key)) return ZB.get(key);
+  const n = 32 * sc, q = ZQ_CATCH[k].spr || k, [c, g] = mkc(n, n); g.imageSmoothingEnabled = false;
+  if (ZQ_LOOK[q]) g.drawImage(zqFace(q), 4 * sc, 7 * sc, 24 * sc, 21 * sc); else g.drawImage(pwSpr(q, 0, 0).face, 0, 0, n, n);
+  const u = c.toDataURL(); ZB.set(key, u); return u;
+}; }
+// 路上的驢、駱駝、犛牛：走四步
+{ const RD0 = rfPropDraw; rfPropDraw = function (k, px, py, fl, mv, now, sd) {
+  const c = cbImg({ spr: 'rf_' + k, fur: RF_FUR[k] }, (mv ? 'w' : 's') + (((now / (mv ? 110 : 700) + sd) | 0) % (mv ? 4 : 2))); if (!c) return RD0(k, px, py, fl, mv, now, sd);
+  R(vg, 'rgba(20,16,30,.26)', px + 1, py + 13, 14, 2); vg.save(); if (fl) { vg.translate(px + 16, py - 1); vg.scale(-1, 1); } else vg.translate(px, py - 1); vg.drawImage(c, 0, 0); vg.restore();
+}; }
+// 馴服小遊戲：牠的動作跟著預告（甩、衝、停各兩格）；預告一閃就沒了的那種，收掉以後動作也收掉，不洩漏
+{ const D0 = MGK.zq_tame.draw; MGK.zq_tame.draw = function (x, g, t) {
+  const k = g.spr || 'yema', W = ZQ_WSPR[k]; if (!W || !ZQ_LOOK[k]) return D0.apply(this, arguments);
+  const q = !g.idle && (g.res || t < g.show) ? 'kch'[g.a] : 's', keep = W[0]; W[0] = [0, 1].map(f => mtFrame(k, 0, 0, q + f, 1));
+  try { return D0.apply(this, arguments); } finally { W[0] = keep; }
+}; }

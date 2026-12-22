@@ -1,7 +1,7 @@
 'use strict';
-/* 第 44 批 4B 寵物的畫：狗、貓各三種毛色（側身左右走、朝下走、朝上走、坐、睡，各兩格）、頭像、頭上的心與小烏雲、
+/* 第 44 批 4B 寵物的畫：狗、貓各三種毛色（側身、朝下、朝上各站一格走四格，坐、睡各兩格，被摸一格）、頭像、頭上的心與小烏雲、
  * 詞綴圖示（狗八、貓八、小毛病四，12×12）、頭上按鈕的小圖、貓狗販的攤子（O.PW_STALL 8030）。規則在 pet.js。
- * 畫法照 art.js：16×16、外框 OUT；身體用幾塊方塊拼，外框由程式往外描一圈（pwShape）。主人養的戴紅項圈，流浪的沒有。 */
+ * 畫法照 art.js：16×16、外框 OUT；身體用字串一塊一塊拼，外框由 cbPaint 描（art_beast2.js）。主人養的戴紅項圈，流浪的沒有。 */
 Object.assign(O, { PW_STALL: 8030 });
 ODEF[O.PW_STALL] = { n: '貓狗攤', b: true, s: false, l: 0, t: '' };
 
@@ -16,139 +16,102 @@ const PW_FUR = {
 };
 const PW_RED = '#c83a2a', PW_PINK = '#e89aa8';
 
-// 方塊拼身體：先畫每塊往外一格的外框，再填色（相鄰的塊外框互相蓋掉，只剩外圈）
-function pwShape(g, rects) {
-  for (const [x, y, w, h] of rects) R(g, OUT, x - 1, y - 1, w + 2, h + 2);
-  for (const [x, y, w, h, c] of rects) R(g, c, x, y, w, h);
-}
-function pwPatt(g, F, rs) { if (F.st) for (const [x, y, w, h] of rs) R(g, F.s, x, y, w, h); }
 const pwShadow = (g, x, w) => { R(g, 'rgba(20,16,30,.22)', x + 1, 14, w - 2, 1); R(g, 'rgba(20,16,30,.28)', x, 15, w, 1); };
 
-// 側身朝左；f 第幾步
-function pwDogSide(g, F, f, col) {
-  pwShadow(g, 3, 11);
-  const leg = (x, up) => [x, 12, 1, up ? 1 : 2, F.A];
-  pwShape(g, [[5, 8, 8, 4, F.a], [2, 5, 5, 4, F.a], [1, 7, 2, 2, F.w], f ? [13, 5, 1, 3, F.a] : [13, 6, 2, 2, F.a],
-    leg(5, f), leg(7, !f), leg(10, !f), leg(12, f)]);
-  R(g, F.b, 6, 8, 6, 1); R(g, F.A, 5, 11, 8, 1); R(g, F.w, 7, 11, 4, 1);
-  pwPatt(g, F, F.st === 'spot' ? [[8, 8, 3, 2], [3, 5, 2, 1]] : [[7, 8, 1, 3], [9, 8, 1, 3], [11, 8, 1, 3]]);
-  R(g, F.A, 4, 5, 2, 3); R(g, OUT, 4, 4, 2, 1);   // 垂耳
-  R(g, F.e, 3, 6, 1, 1); R(g, OUT, 1, 7, 1, 1);   // 眼、鼻頭
-  if (f) R(g, PW_PINK, 2, 9, 1, 1);   // 吐舌
-  if (col) R(g, col, 6, 8, 1, 2);
+/* ---------- 每一面畫在 16×16 的格子上（字母、外框、腿照 art_beast2.js 的 cbPut、cbQuad）：
+ * 0–3 由 A 暗、a 底、b 亮推；w 口鼻與肚子、s 花紋、e 眼、h 眼裡的亮點、p 粉、k 鼻、C 項圈（流浪的沒有，畫成毛色） ---------- */
+const pwLetters = (F, col) => ({ 0: cbRamp(F.A)[1], 1: F.A, 2: F.a, 3: F.b, 4: cbRamp(F.b)[3], w: F.w, W: cbRamp(F.w)[1], s: F.s || F.A, e: F.e, h: '#fffdf6', o: OUT, p: PW_PINK, k: '#241a20', r: '#e06a70', C: col || F.a, y: '#f0b838', Y: '#b87c20', H: F.h || F.a, I: F.h ? cbRamp(F.h)[3] : F.b, J: F.h ? cbRamp(F.h)[1] : F.A });
+// 花紋：只蓋在毛上（不蓋眼鼻與外框）；st 有就畫、沒有跳過
+function pwCoat(G, F, spot, stripe) {
+  const L = F.st === 'spot' ? spot : F.st === 'stripe' ? stripe : null; if (!L) return;
+  for (const [x, y, w = 1, h = 1] of L) for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) if ('1234w'.includes(G.c[j * 16 + i] || '-')) cbSet(G, i, j, 's');
 }
-function pwCatSide(g, F, f, col) {
-  pwShadow(g, 3, 10);
-  const leg = (x, up) => [x, 11, 1, up ? 2 : 3, F.A];
-  pwShape(g, [[5, 8, 7, 3, F.a], [2, 5, 4, 4, F.a], leg(5, f), leg(7, !f), leg(9, !f), leg(11, f), [12, 4, 1, 5, F.a], [13, f ? 3 : 4, 1, 2, F.a]]);
-  R(g, OUT, 2, 3, 1, 2); R(g, F.a, 2, 4, 1, 1); R(g, OUT, 5, 3, 1, 2); R(g, F.a, 5, 4, 1, 1);   // 尖耳
-  R(g, F.b, 6, 8, 5, 1); R(g, F.w, 6, 10, 5, 1); R(g, F.w, 2, 7, 2, 2);
-  pwPatt(g, F, F.st === 'stripe' ? [[7, 8, 1, 2], [9, 8, 1, 2], [3, 5, 1, 1], [12, 5, 1, 1], [12, 7, 1, 1]] : [[8, 8, 3, 2], [4, 5, 2, 1]]);
-  R(g, F.e, 3, 6, 1, 1); R(g, PW_PINK, 2, 7, 1, 1);
-  if (col) R(g, col, 5, 8, 1, 2);
+const pwUp1 = (G) => { G.c = G.c.slice(16).concat(new Array(16).fill('')); };   // 四足的零件腳底在第 14 列，寵物往上一格留給影子
+const PW_STEP = { w0: [0, 0], w1: [1, 0], w2: [0, 0], w3: [0, 1] };   // 正面、背面走路：左右腳輪流抬
+function pwLegs(G, x0, x1, y, pose, ft) { const u = PW_STEP[pose] || [0, 0]; [x0, x1].forEach((x, i) => { for (let j = y; j < 14 - u[i]; j++) { cbSet(G, x, j, j === 13 - u[i] ? ft || '2' : '2'); cbSet(G, x + 1, j, '1'); } }); }
+
+/* ----- 狗：垂耳、寬吻、尾巴翹著 ----- */
+const PW_DOGH = ['..333322..', '.13333221.', '1133222211', '11e2222e11', '1122ww2211', '.12wkkw21.', '..2wwww2..'];
+function pwDogSide(G, F, pose) {
+  cbQuad(G, Object.assign({}, CB.dog, { over: null, top(H, q, dx, dy) { if (q !== 'z0') { cbSet(H, 8, 8 + dy, 'C'); cbSet(H, 9, 8 + dy, 'C'); cbSet(H, 10, 8 + dy, 'C'); } } }), pose);
+  pwCoat(G, F, [[5, 7, 3, 3], [9, 3, 2, 2]]); pwUp1(G);
 }
-// 朝下（看得到臉）
-function pwDogDown(g, F, f, col) {
-  pwShadow(g, 4, 8);
-  pwShape(g, [[5, 8, 6, 4, F.a], [5, 3, 6, 5, F.a], [6, 12, 1, f ? 1 : 2, F.A], [9, 12, 1, f ? 2 : 1, F.A]]);
-  R(g, F.A, 3, 4, 2, 4); R(g, OUT, 3, 3, 2, 1); R(g, OUT, 2, 4, 1, 4); R(g, F.A, 11, 4, 2, 4); R(g, OUT, 11, 3, 2, 1); R(g, OUT, 13, 4, 1, 4);   // 垂耳
-  R(g, F.w, 6, 6, 4, 2); R(g, F.b, 6, 3, 4, 1); R(g, F.w, 6, 9, 4, 3);
-  pwPatt(g, F, F.st === 'spot' ? [[9, 3, 2, 2], [5, 10, 1, 2]] : []);
-  R(g, F.e, 6, 5, 1, 1); R(g, F.e, 9, 5, 1, 1); R(g, OUT, 7, 6, 2, 1);
-  if (col) R(g, col, 5, 8, 6, 1);
+function pwDogDown(G, F, pose) {
+  cbPut(G, pose === 'w1' || pose === 'w2' ? ['.33', '.2.'] : ['33.', '.2.'], 11, 8);
+  cbPut(G, ['..CCCC..', '.32ww21.', '.32ww21.', '.2wwww1.'], 4, 8); pwLegs(G, 5, 9, 12, pose, 'w'); cbPut(G, PW_DOGH, 3, 1);
+  pwCoat(G, F, [[9, 1, 2, 3], [5, 10, 2, 2]]);
 }
-function pwCatDown(g, F, f, col) {
-  pwShadow(g, 4, 8);
-  pwShape(g, [[5, 8, 6, 4, F.a], [5, 4, 6, 4, F.a], [6, 12, 1, f ? 1 : 2, F.A], [9, 12, 1, f ? 2 : 1, F.A], [11, f ? 7 : 8, 1, 4, F.a]]);
-  R(g, OUT, 5, 2, 1, 2); R(g, F.a, 5, 3, 1, 1); R(g, OUT, 10, 2, 1, 2); R(g, F.a, 10, 3, 1, 1); R(g, PW_PINK, 5, 4, 1, 1); R(g, PW_PINK, 10, 4, 1, 1);
-  R(g, F.w, 6, 6, 4, 2); R(g, F.w, 6, 9, 4, 3);
-  pwPatt(g, F, F.st === 'stripe' ? [[7, 4, 1, 1], [8, 4, 1, 1], [5, 9, 1, 1], [10, 9, 1, 1]] : [[5, 4, 2, 2], [9, 9, 2, 2]]);
-  R(g, F.e, 6, 5, 1, 1); R(g, F.e, 9, 5, 1, 1); R(g, PW_PINK, 7, 6, 2, 1);
-  if (col) R(g, col, 5, 8, 6, 1);
+function pwDogUp(G, F, pose) {
+  pwLegs(G, 5, 9, 11, pose, 'w'); cbPut(G, ['..CCCC..', '.332221.', '.322221.', '.222211.', '..2211..'], 4, 7);
+  cbPut(G, ['..333322..', '.13332221.', '1133322211', '1132222211', '1122222211', '.12222221.', '...2222...'], 3, 1);
+  cbPut(G, pose === 'w1' || pose === 'w2' ? ['.33', '33.', '2..'] : ['33.', '.33', '.2.'], 7, 8); pwCoat(G, F, [[5, 2, 3, 2], [8, 10, 2, 2]]);
 }
-// 朝上（看得到背與尾巴）
-function pwDogUp(g, F, f, col) {
-  pwShadow(g, 4, 8);
-  pwShape(g, [[5, 7, 6, 5, F.a], [5, 3, 6, 4, F.a], [6, 12, 1, f ? 1 : 2, F.A], [9, 12, 1, f ? 2 : 1, F.A], f ? [7, 11, 2, 2, F.a] : [8, 11, 2, 2, F.a]]);
-  R(g, F.A, 3, 4, 2, 3); R(g, OUT, 2, 4, 1, 3); R(g, F.A, 11, 4, 2, 3); R(g, OUT, 13, 4, 1, 3);
-  R(g, F.b, 6, 4, 4, 2); R(g, F.A, 7, 8, 2, 3);
-  pwPatt(g, F, F.st === 'spot' ? [[6, 8, 2, 2], [9, 3, 2, 1]] : []);
-  if (col) R(g, col, 5, 7, 6, 1);
+function pwDogSit(G, F, pose) {
+  const f = pose === 's1', pat = pose === 'pat';
+  cbPut(G, f || pat ? ['..3', '.33', '22.'] : ['...', '.33', '222'], 11, f || pat ? 9 : 10);
+  cbPut(G, ['..CCCC..', '.32ww21.', '332ww221', '332ww221', '3wwwwww1', '.w1..w1.'].slice(0, 5), 4, 8); cbSet(G, 6, 13, 'w'); cbSet(G, 9, 13, 'w'); cbSet(G, 7, 13, '1'); cbSet(G, 8, 13, '1'); cbPut(G, ['22'], 4, 13); cbPut(G, ['21'], 10, 13);
+  cbPut(G, pat ? PW_DOGH.map((r, i) => i === 3 ? '1200220021' : i === 6 ? '..2wrrw2..' : r) : PW_DOGH.map((r, i) => i === 6 && f ? '..2wrww2..' : r), 3, 1);
+  pwCoat(G, F, [[9, 1, 2, 3], [5, 10, 2, 2]]);
 }
-function pwCatUp(g, F, f, col) {
-  pwShadow(g, 4, 8);
-  pwShape(g, [[5, 7, 6, 5, F.a], [5, 3, 6, 4, F.a], [6, 12, 1, f ? 1 : 2, F.A], [9, 12, 1, f ? 2 : 1, F.A], [f ? 7 : 8, 12, 1, 2, F.a], [f ? 6 : 9, 13, 1, 1, F.a]]);
-  R(g, OUT, 5, 1, 1, 2); R(g, F.a, 5, 2, 1, 1); R(g, OUT, 10, 1, 1, 2); R(g, F.a, 10, 2, 1, 1);
-  R(g, F.b, 6, 4, 4, 1);
-  pwPatt(g, F, F.st === 'stripe' ? [[6, 8, 4, 1], [6, 10, 4, 1], [7, 4, 2, 1]] : [[6, 8, 3, 2], [9, 4, 1, 2]]);
-  if (col) R(g, col, 5, 7, 6, 1);
+/* ----- 貓：尖耳、圓臉、長尾 ----- */
+const PW_CATH = ['3......2', '33....22', '3p3322p2', '33222222', '2e2222e2', '22wppw21', '.2wwww1.'];
+function pwCatSide(G, F, pose) {
+  cbQuad(G, Object.assign({}, CB.cat, { over: null, top(H, q, dx, dy) { if (q !== 'z0') { cbSet(H, 9, 9 + dy, 'C'); cbSet(H, 10, 9 + dy, 'C'); cbSet(H, 11, 9 + dy, 'C'); } } }), pose);
+  pwCoat(G, F, [[5, 8, 3, 2], [9, 5, 2, 2]], [[5, 8, 1, 2], [7, 8, 1, 2], [9, 9, 1, 2], [2, 5], [2, 7], [3, 7], [11, 6]]); pwUp1(G);
 }
-// 坐（朝下）：屁股坐地、前腳直、尾巴繞在一邊；f 尾巴擺
-function pwDogSit(g, F, f, col) {
-  pwShadow(g, 3, 10);
-  pwShape(g, [[4, 9, 8, 4, F.a], [5, 2, 6, 5, F.a], [6, 7, 4, 3, F.a], f ? [12, 10, 2, 2, F.a] : [12, 11, 2, 1, F.a]]);
-  R(g, F.A, 3, 3, 2, 4); R(g, OUT, 3, 2, 2, 1); R(g, OUT, 2, 3, 1, 4); R(g, F.A, 11, 3, 2, 4); R(g, OUT, 11, 2, 2, 1); R(g, OUT, 13, 3, 1, 4);
-  R(g, F.w, 6, 5, 4, 2); R(g, F.b, 6, 2, 4, 1); R(g, F.w, 7, 8, 2, 3); R(g, F.A, 4, 12, 8, 1);
-  R(g, F.A, 6, 10, 1, 3); R(g, F.A, 9, 10, 1, 3); R(g, F.w, 6, 12, 1, 1); R(g, F.w, 9, 12, 1, 1);   // 前腳
-  pwPatt(g, F, F.st === 'spot' ? [[9, 2, 2, 2], [4, 10, 2, 2]] : []);
-  R(g, F.e, 6, 4, 1, 1); R(g, F.e, 9, 4, 1, 1); R(g, OUT, 7, 5, 2, 1); R(g, PW_PINK, 7, 6, 1, 1);
-  if (col) R(g, col, 6, 7, 4, 1);
+function pwCatTail(G, f, y) { cbPut(G, f ? ['.3', '.3', '32', '2.'] : ['3.', '32', '.2', '2.'], 11, y); }
+function pwCatDown(G, F, pose) {
+  pwCatTail(G, pose === 'w1' || pose === 'w2', 6); cbPut(G, ['..CCCC..', '.32ww21.', '.32ww21.', '.2wwww1.'], 4, 8); pwLegs(G, 5, 9, 12, pose, 'w'); cbPut(G, PW_CATH, 4, 1);
+  pwCoat(G, F, [[4, 2, 3, 3], [9, 10, 2, 2]], [[7, 3], [8, 3], [7, 4], [4, 5], [11, 5], [5, 9], [10, 9], [5, 11], [10, 11], [12, 7]]);
 }
-function pwCatSit(g, F, f, col) {
-  pwShadow(g, 3, 10);
-  pwShape(g, [[4, 9, 7, 4, F.a], [5, 3, 6, 4, F.a], [6, 7, 4, 2, F.a], [11, 12, 2, 1, F.a], [12, f ? 9 : 10, 1, f ? 3 : 2, F.a]]);
-  R(g, OUT, 5, 1, 1, 2); R(g, F.a, 5, 2, 1, 1); R(g, OUT, 10, 1, 1, 2); R(g, F.a, 10, 2, 1, 1); R(g, PW_PINK, 5, 3, 1, 1); R(g, PW_PINK, 10, 3, 1, 1);
-  R(g, F.w, 6, 5, 4, 2); R(g, F.w, 7, 8, 2, 4);
-  R(g, F.A, 6, 10, 1, 3); R(g, F.A, 9, 10, 1, 3);
-  pwPatt(g, F, F.st === 'stripe' ? [[7, 3, 2, 1], [4, 10, 1, 1], [4, 12, 1, 1], [12, 10, 1, 1]] : [[5, 3, 2, 2], [8, 10, 2, 2]]);
-  R(g, F.e, 6, 4, 1, 1); R(g, F.e, 9, 4, 1, 1); R(g, PW_PINK, 7, 5, 2, 1);
-  if (col) R(g, col, 6, 7, 4, 1);
+function pwCatUp(G, F, pose) {
+  pwLegs(G, 5, 9, 11, pose, 'w'); cbPut(G, ['..CCCC..', '.332221.', '.322221.', '.222211.', '..2211..'], 4, 7);
+  cbPut(G, ['3......2', '33....22', '33333222', '33322222', '32222222', '22222221', '.222221.'], 4, 1);
+  cbPut(G, pose === 'w1' || pose === 'w2' ? ['.3', '3.', '32', '.2'] : ['3.', '.3', '32', '2.'], 7, 7); pwCoat(G, F, [[5, 2, 3, 3], [8, 9, 3, 2]], [[7, 3], [8, 3], [6, 9], [9, 9], [5, 10], [10, 10], [7, 5], [8, 5]]);
 }
-// 睡：捲成一團，頭擱在前腳上，尾巴圍一圈；f 呼吸起伏
-function pwSleep(g, F, f, col, cat) {
-  pwShadow(g, 2, 12);
-  const up = f ? 0 : 1;
-  pwShape(g, [[6, 8 + up, 7, 5 - up, F.a], [5, 9 + up, 1, 4 - up, F.a], [2, 10, 4, 3, F.a]]);
-  R(g, F.b, 7, 8 + up, 5, 1); R(g, F.A, 6, 12, 7, 1);
-  pwPatt(g, F, F.st === 'spot' ? [[8, 9 + up, 3, 2]] : F.st === 'stripe' ? [[7, 9 + up, 1, 3], [9, 9 + up, 1, 3], [11, 9 + up, 1, 3]] : []);
-  if (cat) { R(g, OUT, 2, 8, 1, 2); R(g, F.a, 2, 9, 1, 1); R(g, OUT, 5, 8, 1, 2); R(g, F.a, 5, 9, 1, 1); R(g, PW_PINK, 2, 12, 1, 1); }
-  else { R(g, OUT, 3, 9, 3, 1); R(g, F.A, 3, 10, 3, 2); R(g, F.w, 2, 12, 2, 1); R(g, OUT, 1, 12, 1, 1); }
-  R(g, OUT, 3, 11, 2, 1);   // 閉著的眼
-  R(g, OUT, 5, 13, 8, 1); R(g, F.a, 6, 13, 6, 1); R(g, OUT, 13, 12, 1, 2);   // 尾巴繞到前腳邊
-  if (col) R(g, col, 6, 10, 1, 2);
+function pwCatSit(G, F, pose) {
+  const f = pose === 's1', pat = pose === 'pat';
+  cbPut(G, f ? ['.3', '.3', '32', '2.'] : ['..', '33', '32', '2.'], 12, 10); cbPut(G, ['..CCCC..', '.32ww21.', '332ww221', '332ww221', '32wwww21', '2wwwwww1'].slice(0, 6), 4, 8);
+  cbPut(G, pat ? PW_CATH.map((r, i) => i === 4 ? '00222200' : i === 6 ? '.2wkkw1.' : r) : PW_CATH, 4, 1);
+  pwCoat(G, F, [[4, 2, 3, 3], [9, 10, 3, 2]], [[7, 3], [8, 3], [7, 4], [4, 5], [11, 5], [4, 10], [11, 10], [4, 12], [11, 12], [13, 11]]);
 }
-// 頭像（16×16 臉）：卡片、頭上按鈕的泡泡
-function pwFace(g, kind, F, col) {
-  if (kind === 'dog') {
-    pwShape(g, [[4, 3, 8, 9, F.a], [5, 12, 6, 2, F.a]]);
-    R(g, F.A, 1, 3, 3, 7); R(g, OUT, 1, 2, 3, 1); R(g, OUT, 0, 3, 1, 7); R(g, OUT, 1, 10, 3, 1); R(g, F.A, 12, 3, 3, 7); R(g, OUT, 12, 2, 3, 1); R(g, OUT, 15, 3, 1, 7); R(g, OUT, 12, 10, 3, 1);
-    R(g, F.b, 5, 3, 6, 1); R(g, F.w, 5, 8, 6, 4); R(g, F.w, 6, 12, 4, 1);
-    if (F.st === 'spot') { R(g, F.s, 9, 3, 3, 3); R(g, F.s, 4, 9, 1, 2); }
-    R(g, F.e, 5, 6, 2, 2); R(g, F.e, 9, 6, 2, 2); R(g, '#fff', 5, 6, 1, 1); R(g, '#fff', 9, 6, 1, 1);
-    R(g, OUT, 7, 8, 2, 2); R(g, OUT, 7, 10, 1, 1); R(g, OUT, 8, 10, 1, 1); R(g, PW_PINK, 7, 11, 2, 1);
-  } else {
-    pwShape(g, [[3, 5, 10, 8, F.a], [4, 13, 8, 1, F.a]]);
-    for (const x0 of [3, 10]) { R(g, OUT, x0, 1, 3, 4); R(g, F.a, x0 + (x0 === 3 ? 0 : 1), 2, 2, 3); R(g, PW_PINK, x0 + 1, 3, 1, 2); }
-    R(g, OUT, 2, 2, 1, 3); R(g, OUT, 13, 2, 1, 3);
-    R(g, F.b, 4, 5, 8, 1); R(g, F.w, 5, 10, 6, 3);
-    if (F.st === 'stripe') { R(g, F.s, 7, 5, 1, 2); R(g, F.s, 8, 5, 1, 2); R(g, F.s, 3, 8, 2, 1); R(g, F.s, 11, 8, 2, 1); }
-    else if (F.st === 'spot') { R(g, F.s, 3, 5, 3, 3); R(g, F.s, 10, 10, 2, 2); }
-    R(g, F.e, 5, 8, 2, 2); R(g, F.e, 9, 8, 2, 2); R(g, OUT, 6, 8, 1, 2); R(g, OUT, 10, 8, 1, 2);
-    R(g, PW_PINK, 7, 10, 2, 1); R(g, OUT, 7, 11, 1, 1); R(g, OUT, 8, 11, 1, 1);
-    R(g, '#d8d0c0', 1, 10, 3, 1); R(g, '#d8d0c0', 12, 10, 3, 1);   // 鬍鬚
-  }
-  if (col) R(g, col, 5, 14, 6, 1);
+// 睡：身子捲成一團，頭擱在前面，尾巴繞過來；第二格吸氣、背高一格。朝右畫，出圖時翻
+function pwSleep(G, F, pose, kind) {
+  const u = pose === 's1' ? 1 : 0; cbPut(G, ['...aaaaa...', '..aaaaaaaa.', '.aaaaaaaaaa', 'aaaaaaaaaaa', 'aaaaaaaaaaa'].slice(u ? 0 : 1), 1, u ? 8 : 9);
+  pwCoat(G, F, [[4, 9, 4, 3]], [[3, 9, 1, 3], [5, 9, 1, 3], [7, 9, 1, 3]]);
+  const H = { cat: ['3..2..', '33322.', '32222.', '200200', '.2wpw.'], dog: ['.3333..', '1133222', '1102002', '112wwwk', '.1.www.'], diao: ['.3..2.', '.33222', '320020', '.2wwwk'], hou: ['.3333.', '333222', 'w2ww2w', '.0ww0.', '.wkkw.'] }[kind], hx = kind === 'dog' ? 8 : 9, hy = kind === 'diao' ? 10 : 9;
+  const o = H.map(r => r.replace(/[^.]/g, 'o')); cbPut(G, o, hx - 1, hy); cbPut(G, o, hx, hy - 1); cbPut(G, H, hx, hy);   // 頭後面墊一圈外框色，跟身子分開
+  cbPut(G, kind === 'hou' ? ['.33333..', '3......2'] : ['333322', '222221'], 1, 12); if (kind !== 'hou') cbPut(G, kind === 'cat' && F.st === 'stripe' ? ['3s3s'] : ['33w'], 5, 12);
+  for (let x = 6; x < 10; x++) cbSet(G, x, 13, '1');
+}
+// 頭像（16×16 的臉）：卡片、頭上按鈕的泡泡
+const PW_FACE = {
+  dog: ['...33333322...', '.113333322211.', '11133322222111', '11132222222111', '1112he22he2111', '1112ee22ee2111', '11122wkkw22111', '.112wwkkww211.', '..12wwwwww21..', '...2wwkkww2...', '...22wrrw22...', '....CCCCCC....'],
+  cat: ['.3..........2.', '.33........22.', '.3p33333322p2.', '.333333222222.', '.332222222221.', '.32he2222he21.', '.32ee2222ee21.', 'W222wwppww222W', '.W22wwkkww22W.', '..22wwwwww21..', '...22wwww21...', '....CCCCCC....'],
+  diao: ['..33......22..', '.3p3333322p22.', '.333333222222.', '.332222222221.', '.32he2222he21.', '.32ee2222ee21.', '..22wwwwww21..', '..2wwwkkwww1..', '...wwwkkwww...', '....wwwwww....', '.....wwww.....', '....CCCCCC....'],
+  hou: ['....333322....', '..3333332222..', '.333333222222.', '.33ww3322ww21.', 'w3wwww22wwww2w', 'wwwhewwwwhewww', 'w3weewwwweew2w', '.2wwwwkkwwww1.', '..wwwwwwwwww..', '..2wwkkkkww1..', '...2wwwwww1...', '....CCCCCC....'],
+  ying: ['....IIIIHH....', '...IIIIHHHHH..', '..IIIIHHHHHH..', '..IkkkHHkkkH..', '..IIheHHheHJ..', '..IHeeyyeeHJ..', '..IHHyyyyHHJ..', '...HHyyyYHJ...', '...HHJyYJHJ...', '..32HHYJHH21..', '.3322HHHH2211.', '..322CCCC221..']
+};
+function pwFace(G, F, pose, kind) {
+  cbPut(G, PW_FACE[kind] || PW_FACE.dog, 1, 2);
+  if (kind === 'dog') pwCoat(G, F, [[9, 2, 4, 4], [3, 9, 2, 2]]); else if (kind === 'cat') pwCoat(G, F, [[2, 4, 4, 4], [10, 9, 3, 2]], [[6, 4, 1, 2], [8, 4, 1, 2], [10, 4, 1, 1], [2, 7, 1, 1], [13, 7, 1, 1], [3, 10, 1, 1], [12, 10, 1, 1]]);
 }
 
-// 圖：PW_SPR[種類][毛色][有沒有項圈] = { side: [兩步], down, up, sit, sleep, face }；畫過就留著
-const PW_SPR = {};
+// 圖：PW_SPR[種類][毛色][有沒有項圈] = { side、down、up: [站, 走四步], sit: [兩格], sleep: [兩格], pat: [被摸瞇眼], face }；畫過就留著
+const PW_SPR = {}, PW_DIRF = ['s0', 'w0', 'w1', 'w2', 'w3'];
 const PW_DRAW = { dog: { side: pwDogSide, down: pwDogDown, up: pwDogUp, sit: pwDogSit }, cat: { side: pwCatSide, down: pwCatDown, up: pwCatUp, sit: pwCatSit } };
 function pwSpr(kind, c, col) {
   const key = kind + c + (col ? 1 : 0); if (PW_SPR[key]) return PW_SPR[key];
-  const F = (PW_FUR[kind] || PW_FUR.dog)[c] || PW_FUR.dog[0], D = PW_DRAW[kind] || PW_DRAW.dog, cc = col ? PW_RED : null, out = {};
-  for (const p of ['side', 'down', 'up', 'sit']) out[p] = [0, 1].map(f => { const [cv, g] = mkc(16, 16); D[p](g, F, f, cc); return cv; });
-  out.sleep = [0, 1].map(f => { const [cv, g] = mkc(16, 16); pwSleep(g, F, f, cc, kind === 'cat'); return cv; });
-  { const [cv, g] = mkc(16, 16); pwFace(g, kind === 'cat' ? 'cat' : 'dog', F, cc); out.face = cv; }
+  const k = PW_DRAW[kind] ? kind : 'dog', F = (PW_FUR[kind] || PW_FUR.dog)[c] || (PW_FUR[kind] || PW_FUR.dog)[0], D = PW_DRAW[k], pal = pwLetters(F, col ? PW_RED : null), out = {};
+  const one = (fn, pose, flip, sh) => {   // 側身與睡相朝右畫，翻成朝左；影子墊在底下
+    const G = cbNew(16, 16); fn(G, F, pose, k); const im = cbPaint(G, pal, OUT), [cv, g] = mkc(16, 16);
+    if (sh) pwShadow(g, sh[0], sh[1]); if (flip) { g.translate(16, 0); g.scale(-1, 1); } g.drawImage(im, 0, 0); return cv;
+  };
+  const W = D.sh || [2, 12];
+  out.side = PW_DIRF.map(q => one(D.side, q, 1, D.fly && q !== 's0' ? [5, 6] : W));
+  for (const p of ['down', 'up']) out[p] = PW_DIRF.map(q => one(D[p], q, 0, D.fly && q !== 's0' ? [5, 6] : [4, 8]));
+  out.sit = ['s0', 's1'].map(q => one(D.sit, q, 0, [3, 10])); out.pat = [one(D.sit, 'pat', 0, [3, 10])];
+  out.sleep = ['s0', 's1'].map(q => one(D.sleep || pwSleep, q, 1, [1, 13])); out.face = one(pwFace, '', 0);
   return (PW_SPR[key] = out);
 }
 const PW_FACEU = {};
