@@ -590,12 +590,8 @@ function wxBoltDraw(now, e) {
   }
   if (a <= 0) return;
   R(vg, `rgba(240,246,255,${a * (hit ? .75 : .45)})`, 0, 0, VW, VH);
-  if (a > .3) {   // 一道折線從天上打下來
-    let x = bx + (h2(now | 0, 1, 751) - .5) * 30, y = -4, seed = hit ? WX_BOLT.t0 | 0 : (now / 5200) | 0;
-    vg.fillStyle = `rgba(255,255,236,${Math.min(1, a * 1.4)})`;
-    for (let i = 0; y < by; i++) { const nx = x + (h2(seed, i, 752) - .5) * 14 + (bx - x) * .25, ny = Math.min(by, y + 6 + h2(seed, i, 753) * 8); for (let t = 0; t <= 1; t += .1) vg.fillRect(Math.round(x + (nx - x) * t), Math.round(y + (ny - y) * t), 2, 2); x = nx; y = ny; }
-    if (hit) { vg.fillStyle = `rgba(255,255,220,${a})`; vg.beginPath(); vg.arc(bx, by, 10 * a + 4, 0, Math.PI * 2); vg.fill(); }
-  }
+  // 一道折線從天上打下來（art_elem.js cdBolt）：打在你身上的 0.7 秒、遠處的 0.42 秒
+  cdBolt(vg, Math.round(bx), Math.round(by), -6, hit ? 1 - a : (1 - a / .7) * .8, hit ? WX_BOLT.t0 | 0 : (now / 5200) | 0, hit);
 }
 // 野火：一格格燒起來（第一次看到時照順序點著），火苗與黑煙
 function wxBlazeDraw(now) {
@@ -604,17 +600,7 @@ function wxBlazeDraw(now) {
   b.c.forEach(([x, y], i) => {
     if (t < i * 140) return;
     const sx = x * 16 - camx, sy = y * 16 - camy; if (sx < -16 || sy < -24 || sx > VW || sy > VH + 8) return;
-    R(vg, 'rgba(30,18,14,.55)', sx, sy + 9, 16, 6); R(vg, 'rgba(200,70,20,.5)', sx + 2, sy + 12, 12, 2);   // 燒焦的地、底下的炭紅
-    for (let j = 0; j < 3; j++) {   // 三條火舌：底寬頂尖、每 110ms 換一次高度、頂上往風向偏
-      const cx = sx + 3 + j * 5, h = 8 + ((h2(x * 3 + j, y, ((now / 110) | 0) + j) * 10) | 0), base = sy + 14;
-      for (let r = 0; r < h; r++) {
-        const f = r / h, w = Math.max(1, Math.round((1 - f) * 5)), ox = Math.round(WXR.s * f * f * 2 + Math.sin(now / 70 + j + r / 3) * f);
-        const yy = base - r, xx = cx - (w >> 1) + ox;
-        R(vg, f > .75 ? '#c8381f' : '#e0582a', xx, yy, w, 1);
-        if (w >= 3) R(vg, f > .5 ? '#f0852a' : '#f6b03a', xx + 1, yy, w - 2, 1);
-        if (w >= 4 && f < .4) R(vg, '#fde58a', xx + 2, yy, w - 4 || 1, 1);
-      }
-    }
+    cdFireAt(vg, sx, sy, K(x, y), now, 1, cdMask(K(x, y), (n) => b.c.some(([u, v], j) => t >= j * 140 && K(u, v) === n)));   // 跟元素的火同一套圖（art_elem.js）
     for (let k = 0; k < 2; k++) {   // 黑煙一團團往上飄、順風斜
       const sm = (now / 28 + i * 37 + k * 20) % 40, a = .4 * (1 - sm / 40), r = 3 + sm / 8;
       vg.fillStyle = `rgba(50,46,48,${a})`; vg.beginPath(); vg.arc(sx + 8 + WXR.s * sm / 4 + (k ? 3 : -2), sy - 2 - sm * .8, r, 0, Math.PI * 2); vg.fill();

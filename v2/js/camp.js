@@ -246,18 +246,9 @@ function buildCampSprites() {
     }
     for (const [x, y] of [[3, 12], [3, 15], [12, 12], [12, 15]]) { R(g, OUT, x, y, 1, 2); R(g, end, x, y, 1, 1); }
   };
-  // 火焰：每一欄的高度（三格輪流），外紅、中橘、內黃、底心白
-  const FL = [[2, 5, 8, 9, 6, 2], [3, 7, 9, 7, 8, 3], [2, 6, 7, 10, 7, 4]];
   defObj(O.CAMPFIRE, 16, 20, 2, 3, (g, v, f) => {
     scorch(g); stones(g, BACK); logs(g, '#6b4424', '#9a6a3a', '#e8a050');
-    const base = 14;
-    FL[f].forEach((h0, i) => {
-      const h = Math.max(1, Math.round(h0 * (v ? .45 : 1))), x = 5 + i, top = base - h;
-      R(g, '#c8381f', x, top, 1, h);
-      if (h > 2) R(g, '#f0852a', x, top + 1, 1, h - 1);
-      if (h > 4 && i > 0 && i < 5) R(g, '#f6c24a', x, top + 3, 1, h - 3);
-      if (h > 6 && i > 1 && i < 4) R(g, '#fff1b0', x, base - 3, 1, 2);
-    });
+    cdFlames(g, v ? [[7, 14, 5, 5, 0], [10, 14, 4, 3, 2.4]] : [[5, 14, 7, 4, 2], [11, 14, 7, 4, 4.2], [8, 15, 13, 8, 0]], f / 3);   // art_elem.js
     if (!v) { const sp = [[6, 2], [10, 1], [8, 0]][f]; R(g, '#ffd76a', sp[0], sp[1], 1, 1); R(g, 'rgba(255,200,90,.6)', [10, 5, 4][f], [4, 5, 3][f], 1, 1); }
     stones(g, FRONT);
     for (const i of [0, 4, 5, 6, 7]) R(g, 'rgba(255,170,80,.6)', RING[i][0] + 1, RING[i][1], 1, 1);   // 石頭向火的那面被照亮
