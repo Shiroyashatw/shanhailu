@@ -34,7 +34,7 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     elOn(P, 'wet'); ok(P.el.wet === 60, '濕 60 分'); ok(elOn(P, 'fire') === 'dry' && !P.el, '濕的人被火打只是烘乾');
     elOn(P, 'fire'); ok(elOn(P, 'wet') === 'douse' && !P.el.fire && P.el.wet, '著火的人碰水就滅');
     ok(elOn(P, 'ice') === 'freeze' && P.el.frz === 2, '濕的人挨冰直接凍住 2 拍');
-    let x0 = P.x; tryMove(1, 0); ok(P.x === x0, '凍住了還走得動'); ok(S.log.slice(-1)[0].t.includes('凍住'), '凍住要說動不了');
+    let x0 = P.x; tryMove(1, 0); ok(P.x === x0, '凍住了還走得動'); ok(S.log.slice(-3).some(r => r.t.includes('凍住')), '凍住要說動不了');   // 這一手過去時世界可能再說一句，往回看三句
     ok(elOn(P, 'fire') === 'thaw' && !elHas(P, 'frz') && !elHas(P, 'wet'), '火打凍住的人解凍');
     elOff(P); ok(!P.el, 'elOff 清掉全部');
     const sp0 = playerSpeed(); elOn(P, 'ice'); ok(P.el.chill === 3, '挨冰發冷 3 拍'); ok(Math.abs(playerSpeed() - sp0 * 0.7) < 0.11, `發冷慢三成 ${sp0}→${playerSpeed()}`);

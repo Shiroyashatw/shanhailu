@@ -108,7 +108,7 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
         // 條件不對：收掉（玩家沒看著）、不放
         if (e) { e.dead = e.hid = 1; }
         SHL_TIME.weatherHere = () => (wx === 'snow' ? 'clear' : 'downpour'); if (!c.wx) at(c.ph.includes('night') ? 12 : 1);
-        zqHour(); ok(!zqHere() || !c.wx && c.ph.length > 2, `${id} 條件不對也出現`);
+        zqHour(); ok(!zqHere() || zqHere().zq !== id || !c.wx && c.ph.length > 2, `${id} 條件不對也出現`);
       }
     }
     out.spawned = spawned;

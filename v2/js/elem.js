@@ -15,7 +15,8 @@ const EL = {
   BURN: [20, 40], OIL_BURN: [40, 60], TOWN_MIN: 6, ASH: 3 * 1440, OIL_DRY: 1440, RAIN: [1, 4],   // 分鐘；RAIN：下雨後再過幾步（一步 2 分）澆熄，10 分內全滅
   ICE_H: [6, 2, 6, 24],                          // 春夏秋冬：冰幾小時化
   CAP: 60, ASH_CAP: 800, ICE_CAP: 300,
-  SPREAD: 0.05, DRY: 1.6, SNOW: 0.3, UPWIND: 0.3, OILCATCH: 0.5, NEAR: 12
+  // 平衡（audit_4E.md）：灰窯原草地一把火平均燒 47 格、最多 276 格、對三隻狼 42 點，比祝火（一次 9 點）划算太多；SPREAD 0.05 → 0.035（平均 22 格、最多 93 格、36 點）
+  SPREAD: 0.035, DRY: 1.6, SNOW: 0.3, UPWIND: 0.3, OILCATCH: 0.5, NEAR: 12
 };
 const EL_ST = ['fire', 'wet', 'chill', 'frz', 'shock', 'oil'];
 const EL_NAME = { fire: '著火', wet: '濕', chill: '發冷', frz: '凍住', shock: '感電', oil: '沾油' };
