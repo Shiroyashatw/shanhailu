@@ -209,6 +209,8 @@ function elLights() {
   for (let i = LIGHTS.length - 1; i >= 0; i--) if (LIGHTS[i].el) LIGHTS.splice(i, 1);
   for (const m of [EL_AT, EL_NAT]) for (const c of m.values()) if (c.f === 'fire') LIGHTS.push({ x: c.k % MW, y: (c.k / MW) | 0, r: 2.4, o: O.CAMPFIRE, el: 1 });
 }
+// 炎州每次重排光源會把整份 LIGHTS 清掉（map_yanzhou.js yzuLights）：排完把火光補回去
+if (typeof yzuLights === 'function') { const Y0 = yzuLights; yzuLights = function () { Y0.apply(this, arguments); elLights(); }; }
 function elFireNear(x, y, r) {
   if (!EL_NF && !EL_NAT.size) return false;
   for (const m of [EL_AT, EL_NAT]) for (const c of m.values()) if (c.f === 'fire' && Math.max(Math.abs((c.k % MW) - x), Math.abs(((c.k / MW) | 0) - y)) <= r) return true;
