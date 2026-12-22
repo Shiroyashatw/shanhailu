@@ -31,10 +31,10 @@ function pgCartDraw(g, x, y, n) {
 }
 // 蒙口鼻：臉下半截一塊灰白布，兩邊綁到耳後
 { const CS0 = charSprite; charSprite = function (look, back) {
-  if (!look || !look.yimask || back) return CS0(look, back);
-  const key = 'M' + JSON.stringify(look); if (SPRC.has(key)) return SPRC.get(key);
-  const base = CS0(Object.assign({}, look, { yimask: 0 })), [c, g] = mkc(16, 16), hy = look.kid ? 3 : 0;
-  g.drawImage(base, 0, 0); R(g, OUT, 4, 7 + hy, 8, 3); R(g, '#d8d0bc', 5, 7 + hy, 6, 2); R(g, '#b8ae98', 5, 8 + hy, 6, 1); R(g, '#d8d0bc', 3, 7 + hy, 1, 1); R(g, '#d8d0bc', 12, 7 + hy, 1, 1);
+  const q = caDir(back); if (!look || !look.yimask || (q & 3) === 1) return CS0(look, back);
+  const key = 'M' + q + JSON.stringify(look); if (SPRC.has(key)) return SPRC.get(key);
+  const base = CS0(Object.assign({}, look, { yimask: 0 }), q), [c, g] = mkc(16, 16), hy = look.kid ? 3 : 0;
+  g.drawImage(base, 0, 0); if (q & 2) { R(g, OUT, 7, 7 + hy, 7, 3); R(g, '#d8d0bc', 7, 7 + hy, 6, 2); R(g, '#b8ae98', 7, 8 + hy, 5, 1); R(g, '#d8d0bc', 4, 7 + hy, 3, 1); } else R(g, OUT, 4, 7 + hy, 8, 3), R(g, '#d8d0bc', 5, 7 + hy, 6, 2), R(g, '#b8ae98', 5, 8 + hy, 6, 1), R(g, '#d8d0bc', 3, 7 + hy, 1, 1), R(g, '#d8d0bc', 12, 7 + hy, 1, 1);
   c.legs = base.legs; SPRC.set(key, c); return c;
 }; }
 

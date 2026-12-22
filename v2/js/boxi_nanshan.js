@@ -108,7 +108,7 @@ boxiGame('cric', {
 });
 boxiSite('zy_cric', { n: '招搖鬥盆', map: 'zhaoyao', at: [[48, 43]], games: ['cric'], hours: [16, 22], bet: [1, 20], cap: 60, big: 40, put: [[48, 43, O.BXN_POT]],
   why: () => bxSt('zy_cric').n >= CR_MAX ? `今天 ${CR_MAX} 場都鬥完了，明天傍晚再來。` : '',
-  npc: { id: 'zy_crman', n: '秋蟲老賈', role: '招搖鬥盆・賣蟋蟀罐', job: 'trader', shop: 'bxn_cric', look: bxnLook({ head: 'straw', hair: '#c8c0b0', body: 'robe', cloth: '#6a7a4a', hand: 'fan' }), pos: [49, 43], fx: -1,
+  npc: { id: 'zy_crman', n: '秋蟲老賈', role: '招搖鬥盆・賣蟋蟀罐', job: 'trader', shop: 'bxn_cric', look: bxnLook({ head: 'hat', hair: '#c8c0b0', body: 'robe', cloth: '#6a7a4a', hand: 'fan' }), pos: [49, 43], fx: -1,
     lines: ['「秋天晚上，路邊草裡聽見叫的，撞兩下就抓得到。要有罐子。」', '「牙看咬勁、力看推勁、膽看肯不肯上。三樣都要。」', '「輸多了的蟲，膽就沒了。別逼牠。」', '「入了冬，罐裡的就不叫了。」'] } });
 Object.assign(ODEF[O.BXN_POT], { use: boxiUse, hint: boxiHint });
 MAPS.zhaoyao.marks.push(['鬥蟋蟀', 48, 43]);

@@ -145,6 +145,6 @@ function fdGear(g, F, look) {
 }
 { const CS0 = charSprite; charSprite = function (look, back) {
   const c0 = CS0(look, back); if (!look || !look.fd) return c0;
-  const key = (back ? 'B' : 'F') + JSON.stringify(look); if (FD_SPR.has(key)) return FD_SPR.get(key);
+  const key = caDir(back) + JSON.stringify(look); if (FD_SPR.has(key)) return FD_SPR.get(key);
   const [c, g] = mkc(16, 16); g.drawImage(c0, 0, 0); c.legs = c0.legs; fdGear(g, look.fd, look); FD_SPR.set(key, c); return c;
 }; }

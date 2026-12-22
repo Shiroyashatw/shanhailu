@@ -72,5 +72,5 @@ function rfMask(look, sx, dy, fl) {
   const bow = K0.bow && !mv && e.st === 'n' && (now + sd * 97) % 2400 < 700;
   D0(e, bow ? [p[0], p[1], (p[2] || 0) - 2] : p, now);
   if (!(oy < 0 || (oy === 0 && back))) draw();
-  if (K0.mask && !e.up) rfMask(eLook(e), sx, sy - 3 - Math.round(p[2] || 0), e.fx < 0);
+  if (K0.mask && !e.up) rfMask(eLook(e), sx + (caSide(e) ? (e.fx < 0 ? -2 : 2) : 0), sy - 3 - Math.round(p[2] || 0), e.fx < 0);
 }; }

@@ -303,7 +303,7 @@ Object.assign(FOE_SPR, { ss3_arms: { ss3: 'arms' }, ss3_limp: { ss3: 'limp' }, s
   R(vg, '#f4f6f4', X(2), sy + 13, 1, 1); R(vg, '#f4f6f4', X(13), sy + 13, 1, 1);   // 白手套
   if (d.ss3x === 'arm') { R(vg, OUT, X(13) - (fl ? 1 : 0), sy + 13, 2, 4); R(vg, '#e8e6de', X(13) - (fl ? 1 : 0) + (fl ? 1 : 0), sy + 14, 1, 2); }
   else if (d.ss3x === 'eye') { const lk = typeof lookOf === 'function' ? lookOf(e) : d.look, H = lk && CH_HEADS[lk.head], ey = H ? H.f.findIndex(r => r.includes('e')) - (H.top || 0) : 7;
-    if (ey > 0 && ((now / 700) | 0) % 3) R(vg, SS3_TEAL[2], X(9), sy + ey, 1, 1); }
+    if (ey > 0 && ((now / 700) | 0) % 3) R(vg, SS3_TEAL[2], X(caSide(e) ? 10 : 9), sy + ey, 1, 1); }
   else if (d.ss3x === 'brace') { R(vg, SS3_MT[1], X(5), sy + 13, 2, 1); R(vg, SS3_MT[2], X(5), sy + 15, 2, 1); }
 }; }
 

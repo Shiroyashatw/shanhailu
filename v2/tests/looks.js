@@ -1,5 +1,6 @@
-// V2-ZA 小人零件與畫法（SPEC-V2-LOOK 第 3 節）：每一種頭、身體、手上背上、身形與附加、狀態層各畫一個（正面＋背面），
-// 斷言畫得出來、不丟例外、不是空的、同類兩兩不同、往上多出的不超過 6 列、走路的腳設對；舊 look 的輸出與改動前（looks_base.json）逐像素相同。
+// V2-ZA 小人零件與畫法（SPEC-V2-LOOK 第 3 節）：每一種頭、身體、手上背上、身形與附加、狀態層各畫一個（正面、背面、側面），
+// 斷言畫得出來、不丟例外、不是空的、同類兩兩不同、往上多出的不超過 6 列、走路的腳設對；側身畫得出來、跟正面不同，走路四格兩兩不同；
+// 只有舊欄位的 look 的輸出與 looks_base.json 逐像素相同（第 45 批 5A 重畫了人，基準重收過）。刻意改了人的畫法就重收：REBASE=1 node tests/looks.js
 // 另出總覽圖（放大 4 倍、底下標 id）與 40 個像真人的組合、12 個人放進灰窯鎮水井廣場的截圖。
 // 用法：node tests/looks.js [輸出資料夾，預設 /tmp/claude-0/s/256272881378/scratchpad/za]
 const { chromium } = require('playwright');
@@ -61,7 +62,7 @@ const PEOPLE = [
   p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
   p.on('pageerror', e => errs.push('PAGEERR ' + e.message));
   await p.goto(url); await p.waitForFunction(() => typeof S !== 'undefined' && S && P);
-  const r = await p.evaluate(({ BASE, PEOPLE }) => {
+  const r = await p.evaluate(({ BASE, PEOPLE, REBASE }) => {
     closePanel();
     const fail = [], ok = (c, m) => { if (!c) fail.push(m); };
     const px = (c) => c ? Array.from(c.getContext('2d').getImageData(0, 0, c.width, c.height).data).join(',') : '';
@@ -71,13 +72,13 @@ const PEOPLE = [
     const B0 = { head: 'short', hair: '#4a3020', skin: 0, body: 'tunic', cloth: '#5a7a9a', pants: '#4a4458' };
     // 總覽：每格正面＋背面放大 4 倍，底下一行字
     const sheet = (cells, cols, title) => {
-      const cw = 150, ch = 112, rows = Math.ceil(cells.length / cols), [c, g] = mkc(cw * cols, ch * rows + 30);
+      const cw = 222, ch = 112, rows = Math.ceil(cells.length / cols), [c, g] = mkc(cw * cols, ch * rows + 30);
       g.fillStyle = '#3c4a3c'; g.fillRect(0, 0, c.width, c.height); g.imageSmoothingEnabled = false;
       g.fillStyle = '#fff'; g.font = '700 18px sans-serif'; g.fillText(title, 8, 21);
       cells.forEach(([lab, look], i) => {
         const x = (i % cols) * cw, y = 30 + ((i / cols) | 0) * ch;
         g.fillStyle = (i + ((i / cols) | 0)) & 1 ? '#5a6a50' : '#62725a'; g.fillRect(x, y, cw, ch);
-        g.drawImage(full(look, 0), x + 6, y + 2, 64, 88); g.drawImage(full(look, 1), x + 78, y + 2, 64, 88);
+        g.drawImage(full(look, 0), x + 6, y + 2, 64, 88); g.drawImage(full(look, 1), x + 78, y + 2, 64, 88); g.drawImage(full(look, 2), x + 150, y + 2, 64, 88);
         g.fillStyle = '#fff'; g.font = '700 13px sans-serif'; g.fillText(lab, x + 6, y + ch - 6);
       });
       return c.toDataURL();
@@ -119,6 +120,16 @@ const PEOPLE = [
         if (seen.has(sig)) fail.push(`${grp} ${id} 跟 ${seen.get(sig)} 一模一樣`); else seen.set(sig, id);
       }
     }
+    // 側身：每一樣都畫得出來、跟正面不同、往上不超過 6 列；'side' 跟 2 是同一張；走路的四格兩兩不同（正背面併腳的兩格就是站著那張）
+    for (const [grp, list] of Object.entries(Object.assign({ oldHead: OLDH.map(h => [h, Object.assign({}, B0, { head: h })]), oldBody: OLDB.map(h => [h, Object.assign({}, B0, { body: h })]), kid: [['kid', Object.assign({}, B0, { kid: 1, body: 'kid', head: 'twin' })]], people: PEOPLE }, groups))) for (const [id, look] of list) {
+      let sd, w; try { sd = full(look, 2); w = [0, 1, 2].map(d => [1, 2, 3, 4].map(f => px(charSprite(look, d + 4 * f)))); } catch (e) { fail.push(`${grp} ${id} 側身或走路丟例外：${e.message}`); continue; }
+      ok(filled(sd) > 60, `${grp} ${id} 側身是空的`); ok(px(sd) !== px(full(look, 0)) && px(sd) !== px(full(look, 1)), `${grp} ${id} 側身跟正面或背面一樣`);
+      const t = charTop(look, 2); ok(!t || t.h <= 6, `${grp} ${id} 側身往上超過 6 列`); ok(charSprite(look, 'side') === charSprite(look, 2), `${grp} ${id} 'side' 不是側面`);
+      ok(new Set(w[2]).size === 4, `${grp} ${id} 側身走路的四格有重複`); if (!look.back) for (const d of [0, 1]) ok(w[d][0] !== w[d][2] && w[d][0] !== w[d][1], `${grp} ${id} ${d ? '背面' : '正面'}走路兩隻腳一樣`);
+    }
+    // 大人的 look 寫了 body: 'kid'（官道的跑單人）：照短衣畫，走路、側身都不能丟例外
+    for (let d = 0; d < 28; d++) try { charSprite(Object.assign({}, B0, { body: 'kid' }), d); } catch (e) { fail.push(`大人穿 kid 身體 dir ${d} 丟例外：${e.message}`); break; }
+    for (const [n, a, b] of [['頭', NEWH.concat(OLDH), 'head'], ['身體', NEWB.concat(OLDB), 'body'], ['手上', HANDS, 'hand'], ['背上', BACKS, 'back']]) { const m = new Map(); for (const id of a) { const s = px(full(Object.assign({}, B0, { [b]: id }), 2)); if (m.has(s)) fail.push(`側身的${n} ${id} 跟 ${m.get(s)} 一模一樣`); m.set(s, id); } }
     // 走路的腳：長衫、裙、袍、袈裟、錦袍沒有分開的腿
     for (const bd of NEWB) ok(!!charSprite(Object.assign({}, B0, { body: bd })).legs === !!CH_BODIES[bd].legs, `${bd} 的 legs 不對`);
     for (const bd of ['gown', 'skirt', 'kasaya', 'silk']) ok(!charSprite(Object.assign({}, B0, { body: bd })).legs, `${bd} 不該有分開的腿`);
@@ -130,6 +141,7 @@ const PEOPLE = [
     for (const [k, v] of Object.entries(BASE)) {
       const l = JSON.parse(k); out.old++;
       const got = [H(charSprite(l, 0)), H(charSprite(l, 1))];
+      if (REBASE) v.splice(0, 2, ...got);
       if (got[0] !== v[0] || got[1] !== v[1]) out.oldDiff.push(k);
       ok(charTop(l, 0) === null && charTop(l, 1) === null, `舊 look 有了往上的圖：${k}`);
     }
@@ -151,7 +163,7 @@ const PEOPLE = [
       ok(seen.length && seen.every(l => !l.hand), '做事時手上還畫著 hand');
     }
     // 總覽圖
-    out.heads = sheet(OLDH.map(h => ['(舊) ' + h, Object.assign({}, B0, { head: h })]).concat(groups.head), 9, '頭（左正面、右背面）：前 9 個是原有的');
+    out.heads = sheet(OLDH.map(h => ['(舊) ' + h, Object.assign({}, B0, { head: h })]).concat(groups.head), 9, '頭（正面、背面、側面）：前 9 個是原有的');
     out.bodies = sheet(OLDB.map(h => ['(舊) ' + h, Object.assign({}, B0, { body: h })]).concat(groups.body).concat(groups.build.map(([k, v]) => ['build ' + k, v])).concat([['kid', Object.assign({}, B0, { kid: 1, body: 'kid' })]]), 9, '身體與身形 build');
     out.items = sheet(groups.hand.map(([k, v]) => ['hand ' + k, v]).concat(groups.back.map(([k, v]) => ['back ' + k, v])), 8, '手上 hand（21）與背上 back（10）');
     out.extras = sheet(groups.beardStyle.map(([k, v]) => ['鬍 ' + k, v]).concat(groups.eye.map(([k, v]) => ['eye ' + k, v]), groups.brow.map(([k, v]) => ['brow ' + k, v]), groups.mark, groups.waist.map(([k, v]) => ['waist ' + k, v]), groups.state), 8, '頭的附加、腰、狀態層');
@@ -162,8 +174,10 @@ const PEOPLE = [
       PEOPLE.forEach(([, l], i) => { g.drawImage(full(l, 0), 10 + i * 20, 6); g.drawImage(full(l, 0), 10 + (i % 20) * 40, 34 + ((i / 20) | 0) * 46, 32, 44); });
       out.small = c.toDataURL();
     }
+    if (REBASE) out.base = BASE;
     return { fail, out };
-  }, { BASE, PEOPLE });
+  }, { BASE, PEOPLE, REBASE: !!process.env.REBASE });
+  if (r.out.base) fs.writeFileSync(path.join(__dirname, 'looks_base.json'), JSON.stringify(r.out.base));
   const save = (f, d) => fs.writeFileSync(path.join(OUT, f), Buffer.from(d.split(',')[1], 'base64'));
   for (const k of ['heads', 'bodies', 'items', 'extras', 'people', 'small']) save(k + '.png', r.out[k]);
   // 12 個人放進灰窯鎮水井廣場

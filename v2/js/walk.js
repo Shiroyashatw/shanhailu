@@ -76,14 +76,14 @@ const WKL_PX = new WeakMap();   // 每個人一個借殼（原型是那個人，
 /* ---------- 站姿、走路、獸的小動作（drawEnt 叫） ---------- */
 // 家畜的小動作：頭那一塊（x, y, w, h）往下點（雞啄地、貓舔爪），或尾巴那一塊上下甩（狗）。牛羊低頭吃草是 season3.js 的
 const WKL_BEAST = { hen: ['peck', 7, 5, 9, 5], rooster: ['peck', 0, 0, 11, 8], cat: ['peck', 8, 5, 8, 6], dog: ['wag', 0, 6, 3, 5] };
-const WKL = { b: 0, hx: 0, hc: 8, cut: 11, beast: 0, mv: -1, idle: null, ip: 0, puff: 0, kid: 0 };
+const WKL = { b: 0, hx: 0, hc: 8, cut: 11, beast: 0, mv: -1, idle: null, ip: 0, puff: 0, kid: 0, sw: 0 };
 let WKL_COLD = { t: -1, m: '', v: 0 };
 function wklCold() {   // 冬天，或北山、崑崙（四季都冷）的戶外圖
   if (WKL_COLD.t !== S.t || WKL_COLD.m !== mapId()) { const M = MAPS[mapId()]; WKL_COLD = { t: S.t, m: mapId(), v: outdoors() && (TM.seasonOf(S.t) === 3 || COLD_HIGH.includes(M.region)) ? 1 : 0 }; }
   return WKL_COLD.v;
 }
 function wklPose(e, ap, now, spr, look) {
-  const w = WKL, sd = e._seed || 0; w.b = w.hx = w.puff = w.ip = 0; w.mv = -1; w.idle = null;
+  const w = WKL, sd = e._seed || 0; w.b = w.hx = w.puff = w.ip = w.sw = 0; w.side = 0; w.mv = -1; w.idle = null;
   w.beast = !!look.spr; w.kid = look.kid ? 3 : 0; w.hc = 8 + w.kid; w.cut = w.beast ? 12 : 11 + (w.kid ? 1 : 0);
   if (look.mist || window.WKL_STILL) return w;
   // 白氣：冷天戶外的人，每三四秒一小團，從嘴邊往上飄、淡掉
@@ -97,11 +97,32 @@ function wklPose(e, ap, now, spr, look) {
     const P2 = 7000 + (sd * 7 % 7000), u = now + sd * 53, n = Math.floor(u / P2);
     if (u - n * P2 < 800 && h2(n, sd | 0, 977) < .6) w.hx = h2(n, sd | 0, 978) < .5 ? -1 : 1;
   }
+  if (!w.beast) w.sw = (now + sd * 23) % (per * 2) < 420 ? 1 : 0;   // 側身站著：衣襬、髮尾動一下
   const B = e.k === 'ani' && WKL_BEAST[DEF[e.def] && DEF[e.def].spr];
   if (B && e.st === 'n') { const P3 = 3800 + (sd * 11 % 2400), r = (now + sd * 29) % P3; if (r < 1000) { w.idle = B; w.ip = ((r / 160) | 0) % 2; w.b = 0; } }
   return w;
 }
 // 從 s 的 (x, y, wd, ht) 那塊畫到偏移 (dx, dy) 的位置
+// 人的方向：最後一步（或撞、出手）是橫的就側身，走上下就照舊正面背面；做事照對象在哪一邊。記在這裡，不寫進存檔
+const CA_LAST = new WeakMap();
+const caSide = (e) => !e.up && !!(e === P ? P.face && P.face[0] : CA_LAST.get(e));
+// 回 charSprite 的 dir（art_char2.js 檔頭）；兩格地走完四格：跨、併、換腳跨、併，併腳那格上身高一格
+function caPose(e, ap, mv, now, wk) {
+  if (ap) { const t = ap.t; return t.up ? 1 : t.ty === e.y && t.tx !== e.x ? t.D.nohand ? 2 : 26 : 0; }
+  if (mv && e !== P) CA_LAST.set(e, mv.type === 'move' ? mv.fx !== e.x && mv.fy === e.y : !!mv.dx);
+  const d = e.up ? 1 : caSide(e) ? 2 : 0; if (d === 2) { wk.hx = 0; wk.side = 1; }
+  if (mv && mv.type === 'move') { const f = ((now - mv.t0) / mv.dur < .5 ? 1 : 2) + ((e.x + e.y) & 1) * 2; if (!(f & 1)) { wk.b = 1; wk.cut = 14; wk.hc = 14; } return d + 4 * f; }
+  return d === 2 && wk.sw ? 22 : d;
+}
+// 側身做事：肩膀到握著的手畫一截袖子（工具、手是 anim.js taDraw 畫的）
+function caReach(ap, look) {
+  const [, gx, gy, bx, by] = ap.fr;
+  const t = caTone(look.body === 'bare' ? SKIN[look.skin || 0] : look.cloth || '#888'), y1 = gy + (ap.t.lift || 0), x0 = 8 + bx, y0 = 10 + by, n = Math.max(Math.abs(gx - 2 - x0), Math.abs(y1 - y0), 1), pt = [];
+  for (let i = 0; i <= n; i++) pt.push([Math.round(x0 + (gx - 2 - x0) * i / n), Math.round(y0 + (y1 - y0) * i / n)]);
+  while (pt.length > 1 && pt[pt.length - 1][1] < 9 + by) pt.pop();   // 舉過頭的只畫到肩，不蓋住臉
+  for (const [x, y] of pt) if (x > 9) R(vg, OUT, x - 1, y - 1, 3, 4);
+  for (const [x, y] of pt) { R(vg, t[2], x, y, 1, 1); R(vg, t[0], x, y + 1, 1, 1); }
+}
 const wklCut = (s, x, y, wd, ht, dx, dy) => { if (wd > 0 && ht > 0) vg.drawImage(s, x, y, wd, ht, x + dx, y + dy, wd, ht); };
 function wklDraw(s, w) {
   if (w.mv >= 0) {   // 獸走路：腿那三列，前半、後半輪流抬一格
@@ -120,6 +141,12 @@ function wklDraw(s, w) {
 }
 function wklPuff(w) {
   if (!w.puff) return;
-  const x = 10 + Math.round(w.pr * 3), y = 8 + w.kid - Math.round(w.pr * 3);
+  const x = 10 + w.side * 3 + Math.round(w.pr * 3), y = 8 + w.kid - Math.round(w.pr * 3);
   const a0 = vg.globalAlpha; vg.globalAlpha = a0 * .75 * w.puff; R(vg, '#eef3f8', x, y, 2, 1); R(vg, '#eef3f8', x + 1, y - 1, 1, 1); if (w.pr > .3) R(vg, '#eef3f8', x + 2, y, 1, 1); vg.globalAlpha = a0;
 }
+// 騎著往左右走：人也側身（art_mount.js 的 drawRider 只會要正面、背面，這裡換成側面）
+{ const DR0 = drawRider; drawRider = function (p, now) {
+  if (mtDir() > 1) return DR0(p, now);
+  const cs = charSprite, ct = charTop; charSprite = (l) => cs(l, 2); charTop = (l) => ct(l, 2);
+  try { return DR0(p, now); } finally { charSprite = cs; charTop = ct; }
+}; }

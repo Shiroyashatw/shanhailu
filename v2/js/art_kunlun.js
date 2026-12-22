@@ -352,7 +352,7 @@ Object.assign(FOE_SPR, { kl_dead: { zz: 'kl_dead' }, kl_tulou: { zz: 'kl_tulou' 
 { const CS0 = charSprite, KLB = new Map(); charSprite = function (look, back) {
   const c = CS0(look, back); if (!look || !look.klband || look.spr) return c;
   let o = KLB.get(c); if (!o) { const [d, g] = mkc(16, 16); g.drawImage(c, 0, 0); const top = look.head === 'helmet' ? 6 : 4;
-    R(g, '#f0ece0', 3, top, 10, 1); R(g, '#d8d4c8', 3, top + 1, 2, 1); if (!back) R(g, '#c83a2a', 10, top, 2, 1); else R(g, '#f0ece0', 6, top + 1, 2, 2);
+    R(g, '#f0ece0', 3, top, 10, 1); R(g, '#d8d4c8', 3, top + 1, 2, 1); if ((caDir(back) & 3) !== 1) R(g, '#c83a2a', 10, top, 2, 1); else R(g, '#f0ece0', 6, top + 1, 2, 2);
     d.legs = c.legs; o = d; KLB.set(c, o); }
   return o;
 }; }

@@ -1,78 +1,53 @@
 'use strict';
-/* 小人的新零件（SPEC-V2-LOOK 第 3 節）：16 種頭與頭上的附加、13 種身體與身形、手上背上的東西、狀態層。
- * 介面：charSprite(look, back) 照舊回 16×16（主體，c.legs 照舊）；往上多出的（斗笠、髮髻、冠、槍尖、扁擔…）
- * 另由 charTop(look, back) 回一張 16 寬、c.h 高（≤6）的小圖，畫在主體正上方；沒有就回 null。
- * 只有舊欄位的 look 不經過這裡（照舊由 art.js 畫），所以舊的樣子逐像素不變。
+/* 小人的零件（SPEC-V2-LOOK 第 3 節）：頭與頭上的附加、身體與身形、手上背上的東西、狀態層。所有的人都由這裡的 chDraw 畫。
+ * 介面：charSprite(look, dir) 回 16×16（主體，c.legs：腿從哪一列起，長衣 0）；往上多出的（斗笠、髮髻、冠、槍尖、扁擔…）
+ * 另由 charTop(look, dir) 回一張 16 寬、c.h 高（≤6）的小圖，畫在主體正上方；沒有就回 null。dir 的寫法與側身、背面的圖在 art_char2.js。
  * 座標：主體左上是 (0,0)，往上多出的是負的 y；人臉朝右（鏡射由 drawEnt 做），持物在右手邊（x 12 那隻手）。 */
 
-// 字母：o 外框、e 眼、h/H 髮、s/S 膚、y/Y 帽巾（look.hat，各頭有自己的預設色）、c/C 衣、p 褲、b 鞋、w/W 飾邊（look.trim）、
-// m/M 金屬、r 紅、g/G 金、f/F 毛、t/T 草、k/K 黑紗、n/N 儺面木、v 白（眼白、牙）、q/Q 袈裟、a/A 腰帶（look.sash）、l/L 皮、z 補丁
-const CH_FIX = { m: '#c3c7d4', M: '#8e92a3', r: '#d8433b', g: '#ecc85a', G: '#a8842e', f: '#ece2cc', F: '#b8a688', t: '#d6b866', T: '#a08640', k: '#2e2a36', K: '#4a4556', n: '#d89a48', N: '#9a5a26', v: '#f4ecd8', l: '#9a6a3e', L: '#6e4a2a', z: '#b8a27a', b: '#4a3528' };
+// 字母（中／暗／亮）：o 外框、e/E 眼、h/H/i 髮、s/S/u 膚（D 戒疤）、y/Y/x 帽巾（look.hat，各頭有自己的預設色）、c/C/d 衣、p/P/1 褲、b/B 鞋、w/W/V 飾邊（look.trim）、
+// m/M/2 金屬、r 紅、g/G 金、f/F/5 毛、t/T/6 草、k/K/8 黑紗（K 是亮的）、n/N/7 儺面木、v 白（眼白、牙）、q/Q/3 袈裟、a/A 腰帶（look.sash）、l/L/4 皮、z 補丁
+const CH_FIX = { m: '#c3c7d4', M: '#8e92a3', r: '#d8433b', g: '#ecc85a', G: '#a8842e', f: '#ece2cc', F: '#b8a688', t: '#d6b866', T: '#a08640', k: '#2e2a36', K: '#4a4556', n: '#d89a48', N: '#9a5a26', v: '#f4ecd8', l: '#9a6a3e', L: '#6e4a2a', z: '#b8a27a', b: '#5a3f2c', B: '#48333a', '2': '#eef0f4', '4': '#c08c50', '5': '#fbf4e2', '6': '#f0d68c', '7': '#f2be6e', '8': '#746e86' };
 
 /* ---------- 頭：f 正面 9 列（前面可再多 top 列，在第 0 列之上）；ov 疊在身體上（第 9 列起）；b／bov 背面；bc 背面臉換成什麼 ---------- */
+const CH_EYE = ['..oHsessssesHo..', '..osuEssssEsso..', '...osssssSSSo...'], CH_SHD = '..ohSSSSSSSSHo..';   // 多數的臉共用：眼、眼下、下巴；帽簷底下的額頭
 const CH_HEADS = {
-  topknot: { top: 2, hat: '#6a4a2a', f: ['......oooo......', '.....ohhHho.....', '.....oHyyHo.....', '....oooooooo....', '...ohhhhhhhho...', '..ohhhhhhhhhho..', '..ohhhhhhhhhho..', '..ohssssssssho..', '..ohsessssesho..', '..ossessssesso..', '...osssssssso...'] },
-  pony: { hat: '#c2402e', f: ['................', '....oooooooo....', '...ohhhhhhhho...', '..ohhhhhhhhhho..', '.oohhhhhhhhhho..', 'ohyohsssssshho..', 'ohhohsessssesho.', 'oHhossessssesso.', 'oHHoosssssssoo..'],
-    ov: ['.oHo............', '..o.............'],
-    b: ['................', '....oooooooo....', '...ohhhhhhhho...', '..ohhhhhhhhhho..', '..ohhhhyyhhhho..', '..ohhhoHhohhho..', '..ohhhohHohhho..', '..ohhhoHhohhho..', '...ohhohHohho...'],
-    bov: ['.....ohHho......', '......oHo.......', '......oho.......', '.......o........'] },
-  braid: { hat: '#c2402e', f: ['................', '....oooooooo....', '...ohhhhhhhho...', '..ohhhhhhhhhho..', '..ohhhhhhhhhho..', '..ohhsssssshho..', '..ohsessssesho..', '..ohsessssesho..', '...osssssssoho..'],
-    ov: ['..........ohHo..', '..........oHho..', '..........ohHo..', '..........oyyo..', '...........oo...'],
-    b: ['................', '....oooooooo....', '...ohhhhhhhho...', '..ohhhhhhhhhho..', '..ohhhhhhhhhho..', '..ohhhhhhhhhho..', '..ohhhhHHhhhho..', '..ohhhoHhohhho..', '...ohhohHohho...'],
-    bov: ['......ohHo......', '......oHho......', '......ohHo......', '......oHho......', '......oyyo......', '.......oo.......'] },
-  twin: { top: 1, hat: '#c2402e', f: ['..ooo......ooo..', '.ohhho....ohhho.', '.ohHhooooooHhho.', '..oyohhhhhhoyo..', '..ohhhhhhhhhho..', '..ohhhhhhhhhho..', '..ohhsssssshho..', '..ohsessssesho..', '..ossessssesso..', '...osssssssso...'] },
-  kerchief: { hat: '#5a6e8e', f: ['................', '....oooooooo....', '...oyyyyyyyyo...', '..oyyyyyyyyyyo..', '..oYYYYYYYYYYo..', '..ohssssssssho..', '..ohsessssesho..', '..ossessssesso..', '...osssssssso...'],
-    b: ['................', '....oooooooo....', '...oyyyyyyyyo...', '..oyyyyyyyyyyo..', '..oYYYYYYYYYYo..', '..ohhhhyyhhhho..', '..ohhhoYYohhho..', '..ohhhhYYhhhho..', '...ohhhhhhhho...'] },
-  douli: { top: 3, hat: '#d6b866', f: ['.......oo.......', '.....ooyYoo.....', '...ooyyyyYYoo...', '.ooyyyyyyyyYYoo.', 'oyyyyyyyyyyyyYYo', 'oYYYYYYYYYYYYYYo', '.ooohhhhhhhhooo.', '..ohSSSSSSSSho..', '..ohsessssesho..', '..ossessssesso..', '...osssssssso...'],
-    bc: 'h' },
-  cap: { top: 1, hat: '#3a3442', f: ['.......oo.......', '......orro......', '....oooooooo....', '...oyyyYyyyyo...', '..oyyyyYyyyyyo..', '..oYYYYYYYYYYo..', '..ohssssssssho..', '..ohsessssesho..', '..ossessssesso..', '...osssssssso...'] },
-  futou: { top: 2, f: ['.....oooooo.....', '....okkkkKko....', '....okkkkKko....', '...okkkkkkkko...', 'ooookkkkkkkkoooo', 'kkkkKKKKKKKKkkkk', 'ooooKKKKKKKKoooo', '..ohssssssssho..', '..ohsessssesho..', '..ossessssesso..', '...osssssssso...'] },
-  crown: { top: 3, f: ['......oooo......', '.....oggGgo.....', '...vvoGgGgovv...', '.....ohhhho.....', '....oooooooo....', '...ohhhhhhhho...', '..ohhhhhhhhhho..', '..ohhhhhhhhhho..', '..ohssssssssho..', '..ohsessssesho..', '..ossessssesso..', '...osssssssso...'] },
-  furcap: { top: 1, hat: '#6e4a2e', f: ['.....oooooo.....', '....oyyyyyyo....', '...oyyyyyyyYo...', '..oyyyyyyyyYYo..', '.offffffffffffo.', '.ofFffFfFffFffo.', '..ofSSSSSSSSfo..', '..ofsessssesfo..', '..ofsessssesfo..', '...oFssssssFo...'] },
-  turban: { top: 1, hat: '#e6dcc4', f: ['....oooooooo....', '...oyyyyYyyyo...', '..oyyyYyyyyYyo..', '.oyyYyyyyYyyyyo.', '.oYyyyyrryyyYyo.', '..oYYYYYYYYYYo..', '..ohssssssssho..', '..ohsessssesho..', '..ossessssesso..', '...osssssssso...'],
-    b: ['...oyyyyYyyyo...', '..oyyyYyyyyYyo..', '.oyyYyyyyYyyyyo.', '.oYyyyYyyyyYyyo.', '..oYYYYYYYYYYo..', '..ohhhhhhhhhho..', '..ohhhhhhhhhho..', '..ohhhhhhhhhho..', '...ohhhhhhhho...'] },
-  veil: { hat: '#5a4a72', f: ['................', '....oooooooo....', '...ohhhhhhhho...', '..ohhhhhhhhhho..', '..ohhhhhhhhhho..', '..ohhsssssshho..', '..ohsessssesho..', '..ohyyyyyyyyho..', '...oyyyyyyyyo...'],
-    ov: ['....oyyyyyyo....', '.....oYyyYo.....', '......oYYo......', '.......oo.......'], b: ['................', '....oooooooo....', '...ohhhhhhhho...', '..ohhhhhhhhhho..', '..ohhhhhhhhhho..', '..ohhhhhhhhhho..', '..ohhhhhhhhhho..', '..oyyyyyyyyyyo..', '...ohhhyyhhho...'], bov: ['.......yy.......', '.......Yo.......'] },
-  nuo: { top: 2, f: ['..oo........oo..', '..oNo......oNo..', '...oNo....oNo...', '....oooooooo....', '...ohhhhhhhho...', '..ohonnnnnnoho..', '..oonNNnnNNnoo..', '..onvvnnnnvvno..', '..onvonnnnovno..', '..onrnnnnnnrno..', '...onovovovno...'],
-    b: ['................', '....oooooooo....', '...ohhhhhhhho...', '..ohhhhhhhhhho..', '..ohhhhhhhhhho..', '..oNNNNNNNNNNo..', '..ohhhhhhhhhho..', '..ohhhhhhhhhho..', '...ohhhhhhhho...'] },
-  band: { hat: '#b83a2e', f: ['....o.o..o.o....', '...ohohhohoho...', '...ohhhhhhhho...', '..ohhhhhhhhhho..', '.oyyyyyyyyyyyo..', 'oYohssssssssho..', '.o.ohsessssesho.', '..ossessssesso..', '...osssssssso...'],
-    b: ['....o.o..o.o....', '...ohohhohoho...', '...ohhhhhhhho...', '..ohhhhhhhhhho..', '..oyyyyyyyyyyo..', '..ohhhhyYhhhho..', '..ohhhoYoYhhho..', '..ohhhhhhhhhho..', '...ohhhhhhhho...'] },
-  tonsure: { bc: 's', f: ['................', '....oooooooo....', '...osssssssso...', '..osssDsDsDsso..', '..ossDsDsDssso..', '..osssssssssso..', '..ossessssesso..', '..ossessssesso..', '...osssssssso...'] },
-  wild: { top: 1, f: ['....o...o...o...', '...oho.oho.oho..', '..ohhhohhhohhho.', '.ohhhhhhhhhhhhho', 'ohhhhhhhhhhhhho.', '.ohhHhhhHhhhHho.', '.ohhsHssHsHhho..', '.ohhsessssesho..', '.ohssessssesshho', '.oHossssssssoHo.'],
-    ov: ['.oHo........oHo.', '..o..........o..'] }
+  topknot: { hat: '#6a4a2a', f: ['......oooo......', '.....ohiHHo.....', '.....oHyyHo.....', '....oooooooo....', '...ohiihhhhho...', '..ohihhhhhhhHo..', '..ohhhhhhhhHHo..', '..ohsusssssSHo..', ...CH_EYE] },
+  pony: { hat: '#c2402e', f: ['................', '....oooooooo....', '...ohiiihhhho...', '..ohiihhhhhhho..', '.oohihhhhhhhHo..', 'ohyhhssssshHHo..', 'ohhosessssesHo..', 'oHhosEssssESso..', 'oHHosssssSSSo...'], ov: ['.oHo............', '..o.............'] },
+  braid: { hat: '#c2402e', f: ['................', '....oooooooo....', '...ohiiihhhho...', '..ohiihhhhhhho..', '..ohihhhhhhhHo..', '..ohhsssssShHo..', '..ohsessssesHo..', '..ohsEssssESHo..', '...ossssSSSoho..'], ov: ['..........oiHo..', '..........ohho..', '..........oHio..', '..........oyyo..', '...........oo...'] },
+  twin: { hat: '#c2402e', f: ['..ooo......ooo..', '.ohiho....ohiho.', '.ohhHooooooihHo.', '..oyohiihhhoyo..', '..ohiihhhhhhho..', '..ohihhhhhhhHo..', '..ohhshhsshHHo..', ...CH_EYE] },
+  kerchief: { hat: '#5a6e8e', f: ['................', '....oooooooo....', '...oxxyyyyyYo...', '..oxxyyyyyyyYo..', '..oxYYYYYYYYYo..', CH_SHD, ...CH_EYE] },
+  douli: { hat: '#d6b866', f: ['.......oo.......', '.....ooxYoo.....', '...ooxxyyYYoo...', '.ooxxyyYyyyYYoo.', 'oxxyyYyyyyYyyYYo', 'oYYYYYYYYYYYYYYo', '.oooHHHHHHHHooo.', '..ohSSSSSSSSHo..', '..ohsSSSSSSSHo..', ...CH_EYE] },
+  cap: { hat: '#3a3442', f: ['.......oo.......', '......orro......', '....oooooooo....', '...oxxyYyyyYo...', '..oxxyyYyyyyYo..', '..oxYYYYYYYYYo..', CH_SHD, ...CH_EYE] },
+  futou: { f: ['.....oooooo.....', '....oK8kkkko....', '....oKKkkkko....', '...oK8Kkkkkko...', 'ooooKkkkkkkkoooo', 'K8KKkkkggkkkKKKk', 'ooookkkkkkkkoooo', CH_SHD, ...CH_EYE] },
+  crown: { f: ['......oooo......', '.....ovggGo.....', '...vvoGgGgovv...', '.....ohiHHo.....', '....oooooooo....', '...ohiihhhhho...', '..ohihhhhhhhHo..', '..ohhhhhhhhHHo..', '..ohsusssssSHo..', ...CH_EYE] },
+  furcap: { hat: '#6e4a2e', f: ['.....oooooo.....', '....oxxyyyYo....', '...oxxyyyyyYo...', '..oxyyyyyyyyYo..', '.o5fffffffffFFo.', '.of5ffFffFffFFo.', '..ofSSSSSSSSFo..', '..ofsessssesFo..', '..ofsEssssESFo..', '...oFssssSSFo...'] },
+  turban: { hat: '#e6dcc4', f: ['....oooooooo....', '...oxxyyYyyyo...', '..oxxyyYyyyyYo..', '.oxyyYyyyyYyyYo.', '.oYxyyyrryyyYYo.', '..oYYYYYYYYYYo..', CH_SHD, ...CH_EYE] },
+  veil: { hat: '#5a4a72', f: ['................', '....oooooooo....', '...ohiiihhhho...', '..ohiihhhhhhho..', '..ohihhhhhhhHo..', '..ohhsssssShHo..', '..ohsessssesHo..', '..oHxyyyyyyYHo..', '...oxyyyyyYYo...'], ov: ['....oxyyyyYo....', '.....oyyYYo.....', '......oYYo......', '.......oo.......'] },
+  nuo: { f: ['..oo........oo..', '..o7o......o7o..', '...oNo....oNo...', '....oooooooo....', '...ohiihhhhho...', '..oho77nnnNoHo..', '..oo7NNnnNNNoo..', '..o7vvnnnnvvNo..', '..o7vonNNnovNo..', '..onrnNnnNnrNo..', '...oNovovovNo...'] },
+  band: { hat: '#b83a2e', f: ['....o.o..o.o....', '...ohoihohoho...', '...ohiihhhhho...', '..ohihhhhhhhHo..', '.oyxxyyyyyyyYo..', 'oYohsusssssSHo..', '.oohsessssesHo..', ...CH_EYE.slice(1)] },
+  tonsure: { f: ['................', '....oooooooo....', '...ouuussssso...', '..osuDsDsDssSo..', '..ousDsDsDssSo..', '..osssssssssSo..', '..ossessssesSo..', '..osuEssssEsSo..', '...osssssSSSo...'] },
+  wild: { f: ['....o...o...o...', '...oho.oio.oho..', '..ohihohhhohhho.', '.ohiihhhhhhhhhHo', 'ohihhhhhhhhhHHo.', '.ohhHhihHhihHHo.', '.oHhsHssHsHhHo..', '.ohhsessssesHo..', '.oHsuEssssESHho.', '.oHossssSSSSoHo.'], ov: ['.oHo........oHo.', '..o..........o..'] }
 };
 
-/* ---------- 身體：f 7 列（第 9–15 列）；b 背面；legs 有沒有分開的兩條腿；w 腰在哪一列 ---------- */
+/* ---------- 身體正面：7 列（第 9–15 列）；背面、側面在 art_char2.js；legs 有沒有分開的兩條腿；w 腰在哪一列；sw 0 走路時手臂不擺（披風、蓑衣、毛袖） ---------- */
+const CH_LEG = ['....oppooPPo....', '....obbooBBo....'], CH_HEM = '...oooooooooo...';
 const CH_BODIES = {
-  short: { legs: 1, w: 12, f: ['....oooooooo....', '...occcccccco...', '..osccccccccso..', '..osCbbbbbbCso..', '...oppppppppo...', '....ovvoovvo....', '....obboobbo....'] },
-  gown: { w: 12, f: ['....oooooooo....', '...occccCccco...', '..occcccCcccco..', '..osccccCcccso..', '...occccCccco...', '...occccCccco...', '...obCCCCCCbo...'],
-    b: ['....oooooooo....', '...occcccccco...', '..occcccccccco..', '..osccccccccso..', '...occcccccco...', '...occcccccco...', '...obCCCCCCbo...'] },
-  vest: { legs: 1, w: 13, f: ['....oooooooo....', '...owwwccwwwo...', '..ocwwwccwwwco..', '..oswwwccwwwso..', '...oWWWCCWWWo...', '....oppooppo....', '....obboobbo....'],
-    b: ['....oooooooo....', '...owwwwwwwwo...', '..ocwwwwwwwwco..', '..oswwwwwwwwso..', '...oWWWWWWWWo...', '....oppooppo....', '....obboobbo....'] },
-  furcoat: { legs: 1, w: 12, f: ['...offffffffo...', '..occFffffFcco..', '..occcccccccco..', '.offccccccccffo.', '..offffffffffo..', '....oppooppo....', '....obboobbo....'] },
-  leather: { legs: 1, w: 13, f: ['....oooooooo....', '...olbllllblo...', '..ocllbllbllco..', '..osLLLbbLLLso..', '...obbbgbbbbo...', '....oppooppo....', '....obboobbo....'],
-    b: ['....oooooooo....', '...olbllllblo...', '..ocllbllbllco..', '..osLLLbbLLLso..', '...obbbbbbbbo...', '....oppooppo....', '....obboobbo....'] },
-  plate: { legs: 1, w: 13, f: ['..oooooooooooo..', '.ommmommmmommmo.', '.oMMMomMMmoMMMo.', '..osommmmmmoso..', '...oMMcMMcMMo...', '....oppooppo....', '....obboobbo....'] },
-  kasaya: { w: 12, f: ['....oooooooo....', '...ocQqqqqqqo...', '..occcQqqqqqqo..', '..oscccQqqqqso..', '...oqqqqqqgqo...', '...oqqqqqqqqo...', '...oQQQQQQQQo...'],
-    b: ['....oooooooo....', '...oqqqqqqQco...', '..oqqqqqqqQcco..', '..osqqqqqQcccso.', '...oqqqqqqqqo...', '...oqqqqqqqqo...', '...oQQQQQQQQo...'] },
-  rag: { legs: 1, w: 12, f: ['....oooooooo....', '...occcccCcco...', '..occzzcccccco..', '..oscczzcCccso..', '...oCCoCCCoCo...', '....opsoopso....', '....ossoosso....'] },
-  silk: { w: 12, f: ['....oooooooo....', '...owccccccwo...', '..occwccccwcco..', '..osaaaaaaaaso..', '..occCccccCcco..', '..occcccccccco..', '..owwwwwwwwwwo..'],
-    b: ['....oooooooo....', '...owwwwwwwwo...', '..occcccccccco..', '..osaaaaaaaaso..', '..occcccccccco..', '..occcccccccco..', '..owwwwwwwwwwo..'] },
-  bare: { legs: 1, w: 13, f: ['....oooooooo....', '...osssssssso...', '..ossSssssSsso..', '..osSssssssSso..', '...oaaaaaaaao...', '....oppooppo....', '....obboobbo....'] },
-  skirt: { w: 12, f: ['....oooooooo....', '...occcccccco...', '..occcccccccco..', '..oswwwwwwwwso..', '...oppppppppo...', '..opppPppppPpo..', '..oPPPPPPPPPPo..'] },
-  cloak: { legs: 1, w: 12, f: ['..oooooooooooo..', '.owwwwccccwwwwo.', '.owwwwccccwwwwo.', '.owwwwccccwwwwo.', '.oWWWWCCCCWWWWo.', '..oWoppooppoWo..', '....obboobbo....'],
-    b: ['..oooooooooooo..', '.owwwwwwwwwwwwo.', '.owwwwwwwwwwwwo.', '.owwwwwwwwwwwwo.', '.oWWWWWWWWWWWWo.', '..oWWWWWWWWWWo..', '....obboobbo....'] },
-  suoyi: { legs: 1, w: 0, f: ['...otttttttto...', '..ottTttttTtto..', '.otttTttttTttto.', '.otTtTtTtTtTtTo.', '..oToToToToToo..', '....oppooppo....', '....obboobbo....'] }
+  short: { legs: 1, w: 12, f: ['....oooooooo....', '...oddcSSccCo...', '..osddccccCCso..', '..oscLLLLLLCso..', '...o1ppppPPPo...', '....ovFoovFo....', '....obbooBBo....'] },
+  gown: { w: 12, f: ['....oooooooo....', '...oddcVSccCo...', '..oddcccCccCCo..', '..osdcccCccCso..', '...oddccCcCCo...', '...oCccCcCCCo...', CH_HEM] },
+  vest: { legs: 1, w: 13, f: ['....oooooooo....', '...oVwwSSwwWo...', '..ocVwwccwwWCo..', '..osVwwccwwWso..', '...oWWWCCWWWo...', ...CH_LEG] },
+  furcoat: { legs: 1, w: 12, sw: 0, f: ['...o5ffffffFo...', '..odcFfSSfFcCo..', '..oddccffccCCo..', '.o5fdccffccCfFo.', '..of5ffffffFFo..', ...CH_LEG] },
+  leather: { legs: 1, w: 13, f: ['....oooooooo....', '...o4bllLLbLo...', '..od4lbllbLLCo..', '..osLllbbLLLso..', '...obbbgGbbbo...', ...CH_LEG] },
+  plate: { legs: 1, w: 13, sw: 0, f: ['..oooooooooooo..', '.o22mommmmoMMMo.', '.oMMMo2mmMoMMMo.', '..oso2mmmmMoso..', '...oMmcMMcmMo...', '....omMooMMo....', '....obbooBBo....'] },
+  kasaya: { w: 12, f: ['....oooooooo....', '...ocCQ3qqqQo...', '..odccQ3qqqqQo..', '..osdccQ3qqQso..', '...o3qqqqqgQo...', '...oqQqqQqQQo...', CH_HEM] },
+  rag: { legs: 1, w: 12, f: ['....oooooooo....', '...odccSSccCo...', '..odczzccccCCo..', '..osczzcCcccso..', '...oCCoCcCoCo...', '....opSoosPo....', '....osSoosSo....'] },
+  silk: { w: 12, f: ['....oooooooo....', '...oVwdSScwWo...', '..oddcVwwWcCCo..', '..osaaaaaAAAso..', '..odccCccCcCCo..', '..oVwwwwwwwwWo..', CH_HEM] },
+  bare: { legs: 1, w: 13, f: ['....oooooooo....', '...ouusssssSo...', '..ouusSsssSsSo..', '..osSusssSsSso..', '...oaaaaaAAAo...', ...CH_LEG] },
+  skirt: { w: 12, f: ['....oooooooo....', '...oddcSSccCo...', '..oddccccccCCo..', '..osVwwwwwWWso..', '...o1pppppPPo...', '..o1pPppPppPPo..', CH_HEM] },
+  cloak: { legs: 1, w: 12, sw: 0, f: ['..oooooooooooo..', '.oVwwwcggCwwWWo.', '.oVwwWccccWwwWo.', '.oVwwWccccWwwWo.', '.oWwwWCCCCWwWWo.', '..oWoppooPPoWo..', '....obbooBBo....'] },
+  suoyi: { legs: 1, w: 0, sw: 0, f: ['...o6tttttTTo...', '..o6tTttttTtTo..', '.o6ttTtttTttTTo.', '.otTtTtTtTtTtTo.', '..oToToToTToTo..', ...CH_LEG] }
 };
 // 舊身體的腰在哪一列（畫 sash 用）
-const CH_OLDW = { tunic: 13, dress: 12, apron: 13, robe: 12, armor: 13, kid: 0, bones: 0 };
-
-const CH_NEWF = ['arm', 'fem', 'gc', 'beardStyle', 'brow', 'eye', 'scar', 'mole', 'wrinkle', 'paint', 'earring', 'hairpin', 'flower', 'build', 'sash', 'waist', 'hand', 'back', 'wet', 'snowy', 'dirty', 'blood', 'pale'];
-function chIsNew(look) {
-  if (CH_HEADS[look.head] || CH_BODIES[look.body]) return true;
-  for (const k of CH_NEWF) if (look[k]) return true;
-  return false;
-}
+const CH_OLDW = { tunic: 13, dress: 12, apron: 13, robe: 12, armor: 13, kid: 0, bones: 0 }, CH_OLDLEG = { tunic: 1, apron: 1, armor: 1, bones: 1 };
 
 /* ---------- 手上的東西：畫在右手（主體 x 12–15），正面在身體前、背面在身體後 ---------- */
 // 一根桿子：從 (x,y0) 直直到 y1，一像素寬，左右描框
@@ -163,104 +138,134 @@ const CH_WAIST = {
 };
 
 /* ---------- 畫 ---------- */
-const CH_SPR = new Map();
-// 回 { c: 16×16 主體（c.legs）, top: 往上多出的那張或 null }
-function chDraw(look, back) {
-  const key = (back ? 'B' : 'F') + JSON.stringify(look);
+const CH_SPR = new Map(), CA_DRAWN = { look: null, dir: 0, out: null };   // CA_DRAWN：剛畫的那張，緊接著的 charTop 直接拿，不用再組一次鍵
+// 回 { c: 16×16 主體（c.legs）, top: 往上多出的那張或 null }；dir 見 art_char2.js 檔頭。用到哪個方向、哪一格才畫
+function chDraw(look, dir) { CA_DRAWN.look = look; CA_DRAWN.dir = dir; return CA_DRAWN.out = chMake(look, dir); }
+function chMake(look, dir) {
+  let d = caDir(dir), fr = d >> 2; d &= 3; const kid = !!look.kid, side = d === 2, back = d === 1;
+  if (!side && !(fr & 1) || fr === 5 && !side) fr = 0;   // 正面背面：併腳就是站著的那張（起伏由 drawEnt 做）
+  const key = 'FBS'[d] + fr + JSON.stringify(look);
   const hit = CH_SPR.get(key); if (hit) return hit;
+  const noarm = fr === 6; if (noarm) fr = 0;
   const Y0 = 6, [cv, g] = mkc(16, 16 + Y0); g.translate(0, Y0);
   let skin = SKIN[look.skin || 0]; if (look.pale) skin = chMix(skin, '#c6cfc0', .55);
   let hair = look.hair || '#3a2a22'; if (look.wet) hair = shade(hair, .68);
-  const hd = CH_HEADS[look.head], hatc = look.hat || (hd && hd.hat) || '#d9b45a', cloth = look.cloth || '#888', trim = look.trim || '#f1ead8', sash = look.sash || (look.body === 'bare' ? '#6a4a2a' : '#c2402e');
-  const kasaya = look.trim || '#b84a2e';
-  const pal = Object.assign({}, CH_FIX, { o: OUT, e: OUT, h: hair, H: shade(hair, .78), s: skin, S: shade(skin, .8), D: shade(skin, .6), c: cloth, C: shade(cloth, .76), p: look.pants || '#4a4458', w: trim, W: shade(trim, .76), y: hatc, Y: shade(hatc, .78), a: sash, A: shade(sash, .76), q: kasaya, Q: shade(kasaya, .76) });
-  if (CH_BODIES[look.body] === CH_BODIES.kasaya) { pal.w = pal.q; }
-  const kid = !!look.kid, hy = kid ? 3 : 0;
+  const hd = CH_HEADS[look.head], hid = hd || HEADS[look.head] ? look.head : 'short', bid = kid ? 'kid' : CA_BSD[look.body] ? look.body : 'tunic', bd = CH_BODIES[bid];
+  const T = (a, b, c, col) => { const t = caTone(col); pal[a] = t[1]; pal[b] = t[0]; pal[c] = t[2]; };
+  const pal = Object.assign({}, CH_FIX, { o: OUT, e: OUT, E: '#5a4a62', D: shade(skin, .6) }), sk = caSkin(skin); pal.s = sk[1]; pal.S = sk[0]; pal.u = sk[2];
+  T('h', 'H', 'i', hair); T('c', 'C', 'd', look.cloth || '#888'); T('p', 'P', '1', look.pants || '#4a4458'); T('w', 'W', 'V', look.trim || '#f1ead8');
+  T('y', 'Y', 'x', look.hat || (hd && hd.hat) || '#d9b45a'); T('a', 'A', 'A0', look.sash || (bid === 'bare' ? '#6a4a2a' : '#c2402e')); T('q', 'Q', '3', look.trim || '#b84a2e');
+  const hy = kid ? 3 : 0;
   const build = kid ? '' : look.build || (look.fem ? 'thin' : '');   // fem：女身形換了甲（plook.js），肩照瘦的窄一格
   const hdx = build === 'stoop' ? 1 : 0, hdy = hy + (build === 'stoop' ? 1 : build === 'tall' ? -1 : 0);
-  const bx = build === 'stout' ? 1 : build === 'thin' ? -1 : 0;   // 右手往外（stout）或往內（thin）多少
+  const bx = side ? 0 : build === 'stout' ? 1 : build === 'thin' ? -1 : 0;   // 右手往外（stout）或往內（thin）多少
   const hand = !kid && look.hand && CH_HAND[look.hand], bk = look.back && CH_BACK[look.back], ky = kid ? 3 : 0, kx = kid ? -2 : 0;
+  const hx = bx + (side ? CA_HDX[look.hand] || 0 : 0);
   const at = (dx, dy, f) => { g.save(); g.translate(dx, dy); f(); g.restore(); };
+  const drawHand = () => { hand(g, skin); chAcc(g, CH_GC.hand[look.hand], look.gc); };
 
-  // 1. 背後的東西（正面）、拿著的東西（背面：被身體擋住）
-  if (bk && !back && bk.bk) at(0, ky, () => { bk.bk(g); chAcc(g, (CH_GC.back[look.back] || {}).f, look.gc); });
+  // 1. 背後的東西（正面、側面）、拿著的東西（背面：被身體擋住）、側身時遠的那隻手上的盾
+  if (bk && !back) at(0, ky, () => {
+    if (side && CA_BACKS[look.back]) { CA_BACKS[look.back](g); chAcc(g, CA_GCB[look.back], look.gc); }
+    else if (bk.bk) { bk.bk(g); chAcc(g, (CH_GC.back[look.back] || {}).f, look.gc); }
+  });
   if (bk && bk.all && !kid) bk.all(g);
-  if (hand && back) at(bx, 0, () => { hand(g, skin); chAcc(g, CH_GC.hand[look.hand], look.gc); });
-  // 2. 身體
-  const bd = CH_BODIES[look.body], obody = !bd;
-  let rows = kid ? BODIES.kid : bd ? (back && bd.b) || bd.f : BODIES[look.body] || BODIES.tunic;
-  if (back && obody && (look.body === 'apron' || look.body === 'robe')) rows = rows.map((r) => r.replace(/w/g, 'c'));
-  if (!kid && (build === 'thin' || build === 'stout')) {
-    const [tc, tg] = mkc(16, 7); PX(tg, rows, pal, 0, 0);
-    if (build === 'stout') { g.drawImage(tc, 0, 9); g.drawImage(tc, 0, 0, 8, 7, -1, 9, 8, 7); g.drawImage(tc, 8, 0, 8, 7, 9, 9, 8, 7); }
-    else { g.drawImage(tc, 0, 0, 8, 7, 1, 9, 8, 7); g.drawImage(tc, 8, 0, 8, 7, 7, 9, 8, 7); }
-  } else if (build === 'tall') { PX(g, rows.slice(0, 3), pal, 0, 8); PX(g, rows.slice(2), pal, 0, 11); }
-  else if (build === 'stoop') { PX(g, rows.slice(0, 2), pal, 0, 10); PX(g, rows.slice(3), pal, 0, 12); R(g, OUT, 2, 9, 3, 2); R(g, pal.C, 3, 10, 2, 1); }   // 背上拱起一塊
-  else PX(g, rows, pal, 0, 9 + hy);
-  // 腰帶、腰上的東西、衣上的血、肩上的雪
-  const wy = kid ? 0 : bd ? bd.w : CH_OLDW[look.body] || 0;
-  if (look.sash && wy && !(bd && /a/.test(bd.f.join('')))) chTint(g, Y0, wy, pal.a);
-  if (look.waist && CH_WAIST[look.waist] && wy) at(-bx, 0, () => { CH_WAIST[look.waist](g, 12); chAcc(g, CH_GC.waist[look.waist], look.gc); });
-  if (look.blood) { R(g, '#7a1c22', 9 + bx, 11, 2, 2); R(g, '#5a1218', 10 + bx, 12, 1, 2); R(g, '#7a1c22', 8 + bx, 12, 1, 1); }
+  if (hand && back) at(bx, 0, drawHand);
+  if (side && look.arm && CH_ARM[look.arm] && !kid) at(9, 0, () => CH_ARM[look.arm](g));
+  // 2. 身體：先在一張小圖上畫好（腰帶、腳、擺手），再照身形拉寬、拉高
+  const sd = CA_BSD[bid], wy = kid ? 0 : bd ? bd.w : CH_OLDW[bid] || 0, legs = bd ? bd.legs : CH_OLDLEG[bid];
+  let rows = kid ? (side ? CA_KID[2][fr === 5 ? 0 : fr] : CA_KID[0][fr] || (back ? CA_BBK.kid : BODIES.kid)) : side ? sd.r : back ? CA_BBK[bid] : bd ? bd.f : BODIES[bid];
+  if (look.sash && wy && bid !== 'silk' && bid !== 'bare') rows = rows.map((r, i) => i === wy - 9 ? chSash(r) : r);
+  if (side && legs) rows = rows.slice(0, 5).concat(CA_LEGS[fr === 5 ? 0 : fr].map((r) => sd.leg ? r.replace(/[pb]/g, 'w').replace(/[PB]/g, 'W') : sd.bare ? r.replace(/b/g, 's').replace(/B/g, 'S') : r));
+  if (side && sd && sd.wrap) rows[5] = rows[5].replace(/p/g, 'v').replace(/P/g, 'F');
+  const bpal = look.zqRed && !kid ? Object.assign({}, pal, { m: '#c8402e', M: '#8a2a1e', '2': '#ec8a5a' }) : pal;   // 朱雀兵的紅甲：身上的鐵色換朱紅，盔照舊
+  const [tc, tg] = mkc(16, 7); PX(tg, rows, bpal, 0, 0);
+  if (!kid && !legs) { const F = CA_FEET[side ? 2 : 0][fr === 5 ? 0 : fr]; for (let i = 0; i < F.length; i += 3) R(tg, F[i + 2] ? pal.B : pal.b, F[i], 6, F[i + 1], 1); }
+  if (!kid && fr) {
+    const cp = document.createElement('canvas'); cp.width = 16; cp.height = 7; cp.getContext('2d').drawImage(tc, 0, 0);
+    const mv = (x, y, w, h, dx, dy) => { tg.clearRect(x + dx, y + dy, w, h); tg.drawImage(cp, x, y, w, h, x + dx, y + dy, w, h); };
+    if (side) {   // 長衣的下襬跟著步子張開；站著時衣襬往後飄一格
+      if (fr === 5) mv(0, 4, 8, legs ? 1 : 2, -1, 0); else if (!legs && fr & 1 && rows[5][4] === 'o') { mv(0, 5, 8, 1, -1, 0); mv(8, 5, 8, 1, 1, 0); }
+    } else {
+      const L = fr === 1;   // 1 抬左腳、3 抬右腳；手跟腳相反
+      if (legs) { const x = L ? 3 : 8; tg.clearRect(x, 5, 5, 2); mv(x, 5, 5, 2, 0, -1); } else { const a = rows[5].indexOf('o') + 1, n = 15 - a * 2; tg.drawImage(cp, L ? a : a + 1, 5, n, 1, L ? a + 1 : a, 5, n, 1); }   // 長衣：下襬裡的褶子跟著晃，外框不動
+      if (!(bd && bd.sw === 0)) for (const [x, up] of [[0, !L], [12, L]]) {
+        if (x ? hand || (back && look.arm) : look.arm && !back) continue;   // 手上有東西的那隻不擺
+        if (up) { tg.clearRect(x, 2, 4, 2); tg.drawImage(cp, x, 3, 4, 2, x, 2, 4, 2); } else { tg.clearRect(x, 3, 4, 2); tg.drawImage(cp, x, 2, 4, 3, x, 3, 4, 3); }
+      }
+    }
+  }
+  if (build === 'stout') { g.drawImage(tc, 0, 9); g.drawImage(tc, 0, 0, 8, 7, -1, 9, 8, 7); g.drawImage(tc, 8, 0, 8, 7, 9, 9, 8, 7); }
+  else if (build === 'thin') { g.drawImage(tc, 0, 0, 8, 7, 1, 9, 8, 7); g.drawImage(tc, 8, 0, 8, 7, 7, 9, 8, 7); }
+  else if (build === 'tall') { g.drawImage(tc, 0, 0, 16, 3, 0, 8, 16, 3); g.drawImage(tc, 0, 2, 16, 5, 0, 11, 16, 5); }
+  else if (build === 'stoop') { g.drawImage(tc, 0, 0, 16, 2, 0, 10, 16, 2); g.drawImage(tc, 0, 3, 16, 4, 0, 12, 16, 4); if (side) { R(g, OUT, 2, 9, 4, 5); R(g, pal.d, 3, 10, 2, 1); R(g, pal.c, 3, 11, 3, 2); } else { R(g, OUT, 2, 9, 3, 2); R(g, pal.C, 3, 10, 2, 1); } }   // 背上拱起一塊
+  else g.drawImage(tc, 0, 9 + hy);
+  // 腰上的東西、衣上的血
+  if (look.waist && CH_WAIST[look.waist] && wy) at(side ? 2 : -bx, side ? -2 : 0, () => { CH_WAIST[look.waist](g, 12); chAcc(g, CH_GC.waist[look.waist], look.gc); });
+  if (side && bk && CA_STRAP[look.back]) R(g, CA_STRAP[look.back], 6, 10 + ky, 1, kid ? 2 : 3);
+  if (look.blood) { const x = side ? 8 : 9 + bx; R(g, '#7a1c22', x, 11, 2, 2); R(g, '#5a1218', x + 1, 12, 1, 2); R(g, '#7a1c22', x - 1, 12, 1, 1); }
   if (look.dirty) { R(g, '#6a625a', 5, 13, 2, 1); R(g, '#6a625a', 9, 11, 1, 1); }
+  if (side && !kid && sd.sl && !noarm) {   // 側身的手臂：拿東西就往前伸、不擺
+    const ay = build === 'tall' ? -1 : build === 'stoop' ? 1 : 0;
+    if (!hand && CA_FAR[fr] && !look.arm) caArm(g, CA_FAR[fr], pal, sd, ay);
+    caArm(g, hand ? CA_ARM.hold : fr === 1 ? CA_ARM.back : fr === 3 ? CA_ARM.fwd : CA_ARM.hang, pal, sd, ay);
+    if (sd.pad) { R(g, OUT, 5, 9, 6, 3); R(g, bpal['2'], 6, 9, 3, 1); R(g, bpal.m, 6, 10, 4, 1); R(g, bpal.M, 9, 9, 1, 2); R(g, OUT, 6, 12, 4, 1); R(g, bpal.M, 6, 11, 4, 1); }   // 肩甲蓋在手臂上
+  }
   // 3. 頭
-  const head = hd || HEADS[look.head] ? chHeadRows(look.head, back) : chHeadRows('short', back);
+  const head = chHeadRows(hid, d);
   at(hdx, hdy, () => {
     PX(g, head.rows, pal, 0, -head.top);
-    if (!kid && head.ov) PX(g, head.ov, pal, 0, 9);
-    if (!hd && HEAD_OVER[look.head] && !kid) PX(g, HEAD_OVER[look.head], pal, 0, 9);
-    if (look.fem && !kid && /^(helmet|cap|douli|hat)$/.test(look.head)) { if (back) PX(g, CH_HEADS.pony.bov, pal, 0, 9); else { R(g, OUT, 0, 6, 3, 7); R(g, pal.h, 1, 7, 1, 5); R(g, pal.H, 1, 10, 1, 2); } }   // 帽盔底下露一束馬尾（正面垂在左肩）
-    const r2 = head.rows[head.top + 2];
-    if (r2 && r2[5] === 'h') { R(g, shade(hair, 1.25), 5, 2, 4, 1); R(g, shade(hair, 1.25), 4, 3, 2, 1); }
-    if (back) { if (head.bc === 'h') { R(g, pal.H, 4, 7, 8, 1); R(g, pal.H, 7, 5, 1, 2); } }
-    else {
+    const sway = side && fr === 5 && CA_SWAY[hid] ? -1 : 0;
+    if (!kid && head.ov) { PX(g, sway ? head.ov.slice(0, 1) : head.ov, pal, 0, 9); if (sway) PX(g, head.ov.slice(1), pal, hid === 'pony' || hid === 'wild' ? 1 : sway, 10); }
+    if (look.fem && !kid && /^(helmet|cap|douli|hat)$/.test(look.head)) {   // 帽盔底下露一束馬尾（正面垂在左肩）
+      if (back) PX(g, CA_HBOV.pony, pal, 0, 9); else if (side) { R(g, OUT, 1, 7, 3, 6); R(g, pal.h, 2, 7, 1, 4); R(g, pal.i, 2, 8, 1, 1); R(g, pal.H, 2, 11, 1, 1); } else { R(g, OUT, 0, 6, 3, 7); R(g, pal.h, 1, 7, 1, 5); R(g, pal.H, 1, 10, 1, 2); }
+    }
+    if (side) caFace(g, look, head, pal);
+    else if (!back) {
       const r7 = head.rows[head.top + 7];
       if (r7[3] === 's' && r7[12] === 's') { const q = rgb(skin), bl = `rgb(${q[0]},${q[1] * .8 | 0},${q[2] * .84 | 0})`; R(g, bl, 3, 7, 1, 1); R(g, bl, 12, 7, 1, 1); }
       chFace(g, look, head, pal);
     }
-    chHeadAdd(g, look, back, head, pal);
+    chHeadAdd(g, look, d);
   });
-  // 4. 舊的配件（同 art.js）
-  if (look.plume) { R(g, '#d8433b', 7 + hdx, hdy - hy, 2, 2); R(g, '#f08a7a', 7 + hdx, hdy - hy, 1, 1); }
-  if (look.mask && !back) R(g, '#8c2f32', 4 + hdx, 8 + hdy - hy, 8, 1), R(g, '#8c2f32', 3 + hdx, 7 + hdy - hy, 1, 1), R(g, '#8c2f32', 12 + hdx, 7 + hdy - hy, 1, 1);
-  if (look.scarf) { R(g, '#d8433b', 4, 9, 8, 1); R(g, '#b3322c', back ? 5 : 10, 10, 2, 3); }
-  if (look.patch) at(hdx, hdy - hy, () => { if (!back) R(g, OUT, 4, 6, 3, 2); R(g, OUT, 3, 5, 10, 1); });
-  if (look.snowy) { for (const [x, y] of [[4, 9], [5, 9], [10, 9], [11, 9], [3, 10]]) R(g, '#f4f6fa', x, y, 1, 1); at(hdx, hdy, () => { R(g, '#f4f6fa', 6, 1 - (head.top ? head.top : 0), 3, 1); }); }
+  // 4. 配件：盔纓、面罩、圍巾、眼罩、肩上的雪
+  const oy = hdy - hy;
+  if (look.plume) { R(g, '#d8433b', 7 + hdx, oy, 2, 2); R(g, '#f08a7a', 7 + hdx, oy, 1, 1); if (side) { R(g, '#d8433b', 5 + hdx, oy, 2, 1); R(g, '#a82c2a', 4 + hdx, oy + 1, 2, 1); } }
+  if (look.mask && !back) { const M = '#8c2f32', m = '#6a2030'; if (side) at(hdx, oy, () => { R(g, M, 7, 7, 6, 2); R(g, m, 7, 8, 5, 1); R(g, OUT, 12, 8, 1, 1); R(g, m, 4, 7, 3, 1); }); else { R(g, M, 4 + hdx, 8 + oy, 8, 1); R(g, m, 9 + hdx, 8 + oy, 3, 1); R(g, M, 3 + hdx, 7 + oy, 1, 1); R(g, M, 12 + hdx, 7 + oy, 1, 1); } }
+  if (look.scarf) {
+    if (side) { R(g, '#f0685a', 5, 9, 2, 1); R(g, '#d8433b', 7, 9, 4, 1); R(g, OUT, 2, 9, 3, fr & 1 ? 3 : 4); R(g, '#d8433b', 3, 9, 2, 1); if (fr & 1) { R(g, OUT, 0, 9, 3, 3); R(g, '#b3322c', 1, 10, 3, 1); } else R(g, '#b3322c', 3, 10, 1, 2); }   // 走起來尾巴往後飄
+    else { R(g, '#d8433b', 4, 9, 8, 1); R(g, '#f0685a', 4, 9, 3, 1); R(g, '#b3322c', back ? 5 : 10, 10, 2, 3); R(g, '#d8433b', back ? 5 : 10, 10, 1, 2); }
+  }
+  if (look.patch) at(hdx, oy, () => { if (side) { R(g, OUT, 9, 6, 3, 2); R(g, OUT, 3, 5, 9, 1); return; } if (!back) R(g, OUT, 4, 6, 3, 2); R(g, OUT, 3, 5, 10, 1); });
+  if (look.snowy) { for (const [x, y] of side ? [[5, 9], [6, 9], [4, 10], [9, 9]] : [[4, 9], [5, 9], [10, 9], [11, 9], [3, 10]]) R(g, '#f4f6fa', x, y, 1, 1); at(hdx, hdy, () => { R(g, '#f4f6fa', 6, 1 - head.top, 3, 1); }); }
   // 5. 前面的東西
-  if (bk && !back && bk.fw) at(0, ky, () => bk.fw(g));
-  if (hand && !back) at(bx + kx, ky, () => { hand(g, skin); chAcc(g, CH_GC.hand[look.hand], look.gc); });
+  if (bk && !back && !side && bk.fw) at(0, ky, () => bk.fw(g));
+  if (hand && !back) at(hx + kx, ky, drawHand);
   if (bk && back && bk.bb) at(0, ky, () => { bk.bb(g); chAcc(g, (CH_GC.back[look.back] || {}).b, look.gc); });
-  if (look.arm && CH_ARM[look.arm] && !kid) at(-bx, 0, () => CH_ARM[look.arm](g));
+  if (!side && look.arm && CH_ARM[look.arm] && !kid) at(-bx, 0, () => CH_ARM[look.arm](g));
   // 切成主體與上面多出的
   g.setTransform(1, 0, 0, 1, 0, 0);
   const [c, cg] = mkc(16, 16); cg.drawImage(cv, 0, -Y0);
-  c.legs = kid ? 15 : bd ? (bd.legs ? 14 : 0) : LEGGED[look.body] ? 14 : 0;
+  c.legs = kid ? 15 : legs ? 14 : 0;
   let top = null; const td = g.getImageData(0, 0, 16, Y0).data;
   let first = Y0; for (let i = 3; i < td.length; i += 4) if (td[i]) { first = (i >> 2) / 16 | 0; break; }
-  if (first < Y0) { const h = Y0 - first, [tc, tg] = mkc(16, h); tg.drawImage(cv, 0, -first); tc.h = h; top = tc; }
+  if (first < Y0) { const h = Y0 - first, [tc2, tg2] = mkc(16, h); tg2.drawImage(cv, 0, -first); tc2.h = h; top = tc2; }
   const out = { c, top }; CH_SPR.set(key, out); return out;
 }
+// 腰帶：那一列除了外框、手、空的，換成帶子色（右邊兩格暗）
+function chSash(r) { const s = r.replace(/[^.osSu]/g, 'a'); return s.replace(/a(a?)(?=[^a]*$)/, (m) => 'A'.repeat(m.length)); }
 function chMix(a, b, t) { const x = rgb(a), y = rgb(b); return '#' + x.map((v, i) => Math.round(v + (y[i] - v) * t).toString(16).padStart(2, '0')).join(''); }
-// 腰帶：那一列上不是外框、不是空的像素換成帶子色
-function chTint(g, Y0, y, col) {
-  const d = g.getImageData(0, y + Y0, 16, 1).data, o = rgb(OUT);
-  g.fillStyle = col; for (let x = 1; x < 15; x++) { const i = x * 4; if (d[i + 3] && !(d[i] === o[0] && d[i + 1] === o[1] && d[i + 2] === o[2])) g.fillRect(x, y, 1, 1); }
-}
-// 頭的列（正面或背面），回 { rows, top, ov, bc }
-function chHeadRows(id, back) {
-  const hd = CH_HEADS[id];
-  if (!hd) { const bc = BACKCH[id] || 'h', f = HEADS[id]; return { rows: back ? f.map((r, i) => i < 4 ? r : r.replace(/[seS]/g, bc)) : f, top: 0, bc }; }
-  const top = hd.top || 0, bc = hd.bc || 'h';
-  if (!back) return { rows: hd.f, top, ov: hd.ov, bc };
-  if (hd.b) return { rows: hd.top ? hd.f.slice(0, top).concat(hd.b) : hd.b, top, ov: hd.bov, bc: 0 };
-  return { rows: hd.f.map((r, i) => i < top + 4 ? r : r.replace(/[seSvnNr]/g, bc)), top, ov: hd.bov, bc };
+// 頭的列：d 0 正面、1 背面、2 側面，回 { rows, top, ov }；9 列以上的往上凸
+function chHeadRows(id, d) {
+  const hd = CH_HEADS[id], f = hd ? hd.f : HEADS[id], rows = d === 2 ? CA_HS[id] : d ? f.slice(0, f.length - 9).concat(CA_HB[id]) : f;
+  return { rows, top: rows.length - 9, ov: d === 2 ? CA_HSOV[id] : d ? CA_HBOV[id] : hd ? hd.ov : HEAD_OVER[id] };
 }
 // 臉上的：眼、眉、鬍、疤、痣、皺紋、面紋、臉上的灰
 function chFace(g, look, head, pal) {
   const r6 = head.rows[head.top + 6], face = r6 && r6[5] === 'e' && r6[10] === 'e', sk = r6 && r6[4];
   if (!face) return;
   const S = pal[sk] || pal.s, D = pal.S;
-  if (look.eye === 'narrow') { R(g, S, 5, 6, 1, 1); R(g, S, 10, 6, 1, 1); }
+  if (look.eye === 'narrow') { if (head.rows[head.top + 7][5] === 'E') { R(g, S, 5, 6, 1, 1); R(g, S, 10, 6, 1, 1); } }
   else if (look.eye === 'wide') { R(g, '#f4f0e6', 4, 6, 1, 2); R(g, '#f4f0e6', 11, 6, 1, 2); }
   else if (look.eye === 'closed') { R(g, S, 5, 6, 1, 2); R(g, S, 10, 6, 1, 2); R(g, OUT, 4, 7, 2, 1); R(g, OUT, 10, 7, 2, 1); }
   if (look.brow === 'thick') { R(g, pal.H, 4, 5, 3, 1); R(g, pal.H, 9, 5, 3, 1); }
@@ -280,15 +285,21 @@ function chFace(g, look, head, pal) {
     else { R(g, OUT, 4, 9, 8, 1); R(g, B, 5, 9, 6, 1); }
   }
 }
-// 頭上的：耳環、髮簪、花（正面背面都畫）
-function chHeadAdd(g, look, back, head, pal) {
-  if (look.earring) { const xs = back ? [] : [2, 13]; for (const x of xs) { R(g, '#ecc85a', x, 8, 1, 1); } }
+// 頭上的：耳環、髮簪、花（三個方向都畫）
+function chHeadAdd(g, look, d) {
+  const back = d === 1;
+  if (d === 2) {
+    if (look.earring) R(g, '#ecc85a', 6, 8, 1, 1);
+    if (look.hairpin) { chLine(g, 5, 1, 3, -1, '#d9b45a'); R(g, look.hairpin, 2, -2, 2, 1); R(g, look.hairpin, 2, -1, 1, 1); }
+    if (look.flower) { R(g, OUT, 4, 2, 3, 3); R(g, look.flower, 4, 3, 3, 1); R(g, look.flower, 5, 2, 1, 3); R(g, '#ffe27a', 5, 3, 1, 1); }
+    return;
+  }
+  if (look.earring && !back) for (const x of [2, 13]) R(g, '#ecc85a', x, 8, 1, 1);
   if (look.hairpin) { chLine(g, back ? 5 : 10, 1, back ? 3 : 12, -1, '#d9b45a'); R(g, look.hairpin, back ? 2 : 13, -2, 1, 1); R(g, look.hairpin, back ? 3 : 12, -2, 1, 1); }
   if (look.flower) { const x = back ? 3 : 12, y = 3; R(g, OUT, x - 1, y - 1, 3, 3); R(g, look.flower, x - 1, y, 3, 1); R(g, look.flower, x, y - 1, 1, 3); R(g, '#ffe27a', x, y, 1, 1); }
 }
 // 往上多出的那張（沒有就 null）
-function charTop(look, back) { return look && !look.spr && !look.mist && !look.zz && chIsNew(look) ? chDraw(look, back).top : null; }
-{ const CS0 = charSprite; charSprite = function (look, back) { return look && !look.spr && !look.mist && chIsNew(look) ? chDraw(look, back).c : CS0(look, back); }; }
+function charTop(look, dir) { return look && !look.spr && !look.mist && !look.zz && (look.head || look.body) ? (CA_DRAWN.look === look && CA_DRAWN.dir === dir ? CA_DRAWN.out : chDraw(look, dir)).top : null; }
 // 做事的動畫進行中（drawEnt）：同一個人拿掉 hand 的樣子，記住免得每幀新建
 const CH_NOHAND = new WeakMap();
 function chNoHand(look) { let v = CH_NOHAND.get(look); if (!v) { v = Object.assign({}, look); delete v.hand; CH_NOHAND.set(look, v); } return v; }

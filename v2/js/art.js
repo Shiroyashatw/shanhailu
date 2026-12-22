@@ -599,25 +599,25 @@ function buildObjSprites() {
 
 /* ---------- 角色 ---------- */
 const HEADS = {
-  short: ['................', '....oooooooo....', '...ohhhhhhhho...', '..ohhhhhhhhhho..', '..ohhhhhhhhhho..', '..ohhsssssshho..', '..ohsessssesho..', '..ossessssesso..', '...osssssssso...'],
-  long: ['................', '....oooooooo....', '...ohhhhhhhho...', '..ohhhhhhhhhho..', '..ohhhhhhhhhho..', '..ohhhsssshhho..', '..ohsessssesho..', '..ohsessssesho..', '..ohhsssssshho..'],
-  bald: ['................', '....oooooooo....', '...osssssssso...', '..osssssssssso..', '..osssssssssso..', '..osssssssssso..', '..ossessssesso..', '..ossessssesso..', '...osssssssso...'],
-  beard: ['................', '....oooooooo....', '...osssssssso...', '..osssssssssso..', '..osssssssssso..', '..ohssssssssho..', '..ohsessssesho..', '..ohhesssehhho..', '...ohhhhhhhho...'],
-  hood: ['................', '....oooooooo....', '...occcccccco...', '..occcccccccco..', '..occCCCCCCcco..', '..occSSSSSScco..', '..occeSSSSecco..', '..occSSSSSScco..', '...ocCSSSSCco...'],
-  helmet: ['................', '....oooooooo....', '...ommmmmmmmo...', '..ommmmmmmmmmo..', '..omMMMMMMMMmo..', '..ommssssssmmo..', '..omsessssesmo..', '..omsessssesmo..', '...omssssssmo...'],
-  hat: ['.....oooooo.....', '....oyyyyyyo....', '....oyyyyyyo....', '.oooYYYYYYYYooo.', '.oyyyyyyyyyyyyo.', '..oohhsssshhoo..', '..ohsessssesho..', '..ossessssesso..', '...osssssssso...'],
-  bun: ['......oooo......', '....oohhhhoo....', '...ohhhhhhhho...', '..ohhhhhhhhhho..', '..ohhhsssshhho..', '..ohssssssssho..', '..ohsessssesho..', '..ossessssesso..', '...osssssssso...'],
-  skull: ['................', '....oooooooo....', '...owwwwwwwwo...', '..owwwwwwwwwwo..', '..owwwwwwwwwwo..', '..owooowwooowo..', '..owooowwooowo..', '..owwwwoowwwwo..', '...owwowwowwo...']
+  short: ['................', '....oooooooo....', '...ohiiihhhho...', '..ohiihhhhhhho..', '..ohihhhhhhhHo..', '..ohhshhsshHHo..', '..oHsessssesHo..', '..osuEssssEsso..', '...osssssSSSo...'],
+  long: ['................', '....oooooooo....', '...ohiiihhhho...', '..ohiihhhhhhho..', '..ohihhsshhhHo..', '..ohihsssshhHo..', '..ohsessssesHo..', '..ohsEssssESHo..', '..ohhssssSShHo..'],
+  bald: ['................', '....oooooooo....', '...ouuussssso...', '..ouuussssssSo..', '..ousssssssSSo..', '..osssssssssSo..', '..ossessssesSo..', '..osuEssssEsSo..', '...osssssSSSo...'],
+  beard: ['................', '....oooooooo....', '...ouuussssso...', '..ouuussssssSo..', '..ousssssssSSo..', '..ohssssssssHo..', '..ohsessssesHo..', '..ohhEsuusEHHo..', '...ohhhSShHHo...'],
+  hood: ['................', '....oooooooo....', '...ocdddcccCo...', '..ocddcccccCCo..', '..ocdCCCCCCcCo..', '..occSSSSSSCCo..', '..ocCeSSSSeCCo..', '..occSSssSSCCo..', '...oCCSssSCCo...'],
+  helmet: ['.......oo.......', '....ooo2mooo....', '...om222mmmMo...', '..om22mmmmmmMo..', '..omMMMMMMMMmo..', '..ommSSSSSSmMo..', '..omsessssesMo..', '..omsEssssESMo..', '...omsssssSMo...'],
+  hat: ['.....oooooo.....', '....oxxyyyYo....', '....oxyyyyYo....', '.oooYYYYYYYYooo.', '.oxxyyyyyyyyYYo.', '..oohSSSSSShoo..', '..oHsessssesHo..', '..osuEssssEsso..', '...osssssSSSo...'],
+  bun: ['......oooo......', '....oohiHhoo....', '...ohiiihhhho...', '..ohiihhhhhhho..', '..ohihsssshhHo..', '..ohsusssssSHo..', '..oHsessssesHo..', '..osuEssssEsso..', '...osssssSSSo...'],
+  skull: ['................', '....oooooooo....', '...oVVVwwwwWo...', '..oVVwwwwwwwWo..', '..oVwwwwwwwwWo..', '..owooowwoooWo..', '..owooowwoooWo..', '..oVwwwoowwwWo..', '...oWwowwoWWo...']
 };
-const HEAD_OVER = { long: ['..oh........ho..', '..oo........oo..'] };
+const HEAD_OVER = { long: ['..ohh......hHo..', '..oHo......oHo..', '...o........o...'], beard: ['.....ohhHHo.....', '......oooo......'], hood: ['...ocdccCCCo....'] };
 const BODIES = {
-  tunic: ['....oooooooo....', '...occcccccco...', '..occcccccccco..', '..osccccccccso..', '...oCCCCCCCCo...', '....oppooppo....', '....obboobbo....'],
-  dress: ['....oooooooo....', '...occcccccco...', '..osccccccccso..', '..occcccccccco..', '..occcccccccco..', '..oCCCCCCCCCCo..', '...oooooooooo...'],
-  apron: ['....oooooooo....', '...occwwwwcco...', '..occcwwwwccco..', '..osccwwwwccso..', '...oCCwwwwCCo...', '....oppooppo....', '....obboobbo....'],
-  robe: ['....oooooooo....', '...occcwwccco...', '..oscccwwcccso..', '..occccwwcccco..', '..occccwwcccco..', '..oCCCCwwCCCCo..', '...oooooooooo...'],
-  armor: ['....oooooooo....', '...ommmmmmmmo...', '..ocmmmmmmmmco..', '..osmmMMMMmmso..', '...oCCCCCCCCo...', '....oppooppo....', '....obboobbo....'],
-  kid: ['....oooooooo....', '....occcccco....', '....osccccso....', '.....obbbbo.....'],
-  bones: ['....oooooooo....', '....owwwwwwo....', '..owowowwowowo..', '..owowwwwwwowo..', '....oowwwwoo....', '....owwoowwo....', '....owwoowwo....']
+  tunic: ['....oooooooo....', '...oddcSSccCo...', '..oddccccccCCo..', '..osdccccccCso..', '...oCcCCCCCCo...', '....oppooPPo....', '....obbooBBo....'],
+  dress: ['....oooooooo....', '...oddcSSccCo...', '..oddccccccCCo..', '..osdCccccCCso..', '..odcccccccCCo..', '..oCcCCCcCCCCo..', '...oooooooooo...'],
+  apron: ['....oooooooo....', '...odVcSScWCo...', '..oddVwwwwWCCo..', '..osdVwwwwWCso..', '...oLVwwwwWLo...', '....opVwwWPo....', '....obbooBBo....'],
+  robe: ['....oooooooo....', '...oddwSSwCCo...', '..oddccwWccCCo..', '..osdccwWccCso..', '..odcccwWccCCo..', '..oCcCCwWCCCCo..', '...oooooooooo...'],
+  armor: ['....oooooooo....', '...om22mmmMMo...', '..ocm2mmmmmMCo..', '..osmMmMmMmMso..', '...ocCcCcCcCo...', '....oppooPPo....', '....obbooBBo....'],
+  kid: ['....oooooooo....', '....odcccCCo....', '....osccCCso....', '.....obbBBo.....'],
+  bones: ['....oooooooo....', '....oVwwwwWo....', '..owoVowwoWowo..', '..owoVwwwwWowo..', '....oowwWWoo....', '....owwooWWo....', '....owwooWWo....']
 };
 const BEAST = {
   cat: ['................', '................', '................', '................', '................', '.........o...o..', '........oao.oao.', '........oaaoaao.', '.o......oaaaaao.', 'oao.....oeaaeao.', 'oao....ooaapaao.', 'oaoooooaaaaaao..', '.oaaaaaaaaaaao..', '.oaaaaaaaaaaao..', '.oaaoaaooaaoao..', '..oo.oo..oo.oo..'],
@@ -627,40 +627,14 @@ const BEAST = {
   wolf: ['................', '................', '................', '................', '..........o..o..', '..........oaoao.', '.........oaaaao.', 'o........oaeaaoo', 'oao.....oaaaaawo', '.oaoooooaaaaaoo.', '..oaaaaaaaaaao..', '..oaaaaaaaaaao..', '..oaAAAAAAaao...', '..oaoaoo.oaoao..', '..oaoao..oaoao..', '..oo.oo..oo.oo..']
 };
 const SPRC = new Map();
-const BACKCH = { bald: 's', beard: 's', hood: 'c', helmet: 'm', skull: 'w' };
-const LEGGED = { tunic: 1, apron: 1, armor: 1, bones: 1 };
-function charSprite(look, back) {
+function charSprite(look, dir) {   // dir：0 正面、1 背面、2 側面（＋4×走路的格，見 art_char2.js）；人由 art_char.js 的 chDraw 畫，這裡只畫獸
   if (look.mist) return mistSprite(look.mist, 0);   // 紅霧妖、祭窟巫祝（art_mist.js）
-  const beast = !!look.spr; if (beast) back = 0;
-  const key = (back ? 'B' : 'F') + JSON.stringify(look);
+  if (!look.spr) return chDraw(look, dir).c;
+  const key = JSON.stringify(look);
   if (SPRC.has(key)) return SPRC.get(key);
-  const [c, g] = mkc(16, 16);
-  if (beast) {
-    const fur = look.fur || '#8a8896';
-    const pal = { o: OUT, e: OUT, a: fur, A: shade(fur, .75), p: '#e9a0b8', w: '#f4f0e6', y: '#e3a94a', r: '#d8433b', g: '#6fbf5a', G: '#4a9444', l: '#b6ef9a' };
-    if (look.spr === 'wolf') { pal.a = '#8e8c9a'; pal.A = '#66647a'; pal.e = '#f2c94d'; }
-    PX(g, BEAST[look.spr], pal, 0, 0);
-  } else {
-    const skin = SKIN[look.skin || 0], cloth = look.cloth || '#888', hat = look.hat || '#d9b45a';
-    const pal = { o: OUT, e: OUT, h: look.hair, H: shade(look.hair, .78), s: skin, S: shade(skin, .8), c: cloth, C: shade(cloth, .76), p: look.pants || '#4a4458', b: '#4a3528', w: look.trim || '#f1ead8', m: '#c3c7d4', M: '#8e92a3', y: hat, Y: shade(hat, .78), r: '#d8433b' };
-    const hy = look.kid ? 3 : 0, bc = BACKCH[look.head] || 'h';
-    let head = HEADS[look.head], body = BODIES[look.body];
-    if (back) {   // 背面:臉換成後腦勺,圍裙與飾邊換成衣服底色
-      head = head.map((r, i) => i < 4 ? r : r.replace(/[seS]/g, bc));
-      if (look.body === 'apron' || look.body === 'robe') body = body.map((r) => r.replace(/w/g, 'c'));
-    }
-    PX(g, body, pal, 0, 9 + hy);
-    PX(g, head, pal, 0, hy);
-    if (HEAD_OVER[look.head] && !look.kid) PX(g, HEAD_OVER[look.head], pal, 0, 9);
-    if (HEADS[look.head][2][5] === 'h') { R(g, shade(look.hair, 1.25), 5, 2 + hy, 4, 1); R(g, shade(look.hair, 1.25), 4, 3 + hy, 2, 1); }
-    if (back) { if (bc === 'h') { R(g, pal.H, 4, 7 + hy, 8, 1); R(g, pal.H, 7, 5 + hy, 1, 2); } }
-    else if (HEADS[look.head][7][3] === 's' && HEADS[look.head][7][12] === 's') { const q = rgb(skin), bl = `rgb(${q[0]},${q[1] * .8 | 0},${q[2] * .84 | 0})`; R(g, bl, 3, 7 + hy, 1, 1); R(g, bl, 12, 7 + hy, 1, 1); }
-    if (look.plume) { R(g, '#d8433b', 7, 0, 2, 2); R(g, '#f08a7a', 7, 0, 1, 1); }
-    if (look.mask && !back) R(g, '#8c2f32', 4, 8, 8, 1), R(g, '#8c2f32', 3, 7, 1, 1), R(g, '#8c2f32', 12, 7, 1, 1);
-    if (look.scarf) { R(g, '#d8433b', 4, 9, 8, 1); R(g, '#b3322c', back ? 5 : 10, 10, 2, 3); }
-    if (look.patch && !back) { R(g, OUT, 4, 6, 3, 2); R(g, OUT, 3, 5, 10, 1); }
-    if (look.patch && back) R(g, OUT, 3, 5, 10, 1);
-    c.legs = LEGGED[look.body] ? 14 : look.kid ? 15 : 0;   // 走路時從這一列以下左右腳交替
-  }
+  const [c, g] = mkc(16, 16), fur = look.fur || '#8a8896';
+  const pal = { o: OUT, e: OUT, a: fur, A: shade(fur, .75), p: '#e9a0b8', w: '#f4f0e6', y: '#e3a94a', r: '#d8433b', g: '#6fbf5a', G: '#4a9444', l: '#b6ef9a' };
+  if (look.spr === 'wolf') { pal.a = '#8e8c9a'; pal.A = '#66647a'; pal.e = '#f2c94d'; }
+  PX(g, BEAST[look.spr], pal, 0, 0);
   SPRC.set(key, c); return c;
 }

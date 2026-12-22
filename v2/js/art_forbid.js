@@ -71,10 +71,10 @@ function wuLook() {
 // 手在身體第 4 列（y 12）的 x 3（右手）與 x 12（左手）：1 發黑、2 發黑且垂低一格、3 廢了＝袖子空著，手軟軟垂到腰下
 { const C0 = charSprite, WC = new Map(); charSprite = function (look, back) {
   if (!look || !(look.hl || look.hr) || look.spr || look.mist) return C0(look, back);
-  const key = (back ? 'B' : 'F') + JSON.stringify(look); if (WC.has(key)) return WC.get(key);
-  const src = C0(look, back), [c, g] = mkc(16, 16); g.drawImage(src, 0, 0); c.legs = src.legs;
+  const q = caDir(back), key = q + JSON.stringify(look); back = (q & 3) === 1; if (WC.has(key)) return WC.get(key);
+  const src = C0(look, q), [c, g] = mkc(16, 16); g.drawImage(src, 0, 0); c.legs = src.legs;
   const cloth = shade(look.cloth || '#888', .76);
-  for (const [st, x0, out] of [[look.hl, back ? 3 : 12, back ? -1 : 1], [look.hr, back ? 12 : 3, back ? 1 : -1]]) {
+  for (const [st, x0, out] of (q & 3) === 2 ? [[look.hr, 7, -1]] : [[look.hl, back ? 3 : 12, back ? -1 : 1], [look.hr, back ? 12 : 3, back ? 1 : -1]]) {
     if (!st) continue;
     if (st === 1) R(g, '#3b2a36', x0, 12, 1, 1);
     else if (st === 2) { R(g, cloth, x0, 12, 1, 1); R(g, '#3b2a36', x0, 13, 1, 1); }

@@ -367,9 +367,9 @@ Object.assign(FOE_SPR, { qg_patrol: { qg: 'patrol' }, qg_blade: { qg: 'blade' },
   const d = e.k === 'npc' && !e.down && e.st !== 's' && DEF[e.def]; if (!d || !d.qgx) return;
   const fl = e.fx < 0, X = (x) => sx + (fl ? 15 - x : x);
   const arm = (x) => { R(vg, OUT, X(x) - (fl ? 1 : 0), sy + 9, 2, 6); R(vg, QG_CU[2], X(x) - (fl ? 1 : 0), sy + 10, 1, 4); R(vg, QG_CU[3], X(x) - (fl ? 1 : 0), sy + 11, 1, 1); R(vg, '#e8ecf4', X(x) - (fl ? 1 : 0), sy + 14, 1, 1); };
-  arm(13); if (d.qgx === 'arm2') arm(2); else { R(vg, OUT, X(2) - (fl ? 1 : 0), sy + 11, 2, 2); R(vg, '#d8cfb8', X(2) - (fl ? 1 : 0), sy + 11, 1, 1); }   // 另一邊：空袖子打個結
+  const sd = caSide(e); arm(sd ? 8 : 13); if (sd); else if (d.qgx === 'arm2') arm(2); else { R(vg, OUT, X(2) - (fl ? 1 : 0), sy + 11, 2, 2); R(vg, '#d8cfb8', X(2) - (fl ? 1 : 0), sy + 11, 1, 1); }   // 另一邊：空袖子打個結
   if (d.qgGog !== 0) { const lk = typeof lookOf === 'function' ? lookOf(e) : d.look, H = lk && CH_HEADS[lk.head], ey = H ? H.f.findIndex(r => r.includes('e')) - (H.top || 0) : 7;
-    if (ey > 0) { R(vg, '#5a3418', sx + 3, sy + ey, 10, 1); for (const x of [5, 10]) { R(vg, OUT, X(x) - 1, sy + ey - 1, 3, 3); R(vg, '#9ad8e0', X(x), sy + ey, 1, 1); } } }
+    if (ey > 0) { R(vg, '#5a3418', sx + 3, sy + ey, 10, 1); for (const x of sd ? [10] : [5, 10]) { R(vg, OUT, X(x) - 1, sy + ey - 1, 3, 3); R(vg, '#9ad8e0', X(x), sy + ey, 1, 1); } } }
 }; }
 function qgBirds(e, sx, sy, now) {
   for (let i = 0; i < 5; i++) {

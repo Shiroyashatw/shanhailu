@@ -350,10 +350,12 @@ const QK_MASKC = new Map();
 { const CS0 = charSprite; charSprite = function (look, back) {
   if (look && look.qk) return qkSprite(look.qk, performance.now());
   if (!look || !look.qqfox) return CS0(look, back);
-  const key = (back ? 'B' : 'F') + JSON.stringify(look); if (QK_MASKC.has(key)) return QK_MASKC.get(key);
-  const base = CS0(Object.assign({}, look, { qqfox: 0 }), back), [c, g] = mkc(16, 16); g.drawImage(base, 0, 0); c.legs = base.legs;
+  const q = caDir(back), key = q + JSON.stringify(look); back = (q & 3) === 1; if (QK_MASKC.has(key)) return QK_MASKC.get(key);
+  const base = CS0(Object.assign({}, look, { qqfox: 0 }), q), [c, g] = mkc(16, 16); g.drawImage(base, 0, 0); c.legs = base.legs;
   const hy = look.kid ? 3 : 0;
-  if (!back) {
+  if (q & 2) {   // 側面：半張狐面、尖嘴往前
+    R(g, OUT, 7, 3 + hy, 6, 6); R(g, OUT, 12, 5 + hy, 3, 3); R(g, OUT, 7, 1 + hy, 3, 3); R(g, '#f4f0e6', 8, 4 + hy, 4, 4); R(g, '#f4f0e6', 12, 6 + hy, 2, 1); R(g, '#f4f0e6', 8, 2 + hy, 1, 2); R(g, OUT, 9, 5 + hy, 2, 1); R(g, '#c83a2a', 8, 5 + hy, 1, 2); R(g, '#c83a2a', 3, 5 + hy, 4, 1);
+  } else if (!back) {
     R(g, OUT, 3, 3 + hy, 10, 6); R(g, '#f4f0e6', 4, 4 + hy, 8, 4); R(g, OUT, 3, 1 + hy, 2, 3); R(g, OUT, 11, 1 + hy, 2, 3); R(g, '#f4f0e6', 4, 2 + hy, 1, 2); R(g, '#f4f0e6', 11, 2 + hy, 1, 2);
     R(g, OUT, 5, 5 + hy, 2, 1); R(g, OUT, 9, 5 + hy, 2, 1); R(g, '#c83a2a', 4, 4 + hy, 1, 2); R(g, '#c83a2a', 11, 4 + hy, 1, 2); R(g, '#c83a2a', 7, 7 + hy, 2, 1);
   } else { R(g, '#c83a2a', 3, 5 + hy, 10, 1); }   // 背面只看得到繫面具的紅繩
