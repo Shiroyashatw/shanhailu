@@ -3158,3 +3158,4 @@ BA、BB、BC 與第 29 批的 AB 都合併了；AC（測試穩定）還在做，
 
 - 各項合併後各跑一輪相關測試（r81–r89），都過。
 - 全套（259 支、鍵盤 5 支、soak）：245 支一次過、9 支重跑才過、8 支失敗。失敗的 8 支裡 5 支是這一批的退步（東鎮貓狗攤擋到差事牌、攤主性情寫錯、套索被當成皮匠版型、寒淵測試裡人還凍著、天氣測試被蹄印訊息擠掉），1 支是舊的潛在問題（開鎖訊息），2 支是偶發（時辰、掛機洗版的算法）。全部修完重跑：fach_dongshan craft2 folk hanyuan wx zhendong town reach pet shichen skx_wj 過；live_soak face mil2 road_folk char jy trip_walk xsb_food shichen 一次過；beast_walk 過。修完之後沒有再整套重跑。
+- 主線快轉到工作分支（`454e8f11`）；試玩版更新到 `1797922516-5b99`（23 個檔，10 個新檔，447 支腳本載入正常）。
