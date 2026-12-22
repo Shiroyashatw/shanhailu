@@ -119,6 +119,7 @@ const MS_MAX = 8;
       if (!sv0) { snap('a'); e0 = S.ents.filter(e => !e.dead).length; sv0 = serialize().length; }
       // 訊息：每個遊戲小時幾句
       const per = {}; for (const [t, m] of J.logs) (per[(t / 60) | 0] || (per[(t / 60) | 0] = [])).push(m);
+      for (const h in per) per[h] = per[h].filter((t, i, a) => !i || t !== a[i - 1]);   // 一樣的連續幾句，畫面上併成一句「×n」（hud2.js）
       for (const h in per) { R.maxHour = Math.max(R.maxHour, per[h].length); if (per[h].length > 6) R.spam.push(`第 ${(h / 24 | 0) + 1} 天 ${h % 24} 時 ${per[h].length} 句：${per[h].slice(0, 8).join('／').slice(0, 200)}`); }
       const cnt = {}; for (const [, m] of J.logs) { const k = m.replace(/\d+/g, '0'); cnt[k] = (cnt[k] || 0) + 1; }
       R.top = Object.entries(cnt).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k, v]) => v + '×' + k.slice(0, 30));

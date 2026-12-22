@@ -403,14 +403,14 @@ const PW_VEND = {
     lines: ['關外的狗，鼻子靈，耐得住風沙。', '貓兒抓鼠，糧倉少不了牠。', '挑一隻吧，跟著你走遍西邊。'] },
   zhenbei: { at: [69, 31], id: 'pw_v_zb', n: '養犬的鐵頭', look: { head: 'hat', hair: '#1a1a1e', skin: 1, body: 'tunic', cloth: '#4a4e58', pants: '#2a2a30' },
     lines: ['北邊冷，懷裡揣隻貓，夜裡暖和。', '這狗見過狼，不怕。', '餓上兩天牠就鬧脾氣，記得餵。'] },
-  zhendong: { at: [76, 33], id: 'pw_v_zd', n: '貓娘子', look: { head: 'bun', hair: '#2a2028', skin: 0, body: 'dress', cloth: '#7a9a8a', pants: '#3a4a44' },
+  zhendong: { at: [78, 33], id: 'pw_v_zd', n: '貓娘子', look: { head: 'bun', hair: '#2a2028', skin: 0, body: 'dress', cloth: '#7a9a8a', pants: '#3a4a44' },
     lines: ['這幾隻都是我一手帶大的。', '貓兒親人，慢慢就熟了。', '帶回家去，可要好好待牠喲。'] },
   zhennan: { at: [79, 24], id: 'pw_v_zn', n: '貓狗販阿鸞', look: { head: 'long', hair: '#1a1418', skin: 2, body: 'dress', cloth: '#b8604a', pants: '#4a2a24' },
     lines: ['南邊濕熱，狗兒耐得住。', '這隻貓夜裡眼睛亮，能看路。', '價錢公道，挑隻順眼的。'] }
 };
 for (const m in PW_VEND) {
   const v = PW_VEND[m], pos = [v.at[0] - 1, v.at[1]];   // 攤主站在攤子左邊（站後面的話名牌會蓋住攤子）
-  DEF[v.id] = { id: v.id, n: v.n, role: '貓狗攤', job: 'trader', temper: 'warm', lvl: 3, map: m, pos, sched: [[0, pos[0], pos[1], 0]], look: v.look, lines: v.lines.slice(), pwV: m };
+  DEF[v.id] = { id: v.id, n: v.n, role: '貓狗攤', job: 'trader', temper: 'mild', lvl: 3, map: m, pos, sched: [[0, pos[0], pos[1], 0]], look: v.look, lines: v.lines.slice(), pwV: m };
   if (typeof AFF_GIFT !== 'undefined') AFF_GIFT[v.id] = GIFT_JOB[DEF[v.id].job] || GIFT_JOB.drifter;
   const put = () => { OB[K(v.at[0], v.at[1])] = O.PW_STALL; };
   if (m === 'wild') { const W0 = buildWorld; buildWorld = function () { const r = W0.apply(this, arguments); put(); return r; }; }

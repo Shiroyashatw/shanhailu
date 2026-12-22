@@ -88,6 +88,7 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     ok(opt('hyn_barter', 'hyn_t0') && !opt('hyn_barter', 'hyn_t0').dis, '婆子不換冰鱒');
     const nf = countItem('hyn_fat'); talk('hyn_barter', 'hyn_t0'); ok(countItem('hyn_fat') === nf + 1 && !countItem('dh_zun') && repOf('beihai') === r0 + 1, '換鯨脂不對');
     ok(opt('hyn_barter', 'hyn_t4') === undefined, '婆子那裡出現了營帳女人的貨');
+    elOff(P);   // 第 44 批：前面打過冰裡的東西，人可能還凍著（凍住走不動），先清掉再試營門
     facRep('beihai', -repOf('beihai'), 'test'); go(66, 56); tryMove(1, 0); ok(P.x === 66, '生人進了營帳');
     take('dh_bone'); addItem('dh_bone', 1); ok(opt('hyn_guard', 'hyn_gift') && !opt('hyn_guard', 'hyn_gift').dis, '守營門的人沒有見面禮選項');
     talk('hyn_guard', 'hyn_gift'); ok(repOf('beihai') >= HYN.regular && !countItem('dh_bone'), '見面禮沒用 ' + repOf('beihai'));

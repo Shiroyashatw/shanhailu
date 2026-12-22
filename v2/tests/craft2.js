@@ -64,7 +64,7 @@ const SHOT = process.env.SHOT || '/tmp/v2v/'; fs.mkdirSync(SHOT, { recursive: tr
 
     // 4. 皮甲：皮架、版型 v_leather 的用料照 craft_leather.js，鹽當鞣料，架費 3 兩，得到店裡同款的皮甲
     reset(); P.x = RACK[0]; P.y = RACK[1] + 1;
-    ok(craftRecipes('pi').length >= 7 && craftRecipes('pi').every(R => !craftKnown('pi', R)), '沒入皮匠行不該會版型（V2-Y）');
+    ok(craftRecipes('pi').length >= 7 && craftRecipes('pi').every(R => (R.src && R.src.start) || !craftKnown('pi', R)), '沒入皮匠行不該會版型（V2-Y）');   // 第 44 批：套索是人人會做的（src.start），不算版型
     gd('pijiang').rank = 0; P.prof.zhipi.lv = 30; P.learned = []; gd('pijiang').rep = 12; gd('pijiang').n.pelt = 12; ok(guildRankUp('pijiang') === '' && craftKnown('pi', CK.pi.recipes.find(R => R.id === 'v_leather')), '升皮匠沒教版型');
     const pj2 = S.ents.find(e => e.k === 'npc' && DEF[e.def].shop === 'hy_leather'); pj2.x = 77; pj2.y = 36; pj2.st = 'n';
     interactObj(RACK[0], RACK[1]); ok(PANEL && PANEL.c.sk === 'pi', '皮架打不開皮件'); closePanel();

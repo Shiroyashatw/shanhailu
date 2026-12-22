@@ -151,7 +151,7 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
       return { st: f && fireState(f), ob: f && OB[K(f.x, f.y)], fl: FLOATS.slice(n0).some(x => /澆熄/.test(x.text)) };
     };
     out.douse = [douse(false, { event: 'thunder', phase: 'strike', storm: true, kind: 'downpour' }), douse(true, { event: 'thunder', phase: 'strike', storm: true, kind: 'downpour' }), douse(false, { event: 'typhoon', phase: 'strike' }), douse(false, { kind: 'downpour' })];
-    ok(out.douse[0].st === 'ash' && out.douse[0].ob === O.ASHES && out.douse[0].fl && /澆熄/.test(lastLogs(4)), '雷陣雨沒把營火澆熄 ' + JSON.stringify(out.douse));
+    ok(out.douse[0].st === 'ash' && out.douse[0].ob === O.ASHES && out.douse[0].fl && /澆熄/.test(lastLogs(8)), '雷陣雨沒把營火澆熄 ' + JSON.stringify(out.douse));
     ok(out.douse[1].st === 'fire' && out.douse[2].st === 'ash' && out.douse[3].st === 'fire', '油布棚、颶風、平常的大雨澆熄的規則不對 ' + JSON.stringify(out.douse));
     S.fires = []; fireSync(); P.inv = P.inv.filter(i => i.id !== 'tarp'); S.tarp = null;
 

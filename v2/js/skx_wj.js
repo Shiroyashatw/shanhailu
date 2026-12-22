@@ -376,7 +376,8 @@ const xzSmallDo = (small, f) => { const s0 = XZ_SMALL; XZ_SMALL = small ? 1 : 0;
   const n0 = countItem('pick'), L0 = S.log.length, r = PL0(kind, k, go);
   if (countItem('pick') < n0) {
     addItem('pick', n0 - countItem('pick'));
-    for (let i = S.log.length - 1; i >= L0; i--) if (/開鎖針斷/.test(S.log[i].t)) { S.log[i].t = '鎖紋絲不動。針卡了一下，你手腕一轉收了回來，沒斷。'; S.log[i].c = ''; }
+    // 訊息列只留 90 句：滿了以後新的一句不會排在 L0 後面，往回看 6 句
+    for (let i = S.log.length - 1; i >= Math.max(0, Math.min(L0, S.log.length - 6)); i--) if (/開鎖針斷/.test(S.log[i].t)) { S.log[i].t = '鎖紋絲不動。針卡了一下，你手腕一轉收了回來，沒斷。'; S.log[i].c = ''; }
   }
   return r;
 }; }
