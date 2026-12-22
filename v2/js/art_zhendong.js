@@ -19,7 +19,7 @@ Object.assign(O, { ZD_STELE: 3900, ZD_BELL: 3901, ZD_MAT: 3902, ZD_SHELF: 3903, 
   d(O.ZD_LANTERN, '石燈籠', 1, 3, '青石鑿的燈籠，天一黑巡街的兵就點上。', '#8a9690'); d(O.ZD_WELL, '老井', 1, 0, '', '#5a6a66');
   d(O.ZD_RAIL, '石欄', 1, 0, '矮矮的青石欄，欄頭磨得發亮。', '#9aa49e'); d(O.ZD_CLOTH, '白布幡', 1, 0, '竹竿上掛著長長的白布，風一吹就獵獵地響。', '#eeeee6');
   d(O.ZD_SHRINE, '萬神神龕', 1, 2, '', '#c8a848'); d(O.ZD_WEED, '稗草', 0, 0, '', '#8aa84a');
-  d(O.ZD_BOARD, '木牌', 1, 0, '', '#5a4630'); d(O.ZD_TEA, '茶棚', 1, 0, '路邊的茶棚，一張矮桌、一把長嘴銅壺、兩條板凳。', '#8a6a48');
+  d(O.ZD_BOARD, '木牌', 1, 0, '', '#5a4630'); d(O.ZD_TEA, '茶棚', 1, 1.8, '路邊的茶棚，一張矮桌、一把長嘴銅壺、兩條板凳。', '#8a6a48');
   d(O.ZD_BLOCK, '路障', 1, 0, '', '#2e7a78'); d(O.ZD_CENSER, '香爐', 1, 1.5, '三足銅香爐，香灰積得半滿，一縷青煙。', '#8a7a4a');
   d(O.ZD_PILLAR, '長廊的柱子', 1, 0, '漆成黑色的木柱，一根一根排過去。柱子之間掛著寫了字的木牌。', '#3a3a34'); d(O.ZD_BOAT, '小漁船', 1, 0, '無皋村的小漁船，船底抹著桐油，網晾在船幫上。', '#7a5a3a');
   d(O.ZD_DOLE, '施粥桌', 1, 0, '', '#8a6a48'); d(O.GN_ZDTEA, '東山茶樹', 1);
@@ -119,17 +119,7 @@ function buildZhendongSprites() {
     R(g, '#3e4c48', 12, 4, 1, 18);
   });
   // 鐘架：兩根柱子一根橫樑，吊一口青銅鐘
-  defObj(O.ZD_BELL, 32, 40, 1, 2, (g, v, f) => {
-    R(g, 'rgba(20,40,40,.22)', 2, 37, 28, 3);
-    for (const x of [3, 26]) { R(g, OUT, x, 4, 4, 34); R(g, '#5a4430', x + 1, 5, 2, 32); R(g, '#7a5e40', x + 1, 5, 1, 32); }
-    R(g, OUT, 1, 3, 30, 5); R(g, '#6a5038', 2, 4, 28, 3); R(g, '#8a6a48', 2, 4, 28, 1); R(g, '#2e4a46', 0, 1, 32, 2);
-    R(g, '#3a3020', 15, 8, 2, 4);
-    const sw = f ? 1 : 0;
-    R(g, OUT, 9 + sw, 11, 14, 20); R(g, '#3a6a5a', 10 + sw, 12, 12, 18); R(g, '#4e8a72', 10 + sw, 12, 4, 18); R(g, '#2a4a42', 19 + sw, 12, 3, 18);
-    R(g, OUT, 8 + sw, 29, 16, 3); R(g, '#4e8a72', 9 + sw, 29, 14, 2);
-    for (let y = 16; y < 27; y += 5) R(g, '#c8a840', 11 + sw, y, 10, 1);
-    R(g, '#c8a840', 14 + sw, 20, 4, 3);
-  });
+  defObj(O.ZD_BELL, 32, 40, 1, 4, CCD.ZD_BELL);
   OBJSPR[O.ZD_BELL].ox = 0;
   // 蒲團
   defObj(O.ZD_MAT, 16, 12, 1, 1, (g) => { blob(g, 8, 7, 6, 4, 3922, ['#6a5428', '#c8aa6a', '#b89a5a', '#9a7e44']); for (let a = 0; a < 3; a++) R(g, '#8a6e3a', 4 + a * 3, 6, 2, 1); });
@@ -160,23 +150,10 @@ function buildZhendongSprites() {
   });
   OBJSPR[O.ZD_WILLOW].oy = -24;
   // 水車：大木輪、竹筒；兩格交替轉
-  defObj(O.ZD_WHEEL, 32, 34, 1, 2, (g, v, f) => {
-    for (const x of [3, 26]) { R(g, OUT, x, 14, 3, 20); R(g, '#5a4430', x + 1, 15, 1, 18); }
-    for (let a = 0; a < 12; a++) { const t = a / 12 * Math.PI * 2 + f * Math.PI / 12; for (let r = 2; r < 13; r++) R(g, '#6a5038', 16 + Math.round(Math.cos(t) * r), 17 + Math.round(Math.sin(t) * r), 1, 1);
-      const bx = 16 + Math.round(Math.cos(t) * 13), by = 17 + Math.round(Math.sin(t) * 13); R(g, OUT, bx - 1, by - 1, 3, 3); R(g, '#8aa84a', bx, by, 1, 1); }
-    for (let a = 0; a < 48; a++) { const t = a / 48 * Math.PI * 2; R(g, '#7a6248', 16 + Math.round(Math.cos(t) * 11), 17 + Math.round(Math.sin(t) * 11), 1, 1); }
-    R(g, OUT, 14, 15, 5, 5); R(g, '#3a2c20', 15, 16, 3, 3);
-    R(g, 'rgba(200,230,240,.7)', 22 + f, 6, 2, 4);
-  });
+  defObj(O.ZD_WHEEL, 32, 34, 1, 4, CCD.ZD_WHEEL);
   OBJSPR[O.ZD_WHEEL].ox = 0;
   // 瞭望台：四根木腳、台面、小旗、梯子
-  defObj(O.ZD_TOWER, 16, 46, 1, 2, (g, v, f) => {
-    sh(g, 0, 43, 16); for (const x of [1, 13]) { R(g, OUT, x, 14, 2, 31); R(g, '#6a5038', x, 15, 1, 29); }
-    for (let y = 20; y < 44; y += 8) { for (let i = 0; i < 12; i++) R(g, '#5a4430', 2 + i, y + Math.round(i * .5) % 2, 1, 1); }
-    for (let y = 18; y < 44; y += 3) R(g, '#8a6a48', 6, y, 4, 1); R(g, '#5a4430', 6, 16, 1, 28); R(g, '#5a4430', 9, 16, 1, 28);
-    R(g, OUT, 0, 10, 16, 5); R(g, '#7a5e40', 1, 11, 14, 3); R(g, '#9a7a52', 1, 11, 14, 1); for (const x of [0, 15]) R(g, OUT, x, 6, 1, 5); R(g, '#7a5e40', 0, 6, 16, 1);
-    R(g, OUT, 12, 0, 1, 7); for (let x = 0; x < 4; x++) R(g, '#1e5a58', 13 + x, 1 + Math.round(Math.sin(x + f * 2)), 1, 3);
-  });
+  defObj(O.ZD_TOWER, 16, 46, 1, 4, CCD.ZD_TOWER);
   OBJSPR[O.ZD_TOWER].oy = -30;
   // 淹了的矮橋：渾水漫過石板，只看得見兩邊的青苔石沿
   defObj(O.ZD_FLOOD, 16, 16, 1, 2, (g, v, f) => {
@@ -224,22 +201,10 @@ function buildZhendongSprites() {
     R(g, OUT, 0, 2, 16, 13); R(g, '#2a2a26', 1, 3, 14, 11); for (let y = 5; y < 13; y += 2) R(g, '#d8d8cc', 3, y, 8 - (y % 4), 1); R(g, '#2e7a78', 11, 10, 3, 3); R(g, '#d8b040', 12, 11, 1, 1);
   });
   // 茶棚：矮桌、長嘴銅壺、板凳、一面「茶」字小旗
-  defObj(O.ZD_TEA, 32, 32, 1, 2, (g, v, f) => {
-    R(g, 'rgba(20,40,40,.2)', 2, 29, 28, 3);
-    R(g, OUT, 25, 0, 2, 30); R(g, '#8a7a4a', 25, 1, 1, 28); for (let x = 0; x < 5; x++) R(g, '#e8e0c8', 27 + x, 2 + Math.round(Math.sin(x + f * 2)), 1, 6); R(g, '#2e5a58', 28, 4 + f, 2, 2);
-    R(g, OUT, 4, 16, 18, 6); R(g, '#8a6a48', 5, 17, 16, 4); R(g, '#a8845a', 5, 17, 16, 1); for (const x of [5, 19]) R(g, OUT, x, 22, 2, 5);
-    R(g, OUT, 2, 26, 22, 3); R(g, '#6a5038', 3, 27, 20, 1);
-    R(g, OUT, 8, 11, 6, 6); R(g, '#b8863a', 9, 12, 4, 4); R(g, '#d8a84a', 9, 12, 2, 1); R(g, '#b8863a', 13, 12, 3, 1); R(g, OUT, 10, 10, 2, 1);
-    for (const x of [16, 18]) { R(g, OUT, x, 14, 2, 3); R(g, '#e8e0d0', x, 14, 2, 2); }
-    R(g, 'rgba(240,240,240,.5)', 10 + f, 6, 2, 4);
-  });
+  defObj(O.ZD_TEA, 32, 32, 1, 4, CCD.ZD_TEA);
   OBJSPR[O.ZD_TEA].ox = 0;
   // 路障：拒馬、青龍小旗
-  defObj(O.ZD_BLOCK, 32, 24, 1, 1, (g) => {
-    R(g, 'rgba(20,40,40,.2)', 1, 21, 30, 3);
-    for (let i = 0; i < 4; i++) { const x = 3 + i * 7; for (let y = 0; y < 16; y++) { R(g, '#6a5038', x + Math.round(y * .4), 5 + y, 2, 1); R(g, '#6a5038', x + 6 - Math.round(y * .4), 5 + y, 2, 1); } R(g, '#d8c8a0', x, 4, 2, 1); }
-    R(g, OUT, 0, 12, 32, 3); R(g, '#7a5e40', 0, 13, 32, 1); R(g, OUT, 28, 0, 1, 13); R(g, '#1e5a58', 29, 1, 3, 4);
-  });
+  defObj(O.ZD_BLOCK, 32, 24, 1, 4, CCD.ZD_BLOCK);
   OBJSPR[O.ZD_BLOCK].ox = 0;
   // 香爐：三足銅爐，一縷青煙
   defObj(O.ZD_CENSER, 16, 22, 1, 2, (g, v, f) => {

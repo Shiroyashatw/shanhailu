@@ -132,37 +132,10 @@ const SS3_WALL = { top: '#c8ccc8', top2: '#e4e6e2', top3: '#a8aca8', face: '#eef
 function buildSanshenSprites() {
   const shadow = (g, x, y, w) => { R(g, 'rgba(20,30,34,.18)', x + 1, y, w - 2, 1); R(g, 'rgba(20,30,34,.24)', x, y + 1, w, 1); };
   // 一首三身的石巨像（寬三格、五格高）：暖色老石，一個頭、三副身子並肩，六隻手；底座裂了、長了苔
-  defObj(O.SS3_COLOSSUS, 48, 84, 1, 1, (g) => {
-    R(g, 'rgba(30,20,10,.28)', 2, 80, 44, 4);
-    R(g, OUT, 3, 66, 42, 15); R(g, SS3_WM[1], 4, 67, 40, 13); R(g, SS3_WM[3], 4, 67, 40, 2); R(g, SS3_WM[0], 4, 77, 40, 3);   // 底座
-    for (let x = 6; x < 42; x += 7) R(g, SS3_WM[0], x, 70, 1, 7);
-    R(g, '#5a4632', 30, 69, 1, 4); R(g, '#5a4632', 31, 72, 1, 3); R(g, '#6a7a4a', 6, 76, 6, 2); R(g, '#6a7a4a', 36, 75, 5, 2);
-    const body = (cx, top, lean) => {   // 一副身子：腿、軀幹、兩隻手
-      R(g, OUT, cx - 5, top + 22, 4, 12); R(g, OUT, cx + 1, top + 22, 4, 12); R(g, SS3_WM[1], cx - 4, top + 23, 2, 10); R(g, SS3_WM[1], cx + 2, top + 23, 2, 10);
-      R(g, OUT, cx - 7, top, 14, 24); R(g, SS3_WM[2], cx - 6, top + 1, 12, 22); R(g, SS3_WM[3], cx - 6, top + 1, 3, 22); R(g, SS3_WM[0], cx + 4, top + 1, 2, 22);
-      R(g, SS3_WM[0], cx - 6, top + 14, 12, 1);   // 腰帶的刻痕
-      R(g, OUT, cx - 9 + lean, top + 3, 3, 16); R(g, SS3_WM[2], cx - 8 + lean, top + 4, 1, 14); R(g, OUT, cx + 6 + lean, top + 3, 3, 16); R(g, SS3_WM[1], cx + 7 + lean, top + 4, 1, 14);
-    };
-    body(10, 34, -1); body(38, 34, 1); body(24, 30, 0);
-    // 三副身子的肩膀合到一條頸子上
-    R(g, OUT, 9, 28, 30, 8); R(g, SS3_WM[2], 10, 29, 28, 6); R(g, SS3_WM[3], 10, 29, 28, 1);
-    R(g, OUT, 20, 22, 8, 8); R(g, SS3_WM[2], 21, 23, 6, 6);
-    // 頭：低著，眼睛閉著，表情很平
-    R(g, OUT, 16, 4, 16, 20); R(g, SS3_WM[2], 17, 5, 14, 18); R(g, SS3_WM[3], 17, 5, 4, 18); R(g, SS3_WM[0], 29, 5, 2, 18);
-    R(g, SS3_WM[0], 19, 13, 4, 1); R(g, SS3_WM[0], 25, 13, 4, 1); R(g, SS3_WM[0], 23, 15, 2, 4); R(g, SS3_WM[0], 21, 20, 6, 1);
-    R(g, OUT, 15, 2, 18, 4); R(g, SS3_WM[1], 16, 3, 16, 2);   // 冠
-    R(g, '#5a4632', 18, 8, 1, 5); R(g, '#5a4632', 19, 12, 1, 3);   // 頭上的裂
-    R(g, '#6a7a4a', 17, 21, 3, 2); R(g, '#6a7a4a', 30, 44, 2, 6);
-  });
+  defObj(O.SS3_COLOSSUS, 48, 84, 1, 1, CCD.SS3_COLOSSUS);
   OBJSPR[O.SS3_COLOSSUS].ox = 0;
   // 海船（寬三格）：灰木的船、白帆，帆上沒有圖案
-  defObj(O.SS3_FERRY, 48, 40, 1, 2, (g, v, f) => {
-    for (let x = 2; x < 46; x++) { const e = Math.min(x - 2, 45 - x), hh = Math.min(7, 1 + e * .5) | 0, top = 28 - hh, bot = 28 + hh;
-      R(g, OUT, x, top - 1, 1, bot - top + 2); R(g, '#7a766c', x, top, 1, bot - top); R(g, '#9a968a', x, top, 1, 1); R(g, '#4a4840', x, bot - 1, 1, 1); }
-    R(g, OUT, 23, 1, 3, 28); R(g, '#8a867a', 24, 2, 1, 26);
-    R(g, OUT, 14, 3, 21, 18); for (let y = 4; y < 20; y++) R(g, y % 4 ? '#f2f2ee' : '#dcdeda', 15, y, 19, 1);
-    R(g, 'rgba(200,220,224,.35)', 2, 36 + f, 44, 1);
-  });
+  defObj(O.SS3_FERRY, 48, 40, 1, 4, CCD.SS3_FERRY);
   OBJSPR[O.SS3_FERRY].ox = 0;
   // 驗身台：白石的高台，上面一本冊子、一枝筆；台邊刻著三道杠（一條命一道）
   defObj(O.SS3_CHECK, 16, 24, 1, 1, (g) => {
@@ -223,11 +196,7 @@ function buildSanshenSprites() {
   });
   OBJSPR[O.SS3_DESK].ox = 0;
   // 藥浴池（寬三格）：白石池，青綠的藥水冒熱氣
-  defObj(O.SS3_POOL, 48, 24, 1, 2, (g, v, f) => {
-    R(g, OUT, 1, 4, 46, 18); R(g, SS3_ST[2], 2, 5, 44, 16); R(g, SS3_ST[3], 2, 5, 44, 1);
-    R(g, OUT, 5, 8, 38, 10); R(g, '#5a9a92', 6, 9, 36, 8); R(g, '#7ab8b0', 6, 9, 36, 2);
-    for (let i = 0; i < 4; i++) R(g, 'rgba(240,255,252,.5)', 10 + i * 9, 2 - ((f + i) % 2), 2, 5);
-  });
+  defObj(O.SS3_POOL, 48, 24, 1, 4, CCD.SS3_POOL);
   OBJSPR[O.SS3_POOL].ox = 0;
   // 換骨樓旗：白桿、白旗，旗上一節骨、一枚螺絲（徽記）
   defObj(O.SS3_FLAG, 16, 42, 1, 2, (g, v, f) => {
@@ -252,12 +221,7 @@ function buildSanshenSprites() {
     for (const [x, y, w, h] of pts) { R(g, OUT, x + 1, y, w - 2, h); R(g, OUT, x, y + 1, w, h - 2); R(g, '#b0b4b0', x + 1, y + 1, w - 2, h - 2); R(g, '#d0d4d0', x + 2, y + 1, w - 4, 2); R(g, '#949894', x + 2, y + h - 2, w - 3, 1); }
   });
   // 外村的矮屋（寬兩格）：低低的白石屋，門窗都關著；v1 門口擺一雙鞋
-  defObj(O.SS3_HUT, 32, 30, 2, 1, (g, v) => {
-    shadow(g, 1, 28, 30);
-    R(g, OUT, 1, 6, 30, 23); R(g, '#d8d8d0', 2, 7, 28, 21); R(g, '#c0c0b8', 2, 7, 28, 4); R(g, '#e8e8e0', 2, 11, 28, 1);
-    R(g, OUT, 12, 16, 8, 12); R(g, '#8a8a82', 13, 17, 6, 11); R(g, OUT, 4, 15, 5, 5); R(g, '#9a9a92', 5, 16, 3, 3);
-    if (v) { R(g, '#4a4a44', 21, 26, 2, 1); R(g, '#4a4a44', 24, 26, 2, 1); }
-  });
+  defObj(O.SS3_HUT, 32, 30, 2, 1, CCD.SS3_HUT);
   OBJSPR[O.SS3_HUT].ox = 0;
   // 縮在灘上的東西：蓋著一塊白布，布底下一動一動
   defObj(O.SS3_STRAY, 16, 18, 1, 2, (g, v, f) => {

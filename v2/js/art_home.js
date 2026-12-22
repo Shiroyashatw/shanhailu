@@ -13,7 +13,7 @@ ODEF[O.HM_RUG] = { n: '地毯', b: false, s: false, l: 0, t: '' };   // 只給�
 
 // 拿現成物件的某一個變體當圖（art_xikou.js 的寫法）：舊床、舊箱、桌、椅、灶
 function hmAlias(id, src, v) {
-  Object.defineProperty(OBJSPR, id, { configurable: true, get: () => { const s = OBJSPR[src]; return s && { ox: s.ox, oy: s.oy, v: [s.v[v % s.v.length]] }; } });
+  Object.defineProperty(OBJSPR, id, { configurable: true, get: () => { const s = OBJSPR[src]; return s && { ox: s.ox, oy: s.oy, w: s.w, ms: s.ms, v: [s.v[v % s.v.length]] }; } });
 }
 hmAlias(O.HM_BED_OLD, O.BED, 1); hmAlias(O.HM_BOX_OLD, O.CHEST, 0); hmAlias(O.HM_TABLE, O.TABLE, 3); hmAlias(O.HM_CHAIR, O.CHAIR, 0); hmAlias(O.HM_STOVE, O.FURNACE, 1);
 

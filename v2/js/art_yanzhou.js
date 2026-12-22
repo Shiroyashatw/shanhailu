@@ -26,8 +26,8 @@ Object.assign(O, { YZU_DEADTREE: 3200, YZU_REDBUSH: 3201, YZU_BOULDER: 3202, YZU
   d(O.YZU_PALI, '木柵', 1, 0, '削尖的木樁一根挨一根，綁著紅布條。朱雀軍的營。', '#6a4a30');
   d(O.YZU_SHED, '避灰棚', 1, 0, '', '#6a6050');
   d(O.YZU_CART, '半埋的車', 1, 0, '一輛板車陷在灰裡，只露出半個輪子和一根車轅。', '#5a4a3a');
-  d(O.YZU_PILLAR, '火紋石柱', 1, 0, '黑石柱上刻著一圈一圈往上竄的火紋，摸上去是溫的。', '#3a3434');
-  d(O.YZU_GATE, '祝壇山門', 1, 0, '', '#2a2426');
+  d(O.YZU_PILLAR, '火紋石柱', 1, 1.6, '黑石柱上刻著一圈一圈往上竄的火紋，摸上去是溫的。', '#3a3434');
+  d(O.YZU_GATE, '祝壇山門', 1, 3.4, '', '#2a2426');
   d(O.YZU_CAVE, '藏火窟', 1, 1.5, '', '#1a1010');
   d(O.YZU_DIVINE, '火卜台', 1, 1.2, '', '#8a6a4a');
   d(O.YZU_SLAG, '渣堆', 1, 0, '冶銅剩下的黑渣，堆得比人高，還冒著熱氣。', '#3a3030');
@@ -170,12 +170,7 @@ function buildYanzhouSprites() {
   });
   OBJSPR[O.YZU_ETERNAL].ox = -16;
   // 祝火台：方石台，四角立小柱，台頂一團不熄的火（兩格）
-  defObj(O.YZU_ALTAR, 32, 34, 1, 2, (g, v, f) => {
-    R(g, 'rgba(20,10,10,.3)', 2, 31, 28, 3);
-    R(g, OUT, 2, 18, 28, 14); R(g, '#3e3838', 3, 19, 26, 12); R(g, '#5a5250', 3, 19, 26, 2); R(g, '#2a2626', 3, 26, 26, 1);
-    for (const x of [3, 26]) { R(g, OUT, x - 1, 12, 5, 8); R(g, '#4a4242', x, 13, 3, 6); R(g, '#e8501a', x + 1, 12, 1, 1); }
-    R(g, OUT, 9, 14, 14, 6); R(g, '#8a4a22', 10, 15, 12, 4); yzuFlame(g, 16, 15, 13, f);
-  });
+  defObj(O.YZU_ALTAR, 32, 34, 1, 4, CCD.YZU_ALTAR);
   OBJSPR[O.YZU_ALTAR].ox = -8;
   // 火塘：一圈黑石圍著炭火（兩格）
   defObj(O.YZU_HEARTH, 16, 18, 1, 2, (g, v, f) => {
@@ -197,11 +192,7 @@ function buildYanzhouSprites() {
     R(g, OUT, 0, 11, 16, 3); R(g, '#c83a2a', 0, 12, 16, 1);
   });
   // 避灰棚：四根木柱撐一張舊氈子，氈上積灰
-  defObj(O.YZU_SHED, 32, 30, 1, 1, (g) => {
-    R(g, 'rgba(20,10,10,.25)', 2, 27, 28, 3);
-    for (const x of [3, 27]) { R(g, OUT, x, 10, 3, 18); R(g, wood[2], x + 1, 11, 1, 16); }
-    R(g, OUT, 0, 4, 32, 9); R(g, '#6a6050', 1, 5, 30, 7); R(g, '#8a7e68', 1, 5, 30, 2); R(g, '#a39a88', 3, 4, 26, 2); R(g, '#4a4236', 1, 11, 30, 1);
-  });
+  defObj(O.YZU_SHED, 32, 30, 1, 1, CCD.YZU_SHED);
   OBJSPR[O.YZU_SHED].ox = -8;
   // 半埋的車
   defObj(O.YZU_CART, 24, 18, 1, 1, (g) => {
@@ -217,11 +208,7 @@ function buildYanzhouSprites() {
     for (let y = 6; y < 30; y += 6) { R(g, '#c83a1a', 6, y, 1, 3); R(g, '#e8601a', 8, y - 1, 1, 4); R(g, '#c83a1a', 10, y + 1, 1, 2); R(g, '#7a2a14', 5, y + 3, 6, 1); }
   });
   // 祝壇山門：寬三格；兩根黑石柱、橫樑，門額上是炎祝部的火徽
-  defObj(O.YZU_GATE, 64, 48, 1, 1, (g) => {
-    for (const x of [4, 52]) { R(g, 'rgba(20,10,10,.3)', x - 1, 45, 10, 3); R(g, OUT, x, 8, 8, 38); R(g, '#3e3838', x + 1, 9, 6, 36); R(g, '#5a5250', x + 1, 9, 2, 36); for (let y = 14; y < 44; y += 7) R(g, '#c83a1a', x + 3, y, 2, 3); }
-    R(g, OUT, 0, 2, 64, 9); R(g, '#2a2426', 1, 3, 62, 7); R(g, '#4a4242', 1, 3, 62, 1); R(g, '#8a8274', 2, 2, 60, 1);
-    R(g, OUT, 23, 0, 18, 18); PX(g, YZU_EMB.yanzhu[0], YZU_EMB.yanzhu[1], 24, 1);
-  });
+  defObj(O.YZU_GATE, 64, 48, 1, 4, Object.assign((g, v, f) => { CCD.YZU_GATE(g, v, f); R(g, OUT, 23, 0, 18, 18); PX(g, YZU_EMB.yanzhu[0], YZU_EMB.yanzhu[1], 24, 1); }, { ms: 280 }));
   OBJSPR[O.YZU_GATE].ox = 0;
   // 藏火窟口：岩壁上一個黑洞，洞口兩只火盆，橫一道銅閂
   defObj(O.YZU_CAVE, 48, 40, 1, 2, (g, v, f) => {

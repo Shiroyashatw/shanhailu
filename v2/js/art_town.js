@@ -14,7 +14,7 @@ ODEF[O.DEADTREE] = { n: '枯樹', b: true, s: false, l: 0, t: '' };
 ODEF[O.BANNER] = { n: '商會旗', b: true, s: false, l: 0, t: '天星商會的旗子。藍底，繡著一顆金星。' };
 ODEF[O.HIDERACK] = { n: '皮架', b: true, s: false, l: 0, t: '木架上繃著一張刮淨的獸皮，等著風乾。' };
 ODEF[O.VAT] = { n: '鞣皮桶', b: true, s: false, l: 0, t: '桶裡泡著皮子，味道衝得很。' };
-ODEF[O.KILNGOD] = { n: '窯神像', b: true, s: false, l: 0, t: '窯神像。香火燻了多年，臉已經看不清了。' };
+ODEF[O.KILNGOD] = { n: '窯神像', b: true, s: false, l: 2.2, t: '窯神像。香火燻了多年，臉已經看不清了。' };
 ODEF[O.MSTALL] = { n: '早市攤', b: true, s: false, l: 0, t: '早市的攤子。天一亮就擺出來，過午就收。' };
 ODEF[O.WIDE] = { n: '', b: true, s: true, l: 0, t: '' };
 
@@ -23,7 +23,7 @@ function buildTownSprites() {
   const BRICK = ['#b87461', '#9a5d4c', '#7a4638', '#4a2c26'], RED = ['#4a2a22', '#6e3f30', '#8f5540', '#b0714f'];
 
   // 窯:磚砌的饅頭窯（V2-PB）：窯頂後方一根磚煙囪、窯門兩道鐵箍、窯口火光映在地上；煙在 art_hero.js heroFx 飄
-  defObj(O.KILN, 32, 40, 1, 2, (g, v, f) => {
+  defObj(O.KILN, 32, 40, 1, 4, Object.assign((g, v, f) => {
     shadow(g, 1, 36, 30);
     for (let y = 6; y < 34; y++) for (let x = 0; x < 32; x++) {
       const dx = (x + .5 - 16) / 15.5, dy = (y + .5 - 34) / 28, d = dx * dx + dy * dy; if (d > 1) continue;
@@ -41,10 +41,10 @@ function buildTownSprites() {
     R(g, OUT, 13, 16, 6, 1); R(g, BRICK[0], 13, 17, 6, 1);
     // 兩道鐵箍箍住窯身（窯門那一段斷開）
     for (const y of [15, 24]) for (let x = 0; x < 32; x++) { const dx = (x + .5 - 16) / 15.5, dy = (y + .5 - 34) / 28; if (dx * dx + dy * dy > .97 || Math.abs(x - 15.5) < (y < 20 ? 5 : 9)) continue; R(g, OUT, x, y - 1, 1, 1); R(g, dx < -.3 ? '#9c9aac' : dx > .5 ? '#4a4758' : '#6c6a7c', x, y, 1, 1); if (x % 5 === 2) R(g, '#d8d4cc', x, y, 1, 1); }
-    R(g, '#3a1c14', 10, 28, 12, 6); R(g, f ? '#e8672e' : '#c8402a', 10, 31, 12, 3);
-    flame(g, 11, 34, f, true); flame(g, 16, 34, 1 - f, true); flame(g, 14, 33, f, false); flame(g, 19, 34, f, false);
-    R(g, f ? 'rgba(255,190,90,.55)' : 'rgba(255,160,70,.45)', 9, 34, 14, 1); R(g, 'rgba(255,160,70,.3)', 7, 35, 18, 1);   // 火光映在窯前的石台上
-  });
+    R(g, '#3a1c14', 10, 28, 12, 6); R(g, f & 1 ? '#e8672e' : '#c8402a', 10, 31, 12, 3);
+    ccFire(g, 12, 34, 7, 8, f); ccFire(g, 20, 34, 7, 8, (f + 2) % 4); ccFire(g, 16, 34, 9, 12, (f + 1) % 4);
+    R(g, f & 1 ? 'rgba(255,190,90,.55)' : 'rgba(255,160,70,.45)', 9, 34, 14, 1); R(g, 'rgba(255,160,70,.3)', 7, 35, 18, 1);   // 火光映在窯前的石台上
+  }, { ms: 300 }));
   OBJSPR[O.KILN].ox = 0;
 
   defObj(O.COAL, 16, 13, 2, 1, (g, v) => {
@@ -146,15 +146,7 @@ function buildTownSprites() {
     flame(g, 7, 17, f, false);
   });
   // 早市攤:粗布棚,0 菜 1 魚 2 肉
-  defObj(O.MSTALL, 16, 28, 3, 1, (g, v) => {
-    shadow(g, 0, 25, 16); R(g, '#6b4424', 0, 8, 2, 18); R(g, '#6b4424', 14, 8, 2, 18);
-    const cloth = [['#b9a983', '#9c8c68'], ['#8fa3ad', '#72868f'], ['#b3776a', '#955c50']][v];
-    R(g, OUT, 0, 0, 16, 1); for (let i = 0; i < 4; i++) { R(g, cloth[i % 2], i * 4, 1, 4, 8); R(g, shade(cloth[i % 2], .8), i * 4, 8, 4, 2); } R(g, shade(cloth[0], 1.12), 0, 1, 16, 1);
-    R(g, '#a87446', 0, 16, 16, 10); R(g, '#c18d5e', 0, 16, 16, 2); R(g, '#84582f', 0, 21, 16, 1);
-    if (v === 0) for (let i = 0; i < 5; i++) { R(g, ['#6fae4a', '#e8e2c8', '#d9773a'][i % 3], 1 + i * 3, 13, 2, 3); R(g, '#3f7a3c', 1 + i * 3, 12, 2, 1); }
-    else if (v === 1) for (let i = 0; i < 3; i++) { R(g, '#9fb4c4', 1 + i * 5, 13, 4, 2); R(g, '#d5e2ea', 1 + i * 5, 13, 3, 1); R(g, '#6f8494', 5 + i * 5, 13, 1, 2); R(g, OUT, 2 + i * 5, 14, 1, 1); }
-    else { for (let i = 0; i < 3; i++) { R(g, '#b0483c', 1 + i * 5, 12, 4, 4); R(g, '#e8c9b4', 1 + i * 5, 12, 4, 1); R(g, '#d86a5c', 2 + i * 5, 13, 2, 1); } R(g, '#8a8896', 12, 10, 1, 3); }
-  });
+  defObj(O.MSTALL, 16, 28, 3, 1, CCD.MSTALL);
   // 冬天:室外的幾樣上緣積雪(窯是熱的,不積)
   buildBeastSprites();   // 獸跡、破棚（art_beast.js）
   buildStallSprites();   // 岔口黑攤、鋪蓋（stall.js）

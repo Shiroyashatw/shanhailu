@@ -178,29 +178,10 @@ function buildQigongSprites() {
     R(g, OUT, 5, 20, 2, 5); R(g, OUT, 10, 20, 2, 5); R(g, QG_CU[1], 1, 11, 2, 6); R(g, QG_CU[1], 14, 11, 2, 6);
   });
   // 奇肱的海船（寬三格）：尖頭的海船，一面竹篾帆上畫著齒輪
-  defObj(O.QG_FERRY, 48, 40, 1, 2, (g, v, f) => {
-    const hull = ['#3a2616', '#5e3e22', '#7e5632', '#a07444'];
-    for (let x = 2; x < 46; x++) { const e = Math.min(x - 2, 45 - x), hh = Math.min(7, 1 + e * .5) | 0, top = 28 - hh, bot = 28 + hh;
-      R(g, OUT, x, top - 1, 1, bot - top + 2); R(g, hull[2], x, top, 1, bot - top); R(g, hull[3], x, top, 1, 1); R(g, hull[0], x, bot - 1, 1, 1); if (e > 3) R(g, hull[1], x, top + 2, 1, bot - top - 4); }
-    for (let x = 10; x < 40; x += 7) R(g, hull[0], x, 24, 1, 9);
-    R(g, OUT, 23, 1, 3, 28); R(g, QG_WD[2], 24, 2, 1, 26);
-    R(g, OUT, 14, 3, 21, 18); for (let y = 4; y < 20; y++) R(g, y % 3 ? '#e8dcc0' : '#c8b898', 15, y, 19, 1);
-    gear(g, 24, 11, 4, f, [QG_CU[0], QG_CU[1], QG_CU[1], QG_CU[2]], 8);
-    R(g, 'rgba(160,220,220,.45)', 2, 36 + f, 44, 1); R(g, 'rgba(160,220,220,.25)', 6, 38 - f, 36, 1);
-  });
+  defObj(O.QG_FERRY, 48, 40, 1, 4, CCD.QG_FERRY);
   OBJSPR[O.QG_FERRY].ox = 0;
   // 飛車（寬四格）：一隻大木鳥，竹骨布翼，背上一個坐人的木斗，尾巴是一把風扇
-  defObj(O.QG_FLYER, 64, 48, 1, 2, (g, v, f) => {
-    R(g, 'rgba(14,30,34,.2)', 10, 40, 44, 5);
-    const wy = f ? 1 : 0;
-    for (const s of [-1, 1]) for (let i = 0; i < 26; i++) { const x = 32 + s * (4 + i), y0 = 16 - Math.round(i * .25) + wy * (i > 12 ? 1 : 0), h = Math.max(3, 14 - Math.round(i * .4));
-      R(g, OUT, x, y0 - 1, 1, h + 2); R(g, i % 5 === 0 ? QG_WD[1] : '#e8dcc0', x, y0, 1, h); R(g, '#c8b898', x, y0 + h - 2, 1, 2); }
-    R(g, OUT, 26, 10, 12, 30); R(g, QG_WD[2], 27, 11, 10, 28); R(g, QG_WD[3], 27, 11, 3, 28); R(g, QG_WD[1], 27, 36, 10, 2);
-    R(g, OUT, 27, 4, 10, 8); R(g, QG_WD[2], 28, 5, 8, 6); R(g, '#1a1a1a', 30, 6, 2, 2); R(g, '#ffd86a', 30, 6, 1, 1); R(g, '#e0a868', 36, 7, 3, 2);   // 鳥頭、嘴
-    R(g, OUT, 28, 18, 8, 8); R(g, '#5e4630', 29, 19, 6, 6);   // 木斗
-    for (let i = 0; i < 4; i++) { const a = f * .8 + i * Math.PI / 2; R(g, '#c3c7d4', 32 + Math.round(Math.cos(a) * 4), 42 + Math.round(Math.sin(a) * 2), 2, 1); }
-    R(g, OUT, 31, 41, 3, 3); R(g, QG_CU[3], 32, 42, 1, 1);
-  });
+  defObj(O.QG_FLYER, 64, 48, 1, 4, CCD.QG_FLYER);
   OBJSPR[O.QG_FLYER].ox = -24;
   // 風袋：桿頂一條紅白的布袋，四格動畫抖
   defObj(O.QG_SOCK, 16, 36, 1, 4, (g, v, f) => {

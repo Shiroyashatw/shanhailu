@@ -17,7 +17,7 @@ Object.assign(O, { DH_WALL: 3100, DH_WALLB: 3101, DH_BEACON: 3102, DH_WGATE: 310
   d(O.DH_BROCK, '黑石', 1, 0, '一塊黑石頭從雪裡拱出來，頂上蓋著雪帽。');
   d(O.DH_RACK, '掛凍魚的橫桿', 1, 0, '兩根木樁架一根橫桿，一串串凍魚掛在上頭，硬得像木頭，風一吹叮噹響。', '#8a6a4a');
   d(O.DH_HOLE, '冰洞', 1, 0, '', '#2a4a6a'); d(O.DH_FLAG, '漁場的旗', 1, 0, '', '#2a2a30');
-  d(O.DH_YURT, '獸皮圓帳', 1, 0, '獸皮一張壓一張縫起來的圓帳，頂上留個煙孔，冒著一縷白煙。', '#8a7a62');
+  d(O.DH_YURT, '獸皮圓帳', 1, 1.8, '獸皮一張壓一張縫起來的圓帳，頂上留個煙孔，冒著一縷白煙。', '#8a7a62');
   d(O.DH_CARVE, '冰雕', 1, 0, '', '#cfeaf4'); d(O.DH_KANG, '火炕', 1, 3, '磚砌的炕，底下燒著火，炕面燙手。在屋裡靠著它，身子暖得快。', '#a85a3a');
   d(O.DH_HEARTH, '火塘', 1, 4, '石頭圍一圈，中間燒著松柴。這張圖上唯一暖色的東西。', '#e8672e');
   d(O.DH_CAIRN, '石堆路標', 1, 0, '石頭一塊疊一塊，頂上綁一條褪色的紅布。雪大的時候，就靠這些認路。', '#5a5a5a');
@@ -112,14 +112,7 @@ function buildDanhuSprites() {
   OBJSPR[O.DH_WALL].oy = -48;
   defObj(O.DH_WALLB, 16, 16, 1, 1, () => {});
   // 烽台：牆面上頂著一座石砌的台，台上一盆火
-  defObj(O.DH_BEACON, 16, 80, 1, 2, (g, v, f) => {
-    { const [c, gg] = mkc(16, 64); wallFace(gg, 1, 12); g.drawImage(c, 0, 16); }
-    R(g, OUT, 1, 10, 14, 19); R(g, '#5a5e66', 2, 11, 12, 17); R(g, '#6e737c', 2, 11, 3, 17); R(g, '#464a52', 11, 11, 3, 17);
-    for (let y = 14; y < 28; y += 4) R(g, '#3e4248', 2, y, 12, 1);
-    R(g, OUT, 0, 8, 16, 3); R(g, '#7a7e86', 1, 8, 14, 2);
-    R(g, OUT, 4, 4, 8, 5); R(g, '#3a2e28', 5, 5, 6, 3);
-    flame(g, 5, 6 - (f ? 1 : 0), f, 1); R(g, '#f6b23c', 7, 1 + f, 2, 2);
-  });
+  defObj(O.DH_BEACON, 16, 80, 1, 4, Object.assign((g, v, f) => { const [c, gg] = mkc(16, 64); wallFace(gg, 1, 12); g.drawImage(c, 0, 16); CCD.DH_BEACON(g, v, f); }, { ms: 300 }));
   OBJSPR[O.DH_BEACON].oy = -64;
   // 冰牆西關：嵌在冰裡的兩扇鐵皮大門，三道鐵鍊橫著鎖死
   defObj(O.DH_WGATE, 48, 64, 1, 1, (g) => {
@@ -189,16 +182,7 @@ function buildDanhuSprites() {
     else { blob(g, 10, 9, 3.2, 2.4, 979, ['#2a4a2a', '#3e6a3a', '#5a8a46', '#7aa85a']); R(g, '#c8a840', 6, 7, 1, 1); for (let i = 0; i < 7; i++) R(g, '#c8a840', 7 + i, 7 + Math.round(Math.sin(i * .9) * 2) + 2, 1, 1); }
   });
   // 獸皮圓帳：兩格寬，獸皮一張壓一張，煙孔、門簾、拉繩
-  defObj(O.DH_YURT, 32, 30, 2, 1, (g, v) => {
-    R(g, 'rgba(60,80,110,.22)', 2, 27, 28, 3);
-    for (let y = 4; y < 28; y++) { const k = (y - 4) / 24, hw = Math.round(5 + Math.sqrt(k) * 10), x0 = 16 - hw;
-      R(g, OUT, x0 - 1, y, hw * 2 + 2, 1); R(g, k < .3 ? '#a8957a' : '#8e7a60', x0, y, hw * 2, 1); R(g, '#6e5c46', 16 + hw - 3, y, 3, 1); R(g, '#b8a688', x0, y, 2, 1); }
-    for (const y of [10, 16, 22]) { const hw = Math.round(5 + Math.sqrt((y - 4) / 24) * 10); for (let x = 16 - hw; x < 16 + hw; x += 3) R(g, '#5a4a38', x, y, 2, 1); }
-    R(g, OUT, 12, 2, 8, 3); R(g, '#3a2e24', 13, 3, 6, 1);
-    R(g, OUT, 12, 17, 8, 11); R(g, v ? '#5a3a2a' : '#4a4a3a', 13, 18, 6, 10); R(g, '#c8b48a', 13, 18, 6, 1);
-    for (const [x, y] of [[3, 26], [28, 26]]) { R(g, '#3a2e24', x, y - 8, 1, 9); }
-    R(g, '#f2f6f9', 9, 4, 14, 2);
-  });
+  defObj(O.DH_YURT, 32, 30, 2, 4, CCD.DH_YURT);
   OBJSPR[O.DH_YURT].ox = 0;
   // 冰雕：0 一尾立起來的魚、1 一頭熊、2 一根刻滿人臉的冰柱
   defObj(O.DH_CARVE, 16, 28, 3, 1, (g, v) => {
@@ -284,13 +268,7 @@ function buildDanhuSprites() {
     R(g, OUT, 12, 6 + f, 1, 12); R(g, '#c8b48a', 13, 6 + f, 3, 1); R(g, '#e8f0f2', 15, 7 + f, 1, 8);
   });
   // 天星貨攤：兩格寬，藍布棚、貨箱
-  defObj(O.DH_STALL, 32, 26, 1, 1, (g) => {
-    R(g, 'rgba(60,80,110,.22)', 1, 23, 30, 3);
-    for (const x of [1, 29]) { R(g, OUT, x, 4, 2, 20); R(g, '#6a5440', x, 5, 1, 18); }
-    R(g, OUT, 0, 2, 32, 6); R(g, '#2f4a7a', 1, 3, 30, 4); for (let x = 1; x < 31; x += 6) R(g, '#3a5a8a', x, 3, 3, 4); R(g, '#f2f6f9', 1, 2, 30, 1);
-    R(g, OUT, 3, 14, 26, 9); R(g, '#7a5a3e', 4, 15, 24, 7); R(g, '#9a7a52', 4, 15, 24, 1);
-    for (const [x, c] of [[6, '#d9b45a'], [12, '#c8d4de'], [18, '#8a5a3a'], [23, '#b8322a']]) { R(g, OUT, x - 1, 10, 5, 5); R(g, c, x, 11, 3, 3); }
-  });
+  defObj(O.DH_STALL, 32, 26, 1, 1, CCD.DH_STALL);
   OBJSPR[O.DH_STALL].ox = 0;
   // 拴著的矮馬：毛又長又亂，噴白氣
   defObj(O.DH_PONY, 16, 18, 1, 2, (g, v, f) => {

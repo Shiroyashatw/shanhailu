@@ -150,27 +150,10 @@ function buildZhaoyaoSprites() {
   const shadow = (g, x, y, w) => { R(g, 'rgba(10,30,50,.2)', x + 1, y, w - 2, 1); R(g, 'rgba(10,30,50,.26)', x, y + 1, w, 1); };
   const ell = (g, cx, cy, rx, ry, c) => { for (let y = -ry; y <= ry; y++) for (let x = -rx; x <= rx; x++) if ((x / rx) ** 2 + (y / ry) ** 2 <= 1) R(g, c, cx + x, cy + y, 1, 1); };
   // 大船：俯視的船身（尖頭朝右）、甲板、三根桅與收著的帆、纜繩；兩種漆色
-  defObj(O.ZY_SHIP, 64, 40, 2, 2, (g, v, f) => {
-    const hull = v ? ['#5a2e1e', '#7a3e26', '#9a5634'] : ['#2e3e5a', '#3e5476', '#5a7094'], bob = f;
-    for (let x = 2; x < 62; x++) { const w = x < 48 ? 11 : Math.max(1, Math.round(11 * (62 - x) / 14)); R(g, OUT, x, 26 - w + bob, 1, w * 2); R(g, hull[1], x, 27 - w + bob, 1, w * 2 - 2); }
-    for (let x = 4; x < 58; x++) { const w = x < 46 ? 8 : Math.max(0, Math.round(8 * (58 - x) / 12)); if (w) { R(g, ZY_WD[2], x, 26 - w + bob, 1, w * 2); if (x % 4 === 0) R(g, ZY_WD[1], x, 26 - w + bob, 1, w * 2); } }
-    R(g, hull[2], 3, 16 + bob, 44, 1); R(g, hull[0], 3, 36 + bob, 44, 1);
-    for (const mx of [14, 28, 42]) {   // 桅：一根直柱往上，帆捲在橫桁上
-      R(g, OUT, mx - 1, 2 + bob, 3, 25); R(g, ZY_WD[1], mx, 3 + bob, 1, 23);
-      R(g, OUT, mx - 7, 7 + bob, 15, 4); R(g, '#e8dcc0', mx - 6, 8 + bob, 13, 2); R(g, '#c8b898', mx - 6, 9 + bob, 13, 1);
-      R(g, '#8a7a5a', mx - 6, 11 + bob, 1, 14); R(g, '#8a7a5a', mx + 6, 11 + bob, 1, 14);
-    }
-    R(g, v ? '#f2d040' : '#c8402e', 27, 0 + bob, 5, 3);   // 桅頂的小旗
-    R(g, OUT, 6, 22 + bob, 6, 8); R(g, ZY_WD[3], 7, 23 + bob, 4, 6);   // 艙口
-  });
+  defObj(O.ZY_SHIP, 64, 40, 2, 4, CCD.ZY_SHIP);
   OBJSPR[O.ZY_SHIP].ox = -8; OBJSPR[O.ZY_SHIP].oy = 16 - 34;
   // 渡船：中等的帆船，一根桅
-  defObj(O.ZY_FERRY, 48, 34, 1, 2, (g, v, f) => {
-    for (let x = 1; x < 47; x++) { const w = x < 36 ? 8 : Math.max(1, Math.round(8 * (47 - x) / 11)); R(g, OUT, x, 22 - w + f, 1, w * 2); R(g, '#8a5a32', x, 23 - w + f, 1, w * 2 - 2); }
-    for (let x = 3; x < 43; x++) { const w = x < 34 ? 6 : Math.max(0, Math.round(6 * (43 - x) / 9)); if (w) { R(g, '#c49a68', x, 22 - w + f, 1, w * 2); if (x % 4 === 0) R(g, '#9e7446', x, 22 - w + f, 1, w * 2); } }
-    R(g, OUT, 21, 1 + f, 3, 22); R(g, ZY_WD[1], 22, 2 + f, 1, 20); R(g, OUT, 14, 5 + f, 17, 4); R(g, '#f4ecd8', 15, 6 + f, 15, 2);
-    R(g, '#2e5e8e', 22, 0 + f, 4, 2);
-  });
+  defObj(O.ZY_FERRY, 48, 34, 1, 4, CCD.ZY_FERRY);
   OBJSPR[O.ZY_FERRY].ox = 0;
   // 行情牌樓：兩根朱紅柱、一塊大牌（三排木籤，寫著各地的收價）、頂上一道藍瓦
   defObj(O.ZY_BOARD, 48, 60, 1, 2, (g, v, f) => {
@@ -227,12 +210,7 @@ function buildZhaoyaoSprites() {
     if (v) { R(g, '#5a7a3a', 9, 11, 3, 1); R(g, '#6a8a4a', 11, 10, 2, 1); }
   });
   // 望海石：山頂一塊斜立的大白石，刻著三個字
-  defObj(O.ZY_SEASTONE, 32, 40, 1, 1, (g) => {
-    shadow(g, 3, 37, 26);
-    for (let y = 4; y < 38; y++) { const w = Math.round(9 + (y - 4) * .3), x0 = 16 - w + Math.round((38 - y) * .15); R(g, OUT, x0, y, w * 2, 1); R(g, y < 8 ? '#e8e4d8' : '#c8c4b8', x0 + 1, y, w * 2 - 2, 1); }
-    R(g, '#e8e4d8', 10, 8, 4, 26); R(g, '#a8a498', 22, 10, 3, 26);
-    for (let i = 0; i < 3; i++) { const y = 12 + i * 7; R(g, '#5a4a3a', 14, y, 5, 1); R(g, '#5a4a3a', 16, y, 1, 5); R(g, '#5a4a3a', 14, y + 4, 5, 1); }
-  });
+  defObj(O.ZY_SEASTONE, 32, 40, 1, 1, CCD.ZY_SEASTONE);
   // 攤子：0 魚攤（藍布棚、竹籃裡的魚）、1 鬼市的攤（黑布、一盞小油燈、蓋著的貨）
   defObj(O.ZY_STALL, 32, 26, 2, 2, (g, v, f) => {
     shadow(g, 1, 23, 30);
@@ -284,16 +262,7 @@ function buildZhaoyaoSprites() {
   });
   OBJSPR[O.ZY_CRANE].ox = -8;
   // 驛站馬棚：茅草的長棚（不畫頂：看得到槽與一匹馬）
-  defObj(O.ZY_STABLE, 48, 30, 1, 2, (g, v, f) => {
-    shadow(g, 1, 27, 46);
-    for (const x of [1, 23, 45]) { R(g, OUT, x, 4, 3, 25); R(g, ZY_WD[2], x + 1, 5, 1, 23); }
-    R(g, OUT, 0, 3, 48, 3); R(g, '#c8b070', 1, 3, 46, 2);
-    R(g, OUT, 4, 22, 40, 5); R(g, ZY_WD[1], 5, 23, 38, 3); R(g, '#6a8a4a', 6, 23, 36, 1);
-    // 一匹馬（側面）
-    R(g, OUT, 8, 11, 12, 7); R(g, '#8a5a32', 9, 12, 10, 5); R(g, OUT, 19 + f, 7, 5, 6); R(g, '#8a5a32', 20 + f, 8, 3, 4); R(g, '#2a1a10', 9, 11, 3, 1);
-    for (const x of [9, 12, 15, 18]) R(g, OUT, x, 17, 2, 5);
-    R(g, OUT, 28, 13, 12, 7); R(g, '#d8d0c0', 29, 14, 10, 5); R(g, OUT, 39, 9 - f, 5, 6); R(g, '#d8d0c0', 40, 10 - f, 3, 4); for (const x of [29, 32, 35, 38]) R(g, OUT, x, 19, 2, 4);
-  });
+  defObj(O.ZY_STABLE, 48, 30, 1, 4, CCD.ZY_STABLE);
   OBJSPR[O.ZY_STABLE].ox = 0;
   // 海邊矮叢
   defObj(O.ZY_SHRUB, 16, 14, 2, 1, (g, v) => {

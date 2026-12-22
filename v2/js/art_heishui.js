@@ -77,16 +77,7 @@ function buildHeishuiSprites() {
   defObj(O.HS2_SAMPAN, 32, 16, 2, 1, (g, v) => skiff(g, 32, 16, v, hull));
   OBJSPR[O.HS2_SAMPAN].ox = 0;
   // 渡船（寬三格）：平底大船，船中一個蓆篷，船尾一支長櫓；v1 繩子捆著、船工不開（還沒通的水路）
-  defObj(O.HS2_FERRY, 48, 28, 2, 1, (g, v) => {
-    for (let x = 2; x < 46; x++) { const e = Math.min(x - 2, 45 - x), hh = Math.min(7, 2 + e * .5) | 0, top = 16 - hh, bot = 16 + hh;
-      R(g, OUT, x, top - 1, 1, bot - top + 2); R(g, hull[2], x, top, 1, bot - top); R(g, hull[3], x, top, 1, 1); R(g, hull[0], x, bot - 1, 1, 1); if (e > 3) R(g, hull[1], x, top + 2, 1, bot - top - 4); }
-    for (let x = 8; x < 40; x += 6) R(g, hull[0], x, 11, 1, 10);   // 船板的縫
-    R(g, OUT, 16, 4, 16, 13); for (let y = 5; y < 16; y++) for (let x = 17; x < 31; x++) R(g, (x + y) % 3 ? '#8a7a4a' : '#6a5c36', x, y, 1, 1);   // 蓆篷
-    R(g, '#a8965e', 17, 5, 14, 1); R(g, '#4a3e24', 17, 15, 14, 1);
-    for (let i = 0; i < 14; i++) R(g, '#c8aa66', 44 - i, 6 + Math.round(i * .5), 1, 1);   // 櫓
-    if (v) { R(g, '#d8c890', 4, 14, 8, 1); R(g, '#d8c890', 6, 12, 1, 6); R(g, 'rgba(10,10,10,.25)', 2, 10, 44, 12); }   // 捆著，船身暗一點
-    wake(g, 2, 25, 44);
-  });
+  defObj(O.HS2_FERRY, 48, 28, 2, 4, CCD.HS2_FERRY);
   OBJSPR[O.HS2_FERRY].ox = 0;
   // 泊著的大船：船頭一角＋一根高桅，桅上捲著帆；兩種
   defObj(O.HS2_MAST, 32, 64, 2, 1, (g, v) => {
@@ -159,13 +150,7 @@ function buildHeishuiSprites() {
   });
   OBJSPR[O.HS2_WRECK].ox = 0;
   // 沒有招牌的大門（寬兩格）：黑漆的兩扇門，銅環，門楣上是空的
-  defObj(O.HS2_GATE, 32, 36, 1, 1, (g) => {
-    R(g, OUT, 0, 0, 32, 36); R(g, '#3a3a40', 1, 1, 30, 8); R(g, '#4a4a52', 1, 1, 30, 2);
-    R(g, '#2a1c18', 6, 4, 20, 3);   // 空門楣
-    R(g, '#1a1210', 2, 10, 28, 26); R(g, '#241814', 3, 11, 12, 25); R(g, '#241814', 17, 11, 12, 25); R(g, '#3a2a22', 3, 11, 1, 25); R(g, '#3a2a22', 17, 11, 1, 25);
-    for (const x of [12, 19]) { R(g, '#c8a050', x, 21, 2, 2); R(g, '#8a6a30', x, 23, 2, 1); }
-    for (let y = 14; y < 34; y += 5) for (let x = 5; x < 28; x += 4) if (x < 14 || x > 18) R(g, '#3a2a20', x, y, 1, 1);
-  });
+  defObj(O.HS2_GATE, 32, 36, 1, 1, CCD.HS2_GATE);
   OBJSPR[O.HS2_GATE].ox = 0;
   // 潮牌：木牌上刻著刻度，一根浮標頂著指針
   defObj(O.HS2_TIDE, 16, 30, 1, 1, (g) => {
@@ -206,7 +191,7 @@ function buildHeishuiSprites() {
 }
 { const BR0 = buildRoadSprites; buildRoadSprites = function () { BR0(); buildHeishuiSprites(); hs2BoatSprite(); }; }
 // 瘴澤渡的渡船修好了：照黑水的渡船畫（寬三格），蓋過半沉的那張
-function hs2BoatSprite() { if (OBJSPR[O.ZZ_BOAT] && OBJSPR[O.HS2_FERRY]) OBJSPR[O.ZZ_BOAT] = { ox: 0, oy: OBJSPR[O.HS2_FERRY].oy, v: [OBJSPR[O.HS2_FERRY].v[0]] }; }
+function hs2BoatSprite() { if (OBJSPR[O.ZZ_BOAT] && OBJSPR[O.HS2_FERRY]) OBJSPR[O.ZZ_BOAT] = { ox: 0, oy: OBJSPR[O.HS2_FERRY].oy, w: 48, ms: OBJSPR[O.HS2_FERRY].ms, v: [OBJSPR[O.HS2_FERRY].v[0]] }; }
 
 /* ---------- 四種敵人（16×16，朝右） ---------- */
 const HS2_SPR = {

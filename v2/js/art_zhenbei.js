@@ -13,7 +13,7 @@ Object.assign(O, { ZB_WALLF: 3550, ZB_MERLON: 3551, ZB_LOOK: 3552, ZB_BALLISTA: 
   const d = (id, n, b, l, t, mini) => { ODEF[id] = { n, b: !!b, s: false, l: l || 0, t: t || '' }; if (mini) ODEF[id].mini = mini; };
   d(O.ZB_WALLF, '冰牆', 1, 0, '', '#e8f4fa'); d(O.ZB_MERLON, '冰垛', 1, 0, '', '#dcecf4');
   d(O.ZB_LOOK, '瞭望口', 1, 0, '', '#8a9aa8'); d(O.ZB_BALLISTA, '弩台', 1, 0, '木架上一張比人還長的大弩，弦上著一根鐵頭的弩矢，對著牆外。', '#5a4a38');
-  d(O.ZB_STAIR, '上牆的階梯', 0, 0, '', '#9aa8b4'); d(O.ZB_MGATE, '冰牆中關', 1, 0, '', '#2a2e36');
+  d(O.ZB_STAIR, '上牆的階梯', 0, 0, '', '#9aa8b4'); d(O.ZB_MGATE, '冰牆中關', 1, 3.4, '', '#2a2e36');
   d(O.ZB_FLAG, '玄武旗', 1, 0, '黑底的旗，白邊，當中一隻龜，背上纏一條蛇。', '#14141a'); d(O.ZB_BRAZIER, '火盆', 1, 4, '三腳鐵盆裡燒著松柴。這座城的每個街口都有一盆，天一黑就點起來。', '#e8672e');
   d(O.ZB_PARA, '烽燧的女牆', 1, 0, '黑石砌的矮牆，齊腰高，頂上結著冰。', '#3a3c44'); d(O.ZB_FPOT, '烽火盆', 1, 3, '', '#c8442a');
   d(O.ZB_SIGNAL, '烽燧', 1, 0, '一座接一座的小烽燧，沿著雪道往西排過去。天晴時站在這座看得見下一座。', '#4a4c54');
@@ -121,13 +121,7 @@ function buildZhenbeiSprites() {
     R(g, '#f8fbfd', 1, 1, 14, 2); R(g, '#a8cfe0', 0, 16, 16, 4);
   });
   // 弩台：兩格寬的木架，大弩朝北
-  defObj(O.ZB_BALLISTA, 32, 24, 1, 1, (g) => {
-    sh(g, 2, 21, 28); R(g, OUT, 4, 12, 24, 10); R(g, '#6a5440', 5, 13, 22, 8); for (let x = 7; x < 27; x += 5) R(g, '#4e3c2c', x, 13, 1, 8); R(g, '#f2f6f9', 5, 12, 22, 1);
-    R(g, OUT, 15, 1, 3, 14); R(g, '#8a6a48', 16, 2, 1, 12);   // 弩身
-    for (let x = 4; x < 29; x++) { const y = 6 + Math.round(Math.abs(x - 16) * .25); R(g, OUT, x, y, 1, 2); R(g, '#7a5a3a', x, y, 1, 1); }   // 弩臂
-    R(g, '#c8c8d0', 6, 9, 21, 1);   // 弦
-    R(g, '#2a2a30', 16, 0, 1, 3); R(g, '#9aa2ac', 15, 0, 3, 1);   // 弩矢的鐵頭
-  });
+  defObj(O.ZB_BALLISTA, 32, 24, 1, 1, CCD.ZB_BALLISTA);
   OBJSPR[O.ZB_BALLISTA].ox = 0;
   // 上牆的階梯：冰裡鑿出的石階，兩邊木欄
   defObj(O.ZB_STAIR, 16, 16, 2, 1, (g, v) => {
@@ -136,15 +130,7 @@ function buildZhenbeiSprites() {
     for (const x of [1, 13]) { R(g, OUT, x, 0, 2, 16); R(g, '#7a5a3a', x, 0, 1, 16); }
   });
   // 冰牆中關：嵌在冰裡的鐵門，門額上一塊龜蛇
-  defObj(O.ZB_MGATE, 48, 32, 1, 2, (g, v, f) => {
-    for (let y = 0; y < 32; y++) R(g, ice(y / 32), 0, y, 48, 1);
-    R(g, '#f6fbfd', 0, 0, 48, 2);
-    R(g, OUT, 7, 9, 34, 23); R(g, '#2a2e36', 8, 10, 32, 22); R(g, '#363b44', 8, 10, 15, 22); R(g, '#30353e', 25, 10, 15, 22); R(g, OUT, 23, 10, 2, 22);
-    for (let y = 13; y < 32; y += 6) { R(g, '#5a616a', 8, y, 32, 1); for (let x = 11; x < 40; x += 5) R(g, '#9aa2ac', x, y, 1, 1); }
-    for (const y of [17, 25]) for (let x = 6; x < 42; x += 2) { R(g, OUT, x, y - 1, 2, 3); R(g, (x / 2) % 2 ? '#9aa2ac' : '#6a727c', x, y, 2, 1); }
-    R(g, OUT, 18, 1, 12, 9); R(g, '#14141a', 19, 2, 10, 7); emb(g, 20, 2, 2);
-    for (const x of [3, 43]) { R(g, OUT, x - 1, 10, 3, 8); R(g, '#5a4a38', x, 11, 1, 7); flame(g, x - 1, 11 - f, f, 0); }
-  });
+  defObj(O.ZB_MGATE, 48, 32, 1, 4, Object.assign((g, v, f) => { CCD.ZB_MGATE(g, v, f); ccL(g, (q) => ccBox(q, 19, 1, 10, 9, CCT.gd)); R(g, '#14141a', 20, 2, 8, 8); emb(g, 20, 2, 2); }, { ms: 260 }));
   OBJSPR[O.ZB_MGATE].ox = 0; OBJSPR[O.ZB_MGATE].oy = -16;
   // 玄武旗：黑底白邊，龜蛇；兩格交替飄
   defObj(O.ZB_FLAG, 16, 34, 1, 2, (g, v, f) => {
@@ -244,25 +230,10 @@ function buildZhenbeiSprites() {
   });
   OBJSPR[O.ZB_GATE].oy = -12;
   // 門樓：黑石的方墩，頂上垛口與一盆火
-  defObj(O.ZB_GTOWER, 16, 44, 1, 3, (g, v, f) => {
-    sh(g, 0, 41, 16); R(g, OUT, 0, 10, 16, 32); R(g, '#34363e', 1, 11, 14, 30); R(g, '#40424c', 1, 11, 3, 30); R(g, '#24262e', 12, 11, 3, 30); for (let y = 15; y < 41; y += 5) R(g, '#24262e', 1, y, 14, 1);
-    R(g, OUT, 5, 26, 6, 6); R(g, '#c8a840', 6, 27, 4, 4); R(g, '#14141a', 7, 28, 2, 2);   // 小銅牌
-    for (const x of [0, 6, 12]) { R(g, OUT, x, 6, 4, 5); R(g, '#40424c', x + 1, 7, 2, 3); R(g, '#eef3f6', x, 5, 4, 2); }
-    flame(g, 5, 9, f % 2, 1); R(g, '#3a3a44', 4, 8, 7, 2);
-  });
+  defObj(O.ZB_GTOWER, 16, 44, 1, 4, CCD.ZB_GTOWER);
   OBJSPR[O.ZB_GTOWER].oy = -28;
   // 鼓樓：三格見方的黑石台，台上一面大鼓、四角火盆（不畫屋頂）
-  defObj(O.ZB_DRUM, 48, 60, 1, 3, (g, v, f) => {
-    R(g, 'rgba(30,40,60,.24)', 2, 56, 44, 4);
-    R(g, OUT, 1, 22, 46, 36); R(g, '#34363e', 2, 23, 44, 34); for (let y = 28; y < 57; y += 6) { R(g, '#24262e', 2, y, 44, 1); for (let x = (y % 12 ? 4 : 10); x < 46; x += 12) R(g, '#24262e', x, y - 5, 1, 5); }
-    R(g, OUT, 17, 40, 14, 17); R(g, '#14141a', 18, 41, 12, 16);   // 拱門洞
-    R(g, OUT, 0, 6, 48, 18); R(g, '#5a5e68', 1, 7, 46, 16); R(g, '#6a6e78', 1, 7, 46, 2); for (let x = 1; x < 47; x += 6) R(g, '#4a4e58', x, 9, 1, 14);   // 台面
-    for (let x = 0; x < 48; x += 6) { R(g, OUT, x, 2, 4, 6); R(g, '#40424c', x + 1, 3, 2, 4); R(g, '#eef3f6', x, 1, 4, 2); }   // 垛口
-    blob(g, 24, 14, 9, 6.5, 1960, [OUT, '#6a2a22', '#8a3a2a', '#a84a32']); blob(g, 24, 13, 7, 4.8, 1961, ['#c8b090', '#d8c4a4', '#e8d8bc', '#f4ead4']); R(g, '#c8a840', 15, 14, 18, 1);   // 大鼓
-    for (const x of [21, 26]) { R(g, OUT, x, 4 + (f === 1 && x === 21 ? 1 : 0), 2, 7); R(g, '#8a6a48', x, 5, 1, 5); }
-    for (const x of [4, 41]) { R(g, '#3a3a44', x, 18, 5, 3); flame(g, x, 18, (f + x) % 2, 0); }
-    R(g, OUT, 18, 26, 12, 10); R(g, '#14141a', 19, 27, 10, 8); emb(g, 20, 27, 2);
-  });
+  defObj(O.ZB_DRUM, 48, 60, 1, 4, Object.assign((g, v, f) => { CCD.ZB_DRUM(g, v, f); ccL(g, (q) => ccBox(q, 19, 26, 10, 10, CCT.gd)); R(g, '#14141a', 20, 27, 8, 8); emb(g, 20, 27, 2); }, { ms: 260 }));
   OBJSPR[O.ZB_DRUM].ox = 0; OBJSPR[O.ZB_DRUM].oy = -44;
   // 沙盤：大木案上堆著冰牆的模型
   defObj(O.ZB_SAND, 32, 20, 1, 1, (g) => {

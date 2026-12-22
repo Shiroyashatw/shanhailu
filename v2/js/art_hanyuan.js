@@ -154,20 +154,10 @@ function buildHanyuanSprites() {
     if (v === 1) R(g, '#dbe6ee', 4, 14, 6, 1);
   });
   // 寒淵祭壇：冰磚砌的方壇，壇上一隻石碗盛著凍住的魚
-  defObj(O.HYN_ALTAR, 32, 24, 1, 2, (g, v, f) => {
-    sh(g, 1, 21, 30); R(g, OUT, 2, 8, 28, 14); for (let y = 9; y < 21; y++) R(g, ice((y - 9) / 14), 3, y, 26, 1); for (let x = 3; x < 29; x += 6) R(g, '#8cc4dc', x, 9, 1, 12); R(g, '#8cc4dc', 3, 15, 26, 1);
-    R(g, '#f8fbfd', 2, 7, 28, 2); R(g, OUT, 10, 3, 12, 5); R(g, '#3a4450', 11, 4, 10, 3); R(g, '#9cb8c8', 13, 3, 6, 2); R(g, '#e8eef2', 14, 2, 4, 1);
-    if (f) R(g, 'rgba(240,248,252,.5)', 15, 0, 2, 2);
-  });
+  defObj(O.HYN_ALTAR, 32, 24, 1, 4, CCD.HYN_ALTAR);
   OBJSPR[O.HYN_ALTAR].ox = 0;
   // 北海神像：半身的冰雕，臉是一團磨不平的霧
-  defObj(O.HYN_STATUE, 24, 44, 1, 1, (g) => {
-    sh(g, 2, 41, 20); R(g, OUT, 4, 30, 16, 12); R(g, '#a8d0e4', 5, 31, 14, 10);
-    for (let y = 8; y < 31; y++) { const w = Math.round(4 + Math.min(y - 8, 14) * .5); R(g, OUT, 12 - w - 1, y, w * 2 + 2, 1); R(g, ice((y - 8) / 30 + .15), 12 - w, y, w * 2, 1); }
-    blob(g, 12, 7, 5, 6, 3993, [OUT, '#c8e4f0', '#dff0f8', '#f2fafd']);
-    R(g, 'rgba(230,240,246,.9)', 9, 4, 6, 6); R(g, 'rgba(180,200,212,.7)', 10, 6, 4, 2);   // 臉：一團霧
-    for (const x of [6, 17]) R(g, '#7ab0c8', x, 18, 1, 10);
-  });
+  defObj(O.HYN_STATUE, 24, 44, 1, 1, CCD.HYN_STATUE);
   // 淵邊的冰石：一塊比人矮的冰，上頭被人站出兩個腳窩
   defObj(O.HYN_VIGIL, 16, 18, 1, 1, (g) => {
     sh(g, 1, 15, 14); blob(g, 8, 11, 7, 5.6, 3994, [OUT, '#8cc4dc', '#bfe2f0', '#e6f4fa']); R(g, '#6aa0bc', 5, 9, 2, 1); R(g, '#6aa0bc', 9, 9, 2, 1); R(g, '#ffffff', 4, 7, 5, 1);

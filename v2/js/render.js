@@ -168,7 +168,7 @@ function drawObj(o, x, y, k, fr) {
   if (S.plants[k] > S.t) { if (o === O.BERRY) o = O.BUSH; else if (o === O.CROP || o === O.HERB || o === O.MUSHROOM) return; }
   const s = OBJSPR[o]; if (!s) return;
   const f = s.v[variantOf(o, x, y, k) % s.v.length];
-  const im = f[(f.length > 2 ? (NOW / 150) | 0 : fr) % f.length];   // 三格的（營火）跑快一點
+  const im = f[(s.ms ? ((NOW / s.ms) | 0) + (h2(x, y, 53) * 8 | 0) : f.length > 2 ? (NOW / 150) | 0 : fr) % f.length];   // 三格的（營火）跑快一點；有 ms 的（地標，art_land2.js）照自己的快慢、按格子錯開
   if (canGather(k)) {   // 採得到的：閃星（draw 最後畫，夜裡也看得到）；走到兩格內描黃邊
     SPARKS.push(k);
     if (Math.abs(x - P.x) <= 2 && Math.abs(y - P.y) <= 2) { const e = edgeOf(im); for (const [dx, dy] of DIRS) vg.drawImage(e, sx + s.ox + dx, sy + s.oy + dy); }
@@ -285,7 +285,7 @@ function lighting(now, pp) {
     lg.globalCompositeOperation = 'destination-out';
     const hole = (cx, cy, r) => { const gr = lg.createRadialGradient(cx, cy, 0, cx, cy, r); gr.addColorStop(0, 'rgba(0,0,0,.92)'); gr.addColorStop(.55, 'rgba(0,0,0,.5)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); lg.fillStyle = gr; lg.fillRect(cx - r, cy - r, r * 2, r * 2); };
     const vis = [];
-    for (const L of LIGHTS) { const cx = L.x * 16 + 8 - camx, cy = L.y * 16 + (L.o === O.LAMP ? -8 : 4) - camy, r = L.r * 16 * (1 + Math.sin(now / 170 + L.x * 3) * .035); if (cx < -r || cy < -r || cx > VW + r || cy > VH + r) continue; hole(cx, cy, r); vis.push([cx, cy, r, L.c]); }   // L.c：燈自己的光色 'r,g,b'（勢力的燈，facdress.js）
+    for (const L of LIGHTS) { const s = OBJSPR[L.o], cx = L.x * 16 + (s && s.w > 16 && OB[L.y * MW + L.x] === L.o ? s.ox + s.w / 2 : 8) - camx, cy = L.y * 16 + (L.o === O.LAMP ? -8 : 4) - camy, r = L.r * 16 * (1 + Math.sin(now / 170 + L.x * 3) * .035); if (cx < -r || cy < -r || cx > VW + r || cy > VH + r) continue; hole(cx, cy, r); vis.push([cx, cy, r, L.c]); }   // 寬的物件從正中亮，不是從左邊那格；L.c：燈自己的光色 'r,g,b'（勢力的燈，facdress.js）
     BLD.forEach((b, bi) => { if (!LIT[bi]) return; for (const w of b.wins) { const cx = w[0] * 16 + 8 - camx, cy = w[1] * 16 + 10 - camy, r = 34; if (cx < -r || cy < -r || cx > VW + r || cy > VH + r) continue; hole(cx, cy, r); vis.push([cx, cy, r]); } });
     hole(pp[0] * 16 + 8 - camx, pp[1] * 16 + 6 - camy, (3.1 + lightVal()) * 16);   // 提燈、火把照得遠一點（dun.js）
     vg.drawImage(lightC, 0, 0);

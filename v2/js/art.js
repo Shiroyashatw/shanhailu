@@ -385,10 +385,11 @@ function snowCap(c, seed) {
 }
 const OBJSPR = {}; // id -> {ox, oy, v:[[frame0, frame1]]}
 // 第一次要用（讀 .v）才畫（7L）：一千多種物件、每換一季全部重畫要好幾秒，一張圖用得到的只有幾十種
+// fn.ms：一格幾毫秒；fn.sn：自己會積雪，換季時就算那支檔只登記一次（各勢力據點）也重畫
 function defObj(id, w, h, variants, frames, fn) {
-  let v = null; const S0 = SEASON;
+  let v = null, S0 = SEASON;
   const paint = () => { const S1 = SEASON; SEASON = S0; v = []; try { for (let i = 0; i < variants; i++) { const fs = []; for (let f = 0; f < frames; f++) { const [c, g] = mkc(w, h); fn(g, i, f); fs.push(c); } v.push(fs); } } finally { SEASON = S1; } return v; };
-  OBJSPR[id] = Object.defineProperty({ ox: ((16 - w) / 2) | 0, oy: 16 - h }, 'v', { get: () => v || paint(), set: (x) => { v = x; }, enumerable: true, configurable: true });
+  OBJSPR[id] = Object.defineProperty({ ox: ((16 - w) / 2) | 0, oy: 16 - h, w, ms: fn.ms }, 'v', { get: () => { if (fn.sn && S0 !== SEASON) { S0 = SEASON; v = null; } return v || paint(); }, set: (x) => { v = x; }, enumerable: true, configurable: true });
 }
 function flame(g, x, y, f, big) {
   const h = big ? 7 : 4, w = big ? 5 : 3;
@@ -439,10 +440,7 @@ function buildObjSprites() {
     R(g, '#a9dcf5', 15, f ? 1 : 2, 2, 3); R(g, '#d8f1ff', 12 - f, 5, 2, 1); R(g, '#d8f1ff', 18 + f, 5, 2, 1); R(g, '#a9dcf5', 10, 7 + f, 1, 2); R(g, '#a9dcf5', 21, 7 + f, 1, 2);
   });
   OBJSPR[O.FOUNTAIN].ox = 0; OBJSPR[O.FOUNTAIN].oy = -6;
-  defObj(O.WELL, 16, 24, 1, 1, (g) => {
-    shadow(g, 1, 21, 14); R(g, '#6b4424', 2, 4, 2, 14); R(g, '#6b4424', 12, 4, 2, 14); R(g, '#a8483f', 0, 0, 16, 5); R(g, '#c9625a', 0, 0, 16, 2); R(g, '#8a8896', 1, 14, 14, 8); R(g, '#b5b3c0', 1, 14, 14, 2);
-    R(g, '#2c5f8e', 3, 15, 10, 2); R(g, '#6f6d7c', 5, 17, 1, 5); R(g, '#6f6d7c', 10, 17, 1, 5); R(g, '#6f6d7c', 1, 19, 14, 1); R(g, '#d9c58c', 7, 5, 1, 7); R(g, '#8a5c34', 6, 11, 3, 3);
-  });
+  defObj(O.WELL, 16, 24, 1, 4, CCD.WELL);
   defObj(O.STALL, 16, 28, 2, 1, (g, v) => {
     shadow(g, 0, 25, 16); R(g, '#6b4424', 0, 8, 2, 18); R(g, '#6b4424', 14, 8, 2, 18);
     for (let i = 0; i < 4; i++) { R(g, i % 2 ? '#f1ead8' : (v ? '#3f7f86' : '#d8574c'), i * 4, 0, 4, 9); R(g, i % 2 ? '#d5cdb8' : (v ? '#2f6269' : '#b3423a'), i * 4, 8, 4, 2); }
@@ -532,7 +530,7 @@ function buildObjSprites() {
   });
   // 爐（V2-PB）：一格三種，看在哪一棟（art_hero.js 照屋子把 OVAR 設好）。0 鍛爐 1 磚灶 2 小藥爐；3–5 是左右相反的（牆在右邊）。
   // 圖寬 24、高 36：爐身左右各多 1px，煙罩左右各多 4px 但只在格子上方（北牆的牆面），煙囪往上伸進牆頂
-  defObj(O.FURNACE, 24, 36, 6, 2, (g, v, f) => {
+  defObj(O.FURNACE, 24, 36, 6, 4, Object.assign((g, v, f) => {
     if (v >= 3) { g.translate(24, 0); g.scale(-1, 1); }
     g.translate(2, 0);
     const BK = ['#cf8f72', '#b87461', '#9a5d4c', '#7a4638', '#4a2c3a'], ash = '#3a3240';
@@ -547,8 +545,8 @@ function buildObjSprites() {
       R(g, BK[0], 1, 18, 18, 1);
       R(g, OUT, 4, 18, 12, 5); R(g, '#1a1420', 5, 18, 10, 4);   // 炭床
       for (let i = 0; i < 10; i++) { const x = 5 + i, hot = h2(i, f, 7) > .45; R(g, hot ? (h2(i, f, 8) > .6 ? '#ffe7a3' : '#f6a23c') : '#c8402a', x, 20 + (i % 2), 1, 1); if (h2(i, 9, f) > .55) R(g, '#3a3240', x, 19, 1, 1); }
-      flame(g, 7, 20, f, false); flame(g, 11, 20, 1 - f, false);
-      R(g, OUT, 7, 25, 6, 6); R(g, '#3a1c14', 8, 26, 4, 5); R(g, f ? '#e8672e' : '#c8402a', 8, 29, 4, 2); R(g, '#f6b23c', 9 + f, 30, 2, 1);   // 通風口裡的火
+      ccFire(g, 8, 21, 5, 6, f); ccFire(g, 12, 21, 5, 7, (f + 2) % 4);
+      R(g, OUT, 7, 25, 6, 6); R(g, '#3a1c14', 8, 26, 4, 5); R(g, f & 1 ? '#e8672e' : '#c8402a', 8, 29, 4, 2); R(g, '#f6b23c', 9 + (f & 1), 30, 2, 1);   // 通風口裡的火
       R(g, ash, 1, 33, 18, 1); R(g, '#6c6a7c', 6, 33, 8, 1); R(g, '#f6a23c', 8, 33, 1, 1); R(g, '#c8402a', 11, 33, 1, 1);   // 落在地上的火星
     } else if (kind === 1) {   // 磚灶：靠牆的煙囪、白灰抹的灶台、鐵鍋、灶口塞著柴
       shadow(g, 1, 33, 18);
@@ -560,30 +558,27 @@ function buildObjSprites() {
       R(g, OUT, 3, 17, 4, 3); R(g, WD[3], 4, 18, 2, 1);   // 鍋蓋擱在灶邊
       bricks(2, 22, 16, 11, 43); R(g, BK[0], 2, 22, 16, 1);
       R(g, OUT, 6, 25, 8, 8); R(g, '#1d1622', 7, 26, 6, 7); R(g, '#3a1c14', 7, 30, 6, 3);
-      flame(g, 8, 32, f, false); flame(g, 10, 32, 1 - f, false);
+      ccFire(g, 10, 32, 6, 6, f);
       R(g, WD[2], 6, 31, 9, 1); R(g, WD[3], 11, 32, 5, 1); R(g, WD[1], 13, 31, 1, 1);   // 塞進去的柴
       R(g, ash, 2, 33, 16, 1);
     } else {   // 小藥爐：泥爐上一只陶罐
       shadow(g, 3, 33, 14);
       R(g, OUT, 4, 23, 12, 11); R(g, '#a07858', 5, 24, 10, 9); R(g, '#c09a74', 5, 24, 3, 9); R(g, '#7a5440', 13, 24, 2, 9); R(g, '#d4b08a', 5, 24, 10, 1);
-      R(g, OUT, 7, 27, 6, 5); R(g, '#3a1c14', 8, 28, 4, 4); flame(g, 8, 32, f, false);
+      R(g, OUT, 7, 27, 6, 5); R(g, '#3a1c14', 8, 28, 4, 4); ccFire(g, 10, 32, 4, 5, f);
       R(g, OUT, 5, 16, 10, 8); R(g, '#5a6a5a', 6, 17, 8, 6); R(g, '#7a8a72', 6, 17, 3, 5); R(g, '#3f4a40', 12, 18, 2, 5); R(g, OUT, 7, 15, 6, 2); R(g, '#8a7a5a', 8, 15, 4, 1);
     }
-  });
+  }, { ms: 300 }));
   // 香案:朱漆案桌、銅香爐、三炷香
-  defObj(O.ALTAR, 16, 24, 1, 2, (g, v, f) => { shadow(g, 0, 21, 16); R(g, OUT, 0, 10, 16, 13); R(g, '#7a2e2a', 1, 11, 14, 3); R(g, '#a8483c', 1, 11, 14, 1); R(g, '#8f3a30', 1, 14, 14, 8); R(g, '#6e2c26', 1, 20, 14, 2); R(g, '#d9b45a', 1, 14, 14, 1); R(g, '#f6dc6a', 6, 16, 4, 4); R(g, '#8f3a30', 7, 17, 2, 2);
-    R(g, OUT, 4, 5, 8, 6); R(g, '#a8823f', 5, 6, 6, 4); R(g, '#d9b45a', 5, 6, 6, 1); R(g, '#7a5c2a', 5, 9, 6, 1); R(g, '#cfc8b8', 6, 5, 4, 1);
-    for (const [x, y] of [[6, 2], [8, 1], [10, 2]]) { R(g, '#6b4424', x, y, 1, 5 - y + 0); R(g, (x + f) % 4 < 2 ? '#f6682e' : '#fff1b0', x, y, 1, 1); }
-    R(g, 'rgba(225,225,235,.5)', f ? 7 : 9, 0, 1, 1); });
+  defObj(O.ALTAR, 16, 24, 1, 4, CCD.ALTAR);
   defObj(O.STATUE, 16, 30, 1, 1, (g) => { shadow(g, 1, 27, 14); R(g, OUT, 1, 20, 14, 9); R(g, '#8a8896', 2, 21, 12, 7); R(g, '#b5b3c0', 2, 21, 12, 2); R(g, OUT, 4, 1, 8, 20); R(g, '#a5a4b0', 5, 2, 6, 6); R(g, '#c3c2cc', 5, 2, 2, 6); R(g, '#a5a4b0', 4, 8, 8, 12); R(g, '#c3c2cc', 4, 8, 2, 12); R(g, '#8a8896', 10, 8, 2, 12); R(g, '#d9b45a', 12, 9, 2, 3); R(g, OUT, 12, 12, 2, 1); });
   defObj(O.SIGN, 16, 20, 1, 1, (g) => { shadow(g, 4, 17, 8); R(g, '#6b4424', 7, 8, 2, 11); R(g, OUT, 1, 1, 14, 9); R(g, '#c99562', 2, 2, 12, 7); R(g, '#8f6240', 4, 4, 8, 1); R(g, '#8f6240', 4, 6, 6, 1); });
-  defObj(O.LAMP, 16, 32, 1, 2, (g, v, f) => { shadow(g, 4, 29, 8); R(g, '#3a3a48', 7, 10, 2, 21); R(g, '#55556a', 7, 10, 1, 21); R(g, '#3a3a48', 5, 29, 6, 2); R(g, OUT, 4, 1, 8, 10); R(g, '#3a3a48', 5, 1, 6, 2); R(g, f ? '#ffd76a' : '#f6c24a', 5, 3, 6, 6); R(g, '#fff1b0', 7, 4, 2, 4); R(g, '#3a3a48', 5, 9, 6, 1); });
+  defObj(O.LAMP, 16, 32, 1, 4, CCD.LAMP);
   defObj(O.CROP, 16, 18, 2, 1, (g, v) => { for (let i = 0; i < 4; i++) { const x = 1 + i * 4 + (v && i % 2), y = 4 + ((i + v) % 2) * 2; R(g, '#8fa04a', x + 1, y + 4, 1, 9); R(g, '#e3b84a', x, y, 3, 5); R(g, '#f6dc6a', x, y, 1, 5); R(g, '#c9972e', x + 2, y + 1, 1, 4); } });
   defObj(O.HERB, 16, 16, 1, 1, (g) => { for (const [x, y] of [[3, 8], [8, 5], [10, 10]]) { R(g, '#3f8a4a', x, y + 1, 4, 3); R(g, '#5fb060', x + 1, y, 2, 2); R(g, '#2f6a3a', x + 1, y + 3, 2, 2); R(g, '#f4f0e6', x + 3, y, 1, 1); } });
   defObj(O.MUSHROOM, 16, 16, 1, 1, (g) => { for (const [x, y] of [[3, 7], [9, 9]]) { R(g, OUT, x - 1, y, 6, 3); R(g, '#d8433b', x, y - 1, 4, 3); R(g, '#f4f0e6', x + 1, y - 1, 1, 1); R(g, '#f4f0e6', x + 3, y + 1, 1, 1); R(g, '#f1ead8', x + 1, y + 2, 2, 3); } });
   defObj(O.TOMB, 16, 20, 2, 1, (g, v) => { shadow(g, 2, 17, 12); R(g, OUT, 3, 2, 10, 17); R(g, OUT, 4, 1, 8, 1); R(g, '#93919f', 4, 2, 8, 16); R(g, '#b3b1bd', 4, 2, 2, 16); if (v) { R(g, '#66647a', 7, 5, 2, 7); R(g, '#66647a', 5, 7, 6, 2); } else { R(g, '#66647a', 6, 6, 4, 1); R(g, '#66647a', 6, 8, 4, 1); R(g, '#66647a', 6, 10, 3, 1); } R(g, '#5f8a4e', 3, 16, 3, 2); });
   defObj(O.FIRE, 16, 20, 1, 2, (g, v, f) => { R(g, '#77747f', 1, 14, 3, 3); R(g, '#77747f', 12, 14, 3, 3); R(g, '#8f8c99', 5, 17, 3, 2); R(g, '#8f8c99', 9, 17, 3, 2); R(g, '#553419', 3, 13, 10, 3); R(g, '#7d5231', 4, 12, 8, 2); flame(g, 5, 13, f, true); flame(g, 8, 12, 1 - f, true); });
-  defObj(O.TENT, 26, 26, 1, 1, (g) => { for (let y = 0; y < 22; y++) { const w = 2 + y * .55; R(g, '#c9b78a', 13 - w, 2 + y, w * 2, 1); R(g, '#a8966a', 13, 2 + y, w, 1); R(g, OUT, (13 - w) | 0, 2 + y, 1, 1); R(g, OUT, (13 + w) | 0, 2 + y, 1, 1); } for (let y = 0; y < 11; y++) { const w = 1 + y * .32; R(g, '#2a2233', 13 - w, 13 + y, w * 2, 1); } R(g, '#6b4424', 12, 0, 2, 4); R(g, OUT, 0, 24, 26, 1); });
+  defObj(O.TENT, 26, 26, 1, 1, CCD.TENT);
   defObj(O.BENCH, 16, 12, 1, 1, (g) => { R(g, '#6b4424', 1, 6, 2, 5); R(g, '#6b4424', 13, 6, 2, 5); R(g, OUT, 0, 2, 16, 6); R(g, '#a87446', 1, 3, 14, 4); R(g, '#c18d5e', 1, 3, 14, 1); R(g, '#84582f', 1, 5, 14, 1); });
   // 委託榜：第 2 種是榜上有還沒看過的委託，頭上多一個黃色驚嘆號（quest.js questMark）
   defObj(O.BOARD, 16, 31, 2, 1, (g, v) => { if (v) { R(g, OUT, 6, 0, 4, 6); R(g, '#f6d04a', 7, 1, 2, 2); R(g, '#f6d04a', 7, 4, 2, 1); } g.translate(0, 5); shadow(g, 1, 23, 14); R(g, '#6b4424', 1, 4, 2, 21); R(g, '#6b4424', 13, 4, 2, 21); R(g, OUT, 0, 2, 16, 15); R(g, '#a87446', 1, 3, 14, 13); R(g, '#84582f', 0, 0, 16, 3); R(g, '#f1ead8', 2, 5, 5, 6); R(g, '#e8d27a', 8, 4, 5, 5); R(g, '#f1ead8', 7, 10, 6, 5); R(g, '#8a8896', 3, 7, 3, 1); R(g, '#8a8896', 9, 6, 3, 1); R(g, '#8a8896', 8, 12, 4, 1); R(g, '#d8433b', 4, 5, 1, 1); R(g, '#d8433b', 10, 4, 1, 1); R(g, '#d8433b', 9, 10, 1, 1); });

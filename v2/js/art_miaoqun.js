@@ -199,24 +199,9 @@ function buildMiaoqunSprites() {
     }
   });
   // 茶棚（兩格寬）：四根竹柱撐一片竹簾，底下一張桌、一把大茶壺
-  defObj(O.DS_TEASHED, 32, 30, 1, 1, (g) => {
-    shadow(g, 1, 28, 30);
-    for (const x of [1, 29]) { R(g, OUT, x, 6, 2, 23); R(g, '#7a9a50', x, 7, 1, 21); }
-    R(g, OUT, 0, 2, 32, 7); for (let x = 1; x < 31; x++) R(g, x % 2 ? '#c8b070' : '#a89058', x, 3, 1, 5); R(g, '#e0c888', 1, 3, 30, 1);
-    R(g, OUT, 6, 18, 20, 4); R(g, WOOD[2], 7, 19, 18, 2); R(g, OUT, 8, 22, 2, 6); R(g, OUT, 22, 22, 2, 6);
-    R(g, OUT, 12, 12, 8, 7); R(g, '#3a3a3a', 13, 13, 6, 5); R(g, '#5a5a5a', 13, 13, 2, 4); R(g, OUT, 19, 14, 3, 2);
-    R(g, 'rgba(240,240,240,.5)', 15, 9, 1, 3);
-    R(g, OUT, 24, 10, 6, 3); R(g, '#c83a2a', 25, 11, 4, 1);   // 旗招「茶」
-  });
+  defObj(O.DS_TEASHED, 32, 30, 1, 4, CCD.DS_TEASHED);
   // 木塔哨（兩格寬）：四腳木塔，頂上一圈欄杆
-  defObj(O.DS_TOWER, 32, 44, 1, 1, (g) => {
-    shadow(g, 3, 42, 26);
-    for (const [x0, x1] of [[5, 9], [26, 22]]) for (let y = 14; y < 42; y++) { const x = Math.round(x0 + (x1 - x0) * (y - 14) / 28 * -1 + (x1 - x0) * 0); R(g, OUT, x - 1 + (x0 < 16 ? -((y - 14) / 7 | 0) : ((y - 14) / 7 | 0)), y, 3, 1); R(g, WOOD[2], x + (x0 < 16 ? -((y - 14) / 7 | 0) : ((y - 14) / 7 | 0)), y, 1, 1); }
-    for (const y of [24, 34]) { R(g, OUT, 4, y, 24, 2); R(g, WOOD[1], 4, y, 24, 1); }
-    R(g, OUT, 2, 8, 28, 8); R(g, WOOD[1], 3, 9, 26, 6); R(g, WOOD[2], 3, 9, 26, 1); for (let x = 4; x < 28; x += 4) R(g, WOOD[0], x, 10, 1, 5);
-    R(g, OUT, 2, 4, 2, 5); R(g, OUT, 28, 4, 2, 5); R(g, OUT, 2, 3, 28, 2); R(g, WOOD[2], 3, 3, 26, 1);
-    R(g, OUT, 15, 0, 1, 8); R(g, '#2e7a78', 16, 0, 7, 4); R(g, '#e8e0a0', 18, 1, 2, 1);
-  });
+  defObj(O.DS_TOWER, 32, 44, 1, 4, CCD.DS_TOWER);
   // 青龍旗
   defObj(O.DS_FLAG, 16, 34, 2, 2, (g, v, f) => {
     shadow(g, 3, 32, 8); R(g, OUT, 4, 0, 2, 33); R(g, WOOD[2], 4, 1, 1, 31);
@@ -262,11 +247,7 @@ function buildMiaoqunSprites() {
     R(g, OUT, 3, 11, 10, 6); R(g, '#c8b088', 4, 12, 8, 4); R(g, '#3a2a20', 5, 13, 6, 1); R(g, '#3a2a20', 5, 14, 4, 1);
   });
   // 稅卡（兩格寬）：兩根木樁架一根紅白橫木，抬起著、靠在一邊
-  defObj(O.DS_TOLL, 32, 24, 1, 1, (g) => {
-    shadow(g, 0, 22, 8); shadow(g, 24, 22, 8);
-    for (const x of [2, 26]) { R(g, OUT, x, 6, 4, 17); R(g, WOOD[1], x + 1, 7, 2, 15); R(g, WOOD[2], x + 1, 7, 1, 15); }
-    for (let i = 0; i < 26; i++) { const x = 4 + i, y = 5 - (i / 5 | 0); R(g, OUT, x, y - 1, 1, 4); R(g, (i / 3 | 0) % 2 ? '#e8e0d0' : '#c83a2a', x, y, 1, 2); }
-  });
+  defObj(O.DS_TOLL, 32, 24, 1, 1, CCD.DS_TOLL);
   // 兵棚：白虎軍的小棚，白布帘
   defObj(O.DS_BOOTH, 16, 26, 1, 1, (g) => {
     shadow(g, 0, 24, 16);
@@ -280,13 +261,7 @@ function buildMiaoqunSprites() {
     blob(g, 8, 8 - v, 4.5, 7 + v, 2659 + v, SEASON === 3 ? ['#2e4a38', '#4a6a54', '#e8eef0', '#ffffff'] : ['#1e4a2e', '#2a6a3a', '#3a8a48', '#5aa85a']);
   });
   // 竹器攤（兩格寬）：竹架上掛竹簍、竹箭一捆捆
-  defObj(O.DS_STALL, 32, 26, 1, 1, (g) => {
-    shadow(g, 1, 24, 30);
-    R(g, OUT, 1, 12, 30, 6); R(g, '#a89058', 2, 13, 28, 4); R(g, '#c8b070', 2, 13, 28, 1); for (const x of [3, 27]) { R(g, OUT, x, 17, 2, 7); R(g, '#7a9a50', x, 17, 1, 6); }
-    for (const x of [1, 29]) { R(g, OUT, x, 0, 2, 13); R(g, '#7a9a50', x, 1, 1, 11); } R(g, OUT, 1, 0, 30, 2); R(g, '#9aba6a', 2, 0, 28, 1);
-    for (const x of [5, 13]) { R(g, OUT, x, 3, 7, 8); R(g, '#b89a5a', x + 1, 4, 5, 6); for (let y = 5; y < 10; y += 2) R(g, '#8a6e3a', x + 1, y, 5, 1); }   // 竹簍
-    for (let x = 20; x < 27; x++) { R(g, '#c8b880', x, 4, 1, 8); R(g, '#e8e0d0', x, 3, 1, 1); } R(g, '#c83a2a', 20, 8, 7, 1);   // 竹箭一捆
-  });
+  defObj(O.DS_STALL, 32, 26, 1, 1, CCD.DS_STALL);
   // 梯子（地窖往上）
   defObj(O.DS_LADDER, 16, 16, 1, 1, (g) => { R(g, '#1a1410', 1, 1, 14, 14); for (const x of [3, 11]) R(g, WOOD[2], x, 0, 2, 16); for (let y = 2; y < 16; y += 4) R(g, WOOD[3], 3, y, 10, 1); });
   // 血碗：拜裂教的祭台：一只黑陶碗，碗裡是乾掉的血，碗邊一圈蠟燭頭

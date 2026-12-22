@@ -162,12 +162,7 @@ function buildGanyuanSprites() {
     if (v === 1) { R(g, '#4e7244', 3, 6, 3, 2); R(g, '#3a5a34', 4, 5, 1, 1); }
   });
   // 九日石柱：高三格的石柱，上下九個日輪，八個被箭穿過
-  defObj(O.GY2_PILLAR, 16, 48, 1, 1, (g) => {
-    R(g, 'rgba(40,30,10,.3)', 1, 44, 14, 3); R(g, OUT, 2, 40, 12, 7); R(g, '#a89a7c', 3, 41, 10, 5);
-    R(g, OUT, 3, 2, 10, 39); R(g, '#e0d6bc', 4, 3, 8, 37); R(g, '#c8bca0', 10, 3, 2, 37); R(g, '#f2eada', 4, 3, 1, 37);
-    R(g, OUT, 1, 0, 14, 4); R(g, '#c8bca0', 2, 1, 12, 2);
-    for (let i = 0; i < 9; i++) { const y = 5 + i * 4; R(g, '#8a5a1e', 6, y, 4, 3); R(g, gold, 6, y, 3, 2); if (i < 8) R(g, '#3a2a1a', 4, y + 1, 8, 1); else R(g, '#f8e080', 7, y, 1, 1); }
-  });
+  defObj(O.GY2_PILLAR, 16, 48, 1, 1, CCD.GY2_PILLAR);
   OBJSPR[O.GY2_PILLAR].oy = 16 - 48;
   // 靶：草捆圓靶，紅心；近靶小架、中靶高架、遠靶立在崖上（大一點、架子長）
   defObj(O.GY2_TARGET, 16, 26, 3, 1, (g, v) => {
@@ -215,11 +210,7 @@ function buildGanyuanSprites() {
   // 鵝欄：竹片
   defObj(O.GY2_PEN, 16, 16, 1, 1, (g) => { R(g, 'rgba(40,30,10,.2)', 0, 14, 16, 2); for (let x = 0; x < 16; x += 3) { R(g, OUT, x, 2, 3, 13); R(g, '#c8b870', x + 1, 3, 1, 11); } for (const y of [5, 11]) { R(g, OUT, 0, y - 1, 16, 3); R(g, '#9a8a50', 0, y, 16, 1); } });
   // 巨弓：寬三格，供在木架上的一張大弓（弓背金漆）
-  defObj(O.GY2_BIGBOW, 48, 34, 1, 1, (g) => {
-    R(g, 'rgba(40,30,10,.3)', 2, 31, 44, 3); R(g, OUT, 2, 24, 44, 8); R(g, wood[1], 3, 25, 42, 6); R(g, wood[2], 3, 25, 42, 1);
-    for (let x = 0; x < 44; x++) { const y = Math.round(18 - Math.sin(x / 43 * Math.PI) * 16); R(g, OUT, 2 + x, y - 1, 1, 4); R(g, x % 7 < 2 ? '#8a5a1e' : gold, 2 + x, y, 1, 2); }
-    R(g, '#c8c4b8', 2, 18, 44, 1); R(g, OUT, 21, 22, 6, 4); R(g, '#c83a2a', 22, 23, 4, 2);
-  });
+  defObj(O.GY2_BIGBOW, 48, 34, 1, 1, CCD.GY2_BIGBOW);
   OBJSPR[O.GY2_BIGBOW].ox = -16;
   // 日晷：石座上一片圓盤，一根斜針
   defObj(O.GY2_SUNDIAL, 16, 20, 1, 1, (g) => {

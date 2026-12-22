@@ -128,17 +128,16 @@ function buildZhennanSprites() {
   });
   // 夜市攤：v = 種類 × 2 + 開張；0 辣串（炭爐）、1 糖（糖罐、糖人）、2 赤銅小件、3 火藥玩意（爆竹、煙花筒）、4 算命（卦桌、幡）、5 套圈（地上擺瓶罐）、6 雜貨、7 燈籠
   const AWN = [['#c83a2a', '#f0c040'], ['#e0a030', '#fff0b0'], ['#8a3a2a', '#d8804a'], ['#c83a2a', '#2a1e1e'], ['#3a4a7a', '#e8e0c8'], ['#3a7a4a', '#f0e0a0'], ['#7a5a3a', '#c8a860'], ['#c83a2a', '#ffd070']];
-  defObj(O.ZN2_STALL, 16, 28, 16, 2, (g, v, f) => {
+  defObj(O.ZN2_STALL, 16, 28, 16, 2, Object.assign((g, v, f) => {
     const t = v >> 1, open = v & 1, [a, b] = AWN[t];
     sh(g, 1, 25, 14);
-    for (const x of [1, 13]) { R(g, OUT, x, 8, 2, 18); R(g, '#4a3020', x, 9, 1, 16); }
-    R(g, OUT, 0, 16, 16, 9); R(g, '#6a4630', 1, 17, 14, 7); R(g, '#8a6040', 1, 17, 14, 1); R(g, '#4a3020', 1, 22, 14, 2);   // 攤桌
+    ccL(g, (q) => { for (const x of [1, 13]) ccCyl(q, x, 7, 2, 19, CCT.dk); ccPlank(q, 1, 18, 14, 7, CCT.wd, 4, 340 + t); R(q, CCT.wd[4], 0, 16, 16, 1); R(q, CCT.wd[3], 0, 17, 16, 1); R(q, CCT.rd[2], 1, 19, 14, 2); R(q, CCT.gd[3], 3, 20, 2, 1); R(q, CCT.gd[3], 7, 20, 2, 1); R(q, CCT.gd[3], 11, 20, 2, 1); });   // 攤桌、桌圍
     if (!open) {   // 收攤：油布蓋著，捆著繩
       R(g, OUT, 0, 11, 16, 8); R(g, '#5a5040', 1, 12, 14, 6); R(g, '#6e6450', 1, 12, 14, 1); for (const x of [4, 11]) R(g, '#3a3226', x, 12, 1, 6);
       R(g, OUT, 0, 5, 16, 4); R(g, '#4a4032', 1, 6, 14, 2); return;
     }
     // 布篷：兩色條紋，前緣垂一排小尖
-    R(g, OUT, 0, 3, 16, 6); for (let x = 1; x < 15; x++) R(g, (x >> 1) % 2 ? b : a, x, 4, 1, 4); for (let x = 1; x < 15; x += 2) R(g, (x >> 1) % 2 ? b : a, x, 8, 1, 1);
+    ccL(g, (q) => { ccAwn(q, 0, 1, 16, a, b); }); R(g, 'rgba(20,10,20,.35)', 3, 11, 10, 1);
     // 貨
     if (t === 0) { R(g, OUT, 3, 12, 10, 5); R(g, '#2a2228', 4, 13, 8, 3); R(g, '#ff6a2a', 5, 14 - f, 6, 1); for (let i = 0; i < 4; i++) { R(g, '#d8c090', 4 + i * 2, 9, 1, 5); R(g, '#b8402a', 4 + i * 2, 10, 1, 2); } R(g, 'rgba(240,240,240,.4)', 6 + f, 6, 2, 3); }
     else if (t === 1) { for (const x of [2, 6, 10]) { R(g, OUT, x, 12, 4, 5); R(g, '#e8d8a8', x + 1, 13, 2, 3); R(g, '#f0c040', x + 1, 13, 2, 1); } R(g, '#e0a030', 13, 9, 1, 6); R(g, '#f0c040', 12, 8, 3, 2); }
@@ -148,8 +147,8 @@ function buildZhennanSprites() {
     else if (t === 5) { for (const [x, y] of [[2, 12], [6, 13], [10, 12], [4, 15], [9, 15]]) { R(g, OUT, x, y, 3, 3); R(g, '#8a6a4a', x + 1, y + 1, 1, 1); } R(g, '#c8a040', 12, 9, 3, 3); R(g, '#2a2228', 13, 10, 1, 1); }
     else if (t === 6) { R(g, '#8a7a5a', 2, 12, 4, 4); R(g, '#5a7a8a', 7, 13, 3, 3); R(g, '#c8a060', 11, 12, 3, 4); R(g, '#e8e0c8', 3, 12, 2, 1); }
     else { for (const x of [2, 7, 11]) lantern(g, x, 10, 1, f); }
-    if (t !== 7) lantern(g, 11, 1, 1, f);   // 攤角一盞燈
-  });
+    if (t !== 7) lantern(g, 11, 6, 1, f);   // 攤角一盞燈
+  }, { ms: 480 }));
   // 朱雀旗：高旗杆、紅旗、當中朱雀；兩格會飄
   defObj(O.ZN2_FLAG, 16, 44, 1, 2, (g, v, f) => {
     sh(g, 1, 41, 8); R(g, OUT, 1, 1, 3, 42); R(g, '#1e1618', 2, 2, 1, 40); R(g, '#e0b040', 1, 0, 3, 2); R(g, OUT, 0, 41, 5, 2);
@@ -157,13 +156,7 @@ function buildZhennanSprites() {
     for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) { const ch = ZN2_EMB[0][r * 2][c * 2]; if (ch === 'y' || ch === 'Y') R(g, ZN2_EMB[1][ch], 5 + c, 6 + r + Math.round(Math.sin((5 + c) * .5 + f * 1.6) * 1.2), 1, 1); }
   });
   // 城門樓：赤牆黑柱的方墩，頂上一道黑瓦脊，正面一塊金字匾（匾上是朱雀），兩盞燈籠
-  defObj(O.ZN2_GTOWER, 16, 46, 1, 2, (g, v, f) => {
-    sh(g, 0, 43, 16); R(g, OUT, 0, 8, 16, 37); R(g, '#a8382a', 1, 9, 14, 35); R(g, '#c04a34', 1, 9, 14, 2);
-    for (const x of [1, 12]) { R(g, '#1a1214', x, 11, 3, 33); R(g, '#3a2a2a', x + 1, 11, 1, 33); }
-    R(g, OUT, -1, 4, 18, 5); R(g, '#1e1414', 0, 5, 16, 3); for (let x = 0; x < 16; x += 3) R(g, '#4e3a36', x, 5, 2, 1); R(g, '#e0b040', 7, 2, 2, 3);
-    R(g, OUT, 4, 13, 8, 9); R(g, '#e0b040', 5, 14, 6, 7); emb(g, 5, 14, 3);
-    lantern(g, 0, 24, 1, f); lantern(g, 11, 24, 1, f + 1);
-  });
+  defObj(O.ZN2_GTOWER, 16, 46, 1, 4, Object.assign((g, v, f) => { CCD.ZN2_GTOWER(g, v, f); R(g, OUT, 3, 11, 10, 10); emb(g, 4, 12, 2); lantern(g, 0, 26, 1, f); lantern(g, 11, 26, 1, f + 1); }, { ms: 420 }));
   OBJSPR[O.ZN2_GTOWER].oy = -30;
   // 擂台柱：紅漆木柱，頂上火盆
   defObj(O.ZN2_ROPE, 16, 30, 1, 3, (g, v, f) => {
@@ -261,16 +254,10 @@ function buildZhennanSprites() {
     R(g, '#b86244', 3 + v * 3, 4, 3, 1); if (v === 2) R(g, '#5a7a38', 10, 1, 3, 2);
   });
   // 猾褢的洞口：紅岩上一個黑洞，洞口掛著一撮豬鬃似的硬毛
-  defObj(O.ZN2_CAVE, 32, 28, 1, 1, (g) => {
-    blob(g, 16, 14, 15, 12, 2250, [OUT, '#5a2416', '#7a3a26', '#9a4a30']); blob(g, 16, 18, 8, 7, 2251, ['#0a0606', '#120a08', '#1a1210', '#221614']);
-    for (let i = 0; i < 6; i++) R(g, '#3a2a22', 11 + i * 2, 11 + (i % 2), 1, 3);
-  });
+  defObj(O.ZN2_CAVE, 32, 28, 1, 1, CCD.ZN2_CAVE);
   OBJSPR[O.ZN2_CAVE].ox = -8;
   // 長案（將軍府）
-  defObj(O.ZN2_TABLE, 32, 20, 1, 1, (g) => {
-    R(g, 'rgba(40,10,10,.25)', 1, 17, 30, 3); R(g, OUT, 0, 4, 32, 10); R(g, '#7a2a20', 1, 5, 30, 8); R(g, '#9a3a2a', 1, 5, 30, 1); for (const x of [2, 28]) { R(g, OUT, x, 13, 3, 6); R(g, '#3a1410', x + 1, 13, 1, 5); }
-    R(g, '#e8dcc0', 6, 6, 12, 5); R(g, '#8a6a4a', 8, 7, 3, 2); R(g, '#5a7a4a', 12, 8, 4, 2); R(g, '#e0b040', 22, 6, 3, 3); R(g, OUT, 26, 1, 1, 6); R(g, '#c83a2a', 27, 1, 3, 3);
-  });
+  defObj(O.ZN2_TABLE, 32, 20, 1, 1, CCD.ZN2_TABLE);
   OBJSPR[O.ZN2_TABLE].ox = 0;
 }
 { const BR0 = buildRoadSprites; buildRoadSprites = function () { BR0(); buildZhennanSprites(); }; }

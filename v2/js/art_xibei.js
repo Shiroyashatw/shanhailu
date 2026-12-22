@@ -169,14 +169,7 @@ function buildXibeiSprites() {
     if (v) { R(g, OUT, 12, 2, 2, 10); R(g, wood[2], 12, 3, 1, 8); R(g, OUT, 10, 10, 5, 3); R(g, wood[3], 11, 11, 3, 1); }
   });
   // 瞭望台（寬兩格）：四根木柱撐起一塊平台，台邊一圈插著樹枝的欄；台上的人影在 xbFx 畫
-  defObj(O.XB_LOOKOUT, 32, 40, 1, 1, (g) => {
-    shadow(g, 2, 37, 28);
-    for (const x of [3, 26]) { R(g, OUT, x, 14, 4, 25); R(g, wood[1], x + 1, 15, 2, 23); R(g, wood[3], x + 1, 15, 1, 23); }
-    for (let i = 0; i < 4; i++) { R(g, wood[0], 6 + i * 5, 20 + i * 4, 4, 1); R(g, wood[0], 22 - i * 5, 20 + i * 4, 4, 1); }   // 斜撐
-    R(g, OUT, 0, 9, 32, 7); R(g, wood[2], 1, 10, 30, 5); for (let x = 2; x < 31; x += 4) R(g, wood[1], x, 10, 1, 5); R(g, wood[3], 1, 10, 30, 1);   // 台面
-    for (let x = 1; x < 31; x += 3) { R(g, OUT, x, 3 + (x % 2), 2, 8); R(g, '#5a5a3a', x, 4 + (x % 2), 1, 6); }   // 插著樹枝的欄
-    R(g, OUT, 6, 30, 6, 9); for (let y = 31; y < 39; y += 2) R(g, wood[2], 7, y, 4, 1);   // 梯子
-  });
+  defObj(O.XB_LOOKOUT, 32, 40, 1, 1, CCD.XB_LOOKOUT);
   // 破旗：黑底，畫著一隻長翅膀的老虎；旗面撕成一條一條
   defObj(O.XB_RAGFLAG, 16, 38, 1, 2, (g, v, f) => {
     shadow(g, 4, 36, 6);
@@ -230,20 +223,7 @@ function buildXibeiSprites() {
     R(g, '#5f7a4a', 2, 22, 4, 3); R(g, '#4a463e', 1, 24, 14, 2);
   });
   // 封死的關門：三格一組（v0 左、v1 中、v2 右）；門洞裡兩扇大門，橫釘著木板與鐵條
-  defObj(O.XB_GATE, 16, 40, 3, 1, (g, v) => {
-    const T = WALLPAL[O.WALL_T];
-    R(g, T.top, 0, 0, 16, 14); R(g, T.top2, 0, 0, 16, 2); R(g, T.top3, 0, 12, 16, 2);
-    for (let x = (v === 1 ? 0 : v ? 0 : 4); x < 16; x += 8) { R(g, T.top3, x, 0, 4, 4); }   // 門樓的垛口
-    R(g, T.face, 0, 14, 16, 26);
-    if (v !== 1) { const x = v ? 0 : 10; R(g, T.face2, x, 14, 6, 26); for (let y = 18; y < 40; y += 5) R(g, T.top3, x, y, 6, 1); }
-    const x0 = v === 0 ? 10 : 0, x1 = v === 2 ? 6 : 16;
-    R(g, '#1c140e', x0, 18, x1 - x0, 22);
-    R(g, '#5a3a24', x0 + (v ? 0 : 1), 20, x1 - x0 - (v === 1 ? 0 : 1), 20);
-    for (let x = x0 + 2; x < x1; x += 4) R(g, '#4a2e1c', x, 20, 1, 20);
-    for (const y of [24, 31, 37]) { R(g, OUT, x0, y, x1 - x0, 3); R(g, '#5a5e66', x0, y + 1, x1 - x0, 1); }   // 鐵條
-    if (v === 1) { R(g, '#2a1a10', 7, 20, 2, 20); R(g, OUT, 0, 27, 16, 3); R(g, '#8a6a44', 0, 28, 16, 1); }   // 兩扇門的縫、釘死的橫木
-    R(g, 'rgba(20,16,30,.3)', 0, 39, 16, 1);
-  });
+  defObj(O.XB_GATE, 16, 40, 3, 1, CCD.XB_GATE);
   // 枯苗：一叢枯黃的粟苗（走得過去）
   defObj(O.XB_DRYCROP, 16, 12, 3, 1, (g, v) => {
     for (let i = 0; i < 4 + v; i++) { const x = 2 + (h2(i, v, 680) * 12 | 0), hgt = 4 + (h2(i, v, 681) * 6 | 0); R(g, '#8a7a4a', x, 11 - hgt, 1, hgt); R(g, '#b8a060', x + 1, 11 - hgt, 1, 2); if (hgt > 7) R(g, '#a08a50', x - 1, 12 - hgt, 1, 1); }

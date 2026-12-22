@@ -211,19 +211,10 @@ function buildNsbSprites() {
   });
   OBJSPR[O.NSB_AUCT].ox = 0;
   // 遠洋大船：五格長，三根桅、白帆（v 0 一般、1 掛黃旗）
-  defObj(O.NSB_BIGSHIP, 80, 48, 2, 2, (g, v, f) => {
-    R(g, OUT, 4, 32, 72, 11); for (let x = 5; x < 75; x++) { const y0 = 33 + Math.round(Math.abs(x - 40) / 12); R(g, x % 6 ? '#6a4a2e' : '#4a3020', x, y0, 1, 42 - y0); } R(g, '#c8a050', 5, 33, 70, 1);
-    for (const [mx, h] of [[20, 26], [40, 30], [60, 24]]) { R(g, OUT, mx, 33 - h, 2, h); R(g, '#5a4430', mx, 34 - h, 1, h - 1); R(g, OUT, mx - 8, 36 - h, 18, h - 10); R(g, '#f4f0e4', mx - 7, 37 - h, 16, h - 12); R(g, '#d8d0c0', mx - 7, 36 - h + (h - 12), 16, 1); }
-    R(g, v ? '#f2d040' : '#c8402e', 41, 2 + f, 6, 3);
-    R(g, 'rgba(216,236,244,.7)', 2, 44, 76, 1);
-  });
+  defObj(O.NSB_BIGSHIP, 80, 48, 2, 4, CCD.NSB_BIGSHIP);
   OBJSPR[O.NSB_BIGSHIP].ox = 0;
   // 海盜船：黑帆、骷髏不畫，帆上一道紅叉
-  defObj(O.NSB_PSHIP, 64, 44, 1, 2, (g, v, f) => {
-    R(g, OUT, 4, 30, 56, 10); for (let x = 5; x < 59; x++) { const y0 = 31 + Math.round(Math.abs(x - 32) / 10); R(g, x % 5 ? '#2a2420' : '#1a1410', x, y0, 1, 39 - y0); }
-    for (const [mx, h] of [[22, 26], [42, 22]]) { R(g, OUT, mx, 31 - h, 2, h); R(g, OUT, mx - 8, 33 - h, 18, h - 9); R(g, '#1e1e24', mx - 7, 34 - h, 16, h - 11); R(g, '#a8302a', mx - 5 + f, 36 - h, 12, 1); R(g, '#a8302a', mx - 5 + f, 28 - Math.round(h / 2), 12, 1); }
-    R(g, 'rgba(216,236,244,.6)', 2, 41, 60, 1);
-  });
+  defObj(O.NSB_PSHIP, 64, 44, 1, 4, CCD.NSB_PSHIP);
   OBJSPR[O.NSB_PSHIP].ox = 0;
   // 查驗的柵欄：紅白拒馬、一盞燈
   defObj(O.NSB_CHECK, 16, 24, 1, 1, (g) => { sh(g, 0, 21, 16); for (let i = 0; i < 4; i++) { R(g, OUT, i * 4, 8 + (i % 2) * 2, 4, 3); R(g, i % 2 ? '#f2eee2' : '#c83a2a', i * 4 + 1, 9 + (i % 2) * 2, 3, 1); } for (const x of [2, 12]) { R(g, OUT, x, 10, 2, 12); R(g, '#4a3020', x, 11, 1, 10); } lant(g, 6, 0, '#e84a30', 1); });
