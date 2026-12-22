@@ -163,7 +163,8 @@ const SHOT = process.env.SHOT || '/tmp/beast_walk'; fs.mkdirSync(SHOT, { recursi
   await shot('walk2_ask'); await ev(() => closePanel());
   // 3. 抓野馬：放餌、退開等牠吃、三格內丟套索、照預告按鍵馴
   const fld = await ev(() => {
-    const sp = (() => { for (let y = 58; y > 20; y -= 2) for (let x = 20; x < 90; x += 2) { P.x = x; P.y = y; if (passable(x, y) && !ROAD[K(x, y)] && exposure() === 'outdoor' && !inTown(x, y) && !safeAt(x, y) && !rideBlock(x, y) && [-6, -5, -4, -3, -2, -1, 1, 2, 3, 4, 5, 6].every(d => passable(x + d, y) && !elWater(K(x + d, y)) && !OB[K(x + d, y)]) && !S.ents.some(e => !e.dead && e.k !== 'ani' && mdist(e, P) < 24)) return [x, y]; } })();
+    // 人會走動：找不到 24 格內沒人的空地就放寬
+    const sp = (() => { for (const far of [24, 16, 10]) for (let y = 58; y > 20; y -= 2) for (let x = 20; x < 90; x += 2) { P.x = x; P.y = y; if (passable(x, y) && !ROAD[K(x, y)] && exposure() === 'outdoor' && !inTown(x, y) && !safeAt(x, y) && !rideBlock(x, y) && [-6, -5, -4, -3, -2, -1, 1, 2, 3, 4, 5, 6].every(d => passable(x + d, y) && !elWater(K(x + d, y)) && !OB[K(x + d, y)]) && !S.ents.some(e => !e.dead && e.k !== 'ani' && mdist(e, P) < far)) return [x, y]; } })();
     for (const e of S.ents) if (e.zq || (e.k === 'mon' && mdist(e, P) < 30)) e.dead = e.hid = 1;
     S.zq.cd = {}; const e = zqSpawn(ZQ_CATCH.yema, [sp[0] + 6, sp[1]]); e.told = 1; pwPlace(pwCur());
     addItem('soybean', 2); addItem('zq_lasso', 1); P.bar = ['soybean', 'zq_lasso']; P.face = [1, 0]; P.fx = 1; window.ZQ_HIT = 1; P.sat = 90; P.fat = 0; refreshHUD(); return sp;
