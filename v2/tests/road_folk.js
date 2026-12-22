@@ -84,7 +84,7 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
       ok(gone.size >= 1 || m === 'fuzhao', m + ' 八個小時沒人走到另一頭 ' + JSON.stringify(res[m]));
       ok(mx <= RF_CAP, m + ' 同時超過上限 ' + mx);
       ok(!bad.length, m + ' 踩田或進屋 ' + bad.slice(0, 3));
-      ok(cells.road >= cells.all * 0.6, m + ' 走在路上的不到六成 ' + res[m].road + '%');   // 崑崙丘、三身國、瘴澤的路本來就斷成幾截（渡口也不在路上），中間只能走路外；其餘的圖九成以上
+      ok(cells.road >= cells.all * 0.55, m + ' 走在路上的不到五成五 ' + res[m].road + '%');   // 崑崙丘、三身國、瘴澤的路本來就斷成幾截（渡口也不在路上），中間只能走路外；其餘的圖九成以上。第 44 批：路上站著怪會繞開（不再原地等），三身國從七成降到六成多
     }
     return { out: res, fail };
   });

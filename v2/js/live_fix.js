@@ -68,8 +68,8 @@ function ljStep(S0, args, e, tx, ty, maxN) {
   const p = e._path, tk = K(tx, ty);
   if (p && p.length && e._pt === tk) {
     const nk = p[p.length - 1], o = nk !== tk && entAt(nk % MW, (nk / MW) | 0);
-    if (o && o !== e && o.st === 's') {   // 睡著的人全當牆（findPath 的 _vis 先標成「下一次找路已走過」）：只避一格會在兩個睡著的人之間來回
-      for (const q of S.ents) if (q.st === 's' && !q.dead && q !== e && K(q.x, q.y) !== tk) _vis[K(q.x, q.y)] = _stamp + 1;
+    if (o && o !== e && (o.st === 's' || (o.k === 'mon' && e._wait))) {   // 睡著的人全當牆（findPath 的 _vis 先標成「下一次找路已走過」）：只避一格會在兩個睡著的人之間來回；站著不走的怪擋到第二回合也當牆
+      for (const q of S.ents) if ((q.st === 's' || q === o) && !q.dead && q !== e && K(q.x, q.y) !== tk) _vis[K(q.x, q.y)] = _stamp + 1;
       const alt = findPath(e, e.x, e.y, tx, ty, maxN || 3000); if (alt && alt.length) e._path = alt;
     }
   } else if (!maxN && !(e._ljFar > S.t && e._ljFarK === tk)) {

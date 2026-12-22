@@ -411,7 +411,12 @@ function stirEnd(ev, res, keep) {
   const x = stS(), D = STIR[ev.id]; if (!x.ev.includes(ev)) return;
   x.ev.splice(x.ev.indexOf(ev), 1);
   if (res === 'ok') favorAdd(FV.EV[D.tier], 'ev');   // 第 37 批 7M：原本記 'stir'，訊息列直接印出「（stir）」
-  else if (res === 'neglect' || res === 'let') { if (res === 'neglect') favorAdd(FV.NEGLECT, D.n + '沒人管'); D.neglect(ev); }
+  else if (res === 'neglect' || res === 'let') {   // 沒人管：人緣的那一句併進結局那一句的尾巴（清晨幾件事一起到期，一件兩句會洗版）
+    const dv = res === 'neglect' ? favorAdd(FV.NEGLECT, D.n + '沒人管', undefined, true) : 0, L0 = log; let n = 0;
+    log = function (t, c) { return L0(dv && !n++ ? `${t}（人緣 −${-dv}）` : t, c); };
+    try { D.neglect(ev); } finally { log = L0; }
+    if (dv && !n) log(`${townName(fvTown())}人緣 −${-dv}（${D.n}沒人管）`, 'bad');
+  }
   for (const e of S.ents) if (e.sev === ev.key) { if (e.k === 'mon') { if (!e.dead) e.gone = e.dead = 1; } else if (!keep && e.sr !== 'leave' && !e.gone) { e.sr = 'leave'; e.down = null; e.ko = 0; e.st = 'n'; } }
   S.gitems = S.gitems.filter(g => g.stir !== ev.key);
   for (const f of STIR_END) f(ev, res);

@@ -236,11 +236,11 @@ function rumorChat() {
 
 /* ---------- 共用走位（第 37 批 7N）---------- */
 // 鎮民找路改成整張圖找：原本的 3000 步在大圖上不夠（扶桑一趟要一百多格，空地一展開就超過），人就站在半路一整個時辰。
-// 下一步躺著睡覺的人（換不了位）：繞開他找路；繞不過去就算了，等下一回合。
+// 下一步躺著睡覺的人、站著不走的怪（換不了位；怪擋到第二回合才算）：繞開他找路，不然重找還是同一條路、一站幾個時辰；繞不過去就算了，等下一回合。
 { const ST0 = stepTo; stepTo = function (e, tx, ty, maxN) {
   if (e.k !== 'npc' || maxN) return ST0(e, tx, ty, maxN);
   const nk = e._path && e._path.length && e._pt === K(tx, ty) ? e._path[e._path.length - 1] : -1, o = nk >= 0 && entAt(nk % MW, (nk / MW) | 0);
-  if (o && o !== e && o.st === 's') { FP_AVOID = nk; const alt = findPath(e, e.x, e.y, tx, ty, MW * MH); FP_AVOID = -1; if (alt && alt.length) e._path = alt; }
+  if (o && o !== e && (o.st === 's' || (o.k === 'mon' && e._wait))) { FP_AVOID = nk; const alt = findPath(e, e.x, e.y, tx, ty, MW * MH); FP_AVOID = -1; if (alt && alt.length) e._path = alt; }
   return ST0(e, tx, ty, MW * MH);
 }; }
 // 床被別人先躺了（兩個人登記同一張床、或床邊擠著人）：走到床邊三格內就地睡下，不在屋裡站一整夜

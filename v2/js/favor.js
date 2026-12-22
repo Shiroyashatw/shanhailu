@@ -44,11 +44,11 @@ function fvSet(v, why, quiet, town) {
   return dv;
 }
 // 正的每天最多 +3（DAY_CAP）；負的不限
-function favorAdd(n, why, town) {
+function favorAdd(n, why, town, quiet) {
   const f = fvToday(fvState(town));
   if (n > 0) { n = Math.min(n, FV.DAY_CAP - f.gain); if (n <= 0) return 0; f.gain = fvR1(f.gain + n); }
   f.last = day();
-  return fvSet(f.v + n, why, false, town);
+  return fvSet(f.v + n, why, !!quiet, town);
 }
 // 每天清晨（舊版 daily）：正的 10 天沒變動後每 3 天 −1（到過自己人的不低於 15）；負的每 6 天 +1
 function favorDawn(town) {
