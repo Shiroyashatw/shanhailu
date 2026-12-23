@@ -233,22 +233,14 @@ function buildHanyuanSprites() {
   });
   OBJSPR[O.HYN_CEXIT].ox = 0;
   // 冰柱：一根到頂的透明冰柱，裡頭氣泡
-  defObj(O.HYN_PILLAR, 16, 40, 2, 1, (g, v) => {
-    sh(g, 2, 37, 12); for (let y = 0; y < 38; y++) { const w = 4 + Math.round(Math.abs(Math.sin(y * .15 + v)) * 1.5) + (y > 32 ? 1 : 0); R(g, OUT, 8 - w - 1, y, w * 2 + 2, 1); R(g, ice(.2 + (y % 9) / 18), 8 - w, y, w * 2, 1); R(g, '#ffffff', 8 - w + 1, y, 1, 1); }
-    for (let i = 0; i < 6; i++) R(g, '#e8f8ff', 6 + (h2(i, v, 3999) * 4 | 0), 4 + i * 5, 1, 1);
-  });
+  defObj(O.HYN_PILLAR, 16, 40, 2, 1, CCD.HYN_PILLAR);
   // 冰燈：冰塊裡一點冷白的火
   defObj(O.HYN_ILAMP, 16, 22, 1, 3, (g, v, f) => {
     sh(g, 2, 19, 12); R(g, OUT, 3, 6, 10, 14); R(g, '#a8d8ec', 4, 7, 8, 12); R(g, '#d8f0fa', 4, 7, 3, 12);
     R(g, f === 1 ? '#ffffff' : '#e8f8ff', 7, 10 - (f % 2), 2, 4); R(g, 'rgba(255,255,255,.6)', 6, 9, 4, 6); R(g, '#f6fbfd', 3, 5, 10, 2);
   });
   // 議事的冰台：三格寬的冰階台，正中一張鋪著白皮的冰座，背後立著銜尾魚
-  defObj(O.HYN_DAIS, 48, 40, 1, 2, (g, v, f) => {
-    sh(g, 1, 37, 46); R(g, OUT, 1, 22, 46, 16); for (let y = 23; y < 37; y++) R(g, ice((y - 23) / 16 + .1), 2, y, 44, 1); for (const y of [27, 32]) R(g, '#ffffff', 2, y, 44, 1);
-    R(g, OUT, 16, 6, 16, 18); R(g, '#bfe2f0', 17, 7, 14, 16); R(g, '#e8e4d8', 18, 15, 12, 7); R(g, '#c8c0b0', 18, 20, 12, 2);
-    R(g, OUT, 18, 0, 12, 8); R(g, '#eef4f8', 19, 1, 10, 6); emb(g, 20, 0, 2);
-    for (const x of [6, 39]) { R(g, OUT, x, 14, 4, 9); R(g, '#a8d8ec', x + 1, 15, 2, 7); R(g, f ? '#ffffff' : '#e8f8ff', x + 1, 15 + f, 2, 2); }
-  });
+  defObj(O.HYN_DAIS, 48, 40, 1, 4, CCD.HYN_DAIS);
   OBJSPR[O.HYN_DAIS].ox = 0; OBJSPR[O.HYN_DAIS].oy = -24;
   // 冰室的存糧：冰架上碼著凍魚與肉塊
   defObj(O.HYN_STORE, 16, 26, 2, 1, (g, v) => {

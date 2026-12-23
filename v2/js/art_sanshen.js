@@ -199,14 +199,7 @@ function buildSanshenSprites() {
   defObj(O.SS3_POOL, 48, 24, 1, 4, CCD.SS3_POOL);
   OBJSPR[O.SS3_POOL].ox = 0;
   // 換骨樓旗：白桿、白旗，旗上一節骨、一枚螺絲（徽記）
-  defObj(O.SS3_FLAG, 16, 42, 1, 2, (g, v, f) => {
-    shadow(g, 3, 40, 6);
-    R(g, OUT, 3, 2, 3, 39); R(g, SS3_ST[2], 4, 3, 1, 37);
-    for (let y = 4; y < 20; y++) { const sw = Math.round(Math.sin(y / 3 + f * 2) * .6); R(g, OUT, 6 + sw, y, 10, 1); R(g, '#f8f8f4', 6 + sw, y, 9, 1); }
-    const sx = Math.round(Math.sin(f * 2) * .5);
-    R(g, '#d8d0b8', 8 + sx, 8, 5, 2); R(g, '#d8d0b8', 7 + sx, 7, 2, 4); R(g, '#d8d0b8', 12 + sx, 7, 2, 4);   // 骨
-    R(g, SS3_MT[1], 9 + sx, 13, 3, 3); R(g, SS3_MT[3], 10 + sx, 13, 1, 1); R(g, SS3_MT[0], 10 + sx, 16, 1, 2);   // 螺絲
-  });
+  defObj(O.SS3_FLAG, 16, 42, 1, 4, CCD.SS3_FLAG);
   // 沖上岸的東西：v0 半截船板、v1 一口泡爛的木箱、v2 一捆纏著海草的白布、v3 一隻斷了的木手
   defObj(O.SS3_WRECK, 16, 16, 4, 1, (g, v) => {
     shadow(g, 1, 14, 14);

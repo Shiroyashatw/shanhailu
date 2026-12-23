@@ -104,16 +104,7 @@ function buildXibeiSprites() {
   const shadow = (g, x, y, w) => { R(g, 'rgba(20,16,30,.2)', x + 1, y, w - 2, 1); R(g, 'rgba(20,16,30,.26)', x, y + 1, w, 1); };
   const wood = ['#4a3322', '#6e4a33', '#8a6145', '#a87a54'], stone = ['#5c5e68', '#7a7c86', '#9a9ca6', '#b8bac2'], rust = ['#5a3424', '#7a4a2e', '#9a5e36', '#b8784a'];
   // 枯柳：粗短歪扭的樹幹，頂上一叢禿枝，細枝垂到半腰
-  defObj(O.XB_WILLOW, 28, 42, 2, 2, (g, v, f) => {
-    R(g, 'rgba(20,16,30,.25)', 6, 39, 16, 3);
-    const bark = ['#3e3024', '#5a4636', '#76604a'];
-    for (let y = 18; y < 41; y++) { const w = 3 + (y > 34 ? (y - 34) >> 1 : 0), x = 12 + Math.round(Math.sin(y / 6 + v) * 1.5); R(g, OUT, x - w - 1, y, w * 2 + 3, 1); R(g, bark[1], x - w, y, w * 2 + 1, 1); R(g, bark[2], x - w, y, 2, 1); R(g, bark[0], x + w - 1, y, 1, 1); }
-    R(g, bark[0], 11, 26, 2, 3);   // 樹洞
-    // 樹冠的禿枝：從頂上往四邊散
-    for (let i = 0; i < 9; i++) { const a = -Math.PI + i * Math.PI / 8 + (v ? .15 : 0), L = 7 + (i % 3) * 2; for (let s = 0; s < L; s++) { const x = Math.round(13 + Math.cos(a) * s * 1.1), y = Math.round(18 + Math.sin(a) * s * .8); R(g, OUT, x, y, 2, 2); R(g, bark[1], x, y, 1, 1); } }
-    // 垂下來的細枝（風吹時擺一下）
-    for (let i = 0; i < 11; i++) { const x0 = 2 + i * 2 + (h2(i, v, 672) * 2 | 0), y0 = 10 + (h2(i, v, 673) * 6 | 0), L = 8 + (h2(i, v, 674) * 12 | 0); for (let s = 0; s < L; s++) R(g, s % 3 ? '#5a4a38' : '#6e5c48', x0 + (f && s > L / 2 ? 1 : 0), y0 + s, 1, 1); }
-  });
+  defObj(O.XB_WILLOW, 28, 42, 2, 4, CCD.XB_WILLOW);
   // 石磨：兩片圓石疊著，上面插一根推杆
   defObj(O.XB_MILL, 16, 18, 1, 1, (g) => {
     shadow(g, 1, 16, 14);
@@ -122,35 +113,9 @@ function buildXibeiSprites() {
     R(g, OUT, 10, 1, 3, 9); R(g, wood[2], 11, 2, 1, 7); R(g, '#c8a868', 3, 13, 2, 1); R(g, '#c8a868', 12, 14, 2, 1);   // 推杆、灑出來的粟殼
   });
   // 村攤（寬兩格）：木架子一張；v0 雜糧（麻袋、竹筐、串起來的乾菜），v1 粗鹽（竹筐裡的鹽、一把秤）
-  defObj(O.XB_STALL, 32, 28, 2, 1, (g, v) => {
-    shadow(g, 1, 26, 30);
-    for (const x of [2, 28]) { R(g, OUT, x, 4, 3, 22); R(g, wood[1], x + 1, 5, 1, 20); }
-    R(g, OUT, 0, 2, 32, 4); R(g, v ? '#8a8478' : '#9a6a3a', 1, 3, 30, 2);   // 遮陽的棚布
-    R(g, OUT, 1, 14, 30, 8); R(g, wood[2], 2, 15, 28, 5); R(g, wood[3], 2, 15, 28, 1); R(g, wood[0], 2, 20, 28, 1);
-    for (const x of [4, 26]) { R(g, OUT, x, 21, 2, 6); R(g, wood[1], x, 21, 1, 5); }
-    if (!v) {
-      R(g, OUT, 3, 8, 8, 8); R(g, '#c8b48a', 4, 9, 6, 6); R(g, '#e0cea4', 4, 9, 6, 1); R(g, '#d8b84a', 5, 8, 4, 1);   // 粟
-      R(g, OUT, 12, 10, 8, 6); R(g, '#a8844e', 13, 11, 6, 4); R(g, '#7a5a34', 13, 13, 6, 1); R(g, '#6a7a3a', 14, 10, 4, 1);   // 竹筐裡的乾菜
-      R(g, OUT, 21, 9, 7, 7); R(g, '#b89a6a', 22, 10, 5, 5); R(g, '#8a6a3a', 22, 10, 5, 1);   // 豆
-      for (let x = 6; x < 27; x += 3) { R(g, '#5a6a32', x, 6, 2, 3); R(g, '#7a6a3a', x + 1, 7, 1, 2); }   // 掛著的乾菜串
-    } else {
-      for (const x of [3, 12]) { R(g, OUT, x, 9, 8, 7); R(g, '#a8844e', x + 1, 12, 6, 3); R(g, '#e8e4d8', x + 1, 10, 6, 3); R(g, '#f8f6ee', x + 2, 9, 3, 1); }
-      R(g, OUT, 22, 6, 1, 10); R(g, wood[2], 20, 6, 8, 1); R(g, OUT, 19, 9, 3, 3); R(g, '#9a9ca6', 20, 10, 1, 1); R(g, '#3a3a3a', 26, 7, 2, 3);   // 秤
-    }
-  });
+  defObj(O.XB_STALL, 32, 28, 2, 4, CCD.XB_STALL);
   // 鹽井（寬兩格）：石砌的井口，上面一座木頭井架，架上一具轆轤，繩子垂進井裡；兩格動畫：轆轤轉
-  defObj(O.XB_WELLFRAME, 32, 44, 1, 2, (g, v, f) => {
-    shadow(g, 2, 41, 28);
-    for (let y = 28; y < 42; y++) { const w = Math.round(Math.sqrt(Math.max(0, 1 - ((y - 35) / 7) ** 2)) * 11); R(g, OUT, 16 - w - 1, y, w * 2 + 2, 1); R(g, y < 34 ? stone[2] : stone[1], 16 - w, y, w * 2, 1); }
-    for (let y = 31; y < 38; y++) { const w = Math.round(Math.sqrt(Math.max(0, 1 - ((y - 34.5) / 3.6) ** 2)) * 7); R(g, '#1a1e22', 16 - w, y, w * 2, 1); }   // 井口
-    R(g, 'rgba(150,180,170,.35)', 12, 36, 8, 1);
-    for (const x of [3, 27]) { R(g, OUT, x, 6, 3, 30); R(g, wood[1], x + 1, 7, 1, 28); R(g, wood[3], x + 1, 7, 1, 2); }   // 兩根柱
-    R(g, OUT, 2, 4, 28, 3); R(g, wood[2], 3, 5, 26, 1);   // 橫樑
-    R(g, OUT, 8, 10, 16, 7); R(g, wood[2], 9, 11, 14, 5); R(g, wood[3], 9, 11, 14, 1);   // 轆轤（捲著繩子的木軸）
-    for (let x = 10; x < 23; x += 2) R(g, '#c8b48a', x + f, 12, 1, 3);
-    R(g, OUT, 23, 12, 6, 2); R(g, wood[1], 24, 12, 4, 1); R(g, OUT, f ? 27 : 28, f ? 8 : 14, 2, 5); R(g, wood[2], f ? 27 : 28, f ? 9 : 15, 1, 3);   // 搖把
-    R(g, '#c8b48a', 15, 16, 1, 16); R(g, OUT, 13, 27 - f * 3, 5, 4); R(g, wood[1], 14, 28 - f * 3, 3, 2);   // 繩、滷水桶
-  });
+  defObj(O.XB_WELLFRAME, 32, 44, 1, 4, CCD.XB_WELLFRAME);
   // 熬鹽的大鍋：泥砌的灶，上頭一口大鐵鍋，鍋裡白濁的滷水；灶口的火（兩格閃）
   defObj(O.XB_PAN, 16, 18, 1, 2, (g, v, f) => {
     shadow(g, 0, 16, 16);
@@ -237,13 +202,7 @@ function buildXibeiSprites() {
     R(g, OUT, 8, 17, 8, 7); R(g, '#a8844e', 9, 18, 6, 5); R(g, '#7a5a34', 9, 20, 6, 1);   // 竹籃
   });
   // 軍旗：v0 白虎（白底黑紋）、v1 玄武（黑底青邊）；兩格動畫
-  defObj(O.XB_ARMYFLAG, 16, 42, 2, 2, (g, v, f) => {
-    shadow(g, 4, 40, 6);
-    R(g, OUT, 3, 2, 3, 39); R(g, wood[1], 4, 3, 1, 37); R(g, '#c8a040', 3, 1, 3, 2);
-    for (let y = 4; y < 17; y++) { const sw = Math.round(Math.sin(y / 3 + f * 2) * .8); R(g, OUT, 6 + sw, y, 10, 1); R(g, v ? '#1e2228' : '#e8e6dc', 6 + sw, y, 9, 1); R(g, v ? '#3a6a5a' : '#c8c6bc', 6 + sw, y, 9, y === 4 || y === 16 ? 1 : 0); }
-    if (v) { R(g, '#4a8a6a', 9, 8, 4, 4); R(g, '#1e2228', 10, 9, 2, 2); }   // 龜殼紋
-    else for (const y of [7, 10, 13]) R(g, '#2a2a2a', 8 + (y % 2), y, 6, 1);   // 虎紋
-  });
+  defObj(O.XB_ARMYFLAG, 16, 42, 2, 4, CCD.XB_ARMYFLAG);
   // 柴堆：碼起來的劈柴
   defObj(O.XB_WOODPILE, 16, 16, 1, 1, (g) => {
     shadow(g, 0, 14, 16);

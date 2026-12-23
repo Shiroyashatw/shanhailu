@@ -25,20 +25,7 @@ const FH_PROP_V = { crack: 0, bricks: 1, cage: 2, broken: 3, altar: 4, cairn: 5,
   const curve = (g, p0, p1, p2, w0, w1, col, n) => { for (let i = 0; i <= n; i++) { const t = i / n, a = (1 - t) * (1 - t), b = 2 * (1 - t) * t, c = t * t, x = a * p0[0] + b * p1[0] + c * p2[0], y = a * p0[1] + b * p1[1] + c * p2[1], w = Math.max(1, Math.round(w0 + (w1 - w0) * t)); R(g, col, Math.round(x - w / 2), Math.round(y - w / 2), w, w); } };
 
   // ---- 玄武：龜蛇石雕（32×46，佔兩格）----
-  defObj(O.FH_XW_STATUE, 32, 46, 1, 1, (g) => {
-    sh(g, 1, 43, 30);
-    R(g, OUT, 1, 34, 30, 11); R(g, '#3a4448', 2, 35, 28, 9); R(g, '#56646a', 2, 35, 28, 2); R(g, '#2a3236', 2, 42, 28, 2);   // 黑石座
-    for (let x = 4; x < 30; x += 6) R(g, '#6ab89a', x, 38, 3, 1);   // 座上的青紋
-    ell(g, 16, 27, 11, 7, [OUT, '#3e4a4c', '#5e6e6e']);   // 龜殼
-    for (const [x, y] of [[11, 24], [16, 22], [21, 24], [13, 29], [19, 29]]) { R(g, '#2c3638', x - 2, y - 1, 5, 3); R(g, '#7a8a88', x - 1, y - 1, 3, 1); }   // 殼上的甲紋
-    R(g, OUT, 2, 27, 6, 5); R(g, '#4e5c5e', 3, 28, 4, 3); R(g, '#6ab89a', 3, 29, 1, 1);   // 龜頭朝西
-    for (const x of [6, 23]) { R(g, OUT, x, 31, 4, 4); R(g, '#4a5658', x + 1, 32, 2, 2); }   // 前後腳
-    // 蛇：從殼後繞過殼背，往上昂頭
-    curve(g, [27, 33], [30, 22], [22, 19], 3, 3, OUT, 18); curve(g, [27, 33], [30, 22], [22, 19], 2, 2, '#4a8a74', 18);
-    curve(g, [22, 19], [8, 17], [12, 8], 3, 3, OUT, 18); curve(g, [22, 19], [8, 17], [12, 8], 2, 2, '#5aa088', 18);
-    R(g, OUT, 10, 2, 8, 6); R(g, '#5aa088', 11, 3, 6, 4); R(g, '#7ac8a8', 11, 3, 6, 1); R(g, '#e8f0d0', 15, 4, 1, 1); R(g, '#c84a3a', 17, 6, 3, 1);   // 蛇頭、眼、信子
-    for (let i = 0; i < 6; i++) R(g, '#3a6a5a', 24 + (i % 2), 22 + i * 2, 1, 1);
-  });
+  defObj(O.FH_XW_STATUE, 32, 46, 1, 1, CCD.FH_XW_STATUE);
   OBJSPR[O.FH_XW_STATUE].ox = 0;
   // ---- 玄武：冰牆烽火台（32×48，佔兩格；v0 熄、v1 點著，兩格火）----
   defObj(O.FH_XW_BEACON, 32, 48, 2, 4, CCD.FH_XW_BEACON);
@@ -77,21 +64,7 @@ const FH_PROP_V = { crack: 0, bricks: 1, cage: 2, broken: 3, altar: 4, cairn: 5,
   });
   OBJSPR[O.FH_CW_RACK].ox = 0;
   // ---- 合獸門：獸骨堆（48×38，佔三格）----
-  defObj(O.FH_HS_BONES, 48, 38, 1, 1, (g) => {
-    sh(g, 1, 35, 46);
-    for (let y = 14; y < 36; y++) { const w = Math.round(Math.min(23, 6 + (y - 14) * 1.1)); R(g, OUT, 24 - w - 1, y, w * 2 + 2, 1); R(g, y < 22 ? '#c8bea8' : '#a89e88', 24 - w, y, w * 2, 1); }
-    const bn = (x, y, w, h) => { R(g, OUT, x - 1, y - 1, w + 2, h + 2); R(g, '#e8e0cc', x, y, w, h); R(g, '#fffaf0', x, y, w, 1); R(g, OUT, x - 2, y - 1, 2, h + 2); R(g, OUT, x + w, y - 1, 2, h + 2); };
-    for (const [x, y, w, h] of [[6, 30, 10, 2], [20, 32, 12, 2], [34, 29, 9, 2], [10, 24, 2, 8], [28, 22, 12, 2], [14, 20, 9, 2], [36, 23, 2, 7], [24, 27, 2, 6], [4, 33, 2, 2]]) bn(x, y, w, h);
-    for (const [x, y] of [[8, 27], [30, 28], [18, 30], [40, 32]]) R(g, '#6a2418', x, y, 3, 2);   // 乾了的血
-    // 肋骨一副
-    for (let i = 0; i < 4; i++) curve(g, [32 + i * 3, 33], [34 + i * 3, 25], [30 + i * 3, 21], 2, 1, '#d8ceb8', 8);
-    // 頂上三隻角的頭骨
-    R(g, OUT, 16, 5, 16, 13); R(g, '#e8e0cc', 17, 6, 14, 11); R(g, '#fffaf0', 17, 6, 14, 1); R(g, '#2a1a14', 19, 9, 4, 3); R(g, '#2a1a14', 25, 9, 4, 3); R(g, '#b5502c', 20, 10, 1, 1); R(g, '#b5502c', 26, 10, 1, 1);
-    R(g, '#c8bea8', 21, 13, 6, 3); for (let x = 21; x < 27; x += 2) R(g, OUT, x, 15, 1, 2);
-    curve(g, [17, 7], [9, 4], [8, 0], 3, 1, OUT, 10); curve(g, [17, 7], [9, 4], [8, 0], 2, 1, '#d8ceb8', 10);
-    curve(g, [30, 7], [38, 4], [39, 0], 3, 1, OUT, 10); curve(g, [30, 7], [38, 4], [39, 0], 2, 1, '#d8ceb8', 10);
-    R(g, OUT, 23, 0, 3, 6); R(g, '#d8ceb8', 24, 1, 1, 4);
-  });
+  defObj(O.FH_HS_BONES, 48, 38, 1, 1, CCD.FH_HS_BONES);
   OBJSPR[O.FH_HS_BONES].ox = 0;
   // ---- 飲霧宗：霧燈（16×32，兩格閃）、坐霧的人（16×20，三種）----
   defObj(O.FH_YW_LAMP, 16, 32, 1, 2, (g, v, f) => {
@@ -135,14 +108,7 @@ const FH_PROP_V = { crack: 0, bricks: 1, cage: 2, broken: 3, altar: 4, cairn: 5,
     }
   });
   // ---- 鯨落（48×26，佔三格）----
-  defObj(O.FH_WHALE, 48, 26, 1, 2, (g, v, f) => {
-    sh(g, 0, 23, 48);
-    for (let x = 2; x < 44; x++) { const t = x / 44, h = Math.round(4 + 9 * Math.sin(Math.PI * Math.min(1, t * 1.15))); R(g, OUT, x, 21 - h - 1, 1, h + 2); R(g, '#4a5a6a', x, 21 - h, 1, h); R(g, '#6a7a8a', x, 21 - h, 1, 2); R(g, '#c8d0d4', x, 19, 1, 2); }
-    R(g, OUT, 42, 6, 6, 8); R(g, '#4a5a6a', 43, 7, 4, 3); R(g, '#4a5a6a', 44, 10, 3, 3);   // 尾鰭
-    for (let i = 0; i < 4; i++) { R(g, '#e8e0cc', 16 + i * 4, 9, 2, 8); R(g, '#8a3a30', 15 + i * 4, 10, 1, 7); }   // 割開的地方露出肋骨
-    R(g, '#1a2430', 7, 12, 2, 2); R(g, '#c8d0d4', 3, 16, 6, 1);
-    if (f) R(g, 'rgba(255,255,255,.5)', 30, 6, 2, 2);
-  });
+  defObj(O.FH_WHALE, 48, 26, 1, 4, CCD.FH_WHALE);
   OBJSPR[O.FH_WHALE].ox = 0;
   // ---- 跑出來的合獸：豬身狼頭，脖子上拖著半截鐵鍊（16×20，兩格）----
   defObj(O.FH_BEAST, 16, 20, 1, 2, (g, v, f) => {

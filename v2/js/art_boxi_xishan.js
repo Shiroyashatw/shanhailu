@@ -41,17 +41,7 @@ function buildXsSprites() {
   const shadow = (g, x, y, w) => { R(g, 'rgba(20,16,30,.2)', x + 1, y, w - 2, 1); R(g, 'rgba(20,16,30,.26)', x, y + 1, w, 1); };
   const bam = ['#5a6a2a', '#7a8a3a', '#a8b85a'];
   // 竹圈：寬兩格、高兩格。一圈竹樁圍著一塊踩實的黃土；1 是開場的時候，圈裡兩隻雞對著
-  defObj(O.XS_RING, 32, 32, 2, 2, (g, v, f) => {
-    R(g, 'rgba(20,16,30,.25)', 2, 28, 28, 3);
-    R(g, OUT, 3, 5, 26, 24); R(g, '#b0905a', 4, 6, 24, 22); for (let i = 0; i < 18; i++) R(g, '#9a7a48', 5 + (i * 7) % 22, 8 + (i * 5) % 18, 2, 1);
-    for (let x = 3; x < 29; x += 3) for (const y of [3, 25]) { R(g, OUT, x, y, 3, 6); R(g, bam[1], x + 1, y + 1, 1, 4); R(g, bam[2], x + 1, y + 1, 1, 1); }
-    for (let y = 6; y < 26; y += 3) for (const x of [1, 28]) { R(g, OUT, x, y, 3, 5); R(g, bam[1], x + 1, y + 1, 1, 3); R(g, bam[2], x + 1, y + 1, 1, 1); }
-    R(g, bam[0], 3, 4, 26, 1); R(g, bam[0], 3, 26, 26, 1);   // 綁竹樁的篾條
-    if (v) {
-      const a = xsCockCv(XS_CKC[0], f ? 1 : 0), b = xsCockCv(XS_CKC[1], f ? 0 : 2);
-      g.drawImage(a, 3 + f, 10, 13, 12); g.save(); g.translate(29 - f, 10); g.scale(-1, 1); g.drawImage(b, 0, 0, 13, 12); g.restore();
-    }
-  });
+  defObj(O.XS_RING, 32, 32, 2, 4, CCD.XS_RING);
   OBJSPR[O.XS_RING].ox = 0;
   // 雞籠：竹篾編的圓籠，裡頭一隻公雞（三種毛色）
   defObj(O.XS_COOP, 16, 18, 3, 1, (g, v) => {

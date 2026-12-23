@@ -40,14 +40,7 @@ const FDM_DESK_V = { exam: 0, tax: 1 }, FDM_CLUE_V = { step: 0, scrap: 1 };
   });
   // 布條燈繩：兩根竹竿、一條下垂的繩、五色布條（v1 起風擺得大）、中間一盞燈
   const RIB = ['#c84a3a', '#e8c040', '#3a8a5a', '#3a5aa8', '#e8e4da', '#8a4aa8'];
-  defObj(O.FDM_RIBLINE, 32, 40, 2, 2, (g, v, f) => {
-    sh(g, 1, 38, 4); sh(g, 27, 38, 4); R(g, OUT, 1, 4, 3, 35); R(g, OUT, 28, 4, 3, 35); R(g, '#a8a050', 2, 5, 1, 33); R(g, '#a8a050', 29, 5, 1, 33);
-    const ropeY = (x) => 7 + Math.round(5 * Math.sin(Math.PI * (x - 2) / 28));
-    for (let x = 3; x < 29; x++) dot(g, '#4a3a2a', x, ropeY(x));
-    for (let i = 0; i < 9; i++) { const x = 5 + i * 3, y = ropeY(x) + 1, len = 6 + (i * 7) % 5, sw = v ? (f ? 2 : -1) : (f ? 1 : 0); if (x >= 14 && x <= 17) continue;
-      for (let j = 0; j < len; j++) dot(g, RIB[(i + j / 4 | 0) % RIB.length], x + Math.round(sw * j / len), y + j); }
-    const lx = 16, ly = ropeY(16) + 1; R(g, OUT, lx - 3, ly + 1, 7, 9); R(g, f ? '#f0c060' : '#f6d070', lx - 2, ly + 2, 5, 7); R(g, '#fff1b0', lx - 1, ly + 4, 3, 3); R(g, '#c84a3a', lx - 2, ly + 2, 5, 1); R(g, '#c84a3a', lx - 2, ly + 8, 5, 1);
-  });
+  defObj(O.FDM_RIBLINE, 32, 40, 2, 4, CCD.FDM_RIBLINE);
   // 千機大風車：石塔、銅齒輪、四片帆布葉（四格轉一圈的四分之一）
   defObj(O.FDM_MILL, 48, 88, 1, 4, (g, v, f) => {
     R(g, 'rgba(20,16,30,.25)', 8, 84, 34, 4);

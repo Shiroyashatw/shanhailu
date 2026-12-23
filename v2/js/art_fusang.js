@@ -229,13 +229,7 @@ function buildFusangSprites() {
     for (let i = 0; i < v; i++) { const x = 1 + i * 5; R(g, OUT, x, 6, 5, 13); R(g, '#e8d8a8', x + 1, 7, 3, 11); R(g, '#c8402a', x + 1, 6, 3, 2); R(g, '#2a2233', x + 2, 9, 1, 2); R(g, '#2a2233', x + 2, 12, 1, 2); }
   });
   // 施粥的大鍋（兩格寬）：鐵鍋架在土灶上，灶口有火，鍋口冒白氣
-  defObj(O.FSG_POT, 32, 26, 1, 2, (g, v, f) => {
-    shadow(g, 1, 24, 30);
-    R(g, OUT, 2, 14, 28, 11); R(g, '#8a6a4a', 3, 15, 26, 9); R(g, '#a8825a', 3, 15, 26, 2); R(g, '#1a1410', 12, 18, 8, 6); R(g, '#e8672e', 13, 20 + f, 6, 4 - f); R(g, '#f6b23c', 14, 21, 4, 2);
-    R(g, OUT, 1, 6, 30, 10); R(g, '#3a3632', 2, 7, 28, 8); R(g, '#5a5650', 2, 7, 28, 2); R(g, '#e8e0c8', 4, 7, 24, 2); R(g, '#d8ccaa', 6, 7, 10, 1);
-    R(g, OUT, 22, 0, 2, 9); R(g, WOOD[2], 22, 1, 1, 7);   // 大勺
-    for (let i = 0; i < 4; i++) R(g, 'rgba(240,240,244,.55)', 6 + i * 6 + (f ? 1 : 0), 2 - (i % 2) + f, 2, 3);
-  });
+  defObj(O.FSG_POT, 32, 26, 1, 4, CCD.FSG_POT);
   OBJSPR[O.FSG_POT].ox = 0;
   // 長桌（兩格寬）：一摞粗碗、一個大木桶
   defObj(O.FSG_LTABLE, 32, 16, 1, 1, (g) => {
@@ -256,14 +250,7 @@ function buildFusangSprites() {
     if (v) { sack(4, 9, 9, 8); return; } sack(0, 6, 8, 11); sack(7, 4, 9, 13); sack(3, 1, 7, 8); R(g, '#b8402a', 10, 8, 3, 3);
   });
   // 難民棚（兩格寬）：竹架子上鋪草、蓋破布，補丁什麼顏色都有
-  defObj(O.FSG_HUT, 32, 28, 3, 1, (g, v) => {
-    shadow(g, 1, 26, 30);
-    for (let y = 4; y < 26; y++) { const half = 4 + (y - 4) * .55; for (let x = 16 - half; x < 16 + half; x++) { const n = h2(x | 0, y, 3450 + v); R(g, x <= 16 - half + 1 || x >= 16 + half - 1 ? OUT : n > .7 ? '#c0aa6e' : n > .3 ? '#a8925a' : '#8a7444', x | 0, y, 1, 1); } }
-    const patch = [['#6a5a8a', 6, 14, 6, 5], ['#8a3a2a', 18, 10, 5, 6], ['#3a5a6a', 20, 18, 7, 4], ['#7a6a4a', 9, 20, 5, 4]];
-    for (let i = 0; i < 2 + v; i++) { const [c, x, y, w, h] = patch[(i + v) % 4]; R(g, OUT, x - 1, y - 1, w + 2, h + 2); R(g, c, x, y, w, h); R(g, shade(c, 1.2), x, y, w, 1); }
-    R(g, '#1a1410', 13, 18, 6, 8); R(g, OUT, 12, 17, 8, 1);
-    R(g, OUT, 15, 0, 2, 6); R(g, WOOD[2], 15, 1, 1, 4);
-  });
+  defObj(O.FSG_HUT, 32, 28, 3, 1, CCD.FSG_HUT);
   OBJSPR[O.FSG_HUT].ox = 0;
   // 晾衣繩：兩根竹竿一條繩，掛著破衣裳
   defObj(O.FSG_RAGS, 16, 24, 2, 2, (g, v, f) => {
@@ -273,24 +260,13 @@ function buildFusangSprites() {
     for (const [c, x, y, w, h] of cl) { const s = f ? 1 : 0; R(g, OUT, x - 1 + s, y, w + 2, h + 1); R(g, v ? shade(c, .9) : c, x + s, y, w, h); R(g, shade(c, .7), x + s, y + h - 2, w, 1); }
   });
   // 救苦隊的帳篷（兩格寬）：白布帳，簷邊縫五色布條，門簾上縫著萬神教的徽記
-  defObj(O.FSG_TENT, 32, 28, 1, 1, (g) => {
-    shadow(g, 1, 26, 30);
-    for (let y = 2; y < 26; y++) { const half = 2 + (y - 2) * .58; R(g, OUT, 16 - half - 1, y, half * 2 + 2, 1); R(g, y < 8 ? '#f0ece0' : '#e8e2d0', 16 - half, y, half, 1); R(g, '#c8c0aa', 16, y, half, 1); }
-    for (let i = 0; i < 10; i++) R(g, FSG_FIVE[i % 5], 3 + i * 2.6, 24, 2, 2);
-    R(g, '#2a2420', 13, 14, 6, 11); fsgEmbSmall(g, 12, 6);
-  });
+  defObj(O.FSG_TENT, 32, 28, 1, 4, CCD.FSG_TENT);
   OBJSPR[O.FSG_TENT].ox = 0;
   // 擔架、藥箱
   defObj(O.FSG_STRETCH, 16, 12, 1, 1, (g) => { for (const y of [2, 9]) { R(g, OUT, 0, y - 1, 16, 3); R(g, '#c8b880', 0, y, 16, 1); } R(g, OUT, 2, 3, 12, 6); R(g, '#d8ccaa', 3, 3, 10, 5); R(g, '#8a3a2a', 9, 5, 3, 2); });
   defObj(O.FSG_MEDBOX, 16, 16, 1, 1, (g) => { shadow(g, 1, 14, 14); R(g, OUT, 1, 3, 14, 12); R(g, WOOD[1], 2, 4, 12, 10); R(g, WOOD[2], 2, 4, 12, 2); R(g, OUT, 5, 1, 6, 3); R(g, '#e8e2d0', 6, 7, 4, 4); R(g, '#3a8a4a', 7, 8, 2, 2); });
   // 鐘樓（兩格寬）：四根木柱撐一個頂架，吊一口青銅鐘，柱上纏五色布
-  defObj(O.FSG_BELLT, 32, 52, 1, 1, (g) => {
-    shadow(g, 2, 50, 28);
-    for (const x of [3, 26]) { R(g, OUT, x, 6, 4, 45); R(g, WOOD[2], x + 1, 7, 2, 43); R(g, WOOD[3], x + 1, 7, 1, 43); for (let y = 14; y < 44; y += 9) R(g, FSG_FIVE[(y + x) % 5], x, y, 4, 2); }
-    R(g, OUT, 0, 2, 32, 6); R(g, WOOD[1], 1, 3, 30, 4); R(g, WOOD[2], 1, 3, 30, 1); R(g, OUT, 8, 0, 16, 3); R(g, WOOD[0], 9, 1, 14, 1);
-    R(g, OUT, 15, 7, 2, 6); R(g, OUT, 9, 12, 14, 18); R(g, '#4a6a5a', 10, 13, 12, 16); R(g, '#6a8a72', 10, 13, 4, 15); R(g, '#3a4e42', 19, 14, 3, 15); R(g, OUT, 8, 28, 16, 2); R(g, '#a8b890', 15, 18, 2, 2);
-    R(g, OUT, 2, 38, 28, 3); R(g, WOOD[1], 3, 39, 26, 1);
-  });
+  defObj(O.FSG_BELLT, 32, 52, 1, 4, CCD.FSG_BELLT);
   OBJSPR[O.FSG_BELLT].ox = 0;
   // 抄經桌：矮桌、硯台、筆、一張寫到一半的桑皮紙
   defObj(O.FSG_DESK, 16, 16, 1, 1, (g) => {
@@ -307,18 +283,10 @@ function buildFusangSprites() {
     R(g, OUT, 2, 0, 5, 3); R(g, '#5a8a3a', 3, 0, 3, 2);
   });
   // 門額（兩格寬、走得過去）：兩根柱子撐一塊米白的匾，匾上萬神教的徽記，兩頭垂五色布條
-  defObj(O.FSG_PLAQUE, 32, 48, 1, 2, (g, v, f) => {
-    for (const x of [1, 27]) { R(g, OUT, x, 10, 4, 38); R(g, WOOD[2], x + 1, 11, 2, 36); R(g, WOOD[3], x + 1, 11, 1, 36); }
-    R(g, OUT, 0, 0, 32, 4); R(g, WOOD[1], 1, 1, 30, 2); R(g, OUT, 6, 3, 20, 13); R(g, '#ece4cc', 7, 4, 18, 11); fsgEmbSmall(g, 8, 6); R(g, '#3a2a1a', 18, 6, 5, 2); R(g, '#3a2a1a', 18, 10, 5, 2);
-    for (let i = 0; i < 5; i++) strip(g, 3 + i * 6 + (i > 2 ? 2 : 0), 4, FSG_FIVE[i], 6 + (f && i % 2 ? 2 : 0) + (i % 3));
-  });
+  defObj(O.FSG_PLAQUE, 32, 48, 1, 4, CCD.FSG_PLAQUE);
   OBJSPR[O.FSG_PLAQUE].ox = 0;
   // 五色布條旗：竹竿上一面徽記旗，底下五條布在風裡飄
-  defObj(O.FSG_FLAG, 16, 40, 1, 2, (g, v, f) => {
-    shadow(g, 3, 38, 8); R(g, OUT, 2, 0, 2, 39); R(g, '#9aba6a', 2, 1, 1, 37);
-    R(g, OUT, 4, 1, 12, 11); R(g, '#ece4cc', 4, 2, 11, 9); fsgEmbSmall(g, 6, 3);
-    for (let i = 0; i < 5; i++) strip(g, 5 + i * 2 + (f && i % 2 ? 1 : 0), 12, FSG_FIVE[i], 9 + ((i + f) % 3) * 2);
-  });
+  defObj(O.FSG_FLAG, 16, 40, 1, 4, CCD.FSG_FLAG);
   // 桑樹：剪矮的桑，枝頭一蓬寬葉（冬天光枝）
   defObj(O.FSG_MULB, 16, 24, 2, 1, (g, v) => {
     shadow(g, 3, 22, 10); R(g, OUT, 6, 12, 4, 11); R(g, WOOD[1], 7, 12, 2, 10); R(g, WOOD[2], 7, 12, 1, 10);

@@ -147,13 +147,7 @@ function buildKunlunSprites() {
     R(g, OUT, 0, 26, 16, 3); R(g, '#8a8278', 1, 27, 14, 1);
   });
   // 枯樹：灰黑、裂皮，枝全朝東彎
-  defObj(O.KL_DEADTREE, 22, 34, 2, 1, (g, v) => {
-    if (v) { g.translate(22, 0); g.scale(-1, 1); }
-    R(g, 'rgba(20,10,10,.22)', 5, 32, 12, 2); const T = '#4a423c', D = '#2a2420', L = '#6a6058';
-    for (let y = 12; y < 33; y++) { const x = 9 + Math.round(Math.sin(y / 6) * 1.2); R(g, OUT, x - 1, y, 5, 1); R(g, T, x, y, 3, 1); R(g, L, x, y, 1, 1); R(g, D, x + 2, y, 1, 1); if (y % 5 === 0) R(g, D, x + 1, y, 1, 2); }
-    for (const [x0, y0, dx, n] of [[10, 14, 1, 9], [10, 18, 1, 7], [9, 12, 0, 8], [9, 20, -1, 5], [11, 11, 1, 6]]) for (let i = 0; i < n; i++) { const x = x0 + dx * i + (i > n / 2 ? 1 : 0), y = y0 - Math.round(i * (dx ? .6 : 1)); R(g, OUT, x, y - 1, 1, 3); R(g, i > n - 3 ? D : T, x, y, 1, 1); }
-    R(g, OUT, 6, 31, 9, 3); R(g, D, 7, 32, 7, 1);
-  });
+  defObj(O.KL_DEADTREE, 22, 34, 2, 1, CCD.KL_DEADTREE);
   // 擔架：兩根竹竿繃一塊帆布；有人的蓋著軍毯，頭上纏著繃帶
   defObj(O.KL_LITTER, 16, 16, 2, 1, (g, v) => {
     R(g, 'rgba(20,10,10,.2)', 1, 13, 14, 2);

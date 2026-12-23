@@ -119,11 +119,7 @@ function buildBsxSprites() {
     for (const x of [1, 9]) { man(g, x, 8, '#1e1e26', '#2a2a34', f); R(g, '#8a8a92', x + 5, 1, 1, 18); R(g, '#c8c8d0', x + 4, 0, 3, 2); }
     if (v) R(g, '#6a2a22', 4, 13, 2, 1);
   });
-  defObj(O.BSX_FLAG, 16, 44, 1, 2, (g, v, f) => {
-    sh(g, 2, 42, 8); R(g, OUT, 2, 1, 3, 42); R(g, '#3a2e24', 3, 2, 1, 40); R(g, '#c8a840', 2, 0, 3, 2);
-    for (let x = 0; x < 12; x++) { const dy = Math.round(Math.sin(x * .45 + f * 1.6) * 1.4); R(g, OUT, 4 + x, 3 + dy, 1, 18); R(g, x % 5 === 4 ? '#14141a' : '#24242c', 4 + x, 4 + dy, 1, 16); }
-    blob(g, 10, 12, 3.4, 2.6, 6061, ['#2a4a2a', '#3e6a3a', '#5a8a46', '#7aa85a']); for (let i = 0; i < 7; i++) R(g, '#c8a840', 6 + i, 10 + Math.round(Math.sin(i * .9) * 2) + 2, 1, 1);
-  });
+  defObj(O.BSX_FLAG, 16, 44, 1, 4, CCD.BSX_FLAG);
   defObj(O.BSX_DRUM, 16, 22, 1, 2, (g, v, f) => {
     sh(g, 1, 20, 14); for (const x of [1, 13]) R(g, '#5a3a24', x, 6, 2, 14);
     R(g, OUT, 2, 3 + f, 12, 13); R(g, '#8a2a22', 3, 4 + f, 10, 11); R(g, '#e8dcc0', 3, 4 + f, 10, 3); R(g, '#c8a840', 3, 9 + f, 10, 1);
@@ -131,20 +127,10 @@ function buildBsxSprites() {
   });
   defObj(O.BSX_STONE, 16, 14, 1, 1, (g) => { sh(g, 1, 12, 14); R(g, OUT, 2, 4, 12, 9); R(g, '#6a6a72', 3, 5, 10, 7); R(g, '#8a8a92', 3, 5, 10, 2); R(g, OUT, 5, 0, 6, 5); R(g, '#4a4a52', 6, 1, 4, 1); R(g, '#4a4a52', 6, 1, 1, 4); R(g, '#4a4a52', 9, 1, 1, 4); });
   // 長夜的大火：兩格寬，柴架成塔，火舌高；0 旺、1 快滅了
-  defObj(O.BSX_FIRE, 32, 36, 2, 3, (g, v, f) => {
-    sh(g, 2, 34, 28); for (let i = 0; i < 7; i++) { R(g, OUT, 4 + i * 3, 24 - (i % 2) * 2, 4, 10); R(g, i % 2 ? '#6a4a32' : '#7a5a3a', 5 + i * 3, 25 - (i % 2) * 2, 2, 8); }
-    R(g, '#3a2418', 5, 31, 22, 3);
-    const H = v ? 8 : 22, cols = ['#e8672e', '#f6b23c', '#fff1b0'];
-    for (let x = 6; x < 26; x++) { const h = Math.max(2, Math.round(H * (1 - Math.abs(x - 16) / 11) + Math.sin(x * 1.3 + f * 2.1) * 3)); for (let j = 0; j < h; j++) { const t = j / h; R(g, t < .45 ? cols[0] : t < .8 ? cols[1] : cols[2], x, 28 - j, 1, 1); } }
-    if (!v) for (let i = 0; i < 4; i++) R(g, '#ffe08a', 8 + i * 5 + f, 4 + ((i * 7 + f * 3) % 8), 1, 1);
-  });
+  defObj(O.BSX_FIRE, 32, 36, 2, 4, CCD.BSX_FIRE);
   defObj(O.BSX_LOG, 16, 10, 2, 1, (g, v) => { sh(g, 0, 8, 16); R(g, OUT, 0, 2, 16, 7); R(g, v ? '#6a4a32' : '#7a5a3a', 1, 3, 14, 5); R(g, '#9a7a5a', 1, 3, 14, 1); R(g, '#c8a878', 1, 3, 3, 5); R(g, '#8a6a4a', 2, 4, 1, 3); R(g, '#f2f6f9', 5, 2, 8, 1); });
   // 冰燈陣：一圈冰燈，中間空著（0）；1 多一盞你的
-  defObj(O.BSX_LAMPS, 32, 24, 2, 2, (g, v, f) => {
-    const lamp = (x, y, on) => { R(g, OUT, x - 1, y - 1, 6, 7); R(g, '#a8d0e0', x, y, 4, 5); R(g, on ? (f ? '#ffffff' : '#e8f6fc') : '#5a7a8a', x + 1, y + 1, 2, 3); R(g, 'rgba(200,240,255,.35)', x - 1, y - 3, 6, 3); };
-    for (let i = 0; i < 8; i++) { const a = i / 8 * 6.283, x = 14 + Math.round(Math.cos(a) * 11), y = 11 + Math.round(Math.sin(a) * 7); lamp(x, y, 1); }
-    if (v) lamp(14, 10, 1);
-  });
+  defObj(O.BSX_LAMPS, 32, 24, 2, 4, CCD.BSX_LAMPS);
   // 冰釣會的秤：木架吊大秤，秤盤上一尾魚
   defObj(O.BSX_SCALE, 16, 30, 1, 2, (g, v, f) => {
     sh(g, 1, 28, 14); R(g, OUT, 1, 2, 3, 27); R(g, OUT, 12, 2, 3, 27); R(g, '#7a5a3a', 2, 3, 1, 25); R(g, '#7a5a3a', 13, 3, 1, 25); R(g, OUT, 1, 1, 14, 3); R(g, '#8a6a4a', 2, 2, 12, 1);

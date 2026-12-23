@@ -131,33 +131,13 @@ function buildMountSprites() {
   const shadow = (g, x, y, w) => { R(g, 'rgba(20,16,30,.2)', x + 1, y, w - 2, 1); R(g, 'rgba(20,16,30,.26)', x, y + 1, w, 1); };
   const wood = ['#3e2a1a', '#5a3c24', '#7a5434', '#9a6e44'], straw = ['#8a7040', '#a68c54', '#c8a858', '#e0c878'];
   // 馬廄（寬三格、高兩格，底下那排是佔的格）：稻草地、後面一道矮板牆與食槽、一圈草簷的邊（中間空著，不畫屋頂）、四根柱子、一匹馬在嚼草、一堆草料
-  defObj(O.MT_STABLE, 48, 32, 1, 2, (g, v, f) => {
-    shadow(g, 1, 29, 46);
-    R(g, straw[0], 2, 5, 44, 25); for (let i = 0; i < 70; i++) R(g, i % 3 ? straw[1] : '#6e5a34', 3 + ((i * 13) % 41), 6 + ((i * 7) % 23), 2, 1);   // 地上的稻草
-    R(g, OUT, 2, 4, 44, 6); R(g, wood[1], 3, 5, 42, 4); R(g, wood[2], 3, 5, 42, 1); for (let x = 9; x < 44; x += 7) R(g, wood[0], x, 5, 1, 4);   // 後面的矮板牆
-    R(g, OUT, 3, 9, 7, 5); R(g, wood[0], 4, 10, 5, 3); R(g, straw[2], 4, 10, 5, 1);   // 食槽
-    const [hc, hg] = mkc(24, 21); mtSide(hg, f, 0, MT_C, f ? 's1' : 's0'); g.drawImage(hc, 5, 4);   // 一匹馬，頭伸到食槽
-    R(g, OUT, 31, 14, 13, 12); R(g, straw[2], 32, 15, 11, 10); R(g, straw[3], 32, 15, 11, 2); for (let x = 33; x < 43; x += 2) R(g, straw[0], x, 18 + (x % 3), 1, 4);   // 草料堆
-    // 草簷的邊：一圈 3 像素寬的草，中間空著
-    const eave = (x, y, w, h) => { R(g, OUT, x, y, w, h); R(g, straw[2], x + 1, y + 1, w - 2, h - 2); for (let i = x + 2; i < x + w - 1; i += 3) R(g, straw[0], i, y + 1, 1, h - 2); R(g, straw[3], x + 1, y + 1, w - 2, 1); };
-    eave(0, 0, 48, 4); eave(0, 0, 4, 26); eave(44, 0, 4, 26); eave(0, 24, 48, 3);
-    R(g, straw[1], 4, 3, 40, 1);
-    for (const x of [1, 44]) { R(g, OUT, x, 26, 3, 5); R(g, wood[2], x + 1, 21, 1, 9); R(g, wood[3], x + 1, 21, 1, 2); }   // 前面兩根柱子（後面兩根藏在草簷角下）
-    for (const x of [1, 44]) R(g, wood[1], x + 1, 1, 1, 2);
-  });
+  defObj(O.MT_STABLE, 48, 32, 1, 4, CCD.MT_STABLE);
   OBJSPR[O.MT_STABLE].ox = 0; OBJSPR[O.MT_STABLE].oy = -16;
   // 驛旗：石座上一根高竿，土黃底的旗、墨寫的「驛」，兩格飄動
   const YI = ['###.####', '#.#.#..#', '###.####', '#.#..##.', '###.####', '#....#..', '####.###', '..#..#..', '##...#..'];
-  defObj(O.MT_FLAG, 18, 48, 1, 2, (g, v, f) => {
-    shadow(g, 1, 45, 10);
-    R(g, OUT, 1, 41, 9, 6); R(g, '#6a6c74', 2, 42, 7, 4); R(g, '#8a8c96', 2, 42, 7, 1);   // 石座
-    R(g, OUT, 4, 2, 3, 41); R(g, wood[2], 5, 3, 1, 39); R(g, '#c9a040', 4, 0, 3, 3);   // 竿、竿頭
-    for (let y = 3; y < 17; y++) { const w = 11 - (f ? (y > 11 ? 1 : 0) : (y < 6 ? 1 : 0)), dx = f && y > 9 ? 1 : 0; R(g, OUT, 7 + dx, y, w + 1, 1); R(g, y < 5 ? '#e0bc68' : MT_C.cloth, 7 + dx, y, w, 1); }
-    R(g, MT_C.cloth2, 7, 16, 11 - f, 1);
-    YI.forEach((r, j) => { for (let i = 0; i < r.length; i++) if (r[i] === '#') R(g, '#1e1814', 9 + i + (f && j > 6 ? 1 : 0), 5 + j, 1, 1); });
-  });
+  defObj(O.MT_FLAG, 18, 48, 1, 4, CCD.MT_FLAG);
   OBJSPR[O.MT_FLAG].ox = -1;
-  if (SEASON === 3) for (const id of [O.MT_STABLE, O.MT_FLAG]) for (const fs of OBJSPR[id].v) for (const c of fs) snowCap(c, id);
+  if (SEASON === 3) for (const id of [O.MT_STABLE]) for (const fs of OBJSPR[id].v) for (const c of fs) snowCap(c, id);
 }
 { const br0 = buildRoadSprites; buildRoadSprites = function () { br0(); buildMountSprites(); }; }
 for (const [id, c] of [[O.MT_HORSE, '#b8683e'], [O.MT_STABLE, '#c8a858'], [O.MT_FLAG, '#ffd040']]) ODEF[id].mini = c;

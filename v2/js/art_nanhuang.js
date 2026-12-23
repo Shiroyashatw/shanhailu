@@ -133,19 +133,7 @@ function nhSkull(g, x, y, c) { PX(g, NH_SKULL, { o: OUT, w: c || NHB.bone, W: NH
 function buildNanhuangSprites() {
   const shadow = (g, x, y, w) => { R(g, 'rgba(30,20,20,.3)', x + 1, y, w - 2, 1); R(g, 'rgba(30,20,20,.36)', x, y + 1, w, 1); };
   // 金羽殘柱：一根斷掉的巨羽插在地上，羽軸金、羽枝暗金，斷口發亮；v0 高、v1 斷得矮、v2 歪的
-  defObj(O.NH_PILLAR, 16, 40, 3, 2, (g, v, f) => {
-    const top = [4, 16, 9][v], lean = v === 2 ? 1 : 0;
-    shadow(g, 3, 38, 10);
-    for (let y = top; y < 39; y++) {
-      const x = 7 + (lean ? Math.round((39 - y) / 9) : 0), w = 1 + Math.round(3 * Math.min(1, (y - top) / 14));
-      R(g, OUT, x - w - 1, y, w * 2 + 3, 1); R(g, y % 3 ? '#9a7024' : '#866020', x - w, y, w, 1); R(g, '#c89a3a', x + 1, y, w, 1); R(g, NHB.gold, x, y, 1, 1);
-      if (y % 4 === 0 && y > top + 3) { R(g, '#b88a2a', x - w - 1, y + 1, 1, 1); R(g, '#d8aa40', x + w + 1, y + 1, 1, 1); }
-    }
-    const tx = 7 + (lean ? Math.round((39 - top) / 9) : 0);
-    R(g, OUT, tx - 2, top - 1, 5, 2); R(g, f ? NHB.gold3 : '#ffe080', tx - 1, top - 1, 3, 1);   // 斷口
-    if (f) R(g, 'rgba(255,230,140,.7)', tx, top - 3, 1, 1);
-    for (const [x, y] of [[3, 36], [11, 37]]) R(g, NHB.gold2, x, y, 2, 1);   // 掉在腳邊的羽枝
-  });
+  defObj(O.NH_PILLAR, 16, 40, 3, 4, CCD.NH_PILLAR);
   // 神骨堆：寬兩格，幾截巨大的骨頭疊在一起，帶一層淡金
   defObj(O.NH_GODBONE, 32, 26, 1, 4, CCD.NH_GODBONE);
   // 石碑：灰白的石頭，刻著字；碑頂一隻金雞的浮雕

@@ -180,18 +180,7 @@ function buildZhaoyaoSprites() {
     R(g, OUT, 2, 15, 12, 1); for (let i = 0; i < 3; i++) R(g, '#c8a070', 4 + i * 3, 16, 2, 3);
   });
   // 桂樹：圓圓一蓬濃綠，夏天點點綠，秋天開滿金黃的小花；三種
-  defObj(O.ZY_GUI, 32, 40, 3, 1, (g, v) => {
-    shadow(g, 6, 37, 20);
-    R(g, OUT, 14, 24, 5, 14); R(g, '#6a4a2a', 15, 24, 3, 13); R(g, '#4a321e', 17, 26, 1, 10);
-    const C = [['#16401e', '#1e5226', '#286630', '#3a7a3e'], ['#184420', '#22582a', '#2e6c34', '#428244'], ['#1a3e22', '#24522c', '#30663a', '#468048']][v];
-    for (let y = 2; y < 30; y++) for (let x = 2; x < 30; x++) {
-      const dx = (x - 16) / (12 + v), dy = (y - 15) / 12, dd = Math.sqrt(dx * dx + dy * dy) + (h2(x >> 1, y >> 1, 3875 + v) - .5) * .25;
-      if (dd > 1) continue; const lit = (x - 16) + (y - 15) < -4;
-      R(g, dd > .9 ? OUT : C[lit ? 3 : dd > .7 ? 0 : h2(x, y, 3876) < .5 ? 1 : 2], x, y, 1, 1);
-    }
-    const n = SEASON === 2 ? 34 : SEASON === 3 ? 0 : 6;
-    for (let i = 0; i < n; i++) { const x = 6 + (h2(i, v, 3877) * 20 | 0), y = 5 + (h2(i, v, 3878) * 20 | 0); if (Math.hypot(x - 16, y - 15) < 11) { R(g, ZY_GOLD[1], x, y, 2, 1); R(g, ZY_GOLD[2], x, y, 1, 1); } }
-  });
+  defObj(O.ZY_GUI, 32, 40, 3, 1, CCD.ZY_GUI);
   // 迷穀樹：細長的黑紋樹幹，葉子暗，枝頭的花發著白光（四照）
   defObj(O.ZY_MIGUT, 16, 34, 3, 2, (g, v, f) => {
     shadow(g, 3, 32, 10);
@@ -212,15 +201,7 @@ function buildZhaoyaoSprites() {
   // 望海石：山頂一塊斜立的大白石，刻著三個字
   defObj(O.ZY_SEASTONE, 32, 40, 1, 1, CCD.ZY_SEASTONE);
   // 攤子：0 魚攤（藍布棚、竹籃裡的魚）、1 鬼市的攤（黑布、一盞小油燈、蓋著的貨）
-  defObj(O.ZY_STALL, 32, 26, 2, 2, (g, v, f) => {
-    shadow(g, 1, 23, 30);
-    R(g, OUT, 1, 12, 30, 12); R(g, v ? '#2a2733' : '#9a7a50', 2, 13, 28, 10); R(g, v ? '#3a3448' : '#b48c5a', 2, 13, 28, 2);
-    R(g, OUT, 0, 2, 32, 8); for (let x = 1; x < 31; x++) R(g, v ? (x % 4 < 2 ? '#1e1a26' : '#2e2838') : (x % 4 < 2 ? '#3a6a9a' : '#f4f0e4'), x, 3, 1, 6);
-    R(g, OUT, 2, 9, 2, 5); R(g, OUT, 28, 9, 2, 5);
-    if (!v) { for (let i = 0; i < 3; i++) { const x = 5 + i * 8; R(g, OUT, x, 15, 6, 5); R(g, '#c8b070', x + 1, 16, 4, 3); R(g, i === 1 ? '#e87a5a' : '#8ab8c8', x + 1, 15, 4, 1); R(g, '#e8e8f0', x + 2, 16, 2, 1); } }
-    else { R(g, OUT, 4, 15, 10, 6); R(g, '#4a3a2a', 5, 16, 8, 4); R(g, '#3a7a5a', 6, 17, 3, 2); R(g, OUT, 17, 16, 9, 5); R(g, '#5a4a6a', 18, 17, 7, 3);
-      R(g, OUT, 27, 12, 3, 4); R(g, f ? '#ffd27a' : '#f0a040', 28, 12 - f, 1, 2); }
-  });
+  defObj(O.ZY_STALL, 32, 26, 2, 4, CCD.ZY_STALL);
   OBJSPR[O.ZY_STALL].ox = 0;
   // 貨箱：一排釘死的木箱（私銅道），有的箱縫滲著銅鏽
   defObj(O.ZY_CRATE, 16, 22, 3, 1, (g, v) => {
@@ -231,14 +212,7 @@ function buildZhaoyaoSprites() {
     if (v === 2) { R(g, '#4a9a7a', 5, 20, 3, 1); R(g, '#6ac0a0', 6, 19, 1, 1); }
   });
   // 旗：0 天星（深藍底、金星）、1 朱雀（朱紅底、黑鳥）；風往西吹
-  defObj(O.ZY_FLAG, 16, 42, 2, 2, (g, v, f) => {
-    shadow(g, 5, 40, 6);
-    R(g, OUT, 7, 2, 2, 39); R(g, '#8a6a44', 7, 3, 1, 37); R(g, ZY_GOLD[1], 6, 1, 4, 2);
-    const bg = v ? '#c8402e' : '#2f4a7a';
-    for (let x = 0; x < 7; x++) { const y0 = 4 + ((x + f) % 3 === 0 ? 1 : 0); R(g, OUT, x, y0 - 1, 1, 14); R(g, bg, x, y0, 1, 12); }
-    if (!v) { R(g, '#f2d040', 2, 9, 3, 1); R(g, '#f2d040', 3, 8, 1, 3); R(g, '#f2d040', 1, 9, 1, 1); R(g, '#f2d040', 5, 9, 1, 1); }
-    else { R(g, '#1e1a26', 2, 8, 3, 2); R(g, '#1e1a26', 1, 10, 2, 1); R(g, '#f2a040', 4, 8, 1, 1); }
-  });
+  defObj(O.ZY_FLAG, 16, 42, 2, 4, CCD.ZY_FLAG);
   // 燈籠桿：竹竿、一盞紅燈籠（夜裡亮）
   defObj(O.ZY_LAMP, 16, 34, 1, 2, (g, v, f) => {
     shadow(g, 5, 32, 6);
@@ -254,12 +228,7 @@ function buildZhaoyaoSprites() {
   // 繫船樁
   defObj(O.ZY_POST, 16, 18, 1, 1, (g) => { shadow(g, 4, 16, 8); R(g, OUT, 5, 4, 6, 13); R(g, '#6a4a2a', 6, 5, 4, 11); R(g, '#8a6a40', 6, 5, 1, 11); R(g, '#c8b070', 5, 8, 6, 2); R(g, '#a89050', 5, 10, 6, 1); });
   // 吊貨架：三根木頭、滑輪、吊著一個網兜
-  defObj(O.ZY_CRANE, 32, 44, 1, 2, (g, v, f) => {
-    shadow(g, 4, 41, 24);
-    R(g, OUT, 5, 8, 3, 34); R(g, ZY_WD[2], 6, 9, 1, 32); R(g, OUT, 24, 8, 3, 34); R(g, ZY_WD[2], 25, 9, 1, 32); R(g, OUT, 4, 6, 24, 4); R(g, ZY_WD[3], 5, 7, 22, 2);
-    R(g, OUT, 14, 9, 5, 5); R(g, '#8a8a7e', 15, 10, 3, 3); R(g, '#c8b070', 16, 14, 1, 12 + f);
-    R(g, OUT, 12, 26 + f, 9, 8); for (let y = 0; y < 6; y++) for (let x = 0; x < 7; x++) if ((x + y) % 2 === 0) R(g, '#c8b070', 13 + x, 27 + f + y, 1, 1); R(g, ZY_WD[2], 14, 28 + f, 4, 3);
-  });
+  defObj(O.ZY_CRANE, 32, 44, 1, 4, CCD.ZY_CRANE);
   OBJSPR[O.ZY_CRANE].ox = -8;
   // 驛站馬棚：茅草的長棚（不畫頂：看得到槽與一匹馬）
   defObj(O.ZY_STABLE, 48, 30, 1, 4, CCD.ZY_STABLE);

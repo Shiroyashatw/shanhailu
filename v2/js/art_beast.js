@@ -66,18 +66,7 @@ function buildBeastSprites() {
     for (const [x, y] of [[2, 12], [6, 14], [10, 12], [13, 14]]) { R(g, '#3e3028', x, y, 2, 1); R(g, '#3e3028', x, y - 1, 1, 1); R(g, '#3e3028', x + 1, y - 1, 1, 1); }
   });
   // 破棚：兩根歪柱子撐一片破草蓆，底下草墊、酒罐；寬兩格（右邊那格放 O.WIDE）
-  defObj(O.SHED, 32, 28, 1, 1, (g) => {
-    shadow(g, 1, 25, 30);
-    R(g, '#4a3a28', 3, 20, 24, 5); R(g, '#6a5a3a', 4, 21, 22, 3); for (let x = 5; x < 26; x += 3) R(g, '#7e6c48', x, 21, 1, 3);   // 草墊
-    R(g, OUT, 20, 18, 4, 6); R(g, '#7a8a8a', 21, 19, 2, 4); R(g, '#a8b4b4', 21, 19, 1, 1);   // 酒罐
-    for (const [x, t] of [[2, 6], [27, 2]]) { R(g, OUT, x, t, 3, 25 - t); R(g, '#7d5231', x + 1, t + 1, 1, 23 - t); }   // 柱子（左高右低）
-    for (let x = 0; x < 32; x++) {   // 斜的草蓆頂，破了幾個洞、邊上垂著草
-      const y0 = 3 + Math.round(x * .18), hole = (x > 9 && x < 12) || (x > 20 && x < 22);
-      for (let y = y0; y < y0 + 5; y++) { if (hole && y > y0 + 1) continue; R(g, y === y0 ? '#c9b78a' : (x + y) % 3 ? '#a8966a' : '#8a7a52', x, y, 1, 1); }
-      R(g, OUT, x, y0 - 1, 1, 1); if (h2(x, 1, 87) > .55) R(g, '#8a7a52', x, y0 + 5, 1, 1 + (h2(x, 2, 87) * 3 | 0));
-    }
-    R(g, '#5a3a3a', 6, 9, 5, 8); R(g, '#7a4a44', 6, 9, 2, 8); R(g, '#5a3a3a', 7, 17, 2, 2);   // 掛著的破布
-  });
+  defObj(O.SHED, 32, 28, 1, 1, CCD.SHED);
   OBJSPR[O.SHED].ox = 0;
   if (SEASON === 3) for (const id of [O.TRACK, O.SHED]) for (const fs of OBJSPR[id].v) for (const c of fs) snowCap(c, id);
 }

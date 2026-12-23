@@ -126,23 +126,9 @@ function buildDanhuSprites() {
   });
   OBJSPR[O.DH_WGATE].ox = 0; OBJSPR[O.DH_WGATE].oy = -48;
   // 掛雪的雲杉：三層深綠的枝，每層頂上壓著雪
-  defObj(O.DH_SPRUCE, 22, 36, 2, 1, (g, v) => {
-    sh(g, 4, 33, 14); R(g, OUT, 9, 28, 4, 7); R(g, '#4a3626', 10, 28, 2, 6);
-    const L = v ? ['#1f3a30', '#2a4a3c', '#355a48'] : ['#1c3328', '#264235', '#30523f'];
-    for (const [y, w] of [[19, 20], [11, 15], [4, 9]]) {
-      const x0 = 11 - w / 2;
-      for (let j = 0; j < 10; j++) { const ww = Math.round(w * (j + 2) / 11); R(g, OUT, 11 - ww / 2 - 1, y + j, ww + 2, 1); R(g, j < 3 ? L[2] : j < 6 ? L[1] : L[0], 11 - ww / 2, y + j, ww, 1); }
-      for (let i = 0; i < w; i += 2) { const sx = Math.round(x0 + i), sy = y + 1 + Math.round(Math.abs(i - w / 2) * .7); R(g, '#f2f6f9', sx, sy, 2, 2); R(g, '#d4dee7', sx, sy + 2, 2, 1); }
-    }
-    R(g, '#ffffff', 10, 3, 2, 2);
-  });
+  defObj(O.DH_SPRUCE, 22, 36, 2, 1, CCD.DH_SPRUCE);
   // 禿樹：灰黑的枝椏，枝上一層冰殼與雪
-  defObj(O.DH_BARE, 22, 32, 2, 1, (g, v) => {
-    if (v) { g.translate(22, 0); g.scale(-1, 1); }
-    sh(g, 5, 30, 12); const T = '#4a4650', D = '#2e2c34';
-    for (let y = 12; y < 31; y++) { const x = 10 + Math.round(Math.sin(y / 6)); R(g, OUT, x - 1, y, 4, 1); R(g, T, x, y, 2, 1); R(g, D, x + 1, y, 1, 1); }
-    for (const [x0, y0, dx, n] of [[10, 14, -1, 7], [11, 12, 1, 8], [11, 18, 1, 5], [10, 21, -1, 5], [11, 9, 0, 6]]) for (let i = 0; i < n; i++) { const x = x0 + dx * i, y = y0 - Math.round(i * (dx ? .8 : 1)); R(g, OUT, x, y - 1, 1, 3); R(g, T, x, y, 1, 1); if (i % 2 === 0) R(g, '#eef4f8', x, y - 1, 1, 1); }
-  });
+  defObj(O.DH_BARE, 22, 32, 2, 1, CCD.DH_BARE);
   // 黑石：三種形狀，頂上一頂雪帽
   defObj(O.DH_BROCK, 16, 16, 3, 1, (g, v) => {
     sh(g, 1, 13, 14); const s = [[8, 9, 6.5, 4.5], [8, 10, 7, 3.6], [7.5, 8.5, 5, 5.2]][v];
@@ -216,13 +202,7 @@ function buildDanhuSprites() {
     R(g, '#b8322a', 9, 3, 2, 2); R(g, '#d8433b', 11, 3 + f, 3, 1); R(g, '#b8322a', 12, 4 + f, 2, 1);
   });
   // 埋了一半的車：兩格寬，車板斜著露出雪面，一個輪子
-  defObj(O.DH_CART, 32, 20, 1, 1, (g) => {
-    R(g, 'rgba(60,80,110,.2)', 1, 17, 30, 3);
-    R(g, OUT, 3, 6, 24, 7); R(g, '#6a5440', 4, 7, 22, 5); for (let x = 7; x < 26; x += 5) R(g, '#4a3a2a', x, 7, 1, 5);
-    R(g, OUT, 24, 3, 2, 6); R(g, '#7a6248', 24, 4, 1, 4);
-    blob(g, 20, 12, 5, 5, 987, [OUT, '#4a3a2a', '#6a5440', '#7a6248']); blob(g, 20, 12, 2, 2, 988, [OUT, '#2a2018', '#3a2e22', '#4a3a2a']);
-    blob(g, 16, 15, 15, 4.2, 989, ['#c8d4de', '#dfe8ef', '#eef3f7', '#fafcfd']);
-  });
+  defObj(O.DH_CART, 32, 20, 1, 1, CCD.DH_CART);
   OBJSPR[O.DH_CART].ox = 0;
   // 醃缸：0 敞口，鹽水結著薄冰；1 蓋著木蓋、壓著石頭
   defObj(O.DH_VAT, 16, 20, 2, 1, (g, v) => {

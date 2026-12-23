@@ -432,13 +432,7 @@ function buildObjSprites() {
     R(g, moss[0], 4 + v, 3, 5, 1); R(g, moss[1], 5 + v, 2, 3, 1); R(g, moss[0], 9, 3, 2, 1); R(g, moss[1], 4 + v, 4, 1, 1);
   });
   defObj(O.FENCE, 16, 14, 1, 1, (g) => { R(g, '#8a5c34', 0, 4, 16, 2); R(g, '#8a5c34', 0, 9, 16, 2); R(g, '#6b4424', 0, 6, 16, 1); R(g, '#6b4424', 0, 11, 16, 1); for (const x of [2, 11]) { R(g, '#a87446', x, 1, 3, 13); R(g, '#6b4424', x + 2, 1, 1, 13); R(g, '#c18d5e', x, 1, 2, 1); } });
-  defObj(O.FOUNTAIN, 32, 38, 1, 2, (g, v, f) => {
-    R(g, 'rgba(20,16,30,.22)', 1, 34, 30, 3);
-    for (let y = 0; y < 26; y++) for (let x = 0; x < 32; x++) { const dx = (x + .5 - 16) / 15.5, dy = (y + .5 - 13) / 12.5, d = dx * dx + dy * dy; if (d > 1) continue; g.fillStyle = d > .72 ? (dy > .2 ? '#8a8896' : '#b5b3c0') : (h2(x + f * 3, y, 9) > .88 ? '#a9dcf5' : '#4f97cf'); g.fillRect(x, 9 + y, 1, 1); }
-    for (let x = 1; x < 31; x++) { const dx = (x + .5 - 16) / 15.5, yy = 9 + 13 + Math.sqrt(Math.max(0, 1 - dx * dx)) * 12.5; R(g, '#6f6d7c', x, yy | 0, 1, 3); }
-    R(g, '#8a8896', 13, 14, 6, 10); R(g, '#b5b3c0', 13, 14, 2, 10); R(g, '#b5b3c0', 11, 10, 10, 4); R(g, '#d3d1dc', 11, 10, 10, 1); R(g, '#8a8896', 14, 4, 4, 6);
-    R(g, '#a9dcf5', 15, f ? 1 : 2, 2, 3); R(g, '#d8f1ff', 12 - f, 5, 2, 1); R(g, '#d8f1ff', 18 + f, 5, 2, 1); R(g, '#a9dcf5', 10, 7 + f, 1, 2); R(g, '#a9dcf5', 21, 7 + f, 1, 2);
-  });
+  defObj(O.FOUNTAIN, 32, 38, 1, 4, CCD.FOUNTAIN);
   OBJSPR[O.FOUNTAIN].ox = 0; OBJSPR[O.FOUNTAIN].oy = -6;
   defObj(O.WELL, 16, 24, 1, 4, CCD.WELL);
   defObj(O.STALL, 16, 28, 2, 1, (g, v) => {

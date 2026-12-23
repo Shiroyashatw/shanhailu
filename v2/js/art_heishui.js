@@ -15,7 +15,7 @@ Object.assign(O, { HS2_POST: 2500, HS2_SAMPAN: 2501, HS2_FERRY: 2502, HS2_MAST: 
   d(O.HS2_FSTALL, '魚攤', 1, 0, '', '#8aa0a0');
   d(O.HS2_HSTALL, '藥攤', 1, 0, '', '#7a8a50');
   d(O.HS2_YSTALL, '異國貨攤', 1, 0, '', '#b8a0c8');
-  d(O.HS2_HULK, '鬼市的船艙', 1, 0, '', '#3a4a3a');
+  d(O.HS2_HULK, '鬼市的船艙', 1, 2.2, '', '#3a4a3a');
   d(O.HS2_GLAMP, '沒點的燈籠', 1, 0, '燈籠是綠紙糊的，裡頭的燭芯只剩一點火星。鬼市的規矩：燈不點亮。', '#4a6a4a');
   d(O.HS2_LAMP, '油燈', 1, 3, '竹竿上掛一盞油燈，燈罩燻得發黃。', '#e8c060');
   d(O.HS2_WRECK, '擱淺的舊船', 1, 0, '', '#6a5a48');
@@ -80,54 +80,18 @@ function buildHeishuiSprites() {
   defObj(O.HS2_FERRY, 48, 28, 2, 4, CCD.HS2_FERRY);
   OBJSPR[O.HS2_FERRY].ox = 0;
   // 泊著的大船：船頭一角＋一根高桅，桅上捲著帆；兩種
-  defObj(O.HS2_MAST, 32, 64, 2, 1, (g, v) => {
-    const y0 = 44;
-    for (let x = 1; x < 31; x++) { const top = y0 + Math.abs(x - 16) * .25 | 0; R(g, OUT, x, top - 1, 1, 64 - top); R(g, hull[2], x, top, 1, 62 - top); R(g, hull[3], x, top, 1, 1); R(g, hull[1], x, top + 3, 1, 1); }
-    for (let x = 4; x < 28; x += 5) R(g, hull[0], x, y0 + 6, 1, 12);
-    const mx = v ? 12 : 18; R(g, OUT, mx - 1, 0, 4, y0 + 4); R(g, wood[2], mx, 1, 2, y0 + 2); R(g, wood[3], mx, 1, 1, y0 + 2);
-    for (let i = 0; i < 3; i++) { const y = 8 + i * 9; R(g, OUT, mx - 9, y, 20, 4); R(g, v ? '#8a7e66' : '#a89a7a', mx - 8, y + 1, 18, 2); R(g, '#c8bca0', mx - 8, y + 1, 18, 1); }   // 捲起來的帆
-    for (let y = 2; y < y0; y += 2) R(g, 'rgba(180,170,140,.35)', mx + 3 + (y >> 3), y, 1, 1);   // 繩
-    R(g, v ? '#2a2a30' : '#7fb6f0', mx + 2, 2, 6, 3);   // 桅頂的小旗
-  });
+  defObj(O.HS2_MAST, 32, 64, 2, 4, CCD.HS2_MAST);
   // 魚攤（寬兩格）：木盆裡黑亮的魚，一盆蚌，秤；棚是灰藍的油布
-  defObj(O.HS2_FSTALL, 32, 30, 1, 1, (g) => {
-    shadow(g, 1, 28, 30);
-    for (const x of [2, 28]) { R(g, OUT, x, 4, 3, 24); R(g, wood[1], x + 1, 5, 1, 22); }
-    R(g, OUT, 0, 2, 32, 4); R(g, '#4a5a64', 1, 3, 30, 2); R(g, '#6a7a84', 1, 3, 30, 1);
-    R(g, OUT, 1, 16, 30, 8); R(g, wood[2], 2, 17, 28, 5); R(g, wood[3], 2, 17, 28, 1);
-    for (const [x, c] of [[4, '#1e2a2a'], [13, '#2a3430']]) { R(g, OUT, x, 12, 9, 6); R(g, '#3a3028', x + 1, 13, 7, 4); for (let i = 0; i < 3; i++) { R(g, c, x + 1 + i * 2, 13 + (i % 2), 4, 2); R(g, '#8ab0a8', x + 2 + i * 2, 13 + (i % 2), 1, 1); } }
-    R(g, OUT, 23, 13, 6, 4); for (let i = 0; i < 3; i++) R(g, '#2a2a34', 24 + i * 2 - (i > 1 ? 1 : 0), 14, 2, 2);   // 一盆黑蚌
-    R(g, '#c8a060', 26, 7, 1, 6); R(g, OUT, 24, 12, 5, 1);   // 秤
-  });
+  defObj(O.HS2_FSTALL, 32, 30, 1, 4, CCD.HS2_FSTALL);
   OBJSPR[O.HS2_FSTALL].ox = 0;
   // 藥攤（寬兩格）：一張矮桌鋪著布，一排小瓷瓶、曬乾的海藻
-  defObj(O.HS2_HSTALL, 32, 24, 1, 1, (g) => {
-    shadow(g, 1, 22, 30);
-    R(g, OUT, 1, 10, 30, 10); R(g, '#5a6a4a', 2, 11, 28, 7); R(g, '#7a8a5a', 2, 11, 28, 1);
-    for (let i = 0; i < 6; i++) { const x = 4 + i * 4; R(g, OUT, x, 6, 3, 6); R(g, i % 2 ? '#d8d0c0' : '#6a8aa0', x + 1, 7, 1, 4); R(g, '#2a2420', x + 1, 5, 1, 1); }
-    for (let i = 0; i < 5; i++) R(g, '#2a4a30', 6 + i * 5, 14, 3, 2);
-    R(g, OUT, 2, 19, 2, 4); R(g, OUT, 28, 19, 2, 4);
-  });
+  defObj(O.HS2_HSTALL, 32, 24, 1, 4, CCD.HS2_HSTALL);
   OBJSPR[O.HS2_HSTALL].ox = 0;
   // 異國貨攤（寬兩格）：v0 羽民（掛著一排白羽）、v1 結胸國（一罐罐藥膏）、v2 貫胸國（一捆長竿）
-  defObj(O.HS2_YSTALL, 32, 30, 3, 1, (g, v) => {
-    shadow(g, 1, 28, 30);
-    const cl = ['#d8d4e8', '#c8a878', '#8a6a9a'][v];
-    R(g, OUT, 1, 16, 30, 9); R(g, cl, 2, 17, 28, 6); R(g, shade(cl, 1.15), 2, 17, 28, 1); R(g, shade(cl, .7), 2, 22, 28, 1);
-    if (v === 0) { R(g, OUT, 2, 2, 28, 2); R(g, wood[2], 3, 2, 26, 1); for (let i = 0; i < 7; i++) { const x = 4 + i * 4; R(g, OUT, x - 1, 4, 3, 10); R(g, '#f4f2fa', x, 4, 1, 9); R(g, '#c8c4dc', x + 1, 6, 1, 6); } }
-    else if (v === 1) for (let i = 0; i < 5; i++) { const x = 3 + i * 6; R(g, OUT, x, 9, 5, 8); R(g, '#a85a3a', x + 1, 10, 3, 6); R(g, '#d8c8a0', x + 1, 9, 3, 2); }
-    else { for (let i = 0; i < 5; i++) { R(g, OUT, 3, 4 + i * 2, 27, 2); R(g, i % 2 ? '#b89a5a' : '#d0b26a', 4, 4 + i * 2, 25, 1); } R(g, '#6a3a2a', 10, 3, 2, 12); R(g, '#6a3a2a', 22, 3, 2, 12); }
-  });
+  defObj(O.HS2_YSTALL, 32, 30, 3, 1, CCD.HS2_YSTALL);
   OBJSPR[O.HS2_YSTALL].ox = 0;
   // 鬼市的船艙（寬兩格）：一條舊船的船艙掀開了頂，艙裡塞滿貨；艙口掛一張黑布
-  defObj(O.HS2_HULK, 32, 30, 2, 1, (g, v) => {
-    shadow(g, 0, 28, 32);
-    for (let x = 0; x < 32; x++) { const top = 8 + (Math.abs(x - 16) > 12 ? Math.abs(x - 16) - 12 : 0); R(g, OUT, x, top, 1, 29 - top); R(g, hull[1], x, top + 1, 1, 26 - top); R(g, hull[2], x, top + 1, 1, 1); }
-    R(g, '#141810', 3, 11, 26, 14);
-    const goods = v ? [['#6a5a3a', 4, 14, 6, 5], ['#c8c0a8', 11, 16, 4, 4], ['#3a4a5a', 16, 13, 6, 6], ['#8a2a22', 23, 15, 4, 5]] : [['#a88a5a', 4, 13, 7, 6], ['#4a5a3a', 12, 15, 5, 5], ['#d8c890', 18, 14, 3, 6], ['#5a3a5a', 22, 13, 5, 7]];
-    for (const [c, x, y, w, h] of goods) { R(g, OUT, x - 1, y - 1, w + 2, h + 2); R(g, c, x, y, w, h); R(g, shade(c, 1.2), x, y, w, 1); }
-    R(g, OUT, 2, 6, 28, 3); R(g, '#1a1a1e', 3, 7, 26, 1);   // 掀開的艙頂
-  });
+  defObj(O.HS2_HULK, 32, 30, 2, 4, CCD.HS2_HULK);
   OBJSPR[O.HS2_HULK].ox = 0;
   // 沒點的燈籠：竹竿上一盞綠紙燈籠
   defObj(O.HS2_GLAMP, 16, 36, 1, 1, (g) => {
@@ -140,14 +104,7 @@ function buildHeishuiSprites() {
     R(g, OUT, 10, 8, 6, 8); R(g, '#e8c060', 11, 9, 4, 6); R(g, '#fff0b0', 12, 10, 2, 3 + f); R(g, '#a8783a', 11, 14, 4, 1);
   });
   // 擱淺的舊船（寬兩格）：船身斜躺在泥裡，破了個大洞，肋骨露出來；v1 翻過的（艙板掀開）
-  defObj(O.HS2_WRECK, 32, 28, 2, 1, (g, v) => {
-    R(g, 'rgba(8,10,8,.3)', 1, 24, 30, 3);
-    for (let x = 1; x < 31; x++) { const top = 6 + Math.round(Math.abs(x - 14) * .35), bot = 25 - Math.round(Math.max(0, x - 22) * .5); R(g, OUT, x, top - 1, 1, bot - top + 2); R(g, '#4e4234', x, top, 1, bot - top); R(g, '#6a5a46', x, top, 1, 1); R(g, '#3a3028', x, bot - 1, 1, 1); }
-    R(g, '#12100c', 9, 11, 12, 9);   // 破洞
-    for (let x = 10; x < 21; x += 3) { R(g, '#d8d0b8', x, 10, 1, 11); R(g, '#a89e88', x, 19, 1, 2); }   // 船肋
-    for (let i = 0; i < 6; i++) R(g, '#5a7a4a', 2 + (h2(i, 2, 2510) * 26 | 0), 20 + (h2(i, 3, 2510) * 4 | 0), 2, 1);   // 青苔
-    if (v) { R(g, '#6a5a46', 22, 4, 7, 2); R(g, OUT, 22, 3, 7, 1); R(g, 'rgba(200,200,180,.5)', 10, 12, 10, 1); }
-  });
+  defObj(O.HS2_WRECK, 32, 28, 2, 1, CCD.HS2_WRECK);
   OBJSPR[O.HS2_WRECK].ox = 0;
   // 沒有招牌的大門（寬兩格）：黑漆的兩扇門，銅環，門楣上是空的
   defObj(O.HS2_GATE, 32, 36, 1, 1, CCD.HS2_GATE);
@@ -168,13 +125,7 @@ function buildHeishuiSprites() {
   defObj(O.HS2_SKIFF, 32, 16, 1, 1, (g) => { skiff(g, 32, 16, 0, ['#1e1a16', '#2e2620', '#3e3228', '#5a4a3a']); R(g, 'rgba(0,0,0,.3)', 4, 5, 24, 6); });
   OBJSPR[O.HS2_SKIFF].ox = 0;
   // 泊位旗：v0 黑水（黑底、一道白水紋）、v1 天星（藍底、一顆金星）；兩格動畫
-  defObj(O.HS2_FLAG, 16, 40, 2, 2, (g, v, f) => {
-    shadow(g, 3, 38, 6);
-    R(g, OUT, 3, 2, 3, 37); R(g, wood[2], 4, 3, 1, 35);
-    for (let y = 4; y < 16; y++) { const sw = Math.round(Math.sin(y / 3 + f * 2) * .8); R(g, OUT, 6 + sw, y, 10, 1); R(g, v ? '#3a5a9a' : '#18181c', 6 + sw, y, 9, 1); }
-    if (v) { R(g, '#f2d040', 10, 8, 3, 3); R(g, '#f2d040', 11, 7, 1, 5); R(g, '#f2d040', 9, 9, 5, 1); }
-    else for (let x = 7; x < 15; x++) R(g, '#e8e8e0', x, 10 + Math.round(Math.sin(x) * 1), 1, 1);
-  });
+  defObj(O.HS2_FLAG, 16, 40, 2, 4, CCD.HS2_FLAG);
   // 貨堆：麻包、木箱、捆好的竹筒
   defObj(O.HS2_CARGO, 16, 22, 2, 1, (g, v) => {
     shadow(g, 0, 20, 16);

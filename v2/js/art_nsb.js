@@ -85,15 +85,7 @@ function buildNsbSprites() {
   const sh = (g, x, y, w) => { R(g, 'rgba(20,16,30,.22)', x + 1, y, w - 2, 1); R(g, 'rgba(20,16,30,.28)', x, y + 1, w, 1); };
   const lant = (g, x, y, c, lit) => { if (lit) R(g, 'rgba(255,200,100,.25)', x - 2, y - 1, 9, 10); R(g, OUT, x, y, 5, 7); R(g, c, x + 1, y + 1, 3, 5); R(g, '#ffe08a', x + 2, y + 2, 1, 3); R(g, '#1a1214', x + 1, y, 3, 1); R(g, '#e0b040', x + 2, y + 7, 1, 2); };
   // 擱淺的沉船：歪在沙上的船殼，船肚破了個口（入口）；v 0 退潮露出、1 漲潮泡在水裡
-  defObj(O.NSB_WRECK, 32, 26, 2, 1, (g, v) => {
-    sh(g, 2, 23, 28);
-    R(g, OUT, 1, 8, 30, 15); for (let x = 2; x < 30; x++) { const y0 = 9 + Math.round(Math.abs(x - 16) / 5); R(g, x % 5 ? '#6a5038' : '#4a3828', x, y0, 1, 22 - y0); }
-    for (let y = 11; y < 22; y += 3) R(g, '#3a2a1c', 2, y, 28, 1);
-    R(g, OUT, 4, 2, 3, 9); R(g, '#5a4430', 5, 3, 1, 8); R(g, '#c8c0a8', 7, 3, 6, 5); R(g, '#a8a088', 7, 7, 6, 1);   // 斷桅、破帆
-    R(g, '#0a0806', 13, 13, 7, 8); R(g, '#1a1410', 14, 14, 5, 6); R(g, '#8a6a44', 12, 12, 9, 1);   // 破口
-    for (const [x, y] of [[4, 19], [8, 20], [24, 18], [27, 20], [22, 21]]) { R(g, '#c8d0c4', x, y, 2, 2); R(g, '#5a6a60', x, y + 1, 1, 1); }
-    if (v) { R(g, 'rgba(40,90,140,.75)', 0, 16, 32, 10); for (let x = 0; x < 32; x += 4) R(g, '#d8ecf4', x + 1, 16, 2, 1); }
-  });
+  defObj(O.NSB_WRECK, 32, 26, 2, 4, CCD.NSB_WRECK);
   OBJSPR[O.NSB_WRECK].ox = -8;
   // 潮牌：木樁上一塊刻度板，浮標的指針；v 0 退 1 漲 2 滿
   defObj(O.NSB_TIDEP, 16, 26, 3, 1, (g, v) => {
@@ -165,13 +157,7 @@ function buildNsbSprites() {
   });
   OBJSPR[O.NSB_SKYT].ox = 0;
   // 祭海台：紅布長案，三牲（豬頭、雞、魚）、香
-  defObj(O.NSB_ALTAR, 32, 26, 1, 2, (g, v, f) => {
-    R(g, 'rgba(40,10,10,.25)', 1, 23, 30, 3); R(g, OUT, 0, 11, 32, 10); R(g, '#c83a2a', 1, 12, 30, 8); R(g, '#e0b040', 1, 18, 30, 1);
-    R(g, OUT, 3, 5, 9, 7); R(g, '#e8a8a0', 4, 6, 7, 5); R(g, '#1a1214', 6, 7, 1, 1); R(g, '#c87870', 9, 9, 2, 1);
-    R(g, OUT, 13, 6, 7, 6); R(g, '#f0e0b0', 14, 7, 5, 4); R(g, '#c83a2a', 18, 5, 2, 2);
-    R(g, OUT, 21, 8, 9, 4); R(g, '#a8c0c8', 22, 9, 7, 2); R(g, '#a8c0c8', 29, 8, 1, 4);
-    for (let i = 0; i < 3; i++) { R(g, '#8a3a2a', 14 + i * 2, 0, 1, 6); R(g, '#ffd070', 14 + i * 2, f + i % 2, 1, 1); }
-  });
+  defObj(O.NSB_ALTAR, 32, 26, 1, 4, CCD.NSB_ALTAR);
   OBJSPR[O.NSB_ALTAR].ox = 0;
   // 大鼓
   defObj(O.NSB_DRUM, 16, 26, 1, 2, (g, v, f) => {
@@ -179,12 +165,7 @@ function buildNsbSprites() {
     R(g, OUT, 1, 2 + f, 14, 13); R(g, '#a8302a', 2, 3 + f, 12, 11); R(g, '#e8d8b0', 4, 5 + f, 8, 7); for (const [x, y] of [[2, 3], [13, 3], [2, 13], [13, 13]]) R(g, '#e0b040', x, y + f, 1, 1);
   });
   // 開洋旗：竹竿上白帆布、一串彩旗
-  defObj(O.NSB_FLAGS, 16, 44, 1, 2, (g, v, f) => {
-    sh(g, 1, 41, 8); R(g, OUT, 1, 1, 3, 42); R(g, '#c8a870', 2, 2, 1, 40);
-    for (let x = 0; x < 11; x++) { const dy = Math.round(Math.sin(x * .5 + f * 1.6)); R(g, OUT, 3 + x, 3 + dy, 1, 15); R(g, '#f2eee2', 3 + x, 4 + dy, 1, 13); }
-    R(g, '#c8402e', 6, 7, 5, 1); R(g, '#3a6a9a', 6, 10, 5, 1); R(g, '#c8402e', 6, 13, 5, 1);
-    const C = ['#c8402e', '#f2d040', '#3a6a9a', '#5a9a4a']; for (let i = 0; i < 6; i++) R(g, C[i % 4], 4 + i * 2, 20 + (i % 2) + f, 2, 3);
-  });
+  defObj(O.NSB_FLAGS, 16, 44, 1, 4, CCD.NSB_FLAGS);
   // 龍舟：長船，龍頭、鼓手、一排槳（三格寬）；v 0 紅、1 青、2 黃
   defObj(O.NSB_DBOAT, 48, 20, 3, 2, (g, v, f) => {
     const c = ['#c8402e', '#3a8a6a', '#e0a030'][v];
@@ -204,11 +185,7 @@ function buildNsbSprites() {
   // 繩梯（望海石的近路）
   defObj(O.NSB_ROPE, 16, 30, 1, 1, (g) => { for (const x of [4, 11]) { R(g, OUT, x, 0, 2, 29); R(g, '#c8a870', x, 0, 1, 28); } for (let y = 2; y < 28; y += 4) R(g, '#a88a58', 5, y, 6, 1); R(g, '#6a6a70', 2, 0, 12, 2); });
   // 拍賣台：藍布桌、一面天星的牌、小木槌
-  defObj(O.NSB_AUCT, 32, 30, 1, 1, (g) => {
-    R(g, 'rgba(20,20,40,.25)', 1, 27, 30, 3); R(g, OUT, 0, 14, 32, 10); R(g, '#2f4a7a', 1, 15, 30, 8); R(g, '#f2d040', 1, 15, 30, 1); for (const x of [2, 28]) { R(g, OUT, x, 23, 3, 6); R(g, '#3a2a1c', x + 1, 23, 1, 5); }
-    R(g, OUT, 11, 1, 10, 12); R(g, '#2f4a7a', 12, 2, 8, 10); R(g, '#f2d040', 15, 5, 2, 2); R(g, '#f2d040', 14, 6, 4, 1); R(g, '#f2d040', 15, 4, 2, 4);
-    R(g, '#8a6a44', 24, 11, 5, 2); R(g, '#5a4430', 26, 13, 1, 2);
-  });
+  defObj(O.NSB_AUCT, 32, 30, 1, 1, CCD.NSB_AUCT);
   OBJSPR[O.NSB_AUCT].ox = 0;
   // 遠洋大船：五格長，三根桅、白帆（v 0 一般、1 掛黃旗）
   defObj(O.NSB_BIGSHIP, 80, 48, 2, 4, CCD.NSB_BIGSHIP);

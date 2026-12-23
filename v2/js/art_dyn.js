@@ -48,22 +48,7 @@ function buildDynSprites() {
   // 營火：camp.js 的營火圖（換季會重畫，所以用取值的方式指過去）；光在 dyn.js 加進 LIGHTS
   Object.defineProperty(OBJSPR, O.DFIRE, { configurable: true, get: () => OBJSPR[O.CAMPFIRE] });
   // 騾車：兩格寬，篷車＋貨箱，車轅朝左
-  const cartBody = (g, ox, tilt) => {
-    shadow(g, ox + 2, 17, 28);
-    R(g, OUT, ox + 4, 8, 24, 8); R(g, WOOD[2], ox + 5, 9, 22, 6); R(g, WOOD[3], ox + 5, 9, 22, 1); R(g, WOOD[1], ox + 5, 13, 22, 2);
-    for (let x = 9; x < 27; x += 6) R(g, WOOD[1], ox + x, 9, 1, 5);
-    R(g, OUT, ox, 12, 5, 2); R(g, WOOD[2], ox, 12, 5, 1);   // 車轅
-    for (const wx of [8, 22]) { R(g, OUT, ox + wx - 1, 13 + tilt, 6, 6); R(g, '#4a3a2a', ox + wx, 14 + tilt, 4, 4); R(g, '#8a6a44', ox + wx + 1, 15 + tilt, 2, 2); }
-  };
-  defObj(O.DCART, 32, 20, 2, 1, (g, v) => {
-    cartBody(g, 0, 0);
-    if (!v) {   // 篷布拱頂
-      for (let x = 6; x < 27; x++) { const y0 = 1 + Math.round(Math.abs(x - 16) * .2); R(g, OUT, x, y0 - 1, 1, 1); R(g, x < 14 ? '#d4c49a' : '#b0a07a', x, y0, 1, 8 - y0); }
-      R(g, OUT, 5, 2, 1, 7); R(g, OUT, 27, 2, 1, 7); for (let x = 10; x < 26; x += 5) R(g, '#8a7a5a', x, 2, 1, 6);
-    } else {   // 貨箱疊在車上
-      for (const [x, y, w, h, c] of [[7, 3, 7, 6, '#9a7044'], [15, 1, 8, 8, '#8a6038'], [23, 4, 4, 5, '#a07848']]) { R(g, OUT, x - 1, y - 1, w + 2, h + 1); R(g, c, x, y, w, h); R(g, shade(c, 1.25), x, y, w, 1); R(g, shade(c, .7), x + w - 1, y, 1, h); R(g, shade(c, .8), x, y + (h >> 1), w, 1); }
-    }
-  });
+  defObj(O.DCART, 32, 20, 2, 1, CCD.DCART);
   OBJSPR[O.DCART].ox = 0;
   // 布幡：竹竿挑著直幅布，上頭三個墨點代字
   defObj(O.DBANNER, 16, 28, 2, 2, (g, v, f) => {
@@ -137,17 +122,7 @@ function buildDynSprites() {
     R(g, OUT, 2, 1, 12, 5); R(g, WOOD[1], 3, 2, 10, 3); R(g, WOOD[2], 3, 2, 10, 1); R(g, '#1a1416', 3, 4, 4, 1);   // 掀開靠在後面的蓋板（燒了一角）
   });
   // 野壇：三層疊石的壇（比一格大），頂上香爐插著香，壇面鋪紅布、四角垂紅布條，風吹兩格；兩邊插竹竿掛紅布條
-  defObj(O.DALTAR, 28, 30, 1, 2, (g, v, f) => {
-    shadow(g, 3, 27, 22);
-    const stone = (x, y, w, h) => { R(g, OUT, x - 1, y - 1, w + 2, h + 2); R(g, '#7c7985', x, y, w, h); R(g, '#a5a4b0', x, y, w, 1); R(g, '#5f5c69', x, y + h - 1, w, 1); for (let i = x + 3; i < x + w - 1; i += 5) R(g, '#6c6975', i, y + 1, 1, h - 2); };
-    stone(4, 20, 20, 7); stone(6, 14, 16, 6); stone(9, 9, 10, 5);
-    R(g, '#b02e26', 8, 14, 12, 2); R(g, '#d0463a', 8, 14, 12, 1);   // 壇面的紅布
-    for (const [x, y, l] of [[8, 16, 4], [19, 16, 4], [5, 20, 3], [22, 20, 3]]) for (let i = 0; i < l; i++) R(g, i % 2 ? '#c4392e' : '#a82a24', x + (f && i > 1 ? (x < 14 ? -1 : 1) : 0), y + i, 1, 1);
-    R(g, OUT, 11, 5, 6, 5); R(g, '#6a5a3a', 12, 6, 4, 3); R(g, '#9a8a5a', 12, 6, 2, 1);   // 香爐
-    for (const x of [12, 14, 15]) { R(g, '#c8a060', x, 1, 1, 5); R(g, '#ff9a3a', x, 1, 1, 1); }
-    R(g, 'rgba(220,220,230,.55)', 13 + f, 0, 1, 1);
-    for (const x of [1, 26]) { R(g, OUT, x - 1, 4, 3, 23); R(g, '#8a7a4a', x, 5, 1, 21); for (let i = 0; i < 6; i++) R(g, i % 2 ? '#c4392e' : '#a82a24', x + (x < 14 ? 1 : -1) * (1 + (f && i > 2 ? 1 : 0)), 5 + i, 1, 1); }
-  });
+  defObj(O.DALTAR, 28, 30, 1, 4, CCD.DALTAR);
   // 翻倒的鏢車：兩格寬。車身側翻、車板朝外，一個輪子翹在半空（兩格轉動），另一個脫了軸倒在地上；
   // 鏢箱摔開、箱蓋翻在後面，銀錠、銅錢、一匹紅綢散了一地；鏢旗連桿折斷
   defObj(O.DESCORT, 32, 22, 1, 2, (g, v, f) => {

@@ -166,28 +166,9 @@ function buildZhangzeSprites() {
     else { R(g, '#8a9a4a', x1 - 1, y1, 1, 1); R(g, '#8a9a4a', x1 + 2, y1 - 1, 1, 1); R(g, '#8a9a4a', x1 + 1, y1 + 1, 1, 1); R(g, OUT, x2 - 1, y2 - 1, 4, 3); R(g, '#6a7a3a', x2, y2, 2, 1); R(g, '#b8c87a', x2, y2, 1, 1); }
   });
   // 掛苔的枯樹：扭曲的灰黑樹幹，枝上垂著灰綠的苔
-  defObj(O.ZZ_DEADTREE, 22, 34, 2, 1, (g, v) => {
-    if (v) { g.translate(22, 0); g.scale(-1, 1); }
-    shadow(g, 4, 32, 14); const T = '#4a4438', D = '#2e2a24', L = '#6a6252', M = ['#5a6a3a', '#7a8a4e', '#4a5a30'];
-    for (let y = 10; y < 33; y++) { const x = 9 + Math.round(Math.sin(y / 5) * 1.5); R(g, OUT, x - 1, y, 5, 1); R(g, T, x, y, 3, 1); R(g, L, x, y, 1, 1); R(g, D, x + 2, y, 1, 1); }
-    for (const [x0, y0, dx, n] of [[10, 12, -1, 8], [11, 10, 1, 9], [10, 16, 1, 6], [9, 19, -1, 5], [11, 8, 0, 6]]) for (let i = 0; i < n; i++) { const x = x0 + dx * i, y = y0 - Math.round(i * (dx ? .7 : 1)); R(g, OUT, x, y - 1, 1, 3); R(g, i > n - 3 ? D : T, x, y, 1, 1); }
-    for (const [x, y, h] of [[3, 8, 7], [5, 7, 5], [17, 4, 8], [19, 5, 5], [14, 13, 6], [6, 17, 4], [11, 3, 5]]) { R(g, OUT, x - 1, y, 3, h + 1); R(g, M[(x + y) % 3], x, y, 1, h); R(g, M[1], x, y, 1, 1); }
-    R(g, OUT, 6, 31, 9, 3); R(g, D, 7, 32, 7, 1);
-  });
+  defObj(O.ZZ_DEADTREE, 22, 34, 2, 1, CCD.ZZ_DEADTREE);
   // 巨蟾骨架：寬三格；大頭骨朝東，一排肋骨，四條腿骨攤開，泥裡半埋
-  defObj(O.ZZ_TOADBONE, 48, 30, 1, 1, (g) => {
-    R(g, 'rgba(10,14,8,.3)', 2, 26, 44, 3);
-    blob(g, 24, 25, 22, 4.5, 657, ['#1a2416', '#22301e', '#2a3a24', '#324430']);
-    const B = '#e6dcc0', b = '#b8ae92';
-    const bone = (x0, y0, x1, y1) => { const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)); for (let i = 0; i <= n; i++) { const x = Math.round(x0 + (x1 - x0) * i / n), y = Math.round(y0 + (y1 - y0) * i / n); R(g, OUT, x - 1, y - 1, 3, 3); } for (let i = 0; i <= n; i++) { const x = Math.round(x0 + (x1 - x0) * i / n), y = Math.round(y0 + (y1 - y0) * i / n); R(g, B, x, y, 1, 1); R(g, b, x, y + 1, 1, 1); } };
-    bone(10, 18, 2, 26); bone(2, 26, 1, 28); bone(12, 22, 6, 28);   // 後腿
-    bone(30, 20, 36, 27); bone(28, 22, 26, 28);   // 前腿
-    for (let x = 8; x <= 28; x += 2) bone(x, 12 + Math.round(Math.abs(x - 18) * .25), x, 22 - Math.round(Math.abs(x - 18) * .15));   // 肋骨
-    bone(6, 14, 30, 14);   // 脊骨
-    blob(g, 38, 14, 10, 7, 658, [OUT, b, B, '#f4ecd4']);   // 頭骨：又扁又寬
-    for (const x of [34, 41]) { R(g, OUT, x - 1, 10, 5, 4); R(g, '#0c1610', x, 11, 3, 2); }
-    R(g, OUT, 30, 18, 18, 2); R(g, b, 31, 18, 16, 1); for (let x = 32; x < 46; x += 3) R(g, '#3a3428', x, 18, 1, 1);
-  });
+  defObj(O.ZZ_TOADBONE, 48, 30, 1, 1, CCD.ZZ_TOADBONE);
   OBJSPR[O.ZZ_TOADBONE].ox = 0;
   // 歪倒的墓碑：四種（往左歪、往右歪、斷成半截、一塊木牌）
   defObj(O.ZZ_TOMB, 16, 22, 4, 1, (g, v) => {

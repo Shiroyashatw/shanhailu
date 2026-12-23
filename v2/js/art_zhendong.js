@@ -141,13 +141,7 @@ function buildZhendongSprites() {
     for (let i = 0; i < 9; i++) { const a = i * .8, x = 10 + Math.round(Math.cos(a) * (3 - i * .25)), y = 9 + Math.round(Math.sin(a) * (3 - i * .25)) + Math.round(Math.sin(x * .5 + f * 1.6) * 1.2); R(g, i < 2 ? '#d8b040' : '#5ab88a', x, y, 1, 1); }
   });
   // 柳：枝條垂下來；冬天只剩細枝
-  defObj(O.ZD_WILLOW, 28, 40, 2, 2, (g, v, f) => {
-    R(g, 'rgba(20,40,40,.22)', 5, 36, 18, 4);
-    R(g, OUT, 12, 18, 5, 21); R(g, '#5a4430', 13, 19, 3, 20); R(g, '#7a5e40', 13, 19, 1, 20); R(g, OUT, 9, 14, 3, 6); R(g, OUT, 17, 13, 3, 6);
-    blob(g, 14, 12, 11, 9, 3924 + v, SEASON === 3 ? ['rgba(0,0,0,0)', '#6a5a44', '#5a4a3a', '#7a6a50'] : [OUT, leaf[0], leaf[1], leaf[2]], SEASON !== 3);
-    for (let i = 0; i < 9; i++) { const x = 4 + i * 2.6 + v, len = 10 + (h2(i, v, 3925) * 14 | 0), sw = f ? (i % 2 ? 1 : 0) : 0;
-      for (let y = 0; y < len; y++) R(g, SEASON === 3 ? '#6a5a44' : y % 3 ? leaf[1] : leaf[3], Math.round(x + sw * (y / len)), 14 + y, 1, 1); }
-  });
+  defObj(O.ZD_WILLOW, 28, 40, 2, 4, CCD.ZD_WILLOW);
   OBJSPR[O.ZD_WILLOW].oy = -24;
   // 水車：大木輪、竹筒；兩格交替轉
   defObj(O.ZD_WHEEL, 32, 34, 1, 4, CCD.ZD_WHEEL);
@@ -224,11 +218,7 @@ function buildZhendongSprites() {
   });
   OBJSPR[O.ZD_BOAT].ox = 0;
   // 施粥桌：兩格寬的長桌、一口大鍋、一摞碗
-  defObj(O.ZD_DOLE, 32, 22, 1, 2, (g, v, f) => {
-    R(g, 'rgba(20,40,40,.2)', 1, 19, 30, 3); R(g, OUT, 1, 9, 30, 8); R(g, '#8a6a48', 2, 10, 28, 6); R(g, '#a8845a', 2, 10, 28, 1); for (const x of [2, 27]) R(g, OUT, x, 17, 2, 4);
-    blob(g, 9, 8, 6, 4, 3928, [OUT, '#3a3a40', '#4a4a52', '#5a5a64']); R(g, '#e8e0c8', 5, 6, 8, 2); R(g, 'rgba(240,240,240,.5)', 7 + f, 0, 2, 5);
-    for (let i = 0; i < 3; i++) { R(g, OUT, 19, 7 - i * 2, 7, 2); R(g, '#e8e0d0', 20, 7 - i * 2, 5, 1); }
-  });
+  defObj(O.ZD_DOLE, 32, 22, 1, 4, CCD.ZD_DOLE);
   OBJSPR[O.ZD_DOLE].ox = 0;
   // 東山茶樹（採集點）：一叢矮茶，枝頭一點嫩芽；採過只剩老葉
   defObj(O.GN_ZDTEA, 16, 18, 2, 1, (g, v) => {

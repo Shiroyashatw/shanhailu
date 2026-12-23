@@ -9,7 +9,7 @@ Object.assign(O, { GC_WALL: 3720, GC_EXIT: 3721, GC_HOLE: 3722, GC_JARTREE: 3723
   const d = (id, n, b, l, t, mini, s) => { ODEF[id] = { n, b: !!b, s: !!s, l: l || 0, t: t || '' }; if (mini) ODEF[id].mini = mini; };
   d(O.GC_WALL, '洞壁', 1, 0, '', '#1e1020', 1);
   d(O.GC_EXIT, '洞口', 1, 0, '', '#e8c45a');
-  d(O.GC_HOLE, '骨架下的洞', 1, 0, '', '#d8c050');
+  d(O.GC_HOLE, '骨架下的洞', 1, 2, '', '#d8c050');
   d(O.GC_JARTREE, '掛罐的枯樹', 1, 0, '枯樹上綁滿了小陶罐，罐口用油紙封著。走近了，罐子裡沙沙地響。', '#5a2e5e');
   d(O.GC_CURTAIN, '簾子', 1, 0, '', '#8a5a8e');
   d(O.GC_POOLB, '母池', 1, 2, '一池墨綠的水，水面一層油光，底下有東西慢慢地翻身。', '#1e3a2a');
@@ -66,12 +66,7 @@ function buildGcSprites() {
   });
   OBJSPR[O.GC_EXIT].ox = 0;
   // 骨架下的洞（毒沼上）：一圈黃白的肋骨圍著一個黑洞，洞口一圈膿黃的黏液，插著一面暗紫的小幡
-  defObj(O.GC_HOLE, 32, 30, 1, 2, (g, v, f) => {
-    for (let y = 8; y < 30; y++) for (let x = 0; x < 32; x++) { const d = ((x - 16) / 14) ** 2 + ((y - 20) / 9) ** 2; if (d < 1) R(g, d < .45 ? '#0a060a' : d < .7 ? '#24121e' : d < .85 ? YE : OUT, x, y, 1, 1); }
-    for (const [x, h] of [[3, 14], [8, 18], [13, 20], [19, 20], [24, 18], [29, 14]]) { R(g, OUT, x - 1, 22 - h, 3, h); R(g, '#e0d8b8', x, 23 - h, 1, h - 2); }
-    R(g, YE, 12, 25 + f, 2, 2); R(g, YE, 20, 24 - f, 1, 3);
-    R(g, OUT, 27, 0, 2, 16); R(g, '#7a6a4a', 27, 1, 1, 14); R(g, OUT, 28, 1, 4, 8); R(g, PU, 29, 2, 3, 6); R(g, YE, 30, 4, 1, 2);
-  });
+  defObj(O.GC_HOLE, 32, 30, 1, 4, CCD.GC_HOLE);
   OBJSPR[O.GC_HOLE].ox = 0;
   // 掛罐的枯樹：彎的枯枝上吊著七八個小陶罐，罐子兩格輕輕晃
   defObj(O.GC_JARTREE, 16, 32, 2, 2, (g, v, f) => {

@@ -9,7 +9,7 @@ Object.assign(O, { QQ3_WALL: 3740, QQ3_EXIT: 3741, QQ3_MOUTH: 3742, QQ3_THRONE: 
   const d = (id, n, b, l, t, mini, s) => { ODEF[id] = { n, b: !!b, s: !!s, l: l || 0, t: t || '' }; if (mini) ODEF[id].mini = mini; };
   d(O.QQ3_WALL, '岩壁', 1, 0, '', '#1a1410', 1);
   d(O.QQ3_EXIT, '洞口', 1, 0, '', '#e8c45a');
-  d(O.QQ3_MOUTH, '窮奇洞', 1, 0, '', '#e0a030');
+  d(O.QQ3_MOUTH, '窮奇洞', 1, 2.6, '', '#e0a030');
   d(O.QQ3_THRONE, '虎皮椅', 1, 0, '一張大木椅，鋪著整張虎皮，虎頭垂在扶手上。', '#e0a030');
   d(O.QQ3_MURAL, '窮奇大畫', 1, 0, '', '#c8783a');
   d(O.QQ3_TORCH, '火把', 1, 3, '插在岩縫裡的火把，油煙把洞頂燻得漆黑。', '#f6b23c');
@@ -59,20 +59,10 @@ function buildQq3Sprites() {
   });
   OBJSPR[O.QQ3_EXIT].ox = 0;
   // 洞口（外面看）：寬兩格；黃褐岩壁上一個黑洞，洞頂橫一根木樑掛著獸骨，旁邊插一支火把
-  defObj(O.QQ3_MOUTH, 32, 34, 1, 2, (g, v, f) => {
-    R(g, OUT, 0, 6, 32, 28); for (let y = 7; y < 34; y++) for (let x = 1; x < 31; x++) R(g, QQ3C.face[(h2(x >> 2, y >> 2, 2350) * 4) | 0], x, y, 1, 1);
-    for (let y = 12; y < 34; y++) { const w = Math.round(Math.sqrt(Math.max(0, 1 - ((y - 34) / 22) ** 2)) * 10); R(g, '#0c0a08', 16 - w, y, w * 2, 1); }
-    R(g, OUT, 3, 10, 26, 4); R(g, WD, 4, 11, 24, 2); R(g, WD2, 4, 11, 24, 1);
-    for (const x of [9, 16, 22]) { R(g, '#5a4030', x, 13, 1, 3); R(g, '#e0d8c0', x - 1, 16, 3, 3); R(g, TK, x, 17, 1, 1); }
-    R(g, OUT, 27, 14, 3, 18); R(g, '#5a4030', 28, 15, 1, 16); flame(g, 27, 15, f, 0);
-  });
+  defObj(O.QQ3_MOUTH, 32, 34, 1, 4, CCD.QQ3_MOUTH);
   OBJSPR[O.QQ3_MOUTH].ox = 0;
   // 虎皮椅：寬兩格；大木椅鋪整張虎皮，虎頭垂在扶手上
-  defObj(O.QQ3_THRONE, 32, 30, 1, 1, (g) => {
-    sh(g, 3, 28, 26); R(g, OUT, 4, 0, 24, 28); R(g, WD, 5, 1, 22, 26); R(g, WD2, 5, 1, 22, 1);
-    for (let y = 4; y < 26; y++) for (let x = 7; x < 25; x++) R(g, ((x + Math.round(Math.sin(y / 3) * 2)) % 5 < 2) ? TK : TY, x, y, 1, 1);
-    R(g, OUT, 1, 14, 9, 9); R(g, TY, 2, 15, 7, 7); R(g, TK, 3, 16, 1, 1); R(g, TK, 7, 16, 1, 1); R(g, '#f0ece0', 3, 20, 1, 2); R(g, '#f0ece0', 7, 20, 1, 2); R(g, TK, 4, 18, 3, 1);
-  });
+  defObj(O.QQ3_THRONE, 32, 30, 1, 1, CCD.QQ3_THRONE);
   OBJSPR[O.QQ3_THRONE].ox = 0;
   // 窮奇大畫：寬三格，掛在岩壁上；一頭生翅的猛虎，張口撲人
   defObj(O.QQ3_MURAL, 48, 32, 1, 1, (g) => {

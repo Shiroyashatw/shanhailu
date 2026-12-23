@@ -150,11 +150,7 @@ function buildZhennanSprites() {
     if (t !== 7) lantern(g, 11, 6, 1, f);   // 攤角一盞燈
   }, { ms: 480 }));
   // 朱雀旗：高旗杆、紅旗、當中朱雀；兩格會飄
-  defObj(O.ZN2_FLAG, 16, 44, 1, 2, (g, v, f) => {
-    sh(g, 1, 41, 8); R(g, OUT, 1, 1, 3, 42); R(g, '#1e1618', 2, 2, 1, 40); R(g, '#e0b040', 1, 0, 3, 2); R(g, OUT, 0, 41, 5, 2);
-    for (let x = 0; x < 12; x++) { const dy = Math.round(Math.sin(x * .5 + f * 1.6) * 1.2); R(g, OUT, 3 + x, 3 + dy, 1, 14); R(g, '#b5382c', 3 + x, 4 + dy, 1, 12); R(g, '#e0b040', 3 + x, 15 + dy, 1, 1); }
-    for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) { const ch = ZN2_EMB[0][r * 2][c * 2]; if (ch === 'y' || ch === 'Y') R(g, ZN2_EMB[1][ch], 5 + c, 6 + r + Math.round(Math.sin((5 + c) * .5 + f * 1.6) * 1.2), 1, 1); }
-  });
+  defObj(O.ZN2_FLAG, 16, 44, 1, 4, CCD.ZN2_FLAG);
   // 城門樓：赤牆黑柱的方墩，頂上一道黑瓦脊，正面一塊金字匾（匾上是朱雀），兩盞燈籠
   defObj(O.ZN2_GTOWER, 16, 46, 1, 4, Object.assign((g, v, f) => { CCD.ZN2_GTOWER(g, v, f); R(g, OUT, 3, 11, 10, 10); emb(g, 4, 12, 2); lantern(g, 0, 26, 1, f); lantern(g, 11, 26, 1, f + 1); }, { ms: 420 }));
   OBJSPR[O.ZN2_GTOWER].oy = -30;

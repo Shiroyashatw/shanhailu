@@ -171,13 +171,7 @@ function buildSwampSprites() {
     R(g, 'rgba(10,14,12,.25)', 0, 21, 16, 1);
   });
   // 歪倒的枯樹：灰褐的樹幹斜著，根翻出來，剩兩三根禿枝
-  defObj(O.SNAG, 24, 30, 2, 1, (g, v) => {
-    if (v) { g.translate(24, 0); g.scale(-1, 1); }
-    shadow(g, 4, 27, 16); const T = '#5e5246', D = '#40372e', L = '#7e7060';
-    for (let i = 0; i < 20; i++) { const x = 6 + (i * .55 | 0), y = 27 - i; R(g, OUT, x - 1, y, 5, 1); R(g, T, x, y, 3, 1); R(g, L, x, y, 1, 1); R(g, D, x + 2, y, 1, 1); }
-    for (const [x0, y0, dx, n] of [[11, 14, 1, 7], [10, 10, -1, 6], [14, 8, 1, 5], [8, 18, -1, 4]]) for (let i = 0; i < n; i++) { const x = x0 + dx * i, y = y0 - (i * .6 | 0); R(g, OUT, x, y - 1, 1, 3); R(g, i > n - 3 ? D : T, x, y, 1, 1); }
-    R(g, OUT, 3, 25, 7, 4); R(g, D, 4, 26, 5, 2); R(g, '#2a221c', 2, 27, 2, 1); R(g, '#2a221c', 9, 28, 2, 1); R(g, L, 4, 26, 2, 1);   // 翻起來的根
-  });
+  defObj(O.SNAG, 24, 30, 2, 1, CCD.SNAG);
   // 量水標竿：一根細長的竿子插在水邊，一節紅一節白，刻著水痕；頂上綁一條破布
   defObj(O.POLE, 16, 36, 1, 1, (g) => {
     ripple(g, 8, 33, 5); R(g, 'rgba(10,14,12,.3)', 6, 34, 5, 1);
@@ -249,15 +243,7 @@ function buildSwampSprites() {
     R(g, '#4a4854', 1, 25, 14, 2); R(g, '#6a6878', 1, 25, 14, 1);
   });
   // 封住的洞口：一座黑石土丘，洞口用大石塊堵死，橫著一條鐵鍊，鍊上掛著符（寬兩格）
-  defObj(O.CAVE, 32, 32, 1, 1, (g) => {
-    blob(g, 16, 17, 15.5, 14, 461, ['#1e1c22', '#3a3842', '#4a4854', '#625f6c']);
-    for (let y = 9; y < 30; y++) for (let x = 7; x < 25; x++) { const dx = (x + .5 - 16) / 8.5, dy = (y + .5 - 30) / 20; if (dx * dx + dy * dy < 1) R(g, '#08090a', x, y, 1, 1); }
-    const rock = (x, y, w, h, s) => { blob(g, x + w / 2, y + h / 2, w / 2, h / 2, s, ['#2a2830', '#55535e', '#6e6c78', '#8e8c98']); };
-    rock(8, 22, 7, 7, 462); rock(15, 21, 8, 8, 463); rock(11, 16, 7, 6, 464); rock(18, 15, 6, 6, 465); rock(13, 11, 6, 5, 466);
-    for (let x = 6; x <= 25; x++) { const y = 19 + Math.round(Math.sin((x - 6) / 19 * Math.PI) * 2); R(g, OUT, x, y, 1, 2); R(g, (x % 2) ? '#7a7a86' : '#9a9aa6', x, y, 1, 1); }   // 鐵鍊
-    for (const x of [10, 16, 22]) { R(g, OUT, x - 1, 21, 4, 7); R(g, '#d8c878', x, 22, 2, 5); R(g, '#c84a3a', x, 23, 2, 1); R(g, '#a8983a', x + 1, 25, 1, 2); }
-    R(g, '#4f6a3a', 2, 26, 4, 3); R(g, '#3a5230', 26, 25, 4, 4); R(g, '#4f6a3a', 27, 24, 2, 1);
-  });
+  defObj(O.CAVE, 32, 32, 1, 1, CCD.CAVE);
   OBJSPR[O.RIBS].ox = 0; OBJSPR[O.CAVE].ox = 0;   // 寬兩格的：從左邊那格畫起（右邊那格放 O.WIDE）
   if (SEASON === 3) for (const id of [O.SNAG, O.STELE, O.CAVE, O.RIBS, O.SKULL, O.NETRACK, O.REED]) for (const fs of OBJSPR[id].v) for (const c of fs) snowCap(c, id);
 }

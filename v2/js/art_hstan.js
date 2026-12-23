@@ -111,14 +111,7 @@ function buildHstSprites() {
     sh(g, 1, 22, 14); box(12); if (v) box(3);
   });
   // 船屋：寬四格；黑漆的艙房，兩盞金燈，門簾後透出光，簷下一面黑水旗
-  defObj(O.HST_CABIN, 64, 48, 1, 2, (g, v, f) => {
-    sh(g, 2, 46, 60); R(g, OUT, 4, 14, 56, 32); R(g, BK, 5, 15, 54, 30); R(g, '#2a221c', 5, 15, 54, 2);
-    R(g, OUT, 0, 8, 64, 8); R(g, '#24201c', 1, 9, 62, 6); R(g, '#3a3026', 1, 9, 62, 1); R(g, OUT, 0, 6, 4, 3); R(g, OUT, 60, 6, 4, 3);
-    for (const x of [10, 44]) { R(g, OUT, x, 22, 10, 10); R(g, f ? '#e8b850' : '#d8a840', x + 1, 23, 8, 8); R(g, '#3a2a18', x + 5, 23, 1, 8); R(g, '#3a2a18', x + 1, 27, 8, 1); }
-    R(g, OUT, 26, 24, 12, 22); R(g, '#3a1a14', 27, 25, 10, 21); R(g, f ? 'rgba(240,200,100,.45)' : 'rgba(240,200,100,.3)', 28, 30, 8, 16);
-    for (const x of [6, 56]) { R(g, OUT, x, 16, 3, 7); R(g, GD, x + 1, 17 + f, 1, 4); }
-    PX(g, HST_EMB[0], HST_EMB[1], 24, 0);
-  });
+  defObj(O.HST_CABIN, 64, 48, 1, 4, CCD.HST_CABIN);
   OBJSPR[O.HST_CABIN].ox = 0;
   // 船舷：0 左右走的一段、1 船頭（翹起來）
   defObj(O.HST_HULL, 16, 20, 2, 1, (g, v) => {
@@ -132,10 +125,7 @@ function buildHstSprites() {
   // 水榭欄杆
   defObj(O.HST_RAIL, 16, 20, 1, 1, (g) => { sh(g, 0, 18, 16); for (const x of [0, 14]) { R(g, OUT, x, 4, 2, 15); R(g, '#3a3026', x, 5, 1, 13); } R(g, OUT, 0, 5, 16, 3); R(g, '#3a3026', 0, 6, 16, 1); R(g, OUT, 0, 12, 16, 2); });
   // 黑水旗：一根竿，黑旗，旗心水紋
-  defObj(O.HST_FLAG, 16, 40, 1, 2, (g, v, f) => {
-    sh(g, 5, 38, 6); R(g, OUT, 2, 0, 2, 39); R(g, '#5a4a36', 2, 1, 1, 37); R(g, OUT, 4, 2, 12, 16); R(g, '#141618', 4, 3, 11 - f, 14);
-    PX(g, HST_EMB[0].slice(3, 13).map(r => r.slice(3, 13)), HST_EMB[1], 5, 5);
-  });
+  defObj(O.HST_FLAG, 16, 40, 1, 4, CCD.HST_FLAG);
   // 茶桌
   defObj(O.HST_TEA, 16, 18, 1, 2, (g, v, f) => {
     sh(g, 1, 16, 14); R(g, OUT, 1, 9, 14, 5); R(g, WD2, 2, 10, 12, 3); R(g, '#2a2018', 2, 13, 2, 4); R(g, '#2a2018', 12, 13, 2, 4);

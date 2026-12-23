@@ -108,13 +108,7 @@ function buildQingqiuSprites() {
   const shadow = (g, x, y, w) => { R(g, 'rgba(30,10,10,.2)', x + 1, y, w - 2, 1); R(g, 'rgba(30,10,10,.26)', x, y + 1, w, 1); };
   const wood = ['#3e2418', '#5e3422', '#7a4a30', '#9a6440'];
   // 紅葉樹：灰褐的樹幹，樹冠一大團紅葉，邊上幾片往外翹；三種紅
-  defObj(O.QK_MAPLE, 24, 34, 3, 1, (g, v) => {
-    shadow(g, 4, 31, 16); R(g, OUT, 9, 19, 6, 14); R(g, '#5a4438', 10, 19, 4, 13); R(g, '#76604e', 10, 21, 1, 10); R(g, '#3e2e26', 13, 19, 1, 13); R(g, '#5a4438', 8, 30, 2, 2); R(g, '#5a4438', 14, 30, 2, 2);
-    blob(g, 12, 12, 11, 10.5, 2230 + v, QK_CROWN[v], 1);
-    blob(g, 7, 9, 5, 4.5, 2233 + v, QK_CROWN[v], 1); blob(g, 17, 10, 5, 4.5, 2236 + v, QK_CROWN[v], 1);
-    for (const [x, y] of [[1, 12], [22, 13], [5, 2], [18, 3], [12, 0]]) { R(g, QK_CROWN[v][2], x, y, 2, 1); R(g, QK_CROWN[v][1], x + 1, y + 1, 1, 1); }
-    for (let i = 0; i < 7; i++) R(g, '#f0b050', 4 + (h2(i, v, 2239) * 15 | 0), 4 + (h2(v, i, 2239) * 12 | 0), 1, 1);   // 透光的葉尖
-  });
+  defObj(O.QK_MAPLE, 24, 34, 3, 1, CCD.QK_MAPLE);
   // 紅葉矮叢
   defObj(O.QK_MAPLES, 16, 14, 2, 1, (g, v) => { shadow(g, 2, 11, 12); blob(g, 8, 7, 7.5, 5.8, 2240 + v, QK_CROWN[v + 1], 1); R(g, '#f0b050', 5 + v, 4, 1, 1); });
   // 燈籠柱：木柱、橫桿、一盞紅紙燈（兩格：燭火晃）
@@ -139,13 +133,7 @@ function buildQingqiuSprites() {
     R(g, '#3a7ad8', 6, y + 2, 5, 5); R(g, '#6ab0ff', 7, y + 1, 3, 5); R(g, '#bfe4ff', 7, y + 3, 2, 3); R(g, '#ffffff', 8, y + 4, 1, 1); R(g, '#6ab0ff', 8 - f, y - 1, 1, 2);
   });
   // 九尾石：寬兩格；一塊灰白的大石，九道裂縫從頂上往下散開，石腳長苔
-  defObj(O.QK_STONE9, 32, 36, 1, 1, (g) => {
-    R(g, 'rgba(30,10,10,.3)', 2, 32, 28, 3);
-    blob(g, 16, 20, 14, 14, 2250, ['#4a4640', '#7a746a', '#9a9488', '#bab4a8']);
-    for (let i = 0; i < 9; i++) { const a = -Math.PI / 2 + (i - 4) * .3; for (let s = 2; s < 13; s++) { const x = Math.round(16 + Math.cos(a) * s * .95), y = Math.round(8 + Math.sin(a) * -1 + s * .95 + Math.abs(i - 4) * s * .05); R(g, '#3a3630', x, y, 1, 1); if (s % 4 === 0) R(g, '#d0cabe', x + 1, y, 1, 1); } }
-    R(g, '#5a7a3c', 4, 28, 6, 2); R(g, '#6e8a44', 5, 27, 3, 1); R(g, '#5a7a3c', 22, 29, 7, 2); R(g, '#c83a2a', 13, 30, 6, 1);   // 苔、繫在石腳的一截紅繩
-    R(g, '#e8e2d0', 11, 10, 3, 1); R(g, '#e8e2d0', 9, 13, 2, 1);
-  });
+  defObj(O.QK_STONE9, 32, 36, 1, 1, CCD.QK_STONE9);
   OBJSPR[O.QK_STONE9].ox = 0;
   // 供品：一只粗碗盛著棪木果、一盞小酒、一炷香（兩格：香頭的火一明一暗）
   defObj(O.QK_OFFER, 16, 18, 1, 2, (g, v, f) => {

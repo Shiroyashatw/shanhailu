@@ -164,21 +164,10 @@ function buildZhenbeiSprites() {
     R(g, OUT, 5, 3, 6, 4); R(g, '#3a2e28', 6, 4, 4, 2); if (v) flame(g, 6, 5 - f, f, 0); else R(g, '#eef3f6', 6, 3, 4, 1);
   });
   // 糧車：兩格寬，麻袋上蓋龜蛇印
-  defObj(O.ZB_GCART, 32, 24, 1, 1, (g) => {
-    R(g, 'rgba(30,40,60,.22)', 1, 21, 30, 3);
-    R(g, OUT, 2, 12, 24, 7); R(g, '#6a5440', 3, 13, 22, 5); for (let x = 6; x < 24; x += 5) R(g, '#4a3a2a', x, 13, 1, 5);
-    R(g, OUT, 26, 14, 6, 2); R(g, '#7a6248', 26, 14, 6, 1);
-    for (const [x, y] of [[4, 6], [11, 5], [18, 6], [8, 1], [15, 1]]) { blob(g, x + 3, y + 4, 3.6, 3, 1921 + x, [OUT, '#8a7458', '#a89270', '#c4ae8a']); R(g, '#14141a', x + 2, y + 3, 2, 2); }
-    for (const x of [6, 21]) { blob(g, x, 19, 3.2, 3.2, 1930 + x, [OUT, '#3a2e22', '#5a4632', '#6a5440']); R(g, '#2a2018', x - 1, 18, 2, 2); }
-    R(g, '#eef3f6', 4, 5, 20, 1);
-  });
+  defObj(O.ZB_GCART, 32, 24, 1, 1, CCD.ZB_GCART);
   OBJSPR[O.ZB_GCART].ox = 0;
   // 熱水池：兩格寬的木池，熱氣騰騰
-  defObj(O.ZB_TUB, 32, 20, 1, 2, (g, v, f) => {
-    R(g, OUT, 1, 4, 30, 15); R(g, '#8a6a48', 2, 5, 28, 13); R(g, '#a8845a', 2, 5, 28, 1); for (const x of [9, 16, 23]) R(g, '#6a4e34', x, 5, 1, 13);
-    R(g, OUT, 4, 7, 24, 8); R(g, '#5a9ab0', 5, 8, 22, 6); R(g, '#8ac4d4', 6 + f * 3, 9, 6, 1); R(g, '#8ac4d4', 16 - f * 2, 11, 7, 1);
-    R(g, 'rgba(240,244,248,.55)', 8 + f, 1, 5, 4); R(g, 'rgba(240,244,248,.45)', 18 - f, 0, 6, 5);
-  });
+  defObj(O.ZB_TUB, 32, 20, 1, 4, CCD.ZB_TUB);
   OBJSPR[O.ZB_TUB].ox = 0;
   // 偷糧案的線索：0 糧袋拖過的痕、1 撒了一路的糧粒、2 床底下露出的糧袋角
   defObj(O.ZB_CLUE, 16, 16, 3, 2, (g, v, f) => {
@@ -205,11 +194,7 @@ function buildZhenbeiSprites() {
     for (const [x, y] of S) { blob(g, x, y, 4, 3.6, 1944 + x + y, [OUT, '#8a7458', '#a89270', '#c4ae8a']); R(g, '#14141a', x - 1, y - 1, 2, 2); R(g, '#6a5a40', x - 1, y - 4, 2, 1); }
   });
   // 路障：原木、尖樁、壓著雪
-  defObj(O.ZB_BLOCK, 32, 22, 1, 1, (g) => {
-    R(g, 'rgba(30,40,60,.2)', 1, 19, 30, 3);
-    for (const [x, y] of [[3, 10], [17, 12], [10, 4]]) { R(g, OUT, x - 2, y, 16, 6); R(g, '#6a5440', x - 1, y + 1, 14, 4); R(g, '#8a6e50', x - 1, y + 1, 14, 1); R(g, '#c4ae8a', x - 2, y + 1, 2, 3); R(g, '#eef3f6', x - 1, y, 13, 1); }
-    for (const x of [2, 12, 22, 29]) { R(g, OUT, x, 2, 2, 17); R(g, '#7a6248', x, 3, 1, 15); R(g, '#c4ae8a', x, 1, 1, 2); }
-  });
+  defObj(O.ZB_BLOCK, 32, 22, 1, 1, CCD.ZB_BLOCK);
   OBJSPR[O.ZB_BLOCK].ox = 0;
   // 告示牌：黑木牌、白紙、紅印
   defObj(O.ZB_BOARD, 16, 26, 1, 1, (g) => {

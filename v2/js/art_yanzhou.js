@@ -250,13 +250,7 @@ function buildYanzhouSprites() {
   // 地火（畢方走過的地方）：地上一片小火（兩格）
   defObj(O.YZU_FLAME, 16, 16, 2, 2, (g, v, f) => { R(g, 'rgba(60,10,0,.4)', 2, 12, 12, 3); yzuFlame(g, 5 + v * 4, 14, 6 + f * 2, f); yzuFlame(g, 10 - v * 2, 14, 5 + (1 - f) * 2, 1 - f); });
   // 灰餅攤：矮桌上一只平鍋烙著灰餅，桌邊一塊木牌
-  defObj(O.YZU_CAKESTALL, 32, 24, 1, 2, (g, v, f) => {
-    R(g, 'rgba(20,10,10,.25)', 1, 21, 30, 3);
-    R(g, OUT, 1, 9, 30, 6); R(g, wood[2], 2, 10, 28, 4); R(g, wood[3], 2, 10, 28, 1); for (const x of [2, 27]) { R(g, OUT, x, 14, 3, 8); R(g, wood[1], x + 1, 14, 1, 7); }
-    R(g, OUT, 4, 5, 12, 6); R(g, '#2a2626', 5, 6, 10, 4); for (const x of [6, 10]) { R(g, '#b8945a', x, 6, 3, 2); R(g, '#8a6a3a', x, 7, 3, 1); }
-    R(g, 'rgba(230,220,210,.4)', 8 + f, 1, 3, 3);
-    for (const x of [19, 23]) { R(g, OUT, x - 1, 7, 5, 4); R(g, '#a89070', x, 8, 3, 2); }
-  });
+  defObj(O.YZU_CAKESTALL, 32, 24, 1, 4, CCD.YZU_CAKESTALL);
   OBJSPR[O.YZU_CAKESTALL].ox = -8;
   // 蓋著的井：石圈壓一塊石板，板上積灰
   defObj(O.YZU_WELL, 16, 16, 1, 1, (g) => { shadow(g, 1, 13, 14); R(g, OUT, 1, 4, 14, 10); R(g, '#3e3838', 2, 5, 12, 8); R(g, OUT, 3, 3, 10, 7); R(g, '#5a5250', 4, 4, 8, 5); R(g, '#a39a88', 4, 4, 6, 2); });
@@ -276,14 +270,7 @@ function buildYanzhouSprites() {
     if (v === 1) { R(g, '#c8300e', 6, 14, 1, 4); R(g, '#e8501a', 7, 16, 1, 3); }
   });
   // 關卡：一張木桌、一面小朱雀旗、一道橫桿（寬兩格）
-  defObj(O.YZU_CHECK, 32, 30, 1, 2, (g, v, f) => {
-    R(g, 'rgba(20,10,10,.25)', 0, 27, 32, 3);
-    R(g, OUT, 0, 16, 32, 3); R(g, '#c83a2a', 1, 17, 30, 1); for (let x = 3; x < 30; x += 6) R(g, '#f0e0c0', x, 17, 3, 1);
-    for (const x of [0, 29]) { R(g, OUT, x, 14, 3, 14); R(g, wood[2], x + 1, 15, 1, 12); }
-    R(g, OUT, 6, 2, 2, 14); R(g, wood[3], 6, 3, 1, 12);
-    for (let y = 2; y < 9; y++) { const sw = Math.round(Math.sin(y / 2 + f)); R(g, '#b5382c', 8 + sw, y, 7, 1); }
-    PX(g, ['.y.y.', 'yyYyy', '.yyy.'], { y: '#f0c040', Y: '#fff0a0' }, 9 + f, 4);
-  });
+  defObj(O.YZU_CHECK, 32, 30, 1, 4, CCD.YZU_CHECK);
   OBJSPR[O.YZU_CHECK].ox = 0;
   // 採集點：赤銅礦（照 art_ore.js 的岩座，礦色換成炎州的深赤與銅綠）、火山玻璃（黑亮的稜塊）、硫磺（噴口邊一片黃結晶）、半埋的獸骨
   defObj(O.GN_YZU_ORE, 20, 28, ORE_V.length, 1, (g, v) => oreGround(g, 'yzu', ORE_V[v][1]));

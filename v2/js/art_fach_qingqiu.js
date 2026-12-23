@@ -77,10 +77,9 @@ function huStoneRopes() {
   const sp = OBJSPR[O.QK_STONE9]; if (!sp) return;
   for (const fs of sp.v) for (const c of fs) {
     if (c.huRope) continue; c.huRope = 1; const g = c.getContext('2d');
-    for (let i = 0; i < 9; i++) {   // 裂縫的算法照 art_qingqiu.js 九尾石，取 s=8 那一點繫繩
-      const a = -Math.PI / 2 + (i - 4) * .3, s = 8, x = Math.round(16 + Math.cos(a) * s * .95), y = Math.round(8 + Math.sin(a) * -1 + s * .95 + Math.abs(i - 4) * s * .05);
-      R(g, OUT, x - 2, y - 1, 5, 3); R(g, '#c8302a', x - 1, y, 3, 1); R(g, '#e85a40', x - 1, y, 1, 1);
-      R(g, '#c8302a', x + (i < 4 ? -1 : 1), y + 1, 1, 2 + (i % 2)); R(g, '#f0c060', x + (i < 4 ? -1 : 1), y + 3 + (i % 2), 1, 1);   // 垂下的穗
+    for (let i = 0; i < 9; i++) {   // 尾巴的位置照 art_land2.js 的 QK_STONE9
+      const a = -Math.PI / 2 + (i - 4) * .36, x = Math.round(15 + Math.cos(a) * 9), y = Math.round(19 + Math.sin(a) * 9);
+      R(g, '#c8302a', x - 1, y, 3, 1); R(g, '#e85a40', x - 1, y, 1, 1); if (i % 2) R(g, '#f0c060', x, y + 1, 1, 1);
     }
   }
 }

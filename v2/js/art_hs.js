@@ -24,19 +24,10 @@ ICONS.hs_mark = [['........', '.oooooo.', 'okkkkkko', 'okwkkwko', 'owkwwkwo', 'o
 
 function buildHsSprites() {
   const shadow = (g, x, y, w) => { R(g, 'rgba(20,16,30,.2)', x + 1, y, w - 2, 1); R(g, 'rgba(20,16,30,.26)', x, y + 1, w, 1); };
-  const wood = ['#3e2a1a', '#5a3c24', '#7a5434', '#9a6e44'], salt = ['#8a8478', '#b8b2a4', '#d8d2c4', '#f0ece4'], ink = '#24343c', reed = ['#6a5a34', '#8a7646', '#a89258'];
+  const wood = ['#3e2a1a', '#5a3c24', '#7a5434', '#9a6e44'], salt = ['#8a8478', '#b8b2a4', '#d8d2c4', '#f0ece4'], ink = '#24343c';
   const sack = (g, x, y, w, h) => { R(g, OUT, x, y, w, h); R(g, salt[1], x + 1, y + 1, w - 2, h - 2); R(g, salt[2], x + 1, y + 1, w - 3, h - 3); R(g, salt[3], x + 1, y + 1, 2, 1); R(g, salt[0], x + 1, y + h - 2, w - 2, 1); R(g, ink, x + (w >> 1) - 1, y + (h >> 1), 3, 1); R(g, '#6a5a3a', x + (w >> 1), y, 1, 2); };
   // 矮棚（寬兩格）：四根樁、背後一道葦牆，棚下鋪乾草、靠牆疊著鹽袋。不畫棚頂
-  defObj(O.HS_SHED, 32, 26, 1, 4, Object.assign((g, v, f) => {
-    shadow(g, 1, 24, 30);
-    R(g, '#8a7444', 1, 11, 30, 13); for (let i = 0; i < 26; i++) R(g, i % 3 ? '#a68c54' : '#6e5a34', 2 + ((i * 7) % 28), 12 + ((i * 5) % 11), 2, 1);   // 乾草
-    R(g, OUT, 1, 3, 30, 10); R(g, reed[1], 2, 4, 28, 8); for (let x = 3; x < 30; x += 2) R(g, x % 4 ? reed[0] : reed[2], x, 4, 1, 8); R(g, reed[2], 2, 4, 28, 1);   // 葦牆
-    sack(g, 4, 8, 8, 7); sack(g, 11, 9, 8, 6); sack(g, 7, 4, 8, 6);
-    for (const [x, y, h] of [[1, 1, 23], [29, 1, 23], [15, 2, 11]]) { R(g, OUT, x - 1, y, 3, h); R(g, wood[2], x, y + 1, 1, h - 2); }
-    R(g, OUT, 0, 0, 32, 2); R(g, wood[1], 1, 0, 30, 1);   // 橫樑
-    R(g, OUT, 22, 15, 6, 5); R(g, '#4a3a2a', 23, 16, 4, 3); R(g, '#6a5a44', 23, 16, 4, 1);   // 一只鹽斗
-    R(g, OUT, 26, 3, 5, 7); R(g, '#c8782a', 27, 4, 3, 5); R(g, ['#ffd27a', '#fff0b4', '#ffd27a', '#f6a23c'][f], 28, 5 + (f === 1 ? 0 : 1), 1, 2);   // 樁上的油燈
-  }, { ms: 340 }));
+  defObj(O.HS_SHED, 32, 26, 1, 4, CCD.HS_SHED);
   // 鹽袋堆：0 三袋、1 兩袋
   defObj(O.HS_SACKS, 16, 18, 2, 1, (g, v) => { shadow(g, 1, 16, 14); sack(g, 1, 9, 8, 7); sack(g, 7, 9, 8, 7); if (!v) sack(g, 4, 3, 8, 7); });
   // 桿秤：三腳木架吊一桿秤，秤盤裡一堆鹽，秤砣墜在另一頭

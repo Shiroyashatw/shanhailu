@@ -182,13 +182,7 @@ function buildBs3Sprites() {
     for (let i = 0; i < 6; i++) R(g, i % 2 ? IR2 : IR, v ? 0 + i : 10 + i, 12 + (i % 2), 2, 2); R(g, '#8a8a92', v ? 0 : 13, 11, 3, 4);
   });
   // 洞外的洞口：寬兩格、高；岩縫裡黑洞洞的，洞頂一排獸頭骨，兩邊骨堆，掛著合獸門的旗
-  defObj(O.BS3_MOUTH, 32, 40, 1, 1, (g) => {
-    R(g, OUT, 0, 4, 32, 36); R(g, '#4a3424', 1, 5, 30, 34); R(g, '#3a2418', 1, 5, 30, 6);
-    R(g, OUT, 5, 14, 22, 26); R(g, '#0e0806', 6, 15, 20, 25); R(g, '#1e120c', 8, 17, 16, 23);
-    for (let i = 0; i < 4; i++) { const x = 3 + i * 7; R(g, OUT, x, 7 + (i % 2), 6, 6); R(g, BN, x + 1, 8 + (i % 2), 4, 4); R(g, '#1a1210', x + 1, 9 + (i % 2), 1, 1); R(g, '#1a1210', x + 4, 9 + (i % 2), 1, 1); }
-    for (const x of [1, 27]) { R(g, OUT, x, 30, 5, 9); R(g, BN2, x + 1, 31, 3, 7); R(g, BN, x + 1, 33, 3, 1); }
-    PX(g, BS3_EMB[0].slice(1, 14).map(r => r.slice(2, 14)), BS3_EMB[1], 10, 0);
-  });
+  defObj(O.BS3_MOUTH, 32, 40, 1, 1, CCD.BS3_MOUTH);
   OBJSPR[O.BS3_MOUTH].ox = 0;
   // 鐵欄：0 橫、1 豎、2 轉角樁（帶鏽與抓痕）
   defObj(O.BS3_RAIL, 16, 26, 3, 1, (g, v) => {

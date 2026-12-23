@@ -167,12 +167,7 @@ function buildFrontSprites() {
     for (const x of [4, 7, 10]) { R(g, OUT, x, 2, 2, 24); R(g, wood[3], x, 4, 1, 21); R(g, OUT, x - 1, 0, 4, 5); R(g, '#b8bac2', x, 1, 2, 3); R(g, '#e8e8f0', x, 1, 1, 1); }
   });
   // 破曉軍旗：紅底、白「曉」的一角；兩格動畫
-  defObj(O.FR_FLAG, 16, 42, 1, 2, (g, v, f) => {
-    shadow(g, 4, 40, 6);
-    R(g, OUT, 3, 2, 3, 39); R(g, wood[1], 4, 3, 1, 37); R(g, '#c8a040', 3, 1, 3, 2);
-    for (let y = 4; y < 17; y++) { const sw = Math.round(Math.sin(y / 3 + f * 2) * .8); R(g, OUT, 6 + sw, y, 10, 1); R(g, '#b83a2a', 6 + sw, y, 9, 1); if (y > 13) R(g, '#3a2a2a', 12 + sw, y, 3, 1); }
-    R(g, '#e8e0c8', 9, 7, 4, 1); R(g, '#e8e0c8', 10, 8, 1, 4); R(g, '#e8e0c8', 9, 10, 4, 1);
-  });
+  defObj(O.FR_FLAG, 16, 42, 1, 4, CCD.FR_FLAG);
   // 殘骸：泡在泥裡的骨頭、斷槍
   defObj(O.FR_BONES, 16, 16, 2, 1, (g, v) => {
     R(g, 'rgba(40,30,30,.3)', 1, 9, 14, 5);

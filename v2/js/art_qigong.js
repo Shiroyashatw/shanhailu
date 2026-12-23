@@ -160,16 +160,7 @@ function buildQigongSprites() {
     gear(g, 8, 12, 6, f, QG_CU, 10); gear(g, 11, 22, 3, -f * 2, [QG_PAT[0], QG_PAT[0], QG_PAT[1], QG_PAT[2]], 6);
   });
   // 吊貨的機關臂（寬兩格）：底座、三節銅臂，吊著一口箱子上上下下
-  defObj(O.QG_CRANE, 32, 44, 1, 4, (g, v, f) => {
-    shadow(g, 2, 42, 14);
-    R(g, OUT, 2, 32, 14, 10); R(g, '#5a5a62', 3, 33, 12, 8); R(g, '#7a7a84', 3, 33, 12, 1); gear(g, 9, 37, 3, f, QG_CU, 6);
-    const sw = [0, 1, 2, 1][f], tip = [22 + sw * 2, 6 + sw];
-    const seg = (x0, y0, x1, y1) => { const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)); for (let s = 0; s <= n; s++) { const x = Math.round(x0 + (x1 - x0) * s / n), y = Math.round(y0 + (y1 - y0) * s / n); R(g, OUT, x - 1, y - 1, 3, 3); } for (let s = 0; s <= n; s++) { const x = Math.round(x0 + (x1 - x0) * s / n), y = Math.round(y0 + (y1 - y0) * s / n); R(g, QG_CU[2], x, y, 1, 1); } };
-    seg(9, 32, 10, 16); seg(10, 16, tip[0], tip[1]);
-    R(g, OUT, 9, 15, 3, 3); R(g, QG_CU[3], 10, 16, 1, 1); R(g, OUT, tip[0] - 1, tip[1] - 1, 3, 3); R(g, QG_CU[3], tip[0], tip[1], 1, 1);
-    const cy = 14 + [0, 4, 8, 4][f]; R(g, '#d8d0b8', tip[0], tip[1] + 1, 1, cy - tip[1]);
-    R(g, OUT, tip[0] - 4, cy, 9, 8); R(g, QG_WD[2], tip[0] - 3, cy + 1, 7, 6); R(g, QG_WD[3], tip[0] - 3, cy + 1, 7, 1); R(g, QG_WD[1], tip[0] - 3, cy + 4, 7, 1);
-  });
+  defObj(O.QG_CRANE, 32, 44, 1, 4, CCD.QG_CRANE);
   // 驗貨的木人：方頭一隻亮眼，胸口一本帳；兩格動畫眼光左右掃
   defObj(O.QG_INSPECT, 16, 26, 1, 2, (g, v, f) => {
     shadow(g, 3, 24, 10);
@@ -223,15 +214,7 @@ function buildQigongSprites() {
     else { R(g, OUT, 2, 6, 12, 10); R(g, '#5a4632', 3, 7, 10, 8); R(g, '#7a5e42', 3, 7, 10, 1); R(g, '#2a2233', 7, 10, 2, 2); for (let i = 0; i < 4; i++) R(g, '#3a2a1c', 4 + i * 3, 9, 1, 5); }
   });
   // 海棕：細長彎的幹、頂上一蓬大葉
-  defObj(O.QG_PALM, 32, 44, 2, 1, (g, v) => {
-    shadow(g, 10, 41, 12);
-    const lean = v ? -1 : 1;
-    for (let y = 16; y < 42; y++) { const x = 15 + Math.round(lean * (42 - y) * (42 - y) / 180); R(g, OUT, x - 1, y, 4, 1); R(g, y % 3 ? '#8a6a44' : '#6a4e30', x, y, 2, 1); }
-    const tx = 15 + Math.round(lean * 26 * 26 / 180), ty = 15;
-    for (let b = 0; b < 7; b++) { const a = -Math.PI / 2 + (b - 3) * .55; for (let s = 1; s <= 13; s++) { const x = Math.round(tx + Math.cos(a) * s), y = Math.round(ty + Math.sin(a) * s * .7 + s * s * .045); R(g, OUT, x - 1, y - 1, 3, 3); } }
-    for (let b = 0; b < 7; b++) { const a = -Math.PI / 2 + (b - 3) * .55; for (let s = 1; s <= 13; s++) { const x = Math.round(tx + Math.cos(a) * s), y = Math.round(ty + Math.sin(a) * s * .7 + s * s * .045); R(g, s < 6 ? '#4a8a3a' : '#3a7a34', x, y, 1, 1); if (s % 3 === 0) R(g, '#6aaa4a', x, y - 1, 1, 1); } }
-    R(g, OUT, tx - 2, ty - 1, 5, 4); R(g, '#7a5a2a', tx - 1, ty, 3, 2);
-  });
+  defObj(O.QG_PALM, 32, 44, 2, 4, CCD.QG_PALM);
   OBJSPR[O.QG_PALM].ox = -8;
   defObj(O.QG_SHRUB, 16, 14, 2, 1, (g, v) => {
     shadow(g, 1, 12, 14);
@@ -283,14 +266,7 @@ function buildQigongSprites() {
     gear(g, 12, 3, 2, f, QG_CU, 5);
   });
   // 千機旗：銅色的桿、米白的旗、旗上三個咬著的齒輪（缺一齒）
-  defObj(O.QG_FLAG, 16, 42, 1, 2, (g, v, f) => {
-    shadow(g, 3, 40, 6);
-    R(g, OUT, 3, 2, 3, 39); R(g, QG_CU[2], 4, 3, 1, 37); R(g, OUT, 3, 1, 3, 2); R(g, QG_CU[3], 4, 1, 1, 1);
-    for (let y = 4; y < 20; y++) { const sw = Math.round(Math.sin(y / 3 + f * 2) * .8); R(g, OUT, 6 + sw, y, 10, 1); R(g, '#efe6cf', 6 + sw, y, 9, 1); }
-    const sx = Math.round(Math.sin(f * 2) * .5);
-    for (const [x, y, c] of [[9, 9, QG_CU[2]], [12, 9, QG_PAT[1]], [10, 13, QG_CU[1]]]) { R(g, OUT, x - 1 + sx, y - 1, 4, 4); R(g, c, x + sx, y, 2, 2); }
-    R(g, '#efe6cf', 13 + sx, 8, 1, 1);
-  });
+  defObj(O.QG_FLAG, 16, 42, 1, 4, CCD.QG_FLAG);
   // 圖紙架：一格一格捲起來的圖紙
   defObj(O.QG_SHELF, 16, 26, 1, 1, (g) => {
     shadow(g, 1, 24, 14);
@@ -320,12 +296,7 @@ function buildQigongSprites() {
     R(g, OUT, 9, 11, 6, 2); R(g, '#c3c7d4', 10, 11, 4, 1);
   });
   // 總閣中央的大齒輪柱（寬兩格、三格高）：疊著轉的齒輪，頂上一盞燈
-  defObj(O.QG_TOWER, 32, 52, 1, 4, (g, v, f) => {
-    R(g, 'rgba(20,14,8,.3)', 2, 48, 28, 4);
-    R(g, OUT, 12, 6, 8, 44); R(g, '#4a4a52', 13, 7, 6, 42); R(g, '#6a6a74', 13, 7, 2, 42);
-    for (let i = 0; i < 5; i++) gear(g, 16 + (i % 2 ? 6 : -6), 12 + i * 8, i % 2 ? 4 : 5, i % 2 ? -f : f, i % 2 ? [QG_PAT[0], QG_PAT[0], QG_PAT[1], QG_PAT[2]] : QG_CU, i % 2 ? 7 : 9);
-    R(g, OUT, 11, 0, 10, 7); R(g, '#f6dc7a', 12, 1, 8, 5); R(g, '#fff4c0', 14, 2, 4, 2 + (f & 1));
-  });
+  defObj(O.QG_TOWER, 32, 52, 1, 4, CCD.QG_TOWER);
   OBJSPR[O.QG_TOWER].ox = 0;
 }
 { const BR0 = buildRoadSprites; buildRoadSprites = function () { BR0(); buildQigongSprites(); }; }
