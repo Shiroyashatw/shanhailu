@@ -267,7 +267,7 @@ function cupChipPanel(D) {
       const top = 230, me = c.E.indexOf('me'), r = CUPA.res && CUPA.res[me];
       G.draw(g, W, top, now, { res: r ? { ret: r.ret, out: r.out, txt: r.txt } : CUPA.res ? { ret: 0, out: (CUPA.res.find(x => x) || {}).out, txt: '' } : null, t0: CUPA.t0, done: CUPA.done, pick: CUPA.pick, bet: r ? r.b : CUPA.bet, sid: D.site, gid: D.game, unit: '枚' });
       if (!CUPA.done && now - CUPA.t0 >= (G.ms || 1200)) { CUPA.done = true; renderPanel(); }
-      g.fillStyle = '#1a120c'; g.fillRect(0, top, W, H - top); g.fillStyle = '#5a3c26'; g.fillRect(0, top, W, 3);
+      eeSeats(g, W, H, top);
       const w = W / c.E.length;
       c.E.forEach((e, i) => {
         const x = i * w, f = e === 'me' ? null : D.foes[e], out = !c.ch.n[i], L = CUPA.done && CUPA.res && CUPA.res[i];
@@ -478,7 +478,7 @@ function cupRule(D) {
 }
 // 榜上那塊畫：左邊獎盃、中間日子與賽程、右邊進度（對戰表、預賽名次、籌碼）
 function cupBoardDraw(g, W, H, D) {
-  g.fillStyle = '#4a3020'; g.fillRect(0, 0, W, H); g.fillStyle = '#7a5434'; g.fillRect(6, 6, W - 12, H - 12); g.fillStyle = '#9a2a24'; g.fillRect(14, 14, W - 28, H - 28); g.fillStyle = '#b8392f'; g.fillRect(14, 14, W - 28, 3);
+  eeBoardBg(g, W, H, '#9a2e30');
   const c = cupS().cur[D.id], pz = D.prize, F = HOME_FURN[pz.cup];
   if (F) { const im = OBJSPR[F.o] && OBJSPR[F.o].v[0][0]; if (im) { g.imageSmoothingEnabled = false; g.drawImage(im, 40, 150 - im.height * 6, im.width * 6, im.height * 6); } ctext(g, F.n, 88, 176, { al: 'center', b: 1, sz: 15, c: '#f2d27a' }); if (pz.title) ctext(g, `稱號「${pz.title}」`, 88, 198, { al: 'center', sz: 13 }); ctext(g, `${pz.gold[0]}／${pz.gold[1]}／${pz.gold[2]} 兩`, 88, 220, { al: 'center', sz: 13 }); }
   ctext(g, D.n, 300, 40, { al: 'center', b: 1, sz: 26, c: '#f2d27a' });
@@ -489,7 +489,7 @@ function cupBoardDraw(g, W, H, D) {
   else if (c && !c.E) { const u = cupUntil(D); ctext(g, u ? `還有 ${u} 天` : `今天 ${cupHM(D.rounds[0] - CUP_N.win)}排表`, 300, 216, { al: 'center', b: 1, sz: 16, c: '#f2d27a' }); }
   // 右邊：進度
   const X = 470, nm = (e) => (c.E[e] === 'me' ? '你' : D.foes[c.E[e]].n), col = (e, win) => (c.E[e] === 'me' ? '#f2d27a' : win ? '#efe6cf' : '#c8a090');
-  g.fillStyle = 'rgba(20,10,6,.35)'; g.fillRect(X, 24, W - X - 24, H - 48);
+  eeTile(g, X, 24, W - X - 24, H - 48, '#5a2030', '#c8a860');
   if (!c || !c.E) { ctext(g, '對手', X + 16, 44, { b: 1, sz: 14, c: '#f2d27a' }); (c ? c.F : []).forEach((f, i) => ctext(g, `${D.foes[f].n}　${cupStars(D.foes[f].s)}`, X + 16 + (i % 2) * 190, 74 + Math.floor(i / 2) * 26, { sz: 13 })); return; }
   if (D.fmt === 'ko') {
     const y0 = 40, colX = [X + 12, X + 140, X + 262, X + 360];

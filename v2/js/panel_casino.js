@@ -82,15 +82,12 @@ const BJPOS = [[110, 300], [330, 300], [550, 300], [770, 300]], BJW = 880, BJH =
 function bjDraw(g, W, H, now) {
   const c = casX(), h = c.hand, v = h ? bjView() : null; bjSync(v, now);
   // 氈面
-  g.fillStyle = '#2a120e'; g.fillRect(0, 0, W, H);
-  g.fillStyle = '#5a1a16'; g.beginPath(); g.ellipse(W / 2, -420, 900, 720, 0, 0, Math.PI); g.fill();
-  g.strokeStyle = '#c8a050'; g.lineWidth = 4; g.beginPath(); g.ellipse(W / 2, -420, 900, 720, 0, 0, Math.PI); g.stroke();
-  g.strokeStyle = 'rgba(200,160,80,.3)'; g.lineWidth = 1; g.beginPath(); g.ellipse(W / 2, -60, 380, 220, 0, 0.1, Math.PI - 0.1); g.stroke();
+  eeBjBg(g, W, H);
   ctext(g, '莊家軟十七也要牌・天生廿一賠一點二倍', W / 2, 20, { al: 'center', sz: 12, c: 'rgba(232,200,120,.7)', sh: false });
   // 骰爺與牌靴
   portrait(g, DEF.eb_diye.look, W / 2 - 210, 14, 3);
   ctext(g, DEF.eb_diye.n + '（莊）', W / 2 - 186, 76, { al: 'center', sz: 13, c: '#e8c878' });
-  g.fillStyle = '#1a0e08'; g.fillRect(W / 2 + 160, 20, 46, 34); g.fillStyle = '#3a2818'; g.fillRect(W / 2 + 162, 22, 42, 30); g.drawImage(DKART.back(), W / 2 + 170, 24, 24, 26);
+  eePut(g, eeShoe(), W / 2 + 154, 12, 2);
   const shoe = [W / 2 + 182, 36];
   // 誰坐哪裡
   const seatDef = (k) => k === 2 ? { name: '你', look: plook() } : (() => { const i = [0, 1, -1, 2][k], s = h ? h.seats[i] : c.seats && c.seats[i] && casSeated(c.seats[i]) ? c.seats[i] : null; return s && { name: s.name, look: DEF[s.def] && DEF[s.def].look, bet: s.bet, i }; })();
@@ -137,7 +134,7 @@ function bjDraw(g, W, H, now) {
       const a = 0.5 + 0.5 * Math.sin(now / 200); g.strokeStyle = `rgba(242,180,65,${a})`; g.lineWidth = 2; g.strokeRect(BJPOS[2][0] - 100, BJPOS[2][1] - 130, 200, 210);
       ctext(g, '輪到你', BJPOS[2][0], BJPOS[2][1] - 140, { al: 'center', b: 1, sz: 14, c: '#f2b441' });
     }
-  } else ctext(g, '下注之後骰爺發牌', W / 2, 200, { al: 'center', sz: 15, c: 'rgba(239,230,207,.6)' });
+  } else eeSay(g, '下注之後骰爺發牌', W / 2, 158, { al: 'center', sz: 15, c: 'rgba(239,230,207,.6)' });
   drawParts(g, BJA, now, H - 10);
 }
 function chips(g, x, y, n) {
@@ -189,12 +186,12 @@ const pitClock = (T) => hhmm(T % 1440);
 const PRW = 880, PRH = 330;
 function pitRosterDraw(g, W, H) {
   const x = S.eb.pit;
-  g.fillStyle = '#1e1814'; g.fillRect(0, 0, W, H); g.fillStyle = '#8a2a20'; g.fillRect(0, 0, W, 6);
+  eeBoards(g, W, H);
   const R = x.rank.filter(q => q === 'me' || pitE(q));
   R.slice(0, 12).forEach((q, i) => {
     const cx = 12 + (i % 6) * 144, cy = 16 + Math.floor(i / 6) * 156, me = q === 'me', r = pitE(q);
-    g.fillStyle = me ? '#5a3a14' : '#4a1e16'; g.fillRect(cx, cy, 134, 146); g.strokeStyle = me ? '#f2b441' : x.king === q ? '#f2d27a' : '#2a0e0a'; g.lineWidth = 2; g.strokeRect(cx, cy, 134, 146);
-    g.fillStyle = '#2a120e'; g.fillRect(cx + 8, cy + 8, 52, 56); portrait(g, pitLook(q), cx + 10, cy + 10, 3);
+    eeTile(g, cx, cy, 134, 152, me ? '#7a4e1e' : '#7a2e2c', me || x.king === q ? '#ffd860' : '#a85a48');
+    eeTile(g, cx + 6, cy + 6, 56, 56, '#d8b888'); portrait(g, pitLook(q), cx + 10, cy + 10, 3);
     ctext(g, '第 ' + (i + 1), cx + 98, cy + 20, { al: 'center', b: 1, sz: 15, c: '#f2d27a' });
     if (x.king === q) ctext(g, PSTR.king, cx + 98, cy + 44, { al: 'center', b: 1, sz: 14, c: '#ffe27a' });
     ctext(g, me ? '你' : r.n, cx + 67, cy + 82, { al: 'center', b: 1, sz: 15, c: me ? '#f2b441' : '#efe6cf' });
@@ -219,12 +216,11 @@ const PBA = { sel: 0, amt: 5 };
 const PBW = 880, PBH = 300;
 function pitBetDraw(g, W, H, now) {
   const c = pitCard(), b = c && c.bouts[Math.min(PBA.sel, c.bouts.length - 1)];
-  g.fillStyle = '#1a100c'; g.fillRect(0, 0, W, H);
-  const glow = g.createRadialGradient(W / 2, H / 2, 20, W / 2, H / 2, 420); glow.addColorStop(0, 'rgba(200,90,40,.25)'); glow.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = glow; g.fillRect(0, 0, W, H);
-  if (!b) { ctext(g, PSTR.betNone, W / 2, H / 2, { al: 'center', sz: 16, c: '#9bb0ab' }); return; }
+  eePit(g, W, H, now);
+  if (!b) { eeSay(g, PSTR.betNone, W / 2, H / 2, { al: 'center', sz: 16, c: '#9bb0ab' }); return; }
   const side = (q, x0, flip) => {
     const od = pitOdds(b, q), r = pitE(q);
-    g.fillStyle = 'rgba(0,0,0,.4)'; g.fillRect(x0 - 120, 30, 240, 240);
+    eeTile(g, x0 - 120, 30, 240, 240, '#4a2430', '#c8a860'); eeTile(g, x0 - 70, 38, 140, 140, '#b88a68');
     portrait(g, pitLook(q), x0 - 64, 44, 8, flip, 'angry');
     ctext(g, pitWho(q), x0, 196, { al: 'center', b: 1, sz: 20 });
     ctext(g, r ? `${pitStars(r.s)}　${r.w} 勝` : '野獸', x0, 222, { al: 'center', sz: 13, c: '#e8c878' });
@@ -233,8 +229,8 @@ function pitBetDraw(g, W, H, now) {
   side(b.a, 200, false); side(b.b, W - 200, true);
   const pulse = 1 + 0.06 * Math.sin(now / 180);
   g.save(); g.translate(W / 2, 120); g.scale(pulse, pulse); ctext(g, 'VS', 0, 0, { al: 'center', b: 1, sz: 44, c: '#ee6a5c' }); g.restore();
-  ctext(g, `${pitClock(c.T)}・${PSTR.tag[b.kind] || ''}`, W / 2, 190, { al: 'center', sz: 14, c: '#efe6cf' });
-  ctext(g, `第 ${PBA.sel + 1}／${c.bouts.length} 場`, W / 2, 216, { al: 'center', sz: 12, c: '#9bb0ab' });
+  eeSay(g, `${pitClock(c.T)}・${PSTR.tag[b.kind] || ''}`, W / 2, 190, { al: 'center', sz: 14, c: '#efe6cf' });
+  eeSay(g, `第 ${PBA.sel + 1}／${c.bouts.length} 場`, W / 2, 216, { al: 'center', sz: 12, c: '#9bb0ab' });
 }
 function pitPanelBet() {
   PBA.sel = 0;
@@ -263,9 +259,7 @@ function pitPanelBet() {
 const PBO = { arm: 0, sel: -1, self: 0 };
 const POW = 880, POH = 330;
 function pitOathDraw(g, W, H, now) {
-  g.fillStyle = '#1a100c'; g.fillRect(0, 0, W, H);
-  g.fillStyle = '#d8ccb0'; g.fillRect(160, 14, 560, 300); g.fillStyle = '#c0b090'; for (let y = 20; y < 310; y += 7) g.fillRect(170, y, 540, 1);
-  g.strokeStyle = '#6a4a2a'; g.lineWidth = 3; g.strokeRect(160, 14, 560, 300);
+  eeOath(g, W, H);
   ctext(g, PSTR.oathTitle, W / 2, 50, { al: 'center', b: 1, sz: 28, c: '#5a1414', sh: false });
   let y = 96; for (const L of PIT_OATH) { const words = L.match(/.{1,30}/g); for (const w of words) { ctext(g, w, 190, y, { sz: 15, c: '#2a1a10', sh: false }); y += 24; } y += 8; }
   ctext(g, `${PTD.name}・${DEF.eb_kengzhu.n}　見`, 690, 290, { al: 'right', sz: 13, c: '#5a3a2a', sh: false });
@@ -274,14 +268,14 @@ function pitOathDraw(g, W, H, now) {
 }
 function pitOfferDraw(g, W, H, now) {
   const L = pitOffer(), x = S.eb.pit;
-  g.fillStyle = '#1a100c'; g.fillRect(0, 0, W, H);
-  if (!L.length) { ctext(g, PSTR.noBout, W / 2, H / 2, { al: 'center', sz: 16, c: '#9bb0ab' }); return; }
+  eePit(g, W, H, now);
+  if (!L.length) { eeSay(g, PSTR.noBout, W / 2, H / 2, { al: 'center', sz: 16, c: '#9bb0ab' }); return; }
   const cw = Math.min(200, (W - 40) / L.length - 16), x0 = (W - L.length * (cw + 16) + 16) / 2;
   L.forEach((o, i) => {
     const cx = x0 + i * (cw + 16), cy = 16, sel = PBO.sel === i, lift = sel ? -8 + Math.sin(now / 200) * 2 : 0, q = o.pid || o.beast;
-    g.fillStyle = sel ? '#6a2a18' : '#3a1e16'; g.fillRect(cx, cy + lift, cw, 296); g.strokeStyle = sel ? '#f2b441' : o.kind === 'beast' ? '#5a7a5a' : '#8a2a20'; g.lineWidth = sel ? 3 : 2; g.strokeRect(cx, cy + lift, cw, 296);
+    eeTile(g, cx, cy + lift, cw, 296, sel ? '#8a3a28' : '#4a2430', sel ? '#ffd860' : o.kind === 'beast' ? '#6a9a6a' : '#b85a48');
     ctext(g, `${i + 1}・${PSTR.tag[o.kind] || ''}`, cx + cw / 2, cy + 20 + lift, { al: 'center', b: 1, sz: 14, c: '#f2d27a' });
-    g.fillStyle = '#1a0c08'; g.fillRect(cx + cw / 2 - 52, cy + 36 + lift, 104, 104); portrait(g, pitLook(q), cx + cw / 2 - 48, cy + 40 + lift, 6, true);
+    eeTile(g, cx + cw / 2 - 54, cy + 34 + lift, 108, 108, '#b88a68'); portrait(g, pitLook(q), cx + cw / 2 - 48, cy + 40 + lift, 6, true);
     ctext(g, pitWho(q), cx + cw / 2, cy + 160 + lift, { al: 'center', b: 1, sz: 17 });
     ctext(g, o.kind === 'beast' ? `強度 ${o.s}` : pitStars(o.s), cx + cw / 2, cy + 184 + lift, { al: 'center', sz: 13, c: '#e8c878' });
     const r = pitE(o.pid); if (r) ctext(g, `${r.w} 勝・殺 ${r.k}・${ITEMS[r.eq.b].n}`, cx + cw / 2, cy + 206 + lift, { al: 'center', sz: 12, c: '#c8b898' });

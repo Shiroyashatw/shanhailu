@@ -70,61 +70,52 @@ function bxChipURL(n) {
 
 /* ---------- 骰寶：青布桌、盅搖幾下、掀開、三顆骰 ---------- */
 function bxDrawSicbo(g, W, H, now, A) {
-  g.fillStyle = '#16120e'; g.fillRect(0, 0, W, H);
-  g.fillStyle = '#1e4a3e'; g.fillRect(20, 20, W - 40, H - 40); g.strokeStyle = '#c8a050'; g.lineWidth = 3; g.strokeRect(20, 20, W - 40, H - 40);
+  eeBg(g, 'felt', W, H, (q, w, h) => eeTable(q, w, h, '#2f7a62'));
   const r = A.res, out = r && r.out, t = r ? now - A.t0 : 99999, done = !r || A.done;
   // 左邊：大、小兩塊；押的那塊亮
-  const zone = (x, lbl, sub, on) => { g.fillStyle = on ? 'rgba(242,192,80,.25)' : 'rgba(0,0,0,.18)'; g.fillRect(x, 50, 150, 90); g.strokeStyle = '#d8d4c4'; g.lineWidth = 2; g.strokeRect(x, 50, 150, 90); ctext(g, lbl, x + 75, 85, { al: 'center', b: 1, sz: 34, c: on ? '#f2c050' : '#efe6cf' }); ctext(g, sub, x + 75, 123, { al: 'center', sz: 12, c: '#c8d4c4' }); };
+  const zone = (x, lbl, sub, on) => { eeTile(g, x, 50, 150, 90, on ? '#a8662a' : lbl === '小' ? '#2a5a86' : '#8a3434', on ? '#ffe070' : '#e8dcc0'); ctext(g, lbl, x + 75, 85, { al: 'center', b: 1, sz: 34, c: on ? '#fff0a0' : '#fff6e0' }); ctext(g, sub, x + 75, 123, { al: 'center', sz: 12, c: '#f4ecd8' }); };
   zone(50, '小', '4–10 點・1 賠 0.9', A.pick === 'small'); zone(W - 200, '大', '11–17 點・1 賠 0.9', A.pick === 'big');
   // 底下一排點數
   for (let n = 4; n <= 17; n++) { const x = 60 + (n - 4) * ((W - 120) / 14), on = A.pick === 's' + n, hit = done && out && out.d[0] + out.d[1] + out.d[2] === n;
-    g.fillStyle = hit ? 'rgba(242,192,80,.5)' : on ? 'rgba(242,192,80,.25)' : 'rgba(0,0,0,.18)'; g.fillRect(x, H - 78, (W - 120) / 14 - 6, 40); ctext(g, String(n), x + ((W - 120) / 14 - 6) / 2, H - 58, { al: 'center', b: 1, sz: 16, c: on || hit ? '#f2c050' : '#efe6cf' }); }
-  // 當中：盤子、骰、盅
-  const cx = W / 2, cy = 112;
-  g.fillStyle = OUT; g.beginPath(); g.ellipse(cx, cy + 26, 96, 30, 0, 0, 7); g.fill(); g.fillStyle = '#d8d0b8'; g.beginPath(); g.ellipse(cx, cy + 24, 92, 26, 0, 0, 7); g.fill();
+    eeTile(g, x, H - 78, (W - 120) / 14 - 6, 40, hit ? '#c8862a' : on ? '#a8662a' : '#1e4a42', hit || on ? '#ffe070' : '#5aa88a'); ctext(g, String(n), x + ((W - 120) / 14 - 6) / 2, H - 58, { al: 'center', b: 1, sz: 16, c: on || hit ? '#fff0a0' : '#efe6cf' }); }
+  // 當中：盤子、骰、盅；籌碼賽的畫布矮（230），整組往上挪，不壓到下面那排點數
+  const cx = W / 2, low = H < 260, cy = low ? 88 : 112;
+  eePut(g, eeDish(), cx - 100, cy - 8, 2);
   const lift = !r ? 0 : t < 1000 ? 0 : Math.min(1, (t - 1000) / 420);
   if (r && lift > 0.3) out.d.forEach((n, i) => bxDie(g, cx - 64 + i * 46, cy + 2 + (i === 1 ? -8 : 0), n, 3));
   if (lift < 1) {
     const sh = r && t < 1000 ? Math.sin(t / 28) * 9 : 0, y = cy - 40 - lift * 150 + (r && t < 1000 ? Math.abs(Math.cos(t / 40)) * -6 : 0);
     g.save(); g.translate(cx + sh, y); g.globalAlpha = 1 - lift * 0.6;
-    g.fillStyle = OUT; g.beginPath(); g.ellipse(0, 70, 82, 20, 0, 0, 7); g.fill(); g.fillRect(-78, 10, 156, 62);
-    g.fillStyle = '#c8a058'; g.fillRect(-74, 12, 148, 58); g.fillStyle = '#e8c878'; g.fillRect(-74, 12, 18, 58); g.fillStyle = '#8a6a30'; for (let i = -54; i < 74; i += 22) g.fillRect(i, 14, 3, 54);
-    g.fillStyle = OUT; g.beginPath(); g.ellipse(0, 12, 78, 18, 0, 0, 7); g.fill(); g.fillStyle = '#d8b068'; g.beginPath(); g.ellipse(0, 12, 74, 15, 0, 0, 7); g.fill();
-    g.fillStyle = OUT; g.fillRect(-12, -6, 24, 16); g.fillStyle = '#a87a3a'; g.fillRect(-9, -3, 18, 11);
+    eePut(g, eeCup(), -84, -20, 2);
     g.restore();
   }
   if (r && done) {
     const d = out.d, tt = d[0] + d[1] + d[2], tri = d[0] === d[1] && d[1] === d[2], win = r.ret > A.bet;
     ctext(g, tri ? `圍骰 ${d[0]}` : `${tt} 點・${tt >= 11 ? '大' : '小'}`, cx, 32, { al: 'center', b: 1, sz: 20, c: '#f2d27a' });
-    ctext(g, r.ret > 0 ? `+${bxR2(r.ret - A.bet)} ${A.unit || '兩'}` : `−${A.bet} ${A.unit || '兩'}`, cx, H - 20, { al: 'center', b: 1, sz: 18, c: win ? '#8fd07f' : r.ret < A.bet ? '#ee6a5c' : '#efe6cf' });
-  } else ctext(g, r ? '搖……' : '押好就開', cx, 32, { al: 'center', b: 1, sz: 18, c: '#efe6cf' });
+    ctext(g, r.ret > 0 ? `+${bxR2(r.ret - A.bet)} ${A.unit || '兩'}` : `−${A.bet} ${A.unit || '兩'}`, low ? cx + 165 : cx, low ? cy : H - 98, { al: 'center', b: 1, sz: 20, c: win ? '#8fd07f' : r.ret < A.bet ? '#ee6a5c' : '#efe6cf' });
+  } else eeSay(g, r ? '搖……' : '押好就開', cx, 32, { al: 'center', b: 1, sz: 18, c: '#efe6cf' });
   ctext(g, `你押：${A.pick ? sbName(A.pick) : '—'}　${A.bet} ${A.unit || '兩'}`, 40, 36, { sz: 14, c: '#e8c878' });
 }
 
 /* ---------- 搖錢匣：三個輪真的轉，一個一個停 ---------- */
 function bxDrawSlot(g, W, H, now, A) {
   const r = A.res, out = r && r.out, t = r ? now - A.t0 : 99999, stops = [900, 1300, 1700], strip = slotStrip();
-  g.fillStyle = '#140c08'; g.fillRect(0, 0, W, H);
-  const bx = 250, by = 14, bw = 380, bh = 270;
-  g.fillStyle = '#1a0e08'; g.fillRect(bx - 6, by - 6, bw + 12, bh + 12); g.fillStyle = ['#6a3a22', '#3a5050', '#503a58'][A.v % 3]; g.fillRect(bx, by, bw, bh);
-  g.fillStyle = '#a87a2a'; g.fillRect(bx, by, bw, 6); g.fillRect(bx, by + 200, bw, 6);
-  g.fillStyle = '#0d0806'; g.fillRect(bx + 40, by + 14, bw - 80, 36); g.strokeStyle = '#d8aa4a'; g.lineWidth = 2; g.strokeRect(bx + 40, by + 14, bw - 80, 36);
+  const bx = 250, by = 14, bw = 380;
+  eeSlotBg(g, W, H, A.v, A.cop, now);
   ctext(g, `累積獎・三飛車 ${Math.floor(BX.G.slot.pot(A.sid))} 兩`, bx + bw / 2, by + 32, { al: 'center', b: 1, sz: 18, c: '#f2d27a' });
   for (let r0 = 0; r0 < 3; r0++) {
     const wx = bx + 40 + r0 * 104, wy = by + 66, ww = 92, wh = 126, spin = r && !A.done && t < stops[r0];
-    g.fillStyle = OUT; g.fillRect(wx - 4, wy - 4, ww + 8, wh + 8); g.fillStyle = '#efe6cf'; g.fillRect(wx, wy, ww, wh);
     g.save(); g.beginPath(); g.rect(wx, wy, ww, wh); g.clip();
     const res = out ? out.r[r0] : SYMS[r0 + 1], si = strip.indexOf(res) + strip.length * 4;
     let off = spin ? (t / 1000) * 14 + r0 * 3.3 : si; if (!spin && r && t - stops[r0] < 160 && t >= stops[r0]) off = si - 0.25 * Math.sin((t - stops[r0]) / 160 * Math.PI);   // 停下來彈一下
     const base = Math.floor(off), frac = off - base;
     for (let j = -2; j <= 2; j++) { const k = strip[((base + j) % strip.length + strip.length) % strip.length]; g.drawImage(DKART.sym(k), wx + ww / 2 - 30, wy + wh / 2 - 30 + (j - frac) * 64, 60, 60); }
     if (spin) { g.fillStyle = 'rgba(239,230,207,.35)'; g.fillRect(wx, wy, ww, wh); }
-    g.restore();
+    eeReelSh(g, wx, wy, ww, wh); g.restore();
   }
-  g.strokeStyle = 'rgba(184,48,42,.8)'; g.lineWidth = 2; g.beginPath(); g.moveTo(bx + 30, by + 129); g.lineTo(bx + bw - 30, by + 129); g.stroke();
+  eePayline(g, bx + 30, bx + bw - 30, by + 129);
   const pull = r && t < 400 ? Math.sin(t / 400 * Math.PI) : 0, lx = bx + bw + 22, ly = by + 140, ty = ly - 100 + pull * 100;
-  g.fillStyle = '#4a4a54'; g.fillRect(lx - 4, ly - 6, 16, 40); g.strokeStyle = '#6e6e7a'; g.lineWidth = 6; g.beginPath(); g.moveTo(lx + 4, ly); g.lineTo(lx + 4, ty); g.stroke();
-  g.fillStyle = OUT; g.beginPath(); g.arc(lx + 4, ty, 14, 0, 7); g.fill(); g.fillStyle = '#b8302a'; g.beginPath(); g.arc(lx + 4, ty, 11, 0, 7); g.fill();
+  R(g, OUT, lx, ty, 8, ly - ty + 12); R(g, '#c8ced8', lx + 2, ty, 2, ly - ty + 10); R(g, '#7a8090', lx + 4, ty, 2, ly - ty + 10); eePut(g, eeKnob(), lx - 12, ty - 16, 2);
   ctext(g, '賠率', 40, 30, { b: 1, sz: 15, c: '#e8c878' });
   const pay = slotPayOf(A.sid);
   [['fei', '累積獎'], ['dijiang', pay.dijiang], ['xuangui', pay.xuangui], ['dangkang', pay.dangkang], ['wenyao', pay.wenyao]].forEach(([k, p], i) => { for (let j = 0; j < 3; j++) g.drawImage(DKART.sym(k), 30 + j * 30, 46 + i * 42, 30, 30); ctext(g, String(p), 130, 62 + i * 42, { sz: 14, c: k === 'fei' ? '#f2d27a' : '#efe6cf' }); });

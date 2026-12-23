@@ -150,11 +150,8 @@ BX.G.foot.cupRun = function (field, done, ctx, fix) {
 const CUP_RUN_TICK = 150;
 function cupRunDraw(g, W, H, now) {
   g.imageSmoothingEnabled = false;
-  g.fillStyle = '#6a8a4a'; g.fillRect(0, 0, W, H); g.fillStyle = '#9a7a50'; g.fillRect(0, 44, W, H - 70);
-  for (let i = 0; i < 120; i++) { g.fillStyle = 'rgba(60,40,20,.3)'; g.fillRect((i * 97) % W, 46 + (i * 31) % (H - 74), 4, 2); }
-  ctext(g, '驛站', 40, 24, { al: 'center', b: 1, sz: 15 }); ctext(g, '十里亭', W - 50, 24, { al: 'center', b: 1, sz: 15 });
   const X0 = 70, X1 = W - 80, st = CUPR.st, Hs = CUPR.H, lane = (H - 74) / Math.max(4, Hs.length);
-  g.fillStyle = '#efe6cf'; g.fillRect(X0, 44, 3, H - 70); g.fillStyle = '#c8302a'; g.fillRect(X1, 44, 3, H - 70);
+  eeRoad(g, W, H, 44, H - 26, X0, X1, now); ctext(g, '驛站', 50, 24, { al: 'center', b: 1, sz: 15 }); ctext(g, '十里亭', W - 50, 24, { al: 'center', b: 1, sz: 15 });
   // 往前推：自己跑的那一組一格一格推；看別人的（或已經算完的）照軌跡內插
   let tt;
   if (!CUPR.pre && !CUPR.fin && !CUPR.auto) { while (now - CUPR.last >= CUP_RUN_TICK && !rcDone(st)) { CUPR.last += CUP_RUN_TICK; rcStep(st, Hs, false, CUPR.rng, cupRunUrge); } if (rcDone(st)) { cupRunEnd(); renderPanel(); } tt = st.tr.length - 1 + Math.min(1, (now - CUPR.last) / CUP_RUN_TICK); }
@@ -164,10 +161,10 @@ function cupRunDraw(g, W, H, now) {
   Hs.forEach((h, i) => {
     const y = 50 + i * lane, p = Math.min(RC_D, posAt(i)), x = X0 + (X1 - X0 - 40) * p / RC_D, f = p > 0 && p < RC_D ? Math.floor(now / 130) % 2 : 0;
     g.fillStyle = 'rgba(255,255,255,.12)'; g.fillRect(0, y + lane - 2, W, 1);
-    g.save(); g.translate(x, y + 4); g.drawImage(xsPorterCv(h.c || '#c8302a', f, 0), 0, 0, 44, 40); g.restore();
+    eePut(g, charSprite({ head: 'band', hair: '#2a2420', skin: i % 3, body: 'tunic', cloth: h.c || '#c8302a', pants: '#4a4048' }, p > 0 && p < RC_D ? 2 + 4 * (1 + f * 2) : 2), Math.round(x) - 4, Math.round(y) - 4, 3);
     const pl = st.fin[i] <= tt ? ord.indexOf(i) + 1 : 0;
     ctext(g, pl ? `第 ${pl}・${h.n}` : h.n, x + 52, y + lane / 2, { b: !!pl || i === CUPR.mi, sz: 13, c: i === CUPR.mi ? '#f2d27a' : '#efe6cf' });
   });
-  if (CUPR.mi >= 0) { const e = Math.max(0, st.e[CUPR.mi]) / RC_E(Hs[CUPR.mi]); g.fillStyle = '#0d0a08'; g.fillRect(W - 250, H - 22, 210, 16); g.fillStyle = e > 0.25 ? '#8fd07f' : '#ee6a5c'; g.fillRect(W - 248, H - 20, 206 * e, 12); ctext(g, '力氣', W - 282, H - 14, { sz: 13, b: 1 }); if (!CUPR.fin) ctext(g, '按住空白鍵衝刺，留力到最後', 20, H - 14, { sz: 14, b: 1, c: '#f2d27a' }); }
+  if (CUPR.mi >= 0) { const e = Math.max(0, st.e[CUPR.mi]) / RC_E(Hs[CUPR.mi]); eePower(g, W - 250, H - 22, e, 16); eeSay(g, '力氣', W - 294, H - 14, { sz: 13, b: 1 }); if (!CUPR.fin) eeSay(g, '按住空白鍵衝刺，留力到最後', 20, H - 14, { sz: 14, b: 1, c: '#f2d27a' }); }
   if (CUPR.fin && CUPR.msg) { g.fillStyle = 'rgba(10,6,4,.8)'; g.fillRect(W / 2 - 200, H / 2 - 20, 400, 40); ctext(g, CUPR.msg, W / 2, H / 2, { al: 'center', b: 1, sz: 16, c: '#f2d27a' }); }
 }

@@ -23,18 +23,9 @@ function xsCockCv(c, f) {
   XSC.set(k, cv); return cv;
 }
 const XSC = new Map();
-// 挑擔的腳夫（朝右，16×20）：扁擔兩頭各一只籮筐；f 兩步
+// 挑擔的腳夫（朝右，22×20）；f 兩步
 function xsPorterCv(cloth, f, load) {
-  const k = 'pt' + cloth + f + load; if (XSC.has(k)) return XSC.get(k);
-  const [cv, g] = mkc(22, 20);
-  R(g, OUT, 2, 6, 18, 2); R(g, '#a07848', 2, 6, 18, 1);   // 扁擔
-  const bk = (x) => { R(g, OUT, x, 8, 6, 6 + load); R(g, '#c8a058', x + 1, 9, 4, 4 + load); R(g, '#8a6a30', x + 1, 11, 4, 1); };
-  bk(0); bk(16);
-  R(g, OUT, 8, 1, 6, 6); R(g, '#e0b890', 9, 2, 4, 4); R(g, '#2a2018', 9, 1, 4, 2);   // 頭
-  R(g, OUT, 8, 6, 6, 8); R(g, cloth, 9, 7, 4, 6);   // 身
-  const s = f ? [[9, 0], [12, 1]] : [[9, 1], [12, 0]];
-  for (const [x, d] of s) { R(g, OUT, x - 1, 13, 3, 6 - d); R(g, '#3a3028', x, 14, 1, 4 - d); }
-  XSC.set(k, cv); return cv;
+  const k = 'pt' + cloth + f + load; if (!XSC.has(k)) XSC.set(k, eePorter(cloth, f, load)); return XSC.get(k);
 }
 
 function buildXsSprites() {
@@ -82,27 +73,14 @@ const xsCockIc = (c, side) => bxURL('xsck' + c.join() + side, 32, 32, (g) => {
   g.imageSmoothingEnabled = false; if (side) { g.save(); g.translate(30, 6); g.scale(-1, 1); g.drawImage(xsCockCv(c, 0), 0, 0, 27, 24); g.restore(); } else g.drawImage(xsCockCv(c, 0), 2, 6, 27, 24);
 });
 // 划拳：伸出幾根手指的手（0 是拳頭）
-function xsHand(g, x, y, n, s, flip) {
-  s = s || 3; const skin = '#e0b890', dk = '#b08860';
-  const px = (a, b, w, h, c) => { const xx = flip ? x + (16 - a - w) * s : x + a * s; g.fillStyle = c; g.fillRect(xx, y + b * s, w * s, h * s); };
-  px(3, 8, 10, 8, OUT); px(4, 9, 8, 6, skin); px(4, 14, 8, 1, dk);
-  const fing = [[4, 2], [6, 0], [8, 0], [10, 1]];
-  for (let i = 0; i < 4; i++) { if (i < Math.min(n, 4)) { const [fx, fy] = fing[i]; px(fx - 1, fy, 3, 10 - fy, OUT); px(fx, fy + 1, 1, 8 - fy, skin); } else px(4 + i * 2, 7, 2, 3, i % 2 ? dk : skin); }
-  if (n === 5) { px(12, 7, 4, 3, OUT); px(13, 8, 3, 1, skin); }   // 大拇指
-  if (n === 0) { px(4, 7, 8, 2, OUT); px(5, 7, 6, 1, dk); }
-}
+function xsHand(g, x, y, n, s, flip) { s = s || 3; eePut(g, eeHand(n), x - s, y - s * 3, s * .8, flip); }
 // 物品圖示：自己養的鬥雞（裝在小竹籠裡）
 ICON_FIX.xs_cock = () => { const [c, g] = mkc(16, 16); R(g, OUT, 1, 3, 14, 12); R(g, '#3a3020', 2, 4, 12, 10); g.drawImage(xsCockCv(XS_CKC[0], 0), 2, 5, 12, 10); for (let x = 2; x < 14; x += 3) R(g, '#7a8a3a', x, 4, 1, 10); R(g, '#a8b85a', 2, 4, 12, 1); R(g, OUT, 6, 1, 4, 3); return c; };
 
 /* ---------- 面板：鬥雞（竹圈裡兩隻雞一撲一啄，上面兩條血） ---------- */
 function xsDrawCock(g, W, H, now, A) {
   g.imageSmoothingEnabled = false;
-  g.fillStyle = '#2a2018'; g.fillRect(0, 0, W, H);
-  for (let i = 0; i < 60; i++) { const x = (i * 61) % W, y = 6 + (i * 13) % 34; g.fillStyle = ['#8a3a34', '#3a5a6a', '#6a6a3a', '#c8a080'][i % 4]; g.fillRect(x, y + 6, 8, 10); g.fillStyle = '#e0b890'; g.fillRect(x + 1, y, 6, 6); }   // 圍著看的人
-  g.fillStyle = OUT; g.beginPath(); g.ellipse(W / 2, H / 2 + 34, 380, 110, 0, 0, 7); g.fill();
-  g.fillStyle = '#b0905a'; g.beginPath(); g.ellipse(W / 2, H / 2 + 34, 374, 104, 0, 0, 7); g.fill();
-  for (let i = 0; i < 90; i++) { g.fillStyle = 'rgba(90,60,30,.35)'; g.fillRect(W / 2 - 340 + (i * 89) % 680, H / 2 - 50 + (i * 37) % 170, 4, 2); }
-  for (let a = 0; a < 40; a++) { const t = a / 40 * Math.PI * 2, x = W / 2 + Math.cos(t) * 378, y = H / 2 + 34 + Math.sin(t) * 108; g.fillStyle = OUT; g.fillRect(x - 3, y - 18, 6, 20); g.fillStyle = '#7a8a3a'; g.fillRect(x - 2, y - 17, 3, 18); }
+  const front = eeRing(g, W, H, now);
   const r = A.res, out = r && r.out, t = r ? now - A.t0 : 1e9;
   let Ac, Bc, names;
   if (out) { Ac = out.A; Bc = out.B; }
@@ -124,47 +102,46 @@ function xsDrawCock(g, W, H, now, A) {
     g.drawImage(im, -w / 2, 0, w, h); g.restore();
   }
   if (r && !end && e.hit && ph > 0.45) for (let n = 0; n < 6; n++) { const b = 1 - e.i; g.fillStyle = XS_CKC[(b ? Bc : Ac).c][n % 2 ? 0 : 3]; g.fillRect(X[b] + (n * 37 % 60) - 30 + ph * 20 * (n % 3 - 1), cy - 50 + (n * 23 % 50) - ph * 30, 6, 3); }
+  front();
   // 血條與名牌
   for (const k of [0, 1]) {
     const x = k ? W - 330 : 30, v = Math.max(0, hp[k]) / hp0[k];
-    g.fillStyle = k ? '#2a2a30' : '#8a2a22'; g.fillRect(x, 54, 300, 26); ctext(g, `${k ? '黑' : '紅'}布・${names[k]}`, x + 8, 67, { b: 1, sz: 15 });
+    eeTile(g, x - 4, 50, 308, 48, k ? '#3a3a4a' : '#a8382e', '#e8c878'); ctext(g, `${k ? '黑' : '紅'}布・${names[k]}`, x + 8, 67, { b: 1, sz: 15 });
     g.fillStyle = '#0d0a08'; g.fillRect(x, 82, 300, 10); g.fillStyle = v > 0.35 ? '#8fd07f' : '#ee6a5c'; g.fillRect(x + 1, 83, 298 * v, 8);
   }
-  if (r && !end) ctext(g, e.mv === 1 ? (e.hit ? '撲中了！' : '撲了個空') : (e.hit ? '啄中了' : '啄偏了'), W / 2, 112, { al: 'center', b: 1, sz: 18, c: '#f2d27a' });
+  if (r && !end) eeSay(g, e.mv === 1 ? (e.hit ? '撲中了！' : '撲了個空') : (e.hit ? '啄中了' : '啄偏了'), W / 2, 112, { al: 'center', b: 1, sz: 18, c: '#f2d27a' });
   if (r && end) {
     const Wn = out.f.win ? Bc.n : Ac.n; g.fillStyle = 'rgba(10,6,4,.8)'; g.fillRect(W / 2 - 230, H - 52, 460, 40);
     ctext(g, `${Wn}贏了（${out.f.how === '倒' ? '把對手啄倒' : out.f.how === '逃' ? '對手逃出了圈' : '傷得輕'}）　${r.ret > A.bet ? `+${bxR2(r.ret - A.bet)}` : r.ret ? `+${bxR2(r.ret - A.bet)}` : `−${A.bet}`} 兩`, W / 2, H - 32, { al: 'center', b: 1, sz: 17, c: r.ret > A.bet ? '#8fd07f' : '#ee6a5c' });
-  } else if (!r) ctext(g, A.gid === 'ckown' ? '報名下場：你的雞對雞場的雞' : `押好就開場：${A.pick === 'b' ? '你押黑布' : '你押紅布'}`, W / 2, H - 30, { al: 'center', b: 1, sz: 16, c: '#efe6cf' });
+  } else if (!r) eeSay(g, A.gid === 'ckown' ? '報名下場：你的雞對雞場的雞' : `押好就開場：${A.pick === 'b' ? '你押黑布' : '你押紅布'}`, W / 2, H - 30, { al: 'center', b: 1, sz: 16, c: '#efe6cf' });
 }
 
 /* ---------- 面板：划拳（兩邊半身像、伸出來的手、喊的數、喝了幾碗、他前幾把） ---------- */
 function xsDrawHq(g, W, H, now, A) {
   g.imageSmoothingEnabled = false;
-  g.fillStyle = '#1a120c'; g.fillRect(0, 0, W, H); g.fillStyle = '#5a3c26'; g.fillRect(0, 150, W, H - 150); g.fillStyle = '#7a5434'; g.fillRect(0, 150, W, 4);
+  eeTavern(g, W, H);
   const s = BX.S[A.sid], st = hqSt(bxSt(A.sid)), r = A.res, out = r && r.out, t = r ? now - A.t0 : 1e9, shake = r && !A.done && t < 800;
   const look = s.who ? DEF[s.who].look : s.hq.look, M = hqMe();
   portrait(g, look, 40, 14, 8, false, st.dr >= 2 ? 'drunk' : 'calm'); portrait(g, plook(), W - 168, 14, 8, true, M.v >= 2 ? 'drunk' : 'calm');
-  ctext(g, hqWho(s), 104, 150 - 14, { al: 'center', b: 1, sz: 15 }); ctext(g, '你', W - 104, 136, { al: 'center', b: 1, sz: 15, c: '#f2d27a' });
-  const bowls = (x, n, lbl) => { ctext(g, lbl, x, 172, { sz: 13, c: '#c8b898' }); for (let k = 0; k < 5; k++) { g.fillStyle = OUT; g.fillRect(x + 44 + k * 22, 164, 18, 14); g.fillStyle = k < n ? '#d8a040' : '#3a2a20'; g.fillRect(x + 46 + k * 22, 166, 14, 10); } };
+  eeSay(g, hqWho(s), 104, 150 - 14, { al: 'center', b: 1, sz: 15 }); eeSay(g, '你', W - 104, 136, { al: 'center', b: 1, sz: 15, c: '#f2d27a' });
+  const bowls = (x, n, lbl) => { ctext(g, lbl, x, 172, { sz: 13, c: '#c8b898' }); for (let k = 0; k < 5; k++) { eePut(g, eeBowlS(k < n ? 1 : 0), x + 42 + k * 22, 162, 2); } };
   bowls(24, st.dr, '喝了'); bowls(W - 180, Math.min(5, M.v), '酒意');
   const yo = shake ? Math.abs(Math.sin(t / 90)) * -24 : 0;
   xsHand(g, W / 2 - 170, 40 + yo, out && !shake ? out.o : 0, 6, false); xsHand(g, W / 2 + 74, 40 + yo, out && !shake ? out.me : 0, 6, true);
   if (out && !shake) {
-    const bub = (x, txt, hit) => { g.fillStyle = hit ? '#f2d27a' : '#efe6cf'; g.fillRect(x - 70, 4, 140, 30); ctext(g, txt, x, 19, { al: 'center', b: 1, sz: 16, c: '#2a1a10', sh: false }); };
+    const bub = (x, txt, hit) => { eeTile(g, x - 70, 4, 140, 30, hit ? '#ffd860' : '#f8f0dc'); eePut(g, eeCv('bubtail' + (hit ? 1 : 0), 8, 6, (q) => { for (let i = 0; i < 5; i++) { R(q, OUT, i, i, 8 - i * 1.6, 1); R(q, hit ? '#ffd860' : '#f8f0dc', i + 1, i, 6 - i * 1.6, 1); } }), x - 8, 30, 2); ctext(g, txt, x, 19, { al: 'center', b: 1, sz: 16, c: '#2a1a10', sh: false }); };
     bub(W / 2 - 120, `${HQ_CALL[out.o + out.g]}！`, out.tag === 'lose' || out.tag === 'both'); bub(W / 2 + 120, `${HQ_CALL[out.me + out.gs]}！`, out.tag === 'win' || out.tag === 'both');
-    ctext(g, `合計 ${out.o + out.me}`, W / 2, 148, { al: 'center', b: 1, sz: 18, c: '#f2d27a' });
+    eeSay(g, `合計 ${out.o + out.me}`, W / 2, 148, { al: 'center', b: 1, sz: 18, c: '#f2d27a' });
     if (out.line) { g.fillStyle = 'rgba(10,6,4,.85)'; g.fillRect(30, 196, W - 60, 34); ctext(g, out.line, W / 2, 213, { al: 'center', sz: 14, c: '#e8c878' }); }
-  } else ctext(g, shake ? '划——' : '選好出幾（數字鍵 0–5）、喊幾，按 Enter', W / 2, 148, { al: 'center', b: 1, sz: 16 });
+  } else eeSay(g, shake ? '划——' : '選好出幾（數字鍵 0–5）、喊幾，按 Enter', W / 2, 148, { al: 'center', b: 1, sz: 16 });
   ctext(g, `他前幾把：${st.h.length ? st.h.map(([o, c]) => `出${o}喊${c}`).join('　') : '還沒划過'}`, 30, H - 22, { sz: 14, c: '#e8dcc0' });
 }
 
 /* ---------- 面板：賽腳力（三條道，挑擔的腳夫往右跑到十里亭、再回來） ---------- */
 function xsDrawFoot(g, W, H, now, A) {
   g.imageSmoothingEnabled = false;
-  g.fillStyle = '#6a8a4a'; g.fillRect(0, 0, W, H); g.fillStyle = '#9a7a50'; g.fillRect(0, 50, W, H - 90);
-  for (let i = 0; i < 120; i++) { g.fillStyle = 'rgba(60,40,20,.3)'; g.fillRect((i * 97) % W, 52 + (i * 31) % (H - 94), 4, 2); }
-  ctext(g, '驛站', 40, 30, { al: 'center', b: 1, sz: 15 }); ctext(g, '十里亭', W - 50, 30, { al: 'center', b: 1, sz: 15 });
-  g.fillStyle = '#efe6cf'; g.fillRect(70, 50, 3, H - 90); g.fillStyle = '#c8302a'; g.fillRect(W - 76, 50, 3, H - 90);
+  eeRoad(g, W, H, 50, H - 40, 70, W - 76, now);
+  ctext(g, '驛站', 50, 24, { al: 'center', b: 1, sz: 15 }); ctext(g, '十里亭', W - 50, 24, { al: 'center', b: 1, sz: 15 });
   const r = A.res, out = r && r.out, t = r ? now - A.t0 : 1e9, D = 5600, lane = (H - 90) / 3;
   const Hs = out ? out.H : ftCur(A.sid).H, mx = out ? Math.max(...out.run.T) : 1;
   Hs.forEach((h, i) => {
@@ -176,5 +153,5 @@ function xsDrawFoot(g, W, H, now, A) {
     ctext(g, pl ? `第 ${pl}${out.j === i ? '・你押的' : ''}` : `${h.n}・${FT_LOAD[h.load]}${out && out.j === i ? '（你押的）' : ''}`, 160, y + lane / 2 + 6, { b: 1, sz: 14, c: pl === 1 ? '#f2d27a' : '#efe6cf' });
   });
   if (r && A.done) { g.fillStyle = 'rgba(10,6,4,.8)'; g.fillRect(W / 2 - 200, H - 36, 400, 30); ctext(g, `${out.H[out.run.order[0]].n}先回來　${r.ret ? `+${bxR2(r.ret - A.bet)}` : `−${A.bet}`} 兩`, W / 2, H - 21, { al: 'center', b: 1, sz: 16, c: r.ret ? '#8fd07f' : '#ee6a5c' }); }
-  else if (!r) ctext(g, '押好就起跑', W / 2, H - 21, { al: 'center', b: 1, sz: 16 });
+  else if (!r) eeSay(g, '押好就起跑', W / 2, H - 21, { al: 'center', b: 1, sz: 16 });
 }

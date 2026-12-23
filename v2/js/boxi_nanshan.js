@@ -36,7 +36,7 @@ const bxnLook = (o) => Object.assign({ head: 'short', hair: '#2a2420', skin: 1, 
 // 火輪匣：搖錢匣換名字、換赤銅的櫃（畫面用 0 號櫃色），規則同一套
 boxiGame('hlslot', Object.assign({}, BX.G.slot, {
   n: '火輪匣', rule: ['一拉 1 兩，三個輪一個一個停：三帝江、三旋龜、三當康、三文鰩照左邊的賠率，雜三獸退本，有空齒就沒了。', '三飛車開這一台的累積獎（每拉加一點）。鎮南的匣子赤銅打的，規矩跟鬼市的搖錢匣一樣。', '純看運氣：玩久了莊家贏一成多。'],
-  draw(g, W, H, now, A) { bxDrawSlot(g, W, H, now, Object.assign({}, A, { v: 0 })); ctext(g, '鎮南・火輪匣', 760, 270, { al: 'center', b: 1, sz: 15, c: '#f2a030' }); }
+  draw(g, W, H, now, A) { bxDrawSlot(g, W, H, now, Object.assign({}, A, { v: 0, cop: 1 })); ctext(g, '鎮南・火輪匣', 760, 270, { al: 'center', b: 1, sz: 15, c: '#f2a030' }); }
 }));
 boxiSite('zn_den_slot', { n: '紅燈賭坊', map: 'zhennan', at: [[67, 38], [68, 38]], games: ['hlslot'], hours: BXN_DEN_H, cap: 0, big: 80, put: [[67, 38, O.BXN_SLOT, 0], [68, 38, O.BXN_SLOT, 1]],
   npc: { id: 'zn_bxslot', n: '看匣子的小甄', role: '紅燈賭坊・火輪匣', look: bxnLook({ head: 'twin', cloth: '#c8402e', fem: 1 }), pos: [69, 38], fx: 0, lines: ['「一拉一兩，拉桿往下扳到底。」', '「三飛車開累積獎，上個月開過一回。」', '「卡住了？拍一下左邊，別拍右邊。」'] } });

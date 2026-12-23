@@ -252,28 +252,26 @@ MGK.gy2_shot = {
   },
   draw(x, g, t) {
     const D = GY2_STAGE[g.st], far = g.st === 2;
-    x.fillStyle = '#7a9a4a'; x.fillRect(0, 0, MGW, MGH); x.fillStyle = '#8aa858'; x.fillRect(0, 14, MGW, 12);   // 草、靶道
-    if (far) { x.fillStyle = '#eef0f4'; x.fillRect(84, 0, 36, MGH); x.fillStyle = '#d2c4a0'; x.fillRect(98, 6, 14, 28); x.fillStyle = '#8a7a5a'; x.fillRect(84, 0, 2, MGH); }
-    x.fillStyle = '#f4f0e4'; x.fillRect(10, 2, 1, 36);   // 射線
+    eeLo(x, 'range' + (far ? 1 : 0), (q) => eeMgRange(q, far ? 1 : 0));
     // 靶：動的靶照時間晃
     const tt = g.idle ? 0 : g.res ? (g.te0 || t) : t, ty = 20 + (D.move ? 7 * Math.sin(tt * 2.2 + (g.ph || 0)) : 0);
-    if (D.move) { x.fillStyle = '#8a6a44'; x.fillRect(D.d, 0, 1, MGH); }
-    for (const [r, c] of [[6, '#2a2418'], [5, '#e8dcc0'], [3.5, '#d84a3a'], [2.2, '#e8dcc0'], [1.2, '#d84a3a']]) { x.fillStyle = c; for (let y = -r; y <= r; y++) { const w = Math.round(Math.sqrt(Math.max(0, r * r - y * y)) * .55); x.fillRect(D.d - w, Math.round(ty + y), w * 2 + 1, 1); } }
+    if (D.move) { R(x, OUT, D.d - 1, 0, 3, MGH); R(x, '#a87a4a', D.d, 0, 1, MGH); }
+    for (const [r, c] of [[7, OUT], [6, '#d8a860'], [5, '#fff8e4'], [3.5, '#e8402e'], [2.2, '#fff8e4'], [1.2, '#e8402e']]) { x.fillStyle = c; for (let y = -r; y <= r; y++) { const w = Math.round(Math.sqrt(Math.max(0, r * r - y * y)) * .55); x.fillRect(D.d - w, Math.round(ty + y), w * 2 + 1, 1); } }
     x.fillStyle = '#d9b45a'; x.fillRect(D.d, Math.round(ty), 1, 1);
     for (const [, dy] of (GY2_TR && GY2_TR.st === g.st ? GY2_TR.hits : [])) { if (dy == null) continue; x.fillStyle = '#f8f6f0'; x.fillRect(D.d - 3, Math.round(ty + dy), 3, 1); }   // 前幾箭插在靶上
     // 風旗：竿在靶道中間，旗往風吹去的那邊
     const w = (g.w || 0) * D.wind, fx = Math.round(D.d / 2) + 4;
-    x.fillStyle = '#c8b898'; x.fillRect(fx, 2, 1, 10);
-    if (Math.abs(w) > 0.05) { const len = 2 + Math.round(Math.abs(w) * 7), dir = w > 0 ? 1 : -1; for (let i = 0; i < len; i++) { x.fillStyle = i % 3 < 2 ? '#d84a3a' : '#f0e8d0'; x.fillRect(fx + 1 + (i >> 1) % 2, 6 + dir * i, 2, 1); } }
+    R(x, OUT, fx - 1, 1, 3, 13); R(x, '#e8d8b0', fx, 2, 1, 11);
+    if (Math.abs(w) > 0.05) { const len = 2 + Math.round(Math.abs(w) * 7), dir = w > 0 ? 1 : -1; for (let i = 0; i < len; i++) { R(x, OUT, fx + 1 + (i >> 1) % 2, 6 + dir * i, 4, 1); if (i === len - 1) R(x, OUT, fx + 1 + (i >> 1) % 2, 6 + dir * (i + 1), 3, 1); x.fillStyle = i % 3 < 2 ? '#e8402e' : '#fff4dc'; x.fillRect(fx + 1 + (i >> 1) % 2, 6 + dir * i, 3, 1); } }
     else { x.fillStyle = '#d84a3a'; x.fillRect(fx + 1, 3, 1, 3); }
     // 射手
     const ay = g.aim != null ? g.aim : 20;
-    x.fillStyle = '#f0ebdc'; x.fillRect(3, ay - 2, 4, 5); x.fillStyle = '#2a2420'; x.fillRect(3, ay - 4, 3, 2); x.fillStyle = '#d9b45a'; x.fillRect(8, ay - 5, 1, 11); x.fillStyle = '#7a4a24'; x.fillRect(9, ay - 4, 1, 2); x.fillRect(9, ay + 3, 1, 2);
+    eeMgArcher(x, ay, g.rel == null);
     if (g.idle) return;
-    if (g.rel == null) { x.fillStyle = 'rgba(255,255,255,.55)'; for (let i = 14; i < D.d - 4; i += 4) x.fillRect(i, ay, 2, 1); x.fillStyle = '#ffe08a'; x.fillRect(D.d - 3, ay, 7, 1); return; }
+    if (g.rel == null) { for (let i = 14; i < D.d - 4; i += 4) { R(x, OUT, i, ay + 1, 2, 1); R(x, '#ffffff', i, ay, 2, 1); } x.fillStyle = '#ffe04a'; x.fillRect(D.d - 3, ay, 7, 1); return; }
     // 箭飛出去（偏是線性的）
     const T = (D.d - 10) / GY2_V, p = Math.min(1, (t - g.rel) / T), drift = w * 7 * (D.d / 104), xx = Math.round(10 + (D.d - 10) * p), yy = Math.round(ay + drift * p);
-    x.fillStyle = '#f8f6f0'; x.fillRect(xx - 5, yy, 5, 1); x.fillStyle = '#9aa0aa'; x.fillRect(xx, yy, 1, 1);
+    R(x, OUT, xx - 7, yy - 1, 9, 3); R(x, '#d84a3a', xx - 6, yy, 1, 1); x.fillStyle = '#fffbe8'; x.fillRect(xx - 5, yy, 5, 1); x.fillStyle = '#9aa0aa'; x.fillRect(xx, yy, 1, 1);
   }
 };
 // 開試煉：射位樁、箭師

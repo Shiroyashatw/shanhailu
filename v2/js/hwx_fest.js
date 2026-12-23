@@ -102,11 +102,11 @@ MGK.hwx_race = {
   },
   key(g, code) { if (code === 'ArrowUp' || code === 'KeyW' || code === 'Space') g.vy = -22; },
   draw(x, g, t) {
-    x.fillStyle = '#8ac4e8'; x.fillRect(0, 0, MGW, MGH); x.fillStyle = '#a8d4f0'; x.fillRect(0, 0, MGW, 12); x.fillStyle = '#3a7a9a'; x.fillRect(0, 36, MGW, 4);
-    for (let i = 0; i < 6; i++) { x.fillStyle = '#f4f8fc'; x.fillRect(((i * 37 - (t || 0) * 8) % 130 + 130) % 130 - 10, 4 + (i * 7) % 12, 9, 2); }
-    for (const G0 of g.gates || []) { x.fillStyle = G0.done ? (G0.ok ? '#7cc4b0' : '#d84a3a') : '#b87a44'; x.fillRect(G0.x, 0, 2, G0.y - 5); x.fillRect(G0.x, G0.y + 6, 2, MGH - G0.y - 6); x.fillStyle = '#e8dcc0'; x.fillRect(G0.x - 1, G0.y - 6, 4, 1); x.fillRect(G0.x - 1, G0.y + 6, 4, 1); }
+    eeLo(x, 'sea', eeMgSea);
+    for (let i = 0; i < 6; i++) x.drawImage(eeMgCloud(), Math.round(((i * 37 - (t || 0) * 8) % 130 + 130) % 130) - 12, 2 + (i * 7) % 12);
+    for (const G0 of g.gates || []) { eeMgGate(x, G0.x, G0.y, G0.done ? (G0.ok ? '#4ec24a' : '#e8402e') : '#c87838'); }
     const cx = Math.round(4 + (g.idle ? 0 : (g.res ? g.te || t : t)) * 23), cy = Math.round(g.y || 20);
-    x.fillStyle = '#2a2233'; x.fillRect(cx - 4, cy - 1, 9, 3); x.fillStyle = '#a88a62'; x.fillRect(cx - 3, cy, 7, 1); x.fillStyle = '#e8dcc0'; x.fillRect(cx - 2, cy - 3 + ((t * 10 | 0) % 2), 5, 1); x.fillStyle = '#d84a3a'; x.fillRect(cx + 4, cy, 1, 1);
+    x.drawImage(eeMgCar((t * 10 | 0) % 2), cx - 7, cy - 6);
   }
 };
 const HWX_RIV = [{ id: 'hwx_fc1', n: '肱九斤', base: 1.8, sd: 0.2, crash: 0.05 }, { id: 'hwx_fc2', n: '肱十三', base: 2.7, sd: 0.3, crash: 0.35 }, { id: 'hwx_fc3', n: '老銅匠肱伯', base: 2.2, sd: 0.5, crash: 0.1 }];

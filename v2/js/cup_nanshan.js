@@ -54,7 +54,7 @@ function cnFtPlan(D, c) {
 function cnFtStrip(g, W, H) {
   const D = CUP.cnft, c = cupS().cur.cnft; if (!c || !c.ch) return;
   const top = 230, ch = c.ch, over = cupChipOver(c), pv = over ? null : cnFtPlan(D, c), w = W / c.E.length;
-  g.fillStyle = '#1a120c'; g.fillRect(0, top, W, H - top); g.fillStyle = '#5a3c26'; g.fillRect(0, top, W, 3);
+  eeSeats(g, W, H, top);
   c.E.forEach((e, i) => {
     const x = i * w, f = e === 'me' ? null : D.foes[e], out = !ch.n[i], L = CUPA.done && CUPA.res && CUPA.res[i], p = pv && pv.b[i];
     g.globalAlpha = out ? 0.4 : 1; portrait(g, f ? f.look : plook(), x + 6, top + 8, 3, !f, 'calm'); g.globalAlpha = 1;
@@ -176,7 +176,7 @@ function cnQxDraw(g, W, H, now) {
   const pre = !CNQ.res, res = pre ? { ret: 0, out: { b: { a: c, b: f }, mine: Object.assign({ mine: 1 }, c), w: 0 } } : CNQ.res;
   bxnDrawCric(g, W, H, now, { res, t0: pre ? now : CNQ.t0, done: pre ? false : CNQ.done, bet: 0, sid: 'zy_cric' });
   if (!CNQ.done && now - CNQ.t0 >= CR_MS) { CNQ.done = true; renderPanel(); }
-  g.fillStyle = '#1a1410'; g.fillRect(0, H - 28, W, 28);
+  eeTile(g, W / 2 - 220, H - 28, 440, 28, '#3a2c3a', '#c8a860');
   ctext(g, `口數　你 ${CNQ.sc[0]}：${CNQ.sc[1]} ${CNQ.foe.n}　先咬贏兩口的贏`, W / 2, H - 14, { al: 'center', b: 1, sz: 15, c: '#f2d27a' });
 }
 BX.G.cric.cupDuel = function (foe, done, ctx) {

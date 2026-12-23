@@ -186,13 +186,11 @@ function bsxCurfew() { if (typeof ZB !== 'undefined' && ZB.shut) ZB.shut[0] = bs
 MGAME_KIND.bsx_lift = 'bsx_lift'; MGAME_TITLE.bsx_lift = '舉石鎖'; MGAME_HINT.bsx_lift = '白圈縮到綠圈時按空白鍵：起、翻、舉，三下';
 MGK.bsx_lift = Object.assign({}, MGK.hammer, {
   draw(x, g, t) {
-    const cx = 74, cy = 20, R = 17, K0 = MGK.bsx_lift, n = (g.sc || []).length, up = n === 0 ? 0 : n === 1 ? 6 : 12;
-    x.fillStyle = '#e8eef2'; x.fillRect(0, 34, 160, 6);
-    x.fillStyle = '#2a2a32'; x.fillRect(cx - 4, cy + 2 - up, 8, 12); x.fillStyle = '#d8b494'; x.fillRect(cx - 3, cy - 3 - up, 6, 5);
-    x.fillStyle = '#5a5a62'; x.fillRect(cx - 7, cy + 4 - up * 1.4, 14, 8); x.fillStyle = '#8a8a92'; x.fillRect(cx - 7, cy + 4 - up * 1.4, 14, 2);
-    mgRing(x, cx, cy, R * K0.T, 0, 1, '#5fc04a');
-    if (!g.idle && !g.res) mgRing(x, cx, cy, Math.max(0, K0.r(g, t)) * R, 0, 1, '#f4f0e6');
-    for (let i = 0; i < 3; i++) { const s = (g.sc || [])[i]; x.fillStyle = s === undefined ? '#4a5560' : ['#e2463c', '#d8b440', '#5fc04a'][s]; x.fillRect(6 + i * 12, 12, 8, 4); }
+    const cx = 74, cy = 20, R = 17, K0 = MGK.bsx_lift, n = (g.sc || []).length;
+    eeLo(x, 'lift', eeMgLift); x.drawImage(eeMgLifter(n > 2 ? 2 : n), cx - 16, 1);
+    eeRingT(x, cx, cy, R * K0.T, '#56e048');
+    if (!g.idle && !g.res) eeRingT(x, cx, cy, Math.max(0, K0.r(g, t)) * R, '#fffbe0');
+    for (let i = 0; i < 3; i++) { const s = (g.sc || [])[i]; x.fillStyle = OUT; x.fillRect(5 + i * 12, 11, 10, 6); x.fillStyle = s === undefined ? '#5a6474' : ['#ff5a48', '#f0c040', '#58c850'][s]; x.fillRect(6 + i * 12, 12, 8, 4); }
   }
 });
 let BSX_LIFT = null;

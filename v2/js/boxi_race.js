@@ -300,33 +300,26 @@ function rcRideEnd() {
 
 /* ---------- 畫：看台這一面的直道，六條跑道；馬從左跑到右 ---------- */
 function rcDraw(g, W, H, now) {
-  g.fillStyle = '#5a7a3a'; g.fillRect(0, 0, W, H);
-  g.fillStyle = '#3a2a20'; g.fillRect(0, 0, W, 46); for (let i = 0; i < 70; i++) { const x = (i * 53) % W, y = 8 + (i * 17) % 30; g.fillStyle = ['#8a3a34', '#3a5a6a', '#6a6a3a', '#c8a080'][i % 4]; g.fillRect(x, y, 6, 8); g.fillStyle = '#e0b890'; g.fillRect(x + 1, y - 4, 4, 4); }   // 看台上的人
-  g.fillStyle = '#eeeee6'; g.fillRect(0, 48, W, 4); g.fillRect(0, H - 22, W, 4);
   const L = 60, X1 = W - 70, lane = (H - 80) / 6;
-  g.fillStyle = '#a07848'; g.fillRect(0, 54, W, H - 78); for (let i = 0; i < 160; i++) { g.fillStyle = 'rgba(60,40,20,.25)'; g.fillRect((i * 97) % W, 56 + (i * 31) % (H - 82), 3, 1); }
   let st, H6, names;
   if (RCA.mode === 'ride' && RCA.ride) {
     const A = RCA.ride; st = A.st; H6 = A.H; names = H6.map(h => h.n);
     if (!RCA.done && !A.auto) { while (now - A.last >= RC_TICK && !rcDone(st)) { A.last += RC_TICK; rcStep(st, A.H, A.mud, A.rng, rcUrge); } if (rcDone(st) && A.place === undefined) { rcRideEnd(); RCA.done = true; renderPanel(); } }
   } else { if (RCA.mode === 'race') st = rcResult(RCA.k); H6 = rcHs(RCA.k); names = H6.map(h => h.n); }
-  const mud = RCA.mode === 'ride' ? RCA.ride.mud : rcMud(RCA.k); if (mud) { g.fillStyle = 'rgba(60,40,30,.35)'; g.fillRect(0, 54, W, H - 78); }
+  const mud = RCA.mode === 'ride' ? RCA.ride.mud : rcMud(RCA.k); eeTurf(g, W, H, now, { n: 6, lane, X1, mud });
   // 時間：比賽照軌跡內插；ride 用現在推到的那一格
   let tt = 0; if (st) { if (RCA.mode === 'race') { tt = casAnimOn() ? (now - RCA.t0) / RC_TICK : 1e9; if (tt >= st.tr.length - 1 + 6 && !RCA.done) { RCA.done = true; rcFlush(); renderPanel(); } } else tt = st.tr.length - 1 + (RCA.done ? 0 : Math.min(1, (now - RCA.ride.last) / RC_TICK)); }
-  g.fillStyle = '#efe6cf'; g.fillRect(X1, 52, 3, H - 74); g.fillStyle = '#c8302a'; g.fillRect(X1 - 2, 52, 7, 6);   // 終點
   const posAt = (i) => { if (!st) return 0; const a = Math.min(st.tr.length - 1, Math.floor(tt)), b = Math.min(st.tr.length - 1, a + 1), u = Math.min(1, tt - a); return Math.min(RC_D + 4, st.tr[a][i] + (st.tr[b][i] - st.tr[a][i]) * u); };
   H6.forEach((h, i) => {
     const y = 58 + i * lane, p = posAt(i), x = L + (X1 - L) * p / RC_D, run = st && p < RC_D + 3 && p > 0, f = run ? Math.floor(now / 110) % 2 : 0;
-    g.fillStyle = 'rgba(255,255,255,.12)'; g.fillRect(0, y + lane - 1, W, 1);
-    const im = h.i < 0 ? bxHorse(MT_C.b, MT_C.mane, RC_CLOTH[5], f) : bxHorse(h.coat, h.mane, RC_CLOTH[i], f);
-    g.save(); g.translate(x + 30, y + 2); g.scale(-1.5, 1.5); g.drawImage(im, 0, 0); g.restore();
-    ctext(g, `${i + 1}`, 14, y + lane / 2, { b: 1, sz: 13, c: RC_CLOTH[i] === '#2a2a30' ? '#efe6cf' : RC_CLOTH[i] });
+    eePut(g, h.i < 0 ? eeRider(MT_C.b, MT_C.mane, RC_CLOTH[5], f, plook().skin) : eeRider(h.coat, h.mane, RC_CLOTH[i], f, h.i % 3), Math.round(x) - 9, Math.round(y) - 6, 1.5);
+    eeTile(g, 4, y + lane / 2 - 11, 22, 22, RC_CLOTH[i]); ctext(g, `${i + 1}`, 15, y + lane / 2, { al: 'center', b: 1, sz: 13, c: i === 1 || i === 3 ? '#2a2233' : '#fffbe8', sh: false });
     const pl = st && st.fin[i] <= tt ? rcOrder(st).indexOf(i) + 1 : 0;
     ctext(g, pl ? `第 ${pl}` : names[i], pl ? x - 30 : x + 36, y + lane / 2, { sz: pl ? 14 : 12, b: !!pl, c: pl === 1 ? '#f2d27a' : h.i < 0 ? '#f2b441' : '#efe6cf', al: pl ? 'right' : 'left' });
   });
-  if (RCA.mode === 'ride' && RCA.ride) { const e = Math.max(0, RCA.ride.st.e[5]) / RC_E(RC_ME); g.fillStyle = '#0d0a08'; g.fillRect(W - 230, 14, 210, 18); g.fillStyle = e > 0.25 ? '#8fd07f' : '#ee6a5c'; g.fillRect(W - 228, 16, 206 * e, 14); ctext(g, '馬力', W - 262, 23, { sz: 13, b: 1 }); if (!RCA.done) ctext(g, '按住空白鍵催馬，留力到最後', 20, 24, { sz: 14, b: 1, c: '#f2d27a' }); }
+  if (RCA.mode === 'ride' && RCA.ride) { const e = Math.max(0, RCA.ride.st.e[5]) / RC_E(RC_ME); eePower(g, W - 230, 14, e); eeSay(g, '馬力', W - 274, 23, { sz: 13, b: 1 }); if (!RCA.done) eeSay(g, '按住空白鍵催馬，留力到最後', 20, 24, { sz: 14, b: 1, c: '#f2d27a' }); }
   if (RCA.done && RCA.msg) { g.fillStyle = 'rgba(10,6,4,.8)'; g.fillRect(W / 2 - 260, H / 2 - 22, 520, 44); ctext(g, RCA.msg, W / 2, H / 2, { al: 'center', b: 1, sz: 16, c: '#f2d27a' }); }
-  else if (RCA.mode === 'card') ctext(g, rcStatus(RCA.k), 20, 24, { sz: 14, b: 1, c: '#f2d27a' });
+  else if (RCA.mode === 'card') eeSay(g, rcStatus(RCA.k), 20, 24, { sz: 14, b: 1, c: '#f2d27a' });
 }
 // 押哪匹的小圖：馬的側身（朝右）加號碼
 function rcIconURL(hi, j) {   // hi −1＝你的馬

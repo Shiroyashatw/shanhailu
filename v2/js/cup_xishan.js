@@ -75,30 +75,21 @@ BX.G.race.cupRun = function (field, done, ctx) {
 function cxRunDraw(g, W, H, now) {
   g.imageSmoothingEnabled = false;
   const st = CUPR.st, Hs = CUPR.H, mud = CUPR.mud, TK = CUP_RUN_TICK;
-  g.fillStyle = '#5a7a3a'; g.fillRect(0, 0, W, H);
-  g.fillStyle = '#3a2a20'; g.fillRect(0, 0, W, 46);
-  for (let i = 0; i < 80; i++) { const x = (i * 53) % W, y = 8 + (i * 17) % 30; g.fillStyle = ['#8a3a34', '#dfe6ee', '#6a6a3a', '#c8a080'][i % 4]; g.fillRect(x, y, 6, 8); g.fillStyle = '#e0b890'; g.fillRect(x + 1, y - 4, 4, 4); }   // 看台上的人（白的是白虎兵）
-  for (let i = 0; i < 12; i++) { const x = 30 + i * 74; g.fillStyle = CUP_FLAGC[i % 4]; g.beginPath(); g.moveTo(x, 2); g.lineTo(x + 14, 6); g.lineTo(x, 10); g.fill(); }   // 彩旗
-  g.fillStyle = '#eeeee6'; g.fillRect(0, 48, W, 4); g.fillRect(0, H - 22, W, 4);
-  g.fillStyle = mud ? '#6a5038' : '#a07848'; g.fillRect(0, 54, W, H - 78);
-  for (let i = 0; i < 160; i++) { g.fillStyle = mud ? 'rgba(40,28,20,.45)' : 'rgba(60,40,20,.25)'; g.fillRect((i * 97) % W, 56 + (i * 31) % (H - 82), mud ? 9 : 3, mud ? 3 : 1); }
   const L = 60, X1 = W - 70, lane = (H - 80) / Hs.length;
+  eeTurf(g, W, H, now, { n: Hs.length, lane, X1, mud, set: EE_ARMY.concat(EE_FOLK) });
   let tt;
   if (!CUPR.fin && !CUPR.auto) { while (now - CUPR.last >= TK && !rcDone(st)) { CUPR.last += TK; rcStep(st, Hs, mud, CUPR.rng, cupRunUrge); } if (rcDone(st)) { cupRunEnd(); renderPanel(); } tt = st.tr.length - 1 + Math.min(1, (now - CUPR.last) / TK); }
   else tt = casAnimOn() ? (now - CUPR.t0) / TK : 1e9;
-  g.fillStyle = '#efe6cf'; g.fillRect(X1, 52, 3, H - 74); g.fillStyle = '#c8302a'; g.fillRect(X1 - 2, 52, 7, 6);
   const posAt = (i) => { const a = Math.min(st.tr.length - 1, Math.floor(tt)), b = Math.min(st.tr.length - 1, a + 1), u = Math.min(1, Math.max(0, tt - a)); return Math.min(RC_D + 4, st.tr[a][i] + (st.tr[b][i] - st.tr[a][i]) * u); };
   const ord = rcOrder(st);
   Hs.forEach((h, i) => {
     const y = 58 + i * lane, p = posAt(i), x = L + (X1 - L) * p / RC_D, run = p < RC_D + 3 && p > 0, f = run ? Math.floor(now / 110) % 2 : 0;
-    g.fillStyle = 'rgba(255,255,255,.12)'; g.fillRect(0, y + lane - 1, W, 1);
-    const im = h.me ? bxHorse(MT_C.b, MT_C.mane, RC_CLOTH[5], f) : bxHorse(h.coat, h.mane, RC_CLOTH[i], f);
-    g.save(); g.translate(x + 30, y + lane / 2 - 22); g.scale(-1.5, 1.5); g.drawImage(im, 0, 0); g.restore();
+    eePut(g, h.me ? eeRider(MT_C.b, MT_C.mane, RC_CLOTH[5], f, plook().skin) : eeRider(h.coat, h.mane, RC_CLOTH[i], f, i % 3), Math.round(x) - 20, Math.round(y + lane / 2) - 36, 2);
     const pl = st.fin[i] <= tt ? ord.indexOf(i) + 1 : 0, nm = h.me ? `你・${h.n}` : `${h.who}・${h.n}`;
     ctext(g, pl ? `第 ${pl}・${nm}` : nm, pl ? x - 34 : x + 36, y + lane / 2, { sz: 13, b: !!pl || !!h.me, c: h.me ? '#f2d27a' : '#efe6cf', al: pl ? 'right' : 'left' });
   });
-  ctext(g, mud ? '雨後泥地：怕泥的馬慢、愛泥的快' : '乾地', W - 20, H - 9, { al: 'right', sz: 12, c: '#efe6cf' });
-  if (CUPR.mi >= 0) { const e = Math.max(0, st.e[CUPR.mi]) / RC_E(Hs[CUPR.mi]); g.fillStyle = 'rgba(13,10,8,.85)'; g.fillRect(W - 272, 10, 262, 26); if (!CUPR.fin) g.fillRect(12, 10, 236, 26); g.fillStyle = '#0d0a08'; g.fillRect(W - 230, 14, 210, 18); g.fillStyle = e > 0.25 ? '#8fd07f' : '#ee6a5c'; g.fillRect(W - 228, 16, 206 * e, 14); ctext(g, '馬力', W - 262, 23, { sz: 13, b: 1 }); if (!CUPR.fin) ctext(g, '按住空白鍵催馬，留力到最後', 20, 24, { sz: 14, b: 1, c: '#f2d27a' }); }
+  eeSay(g, mud ? '雨後泥地：怕泥的馬慢、愛泥的快' : '乾地', W - 20, H - 9, { al: 'right', sz: 12, c: '#efe6cf' });
+  if (CUPR.mi >= 0) { const e = Math.max(0, st.e[CUPR.mi]) / RC_E(Hs[CUPR.mi]); eePower(g, W - 230, 14, e); eeSay(g, '馬力', W - 274, 23, { sz: 13, b: 1 }); if (!CUPR.fin) eeSay(g, '按住空白鍵催馬，留力到最後', 20, 24, { sz: 14, b: 1, c: '#f2d27a' }); }
   if (CUPR.fin && CUPR.msg && tt >= st.tr.length - 1) { g.fillStyle = 'rgba(10,6,4,.8)'; g.fillRect(W / 2 - 200, H / 2 - 20, 400, 40); ctext(g, CUPR.msg, W / 2, H / 2, { al: 'center', b: 1, sz: 16, c: '#f2d27a' }); }
 }
 // 輪到你的時候撞押注的棚子也是上場（棚子有自己的面板，不走 boxiUse）
@@ -187,11 +178,7 @@ function cxCkGo() {
 // 畫：竹圈裡兩隻雞（照 xsDrawCock 的樣子；血條照這一場起手的血）
 function cxCkDraw(g, W, H, now) {
   g.imageSmoothingEnabled = false;
-  g.fillStyle = '#2a2018'; g.fillRect(0, 0, W, H);
-  for (let i = 0; i < 70; i++) { const x = (i * 61) % W, y = 6 + (i * 13) % 34; g.fillStyle = ['#8a3a34', '#3a5a6a', '#6a6a3a', '#c8a080'][i % 4]; g.fillRect(x, y + 6, 8, 10); g.fillStyle = '#e0b890'; g.fillRect(x + 1, y, 6, 6); }
-  for (let i = 0; i < 10; i++) { const x = 40 + i * 88; g.fillStyle = CUP_FLAGC[i % 4]; g.beginPath(); g.moveTo(x, 2); g.lineTo(x + 14, 6); g.lineTo(x, 10); g.fill(); }
-  g.fillStyle = OUT; g.beginPath(); g.ellipse(W / 2, H / 2 + 34, 380, 110, 0, 0, 7); g.fill();
-  g.fillStyle = '#b0905a'; g.beginPath(); g.ellipse(W / 2, H / 2 + 34, 374, 104, 0, 0, 7); g.fill();
+  const front = eeRing(g, W, H, now, 1);
   const r = CXK.res, f = r && r.out.f, ev = f ? f.ev : [], t = r ? now - CXK.t0 : 0, per = ev.length ? Math.min(420, 7400 / ev.length) : 400;
   const end = !!r && (!casAnimOn() || t >= ev.length * per), i = Math.max(0, Math.min(ev.length - 1, Math.floor(t / per))), ph = (t % per) / per, e = ev[i];
   if (r && !CXK.done && t >= ev.length * per + 500) { CXK.done = true; renderPanel(); }
@@ -207,10 +194,11 @@ function cxCkDraw(g, W, H, now) {
   }
   for (const k of [0, 1]) {
     const x = k ? W - 330 : 30, v = Math.max(0, hp[k]) / ckHp(F[k]);
-    g.fillStyle = k ? '#2a2a30' : '#8a2a22'; g.fillRect(x, 54, 300, 26); ctext(g, k ? `${CXK.foe.n}的${F[1].n}` : `你的${F[0].n}`, x + 8, 67, { b: 1, sz: 15 });
+    if (!k) front();
+    eeTile(g, x - 4, 50, 308, 48, k ? '#3a3a4a' : '#a8382e', '#e8c878'); ctext(g, k ? `${CXK.foe.n}的${F[1].n}` : `你的${F[0].n}`, x + 8, 67, { b: 1, sz: 15 });
     g.fillStyle = '#0d0a08'; g.fillRect(x, 82, 300, 10); g.fillStyle = v > 0.35 ? '#8fd07f' : '#ee6a5c'; g.fillRect(x + 1, 83, 298 * v, 8);
   }
-  if (r && !end) ctext(g, e.mv === 1 ? (e.hit ? '撲中了！' : '撲了個空') : (e.hit ? '啄中了' : '啄偏了'), W / 2, 112, { al: 'center', b: 1, sz: 18, c: '#f2d27a' });
+  if (r && !end) eeSay(g, e.mv === 1 ? (e.hit ? '撲中了！' : '撲了個空') : (e.hit ? '啄中了' : '啄偏了'), W / 2, 112, { al: 'center', b: 1, sz: 18, c: '#f2d27a' });
   const msg = end ? r.txt : !r ? '血條是這一場起手的力氣（上一輪打剩的）' : '';
   if (msg) { g.fillStyle = 'rgba(10,6,4,.8)'; g.fillRect(W / 2 - 260, H - 52, 520, 40); ctext(g, msg, W / 2, H - 32, { al: 'center', b: 1, sz: 16, c: end ? (f.win ? '#ee6a5c' : '#8fd07f') : '#efe6cf' }); }
 }

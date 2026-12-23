@@ -186,16 +186,19 @@ MGK.zq_tame = {
   tick(g, t) { if (t > g.win) { g.pick = -1; g.res = '差'; } },
   key(g, code) { const i = ZQ_KEY[code]; if (i === undefined) return; g.pick = i; g.res = i === g.a ? '好' : '差'; },
   draw(x, g, t) {
-    x.fillStyle = '#2a3a2a'; x.fillRect(0, 26, MGW, 14); x.fillStyle = '#3a4c34'; for (let i = 0; i < 12; i++) x.fillRect((i * 23) % MGW, 30 + (i % 3) * 3, 4, 1);
+    eeLo(x, 'meadow', eeMgMeadow);
     const k = g.spr || 'yema', fr = ZQ_WSPR[k] && ZQ_WSPR[k][0][((t * 4) | 0) % 2]; let dx = 0, dy = 0;
     if (g.res) { const u = t - g.te; if (g.a === 0) dx = Math.round(Math.sin(u * 40) * 3); else if (g.a === 1) dx = -Math.round(Math.min(1, u * 3) * 14); else dy = 0; }
     else dy = ((t * 3) | 0) % 2;
     if (fr) x.drawImage(fr, 48 + dx, 12 - dy);
     if (g.idle) return;
-    if (g.res || t < g.show) { x.fillStyle = OUT; x.fillRect(73, 1, 16, 16); x.drawImage(zqIco(ZQ_ACT[g.a][1]), 75, 3); }   // 預告：牠頭上
-    else { x.fillStyle = '#4a5560'; x.fillRect(73, 1, 16, 16); x.drawImage(zqIco('ask'), 75, 3); }   // 一閃就沒了：只剩問號
-    const left = g.res ? 0 : Math.max(0, 1 - t / g.win); x.fillStyle = OUT; x.fillRect(9, 36, 102, 4); x.fillStyle = left > 0.35 ? '#e8c860' : '#e2463c'; x.fillRect(10, 37, Math.round(100 * left), 2);
-    if (g.res) { x.drawImage(zqIco(g.res === '好' ? 'ok' : 'no'), 6, 6); if (g.pick >= 0) x.drawImage(zqIco(ZQ_ACT[g.pick][3]), 22, 6); }   // 對錯、你挑的那一個
+    // 預告：牠頭上
+    if (g.res || t < g.show) { eeMgSpot(x, 72, 0, '#ffd84a', 18); x.drawImage(zqIco(ZQ_ACT[g.a][1]), 75, 3); }
+    // 一閃就沒了：只剩問號
+    else { eeMgSpot(x, 72, 0, '#a8b0c0', 18, '#4a5064'); x.drawImage(zqIco('ask'), 75, 3); }
+    const left = g.res ? 0 : Math.max(0, 1 - t / g.win); R(x, '#c8a860', 8, 35, 104, 5); x.fillStyle = OUT; x.fillRect(9, 36, 102, 4); x.fillStyle = left > 0.35 ? '#ffd84a' : '#ff5a48'; x.fillRect(10, 37, Math.round(100 * left), 2);
+    // 對錯、你挑的那一個
+    if (g.res) { eeMgSpot(x, 4, 4, '#c8a860', 16); if (g.pick >= 0) eeMgSpot(x, 20, 4, '#c8a860', 16); x.drawImage(zqIco(g.res === '好' ? 'ok' : 'no'), 6, 6); if (g.pick >= 0) x.drawImage(zqIco(ZQ_ACT[g.pick][3]), 22, 6); }
   }
 };
 let ZQ_T = null;   // 正在馴的那一場（面板看）

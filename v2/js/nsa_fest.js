@@ -272,24 +272,22 @@ MGK.nsa_shot = {
   },
   draw(x, g, t) {
     const D = g.D || nsaShStage();
-    x.fillStyle = D.sun ? '#c8d8e8' : '#7a9a4a'; x.fillRect(0, 0, MGW, MGH);
-    if (D.sun) { x.fillStyle = '#eef0f4'; x.fillRect(0, 28, MGW, 12); x.fillStyle = '#d8cdb0'; x.fillRect(0, 34, MGW, 6); } else { x.fillStyle = '#8aa858'; x.fillRect(0, 14, MGW, 12); }
-    x.fillStyle = '#f4f0e4'; x.fillRect(10, 2, 1, 36);
+    eeLo(x, D.sun ? 'rangeS' : 'range0', (q) => eeMgRange(q, D.sun ? 2 : 0));
     const tt = g.idle ? 0 : g.res ? (g.te0 || t) : t, ty = 20 + (D.move ? 8 * Math.sin(tt * 2.6 + (g.ph || 0)) : 0);
-    if (D.move) { x.fillStyle = '#8a6a44'; x.fillRect(D.d, 0, 1, MGH); }
+    if (D.move) { R(x, OUT, D.d - 1, 0, 3, MGH); R(x, '#a87a4a', D.d, 0, 1, MGH); }
     if (D.sun) {   // 紙日：金色圓、九道光、紅心
-      x.fillStyle = '#f0c040'; for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; x.fillRect(Math.round(D.d + Math.cos(a) * 8), Math.round(ty + Math.sin(a) * 8), 1, 1); }
-      for (const [r, c] of [[6, '#c8902a'], [5, '#f0c040'], [3.5, '#f8e080'], [1.5, '#d84a3a']]) { x.fillStyle = c; for (let y = -r; y <= r; y++) { const w = Math.round(Math.sqrt(Math.max(0, r * r - y * y))); x.fillRect(D.d - w, Math.round(ty + y), w * 2 + 1, 1); } }
-    } else for (const [r, c] of [[6, '#2a2418'], [5, '#e8dcc0'], [3.5, '#d84a3a'], [2.2, '#e8dcc0'], [1.2, '#d84a3a']]) { x.fillStyle = c; for (let y = -r; y <= r; y++) { const w = Math.round(Math.sqrt(Math.max(0, r * r - y * y)) * .55); x.fillRect(D.d - w, Math.round(ty + y), w * 2 + 1, 1); } }
+      x.fillStyle = '#f0c040'; for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; R(x, OUT, Math.round(D.d + Math.cos(a) * 9) - 1, Math.round(ty + Math.sin(a) * 9) - 1, 3, 3); R(x, '#ffd84a', Math.round(D.d + Math.cos(a) * 9), Math.round(ty + Math.sin(a) * 9), 1, 1); }
+      for (const [r, c] of [[7, OUT], [6, '#d8902a'], [5, '#ffc83a'], [3.5, '#fff0a0'], [1.5, '#e8402e']]) { x.fillStyle = c; for (let y = -r; y <= r; y++) { const w = Math.round(Math.sqrt(Math.max(0, r * r - y * y))); x.fillRect(D.d - w, Math.round(ty + y), w * 2 + 1, 1); } }
+    } else for (const [r, c] of [[7, OUT], [6, '#d8a860'], [5, '#fff8e4'], [3.5, '#e8402e'], [2.2, '#fff8e4'], [1.2, '#e8402e']]) { x.fillStyle = c; for (let y = -r; y <= r; y++) { const w = Math.round(Math.sqrt(Math.max(0, r * r - y * y)) * .55); x.fillRect(D.d - w, Math.round(ty + y), w * 2 + 1, 1); } }
     const w = (g.w || 0) * D.wind, fx = Math.round(D.d / 2) + 4;
-    x.fillStyle = '#c8b898'; x.fillRect(fx, 2, 1, 10);
-    if (Math.abs(w) > 0.05) { const len = 2 + Math.round(Math.min(1.2, Math.abs(w)) * 7), dir = w > 0 ? 1 : -1; for (let i = 0; i < len; i++) { x.fillStyle = i % 3 < 2 ? '#d84a3a' : '#f0e8d0'; x.fillRect(fx + 1 + (i >> 1) % 2, 6 + dir * i, 2, 1); } }
+    R(x, OUT, fx - 1, 1, 3, 13); R(x, '#e8d8b0', fx, 2, 1, 11);
+    if (Math.abs(w) > 0.05) { const len = 2 + Math.round(Math.min(1.2, Math.abs(w)) * 7), dir = w > 0 ? 1 : -1; for (let i = 0; i < len; i++) { R(x, OUT, fx + 1 + (i >> 1) % 2, 6 + dir * i, 4, 1); if (i === len - 1) R(x, OUT, fx + 1 + (i >> 1) % 2, 6 + dir * (i + 1), 3, 1); x.fillStyle = i % 3 < 2 ? '#e8402e' : '#fff4dc'; x.fillRect(fx + 1 + (i >> 1) % 2, 6 + dir * i, 3, 1); } }
     const ay = g.aim != null ? g.aim : 20;
-    x.fillStyle = '#f0ebdc'; x.fillRect(3, ay - 2, 4, 5); x.fillStyle = '#2a2420'; x.fillRect(3, ay - 4, 3, 2); x.fillStyle = '#d9b45a'; x.fillRect(8, ay - 5, 1, 11);
+    eeMgArcher(x, ay, g.rel == null);
     if (g.idle) return;
-    if (g.rel == null) { x.fillStyle = 'rgba(255,255,255,.55)'; for (let i = 14; i < D.d - 4; i += 4) x.fillRect(i, ay, 2, 1); return; }
+    if (g.rel == null) { for (let i = 14; i < D.d - 4; i += 4) { R(x, OUT, i, ay + 1, 2, 1); R(x, '#ffffff', i, ay, 2, 1); } return; }
     const T = (D.d - 10) / NSA_V, p = Math.min(1, (t - g.rel) / T), drift = w * 7 * (D.d / 104), xx = Math.round(10 + (D.d - 10) * p), yy = Math.round(ay + drift * p);
-    x.fillStyle = '#f8f6f0'; x.fillRect(xx - 5, yy, 5, 1); x.fillStyle = '#9aa0aa'; x.fillRect(xx, yy, 1, 1);
+    R(x, OUT, xx - 7, yy - 1, 9, 3); R(x, '#d84a3a', xx - 6, yy, 1, 1); x.fillStyle = '#fffbe8'; x.fillRect(xx - 5, yy, 5, 1); x.fillStyle = '#9aa0aa'; x.fillRect(xx, yy, 1, 1);
   }
 };
 function nsaShNew() { const sh = NSA_SH, sgn = rnd() < 0.5 ? -1 : 1; sh.w = sgn * (0.45 + rnd() * 0.55); sh.ph = rnd() * 6.28; sh.aim0 = 20 + (rnd() < 0.5 ? -1 : 1) * ri(3, 7); }

@@ -225,13 +225,12 @@ MGK.nsb_row = {
   end(g) { const n = g.hit.filter(Boolean).length; g.n = n; g.res = n >= 5 ? '好' : n >= 3 ? '普' : '差'; },
   key(g, code, t) { if (code !== 'Space' && code !== 'Enter') return; if (g.i >= g.beats.length) return; const d = Math.abs(t - g.beats[g.i]); if (d <= 0.18) { g.hit.push(1); g.i++; g.fl = t; } else if (d < 0.4) { g.hit.push(0); g.i++; } if (g.i >= g.beats.length) this.end(g); },
   draw(x, g, t) {
-    x.fillStyle = '#2a5a7a'; x.fillRect(0, 0, MGW, MGH); x.fillStyle = '#4a8ab0'; for (let i = 0; i < 8; i++) x.fillRect(((i * 17 - t * 40) % 130 + 130) % 130 - 10, 30 + (i % 3) * 3, 6, 1);
-    x.fillStyle = '#c8402e'; x.fillRect(4, 22, 60, 6); x.fillStyle = '#f2d040'; x.fillRect(4, 22, 60, 1);   // 船
-    for (let i = 0; i < 5; i++) { x.fillStyle = '#d8b898'; x.fillRect(10 + i * 10, 18, 3, 4); x.fillStyle = '#8a6a44'; const up = g.fl && t - g.fl < 0.2; x.fillRect(11 + i * 10 + (up ? 2 : 0), 24, 1, up ? 4 : 8); }
-    x.fillStyle = '#f4f0e4'; x.fillRect(20, 2, 1, 14);   // 白線
+    eeLo(x, 'river', eeMgRiver); for (let i = 0; i < 8; i++) R(x, i % 2 ? '#4a90b4' : '#7cc0d8', Math.round(((i * 17 - t * 40) % 130 + 130) % 130) - 10, 32 + (i % 4) * 2, 6, 1);
+    x.drawImage(eeMgBoat(g.fl && t - g.fl < 0.2 ? 1 : 0), 0, 11);
+    R(x, OUT, 19, 1, 3, 16); R(x, '#fffbe0', 20, 2, 1, 14); R(x, OUT, 17, 0, 7, 3); R(x, '#ffd84a', 18, 0, 5, 2);
     if (g.idle) return;
-    for (let i = g.i; i < g.beats.length; i++) { const px = Math.round(this.pos(g.beats[i], t)); if (px > MGW) continue; x.fillStyle = OUT; x.fillRect(px - 3, 5, 7, 7); x.fillStyle = '#a8302a'; x.fillRect(px - 2, 6, 5, 5); x.fillStyle = '#f2d040'; x.fillRect(px - 1, 7, 3, 1); }
-    g.hit.forEach((h, i) => { x.fillStyle = h ? '#7ad06a' : '#d84a3a'; x.fillRect(70 + i * 7, 18, 5, 3); });
+    for (let i = g.i; i < g.beats.length; i++) { const px = Math.round(this.pos(g.beats[i], t)); if (px > MGW) continue; x.drawImage(eeMgDrum(), px - 4, 3); }
+    g.hit.forEach((h, i) => { R(x, OUT, 77 + i * 7, 21, 7, 5); x.fillStyle = h ? '#58d850' : '#ff5a48'; x.fillRect(78 + i * 7, 22, 5, 3); });
   }
 };
 function nsbRow() {

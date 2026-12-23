@@ -153,18 +153,7 @@ Object.assign(ODEF[O.KLX_ARMOR], {
 const KLX_CROWI = new Map();
 function klxCrowImg(f, e, s) {
   const key = f + ',' + e + ',' + s; if (KLX_CROWI.has(key)) return KLX_CROWI.get(key);
-  const [c, g] = mkc(48, 48), OUT = '#120e14';
-  R(g, '#d8d0c0', 0, 0, 48, 48); R(g, '#8a6a44', 4, 40, 40, 3);   // 棲木
-  const dy = s === 1 ? 4 : 0, body = f === 1 ? '#2a2830' : '#1a1820';
-  R(g, OUT, 13, 18 + dy, 22, 18 - dy); R(g, body, 14, 19 + dy, 20, 16 - dy);   // 身
-  R(g, OUT, 30, 12 + dy, 12, 11); R(g, body, 31, 13 + dy, 10, 9);   // 頭
-  R(g, OUT, 41, 16 + dy, 6, 3); R(g, '#3a3640', 41, 17 + dy, 5, 1);   // 喙
-  R(g, OUT, 4, 24 + dy, 11, 5); R(g, body, 5, 25 + dy, 10, 3);   // 尾
-  if (f === 0) { R(g, '#4a5a8a', 16, 21 + dy, 14, 2); R(g, '#6a7ab0', 18, 21 + dy, 6, 1); R(g, '#4a5a8a', 32, 14 + dy, 5, 1); }   // 羽光
-  if (f === 2) for (const [x, y] of [[15, 17], [20, 16], [26, 17], [12, 22], [33, 19]]) R(g, OUT, x, y + dy, 2, 3);   // 亂羽
-  R(g, e === 0 ? '#f0e0a0' : '#8a8478', 36, 15 + dy, 3, 3); R(g, OUT, 37, 16 + dy, 1, 1);   // 眼
-  if (e === 1) R(g, '#b8b0a0', 36, 15 + dy, 2, 1);
-  const leg = '#3a3030'; R(g, leg, 20, 36, 2, 4); if (s !== 2) R(g, leg, 27, 36, 2, 4); else R(g, leg, 26, 33, 3, 2);
+  const c = eeKlxCrow(f, e, s);
   const u = c.toDataURL(); KLX_CROWI.set(key, u); return u;
 }
 function klxPickRounds() {

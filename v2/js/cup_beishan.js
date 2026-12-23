@@ -271,16 +271,14 @@ BX.G.crow.cupRun = function (field, done, ctx) {
   done(st.order);
 };
 function cbCyDraw(g, W, H, now) {
-  const sky = g.createLinearGradient(0, 0, 0, H); sky.addColorStop(0, '#6a5a7a'); sky.addColorStop(0.6, '#c87850'); sky.addColorStop(1, '#e8a060'); g.fillStyle = sky; g.fillRect(0, 0, W, H);
+  eePeaks(g, W, H, now); eeTile(g, 10, 8, 200, 98, '#3a2c4a', '#c8a860');
   const cx = W / 2, cy = 150;
-  for (const [x, h, w] of [[cx - 120, 150, 38], [cx, 200, 46], [cx + 120, 165, 40]]) { g.fillStyle = OUT; g.beginPath(); g.moveTo(x - w - 3, H - 30); g.lineTo(x, H - 34 - h); g.lineTo(x + w + 3, H - 30); g.fill(); g.fillStyle = '#3a3440'; g.beginPath(); g.moveTo(x - w, H - 30); g.lineTo(x, H - 30 - h); g.lineTo(x + w, H - 30); g.fill(); }
-  g.fillStyle = OUT; g.fillRect(cx - 4, H - 70, 8, 50); g.fillRect(cx - 30, H - 72, 60, 5); g.fillStyle = '#7a5434'; g.fillRect(cx - 28, H - 71, 56, 3);
   const st = CBY.st; if (!st) return;
   const tt = casAnimOn() ? (now - CBY.t0) / CR_TICK : 1e9, ord = st.order;
   CBY.H.forEach((h, i) => {
     const a = Math.min(st.tr.length - 1, Math.floor(tt)), b = Math.min(st.tr.length - 1, a + 1), p = Math.min(RC_D, st.tr[a][i] + (st.tr[b][i] - st.tr[a][i]) * Math.min(1, tt - a)), u = p / RC_D;
     const k = 1 + (i - 1.5) * 0.06, x = cx - 330 * k * Math.sin(u * 6.283), y = cy + 100 * k * Math.cos(u * 6.283), fly = p > 0 && p < RC_D;
-    g.save(); g.translate(fly ? x : cx - 42 + i * 28, fly ? y : H - 84 - (i % 2) * 6); if (fly && Math.cos(u * 6.283) < 0) g.scale(-1, 1); beiCrow(g, 0, 0, CR_BAND[i], fly ? Math.floor(now / 90 + i) % 2 : 0, 3); g.restore();
+    g.save(); g.translate(fly ? x : cx - 42 + i * 28, fly ? y : H - 84 - (i % 2) * 6); if (fly && Math.cos(u * 6.283) < 0) g.scale(-1, 1); beiCrow(g, 0, 0, CR_BAND[i], fly ? 1 + Math.floor(now / 90 + i) % 2 : 0, 3); g.restore();
     const pl = st.fin[i] <= tt ? ord.indexOf(i) + 1 : 0;
     ctext(g, `${CR_BANDN[i]}・${CBY.n[i]}${pl ? `　第 ${pl}` : ''}`, 20, 22 + i * 22, { sz: 14, b: !!pl || i === CBY.mi, c: i === CBY.mi ? '#f2d27a' : '#efe6cf' });
   });

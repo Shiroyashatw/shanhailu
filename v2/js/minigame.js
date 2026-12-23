@@ -49,7 +49,7 @@ function mgMix(cols, f) {
   const a = h(cols[i]), b = h(cols[i + 1]); return `rgb(${a.map((v, k) => Math.round(v + (b[k] - v) * u)).join(',')})`;
 }
 function mgFlames(x, ox, oy, n, t) {
-  for (let i = 0; i < n; i++) { const h = 3 + Math.round(1.5 * Math.sin(t * 9 + i * 1.7) + 1.5); x.fillStyle = '#d8433b'; x.fillRect(ox + i * 3, oy - h, 2, h); x.fillStyle = '#f08a2e'; x.fillRect(ox + i * 3, oy - h + 1, 2, h - 1); x.fillStyle = '#f6dc6a'; x.fillRect(ox + i * 3, oy - Math.max(1, h - 3), 2, Math.max(1, h - 3)); }
+  x.drawImage(eeMgFl(n, Math.floor(t * 10) % 8), ox - 2, oy - 9);
 }
 const mgSeq = (n) => Array.from({ length: n }, () => Math.floor(Math.random() * 4));   // 玩法的亂數用 Math.random：不動遊戲的種子
 
@@ -60,19 +60,16 @@ const MGK = {
     pos: (t) => { const u = (t / 0.75) % 2; return u < 1 ? u : 2 - u; },
     key(g, code, t) { if (code !== 'Space' && code !== 'Enter') return; const p = this.pos(t), d = Math.abs(p - g.c); g.at = p; g.res = d <= g.w / 2 ? '好' : d <= g.w ? '普' : '差'; },
     draw(x, g, t) {
-      x.fillStyle = '#5a3424'; x.fillRect(4, 16, 24, 21); x.fillStyle = '#7a4a32';
-      for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) x.fillRect(5 + i * 6 + (j % 2) * 2, 17 + j * 5, 4, 4);
-      x.fillStyle = '#140c08'; x.fillRect(9, 26, 14, 9); mgFlames(x, 10, 35, 4, t);
-      x.fillStyle = '#3a4650'; x.fillRect(8, 8, 16, 8); x.fillStyle = '#56636e'; x.fillRect(7, 7, 18, 2); x.fillStyle = '#9aa8b2'; x.fillRect(9, 9, 2, 5);
-      x.fillStyle = 'rgba(220,230,235,.55)'; x.fillRect(14 + Math.round(Math.sin(t * 4) * 2), 2, 2, 3); x.fillRect(17 + Math.round(Math.cos(t * 3) * 2), 0, 2, 3);
+      eeLo(x, 'fire', eeMgFire); mgFlames(x, 10, 35, 4, t);
+      x.fillStyle = '#c8d0dc'; x.fillRect(13 + Math.round(Math.sin(t * 4) * 2), 1, 2, 3); x.fillRect(18 + Math.round(Math.cos(t * 3) * 2), 0, 2, 2);
       const bx = 36, bw = 78, by = 16, bh = 9, zx = (v) => bx + Math.round(clamp(v, 0, 1) * (bw - 1));
-      x.fillStyle = OUT; x.fillRect(bx - 1, by - 1, bw + 2, bh + 2);
-      for (let i = 0; i < bw; i++) { x.fillStyle = mgMix(['#3a6aa8', '#c8a040', '#d8433b'], i / (bw - 1)); x.fillRect(bx + i, by, 1, bh); }
+      R(x, OUT, bx - 3, by - 3, bw + 6, bh + 6); R(x, '#c8a860', bx - 2, by - 2, bw + 4, bh + 4); R(x, OUT, bx - 1, by - 1, bw + 2, bh + 2);
+      for (let i = 0; i < bw; i++) { x.fillStyle = mgMix(['#2a4a78', '#7a5a34', '#8a2e34'], i / (bw - 1)); x.fillRect(bx + i, by, 1, bh); }
       x.fillStyle = '#e8c860'; x.fillRect(zx(g.c - g.w), by + 2, zx(g.c + g.w) - zx(g.c - g.w), bh - 4);
-      x.fillStyle = '#5fc04a'; x.fillRect(zx(g.c - g.w / 2), by, Math.max(2, zx(g.c + g.w / 2) - zx(g.c - g.w / 2)), bh);
-      x.fillStyle = '#9adf7a'; x.fillRect(zx(g.c - g.w / 2), by, Math.max(2, zx(g.c + g.w / 2) - zx(g.c - g.w / 2)), 1);
+      x.fillStyle = '#56d048'; x.fillRect(zx(g.c - g.w / 2), by, Math.max(2, zx(g.c + g.w / 2) - zx(g.c - g.w / 2)), bh);
+      x.fillStyle = '#c8ffa0'; x.fillRect(zx(g.c - g.w / 2), by, Math.max(2, zx(g.c + g.w / 2) - zx(g.c - g.w / 2)), 1);
       if (g.idle) return;
-      const cx = zx(g.res ? g.at : this.pos(t)); x.fillStyle = '#f4f0e6'; x.fillRect(cx, by - 2, 1, bh + 4);
+      const cx = zx(g.res ? g.at : this.pos(t)); R(x, OUT, cx - 1, by - 4, 3, bh + 7); R(x, OUT, cx - 3, by - 7, 7, 3); R(x, OUT, cx - 2, by - 4, 5, 1); x.fillStyle = '#fffbe0'; x.fillRect(cx, by - 3, 1, bh + 5);
       x.fillRect(cx - 2, by - 6, 5, 1); x.fillRect(cx - 1, by - 5, 3, 1); x.fillRect(cx, by - 4, 1, 1);
     }
   },
@@ -83,14 +80,14 @@ const MGK = {
     key(g, code, t) { if (code !== 'Space' && code !== 'Enter') return; const f = this.fill(t); g.at = f; g.res = f >= g.a && f <= g.a + g.w ? '好' : f >= g.a - 0.1 && f <= g.a + g.w + 0.1 ? '普' : '差'; },
     draw(x, g, t) {
       const f = g.idle ? 0 : g.res ? g.at : this.fill(t), cx = 60, cy = 20, col = mgMix(['#e89a8a', '#d9a050', '#a8642e', '#5a3420', '#221510'], Math.min(1, f / 1.2));
-      mgFlames(x, cx - 7, 39, 5, t);
-      x.fillStyle = '#2a2f36'; [12, 13, 13, 12, 11, 9, 6].forEach((hw, j) => x.fillRect(cx - hw, cy + j + 1, hw * 2, 1));
-      x.fillStyle = '#4a525c'; x.fillRect(cx - 14, cy, 28, 2); x.fillRect(cx + 14, cy + 1, 7, 2);
+      eeLo(x, 'flip', eeMgFlip); mgFlames(x, cx - 7, 39, 5, t);
+      x.drawImage(eeMgWok(), cx - 16, cy - 2); R(x, OUT, cx - 8, cy - 4, 16, 5); R(x, OUT, cx - 6, cy - 5, 12, 1);
       x.fillStyle = col; x.fillRect(cx - 7, cy - 3, 14, 3); x.fillRect(cx - 5, cy - 4, 10, 1);
-      x.fillStyle = 'rgba(255,255,255,.25)'; x.fillRect(cx - 4, cy - 3, 3, 1);
-      mgRing(x, cx, cy - 1, 17, 0, 1, '#2a3d47');
-      if (f > 0) mgRing(x, cx, cy - 1, 17, 0, Math.min(1, f / 1.2), '#f0c050');
-      mgRing(x, cx, cy - 1, 19, g.a / 1.2, (g.a + g.w) / 1.2, '#5fc04a');
+      x.fillStyle = 'rgba(255,255,255,.45)'; x.fillRect(cx - 5, cy - 4, 4, 1); x.fillRect(cx + 1, cy - 3, 2, 1);
+      mgRing(x, cx, cy - 1, 18, 0, 1, OUT); mgRing(x, cx, cy - 1, 17, 0, 1, '#4a4660');
+      if (f > 0) mgRing(x, cx, cy - 1, 17, 0, Math.min(1, f / 1.2), '#ffd84a');
+      mgRing(x, cx, cy - 1, 19, g.a / 1.2, (g.a + g.w) / 1.2, '#56d048'); mgRing(x, cx, cy - 1, 18, g.a / 1.2, (g.a + g.w) / 1.2, '#b4f08a');
+      { const a = Math.min(1, f / 1.2) * Math.PI * 2, u = Math.round(cx + 17 * Math.sin(a)), v = Math.round(cy - 1 - 17 * Math.cos(a)); R(x, OUT, u - 2, v - 2, 5, 5); R(x, '#fffbe0', u - 1, v - 1, 3, 3); }
     }
   },
   hammer: {   // 打造：三次落錘，白圈往中心縮，縮到綠靶圈按空白鍵；三錘合計
@@ -102,13 +99,11 @@ const MGK = {
     key(g, code, t) { if (code !== 'Space' && code !== 'Enter') return; const e = Math.abs(this.r(g, t) - this.T), m = 1 + Math.min(0.6, g.lv * 0.006); this.hit(g, t, e < 0.07 * m ? 2 : e < 0.16 * m ? 1 : 0); },   // 熟練越高容許的差越寬（100 時 1.6 倍）
     draw(x, g, t) {
       const cx = 74, cy = 20, R = 17;
-      x.fillStyle = '#3a4048'; x.fillRect(cx - 18, cy + 8, 36, 5); x.fillRect(cx - 25, cy + 8, 7, 3); x.fillRect(cx - 8, cy + 13, 16, 6); x.fillRect(cx - 13, cy + 19, 26, 3);
-      x.fillStyle = '#5a626c'; x.fillRect(cx - 18, cy + 8, 36, 1);
-      x.fillStyle = '#f08a2e'; x.fillRect(cx - 9, cy + 6, 18, 2); x.fillStyle = '#f6dc6a'; x.fillRect(cx - 6, cy + 6, 12, 1);
-      mgRing(x, cx, cy, R * this.T, 0, 1, '#5fc04a');
-      if (!g.idle && !g.res) mgRing(x, cx, cy, Math.max(0, this.r(g, t)) * R, 0, 1, '#f4f0e6');
-      if (g.fl != null && t - g.fl < 0.2) { x.fillStyle = '#f6dc6a'; for (let i = 0; i < 6; i++) x.fillRect(cx - 10 + i * 4, cy + 2 - (i % 3) * 2, 1, 1); }
-      for (let i = 0; i < 3; i++) { const s = g.sc[i]; x.fillStyle = s === undefined ? '#4a5560' : ['#e2463c', '#d8b440', '#5fc04a'][s]; x.fillRect(6 + i * 12, 12, 8, 4); x.fillStyle = '#8a5c34'; x.fillRect(9 + i * 12, 16, 2, 9); }
+      eeLo(x, 'anvil', eeMgAnvil);
+      eeRingT(x, cx, cy, R * this.T, '#56e048');
+      if (!g.idle && !g.res) eeRingT(x, cx, cy, Math.max(0, this.r(g, t)) * R, '#fffbe0');
+      if (g.fl != null && t - g.fl < 0.2) for (let i = 0; i < 10; i++) { const a = -.3 - i * .28, d = 7 + (t - g.fl) * 40 + i % 3 * 3; x.fillStyle = i % 2 ? '#ffe070' : '#fff8d0'; x.fillRect(Math.round(cx + Math.cos(a) * d), Math.round(cy + 7 + Math.sin(a) * d), 2, 1); }
+      for (let i = 0; i < 3; i++) x.drawImage(eeMgHam(g.sc[i]), 3 + i * 12, 9);
     }
   },
   cut: {   // 皮件：依序亮起四個方向箭頭，照順序按方向鍵
@@ -118,11 +113,10 @@ const MGK = {
       if (d === g.seq[g.i]) { const e = g.err - (g.lv >= 50 ? 1 : 0); if (++g.i >= g.seq.length) g.res = e <= 0 ? '好' : e === 1 ? '普' : '差'; } else { g.err++; g.fl = t; }   // 熟練 50 起錯一下照算得心應手
     },
     draw(x, g, t) {
-      x.fillStyle = '#a8784a'; x.fillRect(8, 5, 104, 30); x.fillRect(6, 9, 2, 22); x.fillRect(112, 9, 2, 22); x.fillRect(12, 3, 96, 2); x.fillRect(12, 35, 96, 2);
-      x.fillStyle = '#c8946a'; x.fillRect(14, 6, 30, 1); x.fillStyle = '#7a5030'; for (let i = 12; i < 108; i += 4) { x.fillRect(i, 8, 2, 1); x.fillRect(i, 31, 2, 1); }
+      eeLo(x, 'hide', eeMgHide);
       if (g.idle) return;
       const bad = g.fl != null && t - g.fl < 0.25;
-      g.seq.forEach((d, i) => mgArrow(x, d, 13 + i * 26, 13, i < g.i ? '#3f8a3a' : i === g.i ? (bad ? '#e2463c' : Math.floor(t * 4) % 2 ? '#f6dc6a' : '#fff4c0') : '#5a3a22', 2));
+      g.seq.forEach((d, i) => { const c = i < g.i ? '#58c850' : i === g.i ? (bad ? '#ff5a48' : Math.floor(t * 4) % 2 ? '#ffd84a' : '#fffbe0') : '#6a4228'; if (i <= g.i) { eeMgSpot(x, 10 + i * 26, 10, i === g.i ? (bad ? '#ff5a48' : '#ffd84a') : '#3a6a3a'); } mgArrow(x, d, 13 + i * 26, 13, c, 2); });
     }
   },
   stroke: {   // 製符：先亮出三到四筆，記住；蓋住之後照順序按方向鍵（比皮件多一個「先看再蓋住」）
@@ -132,11 +126,10 @@ const MGK = {
     key(g, code, t) { if (MG_DIR[code] === undefined) return; if (this.shown(g, t)) g.hide = t; MGK.cut.key(g, code, t); },
     draw(x, g, t) {
       const bad = g.fl != null && t - g.fl < 0.25;
-      x.fillStyle = bad ? '#e2463c' : '#8a2a22'; x.fillRect(14, 1, 92, 38); x.fillStyle = '#e8c860'; x.fillRect(15, 2, 90, 36);
-      x.fillStyle = '#d8b450'; x.fillRect(17, 4, 86, 1); x.fillRect(17, 35, 86, 1);
+      eeLo(x, 'fu', eeMgFu); if (bad) for (const d of [0, 1]) { x.strokeStyle = '#ff4a38'; x.strokeRect(14.5 + d, 1.5 + d, 91 - d * 2, 37 - d * 2); }
       if (g.idle) return;
       const n = g.seq.length, x0 = 60 - (n * 22) / 2 + 4, show = this.shown(g, t) && !g.res;
-      g.seq.forEach((d, i) => { if (show || i < g.i) mgArrow(x, d, x0 + i * 22, 13, '#b8302a', 2); else { x.fillStyle = i === g.i && !g.res ? '#b89a40' : '#d8bc58'; x.fillRect(x0 + i * 22 + 4, 19, 6, 2); } });
+      g.seq.forEach((d, i) => { if (show || i < g.i) mgArrow(x, d, x0 + i * 22, 13, '#c0241e', 2); else { const on = i === g.i && !g.res; if (on) eeMgSpot(x, x0 - 2 + i * 22, 11, '#c0241e', 18, '#fff4c8'); x.fillStyle = on ? '#8a5a1a' : '#b89038'; x.fillRect(x0 + i * 22 + 4, 19, 6, 2); } });
     }
   }
 };

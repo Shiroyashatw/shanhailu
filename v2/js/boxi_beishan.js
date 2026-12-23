@@ -160,29 +160,28 @@ function jdPanel() {
 function jdDraw(g, W, H, now) {
   const st = BJDA.st, o = JD_OPP[BJDA.oi];
   if (BJDA.mode === 'fight' && st && !BJDA.done) { while (now - BJDA.last >= BJD.tick && !(st.over && st.t - st.lastT >= 12)) { BJDA.last += BJD.tick; jdStep(st, BJDA.rng, null); } if (st.over && st.t - st.lastT >= 12) { jdEnd(); renderPanel(); UI.refresh(); } }
-  g.fillStyle = '#2a2e36'; g.fillRect(0, 0, W, H); g.fillStyle = '#c8c8c0'; for (let i = 0; i < 60; i++) g.fillRect((i * 97) % W, 70 + (i * 41) % 40, 3, 2);
-  g.fillStyle = OUT; g.beginPath(); g.ellipse(W / 2, 236, 330, 52, 0, 0, 7); g.fill(); g.fillStyle = '#b69a66'; g.beginPath(); g.ellipse(W / 2, 236, 324, 48, 0, 0, 7); g.fill();
-  g.fillStyle = '#c6ab78'; g.beginPath(); g.ellipse(W / 2 - 30, 228, 240, 26, 0, 0, 7); g.fill();
+  eeYard(g, W, H, now);
   // 重心條：三格（推｜絆｜拉），中間空檔是暗的
   const bx = 160, bw = W - 320, by = 26, bh = 26, fight = BJDA.mode === 'fight' && st, tired = fight ? st.tired : jdTired(), a = tired ? 0.55 : 0.45, m = tired ? 0.15 : 0.25, X = (v) => bx + (v + 1) / 2 * bw;
-  g.fillStyle = OUT; g.fillRect(bx - 3, by - 3, bw + 6, bh + 6); g.fillStyle = '#1a1612'; g.fillRect(bx, by, bw, bh);
-  for (const [z0, z1, mv, c] of [[-1, -a, 'push', '#3a6a9a'], [-m, m, 'trip', '#8a6a2a'], [a, 1, 'pull', '#8a3a34']]) {
-    const lit = fight && st.tell > 0 && st.tz === mv; g.fillStyle = lit ? '#f2c050' : c; g.fillRect(X(z0), by, X(z1) - X(z0), bh);
+  eeTile(g, bx - 86, by - 14, bw + 172, bh + 28, '#2c2438', '#c8a860'); R(g, OUT, bx - 2, by - 2, bw + 4, bh + 4);
+  for (const [z0, z1, mv, c] of [[-1, -a, 'push', '#2f6ab8'], [-m, m, 'trip', '#a87a24'], [a, 1, 'pull', '#b83a34']]) {
+    const lit = fight && st.tell > 0 && st.tz === mv; R(g, lit ? '#ffd84a' : c, X(z0), by, X(z1) - X(z0), bh); R(g, lit ? '#fff4b0' : shade(c, 1.35), X(z0), by, X(z1) - X(z0), 3);
     ctext(g, JD_MOVE[mv], (X(z0) + X(z1)) / 2, by + bh / 2, { al: 'center', b: 1, sz: 16, c: lit ? '#1a1612' : '#efe6cf' });
   }
-  ctext(g, '後仰', bx - 10, by + bh / 2, { al: 'right', sz: 13, c: '#9bb0ab' }); ctext(g, '前傾', bx + bw + 10, by + bh / 2, { sz: 13, c: '#9bb0ab' });
-  const b = fight ? st.b : Math.sin(now / 600) * 0.9; g.fillStyle = OUT; g.fillRect(X(b) - 5, by - 8, 10, bh + 16); g.fillStyle = '#fff4c0'; g.fillRect(X(b) - 3, by - 6, 6, bh + 12);
+  ctext(g, '後仰', bx - 10, by + bh / 2, { al: 'right', sz: 13, c: '#e8e4f0' }); ctext(g, '前傾', bx + bw + 10, by + bh / 2, { sz: 13, c: '#e8e4f0' });
+  const b = fight ? st.b : Math.sin(now / 600) * 0.9; eeCur(g, X(b), by, bh);
   // 兩個人：你在左、他在右（朝左）；他的身子照條子傾
   const tell = fight && st.tell > 0, justW = fight && st.t - st.lastT < 14 ? st.lastW : -1, over = BJDA.done && BJDA.msg && st;
   const meDown = justW === 1 || (over && st.sc[1] >= 2), himDown = justW === 0 || (over && st.sc[0] >= 2);
-  beiWrestler(g, W / 2 - 60, 240, { s: 5, cloth: '#2a4a6a', skin: '#e0b088', hair: '#2a2420', lean: meDown ? 0 : 0.25, down: meDown });
-  beiWrestler(g, W / 2 + 60, 240, { s: 5, flip: 1, cloth: o.look.cloth, skin: '#c89868', hair: o.look.hair, lean: himDown ? 0 : -b * 0.6 + 0.2, crouch: tell, down: himDown });
+  for (const d of [-60, 60]) eePut(g, eeCv('jdsh', 44, 8, (q) => eeEll(q, 22, 4, 21, 3, 'rgba(70,40,30,.3)')), W / 2 + d - 44, 252, 2);
+  beiWrestler(g, W / 2 - 60, 260, { s: 4, cloth: '#2a4a6a', skin: '#e0b088', hair: '#2a2420', lean: meDown ? 0 : 0.25, down: meDown });
+  beiWrestler(g, W / 2 + 60, 260, { s: 4, flip: 1, cloth: o.look.cloth, skin: '#c89868', hair: o.look.hair, lean: himDown ? 0 : -b * 0.6 + 0.2, crouch: tell, down: himDown });
   if (tell && Math.floor(now / 120) % 2) ctext(g, '！', W / 2 + 70, 92, { al: 'center', b: 1, sz: 34, c: '#f2c050' });
-  ctext(g, `你　${'●'.repeat(fight ? st.sc[0] : 0)}${'○'.repeat(2 - (fight ? st.sc[0] : 0))}`, 30, 90, { b: 1, sz: 16, c: '#9fd3f0' });
-  ctext(g, `${'●'.repeat(fight ? st.sc[1] : 0)}${'○'.repeat(2 - (fight ? st.sc[1] : 0))}　${o.n}`, W - 30, 90, { al: 'right', b: 1, sz: 16, c: '#ee9a8c' });
-  if (fight && st.t - st.lastT < 30 && st.last) ctext(g, st.last + '。', W / 2, 120, { al: 'center', b: 1, sz: 17, c: st.lastW === 0 ? '#8fd07f' : '#ee6a5c' });
-  else if (tell) ctext(g, '他要出手了！條子停在哪一格就按哪一下', W / 2, 120, { al: 'center', b: 1, sz: 16, c: '#f2c050' });
-  else if (!fight || BJDA.done) ctext(g, BJDA.msg || `${o.n}：${o.say}`, W / 2, 120, { al: 'center', b: 1, sz: 15, c: '#f2d27a' });
+  eeSay(g, `你　${'●'.repeat(fight ? st.sc[0] : 0)}${'○'.repeat(2 - (fight ? st.sc[0] : 0))}`, 30, 90, { b: 1, sz: 16, c: '#9fd3f0' });
+  eeSay(g, `${'●'.repeat(fight ? st.sc[1] : 0)}${'○'.repeat(2 - (fight ? st.sc[1] : 0))}　${o.n}`, W - 30, 90, { al: 'right', b: 1, sz: 16, c: '#ee9a8c' });
+  if (fight && st.t - st.lastT < 30 && st.last) eeSay(g, st.last + '。', W / 2, 120, { al: 'center', b: 1, sz: 17, c: st.lastW === 0 ? '#8fd07f' : '#ee6a5c' });
+  else if (tell) eeSay(g, '他要出手了！條子停在哪一格就按哪一下', W / 2, 120, { al: 'center', b: 1, sz: 16, c: '#f2c050' });
+  else if (!fight || BJDA.done) eeSay(g, BJDA.msg || `${o.n}：${o.say}`, W / 2, 120, { al: 'center', b: 1, sz: 15, c: '#f2d27a' });
 }
 Object.assign(ODEF[O.BEI_JAR], {
   use() { const w = jdWhy(); if (w) return log(w, 'bad'); jdPanel(); },
@@ -297,13 +296,15 @@ function cuPanel() {
 function cuDraw(g, W, H, now) {
   cuTick(now);
   const A = BCUA, st = A.st, X0 = 70, sc = (W - 110) / BCU.len, CY = 170, X = (x) => X0 + x * sc, Y = (y) => CY + y * sc;
-  g.fillStyle = '#dfe6ec'; g.fillRect(0, 0, W, H);
-  g.fillStyle = '#a9d2e0'; g.fillRect(X(-4), Y(-BCU.side), X(BCU.len) - X(-4), BCU.side * 2 * sc); g.fillStyle = 'rgba(255,255,255,.5)'; for (let i = 0; i < 40; i++) g.fillRect(X((i * 37) % BCU.len), Y(((i * 13) % 17) - 8.5), 18, 1);
-  g.fillStyle = OUT; g.fillRect(X(BCU.len), Y(-BCU.side), 3, BCU.side * 2 * sc);
-  for (const [r, c] of [[BCU.hr, '#2a5a9a'], [BCU.hr * 0.66, '#eef4f8'], [BCU.hr * 0.33, '#c8302a']]) { g.fillStyle = c; g.beginPath(); g.arc(X(BCU.hx), CY, r * sc, 0, 7); g.fill(); }
-  g.fillStyle = '#eef4f8'; g.beginPath(); g.arc(X(BCU.hx), CY, 3, 0, 7); g.fill();
+  eeBg(g, 'curl', W, H, (q, w, h) => {
+    const x0 = X(-4) / 2 | 0, x1 = X(BCU.len) / 2 | 0, y0 = Y(-BCU.side) / 2 | 0, y1 = Y(BCU.side) / 2 | 0;
+    R(q, '#eef4fa', 0, 0, w, h); for (let i = 0; i < 70; i++) R(q, i % 2 ? '#d4e0ee' : '#ffffff', h2(i, 1, 116) * w | 0, h2(i, 2, 116) * h | 0, 8, 1);
+    eeIce(q, x0, y0, x1 - x0, y1 - y0, 3); R(q, '#7ab4d2', x0, y0, x1 - x0, 2); eeSnowEdge(q, x0 - 4, y0, x1 - x0 + 10, 5); eeSnowEdge(q, x0 - 4, y1 + 2, x1 - x0 + 10, 40); R(q, OUT, x1, y0, 2, y1 - y0); R(q, '#e0402e', X(0) / 2 - 8 | 0, y0 + 2, 1, y1 - y0 - 3);
+    eeCrowd(q, 60, 165, h - 21, 91, 0, EE_SNOWFOLK, 1); eeCrowd(q, 270, w - 20, h - 21, 95, 0, EE_SNOWFOLK, 1);
+  });
+  { const c = eeHouse(BCU.hr * sc); eePut(g, c, X(BCU.hx) - (c.width >> 1) * 2, CY - (c.width >> 1) * 2, 2); }
   const aiming = !A.done && st && (A.ph === 'aim' || A.ph === 'charge');
-  if (aiming) { g.strokeStyle = 'rgba(42,90,154,.7)'; g.setLineDash([6, 6]); g.lineWidth = 2; g.beginPath(); g.moveTo(X(0), CY); g.lineTo(X(BCU.hx), Y(A.aim)); g.stroke(); g.setLineDash([]); }
+  if (aiming) { for (let i = 0; i < 40; i += 1) { const u = i / 40; R(g, i % 2 ? '#ffffff' : '#1a4a9a', Math.round(X(0) + (X(BCU.hx) - X(0)) * u), Math.round(CY + (Y(A.aim) - CY) * u) - 2, 8, 4); } }
   // 石頭
   if (st) for (const s of st.stones) if (!s.out) beiStone(g, X(s.x), Y(s.y), BCU.r * sc, s.mine);
   const left = st ? [3 - st.stones.filter(s => s.mine).length, 3 - st.stones.filter(s => !s.mine).length] : [3, 3];
@@ -311,10 +312,10 @@ function cuDraw(g, W, H, now) {
   ctext(g, '你（藍）', 30, 66, { sz: 13, b: 1, c: '#2a4a8a', sh: false }); ctext(g, '冰部（紅）', W - 40, 66, { al: 'right', sz: 13, b: 1, c: '#8a2a24', sh: false });
   // 力道條（左邊直的）：亮的那段剛好停在圈裡
   const mx = 20, my = 90, mh = 150, lo = cuP(BCU.hx - BCU.hr), hi = cuP(BCU.hx + BCU.hr);
-  g.fillStyle = OUT; g.fillRect(mx - 3, my - 3, 22, mh + 6); g.fillStyle = '#2a3440'; g.fillRect(mx, my, 16, mh); g.fillStyle = '#6aa86a'; g.fillRect(mx, my + mh * (1 - hi), 16, mh * (hi - lo));
+  eeBar(g, mx, my, 16, mh); R(g, '#3ea83e', mx, my + mh * (1 - hi), 16, mh * (hi - lo));
   const pw = A.ph === 'charge' ? cuMeter(now - A.t0) : 0, inB = pw >= lo && pw <= hi; g.fillStyle = inB ? '#8fe08f' : '#f2c050'; g.fillRect(mx, my + mh * (1 - pw), 16, mh * pw);
   g.fillStyle = 'rgba(106,168,106,.45)'; g.fillRect(mx, my + mh * (1 - hi), 16, mh * (hi - lo)); g.fillStyle = '#eef4f8'; for (const v of [lo, hi]) g.fillRect(mx - 5, my + mh * (1 - v) - 1, 26, 2);   // 停在圈裡的那段：蓄力時也看得到
-  g.fillStyle = OUT; g.fillRect(mx - 4, my + mh * (1 - pw) - 2, 24, 3);
+  R(g, OUT, mx - 6, my + mh * (1 - pw) - 4, 28, 8); R(g, '#fffbe0', mx - 4, my + mh * (1 - pw) - 2, 24, 4);
   if (aiming) beiStone(g, X(0), CY, BCU.r * sc, 1);   // 手上那顆
   if (A.done && st) { const L = st.stones.filter(s => !s.out && cuDist(s) <= BCU.hr + BCU.r).sort((a, b) => cuDist(a) - cuDist(b)); if (L[0]) { g.strokeStyle = '#f2c050'; g.lineWidth = 3; g.beginPath(); g.arc(X(L[0].x), Y(L[0].y), BCU.r * sc + 5, 0, 7); g.stroke(); } }
   ctext(g, '力道', mx + 8, my + mh + 16, { al: 'center', sz: 12, b: 1, c: '#2a3440', sh: false });
@@ -451,24 +452,21 @@ function crCard() { if (BCRA.mode !== 'card' && BCRA.done) { BCRA.mode = 'card';
 const crIconURL = (j) => bxURL('crow' + j, 32, 32, (g) => { beiCrow(g, 14, 16, CR_BAND[j], 0, 2); bxText(g, String(j + 1), 26, 7, 11, CR_BAND[j]); });
 const CR_TICK = 140;
 function crDraw(g, W, H, now) {
-  const sky = g.createLinearGradient(0, 0, 0, H); sky.addColorStop(0, '#6a5a7a'); sky.addColorStop(0.6, '#c87850'); sky.addColorStop(1, '#e8a060'); g.fillStyle = sky; g.fillRect(0, 0, W, H);
-  g.fillStyle = '#b8302a'; for (let i = 0; i < 9; i++) { g.globalAlpha = 0.35; g.beginPath(); g.ellipse((i * 131 + now / 60) % (W + 200) - 100, H - 20 + (i % 3) * 6, 140, 26, 0, 0, 7); g.fill(); } g.globalAlpha = 1;
+  eePeaks(g, W, H, now); eeTile(g, 10, 8, 176, 132, '#3a2c4a', '#c8a860');
   const cx = W / 2, cy = 150;
-  for (const [x, h, w] of [[cx - 120, 150, 38], [cx, 200, 46], [cx + 120, 165, 40]]) { g.fillStyle = OUT; g.beginPath(); g.moveTo(x - w - 3, H - 30); g.lineTo(x, H - 30 - h - 4); g.lineTo(x + w + 3, H - 30); g.fill(); g.fillStyle = '#3a3440'; g.beginPath(); g.moveTo(x - w, H - 30); g.lineTo(x, H - 30 - h); g.lineTo(x + w, H - 30); g.fill(); g.fillStyle = '#5a5262'; g.beginPath(); g.moveTo(x - w * 0.2, H - 30 - h * 0.8); g.lineTo(x, H - 30 - h); g.lineTo(x + w * 0.15, H - 30 - h * 0.85); g.fill(); }
-  g.fillStyle = OUT; g.fillRect(cx - 4, H - 70, 8, 50); g.fillRect(cx - 30, H - 72, 60, 5); g.fillStyle = '#7a5434'; g.fillRect(cx - 28, H - 71, 56, 3);   // 鴉架（起點也是終點）
   const d = BCRA.mode === 'race' ? BCRA.d : crDay(), F = crField(d), race = BCRA.mode === 'race', st = race ? crResult(d) : null;
   let tt = 0; if (st) { tt = casAnimOn() ? (now - BCRA.t0) / CR_TICK : 1e9; if (tt >= st.tr.length - 1 + 8 && !BCRA.done) { BCRA.done = true; crFlush(); renderPanel(); } }
   const posAt = (i) => { if (!st) return 0; const a = Math.min(st.tr.length - 1, Math.floor(tt)), b = Math.min(st.tr.length - 1, a + 1), u = Math.min(1, tt - a); return Math.min(RC_D, st.tr[a][i] + (st.tr[b][i] - st.tr[a][i]) * u); };
   F.forEach((hi, i) => {
     const p = posAt(i), u = p / RC_D, k = 1 + (i - 2.5) * 0.05, rx = 330 * k, ry = 100 * k, x = cx - rx * Math.sin(u * 6.283), y = cy + ry * Math.cos(u * 6.283) - (p > 0 && p < RC_D ? 0 : 4 + i * 2);
     const flying = st && p > 0 && p < RC_D, dir = Math.cos(u * 6.283) >= 0 ? -1 : 1;
-    g.save(); g.translate(flying ? x : cx - 70 + i * 28, flying ? y : H - 84 - (i % 2) * 6); if (flying && dir < 0) g.scale(-1, 1); beiCrow(g, 0, 0, CR_BAND[i], flying ? Math.floor(now / 90 + i) % 2 : 0, 3); g.restore();
+    g.save(); g.translate(flying ? x : cx - 70 + i * 28, flying ? y : H - 84 - (i % 2) * 6); if (flying && dir < 0) g.scale(-1, 1); beiCrow(g, 0, 0, CR_BAND[i], flying ? 1 + Math.floor(now / 90 + i) % 2 : 0, 3); g.restore();
     if (flying) { const bx = x, by = y - 26; g.fillStyle = OUT; g.beginPath(); g.arc(bx, by, 9, 0, 7); g.fill(); g.fillStyle = CR_BAND[i]; g.beginPath(); g.arc(bx, by, 7, 0, 7); g.fill(); ctext(g, String(i + 1), bx, by + 1, { al: 'center', b: 1, sz: 11, c: i === 1 || i === 3 ? '#1a1a22' : '#fff', sh: false }); }
     const pl = st && st.fin[i] <= tt ? rcOrder(st).indexOf(i) + 1 : 0;
-    ctext(g, `${CR_BANDN[i]}・${CR_B[hi].n}${pl ? `　第 ${pl}` : ''}`, 20, 22 + i * 20, { sz: 13, b: !!pl, c: pl === 1 ? '#f2d27a' : CR_BAND[i] === '#2a5a9a' || CR_BAND[i] === '#8a4ab8' ? '#c8c8f0' : CR_BAND[i] });
+    ctext(g, `${CR_BANDN[i]}・${CR_B[hi].n}${pl ? `　第 ${pl}` : ''}`, 20, 22 + i * 20, { sz: 13, b: !!pl, c: pl === 1 ? '#f2d27a' : CR_BAND[i] === '#2a5a9a' || CR_BAND[i] === '#8a4ab8' ? '#c8c8f0' : i === 0 ? '#ff7a68' : i === 4 ? '#7ad88a' : CR_BAND[i] });
   });
   if (BCRA.done && BCRA.msg) { g.fillStyle = 'rgba(10,6,4,.8)'; g.fillRect(W / 2 - 280, 14, 560, 40); ctext(g, BCRA.msg, W / 2, 34, { al: 'center', b: 1, sz: 15, c: '#f2d27a' }); }
-  else if (!race) ctext(g, crStatus(), W - 20, 24, { al: 'right', b: 1, sz: 14, c: '#f2d27a' });
+  else if (!race) eeSay(g, crStatus(), W - 20, 24, { al: 'right', b: 1, sz: 14, c: '#f2d27a' });
 }
 boxiGame('crow', { n: '放鴉賽', luck: 1, mins: 0, bet: [1, 30], rule: [] });
 const CR_AT = [40, 58];
@@ -494,12 +492,15 @@ boxiGame('diaobi', {
     return { ret, out: { a, b }, txt: `你的冰鱒 ${a} 寸，老單的 ${b} 寸${a === b ? '，一樣長算他贏' : ''}` };
   },
   draw(g, W, H, now, A) {
-    g.fillStyle = '#a9d2e0'; g.fillRect(0, 0, W, H); g.fillStyle = 'rgba(255,255,255,.5)'; for (let i = 0; i < 50; i++) g.fillRect((i * 71) % W, (i * 29) % H, 22, 1);
+    eeBg(g, 'icefish', W, H, (q, w, h) => { eeSky(q, w, 42, ['#9cc4e4', '#b4d4ec', '#d0e6f4']); eeHills(q, w, 42, 24, '#a8bcd8', 2, '#ffffff'); eeHills(q, w, 42, 13, '#c0d0e6', 5, '#ffffff'); eeIce(q, 0, 42, w, h - 42, 6); eeSnowEdge(q, 0, 43, w, 8); });
     const r = A.res, t = r ? now - A.t0 : 99999, done = !r || A.done;
     [[W * 0.3, '你', r && r.out.a], [W * 0.7, '老單', r && r.out.b]].forEach(([x, who, len], i) => {
-      g.fillStyle = OUT; g.beginPath(); g.ellipse(x, 190, 64, 22, 0, 0, 7); g.fill(); g.fillStyle = '#0e2a3a'; g.beginPath(); g.ellipse(x, 190, 58, 18, 0, 0, 7); g.fill();
+      eePut(g, eeHole(), x - 74, 160, 2);
       const up = !r ? 0 : Math.min(1, Math.max(0, (t - 700 - i * 500) / 600));
-      g.strokeStyle = '#efe6cf'; g.lineWidth = 2; g.beginPath(); g.moveTo(x + 40, 20); g.lineTo(x, 190 - up * 110 + (r && up < 1 ? Math.sin(t / 60) * 3 : 0)); g.stroke();
+      const y1 = 190 - up * 110 + (r && up < 1 ? Math.sin(t / 60) * 3 : 0), me = i ? DEF.dh_dbman.look : plook();
+      eePut(g, eeCv('fishsh', 34, 8, (q) => eeEll(q, 17, 4, 16, 3, 'rgba(40,70,110,.3)')), x + 74, 198, 2); eePut(g, charSprite(me, 2 + 24), x + 72, 126, 5, 1);
+      for (let k = 0; k < 30; k++) { const u = k / 30, rx = x + 96 - 96 * u, ry = 176 - 130 * u - Math.sin(u * 3.14) * 16; R(g, OUT, rx - 1, ry - 1, 6, 7); R(g, '#d8a850', rx, ry, 4, 4); }
+      R(g, '#ffffff', x, 46, 2, Math.max(0, y1 - 46)); R(g, '#7a90a8', x + 2, 46, 1, Math.max(0, y1 - 46));
       if (len && up > 0) beiFish(g, x, 190 - up * 110 + 18, up >= 1 ? len : len * up);
       ctext(g, who + (len && up >= 1 ? `　${len} 寸` : ''), x, 236, { al: 'center', b: 1, sz: 16, c: '#1a2a3a', sh: false });
     });

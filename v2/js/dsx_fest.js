@@ -300,14 +300,14 @@ MGK.dsx_tea = {
   },
   tick(g, t) { if (t > MGAME_LIMIT - 0.05 && !g.res) { while (g.pts.length < 3) g.pts.push(0); g.res = '差'; } },
   draw(x, g, t) {
-    x.fillStyle = '#2a2018'; x.fillRect(0, 0, MGW, MGH);
+    eeLo(x, 'tea', eeMgTea);
     TEA_ST.forEach(([n], i) => {
       const y = 4 + i * 12, cur = i === Math.min(2, g.i || 0) && !g.res, c = g.c ? g.c[i] : .5;
-      x.fillStyle = cur ? '#e8d890' : '#8a7a5a'; x.fillRect(2, y + 2, 8, 4);
-      x.fillStyle = '#4a3a2a'; x.fillRect(14, y, 100, 8); x.fillStyle = '#c8a040'; x.fillRect(14 + Math.round((c - .18) * 100), y, 36, 8);
-      x.fillStyle = '#5aa858'; x.fillRect(14 + Math.round((c - .1) * 100), y, 20, 8); x.fillStyle = '#a8e890'; x.fillRect(14 + Math.round((c - .04) * 100), y, 8, 8);
+      x.drawImage(eeMgTeaI(i, cur ? 1 : 0), 0, y - 2);
+      R(x, OUT, 13, y - 1, 102, 10); R(x, cur ? '#5a4650' : '#3a2e38', 14, y, 100, 8); x.fillStyle = cur ? '#d8a030' : '#8a6a34'; x.fillRect(14 + Math.round((c - .18) * 100), y, 36, 8);
+      x.fillStyle = cur ? '#3eaa3e' : '#3a7040'; x.fillRect(14 + Math.round((c - .1) * 100), y, 20, 8); x.fillStyle = cur ? '#b8ff98' : '#78a870'; x.fillRect(14 + Math.round((c - .04) * 100), y, 8, 8);
       if (g.pts && g.pts[i] !== undefined) { x.fillStyle = ['#d84a3a', '#c8a040', '#5aa858', '#f0f0e0'][g.pts[i]]; x.fillRect(116, y + 2, 3, 4); }
-      if (cur && !g.idle) { const p = this.pos(g, t); x.fillStyle = '#ffffff'; x.fillRect(14 + Math.round(p * 99), y - 1, 1, 10); }
+      if (cur && !g.idle) { const p = this.pos(g, t); const u = 14 + Math.round(p * 99); R(x, OUT, u - 1, y - 2, 3, 12); R(x, '#ffffff', u, y - 1, 1, 10); R(x, OUT, u - 2, y - 3, 5, 2); R(x, '#ffd84a', u - 1, y - 3, 3, 1); }
     });
   }
 };

@@ -631,7 +631,7 @@ function tnSettle(bt) {
 /* ---------- 對戰表（面板）：八個人、三輪的線，誰晉級、現在打哪一場 ---------- */
 const TBW = 880, TBH = 380, tnBH = () => ({ 8: TBH, 16: 520, 32: 600 })[TNT.duel.size] || TBH;
 function tnBracketDraw(g, W, H, now) {
-  const c = tnNow(); g.fillStyle = '#16120e'; g.fillRect(0, 0, W, H);
+  const c = tnNow(); eeBoardBg(g, W, H, '#3a2c3c');
   if (!c || !c.br) { ctext(g, '對戰表還沒排出來。', W / 2, H / 2, { al: 'center', sz: 16, c: '#9bb0ab' }); return; }
   // 八人：第一欄有頭像；十六、三十二人：一行一個名字，欄距縮小
   const br = c.br, L = br.L, R = tnRounds(), big = L.length > 8, w0 = big ? 190 : 230, wn = big ? 120 : 150;
@@ -661,7 +661,7 @@ function tnBracketDraw(g, W, H, now) {
     g.globalAlpha = 1;
   }));
   ctext(g, c.over ? `冠軍：${c.dw}` : `第 ${br.r} 輪${TN.len > 1 ? `・第 ${Math.min(TN.len, day() - tnDuel0(c) + 1)} 天` : ''}`, colX[R] - (big ? 60 : 0), 24, { sz: 15, b: 1, c: '#f2b441' });
-  if (c.pz) ctext(g, `頭獎：${itemName(c.pz.it)}（${c.pz.by}打的）`, colX[R] - (big ? 160 : 40), H - 22, { sz: 13, c: '#c8a878' });
+  if (c.pz) ctext(g, `頭獎：${itemName(c.pz.it)}（${c.pz.by}打的）`, W - 24, H - 26, { al: 'right', sz: 13, c: '#c8a878' });
 }
 function tnPanel() {
   casOpenPanel({ cas: 1, draw: tnBracketDraw,

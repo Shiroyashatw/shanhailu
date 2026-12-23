@@ -220,17 +220,14 @@ function cdFcWatch(r) {
   });
 }
 function cdFcDraw(g, W, H, now) {
-  const sky = g.createLinearGradient(0, 0, 0, H); sky.addColorStop(0, '#5a8ab8'); sky.addColorStop(1, '#a8c8d8'); g.fillStyle = sky; g.fillRect(0, 0, W, H);
-  g.fillStyle = '#6a8a4a'; g.fillRect(0, H - 30, W, 30); for (let i = 0; i < 70; i++) { g.fillStyle = ['#8a3a34', '#3a5a6a', '#c8a080', '#6a6a3a', '#d84a3a'][i % 5]; g.fillRect((i * 37) % W, H - 26 + (i % 3) * 4, 5, 6); }   // 看台上的人
-  for (let i = 0; i < 5; i++) { g.fillStyle = 'rgba(255,255,255,.5)'; const x = ((i * 211 + now / 40) % (W + 200)) - 100; g.fillRect(x, 20 + i * 9, 90, 10); }
   const st = CDW.st, F = CDW.F, X0 = 70, X1 = W - 80, lane = (H - 84) / 4, tt = casAnimOn() ? (now - CDW.t0) / FC.tick : 1e9;
-  g.fillStyle = '#efe6cf'; g.fillRect(X1, 30, 3, H - 60); g.fillStyle = '#c8302a'; g.fillRect(X1 - 2, 30, 7, 6);
+  eeFlyBg(g, W, H, now, X1);
   F.forEach((f, i) => {
     const y = 60 + i * lane, a = Math.min(st.tr.length - 1, Math.floor(tt)), b = Math.min(st.tr.length - 1, a + 1), u = Math.min(1, tt - a), p = st.tr[a][i] + (st.tr[b][i] - st.tr[a][i]) * u;
     const x = X0 + (X1 - X0) * Math.min(RC_D + 3, p) / RC_D, down = st.crash[i] >= 0 && tt > st.crash[i], dy = down ? Math.min(H - 76 - y, (tt - st.crash[i]) * 14) : 0;
     g.save(); g.translate(x, y + dy); if (dy) g.rotate(Math.min(1.2, dy / 60)); g.scale(2, 2); g.drawImage(bxdCart(f.col, Math.floor(now / 120) % 2), -14, -8); g.restore();
     const pl = st.fin[i] <= tt ? st.order.indexOf(i) + 1 : 0, m = CDW.mods[f.i];
-    ctext(g, `${f.cart}・${f.n}${m === 'new' ? '（新弦）' : m === 'hit' ? '（擦撞過）' : ''}`, 12, y - 20, { sz: 12, b: 1, c: f.col === '#2a2a30' || f.col === '#4a4a54' ? '#efe6cf' : f.col });
+    eeSay(g, `${f.cart}・${f.n}${m === 'new' ? '（新弦）' : m === 'hit' ? '（擦撞過）' : ''}`, 12, y - 20, { sz: 12, b: 1, c: f.col === '#2a2a30' || f.col === '#4a4a54' ? '#efe6cf' : shade(f.col, 1.3) });
     if (down || pl) ctext(g, down ? '摔出場' : `第 ${pl}`, x - 34, y, { al: 'right', sz: 14, b: 1, c: down ? '#ee6a5c' : pl === 1 ? '#f2d27a' : '#efe6cf' });
   });
   const end = st.fin.filter(Number.isFinite).reduce((a, v) => Math.max(a, v), 0) + 2;
