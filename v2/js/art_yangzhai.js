@@ -38,7 +38,6 @@ const SFL_EMB = {
   qiongqi: [['................', '.n............n.', '.nn...y..y...nn.', '.nbn..yyyy..nbn.', '.nbbnyKyyKynbbn.', '..nbbyyyyyybbn..', '..nbyeKyyKeybn..', '...nyyyyyyyyn...', '...yKyyyyyyKy...', '...yyyWkkWyyy...', '....yyWyyWyy....', '.....yyKKyy.....', '......yyyy......', '................', '................', '................'],
     { n: '#3a2414', b: '#8a5a32', y: '#e0a030', K: '#1a1410', e: '#f6e070', W: '#f0ece0', k: '#5a1a10' }]
 };
-const sflEmb = (g, id, x, y) => PX(g, SFL_EMB[id][0], SFL_EMB[id][1], x, y);
 
 /* ---------- 室內地表（三巢共用）：牆是物件（擋路、擋視線、沒有圖），由這裡畫成頂面＋南面 ---------- */
 // o：{ wall 牆的物件, floor { 地: fn(g, px, py, tx, ty) }, top fn, face fn, void 深處的顏色 }；只畫左上 60×46（小地圖也只畫這一塊）；
@@ -100,17 +99,11 @@ function yzhGround(g) {
 /* ---------- 物件 ---------- */
 function buildYzhSprites() {
   const sh = (g, x, y, w) => { R(g, 'rgba(10,10,16,.24)', x + 1, y, w - 2, 1); R(g, 'rgba(10,10,16,.3)', x, y + 1, w, 1); };
-  const WH = '#e8e4da', WH2 = '#c8c4ba', BK = '#1e1e24', BK2 = '#34343c', ZS = '#b5382c', ZS2 = '#dc6350', WD = '#3a2e2a', WD2 = '#54443a';
+  const WH = '#e8e4da', WH2 = '#c8c4ba', BK = '#1e1e24', BK2 = '#34343c', ZS = '#b5382c', WD = '#3a2e2a', WD2 = '#54443a';
   // 白燈籠：竹竿挑一盞白紙燈籠，紅穗；兩格搖曳的燭光
   defObj(O.YZH_LAMP, 16, 32, 1, 4, DDD.YZH_LAMP);
   // 大門（裡面看）：兩扇黑漆大門，銅門環，門額正中畫屍傀門的徽記
-  defObj(O.YZH_EXIT, 32, 40, 1, 1, (g) => {
-    R(g, OUT, 0, 0, 32, 40); R(g, BK2, 1, 1, 30, 14); R(g, '#4a4a54', 1, 1, 30, 1); sflEmb(g, 'shikui', 8, 0);
-    R(g, BK, 1, 15, 30, 25); R(g, '#2a2a32', 2, 15, 13, 25); R(g, OUT, 15, 15, 2, 25);
-    for (const x of [4, 9, 20, 25]) for (const y of [19, 26, 33]) R(g, '#5a5a62', x, y, 2, 2);
-    for (const x of [11, 19]) { R(g, '#8a6a2a', x, 26, 3, 3); R(g, '#c8a04a', x, 26, 1, 1); R(g, '#8a6a2a', x - 1, 29, 5, 1); }
-    R(g, '#e8c45a', 14, 37, 4, 2);   // 門檻上一道光：出去的路
-  });
+  defObj(O.YZH_EXIT, 32, 40, 1, 1, CCD.YZH_EXIT);
   OBJSPR[O.YZH_EXIT].ox = 0;
   // 內門：黑格扇門，門縫交叉貼著硃砂封條；0 左扇、1 右扇
   defObj(O.YZH_INNER, 16, 30, 2, 1, (g, v) => {
@@ -121,48 +114,25 @@ function buildYzhSprites() {
     R(g, '#8a6a2a', v ? 2 : 12, 16, 2, 3);
   });
   // 家人牌位：寬兩格；黑漆供案，一排白牌位，兩支白蠟燭，供案正中一面小徽記
-  defObj(O.YZH_ALTAR, 32, 30, 1, 2, (g, v, f) => {
-    sh(g, 1, 28, 30); R(g, OUT, 1, 14, 30, 15); R(g, BK, 2, 15, 28, 13); R(g, BK2, 2, 15, 28, 2); R(g, '#2a2a32', 4, 19, 24, 7);
-    for (let i = 0; i < 7; i++) { const x = 3 + i * 4, h = i === 3 ? 13 : 10; R(g, OUT, x, 14 - h, 4, h + 1); R(g, WH, x + 1, 15 - h, 2, h - 1); R(g, '#2a2a32', x + 1, 17 - h, 2, 1); R(g, '#2a2a32', x + 1, 20 - h, 2, 1); }
-    for (const x of [1, 28]) { R(g, OUT, x, 6, 3, 9); R(g, '#f0ece0', x + 1, 7, 1, 7); R(g, f ? '#f6b23c' : '#ffe08a', x + 1, 4 + f, 1, 2); }
-    PX(g, ['.wwww.', 'wkwwkw', 'rwwwwr', '.wrrw.'], { w: WH, k: BK, r: ZS }, 13, 21);
-  });
+  defObj(O.YZH_ALTAR, 32, 30, 1, 4, CCD.YZH_ALTAR);
   OBJSPR[O.YZH_ALTAR].ox = 0;
   // 太師椅：寬兩格；黑漆、白緞椅面、靠背上一圈雲紋
-  defObj(O.YZH_SEAT, 32, 28, 1, 1, (g) => {
-    sh(g, 6, 26, 20); R(g, OUT, 6, 2, 20, 25); R(g, WD, 7, 3, 18, 10); R(g, WD2, 7, 3, 18, 1); R(g, '#2a201c', 10, 5, 12, 6); PX(g, ['.ww..ww.', 'w..ww..w'], { w: WH2 }, 12, 7);
-    R(g, OUT, 4, 12, 24, 4); R(g, WD, 5, 12, 22, 3); R(g, WH, 8, 13, 16, 10); R(g, WH2, 8, 21, 16, 2); R(g, WD, 6, 15, 2, 11); R(g, WD, 24, 15, 2, 11);
-  });
+  defObj(O.YZH_SEAT, 32, 28, 1, 1, CCD.YZH_SEAT);
   OBJSPR[O.YZH_SEAT].ox = 0;
   // 棺木：黑漆，頭寬腳窄；交叉的硃砂封條（變體 1：封條撕開一角）
-  defObj(O.YZH_COFFIN, 16, 26, 2, 1, (g, v) => {
-    sh(g, 2, 24, 12); R(g, OUT, 2, 1, 12, 24); R(g, BK, 3, 2, 10, 22); R(g, BK2, 3, 2, 10, 2); R(g, '#2a2a32', 4, 4, 8, 19); R(g, '#3e3e48', 3, 2, 1, 22);
-    for (let i = 0; i < 18; i++) { R(g, ZS, 4 + (i * 7 / 18 | 0), 4 + i, 2, 1); if (!(v && i < 6)) R(g, ZS, 10 - (i * 7 / 18 | 0), 4 + i, 2, 1); }
-    R(g, '#e0cc6a', 6, 11, 4, 5); R(g, ZS, 7, 12, 2, 3);
-  });
+  defObj(O.YZH_COFFIN, 16, 26, 2, 1, DDD.YZH_COFFIN);
   // 往下的石階：石框裡一道道往下的台階，越下越黑；往上的：台階往上，盡頭透光
   defObj(O.YZH_STAIRD, 16, 16, 1, 1, (g) => { R(g, OUT, 0, 0, 16, 16); for (let i = 0; i < 5; i++) { const c = 150 - i * 28; R(g, `rgb(${c},${c},${c + 6})`, 1 + i, 1 + i * 3, 14 - i * 2, 3); R(g, '#1a1a1e', 1 + i, 3 + i * 3, 14 - i * 2, 1); } });
   defObj(O.YZH_STAIRU, 16, 16, 1, 1, (g) => { R(g, OUT, 0, 0, 16, 16); for (let i = 0; i < 5; i++) { const c = 70 + i * 26; R(g, `rgb(${c},${c},${c + 6})`, 5 - i, 13 - i * 3, 6 + i * 2, 3); R(g, '#1a1a1e', 5 - i, 15 - i * 3, 6 + i * 2, 1); } R(g, '#fff4d8', 6, 1, 4, 2); });
   // 縫屍台：寬兩格；石台、白布蓋著人形，台邊黑線與一盆青綠的藥水
-  defObj(O.YZH_STITCH, 32, 22, 1, 1, (g) => {
-    sh(g, 1, 20, 30); R(g, OUT, 1, 6, 30, 14); R(g, '#6a6a70', 2, 7, 28, 12); R(g, '#7e7e86', 2, 7, 28, 1);
-    R(g, OUT, 4, 4, 22, 11); R(g, WH, 5, 5, 20, 9); R(g, WH2, 5, 12, 20, 2); R(g, '#d0ccc2', 6, 6, 5, 5); R(g, WH2, 12, 8, 8, 1);
-    R(g, BK, 20, 13, 7, 1); R(g, BK, 26, 13, 1, 5); R(g, '#c8c8d0', 22, 12, 1, 3);
-    R(g, OUT, 26, 2, 6, 6); R(g, '#8a6a3a', 27, 3, 4, 4); R(g, '#4a8a7a', 27, 3, 4, 2);
-  });
+  defObj(O.YZH_STITCH, 32, 22, 1, 1, CCD.YZH_STITCH);
   OBJSPR[O.YZH_STITCH].ox = 0;
   // 藥櫃：一整面小抽屜，白籤
   defObj(O.YZH_SHELF, 16, 30, 1, 1, DDD.YZH_SHELF);
   // 紙人：白臉、兩頰紅點、沒畫眼睛；紙糊的衣裳（0 童男青、1 童女粉）
   defObj(O.YZH_PAPERMAN, 16, 30, 2, 1, DDD.YZH_PAPERMAN);
   // 紙紮案：寬兩格；案上竹篾的骨架、一疊白紙、漿糊碗、一個做到一半的紙人頭
-  defObj(O.YZH_CRAFT, 32, 22, 1, 1, (g) => {
-    sh(g, 1, 20, 30); R(g, OUT, 1, 8, 30, 8); R(g, WD, 2, 9, 28, 6); R(g, WD2, 2, 9, 28, 1); R(g, WD, 3, 15, 2, 6); R(g, WD, 27, 15, 2, 6);
-    for (let i = 0; i < 4; i++) R(g, WH, 4 + i, 5 - i, 8, 4);
-    R(g, '#c8b080', 14, 2, 1, 8); R(g, '#c8b080', 18, 2, 1, 8); R(g, '#c8b080', 13, 4, 7, 1); R(g, '#c8b080', 13, 8, 7, 1);
-    R(g, OUT, 22, 3, 7, 7); R(g, WH, 23, 4, 5, 5); R(g, ZS2, 23, 7, 1, 1); R(g, ZS2, 27, 7, 1, 1);
-    R(g, OUT, 10, 10, 5, 4); R(g, '#e8e0c0', 11, 11, 3, 2);
-  });
+  defObj(O.YZH_CRAFT, 32, 22, 1, 1, CCD.YZH_CRAFT);
   OBJSPR[O.YZH_CRAFT].ox = 0;
   // 擔架：寬兩格；白布蓋著的人，兩隻腳露出來，腳踝一條紅線
   defObj(O.YZH_BIER, 32, 16, 1, 1, (g) => {

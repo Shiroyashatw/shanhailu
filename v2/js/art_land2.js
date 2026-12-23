@@ -1551,3 +1551,328 @@ ccDef('WG3_GATE', 520, (g, v, f) => {
   for (const [cx, y, r, k] of [[6, 53, 4.6, 0], [2, 54, 3, 0], [26, 53, 4.6, 2], [29, 54, 3, 2], [16, 55, 4, 1], [5, 34, 3.6, 3], [25, 18, 3.6, 1]]) { const d = [0, 1, 2, 1][(f + k) % 4]; for (let j = -3; j <= 2; j++) { const w = Math.round(Math.sqrt(Math.max(0, 1 - (j / 3.4) ** 2)) * r); R(g, j < -1 ? 'rgba(255,214,224,.8)' : 'rgba(240,170,190,.72)', cx - w + d - 1, y + j, w * 2, 1); } }
 }, 0);
 CCD.WG3_GATE.sn = true;
+
+/* ---------- V2-7F 掃尾：洞口、長桌、台子、旗與各區剩下的大件 ---------- */
+// 32 寬的長桌：圓角桌面、四腳；front 畫在桌面下（桌圍），桌面占 y…y+7
+function efTable(g, y, by, W, front) {
+  ccSh(g, 1, by, 30);
+  ccL(g, (q) => { for (const x of [3, 27]) ddLeg(q, x, y + 5, by - y - 4, W); if (front) front(q); else R(q, W[1], 5, y + 6, 22, 2); ddTop(q, 1, y, 30, 7, W); R(q, W[4], 2, y, 28, 1); });
+}
+// 桌圍：一幅布，下緣一道一道的弧
+const efSkirt = (q, x, y, w, h, T, trim) => { for (let i = 0; i < w; i++) { const k = i % 6; R(q, T[k === 0 ? 1 : k < 3 ? 3 : 2], x + i, y, 1, h - (k === 0 || k === 5 ? 1 : 0)); if (trim) R(q, trim, x + i, y + h - 2 - (k === 0 || k === 5 ? 1 : 0), 1, 1); } };
+// 洞口（從裡往外看）：一圈圓石、外頭的天光、遠山、一條亮的路；sky [上、下]、hill [遠、近]、way 路
+function efExit(g, T, sky, hill, way) {
+  const H = g.canvas.height;
+  ccL(g, (q) => { for (const [x, y] of [[4, H - 3], [28, H - 3], [3.6, H - 10], [28.4, H - 10], [6, H - 17], [26, H - 17]]) ddBall(q, x, y, 4.4, 4.6, T); for (const [x, y] of [[11, 4.6], [21, 4.6], [16, 3.8]]) ddBall(q, x, y, 5, 4, T); R(q, T[1], 7, 6, 18, H - 6); });
+  ccArch(g, 6, 5, 20, H - 5, T[0]); ccArch(g, 7, 6, 18, H - 6, sky[0]);
+  R(g, sky[1], 7, 13, 18, H - 13); for (let x = 7; x < 25; x++) { const a = Math.round(3 + Math.sin(x * .55) * 1.6), b = Math.round(1.5 + Math.sin(x * .8 + 2) * 1.2); R(g, hill[0], x, H - 9 - a, 1, a + 9); R(g, hill[1], x, H - 7 - b, 1, b + 7); }
+  for (let j = 0; j < 7; j++) { const w = 2 + j * 2; R(g, way, 16 - w / 2, H - 7 + j, w, 1); } R(g, '#ffe27a', 13, H - 2, 6, 1); R(g, '#fff6d0', 14, H - 3, 4, 1);
+}
+const EF_BLK = ['#17151f', '#26242e', '#363440', '#4c4a58', '#6e6c7c'], EF_WHT = ['#8a96a0', '#b8c4c8', '#dde6e4', '#f2f6f4', '#ffffff'];
+// 紙張、瓶罐這些擺在桌上的小東西
+const efBook = (q, x, y, w, n, T) => { for (let i = 0; i < n; i++) { const X = x + (i % 2), Y = y - i * 2; R(q, T[i % 2 ? 2 : 3], X, Y, w, 2); R(q, CCT.cl[4], X + w - 1, Y, 1, 1); R(q, T[0], X, Y + 1, w, 1); } };
+const efSkull = (g, x, y) => { ccL(g, (q) => { ddBall(q, x + 4, y + 3, 4.2, 3.6, CCT.bn); R(q, CCT.bn[3], x + 2, y + 6, 4, 2); }); for (const k of [1, 5]) { R(g, OUT, x + k, y + 2, 2, 3); R(g, '#6a5048', x + k, y + 4, 2, 1); } R(g, OUT, x + 4, y + 5, 1, 1); R(g, CCT.bn[1], x + 3, y + 7, 1, 1); };
+
+ccDef('DESCORT', 220, (g, v, f) => {   // 翻倒的鏢車：輪子空轉、箱子摔開、紅旗歪著
+  ccSh(g, 1, 19, 30); dbWheel(g, 10, 6, 6, f * Math.PI / 8);
+  ccL(g, (q) => { ddBox(q, 1, 9, 20, 9, CCT.wd); R(q, CCT.wd[3], 2, 10, 18, 2); for (const y of [12, 15]) R(q, CCT.wd[0], 2, y, 18, 1); for (const x of [5, 15]) { R(q, CCT.ir[3], x, 9, 2, 9); R(q, CCT.ir[4], x, 9, 1, 3); } });
+  ccL(g, (q) => { for (let i = 0; i < 8; i++) R(q, CCT.wd[3], 19 + i, 7 - (i >> 1), 1, 2); }); ccL(g, (q) => { const d = f & 1; R(q, CCT.rd[3], 25, 1 + d, 6, 3); R(q, CCT.rd[2], 25, 4 + d, 5, 2); R(q, CCT.rd[1], 25, 6 + d, 3, 1); R(q, CCT.gd[4], 27, 2 + d, 2, 2); });
+  ccL(g, (q) => { ddBox(q, 22, 9, 9, 4, CCT.dk); }); ccL(g, (q) => { ddBox(q, 21, 13, 10, 6, CCT.wd); R(q, CCT.gd[3], 25, 14, 2, 3); }); R(g, '#2a1c1e', 22, 12, 8, 1); for (const x of [22, 25, 28]) { R(g, CCT.ws[3], x, 11, 2, 2); R(g, '#ffffff', x, 11, 1, 1); }
+  ccL(g, (q) => { ddBox(q, 9, 17, 9, 3, CCT.rd); R(q, CCT.rd[4], 10, 17, 6, 1); ddBall(q, 18.5, 18.5, 1.8, 1.8, CCT.rd); }); for (const [x, y] of [[3, 20], [24, 20], [6, 19]]) { R(g, CCT.gd[4], x, y, 2, 1); R(g, CCT.gd[1], x, y + 1, 2, 1); }
+}, 1);
+ccDef('FL_SSCALE', 480, (g, v, f) => {   // 開秤的鹽台：大桿秤、一盤白鹽、三袋鹽
+  ccSh(g, 0, 31, 32); const d = [0, 1, 0, -1][f];
+  ccL(g, (q) => { for (const x of [3, 17]) ccCyl(q, x, 3, 2, 21, CCT.wd); ccLog(q, 1, 1, 20, 3, CCT.wd); });
+  ccL(g, (q) => { ccBox(q, 1, 22, 30, 9, CCT.wd); ccPlank(q, 1, 24, 30, 7, CCT.wd, 6, 91); R(q, CCT.wd[4], 1, 22, 30, 1); });
+  R(g, CCT.ir[3], 10, 4, 1, 3); ccL(g, (q) => { for (let i = 0; i < 18; i++) R(q, CCT.gd[i < 6 ? 4 : 3], 2 + i, 7 + Math.round((i - 9) * d * .1), 1, 1); });
+  ccL(g, (q) => { R(q, CCT.ir[3], 16, 9 - (d > 0 ? 0 : 1) + 1, 1, 1); ddPot(q, 17, 10 + (d > 0 ? 1 : 0), [2, 4, 4, 4], CCT.ir); });
+  for (const x of [3, 9]) R(g, CCT.ir[2], x, 8, 1, 8); ccL(g, (q) => { ddBall(q, 6.5, 15 - (d > 0 ? 1 : 0), 3.6, 3, EF_WHT); ddPot(q, 6.5, 16 - (d > 0 ? 1 : 0), [10, 8, 4], CCT.gd); });
+  ccL(g, (q) => { ddSack(q, 22, 23, 7, 8, CCT.cl); ddSack(q, 28, 23, 6, 7, CCT.cl); }); ccL(g, (q) => ddSack(q, 25, 15, 7, 7, CCT.cl)); for (const [x, y] of [[21, 18], [24, 10]]) { R(g, '#ffffff', x, y, 2, 2); R(g, CCT.ic[2], x + 1, y + 1, 1, 1); }
+  ccL(g, (q) => ddPaper(q, 11, 18, 7, 5, 1));
+});
+ccDef('M2_FLAG', 260, (g, v, f) => {   // 比箭的風旗：桿子固定，紅布照風向與風力伸長
+  const { lv, d } = m2WindOf(v), T = DB_CL.red; dbPole(g, 7, 9, 38, CCT.wd, 0);
+  ccL(g, (q) => {
+    if (!lv) { for (let j = 0; j < 11; j++) { const w = j < 9 ? 4 : 11 - j, s = j > 4 && f === 1 ? 1 : 0; for (let i = 0; i < w; i++) R(q, T[i < 1 ? 3 : i < 3 ? 2 : 1], 9 + i + s, 11 + j, 1, 1); } }
+    else if (d[1] === 0) { const w = 1 + lv * 2; dbCloth(q, d[0] > 0 ? 9 : 6, 11 + (lv < 2 ? 1 : 0), w, 7, T, f, d[0], [], {}); }
+    else { const h = (d[1] < 0 ? 3 : 6) + lv * 2; for (let j = 0; j < h; j++) { const s = j > 2 ? Math.round(Math.sin(j * .7 - f * Math.PI / 2) * .8) : 0, y = d[1] < 0 ? 11 - j : 11 + j; for (let i = 0; i < (j === h - 1 ? 3 : 5); i++) R(q, T[s > 0 ? 3 : s < 0 ? 1 : 2], 9 + i + Math.max(0, s), y, 1, 1); } }
+  });
+  const [ex, ey] = !lv ? [10, 14] : d[1] === 0 ? [d[0] > 0 ? (lv < 2 ? 9 : 11) : lv < 2 ? 4 : 3, 13] : d[1] < 0 ? [11, 8] : [11, 14]; R(g, CCT.gd[4], ex, ey, 2, 2); R(g, '#fff6d0', ex, ey, 1, 1);
+});
+ccDef('ZX_DESK', 0, (g) => {   // 大案：烏木、紅桌圍、令箭筒、印匣、公文
+  efTable(g, 8, 18, DDT.dl, (q) => efSkirt(q, 5, 14, 22, 5, CCT.rd, CCT.gd[3]));
+  ccL(g, (q) => { for (const [x, c] of [[5, 3], [7, 1], [9, 3]]) { R(q, c > 2 ? DB_CL.red[3] : CCT.cl[4], x, c > 2 ? 0 : 1, 1, 5); } ddPot(q, 7.5, 4, [6, 6, 6, 6, 6], DDT.wb); R(q, CCT.gd[3], 5, 6, 5, 1); });
+  ccL(g, (q) => { ddBox(q, 13, 5, 7, 5, CCT.gd); R(q, CCT.gd[4], 14, 5, 5, 1); R(q, CCT.gd[0], 13, 7, 7, 1); R(q, CCT.rd[2], 16, 7, 1, 2); }); ccL(g, (q) => { ddPaper(q, 22, 5, 7, 6, 1); });
+});
+ccDef('KL_VIEW', 420, (g, v, f) => {   // 望台石：圓圓的大石、鑿出三級踏腳、插一面小紅旗
+  ccSh(g, 1, 19, 30); const T = ramp('#9a9088');
+  ccL(g, (q) => { ddBall(q, 7, 15, 6.5, 5, T); ddBall(q, 25, 15.5, 6, 4.6, T); ddBall(q, 16, 12.6, 11, 7.4, T); R(q, T[4], 9, 7, 13, 1); R(q, T[3], 8, 8, 16, 2); R(q, T[1], 8, 10, 16, 1); });
+  for (const [x, y] of [[11, 13], [13, 16]]) { R(g, T[4], x, y, 7, 1); R(g, T[0], x, y + 1, 7, 1); } R(g, '#6cae62', 4, 12, 3, 1); R(g, '#4a7a4a', 5, 13, 3, 1); R(g, '#6cae62', 25, 12, 2, 1);
+  ccL(g, (q) => { ccCyl(q, 22, 1, 2, 9, CCT.wd); dbCloth(q, 24, 1, 6, 5, DB_CL.red, f, 1, [], {}); });
+});
+/* 屍傀門：黑漆、白紙、一點紅；白面具是記號 */
+const efMask = (g, x, y) => PX(g, ['..oooooooo..', '.owwwwwwwwo.', 'owwwwwwwwwso', 'owkkwwwwkkso', 'owkkwwwwkkso', 'owwwwwwwwwso', 'orrwwwwwwrro', 'owrwrwwrwrso', '.owwrrrrwso.', '..owwwwsso..', '...oooooo...'], { o: OUT, w: '#fbf6ea', s: '#d4ccc4', k: '#2a2233', r: '#d8483a' }, x, y);
+ccDef('YZH_EXIT', 0, (g) => {   // 大門：兩扇黑漆門、金釘、門環，門楣上一張白面具，門縫透進光
+  const T = EF_BLK; R(g, OUT, 0, 0, 32, 40); ccBox(g, 1, 1, 30, 12, T); R(g, T[0], 1, 13, 30, 2);
+  for (const x of [2, 17]) { ccBox(g, x, 15, 13, 24, T); for (const X of [3, 9]) for (const y of [18, 22, 34]) { R(g, CCT.gd[2], x + X - 1, y, 2, 2); R(g, CCT.gd[4], x + X - 1, y, 1, 1); } }
+  for (const x of [10, 18]) { ccL(g, (q) => { R(q, CCT.gd[3], x, 26, 4, 1); R(q, CCT.gd[2], x, 27, 1, 3); R(q, CCT.gd[1], x + 3, 27, 1, 3); R(q, CCT.gd[2], x + 1, 30, 2, 1); }); }
+  R(g, '#fff0b0', 15, 15, 2, 24); R(g, '#ffd870', 15, 15, 1, 24); R(g, '#ffe27a', 13, 37, 6, 2); R(g, '#fff6d0', 14, 37, 4, 1); efMask(g, 10, 1);
+});
+ccDef('YZH_ALTAR', 300, (g, v, f) => {   // 家人牌位：七塊白牌位站一排，兩支白燭，桌圍上一張小面具
+  ccSh(g, 1, 28, 30); const T = EF_BLK;
+  for (const i of [0, 6, 1, 5, 2, 4, 3]) { const x = 4 + i * 3.6 | 0, h = 11 - Math.abs(i - 3) * 1.4 | 0; ccL(g, (q) => { ddBox(q, x, 13 - h, 4, h + 2, DB_CL.wht); }); R(g, '#4a4252', x + 1, 15 - h, 1, 2); R(g, '#4a4252', x + 1, 18 - h, 1, 1); }
+  ccL(g, (q) => { ddBox(q, 1, 14, 30, 4, T); efSkirt(q, 2, 18, 28, 10, T, DB_CL.red[3]); }); R(g, T[4], 2, 14, 27, 1);
+  PX(g, ['.wwwwww.', 'wkkwwkkw', 'wwwwwwww', 'rwrwwrwr', '.wwrrww.'], { w: '#fbf6ea', k: OUT, r: '#d8483a' }, 12, 20);
+  for (const x of [1, 29]) ddWick(g, x, 9, 5, f);
+});
+ccDef('YZH_SEAT', 0, (g) => {   // 太師椅：圓背、捲扶手、白緞墊
+  ccSh(g, 5, 26, 22); const W = DDT.dl;
+  ccL(g, (q) => { ddBox(q, 7, 1, 18, 16, W, 3); R(q, W[4], 10, 1, 12, 1); ddBox(q, 10, 4, 12, 8, EF_BLK, 2); }); ccL(g, (q) => { for (const [x, y, w] of [[12, 7, 3], [17, 7, 3], [15, 6, 2], [14, 9, 4]]) R(q, '#f0eadc', x, y, w, 1); }, EF_BLK[2]);
+  ccL(g, (q) => { for (const x of [6, 23]) ddLeg(q, x + (x > 9 ? 1 : 0), 17, 10, W); ddBox(q, 7, 21, 18, 4, W); });
+  ccL(g, (q) => { ddBox(q, 8, 14, 16, 8, DB_CL.wht, 2); R(q, '#ffffff', 10, 15, 10, 2); R(q, DB_CL.wht[1], 9, 19, 14, 1); }); R(g, '#d8483a', 15, 17, 2, 2);
+  for (const x of [3, 24]) ccL(g, (q) => { ddBox(q, x, 12, 5, 4, W); R(q, W[4], x + 1, 12, 3, 1); R(q, W[3], x + 1, 16, 2, 6); R(q, W[1], x + 3, 16, 1, 6); });
+});
+ccDef('YZH_STITCH', 0, (g) => {   // 石台：白布平平蓋著，旁邊針線與一盆藥水
+  ccSh(g, 1, 20, 30); ccL(g, (q) => { ddBox(q, 2, 9, 28, 11, CCT.st, 2); R(q, CCT.st[4], 4, 9, 24, 1); R(q, CCT.st[1], 3, 16, 26, 1); });
+  ccL(g, (q) => { ddBox(q, 2, 5, 23, 9, DB_CL.wht, 2); R(q, '#ffffff', 4, 6, 17, 2); R(q, DB_CL.wht[1], 4, 11, 20, 1); for (const x of [5, 10, 16, 21]) R(q, DB_CL.wht[1], x, 13, 2, 2); });
+  ccL(g, (q) => { ddPot(q, 28, 4, [6, 6, 4, 4], DDT.cu); }); R(g, '#5ab4a0', 26, 4, 4, 1); ccL(g, (q) => { ddBall(q, 27.5, 13, 1.8, 1.8, EF_BLK); }); R(g, '#e4ecf2', 23, 17, 5, 1); R(g, '#4a4252', 22, 16, 1, 1);
+});
+ccDef('YZH_CRAFT', 0, (g) => {   // 紙紮案：糊到一半的紙馬、竹架、一張面具
+  efTable(g, 9, 20, DDT.dl); const T = DB_CL.wht;
+  ccL(g, (q) => { ddBall(q, 8, 6, 4.4, 2.8, T); ddBall(q, 4.2, 3, 2.4, 2, T); R(q, T[2], 4, 4, 3, 3); for (const x of [5, 7, 10]) R(q, T[1], x, 8, 1, 3); R(q, T[3], 5, 0, 1, 2); }); R(g, OUT, 3, 2, 1, 1); R(g, '#e88a90', 4, 4, 1, 1); R(g, '#d8483a', 7, 4, 3, 3); R(g, '#f6cc50', 8, 5, 1, 1);
+  ccL(g, (q) => { for (const x of [14, 18]) R(q, CC_STRAW[3], x, 1, 1, 9); for (const y of [2, 6]) R(q, CC_STRAW[4], 13, y, 7, 1); });
+  PX(g, ['.oooooo.', 'owwwwwwo', 'owkwwkwo', 'orwwwwro', 'owwrrwwo', '.oooooo.'], { o: OUT, w: '#fbf6ea', k: OUT, r: '#e2705e' }, 22, 4); R(g, '#d8483a', 14, 11, 3, 1); R(g, '#4a86c0', 17, 11, 2, 1);
+});
+/* 北山 */
+ccDef('ZB_SAND', 0, (g) => {   // 沙盤：木框裡一道冰牆、三座小烽燧、兩面小旗
+  ccSh(g, 1, 18, 30); const W = CCT.wd;
+  ccL(g, (q) => { for (const x of [3, 27]) ddLeg(q, x, 14, 5, W); ddBox(q, 1, 2, 30, 14, W); R(q, W[0], 2, 15, 28, 1); }); R(g, CCT.cl[1], 3, 4, 26, 9); R(g, CCT.cl[2], 3, 5, 26, 8); for (const [x, y, w] of [[5, 11, 6], [15, 12, 8], [23, 10, 4]]) R(g, CCT.cl[3], x, y, w, 1);
+  ccL(g, (q) => { for (let x = 3; x < 29; x++) { const h = 3 + (x % 5 < 3 ? 1 : 0); R(q, CCT.ic[2], x, 7 - h, 1, h); R(q, '#ffffff', x, 7 - h, 1, 1); R(q, CCT.ic[1], x, 6, 1, 1); } }, '#4a6a88');
+  for (const x of [6, 15, 24]) { ccL(g, (q) => { ddBox(q, x, 3, 3, 5, CCT.sl, 0); }); R(g, '#f8b03c', x + 1, 2, 1, 1); R(g, '#e8662a', x + 1, 3, 1, 1); }
+  for (const [x, y, c] of [[11, 8, '#d8483a'], [20, 9, '#4a86c0']]) { R(g, OUT, x, y - 1, 1, 4); R(g, c, x + 1, y - 1, 3, 2); }
+});
+ccDef('HYN_RIFT', 320, (g, v, f) => {   // 裂口：黑縫鑲一圈冰，三根木樁拉黃繩，底下幽幽一點光
+  ccL(g, (q) => { for (let x = 2; x < 46; x++) { const w = Math.round(6 - Math.abs(x - 24) * .2 + Math.sin(x * .8) * 1.1); if (w > 0) { R(q, CCT.ic[4], x, 11 - w, 1, w * 2 + 2); R(q, CCT.ic[2], x, 12 + w - 2, 1, 2); } } }, '#5a86a8');
+  for (let x = 3; x < 45; x++) { const w = Math.round(4.4 - Math.abs(x - 24) * .18 + Math.sin(x * .8) * 1.1); if (w > 0) { R(g, '#141a2c', x, 12 - w, 1, w * 2); R(g, '#28406a', x, 12 - w, 1, 1); } }
+  const e = f === 2 ? 0 : 1; for (const x of [20, 27]) { R(g, '#6ac8e8', x, 11, 2, 1 + e); R(g, '#d8f6ff', x, 11, 1, 1); } R(g, '#3a78a8', 12 + f, 13, 2, 1); R(g, '#3a78a8', 36 - f, 11, 2, 1);
+  ccL(g, (q) => { for (const x of [5, 23, 41]) { ccCyl(q, x, 2, 3, 15, CCT.wd); R(q, '#ffffff', x, 1, 3, 2); } }); for (let x = 8; x < 41; x++) if (x < 23 || x > 25) { const y = 4 + Math.round(Math.abs(Math.sin((x - 7) / 18 * Math.PI)) * 3); R(g, OUT, x, y + 1, 1, 1); R(g, '#f0cc60', x, y, 1, 1); }
+  for (const [x, y] of [[14, 8], [33, 8]]) { R(g, '#d8483a', x, y, 2, 3); }
+});
+ccDef('HYN_DEN', 0, (g) => {   // 雪窩：鼓鼓的雪堆，一個圓洞，洞口兩隻眼睛
+  R(g, 'rgba(40,60,90,.22)', 2, 18, 28, 2); const T = ['#8aa6c4', '#b8cede', '#dbe8f0', '#f2f8fb', '#ffffff'];
+  ccL(g, (q) => { ddBall(q, 7, 14, 6.5, 4.6, T); ddBall(q, 25, 14, 6.4, 4.6, T); ddBall(q, 16, 10.5, 11, 8.6, T); }, '#7090b0');
+  ccL(g, (q) => { ddBall(q, 16, 14, 5.4, 4.6, ['#1c2438', '#1c2438', '#28324a', '#28324a', '#28324a']); }, '#8aa6c4'); for (const x of [13, 17]) { R(g, '#ffe27a', x, 13, 2, 2); R(g, OUT, x + 1, 13, 1, 2); } R(g, '#ffffff', 10, 4, 6, 1); for (const [x, y] of [[4, 17], [27, 17], [22, 18]]) R(g, '#c8d8e6', x, y, 2, 1);
+});
+ccDef('HYN_SLED', 0, (g) => {   // 扣下的鯨脂橇：三隻封箱、骨頭滑板、蓋著雪
+  ccSh(g, 1, 20, 29); ccL(g, (q) => { for (const y of [18]) { R(q, CCT.bn[3], 3, y, 27, 2); R(q, CCT.bn[1], 4, y + 1, 26, 1); R(q, CCT.bn[4], 1, y - 3, 2, 3); R(q, CCT.bn[3], 2, y - 1, 2, 2); } ccLog(q, 3, 15, 26, 2, CCT.wd); });
+  for (const x of [4, 12, 20]) { dbCrate(g, x, 6, 8, 9, CCT.wd); R(g, '#3a7ab0', x + 2, 9, 4, 4); R(g, '#bfe4f6', x + 3, 10, 2, 2); } ccL(g, (q) => { for (let x = 4; x < 28; x++) R(q, CC_SNW[3], x, 4 + (h2(x, 1, 91) < .3 ? 1 : 0), 1, 3); }, '#8aa0b4'); R(g, '#d8483a', 11, 11, 2, 3); R(g, '#d8483a', 19, 11, 2, 3);
+});
+ccDef('HYN_CEXIT', 0, (g) => { efExit(g, ramp('#7fb4d0'), ['#bfe4f6', '#e6f4fa'], ['#a8c8dc', '#f6fbfd'], '#ffffff'); ccIce(g, 9, 7, 14, 7); ccDrift(g, 9, 1, 14, 3); });
+ccDef('HYN_BENCH', 0, (g) => {   // 骨器台：骨頭腳的台子，磨到一半的骨針、骨梳、小刀
+  const B = CCT.bn; efTable(g, 8, 19, B); for (const x of [3, 27]) ccL(g, (q) => { ddBall(q, x + 1, 19, 2, 1.6, B); });
+  ccL(g, (q) => { R(q, B[4], 4, 8, 8, 1); R(q, B[2], 4, 9, 8, 1); for (const x of [3, 11]) { R(q, B[4], x, 7, 2, 1); R(q, B[3], x, 9, 2, 1); } }); ccL(g, (q) => { R(q, B[4], 15, 5, 7, 2); for (let x = 15; x < 22; x += 2) R(q, B[3], x, 7, 1, 3); });
+  ccL(g, (q) => { ddBox(q, 24, 7, 6, 3, CCT.st); }); ccL(g, (q) => { R(q, CCT.ws[4], 26, 2, 1, 5); R(q, CCT.ws[2], 27, 3, 1, 4); R(q, CCT.wd[2], 26, 7, 2, 2); });
+});
+ccDef('BS3_EXIT', 0, (g) => {   // 洞口：粗木門框、兩顆獸骨、外頭的亮光
+  const W = CCT.dk; R(g, OUT, 0, 0, 32, 32); R(g, CCT.sl[1], 1, 1, 30, 31); ccBrick(g, 1, 1, 30, 31, ramp('#7a5a4c'), 5, 8, 7);
+  ccArch(g, 5, 7, 22, 25, OUT); ccArch(g, 7, 9, 18, 23, '#cfe8ee'); R(g, '#f4f0d4', 7, 18, 18, 14); for (let x = 7; x < 25; x++) { const a = Math.round(3 + Math.sin(x * .55) * 1.6); R(g, '#9ab884', x, 22 - a, 1, a + 10); R(g, '#7aa060', x, 26 - (a >> 1), 1, 8); }
+  for (let j = 0; j < 8; j++) R(g, '#f0dcae', 15 - j, 24 + j, 2 + j * 2, 1); R(g, '#ffe27a', 13, 30, 6, 1); R(g, '#fff6d0', 14, 29, 4, 1);
+  ccL(g, (q) => { ccCyl(q, 2, 5, 4, 27, W); ccCyl(q, 26, 5, 4, 27, W); ccLog(q, 0, 2, 32, 5, W); }); efSkull(g, 2, 4); efSkull(g, 22, 4); R(g, CCT.rd[3], 14, 3, 4, 3);
+});
+ccDef('BS3_ALTAR', 220, (g, v, f) => {   // 合獸台：石台、紅台布，半虎半狼的徽，兩盆火
+  ccSh(g, 1, 24, 30); const T = ramp('#8a6454'); ccL(g, (q) => { ddBox(q, 3, 12, 26, 12, T, 1); ccBrick(q, 3, 15, 26, 9, T, 4, 8, 5); ddBox(q, 1, 9, 30, 5, T); R(q, T[4], 2, 9, 28, 1); efSkirt(q, 9, 11, 14, 10, CCT.rd, CCT.gd[3]); }); R(g, CCT.gd[4], 14, 14, 4, 3); R(g, CCT.gd[1], 15, 15, 2, 1);
+  for (const x of [5, 27]) { ccL(g, (q) => ddPot(q, x, 7, [6, 6, 4], CCT.ir)); ccFire(g, x, 7, 5, 7, f + (x > 9 ? 2 : 0)); }
+  PX(g, BS3_EMB[0].slice(3, 13).map(r => r.slice(2, 14)), BS3_EMB[1], 10, 0);
+});
+const efPestle = (g, x, y, T = CCT.st) => { ccL(g, (q) => { R(q, CCT.wd[4], x + 4, y - 4, 1, 5); R(q, CCT.wd[2], x + 5, y - 4, 1, 5); }); ccL(g, (q) => ddPot(q, x + 3, y, [7, 7, 6, 4], T)); };
+ccDef('BS3_BENCH', 0, (g) => {   // 藥案：藥箱、一堆紅果、石臼
+  efTable(g, 9, 20, CCT.wd); ccL(g, (q) => { ddBox(q, 4, 3, 9, 8, DDT.wb); R(q, DDT.wb[0], 4, 6, 9, 1); }); for (const x of [5, 9]) { R(g, DDT.wb[1], x, 8, 3, 2); R(g, CCT.gd[4], x + 1, 8, 1, 1); } R(g, CCT.gd[3], 8, 4, 1, 2);
+  ccL(g, (q) => { for (const [x, y] of [[16, 9], [19, 9.4], [21, 8.6], [17.6, 7], [20, 6.8]]) ddBall(q, x, y, 1.8, 1.8, CCT.rd); }); R(g, '#6cae62', 18, 4, 2, 1); efPestle(g, 23, 6);
+});
+ccDef('BEI_CROWB', 420, (g, v, f) => {   // 放鴉賽名次板：六根彩羽、粉筆名次、板頂一隻老鴉
+  ccSh(g, 1, 24, 30); const W = CCT.wd;
+  ccL(g, (q) => { for (const x of [3, 27]) ddLeg(q, x, 10, 15, W); ddBox(q, 0, 8, 32, 14, W); }); R(g, '#24382f', 2, 10, 28, 10); R(g, '#32503f', 2, 10, 28, 1);
+  ['#e0503c', '#fbf4e2', '#4a86c0', '#f0c048', '#58b060', '#9a6ac8'].forEach((c, i) => { const x = 4 + (i % 3) * 9, y = 12 + (i / 3 | 0) * 4; R(g, c, x, y, 3, 1); R(g, c, x - 1, y + 1, 3, 1); R(g, '#e4e0d0', x + 4, y, 1, 2); R(g, '#e4e0d0', x + 4 + (i % 2), y + 1, 2, 1); });
+  const T = ramp('#4a4a68'), h = f === 1 ? 1 : 0, s = f === 3 ? -1 : 1; ccL(g, (q) => { ddBall(q, 16 - s, 5.8, 4, 2.6, T); ddBall(q, 16 + s * 2, 3 + h, 2.6, 2.4, T); R(q, T[1], 16 - s * 6, 6, 2, 1); R(q, DDT.yl[3], s > 0 ? 20 : 10, 3 + h, 2, 1); }); R(g, '#ffffff', s > 0 ? 18 : 13, 2 + h, 1, 1);
+}, 1);
+/* 南山 */
+ccDef('DS_INCBENCH', 0, (g) => {   // 香案：一盆香泥、一把竹芯、紮好的線香
+  efTable(g, 7, 18, CCT.wd); ccL(g, (q) => ddPot(q, 7, 3, [9, 9, 8, 6], DDT.po)); ccL(g, (q) => { ddBall(q, 7, 3, 3.6, 1.8, DDT.py); });
+  ccL(g, (q) => { for (let i = 0; i < 8; i++) R(q, CC_STRAW[i % 2 ? 4 : 2], 13 + i, 4 + (i % 3 === 0 ? 1 : 0), 1, 5); R(q, CCT.rd[2], 13, 6, 8, 1); }); for (const x of [23, 27]) ccL(g, (q) => { for (let i = 0; i < 3; i++) { R(q, DDT.gn[i ? 2 : 3], x + i, 2, 1, 5); R(q, CCT.rd[3], x + i, 7, 1, 2); } R(q, CCT.gd[4], x, 4, 3, 1); });
+});
+ccDef('YZU_BRIDGE', 0, (g) => {   // 斷橋：兩頭石橋，斷口的石塊往下掉
+  const T = ramp('#6e6470');
+  for (const [x0, w, s] of [[0, 18, 1], [30, 18, -1]]) { ccL(g, (q) => { ccBrick(q, x0, 9, w, 9, T, 3, 6, 21); R(q, T[4], x0, 5, w, 1); R(q, T[3], x0, 6, w, 3); for (let x = x0 + 2; x < x0 + w - 1; x += 5) R(q, T[1], x, 6, 1, 3); const e = s > 0 ? x0 + w : x0 - 2; R(q, T[3], e, 7, 2, 2); R(q, T[2], e, 9, 2, 4); R(q, T[1], s > 0 ? e : e + 1, 13, 1, 3); }); }
+  ccL(g, (q) => { ddBall(q, 23, 13, 1.8, 1.5, T); ddBall(q, 26.5, 18, 1.5, 1.4, T); ddBall(q, 21, 19, 1.4, 1.2, T); }); ccL(g, (q) => { for (const x of [3, 43]) { ddBox(q, x, 1, 3, 6, T); } }); R(g, '#e8662a', 13, 16, 2, 1); R(g, '#e8662a', 34, 15, 1, 2);
+});
+ccDef('YZU_DIVINE', 180, (g, v, f) => {   // 火卜台：圓石台，龜甲擺中間，一盆小火
+  ccSh(g, 2, 23, 28); const T = ramp('#7a6a74'); ccL(g, (q) => { ddBall(q, 16, 18, 14.5, 5.6, T); ddBall(q, 16, 14, 14, 5.4, T); ddBall(q, 16, 13.4, 12.4, 4.2, [T[2], T[2], T[3], T[3], T[4]]); });
+  ccL(g, (q) => { ddBall(q, 10.5, 12, 4.6, 3.6, CCT.bn); }); for (const [x, y, w, h] of [[10, 9, 1, 6], [7, 11, 7, 1], [8, 13, 2, 1], [12, 10, 1, 1]]) R(g, CCT.bn[0], x, y, w, h); R(g, '#e0503c', 12, 13, 1, 1);
+  ccL(g, (q) => ddPot(q, 22, 11, [9, 9, 7, 5], DDT.cu)); ccFire(g, 22, 11, 7, 9, f);
+});
+ccDef('GC_EXIT', 0, (g) => {   // 洞口：紫石、垂藤、兩朵小菇
+  efExit(g, ramp('#7a5688'), ['#cfe6c8', '#eef4d8'], ['#a4c49a', '#7aa878'], '#f0ecc8'); for (const [x, h] of [[9, 5], [12, 3], [20, 3], [23, 6]]) { R(g, '#4f8f4c', x, 6, 1, h); R(g, '#8ac86a', x, 6 + h, 1, 1); R(g, '#8ac86a', x - 1, 7 + (h >> 1), 1, 1); }
+  for (const [x, c] of [[3, '#e08ab0'], [27, '#f0c048']]) ccL(g, (q) => { R(q, CCT.cl[4], x, 22, 2, 3); R(q, c, x - 1, 20, 4, 2); R(q, '#ffffff', x, 20, 1, 1); });
+});
+ccDef('GC_CURTAIN', 360, (g, v, f) => {   // 簾子：紫布一褶一褶慢慢晃，後頭一個圓圓的人影，金流蘇
+  const T = ramp('#8a5aa0');
+  for (let x = 1; x < 31; x++) { const w = Math.sin(x / 1.9 + f * Math.PI / 2); R(g, T[w > .55 ? 3 : w > -.2 ? 2 : 1], x, 3, 1, 29); }
+  g.fillStyle = 'rgba(34,12,44,.42)'; for (let y = 6; y < 30; y++) { const w = y < 14 ? Math.round(Math.sqrt(Math.max(0, 20 - (y - 10) * (y - 10))) * 1.1) : Math.min(9, 4 + (y - 14)); g.fillRect(16 - w, y, w * 2, 1); } R(g, 'rgba(34,12,44,.42)', 11, 4, 2, 3); R(g, 'rgba(34,12,44,.42)', 19, 4, 2, 3);
+  R(g, OUT, 0, 0, 1, 34); R(g, OUT, 31, 0, 1, 34); for (let x = 1; x < 31; x++) { const y = 30 + (x % 6 < 3 ? 1 : 0); R(g, CCT.gd[x % 6 < 2 ? 4 : 2], x, y, 1, 1); if (x % 3 === 1) R(g, CCT.gd[3], x, y + 1, 1, 1 + (x & 1)); }
+  ccL(g, (q) => { ccLog(q, 1, 1, 30, 3, CCT.wd); }); for (const x of [0, 28]) ccL(g, (q) => ddBall(q, x + 2, 2.4, 2, 2, CCT.gd));
+});
+ccDef('GC_BENCH', 0, (g) => {   // 毒案：三只彩蓋小罐、一隻綠蟾蜍、石臼
+  efTable(g, 8, 18, DDT.dl); [['#6cae62', 2], ['#f0c048', 9], ['#c86aa0', 16]].forEach(([c, x]) => { ccL(g, (q) => { ddPot(q, x + 3, 4, [4, 6, 6, 6, 4], CCT.cl); const T = ramp(c); R(q, T[3], x + 1, 3, 4, 1); R(q, T[2], x + 1, 4, 4, 1); R(q, T[2], x + 2, 2, 2, 1); }); R(g, c, x + 2, 6, 2, 2); });
+  ccL(g, (q) => { ddBall(q, 26.5, 7, 3.6, 2.8, DDT.gn); ddBall(q, 24.6, 4.4, 1.4, 1.4, DDT.gn); ddBall(q, 28.4, 4.4, 1.4, 1.4, DDT.gn); }); R(g, OUT, 24, 4, 1, 1); R(g, OUT, 28, 4, 1, 1); R(g, '#e8a0a8', 25, 7, 3, 1);
+});
+ccDef('QQ3_EXIT', 0, (g) => {   // 洞口：黃石、頂上兩道爪痕、一排獸牙
+  efExit(g, ramp('#a87a50'), ['#f0dca4', '#f8eec8'], ['#d8b47a', '#b88a54'], '#fff0c4'); for (const x of [10, 13, 18, 21]) { R(g, CCT.bn[4], x, 7, 2, 2); R(g, CCT.bn[2], x, 9, 1, 1); } for (const x of [13, 16, 19]) { R(g, '#5a3626', x, 1, 1, 3); }
+});
+ccDef('QQ3_MURAL', 0, (g) => {   // 窮奇大畫：軸畫上一隻長翅膀的胖老虎
+  R(g, 'rgba(20,16,30,.28)', 2, 30, 44, 2); ccL(g, (q) => { ddBox(q, 3, 2, 42, 27, CCT.cl, 0); R(q, CCT.cl[3], 4, 3, 40, 24); for (const x of [3, 44]) R(q, CCT.cl[1], x, 2, 1, 27); }); R(g, '#c8503e', 5, 4, 38, 1); R(g, '#c8503e', 5, 26, 38, 1);
+  const Y = ramp('#ec9e34'), N = ramp('#9a6236');
+  ccL(g, (q) => { ddBall(q, 17, 9.5, 6, 3.8, N); ddBall(q, 12, 7.6, 4, 2.4, N); ddBall(q, 24, 8.6, 4, 3.6, N); }); ccL(g, (q) => { for (const [x, y] of [[13, 21], [18, 22], [26, 22], [31, 21]]) ddBox(q, x, y - 2, 4, 5, Y); ddBall(q, 21, 17.4, 10, 5.4, Y); R(q, Y[2], 8, 12, 2, 6); R(q, Y[1], 9, 17, 4, 2); R(q, Y[3], 7, 11, 2, 2); ddBall(q, 31.6, 9.4, 1.9, 1.9, Y); ddBall(q, 38.6, 9.4, 1.9, 1.9, Y); ddBall(q, 35, 14, 6, 5.4, Y); });
+  for (const [x, y, h] of [[15, 14, 5], [19, 13, 5], [23, 14, 4], [27, 15, 4]]) R(g, '#3a2430', x, y, 1, h); R(g, '#3a2430', 34, 9, 2, 3); R(g, '#3a2430', 30, 13, 2, 1); R(g, '#3a2430', 39, 13, 2, 1);
+  for (const x of [32, 37]) { R(g, '#fff6c0', x, 12, 2, 2); R(g, OUT, x + (x < 34 ? 1 : 0), 12, 1, 2); } R(g, '#fbf4e2', 33, 15, 5, 3); R(g, OUT, 34, 15, 2, 1); R(g, '#a8302a', 34, 17, 3, 1); R(g, '#ffffff', 33, 18, 1, 1); R(g, '#ffffff', 37, 18, 1, 1); for (let i = 0; i < 4; i++) R(g, N[1], 11 + i * 4, 9 + (i % 2), 2, 1);
+  ccL(g, (q) => { for (const y of [0, 28]) { ccLog(q, 1, y, 46, 3, CCT.dk); R(q, CCT.gd[3], 0, y, 2, 3); R(q, CCT.gd[2], 46, y, 2, 3); } });
+});
+ccDef('QQ3_DICE', 300, (g, v, f) => {   // 賭桌：圓桌、綠氈、骰盅與骰子、一串銅錢
+  ccSh(g, 2, 20, 28); ccL(g, (q) => { ddBox(q, 7, 15, 18, 5, CCT.dk); ddBall(q, 16, 12, 14.6, 6.4, CCT.wd); ddBall(q, 16, 10, 14.6, 6.8, CCT.wd); }); ddBall(g, 16, 9.8, 12.4, 5.2, [DDT.gn[0], DDT.gn[0], DDT.gn[1], DDT.gn[1], DDT.gn[2]]);
+  ccL(g, (q) => { ddPot(q, 10.5, 3 - (f === 1 ? 1 : 0), [5, 7, 7, 8, 8, 8], CCT.dk); R(q, CCT.gd[3], 7, 7 - (f === 1 ? 1 : 0), 8, 1); });
+  [[18, 6], [22, 9], [17, 11]].forEach(([x, y], i) => { const k = (f + i) & 1; ccL(g, (q) => { R(q, '#fdf8ec', x, y, 3, 3); R(q, '#d0c4b4', x + 2, y + 1, 1, 2); }); R(g, i ? '#2a2233' : '#d8483a', x + 1, y + (k ? 1 : 0), 1, 1); }); for (let i = 0; i < 5; i++) { R(g, CCT.gd[4], 5 + i * 2, 12 + (i % 2), 2, 1); R(g, CCT.gd[1], 5 + i * 2, 13 + (i % 2), 2, 1); }
+});
+ccDef('QQ3_TABLE', 0, (g) => {   // 長桌：帶骨大肉、倒了的碗、插在桌上的刀
+  efTable(g, 7, 18, CCT.wd); ccL(g, (q) => ddBox(q, 3, 6, 13, 3, DDT.wh)); ccL(g, (q) => { ddBall(q, 7.4, 4.6, 4.2, 3.4, DDT.po); R(q, CCT.bn[4], 11, 4, 4, 1); R(q, CCT.bn[2], 11, 5, 3, 1); R(q, CCT.bn[4], 14, 3, 2, 1); R(q, CCT.bn[3], 14, 5, 2, 1); });
+  ccL(g, (q) => { ddPot(q, 20, 6, [5, 5, 3], DDT.bl); }); R(g, '#c8785a', 17, 9, 3, 1); ccL(g, (q) => { R(q, CCT.ws[4], 26, 3, 2, 6); R(q, CCT.ws[2], 28, 3, 1, 6); R(q, CCT.gd[3], 25, 2, 5, 1); R(q, CCT.wd[2], 26, 0, 2, 2); }); R(g, CCT.wd[0], 25, 9, 5, 1);
+});
+ccDef('QQ3_BENCH', 0, (g) => {   // 石灰案：兩隻石灰罐、一疊紙包、小秤，灑了一點白粉
+  efTable(g, 8, 18, CCT.wd); for (const x of [6, 13]) { ccL(g, (q) => ddPot(q, x, 2, [4, 6, 7, 7, 7, 7, 5], CCT.st)); R(g, '#ffffff', x - 2, 1, 4, 1); R(g, '#e8e6e0', x - 2, 2, 4, 1); R(g, CCT.cl[4], x - 1, 5, 2, 2); }
+  for (const [x, y] of [[18, 7], [21, 7], [19, 4]]) ccL(g, (q) => { ddBox(q, x, y, 4, 3, DDT.wh, 0); R(q, CCT.rd[2], x + 1, y, 1, 3); }); ccL(g, (q) => { R(q, CCT.gd[3], 25, 3, 5, 1); R(q, CCT.gd[2], 27, 2, 1, 7); ddPot(q, 27.5, 8, [5, 3], CCT.gd); }); for (const [x, y, w] of [[8, 10, 5], [15, 11, 3], [9, 16, 4]]) R(g, '#f4f2ea', x, y, w, 1);
+});
+ccDef('ZN2_BRAWL', 200, (g, v, f) => {   // 吵架的人：兩個大頭小人揪著領子，頭上冒氣
+  ccSh(g, 6, 21, 20); const L = [0, 1, 0, -1][f];
+  const man = (x, T, hair, d) => { const S = ramp('#f0c49c'); ccL(g, (q) => { for (const k of [1, 5]) R(q, CCT.dk[2], x + k, 19, 2, 3); ddBox(q, x + 1, 14, 6, 6, T); R(q, CCT.gd[3], x + 1, 17, 6, 1); }); ccL(g, (q) => { ddBox(q, x - 1, 6, 10, 9, S, 2); R(q, hair, x, 5, 8, 3); R(q, hair, d > 0 ? x - 1 : x + 7, 6, 2, 5); R(q, hair, x + 3, 3, 3, 2); }); const e = d > 0 ? x + 4 : x + 1; R(g, OUT, e, 10, 1, 2); R(g, OUT, e + 3, 10, 1, 2); R(g, OUT, e - (d > 0 ? 1 : 0), 9 - (d > 0 ? 1 : 0) + 0, 2, 1); R(g, OUT, e + 2, 9 - (d > 0 ? 0 : 1), 2, 1); R(g, '#a8302a', e + 1, 13, 2, 1); R(g, '#f09a7a', d > 0 ? x + 1 : x + 6, 12, 1, 1); };
+  man(6 + (L > 0 ? 1 : 0), ramp('#e08038'), '#3a2a2c', 1); man(18 - (L < 0 ? 1 : 0), ramp('#4a86c0'), '#5a3a2a', -1); ccL(g, (q) => { R(q, '#f0c49c', 14, 16, 5, 2); });
+  const a = f & 1; for (const x of [7, 23]) { R(g, '#e8483a', x, 1 - a + 1, 1, 2); R(g, '#e8483a', x + 2, 1 - a + 1, 1, 2); R(g, '#ff9a80', x + 1, 3 - a, 1, 1); } R(g, '#fff0b4', 15, 4 + a, 2, 2); R(g, '#f8b03c', 14, 5 + a, 1, 1); R(g, '#f8b03c', 17, 3 + a, 1, 1);
+  for (const [x, y] of [[4, 20], [26, 20], [15, 21]]) ddBall(g, x + a, y, 2, 1.4, ['#c8b8a0', '#d8ccb4', '#e8dcc8', '#f4ecdc', '#ffffff']);
+});
+const EF_WINE = ramp('#9a3446'), EF_PNK = ramp('#e8909c');
+ccDef('WG3_EXIT', 0, (g) => {   // 霧門：左右兩幅紅幔拉開，中間粉紅的霧光，頂上一只盃
+  R(g, OUT, 0, 0, 32, 36); for (let x = 1; x < 31; x++) { const u = Math.abs(x - 15.5), t = u < 4 ? 4 : u < 6 ? 3 : 2; R(g, EF_PNK[t], x, 4, 1, 32); } for (const [x, y, w] of [[12, 12, 5], [14, 19, 6], [11, 26, 7]]) R(g, '#fff0f0', x, y, w, 1);
+  for (const s of [0, 1]) for (let y = 4; y < 36; y++) { const w = Math.round(12 - Math.sin(Math.min(1, y / 24) * Math.PI) * 3 - (y > 24 ? 0 : 0) + (y > 24 ? 1 : 0)); for (let i = 0; i < w; i++) { const k = (i + (y >> 3)) % 5; R(g, i === w - 1 ? OUT : EF_WINE[k === 0 ? 1 : k < 3 ? 3 : 2], s ? 30 - i : 1 + i, y, 1, 1); } }
+  for (const x of [2, 22]) { R(g, CCT.gd[3], x, 24, 8, 1); R(g, CCT.gd[1], x, 25, 8, 1); } ccL(g, (q) => { ddBox(q, 0, 0, 32, 6, EF_WINE); R(q, CCT.gd[3], 1, 5, 30, 1); }); for (let x = 2; x < 30; x += 4) R(g, CCT.gd[2], x, 6, 2, 2);
+  PX(g, WG3_EMB[0].slice(5, 15).map(r => r.slice(3, 13)), Object.assign({}, WG3_EMB[1], { R: '#d04a5c' }), 11, 1); R(g, '#ffe27a', 13, 33, 6, 2); R(g, '#fff6d0', 14, 33, 4, 1);
+});
+ccDef('WG3_PILLAR', 0, (g) => {   // 細柱：紅漆、金箍、圓石礎
+  ccSh(g, 3, 38, 10); ccL(g, (q) => { ccCyl(q, 6, 0, 4, 35, EF_WINE); for (const y of [3, 28]) ccBand(q, 6, y, 4, CCT.gd); }); ccL(g, (q) => ddPot(q, 8, 34, [6, 8, 10, 10], CCT.st)); R(g, EF_PNK[3], 7, 6, 1, 18);
+});
+ccDef('WG3_SEAT', 380, (g, v, f) => {   // 宗主座：紗簾後一個人影，簾前掛一只紅玉盃，底下紅台階
+  ccSh(g, 1, 38, 30); ccL(g, (q) => { ddBox(q, 1, 30, 30, 8, EF_WINE); R(q, CCT.gd[3], 2, 32, 28, 1); ddBox(q, 4, 26, 24, 5, EF_WINE); });
+  R(g, '#5a2236', 6, 5, 20, 22); ddBall(g, 16, 15, 5, 5, ['#2c1220', '#2c1220', '#3c1a2c', '#3c1a2c', '#4a2236']); ddBall(g, 16, 25, 8, 6, ['#2c1220', '#2c1220', '#3c1a2c', '#3c1a2c', '#4a2236']); R(g, '#3c1a2c', 14, 8, 4, 3); R(g, CCT.gd[2], 12, 11, 8, 1);
+  for (let x = 2; x < 30; x++) { const k = Math.sin(x * 1.05 + f * Math.PI / 2); if (k > -.1) R(g, k > .6 ? 'rgba(255,236,240,.62)' : 'rgba(246,204,214,.42)', x, 4, 1, 25 + (x % 4 < 2 ? 1 : 0)); }
+  for (const x of [1, 27]) ccL(g, (q) => { for (let i = 0; i < 4; i++) R(q, EF_WINE[[3, 2, 3, 1][i]], x + i, 3, 1, 27); R(q, CCT.gd[3], x, 20, 4, 2); }); ccL(g, (q) => { ddBox(q, 0, 0, 32, 4, EF_WINE); R(q, CCT.gd[3], 1, 3, 30, 1); }); for (const x of [0, 29]) ccL(g, (q) => ddBall(q, x + 1.5, 1.6, 1.6, 1.6, CCT.gd));
+  PX(g, WG3_EMB[0].slice(5, 15).map(r => r.slice(4, 12)), Object.assign({}, WG3_EMB[1], { R: '#d04a5c' }), 12, 2 + (f === 1 ? 1 : 0));
+});
+ccDef('WG3_BENCH', 380, (g, v, f) => {   // 釀霧案：四支管子、銅漏斗、一碟紅珠，管口冒霧
+  efTable(g, 11, 22, EF_WINE); ccL(g, (q) => { ccLog(q, 2, 7, 16, 2, CCT.gd); }); for (let i = 0; i < 4; i++) { const x = 3 + i * 4; ccL(g, (q) => { R(q, '#fdf0f2', x, 3, 2, 9); R(q, EF_PNK[2], x, 6 + (i % 2), 2, 6 - (i % 2)); R(q, EF_PNK[4], x, 7, 1, 3); }); if ((i + f) % 4 < 2) R(g, 'rgba(255,200,212,.75)', x + ((i + f) & 1), 1 - ((i + f) % 4), 2, 1); }
+  ccL(g, (q) => { ddPot(q, 22.5, 3, [8, 7, 5, 3, 2, 2], CCT.gd); ddPot(q, 22.5, 9, [4, 6, 5], EF_PNK); }); ccL(g, (q) => ddPot(q, 28, 9, [6, 4], DB_CL.wht)); for (const x of [26, 28]) { R(g, '#e0384a', x, 8, 2, 1); R(g, '#ff98a0', x, 8, 1, 1); }
+});
+ccDef('NK_BOOM', 0, (g, v, f) => {   // 試炮的火光：一團圓滾滾的煙、一朵星形的火
+  const S = ['#6e6878', '#8a8494', '#a8a2ae', '#c8c4cc', '#e4e2e6']; ccL(g, (q) => { ddBall(q, 9 - f, 14 - f, 6.4, 5.6, S); ddBall(q, 23 + f, 13 - f, 6.4, 5.6, S); ddBall(q, 16, 9 - f * 2, 7.6, 6.6, S); }, '#5a5464');
+  const r = 11 - f * 1.5; for (const [k, c] of [[1, CCF[0]], [.84, CCF[1]], [.62, CCF[2]], [.38, CCF[3]]]) for (let y = -12; y <= 12; y++) for (let x = -14; x <= 14; x++) { const a = Math.atan2(y, x), d = Math.hypot(x, y); if (d <= r * k * (.8 + .22 * Math.cos(a * 8 + f * .8))) R(g, c, 16 + x, 28 + y, 1, 1); }
+  for (const [x, y] of [[3, 22], [28, 20], [5, 36], [27, 35], [16, 15]]) { const X = x + (f ? (x < 16 ? -1 : 1) : 0), Y = y - f; R(g, CCF[2], X, Y, 2, 2); R(g, CCF[3], X, Y, 1, 1); }
+});
+/* 東山 */
+ccDef('BSX_ZALTAR', 420, (g, v, f) => {   // 子神台：黑布台，一顆圓圓的鼠頭骨，兩點紅眼一明一暗，兩支小燭
+  ccSh(g, 2, 22, 28); const T = EF_BLK; ccL(g, (q) => { efSkirt(q, 3, 12, 26, 10, T, CCT.gd[2]); ddBox(q, 2, 9, 28, 4, T); R(q, T[4], 3, 9, 25, 1); });
+  ccL(g, (q) => { ddBall(q, 11.4, 2.8, 2.2, 2.2, CCT.bn); ddBall(q, 20.6, 2.8, 2.2, 2.2, CCT.bn); ddBall(q, 16, 5.4, 5.4, 4.2, CCT.bn); R(q, CCT.bn[4], 15, 9, 1, 2); R(q, CCT.bn[2], 16, 9, 1, 2); }); for (const x of [12, 18]) { R(g, OUT, x, 4, 3, 3); R(g, ['#e8483a', '#ff8a6a', '#e8483a', '#8a2a2a'][f], x + 1, 5, 1, 1); } R(g, CCT.bn[0], 15, 7, 2, 1);
+  for (const x of [5, 26]) ddWick(g, x, 6, 4, f);
+});
+ccDef('BSX_CONVOY', 0, (g) => {   // 陷住的糧隊：篷車半埋在雪裡，兩袋糧、一只箱
+  ccSh(g, 0, 22, 32); const C = ramp('#8a9a78'); for (const x of [7, 19]) dbWheel(g, x, 17, 4);
+  ccL(g, (q) => { ddBox(q, 2, 12, 22, 4, CCT.wd); for (let x = 3; x < 23; x++) { const u = (x - 12.5) / 10, t = 3 + Math.round(u * u * 4); R(q, C[u < -.5 ? 3 : u < .4 ? (x % 5 ? 2 : 1) : 1], x, t, 1, 12 - t); } }); dbCrate(g, 25, 10, 6, 8, CCT.wd); ccL(g, (q) => ddSack(q, 21, 14, 6, 6, CCT.cl));
+  ccL(g, (q) => { for (let x = 4; x < 22; x++) { const u = (x - 12.5) / 10; R(q, CC_SNW[3], x, 2 + Math.round(u * u * 4), 1, 2 + (x % 3 === 0 ? 1 : 0)); } R(q, CC_SNW[3], 25, 9, 6, 2); }, '#8aa0b4'); ccL(g, (q) => { for (const [x, r] of [[4, 4], [11, 5], [19, 5], [26, 5]]) ddBall(q, x, 21, r, 2.8, ['#b8c8d8', '#cfdce6', '#e6eef3', '#f6fbfd', '#ffffff']); }, '#8aa0b4');
+});
+ccDef('KLX_DOOR', 420, (g, v, f) => {   // 下都青銅門：白玉門框、青銅門扇、獸面門環，門縫一道紅光慢慢爬
+  R(g, 'rgba(20,10,10,.3)', 1, 34, 30, 2); const J = ['#8a9890', '#b4c0b6', '#d8e0d4', '#f0f4ea', '#ffffff'], B = CC_BRZ;
+  ccL(g, (q) => { ddBox(q, 1, 4, 30, 30, J); for (const x of [1, 27]) { R(q, J[3], x + 1, 9, 1, 24); for (const y of [14, 21, 28]) R(q, J[1], x, y, 4, 1); } ddBox(q, 0, 1, 32, 6, J); for (let x = 3; x < 29; x += 5) { R(q, J[1], x, 3, 3, 2); R(q, J[4], x, 3, 1, 1); } });
+  R(g, OUT, 5, 7, 22, 27); for (const x of [6, 17]) { ccBox(g, x, 8, 9, 26, B); for (const y of [11, 26]) { R(g, CCT.gd[3], x + 2, y, 5, 1); R(g, CCT.gd[2], x + 4, y + 1, 1, 3); R(g, CCT.gd[2], x + 2, y + 1, 1, 2); R(g, CCT.gd[2], x + 6, y + 1, 1, 2); } ccL(g, (q) => ddBall(q, x + 4.5, 20, 2.6, 2.6, CCT.gd)); R(g, OUT, x + 3, 19, 1, 1); R(g, OUT, x + 5, 19, 1, 1); R(g, CCT.gd[0], x + 3, 21, 3, 1); }
+  for (let y = 8; y < 34; y++) { const k = (y + f * 4) % 16; R(g, k < 4 ? '#ff9a78' : k < 9 ? '#e0483c' : '#9a2a30', 15, y, 2, 1); }
+});
+ccDef('HWX_ARENA', 260, (g, v, f) => {   // 機關鬥台：木台、銅釘圍欄，一紅一青兩個小機關人對撞
+  ccSh(g, 0, 20, 32); const C = DDT.cu; ccL(g, (q) => { ccPlank(q, 0, 13, 32, 7, CCT.wd, 5, 33); ddBox(q, 0, 5, 32, 10, DDT.wh); R(q, C[3], 0, 13, 32, 1); R(q, C[1], 0, 14, 32, 1); }); R(g, DDT.wh[3], 2, 6, 28, 6); R(g, '#e8c890', 11, 6, 10, 6);
+  ccL(g, (q) => { for (const x of [0, 30]) { ccCyl(q, x, 1, 2, 13, C); } }); for (const x of [2, 28]) { R(g, C[4], x, 3, 2, 1); }
+  const d = [0, 1, 2, 1][f]; for (const [x, T, s] of [[6 + d, ramp('#d8603c'), 1], [20 - d, DDT.tl, -1]]) { ccL(g, (q) => { R(q, T[1], x + 1, 11, 2, 2); R(q, T[1], x + 4, 11, 2, 2); ddBox(q, x, 7, 7, 5, T); ddBox(q, x + 1, 2, 5, 5, T); R(q, T[3], s > 0 ? x + 7 : x - 2, 8, 2, 2); }); R(g, '#fff4c0', s > 0 ? x + 3 : x + 2, 4, 2, 1); R(g, OUT, s > 0 ? x + 4 : x + 2, 4, 1, 1); R(g, CCT.gd[4], x + 3, 9, 1, 1); }
+  if (d === 2) for (const [x, y] of [[16, 6], [15, 7], [16, 8], [17, 7]]) R(g, '#fff4c0', x, y, 1, 1);
+});
+ccDef('FDM_PALAN', 420, (g, v, f) => {   // 神轎：紅漆小龕、金頂寶珠、龕裡一塊神位，五色布條輕輕擺
+  ccSh(g, 2, 28, 28); ccL(g, (q) => { for (const x of [9, 21]) ddLeg(q, x, 24, 4, DDT.lq); ccLog(q, 0, 21, 32, 3, CC_STRAW); }); for (const x of [2, 28]) R(g, CCT.rd[2], x, 21, 2, 3);
+  ccL(g, (q) => { ddBox(q, 8, 8, 16, 17, DDT.lq); R(q, CCT.gd[3], 9, 22, 14, 1); }); ccArch(g, 11, 10, 10, 12, '#4a1a20'); ccL(g, (q) => { ddBox(q, 14, 12, 4, 8, CCT.gd); R(q, CCT.dk[2], 13, 20, 6, 1); }); for (const y of [14, 16, 18]) R(g, '#7a2a1c', 15, y, 2, 1);
+  ccL(g, (q) => { ddBox(q, 5, 5, 22, 4, CCT.gd); ddBox(q, 9, 3, 14, 3, DDT.lq); ddBall(q, 16, 2, 2, 2, CCT.gd); }); for (const [x, y] of [[4, 4], [26, 4]]) ccL(g, (q) => R(q, CCT.gd[4], x, y, 2, 2));
+  DB_FIVE.concat(DB_FIVE[0]).forEach((c, i) => dbRib(g, [6, 8, 10, 20, 22, 25][i], 9, 6 + (i % 3) * 2, c, f * Math.PI / 2 + i, 1));
+}, 1);
+ccDef('BXD_FLYB', 320, (g, v, f) => {   // 飛車賽押注的棚子：藍白桌圍、賠率黑板、小飛車模型、風袋
+  ccSh(g, 1, 23, 30); efTable(g, 11, 23, CCT.wd, (q) => { for (let x = 3; x < 29; x++) { const T = ((x - 3) / 4 | 0) % 2 ? DB_CL.wht : DDT.bl; R(q, T[(x - 3) % 4 === 3 ? 1 : 3], x, 17, 1, 6 - ((x - 3) % 4 === 3 ? 1 : 0)); } });
+  ccL(g, (q) => { ddBox(q, 3, 4, 13, 9, CCT.wd); }); R(g, '#24382f', 4, 6, 11, 6); for (const y of [7, 9]) { R(g, '#fbf4e2', 5, y, 4, 1); R(g, '#f6cc50', 11, y, 3, 1); }
+  ccL(g, (q) => { ddBox(q, 18, 9, 8, 3, DDT.cu); R(q, DDT.br[3], 26, 10, 1, 1); }); R(g, f & 1 ? '#fbf4e2' : '#d8ccb4', 17 + (f & 1), 7, 10 - (f & 1) * 2, 1); for (const x of [19, 23]) R(g, OUT, x, 12, 2, 1);
+  ccL(g, (q) => { ccCyl(q, 29, 1, 2, 14, CCT.st); for (let i = 0; i < 9; i++) { const d = Math.round(Math.sin(i * .7 - f * Math.PI / 2) * .8 * Math.min(1, i / 3)), T = (i >> 1) % 2 ? DB_CL.wht : DB_CL.org; const h = i < 3 ? 4 : i < 7 ? 3 : 2; for (let j = 0; j < h; j++) R(q, T[j ? 2 : 3], 28 - i, 2 + d + j, 1, 1); } });
+}, 1);
+/* 海外 */
+ccDef('QG_HULK', 0, (g, v) => {   // 倒下的大木人：圓頭、獨眼、胸口的齒輪（或空掉的洞），長了青苔
+  ccSh(g, 1, 19, 30); const W = CCT.wd, C = DDT.cu;
+  ccL(g, (q) => { for (const y of [6, 13]) { ddBox(q, 23, y, 9, 4, W); R(q, C[3], 25, y, 1, 4); } R(q, C[3], 12, 1, 2, 5); R(q, C[1], 14, 2, 1, 4); ddBall(q, 13, 1.6, 2, 1.8, C); R(q, C[2], 17, 17, 6, 2); ddBall(q, 23.4, 18.4, 1.8, 1.6, C); });
+  ccL(g, (q) => { ddBox(q, 9, 4, 16, 14, W, 2); for (const x of [13, 21]) R(q, W[1], x, 5, 1, 12); R(q, C[3], 9, 16, 16, 1); }); ccL(g, (q) => ddBall(q, 17, 11, 4.6, 4.6, ['#2a1a1e', '#2a1a1e', '#3a2428', '#3a2428', '#3a2428'])); if (!v) dbGear(g, 17, 11, 3.4, 0, DDT.br, 6); else { R(g, C[3], 15, 12, 2, 1); R(g, C[2], 18, 10, 1, 3); }
+  ccL(g, (q) => { ddBall(q, 5, 10.6, 5, 5, W); R(q, C[3], 4, 5, 3, 1); }); ccL(g, (q) => ddBall(q, 4.4, 10.6, 2.2, 2.2, v ? CCT.ir : DDT.yl)); if (!v) R(g, '#ffffff', 3, 9, 1, 1); else R(g, OUT, 3, 10, 3, 1); R(g, OUT, 3, 14, 4, 1);
+  for (const [x, y, w] of [[9, 4, 4], [20, 4, 3], [26, 6, 3], [2, 6, 2], [11, 17, 5]]) { R(g, '#6cae62', x, y, w, 1); R(g, '#4a7a4a', x + 1, y + 1, w - 1, 1); }
+});
+ccDef('QG_BENCH', 0, (g) => {   // 工作台：台鉗、齒輪、鎚子、沒裝完的小弩
+  efTable(g, 7, 18, CCT.wd); dbGear(g, 6, 6, 3.6, 0, DDT.cu, 6); ccL(g, (q) => { R(q, CCT.wd[3], 12, 8, 6, 1); R(q, CCT.wd[1], 12, 9, 6, 1); ddBox(q, 17, 6, 3, 5, CCT.ir); }); ccL(g, (q) => { R(q, DDT.wh[3], 22, 6, 8, 2); R(q, DDT.wh[1], 22, 8, 7, 1); R(q, DDT.cu[3], 27, 3, 1, 8); R(q, DDT.cu[2], 26, 2, 1, 2); R(q, DDT.cu[2], 26, 10, 1, 1); }); R(g, '#fbf4e2', 22, 4, 4, 1); R(g, CCT.ws[3], 11, 5, 4, 1); R(g, CCT.ws[1], 14, 4, 1, 1);
+});
+ccDef('QG_STALL', 280, (g, v, f) => {   // 鋪子的檯子：轉的齒輪／會跳的機關雀／青粽子似的油罐與銅管
+  ccSh(g, 1, 20, 30); ccL(g, (q) => { ccPlank(q, 2, 13, 28, 7, CCT.wd, 5, 77); ddBox(q, 1, 9, 30, 5, DDT.wh); R(q, DDT.cu[3], 2, 17, 28, 1); R(q, DDT.cu[1], 2, 18, 28, 1); });
+  if (v === 0) for (let i = 0; i < 4; i++) dbGear(g, 5 + i * 7.4 | 0, 6, 3.4, i % 2 ? 3 - f : f, i % 2 ? DDT.tl : DDT.cu, 6);
+  else if (v === 1) for (let i = 0; i < 4; i++) { const x = 5 + i * 7, y = 6 - ((f + i) % 4 === 1 ? 2 : (f + i) % 4 === 2 ? 1 : 0), T = i % 2 ? DDT.tl : DDT.cu; ccL(g, (q) => { ddBall(q, x, y, 2.8, 2.4, T); ddBall(q, x + 1.6, y - 2, 1.8, 1.6, T); R(q, T[1], x - 4, y - 1, 2, 1); R(q, DDT.yl[3], x + 3, y - 2, 1, 1); R(q, DDT.br[2], x - 1, y + 2, 1, 1); R(q, DDT.br[2], x + 1, y + 2, 1, 1); }); R(g, OUT, x + 2, y - 3, 1, 1); }
+  else { for (let i = 0; i < 3; i++) { ccL(g, (q) => ddPot(q, 5.5 + i * 6, 4, [2, 4, 5, 5, 5, 5], [DDT.gn, DDT.tl, DDT.og][i])); R(g, DDT.wh[3], 5 + i * 6, 3, 1, 1); } ccL(g, (q) => { for (const y of [4, 7]) { ccLog(q, 21, y, 9, 3, DDT.cu); R(q, DDT.cu[0], 29, y, 1, 3); } }); }
+});
+ccDef('SS3_TABLE', 0, (g, v) => {   // 蓋著布的台子：白布垂到底，布上淡淡的褶
+  ccSh(g, 1, 20, 30); const T = EF_WHT; ccL(g, (q) => { for (const x of [3, 27]) ddLeg(q, x, 15, 6, DDT.tl); for (let x = 1; x < 31; x++) { const k = (x - 1) % 6; R(q, T[k === 0 ? 1 : k < 3 ? 3 : 2], x, 9, 1, k === 0 || k === 5 ? 8 : 9); } ddBox(q, 1, 5, 30, 6, T, 2); });
+  R(g, T[4], 3, 5, 26, 2); if (v) ccL(g, (q) => { ddBall(q, 13, 6, 6, 2.6, T); }, T[0]); for (const x of [6, 18, 24]) R(g, T[1], x, 8, 3, 1); R(g, DDT.tl[3], 2, 15, 28, 1);
+});
+ccDef('SS3_DESK', 0, (g, v) => {   // 白木桌：小冊與鏡／算盤與紙／一只玻璃杯
+  efTable(g, 7, 18, EF_WHT); R(g, DDT.tl[3], 3, 13, 26, 1);
+  if (v === 0) { ccL(g, (q) => { ddBox(q, 5, 7, 9, 4, DDT.tl); R(q, '#fbf8ec', 6, 10, 7, 1); }); R(g, '#c8f0e4', 8, 8, 3, 1); ccL(g, (q) => { ddBall(q, 23, 4, 3.4, 3.4, CCT.ws); R(q, CCT.ws[2], 22, 7, 2, 2); ddPot(q, 23, 9, [6], CCT.ws); }); ddBall(g, 23, 4, 2.2, 2.2, ['#8ac4d8', '#a8dcea', '#c8f0f8', '#e8fbff', '#ffffff']); }
+  else if (v === 1) { ccL(g, (q) => ddBox(q, 4, 6, 12, 5, DDT.wb)); R(g, '#4a3230', 5, 7, 10, 3); for (let i = 0; i < 5; i++) { R(g, i % 2 ? '#f0c048' : '#fbf4e2', 6 + i * 2, 7 + (i % 3), 1, 1); R(g, '#e8a0a8', 6 + i * 2, 9 - (i % 2), 1, 1); } ccL(g, (q) => ddPaper(q, 19, 6, 8, 6, 1)); ccL(g, (q) => { R(q, DDT.tl[3], 28, 4, 1, 5); }); }
+  else { ccL(g, (q) => { ddPot(q, 16, 3, [5, 5, 5, 5, 5, 3], ['#8ac4d0', '#a8dce2', '#c8f0f2', '#e8fbfb', '#ffffff']); }); R(g, '#7accc0', 14, 6, 4, 2); R(g, '#ffffff', 14, 4, 1, 3); }
+});
+ccDef('SS3_STALL', 0, (g, v) => {   // 檯子：三盤吃食／五包紅封白紙包／木盒、白瓷盆、卷布
+  const T = EF_WHT; ccSh(g, 1, 20, 30); ccL(g, (q) => { ddBox(q, 2, 13, 28, 7, T); ddBox(q, 1, 9, 30, 5, T); R(q, DDT.tl[3], 2, 17, 28, 1); R(q, DDT.tl[2], 2, 18, 28, 1); });
+  if (v === 0) for (let i = 0; i < 3; i++) { const x = 6.5 + i * 9.4; ccL(g, (q) => { for (const [a, b] of [[-2, 6.6], [2, 6.6], [0, 4.6]]) ddBall(q, x + a, b, 2.2, 1.9, [DDT.wt, DDT.st, DDT.pk][i]); ddPot(q, x, 8, [8, 5], CCT.ws); }); }
+  else if (v === 1) for (let i = 0; i < 5; i++) { const x = 2 + i * 6; ccL(g, (q) => { ddBox(q, x, 5, 5, 6, DB_CL.wht); R(q, CCT.rd[3], x + 2, 5, 1, 6); R(q, CCT.rd[2], x, 7, 5, 1); }); R(g, CCT.rd[4], x + 2, 7, 1, 1); }
+  else { ccL(g, (q) => { ddBox(q, 3, 4, 7, 7, DDT.wb); R(q, DDT.br[3], 6, 6, 1, 2); R(q, DDT.wb[0], 3, 6, 3, 1); }); ccL(g, (q) => ddPot(q, 16, 5, [9, 8, 7, 5], CCT.ws)); R(g, '#a8dcea', 13, 5, 6, 1); ccL(g, (q) => { for (const [x, y, c] of [[22, 8, DDT.tl], [26, 8, DDT.pk], [24, 5, DDT.yl]]) ddBall(q, x + 1.4, y + 1, 2, 1.9, c); }); }
+});
+ccDef('HST_EXIT', 0, (g) => {   // 總壇大門：船板厚門、青綠的眼徽、金門環
+  const W = CCT.dk; R(g, OUT, 0, 0, 32, 36); ccBox(g, 1, 1, 30, 35, CCT.sl); for (const x of [3, 17]) { ccPlank(g, x, 4, 12, 31, W, 4, 41 + x); for (const y of [15, 30]) ccBand(g, x, y, 12, CCT.ir); }
+  R(g, '#fff0b0', 15, 4, 2, 31); R(g, '#ffd870', 15, 4, 1, 31); for (const x of [11, 18]) ccL(g, (q) => { ddBall(q, x + 1.5, 22, 2, 2, CCT.gd); }); for (const x of [11, 18]) R(g, OUT, x + 1, 22, 1, 1);
+  ccL(g, (q) => { ddBall(q, 16, 7.4, 6.8, 6.4, CCT.gd); ddBall(q, 16, 7.4, 5.6, 5.2, ['#16302e', '#16302e', '#1e403c', '#1e403c', '#285048']); }); PX(g, DB_EMB.eye, DB_PAL, 11, 3); R(g, '#ffe27a', 13, 33, 6, 2); R(g, '#fff6d0', 14, 33, 4, 1);
+});
+ccDef('HST_ABACUS', 700, (g, v, f) => {   // 算盤牆：四層兩排大算盤，珠子自己上上下下
+  ccSh(g, 0, 38, 32); const W = CCT.dk; ccL(g, (q) => { ddBox(q, 0, 0, 32, 39, W); R(q, W[4], 1, 0, 30, 1); });
+  for (let r = 0; r < 4; r++) for (let c = 0; c < 2; c++) { const x = 2 + c * 15, y = 2 + r * 9; ccBox(g, x, y, 13, 8, DDT.wb); R(g, '#2e2028', x + 1, y + 1, 11, 6); R(g, DDT.wb[3], x + 1, y + 3, 11, 1);
+    for (let i = 0; i < 4; i++) { const bx = x + 2 + i * 3 - (i > 2 ? 1 : 0), up = h2(r, c * 5 + i, 3120 + f) < .5, T = (i + r) % 3 ? DDT.og : DDT.tl; R(g, DDT.wb[1], bx, y + 1, 1, 6); R(g, T[3], bx, y + (up ? 1 : 2), 2, 1); R(g, T[4], bx, y + (up ? 4 : 5), 2, 1); R(g, T[2], bx, y + (up ? 5 : 6), 2, 1); } }
+});
+ccDef('HST_DESK', 0, (g) => {   // 賬桌：三摞賬本壓著水紋鎮紙、銅燈、硯台
+  efTable(g, 10, 20, CCT.dk); ccL(g, (q) => efBook(q, 3, 9, 6, 3, DDT.tl)); ccL(g, (q) => efBook(q, 10, 9, 5, 2, DDT.nb)); ccL(g, (q) => efBook(q, 16, 9, 6, 4, DDT.lq)); R(g, CCT.gd[4], 5, 4, 2, 1); R(g, CCT.gd[4], 12, 6, 2, 1);
+  ccL(g, (q) => { ddPot(q, 25, 7, [3, 3, 5], CCT.gd); }); ddFlm(g, 25, 7, 0); ccL(g, (q) => { ddBox(q, 28, 10, 3, 3, CCT.sl, 0); });
+});
+ccDef('NSB_SKYT', 380, (g, v, f) => {   // 天燈案：三盞糊好的天燈輪流亮，一張寫願的紙與筆
+  efTable(g, 12, 24, DDT.lq); for (let i = 0; i < 3; i++) { const x = 3 + i * 7, y = 2 + (i % 2), on = (f + i) % 4 < 2; ccL(g, (q) => { ddBox(q, x, y, 6, 10, ['#d89a50', '#f0b860', on ? '#ffe098' : '#f4d8a4', on ? '#fff0c0' : '#fbe8c4', '#fff8e4'], 2); R(q, DDT.lq[2], x + 1, y + 9, 4, 1); }); R(g, on ? '#ffb040' : '#e89a58', x + 2, y + 6, 2, 3); R(g, on ? '#fff8dc' : '#ffd890', x + 2, y + 7, 1, 1); R(g, '#d8483a', x + 2, y + 3, 2, 1); }
+  ccL(g, (q) => ddPaper(q, 24, 11, 6, 5)); ccL(g, (q) => { for (let i = 0; i < 6; i++) R(q, i > 4 ? OUT : CCT.wd[3], 29 - (i >> 1), 5 + i, 1, 1); });
+});
+ccDef('NSB_DBOAT', 200, (g, v, f) => {   // 龍舟：圓眼大龍頭、鱗紋船身，六個大頭小人划槳，船尾一面鼓
+  const T = [ramp('#d84a34'), ramp('#3f9a74'), ramp('#eaa83a')][v], b = f & 1; ccWake(g, 0, 18, 48, f, 'rgba(216,240,248,.75)');
+  for (let i = 0; i < 6; i++) { const x = 8 + i * 5, S = [CCT.rd, DDT.bl, DDT.yl][(i + v) % 3]; ccL(g, (q) => { R(q, S[2], x, 8 + b, 4, 3); R(q, '#f4c8a0', x, 4 + b, 4, 4); R(q, '#3a2a30', x, 3 + b, 4, 2); R(q, S[3], x, 5 + b, 4, 1); }); R(g, OUT, x + 2, 6 + b, 1, 1); }
+  ccL(g, (q) => { for (let x = 3; x < 43; x++) { const u = (x - 23) / 20, t = 10 + b - Math.round(Math.pow(Math.abs(u), 4) * 2), h = 7 - Math.round(u * u * 3); for (let j = 0; j < h; j++) R(q, j === 0 ? DDT.yl[4] : T[j < 3 ? ((x + j) % 4 ? 3 : 4) : j > h - 2 ? 1 : (x + j) % 4 ? 2 : 1], x, t + j, 1, 1); } R(q, T[3], 1, 4 + b, 2, 6); R(q, DDT.yl[3], 0, 3 + b, 2, 3); R(q, T[2], 3, 8 + b, 2, 3); });
+  ccL(g, (q) => { ddPot(q, 39, 6 + b, [5, 5, 5], CCT.rd); R(q, CCT.cl[4], 37, 5 + b, 5, 1); });
+  ccL(g, (q) => { ddBox(q, 40, 6 + b, 4, 6, T); ddBox(q, 40, 2 + b, 7, 6, T); R(q, T[3], 45, 5 + b, 3, 2); R(q, DDT.yl[4], 40, 0 + b, 1, 3); R(q, DDT.yl[4], 43, 0 + b, 1, 2); R(q, DDT.yl[3], 39, 5 + b, 1, 5); }); R(g, '#ffffff', 43, 3 + b, 2, 2); R(g, OUT, 44, 4 + b, 1, 1); R(g, '#fff', 45, 7 + b, 2, 1);
+  for (let i = 0; i < 6; i++) { const x = 9 + i * 5 + [2, 0, -2, 0][f]; R(g, OUT, x + 1, 11 + b, 1, 6); R(g, DDT.wh[3], x, 11 + b, 1, 5); R(g, DDT.wh[4], x - 1, 16, 3, 2); }
+});

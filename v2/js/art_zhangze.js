@@ -96,13 +96,7 @@ function buildZhangzeSprites() {
   const shadow = (g, x, y, w) => { R(g, 'rgba(10,14,8,.22)', x + 1, y, w - 2, 1); R(g, 'rgba(10,14,8,.28)', x, y + 1, w, 1); };
   const AI = ['#5e6a34', '#7a8a40', '#9aa852', '#c0c86a'];   // 瘴艾：灰黃綠，葉尖泛黃
   // 木柵：三根削尖的木樁，兩道藤條
-  defObj(O.ZZ_FENCE, 16, 24, 2, 1, (g, v) => {
-    shadow(g, 0, 22, 16);
-    [[1, 20], [6, 22], [11, 19]].forEach(([x, h], i) => { const hh = h - (v && i === 1 ? 3 : 0), y = 23 - hh;
-      R(g, OUT, x - 1, y + 1, 6, hh); R(g, OUT, x, y, 4, 1); R(g, OUT, x + 1, y - 1, 2, 1);
-      R(g, '#6a5236', x, y + 1, 4, hh - 1); R(g, '#86684a', x, y + 1, 1, hh - 1); R(g, '#4a3826', x + 3, y + 1, 1, hh - 1); R(g, '#a8885e', x + 1, y, 2, 1); });
-    for (const y of [9, 16]) { R(g, OUT, 0, y - 1, 16, 3); R(g, '#5a6a32', 0, y, 16, 1); R(g, '#7a8a48', 0, y, 16, 1); for (let x = 1; x < 16; x += 5) R(g, '#3a4420', x, y, 2, 1); }
-  });
+  defObj(O.ZZ_FENCE, 16, 24, 2, 1, DDD.ZZ_FENCE);
   // 警示木牌：一根木樁頂著一塊木板，板上用石灰畫了骷髏、打了紅叉；樁上綁著一束艾
   defObj(O.ZZ_WARN, 16, 32, 1, 1, DDD.ZZ_WARN);
   // 掛艾的架子：兩根竹竿一根橫竿，掛三串瘴艾（紅繩綁著）
@@ -137,12 +131,7 @@ function buildZhangzeSprites() {
   // 瘴蟾窩：一圈爛泥堆，泥裡纏著成串的黃膠卵，卵裡一點一點的黑芯；兩格交替微微發亮
   defObj(O.ZZ_NEST, 16, 16, 1, 4, DDD.ZZ_NEST);
   // 冒泡的泥：黑泥上一大一小兩個泡，一格鼓起、一格破開
-  defObj(O.ZZ_BUBBLE, 16, 16, 2, 2, (g, v, f) => {
-    blob(g, 8, 10, 6, 3.4, 656 + v, ['#1e1810', '#2a2016', '#241c12', '#32281c']);
-    const [x1, y1, x2, y2] = v ? [5, 9, 10, 11] : [9, 9, 5, 11];
-    if (f) { R(g, OUT, x1 - 1, y1 - 2, 5, 4); R(g, '#6a7a3a', x1, y1 - 1, 3, 2); R(g, '#b8c87a', x1, y1 - 1, 1, 1); R(g, '#4a5a2a', x2, y2, 2, 1); }
-    else { R(g, '#8a9a4a', x1 - 1, y1, 1, 1); R(g, '#8a9a4a', x1 + 2, y1 - 1, 1, 1); R(g, '#8a9a4a', x1 + 1, y1 + 1, 1, 1); R(g, OUT, x2 - 1, y2 - 1, 4, 3); R(g, '#6a7a3a', x2, y2, 2, 1); R(g, '#b8c87a', x2, y2, 1, 1); }
-  });
+  defObj(O.ZZ_BUBBLE, 16, 16, 2, 4, DDD.ZZ_BUBBLE);
   // 掛苔的枯樹：扭曲的灰黑樹幹，枝上垂著灰綠的苔
   defObj(O.ZZ_DEADTREE, 22, 34, 2, 1, CCD.ZZ_DEADTREE);
   // 巨蟾骨架：寬三格；大頭骨朝東，一排肋骨，四條腿骨攤開，泥裡半埋

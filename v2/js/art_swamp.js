@@ -122,12 +122,7 @@ function buildSwampSprites() {
   const ripple = (g, cx, y, w) => { R(g, 'rgba(150,170,130,.35)', cx - w, y, w * 2, 1); R(g, 'rgba(150,170,130,.2)', cx - w - 1, y + 1, 2, 1); R(g, 'rgba(150,170,130,.2)', cx + w - 1, y + 1, 2, 1); };
   const seas = (a, b) => SEASON >= 2 ? b : a;
   // 路口：兩根矮樁，中間拉一條繩，繩上綁著褪了色的紅布；樁腳壓著石頭
-  defObj(O.EXIT, 16, 16, 1, 1, (g) => {
-    shadow(g, 0, 14, 5); shadow(g, 11, 14, 5);
-    for (const x of [1, 12]) { R(g, OUT, x, 3, 3, 12); R(g, '#7a5a3a', x + 1, 4, 1, 10); R(g, '#5a4028', x + 2, 4, 1, 10); R(g, '#9a7a52', x + 1, 3, 1, 1); R(g, '#77747f', x - 1, 13, 2, 2); R(g, '#93919f', x + 2, 13, 2, 2); }
-    for (let x = 4; x <= 11; x++) R(g, '#c8b88a', x, 5 + (x > 5 && x < 10 ? 1 : 0) + (x > 6 && x < 9 ? 1 : 0), 1, 1);
-    R(g, OUT, 6, 7, 4, 6); R(g, '#b8443a', 7, 7, 2, 5); R(g, '#8a2e28', 8, 9, 1, 3); R(g, '#d86a5a', 7, 7, 1, 2);
-  });
+  defObj(O.EXIT, 16, 16, 1, 1, DDD.EXIT);
   // 鬼面蕈：泥上一大兩小的灰白菇，大的那朵傘面有兩個眼窩、一張嘴
   defObj(O.GN_GHOST, 16, 16, 2, 1, (g, v) => {
     shadow(g, 2, 13, 12);
@@ -159,17 +154,7 @@ function buildSwampSprites() {
     if (deep) { R(g, '#1b3029', 1, 12, 5, 2); R(g, '#566a4a', 2, 12, 2, 1); }
   });
   // 蘆葦：一叢細長的莖，頂上褐色的穗，有的歪向一邊
-  defObj(O.REED, 16, 22, 3, 1, (g, v) => {
-    const st = [seas('#6e7a4a', '#8a8256'), seas('#56603a', '#6e6844'), seas('#8a9460', '#a89c6a')], hd = '#6a4a2e', hl = '#8a6440';
-    const xs = [[2, 5, 8, 11, 13], [3, 6, 7, 10, 14], [1, 4, 9, 12]][v];
-    xs.forEach((x, i) => {
-      const h = 11 + ((x * 7 + v * 3) % 8), lean = (x + v) % 3 - 1;
-      for (let y = 0; y < h; y++) R(g, st[(i + (y > h * .6 ? 1 : 0)) % 3], x + (y > h * .7 ? lean : 0), 21 - y, 1, 1);
-      if (i % 2 === 0) { const tx = x + lean, ty = 21 - h; R(g, OUT, tx - 1, ty - 1, 3, 5); R(g, hd, tx, ty, 1, 4); R(g, hl, tx, ty, 1, 1); }
-      else R(g, st[2], x + lean + 1, 21 - h + 2, 1, 3);
-    });
-    R(g, 'rgba(10,14,12,.25)', 0, 21, 16, 1);
-  });
+  defObj(O.REED, 16, 22, 3, 1, DDD.REED);
   // 歪倒的枯樹：灰褐的樹幹斜著，根翻出來，剩兩三根禿枝
   defObj(O.SNAG, 24, 30, 2, 1, CCD.SNAG);
   // 量水標竿：一根細長的竿子插在水邊，一節紅一節白，刻著水痕；頂上綁一條破布

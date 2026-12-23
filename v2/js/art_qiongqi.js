@@ -53,10 +53,7 @@ function buildQq3Sprites() {
   const sh = (g, x, y, w) => { R(g, 'rgba(10,8,4,.26)', x + 1, y, w - 2, 1); R(g, 'rgba(10,8,4,.32)', x, y + 1, w, 1); };
   const WD = '#6a4a2e', WD2 = '#8a6a44', WD3 = '#4a3220', TY = '#e0a030', TK = '#1a1410';
   // 洞口（裡面看）：一道岩縫外頭是天光
-  defObj(O.QQ3_EXIT, 32, 26, 1, 1, (g) => {
-    R(g, OUT, 3, 2, 26, 24); for (let y = 3; y < 26; y++) { const w = Math.round(11 - Math.abs(y - 16) * .35); R(g, y < 8 ? '#e8e0c8' : '#c8bc98', 16 - w, y, w * 2, 1); }
-    R(g, '#8a7a5a', 5, 20, 22, 6); R(g, '#e8c45a', 13, 23, 6, 2);
-  });
+  defObj(O.QQ3_EXIT, 32, 26, 1, 1, CCD.QQ3_EXIT);
   OBJSPR[O.QQ3_EXIT].ox = 0;
   // 洞口（外面看）：寬兩格；黃褐岩壁上一個黑洞，洞頂橫一根木樑掛著獸骨，旁邊插一支火把
   defObj(O.QQ3_MOUTH, 32, 34, 1, 4, CCD.QQ3_MOUTH);
@@ -65,12 +62,7 @@ function buildQq3Sprites() {
   defObj(O.QQ3_THRONE, 32, 30, 1, 1, CCD.QQ3_THRONE);
   OBJSPR[O.QQ3_THRONE].ox = 0;
   // 窮奇大畫：寬三格，掛在岩壁上；一頭生翅的猛虎，張口撲人
-  defObj(O.QQ3_MURAL, 48, 32, 1, 1, (g) => {
-    R(g, OUT, 1, 0, 46, 30); R(g, '#d8c8a0', 2, 1, 44, 28); R(g, '#c8b48a', 2, 26, 44, 3); R(g, WD3, 0, 0, 48, 2); R(g, WD3, 0, 29, 48, 2);
-    PX(g, ['..........nnnn.................', '.......nnnbbbbn..........nn....', '.....nnbbbbbbbbn.......nnbbn...', '...nnbbbbbbbbbbbn....nnbbbbn...', '..nbbbbbbbbbbbbbbnnnnbbbbbn....', '..nnnnnnbbbbbbbbbbbbbbbbbn.....',
-      '.......nnyyyyyyyyyyyyyyyy......', '......nyyKyyKyyyKyyyKyyyyyy....', '.....yyKyyyKyyyKyyyKyyyyyyyyy..', '....yyyyyyyyyyyyyyyyyyyyyeyKyy.', '....yKyyyyKyyyyyKyyyyyyyyyyyyyy', '...yyyyKyyyyyKyyyyyyyyyyyyWkWWy',
-      '...yy.yyy....yyy.....yyyy.Wkk..', '..yy..yy......yy.....yy..yy....', '..K...K........K......K...K....'], { n: '#3a2414', b: '#8a5a32', y: TY, K: TK, e: '#f6e070', W: '#f0ece0', k: '#8a1a10' }, 8, 6);
-  });
+  defObj(O.QQ3_MURAL, 48, 32, 1, 1, CCD.QQ3_MURAL);
   OBJSPR[O.QQ3_MURAL].ox = 0;
   // 火把：插在岩縫的火把，三格火光
   defObj(O.QQ3_TORCH, 16, 26, 1, 4, DDD.QQ3_TORCH);
@@ -85,19 +77,10 @@ function buildQq3Sprites() {
     for (let x = 1; x < 15; x += 2) R(g, '#8a8a92', x, 13 + (x % 4 ? 1 : 0), 2, 1);
   });
   // 賭桌：寬兩格；圓木桌上一只大碗、三顆骰子、一堆銅錢
-  defObj(O.QQ3_DICE, 32, 22, 1, 2, (g, v, f) => {
-    sh(g, 2, 20, 28); for (let y = 4; y < 18; y++) { const w = Math.round(Math.sqrt(1 - ((y - 11) / 7.5) ** 2) * 14); R(g, OUT, 16 - w - 1, y, w * 2 + 2, 1); R(g, y < 6 ? WD2 : WD, 16 - w, y, w * 2, 1); }
-    R(g, OUT, 7, 6, 10, 7); R(g, '#d8d0c0', 8, 7, 8, 5); R(g, '#3a3040', 9, 8, 6, 3);
-    for (const [x, y] of [[19, 8], [22, 10], [20, 12]]) { R(g, OUT, x - 1 + f, y - 1, 4, 4); R(g, '#f0ece0', x + f, y, 2, 2); R(g, '#b5382c', x + f, y, 1, 1); }
-    for (let i = 0; i < 6; i++) R(g, '#c9a24a', 8 + i * 2, 14 - (i % 2), 2, 1);
-  });
+  defObj(O.QQ3_DICE, 32, 22, 1, 4, CCD.QQ3_DICE);
   OBJSPR[O.QQ3_DICE].ox = 0;
   // 長桌：寬兩格；羊腿、倒著的碗、插在桌上的刀
-  defObj(O.QQ3_TABLE, 32, 20, 1, 1, (g) => {
-    sh(g, 1, 18, 30); R(g, OUT, 1, 6, 30, 9); R(g, WD, 2, 7, 28, 7); R(g, WD2, 2, 7, 28, 1); R(g, WD3, 3, 14, 2, 5); R(g, WD3, 27, 14, 2, 5);
-    R(g, OUT, 4, 3, 9, 6); R(g, '#a85a30', 5, 4, 7, 4); R(g, '#e0d8c0', 11, 5, 3, 2);
-    R(g, OUT, 16, 6, 5, 4); R(g, '#c8b898', 17, 7, 3, 2); R(g, OUT, 23, 0, 3, 10); R(g, '#c3c7d4', 24, 1, 1, 7); R(g, '#5a3a22', 23, 8, 3, 2);
-  });
+  defObj(O.QQ3_TABLE, 32, 20, 1, 1, CCD.QQ3_TABLE);
   OBJSPR[O.QQ3_TABLE].ox = 0;
   // 贓物庫的門：木柵門，掛一把大鐵鎖，門上釘一塊虎皮
   defObj(O.QQ3_VAULT, 16, 30, 1, 1, (g) => {
@@ -112,19 +95,12 @@ function buildQq3Sprites() {
     PX(g, SFL_EMB.qiongqi[0].slice(1, 13).map(r => r.slice(2, 14)), SFL_EMB.qiongqi[1], 3, 5);
   });
   // 石灰案：寬兩格；木案上一袋袋石灰、一疊油紙、一捆麻繩
-  defObj(O.QQ3_BENCH, 32, 20, 1, 1, (g) => {
-    sh(g, 1, 18, 30); R(g, OUT, 1, 8, 30, 7); R(g, WD, 2, 9, 28, 5); R(g, WD2, 2, 9, 28, 1); R(g, WD3, 3, 14, 2, 5); R(g, WD3, 27, 14, 2, 5);
-    for (const x of [4, 10]) { R(g, OUT, x, 1, 6, 9); R(g, '#d8d4c8', x + 1, 2, 4, 7); R(g, '#a8a498', x + 1, 2, 4, 1); }
-    R(g, OUT, 17, 5, 7, 5); R(g, '#c8a86a', 18, 6, 5, 3); R(g, OUT, 25, 3, 5, 6); R(g, '#a8844a', 26, 4, 3, 4); R(g, 'rgba(240,240,230,.6)', 5, 15, 8, 2);
-  });
+  defObj(O.QQ3_BENCH, 32, 20, 1, 1, CCD.QQ3_BENCH);
   OBJSPR[O.QQ3_BENCH].ox = 0;
   // 火塘：石頭圍一圈，火上吊著一鍋肉
   defObj(O.QQ3_FIRE, 16, 26, 1, 4, DDD.QQ3_FIRE);
   // 草鋪：一片爛草，散著破襖
-  defObj(O.QQ3_STRAW, 16, 16, 2, 1, (g, v) => {
-    for (let i = 0; i < 40; i++) R(g, ['#b8a060', '#a08848', '#8a7438'][i % 3], 1 + (h2(i, v, 2360) * 13 | 0), 3 + (h2(i, v, 2361) * 11 | 0), 3, 1);
-    R(g, v ? '#5a4a6a' : '#6a3a2a', 5, 6, 6, 4); R(g, 'rgba(10,8,4,.3)', 5, 10, 6, 1);
-  });
+  defObj(O.QQ3_STRAW, 16, 16, 2, 1, DDD.QQ3_STRAW);
   // 外面的岩壁（鎮西北郊東坡）：一塊塊黃褐的石頭
   defObj(O.QQ3_CRAG, 16, 22, 2, 1, (g, v) => {
     R(g, OUT, 0, 2, 16, 20); for (let y = 3; y < 21; y++) for (let x = 1; x < 15; x++) R(g, QQ3C.face[(h2((x >> 2) + v, y >> 2, 2362) * 4) | 0], x, y, 1, 1);

@@ -61,14 +61,7 @@ function buildZhenxiSprites() {
   // 影壁（三格寬）：灰磚壁身、壁心一塊白底浮雕虎紋、壁頂一道瓦脊
   defObj(O.ZX_SCREEN, 48, 34, 1, 1, CCD.ZX_SCREEN);
   // 大案（寬兩格）：烏木案面、令箭筒、印匣、公文
-  defObj(O.ZX_DESK, 32, 20, 1, 1, (g) => {
-    shadow(g, 1, 18, 30);
-    R(g, OUT, 1, 8, 30, 11); R(g, '#2a1a14', 2, 9, 28, 9); R(g, '#4a3024', 2, 9, 28, 2); for (const x of [3, 27]) R(g, '#1a1010', x, 13, 2, 5);
-    R(g, red[2], 2, 12, 28, 1);
-    R(g, OUT, 5, 1, 5, 9); R(g, '#3a2a1e', 6, 2, 3, 7); for (const x of [6, 7, 8]) R(g, x === 7 ? '#c84a2a' : '#e8d8a0', x, 0, 1, 3);   // 令箭筒
-    R(g, OUT, 13, 5, 6, 5); R(g, '#c8a040', 14, 6, 4, 3); R(g, '#e8c45a', 14, 6, 4, 1);   // 印匣
-    R(g, OUT, 21, 5, 8, 5); R(g, '#e8dcc0', 22, 6, 6, 3); R(g, '#a89a80', 23, 7, 4, 1);
-  });
+  defObj(O.ZX_DESK, 32, 20, 1, 1, CCD.ZX_DESK);
   // 高腳倉（寬兩格）：四根木柱撐起的木倉，倉門貼封條
   defObj(O.ZX_GRANARY, 32, 40, 1, 1, CCD.ZX_GRANARY);
   // 大鍛爐（寬兩格）：磚砌爐身、爐口火光（兩格閃）
@@ -131,15 +124,8 @@ function buildZhenxiSprites() {
   defObj(O.ZX_DRYRACK, 16, 28, 1, 1, DDD.ZX_DRYRACK);
   // 神像：泥塑山神，紅袍，捧穀穗；神台
   defObj(O.ZX_IDOL, 16, 34, 1, 1, DDD.ZX_IDOL);
-  defObj(O.ZX_COFFIN, 16, 16, 1, 1, (g) => {
-    shadow(g, 1, 14, 14);
-    R(g, OUT, 1, 2, 14, 12); R(g, '#8a7458', 2, 3, 12, 10); R(g, '#a89070', 2, 3, 12, 2); R(g, '#6a5440', 2, 12, 12, 1); R(g, '#e8e4dc', 5, 6, 6, 1);
-  });
-  defObj(O.ZX_IRON, 16, 24, 1, 1, (g) => {
-    shadow(g, 0, 22, 16);
-    R(g, OUT, 0, 2, 16, 2); R(g, '#7a4a3a', 0, 2, 16, 1); R(g, OUT, 0, 20, 16, 2);
-    for (let x = 1; x < 16; x += 3) { R(g, OUT, x, 2, 2, 20); R(g, '#8a5a48', x, 3, 1, 18); }
-  });
+  defObj(O.ZX_COFFIN, 16, 16, 1, 1, DDD.ZX_COFFIN);
+  defObj(O.ZX_IRON, 16, 24, 1, 1, DDD.ZX_IRON);
   // 市集攤：0 布攤（一疊一疊的布匹）、1 雜貨（碗、簍、繩）、2 炊餅（蒸籠冒汽）
   defObj(O.ZX_STALL, 16, 26, 3, 4, DDD.ZX_STALL);
   // 告示牌：兩根柱子撐一塊板，貼著城門時辰與過路費的告示

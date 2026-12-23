@@ -58,12 +58,9 @@ function gcGround(g) {
 /* ---------- 物件 ---------- */
 function buildGcSprites() {
   const sh = (g, x, y, w) => { R(g, 'rgba(10,4,10,.28)', x + 1, y, w - 2, 1); R(g, 'rgba(10,4,10,.34)', x, y + 1, w, 1); };
-  const PU = '#5a2e5e', PU2 = '#8a5a8e', YE = '#d8c050', GR_ = '#4a8a3a';
+  const PU = '#5a2e5e', YE = '#d8c050', GR_ = '#4a8a3a';
   // 洞口（裡面看）：一圈肉壁收口，外頭透進灰白的天光
-  defObj(O.GC_EXIT, 32, 26, 1, 1, (g) => {
-    for (let y = 0; y < 26; y++) for (let x = 0; x < 32; x++) { const d = ((x - 16) / 16) ** 2 + ((y - 16) / 14) ** 2; if (d < 1) R(g, d < .45 ? '#c8ccb8' : d < .7 ? '#7a7a6a' : d < .85 ? '#5a3050' : OUT, x, y, 1, 1); }
-    R(g, '#e8c45a', 13, 23, 6, 2);
-  });
+  defObj(O.GC_EXIT, 32, 26, 1, 1, CCD.GC_EXIT);
   OBJSPR[O.GC_EXIT].ox = 0;
   // 骨架下的洞（毒沼上）：一圈黃白的肋骨圍著一個黑洞，洞口一圈膿黃的黏液，插著一面暗紫的小幡
   defObj(O.GC_HOLE, 32, 30, 1, 4, CCD.GC_HOLE);
@@ -75,12 +72,7 @@ function buildGcSprites() {
     for (const [x, y] of v ? [[2, 8], [5, 4], [11, 4], [14, 8], [8, 2]] : [[1, 10], [4, 5], [12, 5], [14, 10]]) { const s = (f + x) % 2; R(g, '#2a2020', x, y + 1, 1, 2); R(g, OUT, x - 1 + s, y + 3, 3, 4); R(g, '#7a5a3a', x + s, y + 4, 1, 2); R(g, '#e8dcb0', x - 1 + s, y + 3, 3, 1); }
   });
   // 簾子：寬兩格；一道暗紫的厚簾，簾後透出一團影子；簾腳一圈黃蜈蚣繡紋
-  defObj(O.GC_CURTAIN, 32, 34, 1, 2, (g, v, f) => {
-    R(g, OUT, 0, 0, 32, 34); R(g, '#6a4a2e', 0, 0, 32, 3);
-    for (let x = 1; x < 31; x++) { const w = Math.sin(x / 2.2 + f * .8); R(g, w > .3 ? PU2 : w > -.3 ? PU : '#3a1a3e', x, 3, 1, 30); }
-    R(g, 'rgba(10,4,10,.55)', 10, 8, 12, 22); R(g, 'rgba(10,4,10,.55)', 12, 5, 8, 6);   // 簾後的影子
-    for (let x = 2; x < 30; x++) R(g, YE, x, 29 + Math.round(Math.sin(x / 1.5) * 1.2), 1, 1);
-  });
+  defObj(O.GC_CURTAIN, 32, 34, 1, 4, CCD.GC_CURTAIN);
   OBJSPR[O.GC_CURTAIN].ox = 0;
   // 蟲繭：一人高的繭（變體：黃白、灰綠），兩格：繭面一鼓一縮
   defObj(O.GC_COCOON, 16, 28, 2, 2, (g, v, f) => {
@@ -91,12 +83,7 @@ function buildGcSprites() {
   // 陶罐：一摞圓肚陶罐，封口油紙
   defObj(O.GC_JAR, 16, 22, 2, 1, DDD.GC_JAR);
   // 毒案：寬兩格；彎木的矮案，案上幾隻小碗、一隻蟾、研缽
-  defObj(O.GC_BENCH, 32, 20, 1, 1, (g) => {
-    sh(g, 1, 18, 30);
-    for (let x = 1; x < 31; x++) { const y = 8 + Math.round(Math.sin(x / 31 * Math.PI) * -2); R(g, OUT, x, y - 1, 1, 8); R(g, '#5a3a2a', x, y, 1, 6); R(g, '#7a5a3a', x, y, 1, 1); }
-    for (const [x, c] of [[4, '#4a8a3a'], [10, YE], [16, '#8a3a5a']]) { R(g, OUT, x - 1, 3, 6, 5); R(g, '#c8b898', x, 4, 4, 3); R(g, c, x, 4, 4, 1); }
-    R(g, OUT, 22, 1, 8, 6); R(g, '#6f7a3a', 23, 2, 6, 4); R(g, '#d84a2a', 27, 2, 1, 1);
-  });
+  defObj(O.GC_BENCH, 32, 20, 1, 1, CCD.GC_BENCH);
   OBJSPR[O.GC_BENCH].ox = 0;
   // 肉膜：一道濕紅的肉膜封住通道，中間一條縫
   defObj(O.GC_INNER, 16, 26, 1, 2, (g, v, f) => {

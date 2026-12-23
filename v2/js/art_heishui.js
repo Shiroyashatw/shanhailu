@@ -120,11 +120,7 @@ function buildHeishuiSprites() {
   // 貨堆：麻包、木箱、捆好的竹筒
   defObj(O.HS2_CARGO, 16, 22, 2, 1, DDD.HS2_CARGO);
   // 水裡的木樁：一截黑樁露出水面
-  defObj(O.HS2_PILE, 16, 20, 2, 1, (g, v) => {
-    R(g, OUT, 6, 4 + v * 3, 5, 14 - v * 3); R(g, '#2e241c', 7, 5 + v * 3, 3, 12 - v * 3); R(g, '#4a3a2a', 7, 5 + v * 3, 1, 12 - v * 3);
-    wake(g, 3, 17, 10);
-    if (!v) { R(g, OUT, 7, 1, 4, 4); R(g, '#141418', 8, 2, 2, 2); R(g, '#d8a040', 10, 2, 1, 1); }   // 黑鳥
-  });
+  defObj(O.HS2_PILE, 16, 20, 2, 1, DDD.HS2_PILE);
 }
 { const BR0 = buildRoadSprites; buildRoadSprites = function () { BR0(); buildHeishuiSprites(); hs2BoatSprite(); }; }
 // 瘴澤渡的渡船修好了：照黑水的渡船畫（寬三格），蓋過半沉的那張

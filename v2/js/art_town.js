@@ -71,36 +71,11 @@ function buildTownSprites() {
   OBJSPR[O.MINE].ox = 0;
 
   // 赤岩:不規則的岩層,不要像磚牆
-  defObj(O.CLIFF, 16, 28, 4, 1, (g, v) => {
-    for (let x = 0; x < 16; x++) {
-      const top = 1 + Math.round(vnoise(x / 4 + v * 7, 0, 47) * 5);
-      for (let y = top; y < 28; y++) {
-        const band = Math.floor((y + vnoise(x / 6 + v * 3, y / 9, 48) * 9) / 6), n = h2(x >> 1, (y >> 1) + v * 9, 49);
-        let c = RED[band % 2 ? 2 : 1]; if (y < top + 3) c = RED[3]; else if (n > .88) c = RED[3]; else if (n < .1) c = RED[0];
-        if (y === top) c = '#c48a66'; if (y === 27) c = RED[0];
-        g.fillStyle = c; g.fillRect(x, y, 1, 1);
-      }
-    }
-    const cx = 3 + v * 3; for (let y = 8; y < 24; y++) R(g, RED[0], cx + (vnoise(v, y / 3, 50) * 3 | 0), y, 1, 1);
-  });
+  defObj(O.CLIFF, 16, 28, 4, 1, DDD.CLIFF);
 
-  defObj(O.PALISADE, 16, 26, 2, 1, (g, v) => {
-    shadow(g, 0, 23, 16);
-    for (let i = 0; i < 4; i++) {
-      const x = i * 4, t = (h2(i, v, 46) * 3) | 0;
-      R(g, OUT, x, 3 + t, 4, 22 - t); R(g, '#8a5c34', x + 1, 3 + t, 2, 21 - t); R(g, '#a87446', x + 1, 3 + t, 1, 21 - t); R(g, '#6b4424', x + 3, 4 + t, 1, 20 - t);
-      R(g, OUT, x + 1, 1 + t, 2, 2); R(g, '#a87446', x + 1, 2 + t, 1, 1); R(g, '#8a5c34', x + 2, 2 + t, 1, 1);
-    }
-    R(g, '#4a3322', 0, 10, 16, 2); R(g, '#6b4424', 0, 10, 16, 1); R(g, '#4a3322', 0, 18, 16, 2); R(g, '#6b4424', 0, 18, 16, 1);
-  });
+  defObj(O.PALISADE, 16, 26, 2, 1, DDD.PALISADE);
 
-  defObj(O.DEADTREE, 20, 30, 2, 1, (g, v) => {
-    shadow(g, 5, 26, 10); const T = '#6f6257', D = '#4a4038', L = '#8d8073';
-    R(g, T, 9, 10, 3, 18); R(g, D, 11, 10, 1, 18); R(g, L, 9, 12, 1, 14); R(g, T, 8, 26, 1, 2); R(g, D, 12, 26, 1, 2);
-    const br = v ? [[9, 12, -1, 7], [11, 9, 1, 6], [10, 6, -1, 4], [11, 15, 1, 5]] : [[9, 14, -1, 6], [11, 11, 1, 7], [10, 7, 1, 4], [9, 9, -1, 5]];
-    for (const [x, y, dx, n] of br) for (let i = 0; i < n; i++) { R(g, i > n - 3 ? D : T, x + dx * i, y - i, 1, 2); if (i === n - 2) R(g, D, x + dx * i, y - i - 2, 1, 2); }
-    R(g, T, 10, 3, 1, 8);
-  });
+  defObj(O.DEADTREE, 20, 30, 2, 1, DDD.DEADTREE);
   // 商會旗:木桿、藍底金星,旗面會飄
   defObj(O.BANNER, 16, 32, 1, 2, DDD.BANNER);
   // 皮架:兩根柱子繃一張皮

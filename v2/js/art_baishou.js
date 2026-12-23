@@ -115,7 +115,7 @@ for (const k of ['hound', 'maw', 'qianjun', 'p_wolf', 'p_boar', 'p_snake', 'p_re
 /* ---------- 物件 ---------- */
 function buildBs3Sprites() {
   const sh = (g, x, y, w) => { R(g, 'rgba(10,6,4,.26)', x + 1, y, w - 2, 1); R(g, 'rgba(10,6,4,.32)', x, y + 1, w, 1); };
-  const IR = '#4a3a34', IR2 = '#6a5a50', RU = '#8a3a22', RU2 = '#b5502c', HD = '#75502f', HD2 = '#a57a4a', BN = '#e8dcc0', BN2 = '#c8bca0', WD = '#4a3020';
+  const IR = '#4a3a34', IR2 = '#6a5a50', RU = '#8a3a22', RU2 = '#b5502c', HD = '#75502f', HD2 = '#a57a4a', BN = '#e8dcc0', WD = '#4a3020';
   const bars = (g, x0, x1, y0, y1) => { for (let x = x0; x <= x1; x += 3) { R(g, OUT, x, y0, 2, y1 - y0); R(g, IR2, x, y0, 1, y1 - y0); } R(g, OUT, x0 - 1, y0 - 1, x1 - x0 + 3, 3); R(g, RU, x0, y0, x1 - x0 + 1, 1); R(g, OUT, x0 - 1, y1 - 1, x1 - x0 + 3, 3); R(g, RU, x0, y1, x1 - x0 + 1, 1); };
   const beast = (g, id, f, x, y) => PX(g, ZZ_SPR[id][f % ZZ_SPR[id].length], ZZ_PAL[id], x, y);
   // 獸籠：粗鐵條，籠裡一頭合起來的獸（三種），兩格：獸換一個姿勢
@@ -133,13 +133,7 @@ function buildBs3Sprites() {
   defObj(O.BS3_TROUGH, 32, 16, 1, 1, DDD.BS3_TROUGH);
   OBJSPR[O.BS3_TROUGH].ox = 0;
   // 合獸台：寬兩格；血紅的石台，四角鐵環拴著鍊子，台上縫獸的針線與兩盆獸血，兩格火光
-  defObj(O.BS3_ALTAR, 32, 26, 1, 2, (g, v, f) => {
-    sh(g, 1, 24, 30); R(g, OUT, 1, 8, 30, 16); R(g, '#6a4a3a', 2, 9, 28, 14); R(g, '#8a5a44', 2, 9, 28, 2); R(g, '#5a1e14', 6, 12, 20, 6); R(g, RU, 7, 13, 18, 4);
-    for (const x of [3, 27]) { R(g, IR2, x, 10, 2, 2); for (let i = 0; i < 5; i++) R(g, IR, x + (x < 10 ? -1 : 1) * (i >> 1), 12 + i * 2, 2, 1); }
-    R(g, '#c8c8d0', 12, 14, 1, 3); R(g, BN, 14, 15, 6, 1);
-    for (const x of [4, 24]) { R(g, OUT, x, 2, 5, 6); R(g, '#3a2418', x + 1, 3, 3, 4); flame(g, x + 1, 4 + f, f, 0); }
-    PX(g, BS3_EMB[0].slice(3, 13).map(r => r.slice(2, 14)), BS3_EMB[1], 10, 0);
-  });
+  defObj(O.BS3_ALTAR, 32, 26, 1, 4, CCD.BS3_ALTAR);
   OBJSPR[O.BS3_ALTAR].ox = 0;
   // 骨堆：0 牛骨與頭骨，1 一堆長骨
   defObj(O.BS3_BONES, 16, 18, 2, 1, DDD.BS3_BONES);
@@ -148,19 +142,10 @@ function buildBs3Sprites() {
   // 皮架：木框繃著兩張皮，一張兩種毛色
   defObj(O.BS3_RACK, 16, 30, 1, 1, DDD.BS3_RACK);
   // 藥案：寬兩格；案上一缽獸血、一堆暗紅藥丸、研杵
-  defObj(O.BS3_BENCH, 32, 22, 1, 1, (g) => {
-    sh(g, 1, 20, 30); R(g, OUT, 1, 8, 30, 8); R(g, WD, 2, 9, 28, 6); R(g, '#6a4a30', 2, 9, 28, 1); R(g, WD, 3, 15, 2, 6); R(g, WD, 27, 15, 2, 6);
-    R(g, OUT, 4, 3, 9, 7); R(g, '#8a6a4a', 5, 4, 7, 5); R(g, '#6a1a12', 6, 4, 5, 2);
-    for (const [x, y] of [[16, 6], [18, 5], [20, 6], [17, 7], [19, 7]]) { R(g, OUT, x, y, 3, 3); R(g, '#8a2a1e', x, y, 2, 2); }
-    R(g, BN2, 24, 2, 2, 8); R(g, OUT, 22, 7, 6, 3); R(g, '#9a8a7a', 23, 8, 4, 1);
-  });
+  defObj(O.BS3_BENCH, 32, 22, 1, 1, CCD.BS3_BENCH);
   OBJSPR[O.BS3_BENCH].ox = 0;
   // 洞口（裡頭看）：寬兩格；洞外的天光，洞頂垂著兩副獸頭骨
-  defObj(O.BS3_EXIT, 32, 32, 1, 1, (g) => {
-    R(g, OUT, 0, 0, 32, 32); R(g, '#2a1a12', 1, 1, 30, 31); R(g, '#c8b8a0', 6, 10, 20, 22); R(g, '#e8dcc8', 9, 12, 14, 20); R(g, '#6a4a3a', 1, 1, 30, 7);
-    for (const x of [5, 22]) { R(g, OUT, x, 6, 6, 6); R(g, BN, x + 1, 7, 4, 4); R(g, '#1a1210', x + 1, 8, 1, 1); R(g, '#1a1210', x + 4, 8, 1, 1); }
-    R(g, '#e8c45a', 13, 29, 6, 2);
-  });
+  defObj(O.BS3_EXIT, 32, 32, 1, 1, CCD.BS3_EXIT);
   OBJSPR[O.BS3_EXIT].ox = 0;
   // 鐵柵門：粗鐵條，門閂上纏著鐵鍊；0 左扇、1 右扇
   defObj(O.BS3_INNER, 16, 30, 2, 1, (g, v) => {
@@ -171,11 +156,7 @@ function buildBs3Sprites() {
   defObj(O.BS3_MOUTH, 32, 40, 1, 1, CCD.BS3_MOUTH);
   OBJSPR[O.BS3_MOUTH].ox = 0;
   // 鐵欄：0 橫、1 豎、2 轉角樁（帶鏽與抓痕）
-  defObj(O.BS3_RAIL, 16, 26, 3, 1, (g, v) => {
-    if (v === 0) { sh(g, 0, 24, 16); for (const x of [0, 4, 8, 12]) { R(g, OUT, x, 6, 3, 19); R(g, IR2, x + 1, 7, 1, 17); } R(g, OUT, 0, 8, 16, 3); R(g, RU, 0, 9, 16, 1); R(g, OUT, 0, 19, 16, 3); R(g, RU, 0, 20, 16, 1); R(g, '#c8bca0', 9, 12, 1, 4); }
-    else if (v === 1) { sh(g, 5, 24, 6); R(g, OUT, 6, 0, 4, 25); R(g, IR, 7, 1, 2, 23); R(g, IR2, 7, 1, 1, 23); for (const y of [4, 12, 20]) { R(g, OUT, 5, y, 6, 3); R(g, RU, 6, y + 1, 4, 1); } }
-    else { sh(g, 3, 24, 10); R(g, OUT, 5, 2, 6, 23); R(g, IR, 6, 3, 4, 21); R(g, RU2, 6, 3, 4, 2); R(g, OUT, 4, 1, 8, 3); R(g, RU, 5, 2, 6, 1); }
-  });
+  defObj(O.BS3_RAIL, 16, 26, 3, 1, DDD.BS3_RAIL);
   // 欄裡的獸：三種合起來的樣子，兩格：低頭、抬頭
   defObj(O.BS3_PENBEAST, 16, 18, 3, 2, (g, v, f) => { sh(g, 1, 16, 14); beast(g, ['bs3_hound', 'bs3_maw', 'bs3_p_snake'][v], f, 0, f ? 1 : 2); });
   // 欄門：0 關著（橫閂、掛鎖）、1 開著（門往外擺）

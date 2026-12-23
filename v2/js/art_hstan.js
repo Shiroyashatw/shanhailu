@@ -27,9 +27,6 @@ Object.assign(O, { HST_WALL: 4410, HST_EXIT: 4411, HST_DOOR: 4412, HST_STOREDOOR
   d(O.HST_POST, '拴船樁', 1, 0, '包銅的拴船樁，纜繩一圈一圈纏著。', '#4a3a2a');
 })();
 
-/* ---------- 徽記：黑底，一圈水紋，中間一點白 ---------- */
-const HST_EMB = [['................', '.....kkkkkk.....', '...kkbbbbbbkk...', '..kbbwwwwwwbbk..', '..kbw......wbk..', '.kbw..bbbb..wbk.', '.kbw.b....b.wbk.', '.kbw.b.WW.b.wbk.', '.kbw.b.WW.b.wbk.', '.kbw.b....b.wbk.', '.kbw..bbbb..wbk.', '..kbw......wbk..', '..kbbwwwwwwbbk..', '...kkbbbbbbkk...', '.....kkkkkk.....', '................'],
-  { k: '#0a0c0e', b: '#18201e', w: '#3a6a5a', W: '#f0ece0' }];
 
 /* ---------- 室內的地與牆 ---------- */
 function hstGround(g) {
@@ -70,10 +67,7 @@ function buildHstSprites() {
   const sh = (g, x, y, w) => { R(g, 'rgba(0,0,0,.25)', x + 1, y, w - 2, 1); R(g, 'rgba(0,0,0,.3)', x, y + 1, w, 1); };
   const BK = '#1a1410', WD = '#3a3026', WD2 = '#4a3a2a', GD = '#e8c45a', GD2 = '#b88a3a', IR = '#4a4a4e';
   // 總壇大門（裡頭看）：寬兩格，黑漆門，門縫外是碼頭的燈
-  defObj(O.HST_EXIT, 32, 36, 1, 1, (g) => {
-    R(g, OUT, 0, 0, 32, 36); R(g, BK, 1, 1, 30, 35); R(g, '#24201c', 2, 2, 13, 33); R(g, '#24201c', 17, 2, 13, 33); R(g, '#6a5a3a', 15, 4, 2, 31);
-    for (const x of [11, 19]) { R(g, GD2, x, 18, 2, 2); } PX(g, HST_EMB[0].slice(1, 15).map(r => r.slice(2, 14)), HST_EMB[1], 10, 1); R(g, GD, 13, 33, 6, 2);
-  });
+  defObj(O.HST_EXIT, 32, 36, 1, 1, CCD.HST_EXIT);
   OBJSPR[O.HST_EXIT].ox = 0;
   // 前廳的屏門：黑木屏風，兩扇；0 左、1 右
   defObj(O.HST_DOOR, 16, 32, 2, 1, (g, v) => {
@@ -90,20 +84,10 @@ function buildHstSprites() {
     for (const y of [6, 13]) { R(g, OUT, 1, y, 15, 3); R(g, '#5a4a36', 2, y + 1, 13, 1); } R(g, OUT, 5, 8, 6, 6); R(g, '#18201e', 6, 9, 4, 4); R(g, '#3a6a5a', 7, 10, 2, 2);
   });
   // 算盤牆：寬兩格、高；一整面牆釘滿算盤，珠子在燈下發亮
-  defObj(O.HST_ABACUS, 32, 40, 1, 2, (g, v, f) => {
-    sh(g, 0, 38, 32); R(g, OUT, 0, 0, 32, 38); R(g, '#2a2018', 1, 1, 30, 36);
-    for (let r = 0; r < 4; r++) for (let c = 0; c < 2; c++) {
-      const x = 2 + c * 15, y = 2 + r * 9; R(g, OUT, x, y, 13, 8); R(g, WD2, x + 1, y + 1, 11, 6); R(g, '#1a1410', x + 1, y + 3, 11, 1);
-      for (let i = 0; i < 5; i++) { const bx = x + 2 + i * 2, up = (h2(r, c * 5 + i, 3120 + f) < .5); R(g, '#6a5a44', bx, y + 1, 1, 6); R(g, (i + r + f) % 3 ? '#c8a060' : GD, bx, up ? y + 1 : y + 2, 1, 1); R(g, '#a07a40', bx, up ? y + 4 : y + 5, 1, 2); }
-    }
-  });
+  defObj(O.HST_ABACUS, 32, 40, 1, 4, CCD.HST_ABACUS);
   OBJSPR[O.HST_ABACUS].ox = 0;
   // 賬桌：寬兩格；一摞摞賬本、一盞小燈、一方硯
-  defObj(O.HST_DESK, 32, 22, 1, 1, (g) => {
-    sh(g, 1, 20, 30); R(g, OUT, 1, 9, 30, 7); R(g, WD2, 2, 10, 28, 5); R(g, '#5a4a36', 2, 10, 28, 1); R(g, '#2a2018', 3, 16, 2, 5); R(g, '#2a2018', 27, 16, 2, 5);
-    for (const [x, h] of [[3, 6], [8, 4], [13, 7]]) { R(g, OUT, x, 10 - h, 5, h); R(g, '#d8cca8', x + 1, 11 - h, 3, h - 1); R(g, '#3a6a5a', x + 1, 11 - h, 3, 1); }
-    R(g, OUT, 20, 5, 4, 5); R(g, GD, 21, 6, 2, 2); R(g, OUT, 25, 7, 5, 3); R(g, '#141618', 26, 8, 3, 1);
-  });
+  defObj(O.HST_DESK, 32, 22, 1, 1, CCD.HST_DESK);
   OBJSPR[O.HST_DESK].ox = 0;
   // 封箱：0 一隻、1 兩隻疊著；都貼著水紋封條
   defObj(O.HST_CRATE, 16, 24, 2, 1, DDD.HST_CRATE);
@@ -111,10 +95,7 @@ function buildHstSprites() {
   defObj(O.HST_CABIN, 64, 48, 1, 4, CCD.HST_CABIN);
   OBJSPR[O.HST_CABIN].ox = 0;
   // 船舷：0 左右走的一段、1 船頭（翹起來）
-  defObj(O.HST_HULL, 16, 20, 2, 1, (g, v) => {
-    if (!v) { R(g, OUT, 0, 6, 16, 12); R(g, BK, 0, 7, 16, 10); R(g, '#2a221c', 0, 7, 16, 2); R(g, GD2, 0, 11, 16, 1); R(g, 'rgba(140,180,170,.15)', 2, 15, 10, 1); }
-    else { R(g, OUT, 2, 0, 12, 18); R(g, BK, 3, 1, 10, 16); R(g, '#2a221c', 3, 1, 10, 2); R(g, GD2, 3, 8, 10, 1); R(g, OUT, 6, 0, 4, 2); }
-  });
+  defObj(O.HST_HULL, 16, 20, 2, 1, DDD.HST_HULL);
   // 水燈：銅柱上一盞金燈；兩格閃
   defObj(O.HST_LAMP, 16, 34, 1, 4, DDD.HST_LAMP);
   // 水榭欄杆

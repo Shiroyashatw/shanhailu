@@ -172,22 +172,9 @@ function buildZhaoyaoSprites() {
   // 桂樹：圓圓一蓬濃綠，夏天點點綠，秋天開滿金黃的小花；三種
   defObj(O.ZY_GUI, 32, 40, 3, 1, CCD.ZY_GUI);
   // 迷穀樹：細長的黑紋樹幹，葉子暗，枝頭的花發著白光（四照）
-  defObj(O.ZY_MIGUT, 16, 34, 3, 2, (g, v, f) => {
-    shadow(g, 3, 32, 10);
-    R(g, OUT, 6, 14, 4, 19); R(g, '#5a5a48', 7, 14, 2, 18); for (let y = 15; y < 32; y += 3) R(g, '#1a1a14', 7, y, 2, 1);
-    for (let y = 0; y < 18; y++) for (let x = 0; x < 16; x++) {
-      const dx = (x - 8) / 7, dy = (y - 8) / 8, dd = Math.sqrt(dx * dx + dy * dy) + (h2(x, y, 3879 + v) - .5) * .3;
-      if (dd <= 1) R(g, dd > .88 ? OUT : ['#16241c', '#1e2e24', '#283a2e'][(h2(x >> 1, y >> 1, 3880 + v) * 3) | 0], x, y, 1, 1);
-    }
-    for (let i = 0; i < 4; i++) { const x = 3 + (h2(i, v, 3881) * 9 | 0), y = 2 + (h2(i, v, 3882) * 10 | 0), b = (i + f) % 2;
-      R(g, b ? '#ffffff' : '#f4f8d8', x, y, 2, 2); if (b) { R(g, 'rgba(255,255,220,.55)', x - 1, y, 1, 2); R(g, 'rgba(255,255,220,.55)', x + 2, y, 1, 2); R(g, 'rgba(255,255,220,.55)', x, y - 1, 2, 1); R(g, 'rgba(255,255,220,.55)', x, y + 2, 2, 1); } }
-  });
+  defObj(O.ZY_MIGUT, 16, 34, 3, 4, DDD.ZY_MIGUT);
   // 岩石：灰的、生苔的
-  defObj(O.ZY_ROCK, 16, 16, 2, 1, (g, v) => {
-    shadow(g, 1, 14, 14);
-    ell(g, 8, 9, 7, 5, OUT); ell(g, 8, 9, 6, 4, v ? '#7a766a' : '#8a867a'); ell(g, 6, 7, 3, 2, v ? '#9a968a' : '#aeaa9e');
-    if (v) { R(g, '#5a7a3a', 9, 11, 3, 1); R(g, '#6a8a4a', 11, 10, 2, 1); }
-  });
+  defObj(O.ZY_ROCK, 16, 16, 2, 1, DDD.ZY_ROCK);
   // 望海石：山頂一塊斜立的大白石，刻著三個字
   defObj(O.ZY_SEASTONE, 32, 40, 1, 1, CCD.ZY_SEASTONE);
   // 攤子：0 魚攤（藍布棚、竹籃裡的魚）、1 鬼市的攤（黑布、一盞小油燈、蓋著的貨）
@@ -210,10 +197,7 @@ function buildZhaoyaoSprites() {
   defObj(O.ZY_STABLE, 48, 30, 1, 4, CCD.ZY_STABLE);
   OBJSPR[O.ZY_STABLE].ox = 0;
   // 海邊矮叢
-  defObj(O.ZY_SHRUB, 16, 14, 2, 1, (g, v) => {
-    for (let y = 2; y < 13; y++) for (let x = 1; x < 15; x++) { const dd = Math.hypot((x - 8) / 7, (y - 8) / 5) + (h2(x, y, 3883 + v) - .5) * .3; if (dd <= 1) R(g, dd > .85 ? OUT : ['#3a6a3a', '#4a7a42', '#5a8a4a'][(h2(x >> 1, y >> 1, 3884 + v) * 3) | 0], x, y, 1, 1); }
-    if (SEASON < 3) for (let i = 0; i < 3; i++) R(g, '#b898d8', 3 + (h2(i, v, 3885) * 9 | 0), 4 + (h2(i, v, 3886) * 6 | 0), 1, 1);
-  });
+  defObj(O.ZY_SHRUB, 16, 14, 2, 1, DDD.ZY_SHRUB);
   // 祝餘：一叢像韭菜的細長葉，開青花
   defObj(O.GN_ZY_ZHUYU, 16, 16, 2, 1, (g, v) => {
     for (let i = 0; i < 6; i++) { const x = 3 + i * 2, h = 7 + ((i * 3 + v) % 4); R(g, OUT, x, 15 - h, 2, h); R(g, i % 2 ? '#4a9a5a' : '#5ab06a', x, 16 - h, 1, h - 1); }

@@ -73,7 +73,7 @@ function buildWg3Sprites() {
   const sh = (g, x, y, w) => { R(g, 'rgba(20,6,10,.22)', x + 1, y, w - 2, 1); R(g, 'rgba(20,6,10,.28)', x, y + 1, w, 1); };
   const RD = '#6a2a30', RD2 = '#8a3a44', WS = '#e8dce0', WS2 = '#c8b8bc', PK = '#d0909a';
   // 細柱：細長的紅柱，柱腳一圈白石
-  defObj(O.WG3_PILLAR, 16, 40, 1, 1, (g) => { sh(g, 4, 38, 8); R(g, OUT, 6, 0, 4, 37); R(g, RD, 7, 0, 2, 37); R(g, RD2, 7, 0, 1, 37); R(g, OUT, 4, 34, 8, 4); R(g, WS2, 5, 35, 6, 2); });
+  defObj(O.WG3_PILLAR, 16, 40, 1, 1, CCD.WG3_PILLAR);
   // 紗簾：兩格飄；0、1 兩種褶
   defObj(O.WG3_GAUZE, 16, 34, 2, 2, (g, v, f) => {
     R(g, '#4a2a30', 0, 0, 16, 2);
@@ -86,24 +86,14 @@ function buildWg3Sprites() {
     R(g, 'rgba(160,40,60,.35)', 4, 12, 8, 10);
   });
   // 宗主座：寬兩格；紅漆座，四面垂著紗，紗後一個坐著的影子（只畫影）
-  defObj(O.WG3_SEAT, 32, 40, 1, 2, (g, v, f) => {
-    sh(g, 1, 38, 30); R(g, OUT, 2, 24, 28, 14); R(g, RD, 3, 25, 26, 12); R(g, RD2, 3, 25, 26, 2);
-    R(g, '#2a0e14', 12, 8, 8, 18); R(g, '#2a0e14', 10, 16, 12, 10); R(g, '#3a1420', 13, 9, 6, 6);
-    for (let x = 1; x < 31; x += 3) R(g, 'rgba(240,228,232,.45)', x + (f && x % 2 ? 1 : 0), 2, 2, 34);
-    R(g, OUT, 0, 0, 32, 3); R(g, RD2, 1, 1, 30, 1); PX(g, WG3_EMB[0].slice(5, 15).map(r => r.slice(4, 12)), WG3_EMB[1], 12, 3);
-  });
+  defObj(O.WG3_SEAT, 32, 40, 1, 4, CCD.WG3_SEAT);
   OBJSPR[O.WG3_SEAT].ox = 0;
   // 霧甕：陶甕，封泥縫裡冒紅霧（兩格）
   defObj(O.WG3_URN, 16, 30, 1, 4, DDD.WG3_URN);
   // 坐霧石：池邊一塊磨平的白石，石面凹一個人坐出來的印
-  defObj(O.WG3_SIT, 16, 14, 1, 1, (g) => { sh(g, 1, 12, 14); R(g, OUT, 1, 3, 14, 10); R(g, '#c8a0a8', 2, 4, 12, 8); R(g, '#e0c0c4', 2, 4, 12, 2); R(g, '#a07880', 5, 7, 6, 3); });
+  defObj(O.WG3_SIT, 16, 14, 1, 1, DDD.WG3_SIT);
   // 釀霧案：寬兩格；案上一排細頸瓶、一隻銅漏斗、一碟霧晶
-  defObj(O.WG3_BENCH, 32, 24, 1, 1, (g) => {
-    sh(g, 1, 22, 30); R(g, OUT, 1, 10, 30, 8); R(g, '#4a2228', 2, 11, 28, 6); R(g, '#5a3038', 2, 11, 28, 1); R(g, '#3a1820', 3, 17, 2, 6); R(g, '#3a1820', 27, 17, 2, 6);
-    for (let i = 0; i < 4; i++) { const x = 3 + i * 4; R(g, OUT, x, 3, 3, 8); R(g, WS, x + 1, 4, 1, 6); R(g, '#c84a5a', x + 1, 7, 1, 3); }
-    R(g, OUT, 20, 2, 6, 5); R(g, '#b88a3a', 21, 3, 4, 3); R(g, '#b88a3a', 22, 6, 2, 4);
-    R(g, OUT, 26, 6, 5, 4); R(g, WS2, 27, 7, 3, 2); R(g, '#d02a3a', 27, 7, 1, 1); R(g, '#d02a3a', 29, 8, 1, 1);
-  });
+  defObj(O.WG3_BENCH, 32, 24, 1, 4, CCD.WG3_BENCH);
   OBJSPR[O.WG3_BENCH].ox = 0;
   // 紅紗燈：細竿挑一盞紅紗燈，燈芯一點霧晶的暗紅光
   defObj(O.WG3_LAMP, 16, 32, 1, 4, DDD.WG3_LAMP);
@@ -118,10 +108,7 @@ function buildWg3Sprites() {
     else { R(g, 'rgba(30,6,12,.65)', 6, 6, 3, 24); R(g, 'rgba(30,6,12,.65)', 2, 6, 12, 2); R(g, 'rgba(30,6,12,.65)', 0, 4, 2, 2); }
   });
   // 霧門（裡頭看）：寬兩格；兩扇紅漆門開著一道縫，縫外是更紅的霧
-  defObj(O.WG3_EXIT, 32, 36, 1, 1, (g) => {
-    R(g, OUT, 0, 0, 32, 36); R(g, RD, 1, 1, 30, 35); R(g, '#c84a5a', 12, 4, 8, 32); R(g, '#e88a94', 14, 6, 4, 30);
-    R(g, '#4a1a24', 1, 1, 11, 35); R(g, '#4a1a24', 20, 1, 11, 35); PX(g, WG3_EMB[0].slice(0, 15).map(r => r.slice(3, 13)), WG3_EMB[1], 3, 8); R(g, '#e8c45a', 13, 33, 6, 2);
-  });
+  defObj(O.WG3_EXIT, 32, 36, 1, 1, CCD.WG3_EXIT);
   OBJSPR[O.WG3_EXIT].ox = 0;
 }
 { const BR0 = buildRoadSprites; buildRoadSprites = function () { BR0(); buildWg3Sprites(); }; }

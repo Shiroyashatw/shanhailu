@@ -125,38 +125,7 @@ function buildDynSprites() {
   defObj(O.DALTAR, 28, 30, 1, 4, CCD.DALTAR);
   // 翻倒的鏢車：兩格寬。車身側翻、車板朝外，一個輪子翹在半空（兩格轉動），另一個脫了軸倒在地上；
   // 鏢箱摔開、箱蓋翻在後面，銀錠、銅錢、一匹紅綢散了一地；鏢旗連桿折斷
-  defObj(O.DESCORT, 32, 22, 1, 2, (g, v, f) => {
-    shadow(g, 1, 19, 30);
-    const disc = (cx, cy, rx, ry, fn) => { for (let y = Math.floor(cy - ry); y <= cy + ry; y++) for (let x = Math.floor(cx - rx); x <= cx + rx; x++) { const d = Math.hypot((x + .5 - cx) / rx, (y + .5 - cy) / ry); if (d <= 1) fn(x, y, d); } };
-    // 翹起來的輪子：在車身後面，輪框、六根輻條、輪轂；兩格錯開半格像在空轉
-    disc(9.5, 5.5, 5.5, 5.5, (x, y, d) => {
-      const a = Math.atan2(y + .5 - 5.5, x + .5 - 9.5) + (f ? Math.PI / 6 : 0), spoke = Math.abs(Math.sin(a * 3)) < .28;
-      if (d > .86) R(g, OUT, x, y, 1, 1); else if (d > .66) R(g, x + y < 13 ? WOOD[3] : WOOD[2], x, y, 1, 1); else if (d < .26) R(g, '#8a8a92', x, y, 1, 1); else if (spoke) R(g, WOOD[2], x, y, 1, 1); else if (d > .58) R(g, OUT, x, y, 1, 1);
-    });
-    R(g, '#c8c8d0', 9, 5, 1, 1);   // 輪轂的鐵帽
-    // 側翻的車身：車板朝外（直條木板、兩道橫檔），上緣是車欄的邊，右端斷了一塊
-    R(g, OUT, 1, 9, 20, 8); R(g, WOOD[1], 2, 10, 18, 6);
-    for (let x = 2; x < 20; x += 3) R(g, WOOD[2], x, 10, 2, 6);
-    R(g, WOOD[3], 2, 10, 18, 1); R(g, WOOD[0], 2, 15, 18, 1);
-    for (const x of [6, 15]) { R(g, '#6a6a72', x, 10, 1, 6); R(g, '#9a9aa2', x, 10, 1, 1); }   // 鐵箍的橫檔
-    R(g, OUT, 18, 12, 3, 4); R(g, '#4a6a2a', 19, 13, 2, 3); R(g, WOOD[2], 21, 14, 2, 1);   // 斷口
-    R(g, OUT, 9, 15, 3, 2); R(g, '#3a3a42', 10, 15, 1, 2);   // 車軸
-    // 摔開的鏢箱：箱身、鐵角，箱蓋翻在後面露出裡面的銀錠
-    R(g, OUT, 23, 7, 7, 5); R(g, WOOD[1], 24, 8, 5, 3); R(g, WOOD[0], 26, 8, 1, 3); R(g, '#9a9aa2', 24, 10, 5, 1);   // 往後翻開的箱蓋（看到的是蓋子裡面）
-    R(g, OUT, 21, 11, 11, 7); R(g, '#2a1c14', 22, 12, 9, 2); R(g, WOOD[2], 22, 14, 9, 3); R(g, WOOD[3], 22, 14, 9, 1);
-    for (const x of [22, 30]) R(g, '#9a9aa2', x, 14, 1, 3); R(g, '#d8b04a', 26, 15, 1, 1);   // 鐵角、鎖扣
-    for (const x of [23, 26]) { R(g, '#c8ccd4', x, 12, 2, 1); R(g, '#f0f2f6', x, 12, 1, 1); }   // 箱裡剩的銀錠
-    // 散在地上的貨：一匹紅綢拖開、銀錠、銅錢
-    R(g, OUT, 11, 17, 9, 3); R(g, '#a82e30', 12, 18, 7, 1); R(g, '#d0504a', 12, 17, 7, 1); R(g, OUT, 19, 16, 3, 4); R(g, '#c43a36', 20, 17, 1, 2);
-    for (const [x, y] of [[24, 19], [29, 18], [15, 20]]) { R(g, OUT, x - 1, y - 1, 4, 3); R(g, '#c8ccd4', x, y, 2, 1); R(g, f && x === 24 ? '#ffffff' : '#eef0f4', x, y - 1 + 1, 1, 1); }
-    for (const [x, y] of [[21, 20], [27, 20], [10, 20], [31, 15], [0, 14]]) R(g, '#d8a83a', x, y, 1, 1);
-    // 折斷的鏢旗：桿子斜躺在車後，紅旗角落著地
-    for (let i = 0; i < 9; i++) R(g, '#8a7a4a', 16 + i, 2 + (i >> 2), 1, 1);
-    R(g, '#5a4a2a', 25, 4, 2, 1);   // 折斷的桿頭
-    PX(g, ['ooooo.', 'oRRRRo', 'orYrro', 'orrro.', 'oro...', 'o.....'], { o: OUT, R: '#e0584a', r: '#c4392e', Y: '#f2c94d' }, 26, 0);
-    // 脫了軸倒在地上的輪子（扁的橢圓，缺一段輪框）
-    disc(5, 19, 4.6, 2.2, (x, y, d) => { if (x > 6 && y < 19) return; if (d > .7) R(g, y < 19 ? WOOD[3] : WOOD[1], x, y, 1, 1); else if (d > .5 || x === 5 || y === 19) R(g, d < .3 ? '#8a8a92' : WOOD[0], x, y, 1, 1); });
-  });
+  defObj(O.DESCORT, 32, 22, 1, 4, CCD.DESCORT);
   OBJSPR[O.DESCORT].ox = 0;
   // 小地城的出口、下樓梯：借古窯的樓梯圖
   Object.defineProperty(OBJSPR, O.DYUP, { configurable: true, get: () => OBJSPR[O.DSTAIR_OUT] });

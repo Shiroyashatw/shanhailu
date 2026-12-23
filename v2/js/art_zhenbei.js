@@ -109,10 +109,7 @@ function buildZhenbeiSprites() {
     if (v) for (let x = 0; x < 16; x++) { const h = 3 + Math.round(Math.sin(x * .6) * 1.5); R(g, '#e9eff4', x, 16 - h, 1, h); R(g, '#f7fafc', x, 16 - h, 1, 1); }
   });
   // 牆頭的冰垛：冰磚砌的垛口，頂上壓雪；v 錯開
-  defObj(O.ZB_MERLON, 16, 20, 2, 1, (g, v) => {
-    for (const [x, w] of v ? [[0, 7], [9, 7]] : [[1, 6], [9, 6]]) { R(g, OUT, x, 2, w, 14); R(g, '#b8dcea', x + 1, 3, w - 2, 12); R(g, '#e2f2f8', x + 1, 3, w - 2, 2); R(g, '#8fbcd0', x + w - 2, 5, 1, 10); R(g, '#f8fbfd', x, 1, w, 2); }
-    R(g, '#a8cfe0', 0, 14, 16, 6); R(g, '#d8ecf4', 0, 14, 16, 1);
-  });
+  defObj(O.ZB_MERLON, 16, 20, 2, 1, DDD.ZB_MERLON);
   // 瞭望口：垛口之間一個木框，往外看是白茫茫的霧，霧裡偶爾一個影子
   defObj(O.ZB_LOOK, 16, 20, 1, 2, (g, v, f) => {
     R(g, OUT, 1, 2, 14, 14); R(g, '#5a4a38', 2, 3, 12, 12);
@@ -142,11 +139,7 @@ function buildZhenbeiSprites() {
   // 火盆：三腳鐵盆
   defObj(O.ZB_BRAZIER, 16, 22, 1, 4, DDD.ZB_BRAZIER);
   // 烽燧的女牆：0 橫（南北邊）、1 直（東西邊）、2 轉角
-  defObj(O.ZB_PARA, 16, 20, 3, 1, (g, v) => {
-    const st = (x, y, w, h) => { R(g, OUT, x, y, w, h); R(g, '#3e4048', x + 1, y + 1, w - 2, h - 2); R(g, '#4e505a', x + 1, y + 1, w - 2, 1); for (let yy = y + 4; yy < y + h - 1; yy += 4) R(g, '#2c2e36', x + 1, yy, w - 2, 1); R(g, '#eef3f6', x, y, w, 2); };
-    if (v === 0) st(0, 6, 16, 12); else if (v === 1) st(4, 0, 8, 18); else { st(2, 0, 12, 18); R(g, '#f8fafc', 3, 0, 10, 1); }
-    sh(g, 1, 18, 14);
-  });
+  defObj(O.ZB_PARA, 16, 20, 3, 1, DDD.ZB_PARA);
   // 烽火盆：0 沒點、1–3 點了幾把（三根柴束一字排開）
   defObj(O.ZB_FPOT, 16, 26, 4, 4, DDD.ZB_FPOT);
   // 路邊的小烽燧：石砌的方墩，頂上一盆柴；v 1 點著
@@ -184,10 +177,7 @@ function buildZhenbeiSprites() {
   // 告示牌：黑木牌、白紙、紅印
   defObj(O.ZB_BOARD, 16, 26, 1, 1, DDD.ZB_BOARD);
   // 雪堆（走得過去：鬆雪）
-  defObj(O.ZB_SNOWPILE, 16, 12, 3, 1, (g, v) => {
-    const s = [[8, 8, 7, 3.4], [6, 8, 5, 3], [9, 7, 6, 3.8]][v];
-    blob(g, s[0], s[1], s[2], s[3], 1950 + v, ['#b8c4ce', '#d4dde4', '#e8eef2', '#f8fafc']); if (v === 2) R(g, '#8a7458', 5, 6, 1, 3);
-  });
+  defObj(O.ZB_SNOWPILE, 16, 12, 3, 1, DDD.ZB_SNOWPILE);
   // 城門（夜裡關上）：0 南北門（橫）、1 東西門（直）
   defObj(O.ZB_GATE, 16, 28, 2, 1, (g, v) => {
     if (!v) { R(g, OUT, 0, 4, 16, 24); R(g, '#2a2a30', 1, 5, 14, 22); for (let x = 1; x < 15; x += 4) R(g, '#1e1e24', x, 5, 1, 22); for (const y of [9, 17, 24]) { R(g, '#4a4c56', 1, y, 14, 1); for (let x = 3; x < 15; x += 4) R(g, '#9aa2ac', x, y, 1, 1); } }
@@ -202,12 +192,7 @@ function buildZhenbeiSprites() {
   defObj(O.ZB_DRUM, 48, 60, 1, 4, Object.assign((g, v, f) => { CCD.ZB_DRUM(g, v, f); ccL(g, (q) => ccBox(q, 19, 26, 10, 10, CCT.gd)); R(g, '#14141a', 20, 27, 8, 8); emb(g, 20, 27, 2); }, { ms: 260 }));
   OBJSPR[O.ZB_DRUM].ox = 0; OBJSPR[O.ZB_DRUM].oy = -44;
   // 沙盤：大木案上堆著冰牆的模型
-  defObj(O.ZB_SAND, 32, 20, 1, 1, (g) => {
-    R(g, 'rgba(30,40,60,.2)', 1, 17, 30, 3); R(g, OUT, 1, 3, 30, 14); R(g, '#8a6a48', 2, 4, 28, 12); R(g, '#d8c8a0', 3, 5, 26, 10);
-    R(g, '#c6e1ee', 3, 5, 26, 2); R(g, '#86b6cc', 3, 7, 26, 1); for (const x of [6, 13, 20, 26]) { R(g, '#3e4048', x, 9, 2, 3); R(g, '#c8442a', x, 8, 2, 1); }
-    for (const [x, y] of [[9, 12], [17, 11], [23, 13]]) { R(g, '#14141a', x, y - 3, 1, 4); R(g, '#14141a', x + 1, y - 3, 2, 2); }
-    for (const x of [3, 27]) { R(g, OUT, x, 16, 2, 4); }
-  });
+  defObj(O.ZB_SAND, 32, 20, 1, 1, CCD.ZB_SAND);
   OBJSPR[O.ZB_SAND].ox = 0;
 }
 { const BR0 = buildRoadSprites; buildRoadSprites = function () { BR0(); buildZhenbeiSprites(); }; }

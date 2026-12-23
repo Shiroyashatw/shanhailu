@@ -11,10 +11,7 @@ function buildBoxiSprites() {
   defObj(O.BX_SBT, 32, 22, 1, 1, CCD.BX_SBT);
   OBJSPR[O.BX_SBT].ox = 0;
   // 白欄杆：0 橫的（兩道白橫木）、1 直的（立柱一根）
-  defObj(O.BX_RAIL, 16, 16, 2, 1, (g, v) => {
-    if (v === 0) { shadow(g, 0, 13, 16); for (const y of [5, 9]) { R(g, OUT, 0, y - 1, 16, 3); R(g, white[1], 0, y, 16, 1); R(g, white[2], 0, y, 16, 1); } for (const x of [2, 12]) { R(g, OUT, x - 1, 3, 3, 11); R(g, white[1], x, 4, 1, 9); } }
-    else { R(g, 'rgba(20,16,30,.22)', 6, 3, 5, 13); R(g, OUT, 6, 0, 4, 16); R(g, white[1], 7, 0, 2, 16); R(g, white[2], 7, 0, 1, 16); for (const y of [2, 10]) { R(g, OUT, 5, y, 6, 3); R(g, white[0], 6, y + 1, 4, 1); } }
-  });
+  defObj(O.BX_RAIL, 16, 16, 2, 1, DDD.BX_RAIL);
   // 看台：三層木階，0 空的、1 坐著人（賽日白天）
   defObj(O.BX_STAND, 16, 24, 2, 1, (g, v) => {
     shadow(g, 0, 22, 16);

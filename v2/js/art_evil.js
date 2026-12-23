@@ -34,8 +34,8 @@ function buildEvilSprites() {
     for (let i = 0; i < 9; i++) { const x = (h2(i, v, 381) * 15) | 0, y = 3 + ((h2(v, i, 382) * 10) | 0); R(g, '#d8d0b0', x, y, 1, 1); }   // 尖刺
     if (snow) { R(g, '#eef3f6', 3, 5, 4, 1); R(g, '#eef3f6', 9, 3, 5, 1); R(g, '#c4d0da', 6, 8, 3, 1); }
   };
-  defObj(O.QQ_SLOPE, 16, 16, 3, 1, (g, v) => thorn(g, v, 1));
-  defObj(O.QQ_THICK, 16, 18, 3, 1, (g, v) => { g.translate(0, 2); thorn(g, v, 0); R(g, THORN[1], 1, 1, 3, 2); R(g, THORN[2], 11, 0, 3, 3); });
+  defObj(O.QQ_SLOPE, 16, 16, 3, 1, DDD.QQ_SLOPE);
+  defObj(O.QQ_THICK, 16, 18, 3, 1, DDD.QQ_THICK);
   // 藏著的灌木口：跟刺叢一樣，只有中間枝子被壓斷過、底下一條磨亮的土（知道的人才看得出）
   defObj(O.QQ_HBUSH, 16, 18, 1, 1, (g) => { g.translate(0, 2); thorn(g, 1, 0); R(g, '#6a5034', 6, 12, 4, 2); R(g, '#8a6a44', 7, 12, 2, 1); R(g, '#3e2a1a', 7, 7, 1, 3); R(g, '#3e2a1a', 9, 6, 1, 2); });
   // 拒馬：兩副交叉的木架夾一根橫木，橫木上一排鐵蒺藜

@@ -121,28 +121,9 @@ function buildDanhuSprites() {
   // 禿樹：灰黑的枝椏，枝上一層冰殼與雪
   defObj(O.DH_BARE, 22, 32, 2, 1, CCD.DH_BARE);
   // 黑石：三種形狀，頂上一頂雪帽
-  defObj(O.DH_BROCK, 16, 16, 3, 1, (g, v) => {
-    sh(g, 1, 13, 14); const s = [[8, 9, 6.5, 4.5], [8, 10, 7, 3.6], [7.5, 8.5, 5, 5.2]][v];
-    blob(g, s[0], s[1], s[2], s[3], 970 + v, [OUT, '#2a2a30', '#3c3c44', '#55555f']);
-    blob(g, s[0] - .5, s[1] - s[3] * .55, s[2] * .75, s[3] * .4, 973 + v, ['#c8d4de', '#dfe8ef', '#f1f6f9', '#ffffff']);
-  });
+  defObj(O.DH_BROCK, 16, 16, 3, 1, DDD.DH_BROCK);
   // 掛凍魚的橫桿：兩根木樁，一根橫桿，一排硬邦邦的凍魚
-  defObj(O.DH_RACK, 16, 28, 2, 1, (g, v) => {
-    sh(g, 0, 26, 16);
-    for (const x of [0, 14]) { R(g, OUT, x, 4, 2, 24); R(g, '#7a5a3e', x, 5, 1, 22); }
-    R(g, OUT, 0, 4, 16, 3); R(g, '#8e6c4a', 1, 5, 14, 1); R(g, '#f2f6f9', 1, 4, 14, 1);
-    // 兩條魚，尾巴朝上綁在桿上、頭朝下：每列 [左, 寬]，背深灰、肚銀白、鰭帶點黃
-    const SH = [[0, 5], [1, 3], [2, 1], [1, 3], [0, 5], [0, 5], [0, 5], [0, 5], [0, 5], [1, 3], [1, 3], [1, 3], [2, 1]];
-    for (const [i, x0] of [[0, 2], [1, 9]]) {
-      const n = SH.length - (v + i) % 2, y0 = 7;
-      R(g, '#5a4a3a', x0 + 2, 6, 1, 2);
-      for (let r = 0; r < n; r++) { const [l, w] = SH[r]; R(g, OUT, x0 + l - 1, y0 + r, w + 2, 1); }
-      R(g, OUT, x0 + 1, y0 + n, 3, 1);
-      for (let r = 0; r < n; r++) { const [l, w] = SH[r]; for (let c = 0; c < w; c++) { const xx = x0 + l + c, rel = c / Math.max(1, w - 1);
-        R(g, r < 2 ? '#c49a62' : rel < .34 ? '#4e5c66' : rel < .67 ? '#aab8c2' : '#e8eef2', xx, y0 + r, 1, 1); } }
-      R(g, '#141418', x0 + 1, y0 + n - 3, 1, 1); R(g, '#c49a62', x0 + 4, y0 + 7, 1, 2);
-    }
-  });
+  defObj(O.DH_RACK, 16, 28, 2, 1, DDD.DH_RACK);
   // 冰洞：0 凍上了（一圈鑿痕、一層白冰）、1 鑿開了（黑水，冰沿一圈白，水面晃）
   defObj(O.DH_HOLE, 16, 16, 2, 2, (g, v, f) => {
     if (!v) { blob(g, 8, 9, 6.5, 4.8, 979, ['#3e6478', '#4f7a8e', '#5a889c', '#6a97aa']); blob(g, 8, 9, 5, 3.6, 976, ['#9cc4d4', '#c4e0ea', '#d8ecf2', '#eef7fa']); for (const [x, y] of [[4, 8], [11, 7], [7, 12], [10, 11]]) R(g, '#6f98ab', x, y, 2, 1); return; }
@@ -195,11 +176,7 @@ function buildDanhuSprites() {
     R(g, OUT, 1, 5, 14, 15); R(g, v ? '#8a7458' : '#7a6650', 2, 6, 12, 13); R(g, '#a08a6a', 2, 6, 12, 2); for (let y = 9; y < 18; y += 4) R(g, '#5e4c3a', 3, y, 10, 1);
     R(g, '#f2f6f9', 1, 4, 14, 2);
   });
-  defObj(O.DH_ICEB, 16, 20, 2, 1, (g, v) => {
-    sh(g, 0, 18, 16);
-    for (let r = 0; r < 3; r++) for (let i = -1; i < 3; i++) { const x = i * 7 + (r % 2 ? 3 : 0) + v, y = 13 - r * 5; R(g, OUT, x, y, 8, 6); R(g, '#b8dcea', x + 1, y + 1, 6, 4); R(g, '#e2f2f8', x + 1, y + 1, 6, 1); R(g, '#8fbcd0', x + 6, y + 1, 1, 4); }
-    R(g, '#f4f9fb', 0, 2, 16, 2);
-  });
+  defObj(O.DH_ICEB, 16, 20, 2, 1, DDD.DH_ICEB);
   // 雪蓮：雪裡一朵白裡透青的花，外圈幾片肥厚的葉；採過只剩葉
   defObj(O.GN_DH_LIAN, 16, 16, 2, 1, (g, v) => {
     sh(g, 2, 13, 12);

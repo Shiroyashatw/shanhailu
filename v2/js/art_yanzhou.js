@@ -127,20 +127,11 @@ function buildYanzhouSprites() {
   const wood = ['#2a1a12', '#4a3020', '#6a4630', '#8a6040'];
   const stoneP = ['#151212', '#2a2626', '#3e3838', '#5a5250'];
   // 焦枯木：黑炭的樹幹與兩三根斷枝
-  defObj(O.YZU_DEADTREE, 20, 30, 3, 1, (g, v) => {
-    shadow(g, 4, 27, 12); R(g, OUT, 8, 6, 5, 23); R(g, '#1e1616', 9, 6, 3, 22); R(g, '#3a2a24', 9, 8, 1, 18);
-    const br = [[[4, 8, 5], [13, 12, 5]], [[3, 12, 6], [12, 6, 6], [5, 4, 4]], [[13, 9, 5]]][v];
-    for (const [x, y, w] of br) { R(g, OUT, x - 1, y - 1, w + 2, 3); R(g, '#241a18', x, y, w, 1); R(g, '#e8501a', x + (x < 9 ? 0 : w - 1), y, 1, 1); }
-    R(g, '#8a8274', 9, 6, 3, 1);   // 頂上落的灰
-  });
+  defObj(O.YZU_DEADTREE, 20, 30, 3, 1, DDD.YZU_DEADTREE);
   // 紅葉灌木：灰裡一叢紅
-  defObj(O.YZU_REDBUSH, 16, 14, 2, 1, (g, v) => { shadow(g, 2, 11, 12); blob(g, 8, 7, 7, 5.5, 3230 + v, ['#4a1010', '#7a1a14', '#b8301e', '#e8602a'], 1); R(g, '#a39a88', 4 + v * 3, 3, 2, 1); });
+  defObj(O.YZU_REDBUSH, 16, 14, 2, 1, DDD.YZU_REDBUSH);
   // 黑石：火山彈，孔洞
-  defObj(O.YZU_BOULDER, 16, 16, 3, 1, (g, v) => {
-    shadow(g, 1, 13, 14); blob(g, 8, 9, 7 - v * .5, 5.5, 3233 + v, stoneP);
-    for (let i = 0; i < 4; i++) R(g, '#0e0c0c', 4 + (h2(i, v, 3236) * 8 | 0), 7 + (h2(v, i, 3236) * 4 | 0), 1, 1);
-    R(g, '#a39a88', 5, 4 + v, 4, 1);
-  });
+  defObj(O.YZU_BOULDER, 16, 16, 3, 1, DDD.YZU_BOULDER);
   // 熔岩：只畫冒泡與浮殼（底色在地上），兩格交替
   defObj(O.YZU_LAVA, 16, 16, 4, 2, (g, v, f) => {
     const p = [[3, 4], [10, 9], [6, 12], [12, 3]][v];
@@ -148,10 +139,7 @@ function buildYanzhouSprites() {
     else { R(g, '#ff9a2a', p[0], p[1] + 1, 2, 1); R(g, '#5a1a0e', 12 - p[0] / 2, 14 - p[1] / 2, 3, 1); }
   });
   // 斷橋：寬三格的石拱，中間塌了一截
-  defObj(O.YZU_BRIDGE, 48, 22, 1, 1, (g) => {
-    for (const [x0, x1] of [[0, 18], [30, 48]]) { R(g, OUT, x0, 6, x1 - x0, 12); R(g, '#4a4242', x0 + 1, 7, x1 - x0 - 2, 10); R(g, '#5a5250', x0 + 1, 7, x1 - x0 - 2, 2); for (let x = x0 + 3; x < x1 - 1; x += 5) R(g, '#2a2626', x, 9, 1, 8); }
-    R(g, '#2a2626', 17, 12, 3, 6); R(g, '#2a2626', 28, 13, 3, 5); R(g, '#3a3434', 20, 16, 2, 2); R(g, '#3a3434', 26, 17, 2, 2);   // 斷口、掉下去的碎石
-  });
+  defObj(O.YZU_BRIDGE, 48, 22, 1, 1, CCD.YZU_BRIDGE);
   OBJSPR[O.YZU_BRIDGE].ox = -16;
   // 火盆：石座、鐵盆、一團火（兩格）
   defObj(O.YZU_FIREBOWL, 16, 26, 1, 4, DDD.YZU_FIREBOWL);
@@ -177,13 +165,7 @@ function buildYanzhouSprites() {
     PX(g, ['...y...', '..yry..', '.yrRry.', 'yrRYRry', 'yRYWYRy', '.yRYRy.', '..yyy..'], YZU_EMB.yanzhu[1], 8 + f, 6);
   });
   // 木柵：削尖的木樁綁紅布條；三種：橫（v0）、直（v1）、轉角樁（v2）
-  defObj(O.YZU_PALI, 16, 24, 3, 1, (g, v) => {
-    R(g, 'rgba(20,10,10,.25)', 0, 22, 16, 2);
-    if (v === 1) { for (const y of [2, 8, 14]) { R(g, OUT, 5, y, 6, 8); R(g, wood[2], 6, y + 1, 4, 6); R(g, wood[3], 6, y + 1, 1, 6); } R(g, OUT, 6, 0, 4, 3); R(g, wood[3], 7, 0, 2, 2); R(g, '#c83a2a', 5, 12, 6, 2); return; }
-    if (v === 2) { R(g, OUT, 4, 2, 8, 21); R(g, wood[2], 5, 3, 6, 19); R(g, wood[3], 5, 3, 2, 19); R(g, OUT, 5, 0, 6, 3); R(g, wood[3], 6, 1, 4, 1); R(g, '#c83a2a', 4, 10, 8, 2); return; }
-    for (let x = 0; x < 16; x += 4) { R(g, OUT, x, 5, 4, 17); R(g, wood[2], x + 1, 6, 2, 15); R(g, wood[3], x + 1, 6, 1, 15); R(g, OUT, x + 1, 2, 2, 4); R(g, wood[3], x + 1, 3, 1, 2); }
-    R(g, OUT, 0, 11, 16, 3); R(g, '#c83a2a', 0, 12, 16, 1);
-  });
+  defObj(O.YZU_PALI, 16, 24, 3, 1, DDD.YZU_PALI);
   // 避灰棚：四根木柱撐一張舊氈子，氈上積灰
   defObj(O.YZU_SHED, 32, 30, 1, 1, CCD.YZU_SHED);
   OBJSPR[O.YZU_SHED].ox = -8;
@@ -208,11 +190,7 @@ function buildYanzhouSprites() {
   });
   OBJSPR[O.YZU_CAVE].ox = -16;
   // 火卜台：圓石台，台上一塊燒裂的骨頭、一只銅盤
-  defObj(O.YZU_DIVINE, 32, 26, 1, 2, (g, v, f) => {
-    R(g, 'rgba(20,10,10,.3)', 2, 22, 28, 3); blob(g, 16, 16, 14, 7, 3244, stoneP);
-    R(g, OUT, 5, 11, 10, 6); R(g, '#e0d4b8', 6, 12, 8, 4); R(g, '#2a2226', 8, 12, 1, 4); R(g, '#2a2226', 9, 13, 3, 1); R(g, '#2a2226', 11, 14, 1, 2);
-    R(g, OUT, 18, 11, 10, 5); R(g, '#c87a3a', 19, 12, 8, 3); R(g, '#e8501a', 20, 12, 6, 1); yzuFlame(g, 23, 12, 5 + f, f);
-  });
+  defObj(O.YZU_DIVINE, 32, 26, 1, 4, CCD.YZU_DIVINE);
   OBJSPR[O.YZU_DIVINE].ox = -8;
   // 渣堆
   defObj(O.YZU_SLAG, 16, 18, 2, 2, (g, v, f) => { shadow(g, 1, 15, 14); blob(g, 8, 11, 7.5, 6, 3246 + v, ['#151212', '#2a2424', '#3a3030', '#4a3a36']); R(g, '#e8501a', 6 + v * 3, 9, 1, 1); R(g, 'rgba(220,220,220,.35)', 7 + f, 2 + f, 2, 2); });
@@ -249,10 +227,7 @@ function buildYanzhouSprites() {
   // 灰裡的腳印
   defObj(O.YZU_PRINT, 16, 16, 2, 1, (g, v) => { for (let i = 0; i < 3; i++) { const x = 4 + (i % 2) * 5 + v, y = 2 + i * 5; R(g, 'rgba(60,56,50,.55)', x, y, 3, 4); R(g, 'rgba(40,36,32,.5)', x + 1, y + 1, 1, 2); } });
   // 火山岩壁：黑稜的岩，頂上一層灰
-  defObj(O.YZU_CLIFF, 16, 24, 3, 1, (g, v) => {
-    blob(g, 8, 13, 9, 11, 3252 + v, ['#0e0c0c', '#1e1a1a', '#2e2828', '#3e3636']); R(g, '#8a8274', 3 + v, 2, 8, 1); R(g, '#a39a88', 4 + v, 2, 4, 1);
-    if (v === 1) { R(g, '#c8300e', 6, 14, 1, 4); R(g, '#e8501a', 7, 16, 1, 3); }
-  });
+  defObj(O.YZU_CLIFF, 16, 24, 3, 1, DDD.YZU_CLIFF);
   // 關卡：一張木桌、一面小朱雀旗、一道橫桿（寬兩格）
   defObj(O.YZU_CHECK, 32, 30, 1, 4, CCD.YZU_CHECK);
   OBJSPR[O.YZU_CHECK].ox = 0;

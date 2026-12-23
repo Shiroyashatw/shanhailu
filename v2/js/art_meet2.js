@@ -65,20 +65,7 @@ function buildMeet2Sprites() {
   // 鼓：木架上一面紅鼓，鼓面朝上，架邊插著兩根鼓槌
   defObj(O.M2_DRUM, 16, 24, 1, 1, DDD.M2_DRUM);
   // 風旗：竹竿上一面破曉的紅旗（中間一輪金日），往下風那邊飄；風越大拉得越平、越長
-  defObj(O.M2_FLAG, 16, 40, 13, 2, (g, v, f) => {
-    const { lv, d } = m2WindOf(v);
-    shadow(g, 4, 38, 8); R(g, OUT, 6, 9, 3, 30); R(g, '#8a7448', 7, 10, 1, 28); R(g, '#c8b070', 7, 10, 1, 4); R(g, wood[0], 5, 37, 5, 2);
-    const cl = (x, y, c) => { R(g, c, x, y, 1, 1); };
-    let cells = [];
-    if (!lv) for (let y = 11; y < 21; y++) cells.push([8, y], [9, y], [10, y - (y > 18 ? 1 : 0)]);   // 沒風：垂著
-    else if (d[1] === 0) { const w = 3 + lv * 2, dir = d[0]; for (let i = 0; i < w; i++) for (let j = 0; j < 6; j++) cells.push([dir > 0 ? 9 + i : 5 - i, 11 + j + (f && i > w / 2 ? 1 : 0) + (lv < 2 && i > 3 ? 1 : 0)]); }
-    else if (d[1] < 0) { const h = 3 + lv * 2; for (let i = 0; i < h; i++) for (let j = 0; j < 4; j++) cells.push([9 + j + (f && i < h / 2 ? 1 : 0), 10 - i]); }
-    else { const h = 6 + lv * 2; for (let i = 0; i < h; i++) for (let j = 0; j < 4; j++) cells.push([9 + j + (f && i > h / 2 ? 1 : 0), 11 + i]); }
-    for (const [x, y] of cells) R(g, OUT, x - 1, y - 1, 3, 3);
-    const xs = cells.map(c => c[0]), ys = cells.map(c => c[1]), mx = (Math.min(...xs) + Math.max(...xs)) >> 1, my = (Math.min(...ys) + Math.max(...ys)) >> 1;
-    for (const [x, y] of cells) cl(x, y, y === Math.min(...ys) ? red[3] : red[2]);
-    R(g, '#e8c870', mx - 1, my - 1, 2, 2); R(g, '#f6e8c0', mx - 1, my - 1, 1, 1);
-  });
+  defObj(O.M2_FLAG, 16, 40, 13, 4, CCD.M2_FLAG);
   // 名次牌：兩根柱撐一塊板。0 射柳：板上一排排白籌、頂上紅圈；1 賽廚：紅紙出題，畫著一碗冒煙的菜
   defObj(O.M2_BOARD, 16, 28, 2, 1, (g, v) => {
     shadow(g, 1, 26, 14);

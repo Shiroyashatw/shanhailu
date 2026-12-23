@@ -156,12 +156,7 @@ function buildZhendongSprites() {
     R(g, '#c8c0b0', 8, 6, 1, 6); R(g, OUT, 6, 10, 5, 4); R(g, '#6a5038', 7, 11, 3, 2);
   });
   // 石欄：0 橫、1 直、2 轉角
-  defObj(O.ZD_RAIL, 16, 16, 3, 1, (g, v) => {
-    const post = (x, y) => { R(g, OUT, x, y, 4, 8); R(g, '#9aa49e', x + 1, y + 1, 2, 6); R(g, '#c4ccc6', x + 1, y + 1, 2, 1); };
-    if (v === 0) { R(g, OUT, 0, 7, 16, 4); R(g, '#9aa49e', 0, 8, 16, 2); R(g, '#c4ccc6', 0, 8, 16, 1); post(6, 5); }
-    else if (v === 1) { R(g, OUT, 6, 0, 4, 16); R(g, '#9aa49e', 7, 0, 2, 16); R(g, '#c4ccc6', 7, 0, 1, 16); post(6, 6); }
-    else post(6, 5);
-  });
+  defObj(O.ZD_RAIL, 16, 16, 3, 1, DDD.ZD_RAIL);
   // 白布幡：竹竿上的長白布，兩格交替飄
   defObj(O.ZD_CLOTH, 16, 36, 1, 2, (g, v, f) => {
     sh(g, 2, 34, 6); R(g, OUT, 2, 1, 2, 34); R(g, '#a8a060', 2, 2, 1, 32);

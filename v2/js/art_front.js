@@ -83,25 +83,11 @@ function buildFrontSprites() {
     for (const [x, y] of pts) { R(g, c, x, y, 2, 2); R(g, shade(c, 1.25), x, y, 1, 1); }
   };
   // 拒馬：三根木頭交叉，頭削尖；v1 歪一點
-  defObj(O.FR_CHEVAL, 16, 20, 2, 1, (g, v) => {
-    shadow(g, 0, 18, 16);
-    log2(g, 1, 18, 13 + v, 3, wood[2]); log2(g, 14, 18, 2, 4 - v, wood[1]); log2(g, 0, 11, 15, 11, wood[2]);
-    for (const [x, y] of [[13 + v, 3], [2, 4 - v], [0, 11], [15, 11]]) R(g, '#c8b48a', x, y, 1, 1);   // 削白的尖頭
-    R(g, '#3a2a1a', 6, 10, 4, 3);   // 綁繩
-  });
+  defObj(O.FR_CHEVAL, 16, 20, 2, 1, DDD.FR_CHEVAL);
   // 尖木樁：三根斜插的樁，尖頭朝北，掛布條
-  defObj(O.FR_STAKE, 16, 22, 2, 1, (g, v) => {
-    shadow(g, 0, 20, 16);
-    for (let i = 0; i < 3; i++) { const x = 2 + i * 5, top = 3 + ((i + v) % 2) * 3; log2(g, x, 20, x + 2, top, wood[1 + (i % 2)]); R(g, '#c8b48a', x + 2, top, 1, 1); }
-    R(g, '#3a3030', 8 + v, 9, 2, 4); R(g, '#5a2a24', 8 + v, 12, 1, 2);
-  });
+  defObj(O.FR_STAKE, 16, 22, 2, 1, DDD.FR_STAKE);
   // 營柵：一排直立的圓木，頂削尖；v1 門柱（高一點、綁了一道布）
-  defObj(O.FR_PALI, 16, 30, 2, 1, (g, v) => {
-    shadow(g, 0, 28, 16);
-    for (let i = 0; i < 4; i++) { const x = i * 4, top = 4 + ((i * 3) % 4) - (v ? 3 : 0); R(g, OUT, x, top, 4, 29 - top); R(g, wood[1], x + 1, top + 1, 2, 27 - top); R(g, wood[3], x + 1, top + 1, 1, 27 - top); R(g, '#2a1e14', x + 1, top - 1, 2, 2); }
-    R(g, OUT, 0, 16, 16, 2); R(g, wood[0], 0, 16, 16, 1);
-    if (v) { R(g, '#b83a2a', 2, 8, 12, 3); R(g, '#8a2a22', 2, 10, 12, 1); }
-  });
+  defObj(O.FR_PALI, 16, 30, 2, 1, DDD.FR_PALI);
   // 帳壁：帳頂捲起來綁在帳緣（不畫頂，裡頭看得見），外側是斜下去貼地的帆布裙、拉到地上的繩與地樁——看得出是帳篷，不是矮牆。
   // 先照「外側朝上」畫，再轉到四個方向：0 北、1 西、3 南、4 東（外側朝哪）；2、5、6、7 西北、東北、西南、東南的角杆
   const can = ['#5a5440', '#746c52', '#8e8666', '#aaa27e', '#c8c09a'], rope = '#a89a6e', peg = '#3e2c1e';
@@ -145,10 +131,7 @@ function buildFrontSprites() {
     if (v === 2) { R(g, '#e8e4d8', 2, 16, 2, 1); R(g, '#e8e4d8', 12, 15, 2, 1); R(g, '#b83a2a', 11, 9, 2, 3); }   // 紙錢、繫在牌上的一截紅布
   });
   // 草蓆（走得過去）
-  defObj(O.FR_MAT, 16, 16, 2, 1, (g, v) => {
-    R(g, OUT, 2, 3, 12, 11); R(g, '#a8925e', 3, 4, 10, 9); for (let y = 5; y < 13; y += 2) R(g, '#8a7648', 3, y, 10, 1);
-    if (v) { R(g, '#5a5a52', 3, 4, 10, 4); R(g, '#6a6a62', 3, 4, 10, 1); }   // 蓋著一條灰毯
-  });
+  defObj(O.FR_MAT, 16, 16, 2, 1, DDD.FR_MAT);
   // 飯碗：糙米、鹹菜
   defObj(O.FR_BOWL, 16, 16, 1, 1, (g) => {
     R(g, 'rgba(20,16,30,.25)', 4, 13, 9, 2);
@@ -159,11 +142,7 @@ function buildFrontSprites() {
   // 破曉軍旗：紅底、白「曉」的一角；兩格動畫
   defObj(O.FR_FLAG, 16, 42, 1, 4, CCD.FR_FLAG);
   // 殘骸：泡在泥裡的骨頭、斷槍
-  defObj(O.FR_BONES, 16, 16, 2, 1, (g, v) => {
-    R(g, 'rgba(40,30,30,.3)', 1, 9, 14, 5);
-    R(g, OUT, 2, 8, 9, 3); R(g, '#d8d0b8', 3, 9, 7, 1); R(g, OUT, 9 - v * 6, 5, 5, 5); R(g, '#e0d8c0', 10 - v * 6, 6, 3, 3); R(g, '#2a2228', 10 - v * 6, 7, 1, 1);
-    log2(g, 4 + v * 4, 14, 14, 3 + v * 3, wood[1]); R(g, '#8a8c96', 14, 2 + v * 3, 1, 2);
-  });
+  defObj(O.FR_BONES, 16, 16, 2, 1, DDD.FR_BONES);
 }
 { const BR0 = buildRoadSprites; buildRoadSprites = function () { BR0(); buildFrontSprites(); }; }
 

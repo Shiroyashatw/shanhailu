@@ -127,17 +127,7 @@ function buildXibeiSprites() {
     R(g, '#a83a2a', 10, 7, 4, 2); R(g, '#a83a2a', 9, 6, 2, 1); R(g, '#a83a2a', 13, 5, 3, 2);   // 紅的翅膀與虎頭
   });
   // 塌掉的營柵：v0 還立著幾根尖木樁、v1 歪了、v2 倒在地上
-  defObj(O.XB_PALISADE, 16, 28, 3, 1, (g, v) => {
-    shadow(g, 0, 26, 16);
-    if (v === 2) { for (let i = 0; i < 3; i++) { const y = 18 + i * 3; R(g, OUT, 0, y, 16, 3); R(g, wood[i % 2 ? 1 : 2], 1, y + 1, 13, 1); R(g, '#8a7a5a', 14, y + 1, 2, 1); } return; }
-    for (let i = 0; i < 4; i++) {
-      if (h2(i, v, 677) < .3) continue;
-      const x = 1 + i * 4, top = 4 + (h2(i, v, 678) * 8 | 0), lean = v ? 3 : 0;
-      for (let y = top; y < 27; y++) { const dx = Math.round((27 - y) / 23 * lean); R(g, OUT, x + dx - 1, y, 4, 1); R(g, wood[1], x + dx, y, 2, 1); R(g, wood[3], x + dx, y, 1, 1); }
-      R(g, '#3a2a1a', x + Math.round((27 - top) / 23 * lean), top - 1, 2, 2);   // 削尖的頂
-    }
-    R(g, OUT, 0, 14, 16, 2); R(g, wood[0], 0, 14, 16, 1);   // 綁樁的橫木
-  });
+  defObj(O.XB_PALISADE, 16, 28, 3, 1, DDD.XB_PALISADE);
   // 鏽兵器架：木架上三把鏽成一個顏色的長槍、一把腰刀
   defObj(O.XB_RACK, 16, 28, 1, 1, (g) => {
     shadow(g, 1, 26, 14);
@@ -174,9 +164,7 @@ function buildXibeiSprites() {
   // 封死的關門：三格一組（v0 左、v1 中、v2 右）；門洞裡兩扇大門，橫釘著木板與鐵條
   defObj(O.XB_GATE, 16, 40, 3, 1, CCD.XB_GATE);
   // 枯苗：一叢枯黃的粟苗（走得過去）
-  defObj(O.XB_DRYCROP, 16, 12, 3, 1, (g, v) => {
-    for (let i = 0; i < 4 + v; i++) { const x = 2 + (h2(i, v, 680) * 12 | 0), hgt = 4 + (h2(i, v, 681) * 6 | 0); R(g, '#8a7a4a', x, 11 - hgt, 1, hgt); R(g, '#b8a060', x + 1, 11 - hgt, 1, 2); if (hgt > 7) R(g, '#a08a50', x - 1, 12 - hgt, 1, 1); }
-  });
+  defObj(O.XB_DRYCROP, 16, 12, 3, 1, DDD.XB_DRYCROP);
   // 農具：鋤頭、耙子靠在牆邊，一只竹籃
   defObj(O.XB_TOOLS, 16, 26, 1, 1, DDD.XB_TOOLS);
   // 軍旗：v0 白虎（白底黑紋）、v1 玄武（黑底青邊）；兩格動畫

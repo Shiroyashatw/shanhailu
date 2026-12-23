@@ -137,11 +137,7 @@ function buildHanyuanSprites() {
   });
   OBJSPR[O.HYN_MOUTH].ox = 0; OBJSPR[O.HYN_MOUTH].oy = -24;
   // 山岩：黑青的大石，頂上壓雪
-  defObj(O.HYN_CLIFF, 16, 26, 3, 1, (g, v) => {
-    const top = [6, 3, 9][v]; rock(g, 0, top, 16, 26 - top, 3992 + v); R(g, OUT, 0, top - 1, 16, 1);
-    for (let x = 0; x < 16; x++) { const h = 2 + Math.round(Math.sin(x * .7 + v) * 1.2); R(g, '#e6eef4', x, top - 1, 1, h); R(g, '#ffffff', x, top - 1, 1, 1); }
-    if (v === 1) R(g, '#dbe6ee', 4, 14, 6, 1);
-  });
+  defObj(O.HYN_CLIFF, 16, 26, 3, 1, DDD.HYN_CLIFF);
   // 寒淵祭壇：冰磚砌的方壇，壇上一隻石碗盛著凍住的魚
   defObj(O.HYN_ALTAR, 32, 24, 1, 4, CCD.HYN_ALTAR);
   OBJSPR[O.HYN_ALTAR].ox = 0;
@@ -152,12 +148,7 @@ function buildHanyuanSprites() {
     sh(g, 1, 15, 14); blob(g, 8, 11, 7, 5.6, 3994, [OUT, '#8cc4dc', '#bfe2f0', '#e6f4fa']); R(g, '#6aa0bc', 5, 9, 2, 1); R(g, '#6aa0bc', 9, 9, 2, 1); R(g, '#ffffff', 4, 7, 5, 1);
   });
   // 子神裂口：冰面上一道黑口，邊上釘著三根封樁、拉著草繩
-  defObj(O.HYN_RIFT, 48, 24, 1, 2, (g, v, f) => {
-    for (let x = 2; x < 46; x++) { const w = Math.round(5 - Math.abs(x - 24) * .18 + Math.sin(x * .9) * 1.2); if (w <= 0) continue; R(g, '#cfe4ee', x, 12 - w - 1, 1, w * 2 + 2); R(g, '#000000', x, 12 - w, 1, w * 2); if (x % 7 === 3) R(g, '#1a2a3a', x, 12 - w, 1, 2); }
-    for (const x of [6, 24, 42]) { R(g, OUT, x, 1, 3, 16); R(g, '#6a5440', x + 1, 2, 1, 14); R(g, '#e8e0cc', x, 1, 3, 1); }
-    for (let x = 7; x < 43; x++) R(g, '#c8a860', x, 4 + Math.round(Math.abs(Math.sin((x - 7) / 18 * Math.PI)) * 3), 1, 1);
-    if (f) R(g, 'rgba(120,150,180,.35)', 22, 9, 4, 4);
-  });
+  defObj(O.HYN_RIFT, 48, 24, 1, 4, CCD.HYN_RIFT);
   OBJSPR[O.HYN_RIFT].ox = 0;
   // 冰下獵的冰洞：鑿開的圓洞，旁邊插一根骨樁、拴著繩；v1 有人用過（線下著）
   defObj(O.HYN_HOLE, 16, 20, 2, 2, (g, v, f) => {
@@ -167,10 +158,7 @@ function buildHanyuanSprites() {
     if (v) R(g, '#c8c0b0', 8, 8, 1, 6);
   });
   // 雪窩：雪堆裡挖出的一個洞口，背風
-  defObj(O.HYN_DEN, 32, 20, 1, 1, (g) => {
-    blob(g, 16, 12, 15, 8, 3997, ['#9fb2c4', '#dde7ef', '#cfdbe6', '#f4f8fb']); blob(g, 16, 14, 5, 3.6, 3998, ['#24303c', '#1a2430', '#2e3a48', '#3a4858']);
-    R(g, '#ffffff', 6, 5, 12, 1);
-  });
+  defObj(O.HYN_DEN, 32, 20, 1, 1, CCD.HYN_DEN);
   OBJSPR[O.HYN_DEN].ox = 0;
   // 供冰台：冰上一圈小石，v1 擺著一碗供品
   defObj(O.HYN_OFFER, 16, 16, 2, 1, DDD.HYN_OFFER);
@@ -200,19 +188,11 @@ function buildHanyuanSprites() {
     R(g, '#eef3f6', 6, 7, 4, 1);
   });
   // 扣下的鯨脂橇：雪橇上綁著三個木桶，桶上烙著銜尾魚
-  defObj(O.HYN_SLED, 32, 22, 1, 1, (g) => {
-    R(g, 'rgba(30,40,60,.22)', 1, 19, 30, 3);
-    for (let x = 2; x < 30; x++) R(g, '#e8e0cc', x, 18 - (x < 5 ? 5 - x : 0), 1, 1); R(g, OUT, 2, 15, 26, 3); R(g, '#6a5440', 3, 15, 24, 2);
-    for (const x of [4, 12, 20]) { R(g, OUT, x, 5, 8, 11); R(g, '#8a6a48', x + 1, 6, 6, 9); R(g, '#4a3a2a', x + 1, 8, 6, 1); R(g, '#4a3a2a', x + 1, 12, 6, 1); R(g, '#2e6a9a', x + 3, 9, 2, 2); }
-    R(g, '#eef3f6', 4, 4, 24, 1);
-  });
+  defObj(O.HYN_SLED, 32, 22, 1, 1, CCD.HYN_SLED);
   OBJSPR[O.HYN_SLED].ox = 0;
   /* ---- 冰窟裡 ---- */
   // 洞口（裡面看）：一道冰縫，外頭是雪光
-  defObj(O.HYN_CEXIT, 32, 26, 1, 1, (g) => {
-    R(g, OUT, 3, 2, 26, 24); for (let y = 3; y < 26; y++) { const w = Math.round(11 - Math.abs(y - 16) * .35); R(g, y < 8 ? '#ffffff' : '#dce8f0', 16 - w, y, w * 2, 1); }
-    R(g, '#a8c8d8', 5, 20, 22, 6); R(g, '#8ac4dc', 13, 23, 6, 2);
-  });
+  defObj(O.HYN_CEXIT, 32, 26, 1, 1, CCD.HYN_CEXIT);
   OBJSPR[O.HYN_CEXIT].ox = 0;
   // 冰柱：一根到頂的透明冰柱，裡頭氣泡
   defObj(O.HYN_PILLAR, 16, 40, 2, 1, CCD.HYN_PILLAR);
@@ -224,11 +204,7 @@ function buildHanyuanSprites() {
   // 冰室的存糧：冰架上碼著凍魚與肉塊
   defObj(O.HYN_STORE, 16, 26, 2, 1, DDD.HYN_STORE);
   // 骨器台：一塊鯨骨案，上頭擺著骨矛頭、刮刀、半張皮
-  defObj(O.HYN_BENCH, 32, 22, 1, 1, (g) => {
-    sh(g, 1, 19, 30); R(g, OUT, 1, 8, 30, 10); R(g, '#e8e0cc', 2, 9, 28, 8); R(g, '#c8bca4', 2, 15, 28, 2);
-    for (const x of [4, 26]) { R(g, OUT, x, 17, 3, 4); R(g, '#c8bca4', x + 1, 17, 1, 3); }
-    R(g, '#f6f2e8', 5, 7, 8, 2); R(g, '#3a4450', 12, 7, 2, 2); R(g, '#5a5448', 17, 6, 9, 5); R(g, '#6a6458', 18, 7, 3, 2); R(g, '#9aa2ac', 27, 5, 1, 4);
-  });
+  defObj(O.HYN_BENCH, 32, 22, 1, 1, CCD.HYN_BENCH);
   OBJSPR[O.HYN_BENCH].ox = 0;
   // 冰階：往下（黑）、往上（亮）
   defObj(O.HYN_STAIR, 16, 16, 1, 1, (g) => { for (let i = 0; i < 5; i++) { R(g, ['#8ac4dc', '#5a9cbc', '#3a7a9c', '#1a4a6a', '#0a1c2c'][i], 1 + i, 2 + i * 3, 14 - i * 2, 3); R(g, 'rgba(255,255,255,.4)', 1 + i, 2 + i * 3, 14 - i * 2, 1); } });

@@ -77,13 +77,7 @@ function buildHwxSprites() {
   // 機括：地上的方板，0 沒壓、1 壓下（亮青）
   defObj(O.HWX_PLATE, 16, 16, 2, 1, (g, v) => { R(g, OUT, 2, 2, 12, 12); R(g, v ? HWX_PAT[1] : HWX_CU[1], 3, 3, 10, 10); R(g, v ? HWX_PAT[2] : HWX_CU[2], 3, 3, 10, 1); R(g, v ? '#e8fff8' : HWX_CU[0], 6, 6, 4, 4); });
   // 刻字的地磚：四種刻紋（齒、鳥、魚、弓）；第五種是踩對了亮起來
-  const GLY = [['.oo.oo.', 'oCCCCCo', '.CoooC.', 'oCo.oCo', '.CoooC.', 'oCCCCCo', '.oo.oo.'], ['..oo...', '.oCCo..', 'oCCCCoo', '.oCCCCC', '..oCCo.', '..o..o.', '.......'],
-    ['.......', '.oo..o.', 'oCCooCo', 'CCCCCC.', 'oCCooCo', '.oo..o.', '.......'], ['..oo...', '.o..o..', 'o....oC', 'CCCCCCC', 'o....oC', '.o..o..', '..oo...']];
-  defObj(O.HWX_TILE, 16, 16, 8, 1, (g, v) => {
-    const lit = v >= 4, gl = GLY[v % 4];
-    R(g, '#3a2a1a', 0, 0, 16, 16); R(g, lit ? '#e0c070' : '#7a6448', 1, 1, 14, 14); R(g, lit ? '#fff0c0' : '#8a7458', 1, 1, 14, 1);
-    PX(g, gl, { o: lit ? '#8a5428' : '#5a4430', C: lit ? '#c8402e' : '#2a1e14' }, 4, 4);
-  });
+  defObj(O.HWX_TILE, 16, 16, 8, 1, DDD.HWX_TILE);
   // 守關的銅閘：一排銅柵
   defObj(O.HWX_GATE, 16, 26, 1, 1, (g) => { R(g, OUT, 0, 2, 16, 3); R(g, HWX_CU[3], 0, 3, 16, 1); for (let x = 1; x < 16; x += 4) { R(g, OUT, x, 4, 3, 22); R(g, HWX_CU[2], x + 1, 5, 1, 20); } });
   // 齒輪台：一張台子上嵌著齒輪盤面
@@ -159,10 +153,7 @@ function buildHwxSprites() {
     for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) { const x = 3 + j * 5, y = 7 + i * 9; R(g, OUT, x, y, 5, 7); R(g, '#f8f8f4', x + 1, y + 1, 3, 5); R(g, '#1a1a1a', x + 1, y + 2, 1, 1); R(g, '#1a1a1a', x + 3, y + 2, 1, 1); R(g, '#d8d8d0', x + 2, y + 4, 1, 1); }
   });
   // 機關鬥台（寬兩格）：一圈銅欄的方台
-  defObj(O.HWX_ARENA, 32, 22, 1, 2, (g, v, f) => {
-    sh(g, 0, 20, 32); R(g, OUT, 0, 4, 32, 16); R(g, '#8a5428', 1, 5, 30, 14); R(g, '#a86a38', 1, 5, 30, 2); for (let x = 2; x < 30; x += 4) R(g, HWX_CU[3], x, 3, 1, 3);
-    R(g, OUT, 6, 9 + f, 6, 6); R(g, HWX_CU[2], 7, 10 + f, 4, 4); R(g, OUT, 20, 10 - f, 6, 6); R(g, HWX_PAT[1], 21, 11 - f, 4, 4); R(g, '#fff4c0', 14 + f * 2, 11, 2, 1);
-  });
+  defObj(O.HWX_ARENA, 32, 22, 1, 4, CCD.HWX_ARENA);
   OBJSPR[O.HWX_ARENA].ox = 0;
   defObj(O.HWX_BARRI, 16, 22, 1, 1, (g) => { sh(g, 0, 20, 16); R(g, OUT, 0, 11, 7, 9); R(g, '#6e4a33', 1, 12, 5, 7); R(g, OUT, 8, 9, 8, 11); R(g, '#8a6145', 9, 10, 6, 9); R(g, OUT, 0, 6, 16, 3); R(g, '#a87a54', 1, 7, 14, 1); R(g, '#e8dcc0', 6, 7, 3, 1); });
   // 那筆貨：油布蓋著的一大口箱，一邊貼水紋、一邊貼金星

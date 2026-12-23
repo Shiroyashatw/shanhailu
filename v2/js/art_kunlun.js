@@ -91,13 +91,7 @@ function buildKunlunSprites() {
   defObj(O.KL_TOWER, 24, 46, 1, 4, CCD.KL_TOWER);
   OBJSPR[O.KL_TOWER].ox = -4;
   // 石壘：一塊塊灰石壘起來，朝西那面燻黑
-  defObj(O.KL_RAMPART, 16, 22, 3, 1, (g, v) => {
-    shadow(g, 0, 20, 16); R(g, OUT, 0, 5, 16, 16);
-    const rows = [[6, 4], [10, 4], [14, 4], [18, 3]];
-    rows.forEach(([y, h], j) => { let x = (j + v) % 2 ? -3 : 0; while (x < 16) { const w = 5 + ((h2(x, j, 2190 + v) * 4) | 0), c = ['#6a6660', '#7a766e', '#5e5a54'][(x + j + v + 9) % 3];
-      R(g, c, Math.max(0, x) + 1, y, Math.min(w - 1, 15 - Math.max(0, x)), h - 1); R(g, shade(c, 1.2), Math.max(0, x) + 1, y, Math.min(w - 1, 15 - Math.max(0, x)), 1); x += w; } });
-    R(g, 'rgba(40,12,10,.35)', 0, 5, 3, 16);
-  });
+  defObj(O.KL_RAMPART, 16, 22, 3, 1, DDD.KL_RAMPART);
   // 丘口石柱：方柱、柱頭一塊石帽，柱身刻的字蝕得只剩一個「崑」；柱間一條麻繩掛紅布
   defObj(O.KL_GATE, 16, 46, 2, 4, CCD.KL_GATE);
   // 裂紋木杖：插在地上，刻滿裂紋，頂上一撮紅布
@@ -151,13 +145,7 @@ function buildKunlunSprites() {
     R(g, OUT, 5, 3, 10, 10); R(g, '#5a5a4a', 6, 4, 8, 8); R(g, '#6e6e5a', 6, 4, 8, 2); R(g, '#4a4a3a', 6, 9, 8, 1); R(g, '#7a3a2e', 6, 6, 8, 1);
   });
   // 望台石：兩格寬的一塊平頂大石，邊上插一根量方位的木樁
-  defObj(O.KL_VIEW, 32, 22, 1, 1, (g) => {
-    R(g, 'rgba(20,10,10,.25)', 1, 19, 30, 3);
-    blob(g, 16, 13, 14.5, 7.5, 2193, ['#4a4440', '#6a625a', '#867c72', '#a29888']);
-    R(g, '#b0a698', 6, 8, 18, 2); R(g, '#8a8076', 6, 10, 18, 1);
-    R(g, OUT, 25, 1, 3, 12); R(g, WD[2], 26, 2, 1, 10); R(g, '#c83a2a', 26, 2, 3, 2);
-    for (const [x, y] of [[9, 9], [14, 8], [19, 9]]) R(g, '#5a524a', x, y, 2, 1);
-  });
+  defObj(O.KL_VIEW, 32, 22, 1, 4, CCD.KL_VIEW);
   OBJSPR[O.KL_VIEW].ox = 0;
   // 名冊箱：一只木箱，塞滿捲起來的名冊
   defObj(O.KL_ROLLS, 16, 20, 1, 1, DDD.KL_ROLLS);

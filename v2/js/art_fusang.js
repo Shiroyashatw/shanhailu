@@ -170,41 +170,11 @@ function buildFusangSprites() {
     for (const x of [2, 13]) strip(g, x, 7, FSG_FIVE[x % 3], 8);
   });
   // 掛布條的樹：一棵小樹，枝上布條垂下來
-  defObj(O.FSG_RIBTREE, 16, 34, 3, 2, (g, v, f) => {
-    shadow(g, 2, 32, 12);
-    R(g, OUT, 6, 18, 4, 15); R(g, WOOD[1], 7, 18, 2, 14); R(g, WOOD[2], 7, 18, 1, 14);
-    if (SEASON === 3) bareCrown(g, v); else blob(g, 8, 10, 7.5, 9, 3440 + v, LEAF, 1);
-    for (let i = 0; i < 4 + v; i++) { const x = 2 + ((i * 5 + v * 3) % 12), y = 10 + ((i * 7) % 8); strip(g, x + (f && i % 2 ? 1 : 0), y, FSG_FIVE[(i + v) % 5], 5 + (i % 3) * 2); }
-  });
+  defObj(O.FSG_RIBTREE, 16, 34, 3, 4, DDD.FSG_RIBTREE);
   // 殿柱：木柱，柱身上刻著或貼著一位神（八種：狐、龍、日、山面、魚、牌字、符紙、鳥），每根都不一樣
-  defObj(O.FSG_POLE, 16, 34, 8, 1, (g, v) => {
-    shadow(g, 2, 32, 12);
-    R(g, OUT, 2, 28, 12, 5); R(g, STONE[1], 3, 29, 10, 3); R(g, STONE[2], 3, 29, 10, 1);
-    R(g, OUT, 4, 0, 8, 29); R(g, WOOD[1], 5, 0, 6, 29); R(g, WOOD[2], 5, 0, 2, 29); R(g, WOOD[0], 10, 0, 1, 29);
-    const y = 9;
-    if (v === 0) { R(g, '#e07a2a', 5, y, 6, 5); R(g, OUT, 5, y - 2, 1, 2); R(g, OUT, 10, y - 2, 1, 2); R(g, '#fff', 6, y + 2, 1, 1); R(g, '#fff', 9, y + 2, 1, 1); }   // 狐
-    if (v === 1) { for (let i = 0; i < 12; i++) R(g, '#2e7a78', 5 + (i % 2 ? 4 : 1), y - 3 + i, 2, 1); R(g, '#e0b040', 6, y - 4, 3, 2); }   // 龍
-    if (v === 2) { R(g, '#e8a030', 5, y, 6, 6); R(g, '#f4d060', 6, y + 1, 4, 4); for (const [a, b] of [[4, y + 2], [11, y + 2], [7, y - 2], [7, y + 7]]) R(g, '#e8a030', a, b, 2, 1); }   // 日
-    if (v === 3) { R(g, '#5a6a5a', 5, y, 6, 7); R(g, '#7a8a7a', 5, y, 2, 7); R(g, OUT, 6, y + 2, 1, 1); R(g, OUT, 9, y + 2, 1, 1); R(g, OUT, 7, y + 5, 2, 1); }   // 山面
-    if (v === 4) { R(g, '#5a8ab8', 5, y + 1, 5, 3); R(g, '#5a8ab8', 10, y, 1, 5); R(g, OUT, 6, y + 2, 1, 1); }   // 魚
-    if (v === 5) { R(g, '#e8d8a8', 5, y - 3, 6, 12); for (let i = 0; i < 4; i++) R(g, '#2a2233', 7, y - 2 + i * 3, 2, 2); }   // 牌字
-    if (v === 6) { R(g, '#e8c050', 5, y - 2, 6, 11); R(g, '#c8402a', 6, y - 1, 4, 1); for (let i = 0; i < 3; i++) R(g, '#c8402a', 7, y + 1 + i * 3, 2, 2); }   // 符紙
-    if (v === 7) { R(g, '#c8402a', 6, y, 4, 4); R(g, '#c8402a', 4, y + 1, 2, 2); R(g, '#c8402a', 10, y + 1, 2, 2); R(g, '#e0b040', 10, y, 1, 1); }   // 鳥
-    strip(g, 3, 1, FSG_FIVE[v % 5], 5); strip(g, 12, 2, FSG_FIVE[(v + 2) % 5], 4);
-  });
+  defObj(O.FSG_POLE, 16, 34, 8, 1, DDD.FSG_POLE);
   // 各地的神像：一塊木台上的一尊（八種：灰石、木雕、紅陶、鍍金、藍臉面具、一疊小牌、包紅布的石頭、木鳥）
-  defObj(O.FSG_IDOLS, 16, 26, 8, 1, (g, v) => {
-    shadow(g, 0, 24, 16); R(g, OUT, 0, 18, 16, 7); R(g, WOOD[1], 1, 19, 14, 5); R(g, WOOD[2], 1, 19, 14, 1);
-    const fig = (c1, c2, face) => { R(g, OUT, 3, 5, 10, 14); R(g, c1, 4, 6, 8, 12); R(g, c2, 4, 6, 3, 12); R(g, OUT, 5, 1, 6, 6); R(g, face, 6, 2, 4, 4); R(g, OUT, 7, 3, 1, 1); R(g, OUT, 9, 3, 1, 1); };
-    if (v === 0) fig('#7a7c74', '#9a9c92', '#a8aaa0');
-    if (v === 1) fig('#6a4a30', '#86603e', '#a07a52');
-    if (v === 2) fig('#a8482a', '#c8603a', '#d8885a');
-    if (v === 3) { fig('#b8862a', '#e8c050', '#f4d870'); R(g, '#fff6c8', 5, 7, 1, 4); }
-    if (v === 4) { fig('#3a4a6a', '#4a5a8a', '#3a7ab8'); R(g, '#e8e0c8', 6, 4, 4, 1); R(g, '#c8402a', 7, 5, 2, 1); }
-    if (v === 5) for (let i = 0; i < 4; i++) { const x = 2 + i * 3, h = 10 + (i % 2) * 3; R(g, OUT, x, 18 - h, 3, h); R(g, ['#c8a868', '#e8d8a8', '#8a3a2a', '#d8c088'][i], x, 19 - h, 2, h - 1); R(g, '#3a2a1a', x + 1, 21 - h, 1, 3); }
-    if (v === 6) { R(g, OUT, 2, 8, 12, 11); R(g, STONE[1], 3, 9, 10, 9); R(g, '#b8402a', 3, 12, 10, 4); R(g, '#e0b040', 7, 12, 2, 4); }
-    if (v === 7) { R(g, OUT, 4, 6, 9, 9); R(g, WOOD[2], 5, 7, 7, 7); R(g, WOOD[3], 5, 7, 3, 3); R(g, '#e0a030', 12, 9, 3, 2); R(g, OUT, 7, 9, 1, 1); R(g, WOOD[1], 6, 15, 1, 4); R(g, WOOD[1], 10, 15, 1, 4); }
-  });
+  defObj(O.FSG_IDOLS, 16, 26, 8, 1, DDD.FSG_IDOLS);
   // 無名神位：當中一座空的石座，座上立一塊沒寫字的白木牌；前面一張空蒲團
   defObj(O.FSG_NAMELESS, 16, 32, 1, 1, (g) => {
     shadow(g, 0, 30, 16);
@@ -235,12 +205,7 @@ function buildFusangSprites() {
   defObj(O.FSG_HUT, 32, 28, 3, 1, CCD.FSG_HUT);
   OBJSPR[O.FSG_HUT].ox = 0;
   // 晾衣繩：兩根竹竿一條繩，掛著破衣裳
-  defObj(O.FSG_RAGS, 16, 24, 2, 2, (g, v, f) => {
-    for (const x of [0, 15]) { R(g, OUT, x, 2, 1, 21); R(g, '#9aba6a', x, 3, 1, 19); }
-    R(g, '#e8e0c8', 1, 4, 14, 1);
-    const cl = [['#6a5a8a', 2, 5, 4, 7], ['#8a6a3a', 7, 5, 3, 9], ['#a8482a', 11, 5, 3, 6]];
-    for (const [c, x, y, w, h] of cl) { const s = f ? 1 : 0; R(g, OUT, x - 1 + s, y, w + 2, h + 1); R(g, v ? shade(c, .9) : c, x + s, y, w, h); R(g, shade(c, .7), x + s, y + h - 2, w, 1); }
-  });
+  defObj(O.FSG_RAGS, 16, 24, 2, 4, DDD.FSG_RAGS);
   // 救苦隊的帳篷（兩格寬）：白布帳，簷邊縫五色布條，門簾上縫著萬神教的徽記
   defObj(O.FSG_TENT, 32, 28, 1, 4, CCD.FSG_TENT);
   OBJSPR[O.FSG_TENT].ox = 0;
@@ -251,10 +216,7 @@ function buildFusangSprites() {
   defObj(O.FSG_BELLT, 32, 52, 1, 4, CCD.FSG_BELLT);
   OBJSPR[O.FSG_BELLT].ox = 0;
   // 抄經桌：矮桌、硯台、筆、一張寫到一半的桑皮紙
-  defObj(O.FSG_DESK, 16, 16, 1, 1, (g) => {
-    shadow(g, 0, 14, 16); R(g, OUT, 0, 4, 16, 8); R(g, WOOD[1], 1, 5, 14, 6); R(g, WOOD[2], 1, 5, 14, 1); for (const x of [1, 13]) R(g, OUT, x, 12, 2, 3);
-    R(g, '#f0e8d0', 3, 3, 7, 6); for (let y = 4; y < 8; y++) R(g, '#3a2a1a', 4 + ((y * 3) % 4), y, 2, 1); R(g, '#2a2a2a', 11, 4, 3, 3); R(g, '#5a3a2a', 11, 1, 1, 5);
-  });
+  defObj(O.FSG_DESK, 16, 16, 1, 1, DDD.FSG_DESK);
   defObj(O.FSG_PAPERRACK, 16, 26, 1, 1, (g) => {
     shadow(g, 0, 24, 16); for (const x of [0, 14]) { R(g, OUT, x, 1, 2, 24); R(g, '#9aba6a', x, 2, 1, 22); }
     for (const y of [3, 13]) { R(g, OUT, 0, y, 16, 1); for (let i = 0; i < 3; i++) { R(g, '#e8e0c8', 2 + i * 4, y + 1, 3, 8); R(g, '#d8ccaa', 2 + i * 4, y + 6, 3, 1); } }
@@ -267,17 +229,9 @@ function buildFusangSprites() {
   // 五色布條旗：竹竿上一面徽記旗，底下五條布在風裡飄
   defObj(O.FSG_FLAG, 16, 40, 1, 4, CCD.FSG_FLAG);
   // 桑樹：剪矮的桑，枝頭一蓬寬葉（冬天光枝）
-  defObj(O.FSG_MULB, 16, 24, 2, 1, (g, v) => {
-    shadow(g, 3, 22, 10); R(g, OUT, 6, 12, 4, 11); R(g, WOOD[1], 7, 12, 2, 10); R(g, WOOD[2], 7, 12, 1, 10);
-    if (SEASON === 3) { for (const [a, b] of [[3, 3], [12, 2], [8, 1], [2, 8], [14, 8]]) { const n = 8; for (let i = 0; i <= n; i++) R(g, '#5a4434', Math.round(8 + (a - 8) * i / n), Math.round(12 + (b - 12) * i / n), 1, 1); } return; }
-    blob(g, 8, 8, 7, 6.5, 3460 + v, LEAF, 1);
-    if (SEASON === 1 && v) for (const [a, b] of [[4, 9], [10, 6], [7, 11]]) { R(g, '#3a1a2a', a, b, 2, 2); R(g, '#6a2a4a', a, b, 1, 1); }   // 夏天的桑葚
-  });
+  defObj(O.FSG_MULB, 16, 24, 2, 1, DDD.FSG_MULB);
   // 蠶架：竹架上幾層扁籮，籮裡白白的蠶與繭
-  defObj(O.FSG_RACK, 16, 28, 1, 1, (g) => {
-    shadow(g, 0, 26, 16); for (const x of [0, 14]) { R(g, OUT, x, 1, 2, 25); R(g, '#9aba6a', x, 2, 1, 23); }
-    for (const y of [4, 12, 20]) { R(g, OUT, 1, y, 14, 4); R(g, '#c8b880', 2, y + 1, 12, 2); for (let i = 0; i < 5; i++) R(g, i % 2 ? '#f4f0e0' : '#e8e0c8', 3 + i * 2, y + 1, 2, 1); R(g, '#5a8a3a', 4, y + 2, 2, 1); R(g, '#5a8a3a', 10, y + 2, 2, 1); }
-  });
+  defObj(O.FSG_RACK, 16, 28, 1, 1, DDD.FSG_RACK);
   // 繅絲鍋：一口熱水鍋，鍋上架一個木輪，絲從鍋裡拉上輪
   defObj(O.FSG_REEL, 16, 26, 1, 4, DDD.FSG_REEL);
   // 桑葉（採集點）：一叢寬葉的嫩桑；採過只剩枝

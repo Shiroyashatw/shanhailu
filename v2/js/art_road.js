@@ -211,11 +211,7 @@ function buildRoadSprites() {
   // 藥攤：草蓆上擺著藥包、藥罐與小秤（寬兩格）
   defObj(O.MEDSTALL, 32, 20, 1, 4, CCD.MEDSTALL);
   // 拒馬：削尖的木樁交叉綁起來
-  defObj(O.CHEVAL, 16, 18, 1, 1, (g) => {
-    shadow(g, 0, 16, 16);
-    for (let i = 0; i < 12; i++) { R(g, OUT, 1 + i, 4 + i, 3, 2); R(g, wood[2], 2 + i, 4 + i, 1, 1); R(g, OUT, 12 - i, 4 + i, 3, 2); R(g, wood[3], 13 - i, 4 + i, 1, 1); }
-    R(g, OUT, 0, 9, 16, 3); R(g, wood[1], 1, 10, 14, 1); R(g, '#d8c8a0', 0, 3, 2, 2); R(g, '#d8c8a0', 14, 3, 2, 2);
-  });
+  defObj(O.CHEVAL, 16, 18, 1, 1, DDD.CHEVAL);
   // 募兵榜：空的木榜，只剩釘痕與撕剩的紙角
   defObj(O.DBOARD, 16, 28, 1, 1, DDD.DBOARD);
   // 橋拱：石橋南面，一格寬兩格的拱（底下是黑水）

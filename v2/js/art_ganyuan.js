@@ -127,32 +127,15 @@ function buildGanyuanSprites() {
   const wood = ['#3e2a1a', '#5e4228', '#7a5a36', '#9a7a4a'], gold = '#d9b45a';
   const PINE = [['#1e3020', '#2a4228', '#3a5a34', '#4e7244'], ['#1e2e22', '#284030', '#36563c', '#4a6e4c'], ['#24321e', '#30462a', '#405e36', '#567644']];
   // 矮松：粗短的幹，樹冠被風壓成一邊倒的幾層
-  defObj(O.GY2_PINE, 22, 26, 3, 1, (g, v) => {
-    shadow(g, 3, 23, 16); R(g, OUT, 9, 14, 4, 11); R(g, '#5a4430', 10, 14, 2, 10); R(g, '#3a2c20', 11, 16, 1, 8);
-    const C = SEASON === 3 ? PINE[v].map(c => shade(c, 1.05)) : PINE[v];
-    blob(g, 12, 15, 9, 4, 3330 + v, C, 1); blob(g, 13, 10, 7.5, 3.5, 3333 + v, C, 1); blob(g, 14, 5.5, 5, 3, 3336 + v, C, 1);
-    if (SEASON === 3) for (const [x, y, w] of [[6, 11, 6], [9, 6, 5], [11, 2, 4]]) { R(g, '#eef2f4', x + v, y, w, 1); R(g, '#d8e0e6', x + v + 1, y + 1, w - 2, 1); }
-  });
+  defObj(O.GY2_PINE, 22, 26, 3, 1, DDD.GY2_PINE);
   // 白樺：細高的白幹，黑眼；樹冠四季換色（秋黃、冬光禿）
-  defObj(O.GY2_BIRCH, 18, 34, 2, 1, (g, v) => {
-    shadow(g, 4, 31, 10); R(g, OUT, 7, 10, 4, 22); R(g, '#ece8dc', 8, 10, 2, 21); for (let y = 12; y < 30; y += 4) R(g, '#3a3430', 8 + ((y >> 2) % 2), y + v, 1 + ((y >> 3) % 2), 1);
-    if (SEASON === 3) { for (const [x, y, dx] of [[9, 12, -1], [9, 9, 1], [9, 6, -1]]) for (let i = 0; i < 5; i++) R(g, '#6a5a4a', x + dx * i, y - (i >> 1), 1, 1); return; }
-    const C = [['#2e5a26', '#3e7430', '#5a9440', '#7ab050'], ['#2e5a26', '#3e7430', '#5a9440', '#7ab050'], ['#8a6a18', '#b8901e', '#d8b030', '#f0d060'], null][SEASON] || ['#2e5a26', '#3e7430', '#5a9440', '#7ab050'];
-    blob(g, 9, 9, 7, 8, 3340 + v, C, 1);
-  });
+  defObj(O.GY2_BIRCH, 18, 34, 2, 1, DDD.GY2_BIRCH);
   // 欄杆：兩根柱、兩道橫木（只有東西向的）
-  defObj(O.GY2_RAIL, 16, 16, 1, 1, (g) => {
-    for (const x of [1, 13]) { R(g, OUT, x, 3, 3, 13); R(g, wood[2], x + 1, 4, 1, 11); }
-    for (const y of [5, 10]) { R(g, OUT, 0, y - 1, 16, 3); R(g, wood[3], 0, y, 16, 1); }
-  });
+  defObj(O.GY2_RAIL, 16, 16, 1, 1, DDD.GY2_RAIL);
   // 落石：兩種
   defObj(O.GY2_FALLEN, 16, 14, 2, 1, (g, v) => { shadow(g, 1, 11, 14); blob(g, 8, 8, v ? 6.5 : 5.5, v ? 4.5 : 5, 3345 + v, ['#7a6e58', '#a89a80', '#c8bca0', '#e0d6bc']); if (!v) blob(g, 12, 10, 3, 2.5, 3347, ['#7a6e58', '#a89a80', '#c8bca0', '#e0d6bc']); });
   // 山壁：一塊一塊往上疊的米白岩，三種
-  defObj(O.GY2_CLIFF, 16, 26, 3, 1, (g, v) => {
-    blob(g, 8, 16, 8.5, 10, 3350 + v, ['#8a7a5a', '#b4a482', '#d2c4a0', '#e8dec4']);
-    for (let i = 0; i < 3; i++) R(g, '#8a7a5a', 2 + (h2(i, v, 3353) * 10 | 0), 10 + i * 5, 5, 1);
-    if (v === 1) { R(g, '#4e7244', 3, 6, 3, 2); R(g, '#3a5a34', 4, 5, 1, 1); }
-  });
+  defObj(O.GY2_CLIFF, 16, 26, 3, 1, DDD.GY2_CLIFF);
   // 九日石柱：高三格的石柱，上下九個日輪，八個被箭穿過
   defObj(O.GY2_PILLAR, 16, 48, 1, 1, CCD.GY2_PILLAR);
   OBJSPR[O.GY2_PILLAR].oy = 16 - 48;
@@ -182,7 +165,7 @@ function buildGanyuanSprites() {
     R(g, '#e8902a', 6, 13, 1, 2); R(g, '#e8902a', 9, 13, 1, 2);
   });
   // 鵝欄：竹片
-  defObj(O.GY2_PEN, 16, 16, 1, 1, (g) => { R(g, 'rgba(40,30,10,.2)', 0, 14, 16, 2); for (let x = 0; x < 16; x += 3) { R(g, OUT, x, 2, 3, 13); R(g, '#c8b870', x + 1, 3, 1, 11); } for (const y of [5, 11]) { R(g, OUT, 0, y - 1, 16, 3); R(g, '#9a8a50', 0, y, 16, 1); } });
+  defObj(O.GY2_PEN, 16, 16, 1, 1, DDD.GY2_PEN);
   // 巨弓：寬三格，供在木架上的一張大弓（弓背金漆）
   defObj(O.GY2_BIGBOW, 48, 34, 1, 1, CCD.GY2_BIGBOW);
   OBJSPR[O.GY2_BIGBOW].ox = -16;

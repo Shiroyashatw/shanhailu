@@ -100,12 +100,7 @@ function buildMiaoqunSprites() {
   const STONE = ['#5a5c56', '#7a7c74', '#9a9c92', '#b8b8ac'], RED = ['#6a2418', '#9a3a2a', '#b8503a', '#d06a4e'], WOOD = ['#4a3424', '#6a4a30', '#86603e', '#a07a52'];
   const DUST = '#a8a090', WEB = 'rgba(230,230,224,.7)';
   // 廟柱：朱漆剝落，底下一塊石礎
-  defObj(O.DS_PILLAR, 16, 30, 3, 1, (g, v) => {
-    shadow(g, 2, 28, 12);
-    R(g, OUT, 2, 24, 12, 6); R(g, STONE[1], 3, 25, 10, 4); R(g, STONE[2], 3, 25, 10, 1); R(g, STONE[0], 3, 28, 10, 1);
-    R(g, OUT, 4, 0, 8, 25); R(g, RED[1], 5, 0, 6, 25); R(g, RED[2], 5, 0, 2, 25); R(g, RED[0], 10, 0, 1, 25);
-    for (let i = 0; i < 7 + v * 3; i++) { const y = 1 + (h2(i, v, 2650) * 22 | 0), x = 5 + (h2(i, v, 2651) * 5 | 0); R(g, '#3a2a20', x, y, 1 + (i % 2), 2); R(g, '#c8b89a', x, y - 1, 1, 1); }
-  });
+  defObj(O.DS_PILLAR, 16, 30, 3, 1, DDD.DS_PILLAR);
   // 破瓦堆：一疊灰瓦，有的碎成片
   defObj(O.DS_TILES, 16, 12, 3, 1, (g, v) => {
     shadow(g, 1, 10, 14);
@@ -145,14 +140,7 @@ function buildMiaoqunSprites() {
     R(g, '#2a2a2a', 6, 5, 2, 2);
   });
   // 竹叢：幾根青竹，節是白的，竿頂一蓬葉
-  defObj(O.DS_BAMBOO, 16, 34, 3, 1, (g, v) => {
-    shadow(g, 1, 32, 14);
-    const stems = [[2, 30], [6, 33], [10, 29], [13, 31]].slice(v === 2 ? 1 : 0);
-    for (const [x, h] of stems) { const y0 = 33 - h; R(g, OUT, x - 1, y0, 3, h); R(g, '#4a8a4a', x, y0, 1, h); for (let y = y0 + 3; y < 32; y += 5 + (x % 2)) { R(g, '#c8d8a8', x, y, 1, 1); R(g, OUT, x - 1, y + 1, 3, 1); } }
-    const leaf = SEASON === 2 ? ['#5a7a3a', '#7a9a4a', '#a8a85a'] : ['#2e6a34', '#3e8a40', '#62a852'];
-    for (let i = 0; i < 26; i++) { const x = (h2(i, v, 2654) * 15) | 0, y = (h2(i, v, 2655) * 14) | 0, c = leaf[(h2(i, v, 2656) * 3) | 0]; R(g, OUT, x, y + 1, 3, 1); R(g, c, x, y, 3, 1); R(g, c, x + 1, y + 1, 1, 1); }
-    if (SEASON === 3) for (let i = 0; i < 8; i++) R(g, '#eef2f4', (h2(i, v, 2657) * 14) | 0, (h2(i, v, 2658) * 10) | 0, 3, 1);
-  });
+  defObj(O.DS_BAMBOO, 16, 34, 3, 1, DDD.DS_BAMBOO);
   // 香草：細長的一叢，葉帶紫紅的穗；採過只剩短莖
   defObj(O.GN_DSHERB, 16, 20, 2, 1, (g, v) => {
     shadow(g, 3, 18, 10);
@@ -179,13 +167,7 @@ function buildMiaoqunSprites() {
     R(g, '#e8d890', 9, 6, 3, 1); R(g, '#e8d890', 11, 7, 1, 2); R(g, '#e8d890', 9, 9, 3, 1); R(g, '#e8d890', 8, 10, 1, 2);   // 盤龍
   });
   // 香案（兩格寬）：做香的長桌：一盆香泥、一排竹芯、搓好的香
-  defObj(O.DS_INCBENCH, 32, 20, 1, 1, (g) => {
-    shadow(g, 1, 18, 30);
-    R(g, OUT, 1, 6, 30, 7); R(g, WOOD[2], 2, 7, 28, 5); R(g, WOOD[3], 2, 7, 28, 1); for (const x of [3, 27]) { R(g, OUT, x, 13, 2, 6); R(g, WOOD[0], x, 13, 1, 5); }
-    R(g, OUT, 3, 2, 9, 6); R(g, '#6a5a4a', 4, 3, 7, 4); R(g, '#8a5a3a', 5, 3, 5, 2);   // 香泥盆
-    for (let x = 14; x < 22; x++) { R(g, '#d8c890', x, 4, 1, 4); }   // 竹芯
-    for (let x = 23; x < 29; x++) { R(g, '#3a6a4a', x, 5, 1, 3); R(g, '#b83a2a', x, 8, 1, 1); }   // 搓好的香
-  });
+  defObj(O.DS_INCBENCH, 32, 20, 1, 1, CCD.DS_INCBENCH);
   // 曬香架
   defObj(O.DS_RACK, 16, 28, 1, 1, DDD.DS_RACK);
   // 龕後的牆：0 磚上一片新鑿的白痕，地上一撮新鮮的碎石；1 補過了（灰泥抹平、貼一張封條）

@@ -587,7 +587,7 @@ function buildObjSprites() {
   defObj(O.SIGN, 16, 20, 1, 1, DDD.SIGN);
   defObj(O.LAMP, 16, 32, 1, 4, CCD.LAMP);
   defObj(O.CROP, 16, 18, 2, 1, DDD.CROP);
-  defObj(O.HERB, 16, 16, 1, 1, (g) => { for (const [x, y] of [[3, 8], [8, 5], [10, 10]]) { R(g, '#3f8a4a', x, y + 1, 4, 3); R(g, '#5fb060', x + 1, y, 2, 2); R(g, '#2f6a3a', x + 1, y + 3, 2, 2); R(g, '#f4f0e6', x + 3, y, 1, 1); } });
+  defObj(O.HERB, 16, 16, 1, 1, DDD.HERB);
   defObj(O.MUSHROOM, 16, 16, 1, 1, DDD.MUSHROOM);
   defObj(O.TOMB, 16, 20, 2, 1, DDD.TOMB);
   defObj(O.FIRE, 16, 20, 1, 4, DDD.FIRE);

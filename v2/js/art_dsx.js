@@ -211,10 +211,7 @@ function buildDsxSprites() {
     for (let i = 0; i < 2 + (v % 2); i++) { const x = 1 + ((h2(i, v, 6360) * 8) | 0), y = 3 + ((h2(i, v, 6361) * 6) | 0); R(g, OUT, x, y, 8, 6); R(g, PAPER[3], x + 1, y + 1, 3, 4); R(g, PAPER[2], x + 4, y + 1, 3, 4); R(g, '#3a5a8a', x + 3, y, 2, 6); for (let r = 0; r < 3; r++) R(g, '#5a5048', x + 2 + (r % 2) * 3, y + 2 + r, 1, 1); }
   });
   // 書車：獨輪車上堆滿了書
-  defObj(O.DSX_BOOKCART, 16, 22, 1, 1, (g) => {
-    shadow(g, 1, 20, 14); R(g, OUT, 1, 12, 14, 6); R(g, WOOD[1], 2, 13, 12, 4); R(g, OUT, 5, 16, 6, 6); R(g, WOOD[0], 6, 17, 4, 4); R(g, WOOD[3], 7, 18, 2, 2);
-    for (let i = 0; i < 4; i++) { R(g, OUT, 2 + i * 3, 4 + (i % 2) * 2, 4, 9 - (i % 2) * 2); R(g, ['#3a5a8a', '#8a3a2a', '#3a6a4a', '#6a5a3a'][i], 3 + i * 3, 5 + (i % 2) * 2, 2, 7 - (i % 2) * 2); }
-  });
+  defObj(O.DSX_BOOKCART, 16, 22, 1, 1, DDD.DSX_BOOKCART);
   // 鬥茶桌：一張小方桌、炭爐、茶盞
   defObj(O.DSX_TEATABLE, 16, 20, 1, 2, DDD.DSX_TEATABLE);
   // 沙包：一袋袋疊起來的麻袋

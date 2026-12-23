@@ -40,11 +40,7 @@ function buildNkSprites() {
     R(g, '#e8dcb8', 7, 2 + (v ? f : 0), 2, 2);
   });
   // 試炮的火光：一團火球帶著黑煙往上冒（兩格）
-  defObj(O.NK_BOOM, 32, 40, 1, 2, (g, v, f) => {
-    for (const [x, y, r, c] of [[16, 10 - f * 2, 9, 'rgba(60,50,56,.55)'], [9 + f, 14, 7, 'rgba(80,70,74,.5)'], [23 - f, 13, 7, 'rgba(70,62,66,.5)']]) for (let yy = -r; yy <= r; yy++) for (let xx = -r; xx <= r; xx++) if (xx * xx + yy * yy <= r * r) R(g, c, x + xx, y + yy, 1, 1);
-    for (let yy = -8; yy <= 8; yy++) for (let xx = -9; xx <= 9; xx++) { const d = Math.hypot(xx, yy * 1.2); if (d <= 8.5 - f) R(g, d < 3 ? '#fff6d0' : d < 5.5 ? '#ffc050' : '#f06a2a', 16 + xx, 28 + yy, 1, 1); }
-    for (const [x, y] of [[4, 22], [27, 20], [6, 33], [26, 34], [16, 17]]) R(g, '#ffd27a', x + (f ? 1 : -1), y - f, 2, 2);
-  });
+  defObj(O.NK_BOOM, 32, 40, 1, 2, CCD.NK_BOOM);
 }
 { const b0 = buildObjSprites; buildObjSprites = function () { b0.apply(this, arguments); buildNkSprites(); nkPillarSpr(); }; }
 buildNkSprites();

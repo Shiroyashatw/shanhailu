@@ -189,19 +189,7 @@ function buildDunSprites() {
   });
   OBJSPR[O.BIGKILN].ox = 0;
   // 土坡：一道黃褐的土壁，頂上幾叢枯草
-  defObj(O.SLOPE, 16, 26, 4, 1, (g, v) => {
-    const C = ['#5a4636', '#6e5642', '#836a50', '#9a8062'];
-    for (let x = 0; x < 16; x++) {
-      const top = 1 + Math.round(vnoise(x / 5 + v * 7, 0, 155) * 6);
-      for (let y = top; y < 26; y++) {
-        const band = Math.floor((y + vnoise(x / 6 + v * 3, y / 8, 156) * 7) / 5), n = h2(x >> 1, (y >> 1) + v * 9, 157);
-        let c = C[band % 2 ? 2 : 1]; if (y < top + 3) c = C[3]; else if (n > .9) c = C[3]; else if (n < .08) c = C[0];
-        if (y === top) c = '#a89070'; if (y === 25) c = C[0];
-        g.fillStyle = c; g.fillRect(x, y, 1, 1);
-      }
-      if (h2(x, v, 158) > .78) { R(g, '#8c7a5a', x, top - 2, 1, 2); }
-    }
-  });
+  defObj(O.SLOPE, 16, 26, 4, 1, DDD.SLOPE);
   // 木牌：插在土裡的一塊窄木板，歪的
   defObj(O.GRAVEPOST, 16, 18, 3, 1, (g, v) => {
     shadow(g, 4, 15, 8); const lean = v - 1;

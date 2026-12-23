@@ -125,19 +125,14 @@ function nsaWall(o, sx, sy, tx, ty, k) {
 function buildNsaSprites() {
   const shadow = (g, x, y, w) => { R(g, 'rgba(20,10,10,.22)', x + 1, y, w - 2, 1); R(g, 'rgba(20,10,10,.26)', x, y + 1, w, 1); };
   // 紙門：朱紅框、白紙格；真的假的長一樣
-  const door = (g) => { R(g, OUT, 0, 0, 16, 24); R(g, '#8a2a20', 1, 1, 14, 22); R(g, '#efe8d6', 2, 2, 12, 20); for (const x of [5, 9]) R(g, '#a8382a', x, 2, 1, 20); for (const y of [7, 12, 17]) R(g, '#a8382a', 2, y, 12, 1); R(g, '#d8cfb8', 2, 18, 12, 4); R(g, '#d9b45a', 12, 11, 1, 3); };
-  defObj(O.NSA_PDOOR, 16, 24, 1, 1, door); defObj(O.NSA_FDOOR, 16, 24, 1, 1, door);
+  defObj(O.NSA_PDOOR, 16, 24, 1, 1, DDD.NSA_PDOOR); defObj(O.NSA_FDOOR, 16, 24, 1, 1, DDD.NSA_PDOOR);
   const ch = OBJSPR[O.CHEST]; if (ch) OBJSPR[O.NSA_FCHEST] = { ox: ch.ox, oy: ch.oy, v: [ch.v[0]] };
   // 朱柱：漆皮翹起、柱礎是石的
-  defObj(O.NSA_TZPIL, 12, 30, 1, 1, (g) => { shadow(g, 1, 27, 10); R(g, OUT, 2, 0, 8, 28); R(g, '#b83a2a', 3, 1, 6, 24); R(g, '#d85a3a', 3, 1, 2, 24); R(g, '#7a2418', 8, 1, 1, 24); for (const [x, y] of [[5, 6], [6, 14], [4, 19]]) R(g, '#2a1410', x, y, 2, 2); R(g, '#8a867c', 1, 24, 10, 4); R(g, '#a8a49a', 1, 24, 10, 1); });
+  defObj(O.NSA_TZPIL, 12, 30, 1, 1, DDD.NSA_TZPIL);
   // 白紙燈：竹架上一盞紙燈，火光一閃一閃
   defObj(O.NSA_TZLAMP, 12, 22, 1, 4, DDD.NSA_TZLAMP);
   // 倒了的石狐：坐著缺一耳／橫倒
-  defObj(O.NSA_SFOXD, 16, 14, 2, 1, (g, v) => {
-    shadow(g, 2, 11, 12);
-    if (!v) { R(g, OUT, 4, 1, 8, 12); R(g, '#a8a49a', 5, 2, 6, 10); R(g, '#78746c', 9, 2, 2, 10); R(g, OUT, 5, 0, 1, 2); R(g, '#c83a3a', 5, 6, 6, 1); R(g, OUT, 6, 4, 1, 1); R(g, OUT, 9, 4, 1, 1); }
-    else { R(g, OUT, 1, 5, 14, 7); R(g, '#a8a49a', 2, 6, 12, 5); R(g, '#78746c', 2, 10, 12, 1); R(g, OUT, 13, 3, 2, 3); R(g, '#c83a3a', 9, 6, 1, 5); R(g, '#8a867c', 5, 12, 3, 1); }
-  });
+  defObj(O.NSA_SFOXD, 16, 14, 2, 1, DDD.NSA_SFOXD);
   // 供台：朱漆矮台，空碗、冷燈、台後一束紅繩
   defObj(O.NSA_TZALTAR, 18, 16, 1, 4, DDD.NSA_TZALTAR);
   // 塚門：紅葉堆裡半埋的圓土丘，朱紅的石門，兩盞白紙燈
@@ -251,20 +246,6 @@ function buildNsaSprites2() {
   });
   // 分數板
   defObj(O.NSA_YSBOARD, 16, 24, 1, 1, (g) => { shadow(g, 2, 21, 12); R(g, '#5a4028', 3, 14, 2, 8); R(g, '#5a4028', 11, 14, 2, 8); R(g, OUT, 1, 1, 14, 14); R(g, '#d8c8a0', 2, 2, 12, 12); for (let i = 0; i < 5; i++) { R(g, '#3a3030', 3, 3 + i * 2, 4 + (i * 3) % 5, 1); R(g, '#3a3030', 10, 3 + i * 2, 2, 1); } R(g, '#c83a2a', 2, 2, 12, 1); });
-  // 節攤 15–17（狐面、祝火、日餅）：照節攤的樣子，自己的棚色與貨
-  const st = OBJSPR[O.FL_STALL]; if (st) {
-    for (let i = st.v.length; i < 15; i++) st.v[i] = st.v[i % 8];
-    const AW = [['#c8302a', '#f4ecd8'], ['#2a2226', '#e8641a'], ['#d9b45a', '#f8f4e8']], wood = ['#4a3322', '#6e4a33', '#8a6145', '#a87a54'];
-    for (let v = 0; v < 3; v++) { const [c, g] = mkc(16, 28);
-      R(g, 'rgba(20,16,30,.22)', 0, 25, 16, 2); R(g, wood[1], 0, 8, 2, 18); R(g, wood[1], 14, 8, 2, 18);
-      R(g, OUT, 0, 0, 16, 1); for (let i = 0; i < 4; i++) { R(g, AW[v][i % 2], i * 4, 1, 4, 7); R(g, shade(AW[v][i % 2], .7), i * 4, 8, 4, 2); }
-      R(g, wood[2], 0, 16, 16, 10); R(g, wood[3], 0, 16, 16, 2); R(g, wood[0], 0, 21, 16, 1);
-      if (v === 0) for (const x of [2, 7, 11]) { R(g, OUT, x, 12, 4, 5); R(g, '#f4f0e6', x + 1, 12, 2, 4); R(g, '#d83a2a', x + 1, 14, 2, 1); R(g, OUT, x + 1, 13, 1, 1); R(g, '#f4f0e6', x, 11, 1, 1); R(g, '#f4f0e6', x + 3, 11, 1, 1); }
-      if (v === 1) { for (const x of [2, 7]) { R(g, OUT, x, 13, 5, 3); R(g, '#c89050', x + 1, 13, 3, 2); R(g, '#d8501a', x + 2, 13, 1, 1); } for (const x of [12, 13]) { R(g, '#5a3a2a', x, 10, 1, 6); R(g, '#e8641a', x, 9, 1, 1); } }
-      if (v === 2) { blob(g, 5, 13, 3, 3, 6181, ['#a87a20', '#e0b030', '#f0c840', '#f8e080']); R(g, '#d84a3a', 4, 12, 2, 2); for (const x of [10, 12]) { R(g, OUT, x, 13, 3, 3); R(g, '#e8b860', x, 13, 2, 2); } }
-      st.v[15 + v] = [c];
-    }
-  }
   // ----- 事件 -----
   defObj(O.NSA_ASHPILE, 16, 10, 2, 1, (g, v) => { blob(g, 8, 6, v ? 7 : 5.5, 3.5, 6182 + v, ['#5a5654', '#7a7672', '#9a9690', '#b8b4ae']); R(g, '#c8c4be', 6, 3, 3, 1); });
   defObj(O.NSA_FLOW, 16, 16, 1, 3, (g, v, f) => { for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) { const n = vnoise((x + f * 2) / 4, (y - f) / 4, 6183); R(g, n > .7 ? '#ffd060' : n > .52 ? '#ff8a2a' : n > .34 ? '#e8501a' : '#3a2018', x, y, 1, 1); } R(g, '#1a1010', 0, 0, 16, 2); R(g, '#1a1010', 0, 14, 16, 2); for (const x of [2, 9, 13]) R(g, '#2a1a14', x, 2 + (x % 3), 3, 2); });

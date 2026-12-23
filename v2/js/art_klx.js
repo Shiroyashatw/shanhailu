@@ -85,15 +85,7 @@ function buildKlxSprites() {
   const shadow = (g, x, y, w) => { R(g, 'rgba(20,10,10,.22)', x + 1, y, w - 2, 1); R(g, 'rgba(20,10,10,.28)', x, y + 1, w, 1); };
   const J = KLXC.jade, B = KLXC.br, WD = ['#3a2a1e', '#5a4230', '#7a5a40', '#9a7652'];
   // 下都青銅門：兩扇青銅門板嵌在白玉門框裡，門縫滲紅霧；兩格寬
-  defObj(O.KLX_DOOR, 32, 36, 1, 2, (g, v, f) => {
-    R(g, 'rgba(20,10,10,.3)', 1, 33, 30, 3);
-    R(g, OUT, 0, 2, 32, 33); R(g, J[2], 1, 3, 30, 31); R(g, J[4], 1, 3, 30, 2); R(g, J[0], 1, 32, 30, 2);
-    R(g, OUT, 4, 8, 24, 26); R(g, B[1], 5, 9, 11, 25); R(g, B[2], 16, 9, 11, 25); R(g, B[3], 5, 9, 1, 25);
-    for (const x of [7, 19]) for (let y = 12; y < 32; y += 5) { R(g, '#b89a4a', x, y, 6, 1); R(g, '#b89a4a', x + 2, y + 1, 1, 2); }
-    for (const x of [13, 18]) { R(g, OUT, x, 19, 2, 4); R(g, '#d8b85a', x, 20, 2, 2); }   // 門環
-    R(g, '#1a0c0a', 15, 9, 2, 25); R(g, f ? '#c83a2a' : '#a82a22', 15, 10 + f * 3, 2, 18);   // 門縫的紅霧
-    R(g, J[1], 2, 0, 28, 3); R(g, OUT, 0, 0, 32, 1); for (let x = 4; x < 28; x += 6) R(g, '#a8ae9e', x, 1, 3, 1);
-  });
+  defObj(O.KLX_DOOR, 32, 36, 1, 4, CCD.KLX_DOOR);
   // 玉階：往上（亮、天光）、往下（暗、紅霧湧上來）
   defObj(O.KLX_UP, 16, 16, 1, 1, (g) => { for (let i = 0; i < 4; i++) { R(g, OUT, 1, 2 + i * 3, 14, 3); R(g, J[4 - (i >> 1)], 2, 3 + i * 3, 12, 2); } R(g, 'rgba(255,250,220,.4)', 2, 0, 12, 4); });
   defObj(O.KLX_DN, 16, 16, 1, 2, (g, v, f) => { R(g, OUT, 1, 1, 14, 14); for (let i = 0; i < 4; i++) R(g, ['#c8cec0', '#8a9080', '#5a5e54', '#2a2a26'][i], 2, 2 + i * 3, 12, 3); R(g, f ? 'rgba(200,50,36,.6)' : 'rgba(170,40,30,.45)', 3, 10, 10, 4); });
@@ -103,11 +95,7 @@ function buildKlxSprites() {
     R(g, '#d8c070', 4, 9, 8, 1); R(g, '#d8c070', 4, 13, 8, 1); R(g, '#d8c070', 4, 9, 1, 5); R(g, '#d8c070', 11, 9, 1, 5);
     R(g, '#fffef0', 6, 10 - f, 4, 3); R(g, '#ffffff', 7, 9 - f, 2, 2); R(g, 'rgba(255,255,240,.5)', 7, 3 - f, 2, 6);
   });
-  defObj(O.KLX_PILLAR, 16, 38, 2, 1, (g, v) => {
-    R(g, 'rgba(20,10,10,.25)', 1, 35, 14, 3); R(g, OUT, 3, 2, 10, 34); R(g, J[2], 4, 3, 8, 32); R(g, J[4], 4, 3, 2, 32); R(g, J[0], 10, 3, 2, 32);
-    for (let y = 8; y < 30; y += 6) { R(g, J[0], 5, y, 4, 1); R(g, J[0], 7, y + 2, 4, 1); } R(g, OUT, 1, 0, 14, 4); R(g, J[3], 2, 1, 12, 2); R(g, OUT, 1, 33, 14, 3); R(g, J[1], 2, 34, 12, 1);
-    if (v) R(g, 'rgba(170,40,30,.45)', 4, 3, 3, 14);
-  });
+  defObj(O.KLX_PILLAR, 16, 38, 2, 1, DDD.KLX_PILLAR);
   defObj(O.KLX_DING, 18, 20, 1, 4, DDD.KLX_DING);
   // 上一隊的木牌：拴著繩的木牌，半埋在地上
   defObj(O.KLX_TAG, 16, 16, 1, 1, (g) => { shadow(g, 3, 13, 10); R(g, OUT, 4, 4, 8, 10); R(g, '#a8845a', 5, 5, 6, 8); R(g, '#c8a070', 5, 5, 6, 1); for (const y of [7, 9, 11]) R(g, '#5a3a22', 6, y, 4, 1); chLine(g, 8, 4, 11, 0, '#c8b890', 0); R(g, '#e8d070', 12, 1, 2, 2); });
@@ -119,7 +107,7 @@ function buildKlxSprites() {
     for (const [x, y] of [[2, 5], [12, 8], [3, 12]]) { R(g, '#1e1c24', x, y + f, 2, 4); R(g, '#4a3a5e', x, y + f, 1, 2); }
     R(g, '#e0dcd4', 5, 4, 1, 3); R(g, '#e0dcd4', 10, 3, 1, 4); R(g, '#7a7e88', 0, 20, 3, 4); R(g, '#7a7e88', 13, 19, 3, 5);
   });
-  defObj(O.KLX_LADDER, 16, 16, 1, 1, (g) => { for (const x of [3, 12]) { R(g, '#5a4028', x, 0, 2, 16); R(g, '#a88a5a', x, 0, 1, 16); } for (let y = 1; y < 16; y += 5) { R(g, OUT, 3, y + 1, 11, 1); R(g, '#c8a070', 3, y, 11, 1); } });
+  defObj(O.KLX_LADDER, 16, 16, 1, 1, DDD.KLX_LADDER);
   defObj(O.KLX_NICHE, 16, 16, 1, 1, (g) => { R(g, 'rgba(10,8,14,.55)', 1, 0, 14, 15); R(g, 'rgba(10,8,14,.35)', 0, 2, 16, 12); R(g, '#7a7e88', 1, 0, 14, 1); });
   // 亮東西堆：鴟撿回來的亮東西：銅錢、碎鏡、鈴鐺、玉片
   defObj(O.KLX_SHINY, 16, 16, 2, 2, (g, v, f) => {
@@ -156,11 +144,6 @@ function buildKlxSprites() {
     for (let y = 3; y < 20; y++) { const sw = Math.round(Math.sin(y / 3 + f * 2)); R(g, OUT, 5, y, 9, 1); R(g, y % 5 ? '#c8282e' : '#8a1a1e', 5, y + (y > 8 ? sw : 0), 8, 1); } R(g, '#e8dcc0', 8, 6, 3, 2); R(g, '#e8dcc0', 8, 12, 3, 2); });
   defObj(O.KLX_BAR, 16, 18, 1, 1, (g) => { shadow(g, 0, 16, 16); for (const [a, b] of [[0, 14], [15, 1], [3, 15], [12, 2]]) { chLine(g, a, 3, b, 15, OUT, 0); chLine(g, a, 2, b, 14, WD[2], 0); } R(g, '#e8dcc0', 6, 4, 4, 1); });
   if (SEASON === 3) for (const id of [O.KLX_PLAQUE, O.KLX_ARMOR, O.KLX_CAGE, O.KLX_RACEBD, O.KLX_PGFLAG]) for (const fs of OBJSPR[id].v) for (const c of fs) snowCap(c, id);
-  // 節攤的兩種（變體 30 河燈攤、31 鴉食攤）：接在 art_festloc.js 的節攤後面
-  if (OBJSPR[O.FL_STALL]) { const mk = (draw) => { const [c, g] = mkc(16, 28); R(g, 'rgba(20,16,30,.26)', 0, 26, 16, 1); R(g, WD[1], 0, 8, 2, 18); R(g, WD[1], 14, 8, 2, 18); R(g, OUT, 0, 0, 16, 1); draw(g); R(g, WD[2], 0, 16, 16, 10); R(g, WD[3], 0, 16, 16, 2); return [c]; };
-    OBJSPR[O.FL_STALL].v[30] = mk((g) => { for (let i = 0; i < 4; i++) R(g, i % 2 ? '#e8dcc0' : '#3a3442', i * 4, 1, 4, 7); for (const x of [2, 7, 11]) { R(g, OUT, x, 11, 4, 5); R(g, '#e8dcc0', x + 1, 12, 2, 3); R(g, '#f0a040', x + 1, 11, 2, 1); } });
-    OBJSPR[O.FL_STALL].v[31] = mk((g) => { for (let i = 0; i < 4; i++) R(g, i % 2 ? '#4a3a5e' : '#1e1c24', i * 4, 1, 4, 7); for (const x of [2, 9]) { R(g, OUT, x, 10, 6, 6); R(g, '#8a6a44', x + 1, 11, 4, 4); R(g, '#c8a050', x + 1, 11, 4, 1); } R(g, '#1e1c24', 7, 8, 2, 3); });
-    OBJSPR[O.FL_STALL].v[32] = mk((g) => { for (let i = 0; i < 4; i++) R(g, i % 2 ? '#c8a050' : '#1e1c24', i * 4, 1, 4, 7); for (const x of [1, 6, 11]) { R(g, OUT, x, 11, 4, 5); R(g, '#d8c8a0', x + 1, 12, 2, 3); } R(g, '#1e1c24', 7, 9, 2, 2); }); }
 }
 { const BR0 = buildRoadSprites; buildRoadSprites = function () { BR0(); buildKlxSprites(); }; }
 

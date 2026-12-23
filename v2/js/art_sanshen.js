@@ -149,13 +149,7 @@ function buildSanshenSprites() {
     R(g, OUT, 7, 16, 2, 3);
   });
   // 蓋著布的台子（寬兩格）：白布平平地蓋著，底下的形狀看不清
-  defObj(O.SS3_TABLE, 32, 22, 2, 1, (g, v) => {
-    shadow(g, 1, 20, 30);
-    R(g, OUT, 2, 16, 2, 5); R(g, OUT, 28, 16, 2, 5);
-    R(g, OUT, 1, 4, 30, 14); R(g, '#e8ecea', 2, 5, 28, 12); R(g, '#f8faf8', 2, 5, 28, 2); R(g, '#c8d0cc', 2, 15, 28, 2);
-    if (v) { R(g, '#d6dcd8', 8, 7, 10, 4); R(g, '#f4f6f4', 8, 7, 10, 1); } else { R(g, '#d6dcd8', 6, 8, 18, 3); R(g, '#f4f6f4', 6, 8, 18, 1); }
-    for (let x = 3; x < 30; x += 4) R(g, '#d0d8d4', x, 17, 2, 1);
-  });
+  defObj(O.SS3_TABLE, 32, 22, 2, 1, CCD.SS3_TABLE);
   OBJSPR[O.SS3_TABLE].ox = 0;
   // 玻璃缸：青綠的藥水，裡面一團看不清的影子慢慢浮
   defObj(O.SS3_TANK, 16, 28, 1, 4, DDD.SS3_TANK);
@@ -169,13 +163,7 @@ function buildSanshenSprites() {
   defObj(O.SS3_PEW, 32, 16, 1, 1, DDD.SS3_PEW);
   OBJSPR[O.SS3_PEW].ox = 0;
   // 白木桌（寬兩格）：v0 問診桌（脈枕、一盞小燈）、v1 帳桌（算盤、帳冊）、v2 靜室的矮几（一杯水）
-  defObj(O.SS3_DESK, 32, 20, 3, 1, (g, v) => {
-    shadow(g, 1, 18, 30);
-    R(g, OUT, 1, 6, 30, 10); R(g, '#e4e2da', 2, 7, 28, 8); R(g, '#f4f2ec', 2, 7, 28, 1); R(g, OUT, 2, 15, 3, 4); R(g, OUT, 27, 15, 3, 4);
-    if (v === 0) { R(g, OUT, 6, 8, 8, 4); R(g, SS3_TEAL[1], 7, 9, 6, 2); R(g, OUT, 20, 2, 5, 9); R(g, '#f4ffff', 21, 3, 3, 5); }
-    else if (v === 1) { R(g, OUT, 5, 8, 10, 5); R(g, '#6a5a4a', 6, 9, 8, 3); for (let x = 7; x < 14; x += 2) R(g, '#e8e4d8', x, 10, 1, 1); R(g, OUT, 18, 8, 9, 5); R(g, '#f8f8f4', 19, 9, 7, 3); }
-    else { R(g, OUT, 14, 6, 4, 5); R(g, '#cfe8e8', 15, 7, 2, 3); }
-  });
+  defObj(O.SS3_DESK, 32, 20, 3, 1, CCD.SS3_DESK);
   OBJSPR[O.SS3_DESK].ox = 0;
   // 藥浴池（寬三格）：白石池，青綠的藥水冒熱氣
   defObj(O.SS3_POOL, 48, 24, 1, 4, CCD.SS3_POOL);
@@ -183,18 +171,8 @@ function buildSanshenSprites() {
   // 換骨樓旗：白桿、白旗，旗上一節骨、一枚螺絲（徽記）
   defObj(O.SS3_FLAG, 16, 42, 1, 4, CCD.SS3_FLAG);
   // 沖上岸的東西：v0 半截船板、v1 一口泡爛的木箱、v2 一捆纏著海草的白布、v3 一隻斷了的木手
-  defObj(O.SS3_WRECK, 16, 16, 4, 1, (g, v) => {
-    shadow(g, 1, 14, 14);
-    if (v === 0) { R(g, OUT, 1, 7, 14, 6); R(g, '#7a766c', 2, 8, 12, 4); R(g, '#9a968a', 2, 8, 12, 1); R(g, '#4a4840', 6, 9, 1, 3); }
-    else if (v === 1) { R(g, OUT, 3, 4, 10, 10); R(g, '#8a7a62', 4, 5, 8, 8); R(g, '#6a5a46', 4, 8, 8, 1); R(g, '#3e5a40', 3, 12, 4, 2); }
-    else if (v === 2) { R(g, OUT, 2, 7, 12, 7); R(g, '#e4e4dc', 3, 8, 10, 5); R(g, '#3e5a40', 5, 9, 1, 4); R(g, '#3e5a40', 9, 8, 1, 5); }
-    else { R(g, OUT, 3, 9, 9, 4); R(g, '#b89a72', 4, 10, 7, 2); for (let i = 0; i < 3; i++) R(g, OUT, 11, 8 + i * 2, 3, 1); }
-  });
-  defObj(O.SS3_ROCK, 16, 16, 2, 1, (g, v) => {
-    R(g, 'rgba(240,248,248,.5)', 0, 13, 16, 2);
-    const pts = v ? [[2, 6, 12, 8], [5, 3, 7, 4]] : [[1, 5, 9, 9], [8, 7, 7, 7]];
-    for (const [x, y, w, h] of pts) { R(g, OUT, x + 1, y, w - 2, h); R(g, OUT, x, y + 1, w, h - 2); R(g, '#b0b4b0', x + 1, y + 1, w - 2, h - 2); R(g, '#d0d4d0', x + 2, y + 1, w - 4, 2); R(g, '#949894', x + 2, y + h - 2, w - 3, 1); }
-  });
+  defObj(O.SS3_WRECK, 16, 16, 4, 1, DDD.SS3_WRECK);
+  defObj(O.SS3_ROCK, 16, 16, 2, 1, DDD.SS3_ROCK);
   // 外村的矮屋（寬兩格）：低低的白石屋，門窗都關著；v1 門口擺一雙鞋
   defObj(O.SS3_HUT, 32, 30, 2, 1, CCD.SS3_HUT);
   OBJSPR[O.SS3_HUT].ox = 0;
@@ -210,13 +188,7 @@ function buildSanshenSprites() {
     for (let r = 0; r < 5; r++) for (let c = 0; c < 3; c++) { R(g, '#c8ccc8', 2 + c * 4, 6 + r * 4, 4, 1); R(g, SS3_MT[1], 3 + c * 4, 4 + r * 4, 2, 1); }
   });
   // 鋪子的檯子（寬兩格）：v0 義肢鋪（護腕、腿架擺得整整齊齊）、v1 藥局（一包包白紙包）、v2 當鋪（什麼都有：一隻鞋、一面鏡、一節木手）
-  defObj(O.SS3_STALL, 32, 22, 3, 1, (g, v) => {
-    shadow(g, 1, 20, 30);
-    R(g, OUT, 1, 10, 30, 9); R(g, '#e4e6e2', 2, 11, 28, 6); R(g, '#f6f7f4', 2, 11, 28, 1); R(g, SS3_TEAL[1], 2, 16, 28, 1);
-    if (v === 0) { for (let i = 0; i < 3; i++) { R(g, OUT, 3 + i * 9, 4, 7, 6); R(g, SS3_MT[2], 4 + i * 9, 5, 5, 4); R(g, '#d8c8a8', 4 + i * 9, 7, 5, 1); } }
-    else if (v === 1) { for (let i = 0; i < 5; i++) { R(g, OUT, 3 + i * 6, 5, 5, 5); R(g, '#f8f8f4', 4 + i * 6, 6, 3, 3); R(g, '#c84a3a', 5 + i * 6, 6, 1, 3); } }
-    else { R(g, OUT, 3, 5, 6, 5); R(g, '#5a4a3a', 4, 6, 4, 3); R(g, OUT, 12, 3, 7, 7); R(g, '#c8d8e0', 13, 4, 5, 5); R(g, OUT, 21, 6, 9, 4); R(g, '#b89a72', 22, 7, 7, 2); }
-  });
+  defObj(O.SS3_STALL, 32, 22, 3, 1, CCD.SS3_STALL);
   OBJSPR[O.SS3_STALL].ox = 0;
   // 白皮樹：直直的白幹、修得左右一樣的樹冠
   defObj(O.SS3_TREE, 16, 36, 1, 1, (g) => {

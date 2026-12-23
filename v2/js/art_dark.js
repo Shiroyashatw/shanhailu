@@ -52,12 +52,7 @@ function buildDarkSprites() {
     if (v === 3) { R(g, 'rgba(30,20,14,.45)', 1, 7, 14, 1); R(g, 'rgba(30,20,14,.45)', 2, 9, 12, 1); R(g, 'rgba(90,20,20,.5)', 12, 8, 2, 1); }
   });
   // 木柵：0 橫的、1 直的、2 柵角
-  defObj(O.PFENCE, 16, 22, 3, 1, (g, v) => {
-    const post = (x) => { R(g, OUT, x, 4, 4, 17); R(g, wood[2], x + 1, 5, 2, 15); R(g, wood[3], x + 1, 5, 1, 15); R(g, wood[1], x + 1, 3, 2, 2); };
-    if (v === 0) { shadow(g, 0, 19, 16); for (const y of [8, 14]) { R(g, OUT, 0, y - 1, 16, 4); R(g, wood[2], 0, y, 16, 2); R(g, wood[3], 0, y, 16, 1); } post(1); post(11); }
-    else if (v === 1) { R(g, 'rgba(20,16,30,.22)', 5, 4, 6, 18); R(g, OUT, 6, 0, 4, 22); R(g, wood[2], 7, 0, 2, 22); R(g, wood[3], 7, 0, 1, 22); for (const y of [3, 13]) { R(g, OUT, 5, y, 6, 5); R(g, wood[1], 6, y + 1, 4, 3); } }
-    else { shadow(g, 3, 19, 10); post(6); R(g, OUT, 5, 2, 6, 3); R(g, '#8a8070', 6, 3, 4, 1); }
-  });
+  defObj(O.PFENCE, 16, 22, 3, 1, DDD.PFENCE);
   // 閘門：鐵條釘在木框上；0 關著、1 拉開
   defObj(O.PGATE, 16, 24, 2, 1, (g, v) => {
     R(g, OUT, 6, 0, 4, 24); R(g, wood[1], 7, 0, 2, 24);

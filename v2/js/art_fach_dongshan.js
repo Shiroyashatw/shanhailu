@@ -39,7 +39,6 @@ const FDM_DESK_V = { exam: 0, tax: 1 }, FDM_CLUE_V = { step: 0, scrap: 1 };
     R(g, OUT, 6, 11, 4, 3); R(g, f ? '#c8fff0' : '#8af0c8', 7, 11, 2, 2);   // 青珠
   });
   // 布條燈繩：兩根竹竿、一條下垂的繩、五色布條（v1 起風擺得大）、中間一盞燈
-  const RIB = ['#c84a3a', '#e8c040', '#3a8a5a', '#3a5aa8', '#e8e4da', '#8a4aa8'];
   defObj(O.FDM_RIBLINE, 32, 40, 2, 4, CCD.FDM_RIBLINE);
   // 千機大風車：石塔、銅齒輪、四片帆布葉（四格轉一圈的四分之一）
   defObj(O.FDM_MILL, 48, 88, 1, 4, (g, v, f) => {
@@ -88,12 +87,7 @@ const FDM_DESK_V = { exam: 0, tax: 1 }, FDM_CLUE_V = { step: 0, scrap: 1 };
     R(g, '#6a5a3a', (f * 7 + 3) % 13, 12, 2, 1);   // 漂著的草屑
   });
   // 神轎：兩根竹槓、小龕、五色布條
-  defObj(O.FDM_PALAN, 32, 30, 1, 1, (g) => {
-    sh(g, 2, 28, 28); R(g, OUT, 0, 21, 32, 3); R(g, '#c8a050', 0, 22, 32, 1);
-    R(g, OUT, 8, 8, 16, 15); R(g, '#8a2a2a', 9, 9, 14, 13); R(g, '#a83a3a', 9, 9, 14, 1); R(g, '#e8dcb8', 12, 12, 8, 8); R(g, '#3a2a1a', 15, 13, 2, 5);
-    R(g, OUT, 6, 5, 20, 4); R(g, '#e8c040', 7, 6, 18, 2);
-    for (let i = 0; i < 6; i++) R(g, RIB[i], 7 + i * 3, 9, 1, 5 + (i % 3));
-  });
+  defObj(O.FDM_PALAN, 32, 30, 1, 4, CCD.FDM_PALAN);
   // 矮桌：v0 考桌（紙、筆、硯）、v1 稅桌（賬本、小秤）
   defObj(O.FDM_DESK, 16, 18, 2, 1, (g, v) => {
     sh(g, 1, 16, 14); R(g, OUT, 1, 7, 14, 8); R(g, '#7a5232', 2, 8, 12, 6); R(g, '#a87446', 2, 8, 12, 1); R(g, OUT, 2, 14, 2, 3); R(g, OUT, 12, 14, 2, 3);

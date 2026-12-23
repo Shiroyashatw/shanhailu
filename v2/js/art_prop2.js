@@ -908,7 +908,31 @@ ddDef('QG_DISPLAY', (g, v, f) => {
   if (v === 3) { ccL(g, (q) => { R(q, CCT.cl[4], d ? 3 : 1, 4, d ? 10 : 14, 1); R(q, CCT.cl[2], d ? 3 : 1, 5, d ? 10 : 14, 1); R(q, DDT.br[2], 7, 5, 1, 4); ddBox(q, 3, 8, 10, 4, DDT.wb); }); ccL(g, (q) => { for (const x of [5, 11]) ddBall(q, x, 12.5, 1.6, 1.6, DDT.br); }); }
 });
 const DD_FLA = [['#c8483a', '#e8c46a'], ['#5a9a52', '#e4e08a'], ['#a06a3c', '#e0b880'], ['#4a4658', '#f1ead8'], ['#4a78a8', '#f1ead8'], ['#d8a83c', '#f4e8c0'], ['#7a7080', '#d8d0c4'], ['#96483a', '#e4bc68']];
-ddDef('FL_STALL', (g, v) => ddStall(g, DD_FLA[v][0], DD_FLA[v][1], DDT.wb, (q) => {
+// 別的節慶自己的攤：棚色與貨照攤號（fest_local.js 的 FL_STALL 用 OVAR 當第幾攤）；沒登記的號碼照 0–7 輪。加新的攤：這裡加一筆、art_festloc.js 的變體數跟著加
+const EF_FLA = { 10: ['#4a5a6e', '#e8dcc0'], 11: ['#c8603a', '#f4e4bc'], 12: ['#4a90b8', '#eef6fa'], 13: ['#3a7a9a', '#c8e4ee'], 15: ['#d8483a', '#fbf4e2'], 16: ['#4a3a44', '#f08a34'], 17: ['#e8b848', '#fdf6dc'], 20: ['#d8483a', '#f6cc50'], 21: ['#a8383a', '#f4e8d0'], 22: ['#4a86c0', '#fbf4e2'], 30: ['#5a5470', '#f4ecd4'], 31: ['#6a5488', '#c8b8dc'], 32: ['#4a4658', '#e8b84c'] };
+const efMiniPot = (q, T, c) => { ddPot(q, 8, 11, [11, 11, 10, 8], T); R(q, c, 4, 11, 8, 1); R(q, T[3], 1, 12, 2, 1); R(q, T[1], 13, 12, 2, 1); };
+const EF_FLG = {
+  10: (q) => { for (const [x, y] of [[2, 13.6], [6, 13.6], [10, 13.6], [14, 13.6], [4, 11], [8, 11], [12, 11]]) { ddBall(q, x, y, 2.1, 1.7, DDT.wh); R(q, DDT.wh[1], Math.round(x) - 1, Math.round(y) - 1, 1, 1); } },
+  11: (q) => { efMiniPot(q, CCT.ir, '#f8ecc8'); R(q, CCT.bn[4], 5, 10, 4, 1); R(q, '#6cae62', 10, 11, 1, 1); },
+  12: (q) => { efMiniPot(q, CCT.sl, '#d8f0ec'); R(q, '#7ab0c8', 6, 9, 3, 2); R(q, '#7ab0c8', 9, 8, 1, 2); R(q, '#6cae62', 4, 11, 1, 1); },
+  13: (q) => { for (const x of [1, 6, 11]) ddBowl(q, x, 13, x === 6 ? DDT.lq : DDT.bl, '#f0dca8'); ddPot(q, 8, 9, [5, 6, 5], CCT.ir); },
+  15: (q) => { for (const x of [2, 9]) { R(q, '#fbf4e2', x, 9, 1, 2); R(q, '#fbf4e2', x + 4, 9, 1, 2); ddBox(q, x, 10, 5, 5, DB_CL.wht); R(q, '#e0503c', x, 13, 1, 1); R(q, '#e0503c', x + 4, 13, 1, 1); R(q, '#e0503c', x + 2, 10, 1, 1); R(q, OUT, x + 1, 12, 1, 1); R(q, OUT, x + 3, 12, 1, 1); } },
+  16: (q) => { for (const x of [4, 12]) { ddBall(q, x, 13.4, 2.6, 2.2, DDT.og); R(q, '#d8402a', x - 1, 12, 1, 2); R(q, '#d8402a', x, 13, 1, 1); } for (const x of [7, 9]) { R(q, CCT.rd[2], x, 9, 1, 7); R(q, '#ffc850', x, 8, 1, 1); } },
+  17: (q) => { for (const [x, y] of [[4, 12.4], [11.6, 12.4]]) { ddBall(q, x, y, 3, 3, DDT.yl); ddBall(q, x, y, 1.4, 1.4, CCT.rd); } },
+  20: (q) => { for (const x of [1, 6, 11]) { ddPot(q, x + 2, 13, [5, 5, 3], DDT.bl); ddBall(q, x + 1.2, 12.4, 1.2, 1.2, DDT.wt); ddBall(q, x + 3, 12.4, 1.2, 1.2, DDT.wt); } },
+  21: (q) => { for (const x of [2, 6]) { R(q, CCT.rd[3], x, 10, 1, 6); R(q, CCT.rd[2], x + 1, 10, 1, 6); R(q, '#ffc850', x, 8, 1, 2); } for (let i = 0; i < 4; i++) R(q, i % 2 ? '#d8a060' : '#b8683c', 9 + i, 9 + (i % 2), 1, 7); R(q, CCT.gd[4], 9, 12, 4, 1); ddBall(q, 14.4, 14.4, 1.4, 1.4, DDT.pk); },
+  22: (q) => { R(q, CCT.ir[3], 1, 14, 14, 1); R(q, CCT.ir[1], 2, 15, 12, 1); for (const x of [4, 8, 12]) { ddBall(q, x, 12.6, 2.1, 1.8, DDT.br); R(q, '#f08060', x - 1, 12, 2, 1); R(q, '#f08060', x + 1, 11, 1, 1); } },
+  30: (q) => { for (const x of [3, 8, 13]) { ddPot(q, x, 12, [3, 4, 4, 4], DDT.wt); R(q, '#ffb84a', x - 1, 13, 2, 2); R(q, '#fff2b0', x - 1, 14, 1, 1); } },
+  31: (q) => { for (const x of [4, 12]) ddSack(q, x, 16, 6, 5, DDT.st); },
+  32: (q) => { for (const x of [3, 13]) ddSack(q, x, 16, 5, 4, DDT.st, '#8a5a9a'); }
+};
+function efFlStall(g, v) {
+  ddStall(g, EF_FLA[v][0], EF_FLA[v][1], DDT.wb, EF_FLG[v]);
+  if (v > 10 && v < 14) for (const x of [6, 10]) { R(g, 'rgba(255,255,255,.75)', x, 9, 1, 1); R(g, 'rgba(255,255,255,.55)', x + 1, 8, 1, 1); }
+  if (v === 31 || v === 32) ddCrow(g, 6, 11 - (v === 32 ? 1 : 0), v & 1);
+  if (v === 20) ddLantern(g, 8, 2, 7, 6, CCT.rd, 1);
+}
+ddDef('FL_STALL', (g, v) => EF_FLA[v] ? efFlStall(g, v) : ddStall(g, DD_FLA[v %= 8][0], DD_FLA[v][1], DDT.wb, (q) => {
   if (v === 0) for (const x of [3, 7, 11]) { ddBall(q, x + .5, 14, 2, 2, DDT.wh); R(q, DDT.wh[1], x, 13, 1, 1); R(q, CCT.cl[4], x + 1, 14, 1, 1); }
   if (v === 1) for (const [x, T] of [[3, DDT.gn], [7, DDT.pk], [11, DDT.yl]]) { ddBall(q, x + 1, 13.8, 1.9, 2, T); R(q, CCT.rd[3], x, 11, 2, 1); }
   if (v === 2) { ddBox(q, 2, 13, 12, 3, DDT.wh); for (const x of [3, 6, 9]) ddBall(q, x + 1.5, 12.8, 1.8, 1.5, DDT.po); }
@@ -919,3 +943,243 @@ ddDef('FL_STALL', (g, v) => ddStall(g, DD_FLA[v][0], DD_FLA[v][1], DDT.wb, (q) =
   if (v === 7) for (const x of [4, 11]) { ddPot(q, x + .5, 10, [4, 5, 6, 6, 6, 4], DDT.po); R(q, CCT.rd[3], x - 1, 9, 3, 2); }
 }));
 ddDef('YU_STALL', (g, v, f) => { ddStall(g, v ? '#dca83c' : '#4a78b8', '#f4ecd8', DDT.wb, (q) => { if (!v) { for (const x of [2, 7]) { ddPot(q, x + 1.5, 12, [4, 4, 4, 4], DDT.py); R(q, DDT.pk[3], x, 11, 2, 1); R(q, DDT.pk[2], x + 2, 10, 1, 2); } ddBowl(q, 10, 13, DDT.wt, CCT.rd[3]); } else { for (const x of [2, 5]) { R(q, DDT.wh[3], x + 1, 9, 1, 7); ddBall(q, x + 1.4, 12, 1.6, 2.4, DDT.og); } ddPot(q, 11, 12, [7, 7, 7, 5], CCT.ir); R(q, '#f0c878', 8, 12, 6, 1); } }); if (v) { ccWisp(g, 9, 11, f); ccWisp(g, 12, 11, f + 2); } }, 340);
+
+/* ---------- V2-7F 掃尾：野外的樹石崖、柵欄與欄杆、各區擺得多的小件 ---------- */
+// 圓石一塊：b 是 [cx, cy, rx, ry]，每塊自己一圈外框；moss 頂上一撮苔的顏色
+const efRocks = (g, bs, T, moss) => { for (const [x, y, a, b] of bs) { ccL(g, (q) => { ddBall(q, x, y, a, b, T); if (a > 3.5) { R(q, T[1], Math.round(x), Math.round(y - b * .1), Math.max(2, a * .5 | 0), 1); R(q, T[1], Math.round(x + a * .4), Math.round(y - b * .1) + 1, 1, 2); } }); if (moss) { const X = Math.round(x - a * .5), Y = Math.round(y - b) + 1; R(g, moss[1], X, Y, Math.max(2, a * .8 | 0), 1); R(g, moss[0], X + 1, Y + 1, Math.max(1, a * .5 | 0), 1); } } };
+const EF_MOSS = ['#4a7a4a', '#7ab860'];
+// 連成一片的崖面：一層一層圓鼓鼓的岩，波紋每 16 像素一輪，左右接得起來
+function efStrata(g, T, v, top, gap, lip) {
+  const H = g.canvas.height, wv = (x, k) => Math.sin(x / 16 * Math.PI * 2 + k * 2.1) * 1.3 + Math.sin(x / 8 * Math.PI * 2 + k) * .6;
+  for (let x = 0; x < 16; x++) {
+    const t0 = top + Math.round(wv(x, 0) * .8);
+    for (let y = t0; y < H; y++) { let k = 0, e = t0; for (let i = 1; i < 6; i++) { const b = top + i * gap + Math.round(wv(x, i)); if (y >= b) { k = i; e = b; } } const n = top + (k + 1) * gap + Math.round(wv(x, k + 1)) - y, u = (x + v * 5 + k * 7) % 16; R(g, y === e ? T[0] : y === e + 1 ? (k ? T[3] : T[4]) : y === e + 2 && u < 9 ? T[3] : n < 3 ? T[1] : T[2], x, y, 1, 1); }
+    R(g, OUT, x, t0, 1, 1); if (lip) { R(g, lip[1], x, t0 + 1, 1, 1); if (x % 3) R(g, lip[0], x, t0 + 2, 1, 1); }
+  }
+  for (let i = 0; i < 3; i++) { const x = (3 + v * 5 + i * 6) % 15, y = top + 3 + i * gap + (h2(i, v, 711) * 2 | 0); R(g, T[0], x, y, 1, 3); R(g, T[4], x + 1, y, 1, 2); }
+}
+// 木樁一根（寬 4、左緣是外框）：削尖的頭露出淺色的木心
+function efPale(g, x, top, by, T, round) { R(g, OUT, x, top, 5, by - top + 1); R(g, T[3], x + 1, top, 1, by - top); R(g, T[2], x + 2, top, 1, by - top); R(g, T[1], x + 3, top, 1, by - top); R(g, T[4], x + 1, top, 1, 2); if (round) { R(g, OUT, x + 1, top - 1, 3, 1); R(g, T[4], x + 1, top, 2, 1); } else { R(g, OUT, x + 1, top - 2, 3, 2); R(g, OUT, x + 2, top - 3, 1, 1); R(g, DDT.wh[4], x + 2, top - 2, 1, 1); R(g, DDT.wh[3], x + 1, top - 1, 2, 1); R(g, DDT.wh[1], x + 3, top - 1, 1, 1); } }
+const efBar = (g, y, T, h = 2) => { R(g, OUT, 0, y - 1, 16, h + 2); R(g, T[3], 0, y, 16, 1); R(g, T[1], 0, y + 1, 16, h - 1); };
+const efCord = (g, y) => { for (let x = 1; x < 16; x += 4) { R(g, DDT.st[3], x, y - 1, 2, 4); R(g, DDT.st[1], x + 1, y + 1, 1, 2); } };
+// 直直一根的柱（欄杆直的那一段、柱頭）：貼著畫布上下緣的不收邊，接得起來
+const efStem = (g, x, y, w, h, T, bands = [], B = CCT.ir) => ccL(g, (q) => { ccCyl(q, x, y, w, h, T); for (const b of bands) { R(q, B[3], x - 1, b, w + 2, 1); R(q, B[1], x - 1, b + 1, w + 2, 1); } });
+// 小樹：樹幹、一團一團的樹冠；C 四階（暗到亮）
+const efTree = (g, x, y, w, h, L, C, s) => { ccSh(g, Math.max(0, x - 4), y + h, w + 8); dcTrunk(g, x, y, w, h); dcCrown(g, g.canvas.width, y + 3, L, C, s); };
+const efBerries = (g, P, c) => { for (const [x, y] of P) { R(g, c[0], x, y, 3, 2); R(g, c[0], x + 1, y + 2, 1, 1); R(g, c[1], x, y, 2, 2); R(g, c[2], x, y, 1, 1); } };
+const EF_GRN = [['#2e6a3c', '#418448', '#5da352', '#8cc866'], ['#2a5a4a', '#387650', '#4e925a', '#7cb86c']], EF_BARE = ramp('#86705e');
+// 光禿的小樹：兩根大枝、幾根小枝
+function efBare(g, W, H, m, T, ember) {
+  const X = (x) => (m ? W - 1 - x : x), c = W >> 1, L = (q, p, a, b) => dbLimb(q, p.map(([x, y]) => [X(x), y]), a, b, T); ccSh(g, 3, H - 3, W - 6);
+  ccL(g, (q) => { L(q, [[c - 1, H * .5], [c - 5, H * .34], [c - 6, H * .16]], 3, 1); L(q, [[c - 4, H * .38], [c - 8, H * .3]], 1, 1); L(q, [[c + 1, H * .44], [c + 5, H * .28], [c + 5, H * .1]], 3, 1); L(q, [[c + 4, H * .32], [c + 8, H * .24]], 1, 1); L(q, [[c, H * .4], [c - 1, H * .2], [c + 1, H * .06]], 2, 1); L(q, [[c, H * .38], [c, H - 3]], 4, 5); L(q, [[c - 2, H - 4], [c - 4, H - 3]], 2, 1); L(q, [[c + 2, H - 4], [c + 4, H - 3]], 2, 1); });
+  R(g, T[0], X(c) - 1, H * .6 | 0, 2, 3); if (ember) for (const [x, y] of [[c - 6, H * .16], [c + 5, H * .1], [c + 8, H * .24], [c, H * .72]]) { R(g, '#e8662a', X(Math.round(x)), Math.round(y), 1, 2); R(g, '#ffc860', X(Math.round(x)), Math.round(y), 1, 1); }
+}
+const efIce = ['#5c9cc0', '#8cc4dc', '#b8e0ee', '#dcf2f8', '#ffffff'];
+
+/* 崖與石 */
+ddDef('CLIFF', (g, v) => efStrata(g, ramp('#b0623f'), v, 3, 8));
+ddDef('SLOPE', (g, v) => { efStrata(g, ramp('#94755a'), v, 4, 7); for (let x = v % 3; x < 16; x += 4) { const y = 2 + (h2(x, v, 158) * 2 | 0); R(g, '#8a9a52', x, y, 1, 3); R(g, '#b0b868', x + 1, y + 1, 1, 2); } });
+ddDef('ZN2_CLIFF', (g, v) => { efStrata(g, ramp('#a84a30'), v, 3, 6); if (v === 2) { R(g, OUT, 9, 1, 5, 2); R(g, EF_MOSS[1], 10, 1, 3, 1); R(g, EF_MOSS[0], 9, 2, 5, 1); } });
+ddDef('HYN_CLIFF', (g, v) => { efStrata(g, ramp('#56657e'), v, [7, 4, 9][v], 7); const t = [7, 4, 9][v]; ccDrift(g, 0, t - 1, 16, v); for (let x = 1 + v; x < 16; x += 5) R(g, CCT.ic[3], x, t + 3, 1, 2); });
+ddDef('YZU_CLIFF', (g, v) => { efStrata(g, ramp('#5c4e5a'), v, [4, 2, 6][v], 7); if (v === 1) for (const [x, y, h] of [[6, 11, 3], [7, 13, 4], [9, 16, 3]]) { R(g, '#d8482a', x, y, 1, h); R(g, '#ffb040', x, y + 1, 1, 1); } });
+ddDef('SW3_CLIFF', (g, v) => { const t = [5, 3, 7][v]; efStrata(g, ramp('#8a90a4'), v, t, 7); ccDrift(g, 0, t - 1, 16, v); if (v === 2) { R(g, '#c8ecf8', 11, 14, 2, 6); R(g, '#ffffff', 11, 14, 1, 5); } });
+ddDef('GY2_CLIFF', (g, v) => { efStrata(g, ramp('#c8b48a'), v, [4, 2, 6][v], 7, v === 1 && EF_MOSS); });
+ddDef('DH_BROCK', (g, v) => { ccSh(g, 1, 14, 14); const b = [[[8, 9.4, 6.6, 4.8]], [[10.6, 11, 4.4, 3], [5.6, 10.6, 5, 3.6]], [[8, 8.6, 5.4, 5.6]]][v]; efRocks(g, b, ramp('#4e5062')); for (const [x, y, a, h] of b) ddBall(g, x - .4, y - h * .6, a * .78, h * .42, [CC_SNW[1], CC_SNW[2], CC_SNW[3], '#ffffff', '#ffffff']); });
+ddDef('ZN2_REDROCK', (g, v) => { ccSh(g, 1, 14, 14); efRocks(g, [[[8, 9.4, 6.4, 5]], [[11, 11, 3.6, 3], [6.4, 9.6, 5, 4.6]], [[5, 11.4, 3.4, 2.8], [10, 10.6, 4.4, 3.8]]][v], ramp('#b2523a')); });
+ddDef('YZU_BOULDER', (g, v) => { ccSh(g, 1, 14, 14); efRocks(g, [[[8, 9.4, 6.8, 5]], [[11, 11, 4, 3.2], [6, 9.4, 5, 4.8]], [[5, 11, 4, 3.4], [10, 10, 5, 4.4]]][v], ramp('#5a4e5a')); R(g, '#e8662a', 9 - v, 12, 2, 1); });
+ddDef('ZY_ROCK', (g, v) => { ccSh(g, 1, 14, 14); efRocks(g, v ? [[11, 10.6, 4.2, 3.4], [6.4, 9.6, 5.4, 4.6]] : [[8, 9.6, 6.8, 4.8]], ramp('#a09a90'), v && EF_MOSS); });
+const efReef = (g, v, T, foam) => { R(g, 'rgba(236,250,250,.55)', 1, 13, 14, 2); efRocks(g, v ? [[11, 7, 3.6, 4], [7.4, 10, 6.2, 4.4]] : [[11.6, 10.4, 3.8, 3.6], [5.8, 9, 5, 5.2]], T); R(g, foam, 1, 13, 4, 1); R(g, foam, 8, 14, 5, 1); R(g, foam, 14, 12, 2, 1); };
+ddDef('SS3_ROCK', (g, v) => efReef(g, v, ramp('#b8c4c4'), '#ffffff'));
+ddDef('QG_ROCK', (g, v) => efReef(g, v, ramp('#5a7480'), '#eaf6f4'));
+ddDef('ZB_SNOWPILE', (g, v) => { const T = ['#9ab4cc', '#c4d8e6', '#e2edf4', '#f8fcfe', '#ffffff']; R(g, 'rgba(40,60,90,.2)', 1, 10, 14, 2); ccL(g, (q) => { for (const [x, y, a, b] of [[[8, 7.4, 6, 3.8], [3.6, 9, 3, 2]], [[6, 8, 4.6, 3], [11.6, 9, 3, 2]], [[9, 6.8, 5.4, 4.2], [4, 9, 3, 2]]][v]) ddBall(q, x, y, a, b, T); }, '#7a96b4'); if (v === 2) { R(g, OUT, 4, 3, 1, 5); R(g, CCT.wd[3], 5, 4, 1, 4); } });
+/* 樹與草 */
+ddDef('DEADTREE', (g, v) => efBare(g, 20, 30, v, EF_BARE));
+ddDef('YZU_DEADTREE', (g, v) => efBare(g, 20, 30, v & 1, ramp(v === 2 ? '#4a3c42' : '#54444a'), 1));
+ddDef('GY2_PINE', (g, v) => {   // 矮松：斜斜的幹，三層雲片一樣的松冠
+  const C = [['#28583a', '#38744a', '#4e9058', '#7ab86c'], ['#245048', '#326a58', '#468668', '#70ac80'], ['#3a5c34', '#4e7840', '#6a944e', '#98b866']][v]; ccSh(g, 4, 23, 14); dcTrunk(g, 9, 14, 3, 10);
+  dcCrown(g, 22, 20, [[6, 15, 4], [15.5, 15.6, 4], [11, 14, 5]], C, v); dcCrown(g, 22, 16, [[8, 9.6, 3.6], [15.6, 9.8, 3.8], [12, 8.6, 4]], C, v + 3); dcCrown(g, 22, 10, [[13, 4.6, 4]], C, v + 6);
+  if (SEASON === 3) for (const [x, y, w] of [[11, 1, 4], [7, 6, 5], [14, 7, 4], [4, 12, 5], [14, 12, 4]]) { R(g, '#ffffff', x, y, w, 1); R(g, '#cfdce6', x + 1, y + 1, w - 1, 1); }
+});
+ddDef('SW3_PINE', (g, v) => {
+  const C = [['#28504a', '#366a58', '#4a8668', '#74a880'], ['#264a54', '#346464', '#488074', '#74a490'], ['#345240', '#446c50', '#5c8860', '#88ac78']][v]; ccSh(g, 4, 19, 12); dcTrunk(g, 9, 12, 3, 8);
+  dcCrown(g, 20, 17, [[5.4, 13, 3.6], [14.4, 13.4, 3.6], [10, 12, 4.4]], C, v); dcCrown(g, 20, 13, [[7.6, 8, 3.2], [13, 8, 3.4]], C, v + 3); dcCrown(g, 20, 9, [[10.6, 4.4, 3.8]], C, v + 6);
+  for (const [x, y, w] of [[8, 1, 5], [5, 5, 4], [12, 5, 4], [3, 10, 5], [12, 10, 5]]) { R(g, '#ffffff', x, y, w, 1); R(g, '#cfdce8', x + 1, y + 1, w - 1, 1); }
+});
+ddDef('GY2_BIRCH', (g, v) => {   // 白樺：白幹一節一節的黑紋，圓圓的淺綠樹冠
+  ccSh(g, 4, 31, 10); const S = SEASON;
+  ccL(g, (q) => { ccCyl(q, 7, S === 3 ? 6 : 12, 4, 20 + (S === 3 ? 6 : 0), ['#a8a4b0', '#cfccd0', '#efece4', '#faf8f0', '#ffffff']); R(q, '#cfccd0', 6, 30, 6, 2); if (S === 3) { dbLimb(q, [[9, 14], [4, 8], [3, 4]], 2, 1, EF_BARE); dbLimb(q, [[9, 12], [14, 7], [15, 3]], 2, 1, EF_BARE); dbLimb(q, [[8, 8], [9, 2]], 2, 1, EF_BARE); } });
+  for (let y = 16; y < 30; y += 4) { R(g, '#4a4252', y % 8 ? 7 : 9, y + v, 2, 1); } if (S === 3) return;
+  dcCrown(g, 18, 20, v ? [[5, 12, 4.4], [13, 11.6, 4.4], [9, 6.4, 5.6], [9, 13.4, 5]] : [[5.4, 8.6, 4.6], [12.8, 9, 4.6], [9, 5.6, 5], [9, 13, 5.4]], S === 2 ? ['#a87420', '#d0a030', '#ecc848', '#fae890'] : ['#4a8a3a', '#66a846', '#8cc85a', '#bce484'], v + 40);
+});
+ddDef('ZN2_GUI', (g, v) => { efTree(g, 6, 18, 3, 9, v ? [[4.6, 12, 4], [11.4, 12, 4], [8, 6.4, 5.4], [8, 14, 5]] : [[4.6, 9, 4.2], [11.4, 9.4, 4.2], [8, 6, 5], [8, 13.4, 5.4]], EF_GRN[1], v + 50); for (const [x, y] of [[4, 6], [9, 4], [12, 9], [6, 11], [10, 14], [3, 12]]) { R(g, '#e8a030', x, y + 1, 3, 1); R(g, '#ffd860', x, y, 2, 1); R(g, '#fff4b0', x, y, 1, 1); } });
+ddDef('QK_YAN', (g, v) => { efTree(g, 8, 16, 4, 10, v ? [[5, 12, 4.6], [15, 12, 4.6], [10, 6.6, 6], [10, 13.6, 5.4]] : [[5.4, 9, 5], [14.6, 9, 5], [10, 6, 5.4], [10, 13, 6]], EF_GRN[0], v + 60); efBerries(g, [[4, 8], [9, 4], [14, 8], [7, 12], [12, 13]], ['#7a2444', '#e0507c', '#ffb0c4']); });
+ddDef('FSG_MULB', (g, v) => { if (SEASON === 3) return efBare(g, 16, 24, v, EF_BARE); efTree(g, 6, 13, 3, 9, v ? [[4.6, 8, 4], [11.4, 8, 4], [8, 5.6, 5], [8, 10, 4.6]] : [[4.4, 9.4, 3.8], [11.6, 9.4, 3.8], [8, 6, 5.4]], SEASON === 2 ? ['#a87420', '#d0a030', '#ecc848', '#fae890'] : ['#3a7a3c', '#52984a', '#72b858', '#a4d878'], v + 70); if (SEASON === 1 && v) efBerries(g, [[4, 8], [9, 4], [10, 10]], ['#3a1a3a', '#7a3a78', '#d890d0']); });
+ddDef('FSG_RIBTREE', (g, v, f) => {   // 掛布條的樹：五色布條垂在樹冠下慢慢飄
+  if (SEASON === 3) efBare(g, 16, 34, v & 1, EF_BARE); else efTree(g, 6, 19, 3, 13, [[[4.6, 9, 4.2], [11.4, 9, 4.2], [8, 6, 5.4], [8, 14, 5.6]], [[4.4, 12, 4], [11.6, 12, 4], [8, 7, 6], [8, 15, 5]], [[5, 7, 4.6], [11.4, 8, 4.4], [8, 13.6, 6.4]]][v], SEASON === 2 ? ['#a87420', '#d0a030', '#ecc848', '#fae890'] : EF_GRN[0], v + 80);
+  for (let i = 0; i < 4 + v; i++) dbRib(g, 1 + ((i * 5 + v * 3) % 13), 11 + ((i * 7) % 6), 7 + (i % 3) * 2, DB_FIVE[(i + v) % 5], f * Math.PI / 2 + i, 2);
+}, 420);
+ddDef('ZY_MIGUT', (g, v, f) => {   // 迷穀樹：墨綠的圓冠，幾朵會發光的白花輪流亮
+  ccSh(g, 3, 32, 10); ccL(g, (q) => { ccCyl(q, 6, 16, 4, 16, ramp('#6a6a5c')); for (let y = 19; y < 31; y += 4) R(q, '#3a3a3a', 6, y, 4, 1); });
+  dcCrown(g, 16, 22, [[[4.6, 11, 4.2], [11.4, 11, 4.2], [8, 6.4, 5.6], [8, 15, 5]], [[5, 7.6, 4.6], [11.4, 8, 4.4], [8, 13.6, 6]], [[4.6, 14, 4], [11.6, 13, 4.2], [8, 7.4, 6.4]]][v], ['#1e3c38', '#2a5048', '#38685a', '#528a70'], v + 90);
+  [[4, 6], [10, 4], [7, 10], [11, 12], [4, 14]].forEach(([x, y], i) => { const b = (i + f + v) % 4; if (b === 0) { R(g, 'rgba(255,255,210,.4)', x - 1, y - 1, 5, 5); R(g, '#fff8c0', x, y, 3, 3); } R(g, b < 2 ? '#ffffff' : '#e0ecc0', x, y, 3, 3); R(g, b < 2 ? '#ffe880' : '#b8cc88', x + 1, y + 1, 1, 1); });
+}, 420);
+const efBush = (g, v, C, s) => {   // 矮灌木：四五團小葉、團與團之間暗，邊上探出幾片葉尖
+  ccSh(g, 2, 11, 12); dcCrown(g, 16, 13, v ? [[3.8, 9, 3], [12, 8.6, 3], [9.6, 4.8, 3.4], [5.4, 5.8, 3], [8, 9.4, 3]] : [[3.8, 8.8, 3], [12.2, 8.8, 3], [6, 4.8, 3.4], [10.8, 5.4, 3], [8, 9.4, 3]], C, s);
+  for (const [x, y] of v ? [[6, 8], [11, 7], [9, 10]] : [[5, 8], [9, 7], [11, 10]]) { R(g, C[0], x, y, 2, 1); R(g, C[0], x + 1, y + 1, 1, 1); } for (const [x, y] of v ? [[4, 5], [9, 3], [12, 8], [4, 9]] : [[5, 3], [10, 4], [3, 8], [12, 8]]) { R(g, C[3], x, y, 2, 1); R(g, C[3], x, y + 1, 1, 1); }
+  for (const [x, y] of v ? [[0, 6], [14, 5], [7, 0]] : [[0, 5], [15, 6], [8, 0]]) { R(g, C[1], x, y, 1, 2); }
+};
+ddDef('QK_MAPLES', (g, v) => {   // 紅葉矮叢：暗紅的底，一片一片亮紅的楓葉
+  const C = v ? ['#74203a', '#98283a', '#b83c3c', '#d85848'] : ['#8a2c20', '#b03e28', '#cc5630', '#e47840']; ccSh(g, 2, 11, 12);
+  dcCrown(g, 16, 13, v ? [[3.8, 9, 3], [12, 8.6, 3], [9.6, 5.4, 3.4], [5.4, 6.4, 3], [8, 9.4, 3]] : [[3.8, 8.8, 3], [12.2, 8.8, 3], [6, 5.4, 3.4], [10.8, 6, 3], [8, 9.4, 3]], C, v + 101);
+  (v ? [[9, 4], [4, 7], [12, 8], [8, 9]] : [[6, 4], [11, 6], [4, 9], [9, 10]]).forEach(([x, y], k) => { const c = k % 2 ? '#ffb050' : '#ff7a4c'; R(g, c, x - 1, y, 3, 1); R(g, c, x, y - 1, 1, 3); R(g, C[0], x - 1, y + 1, 1, 1); R(g, C[0], x + 1, y + 1, 1, 1); });
+});
+ddDef('YZU_REDBUSH', (g, v) => { efBush(g, v, ['#7a1c28', '#a82e2c', '#d8503a', '#ff9060'], v + 104); R(g, '#ffd070', 5 + v * 4, 5, 1, 1); });
+ddDef('QG_SHRUB', (g, v) => efBush(g, v, ['#4a6c34', '#648a40', '#86a852', '#b4cc78'], v + 107));
+ddDef('ZY_SHRUB', (g, v) => { efBush(g, v, ['#2e6a48', '#408456', '#5aa066', '#8cc884'], v + 110); if (SEASON < 3) for (const [x, y] of v ? [[3, 6], [9, 4], [10, 9]] : [[3, 8], [6, 3], [11, 6]]) ddFlower(g, x, y, '#d0a8f0'); });
+ddDef('HERB', (g) => { ccSh(g, 3, 13, 10); const T = DDT.gn; ccL(g, (q) => { ddBall(q, 4.6, 10.6, 3, 1.9, T); ddBall(q, 11.4, 10.6, 3, 1.9, T); ddBall(q, 5.6, 7.4, 2.4, 2.2, T); ddBall(q, 10.6, 7.2, 2.4, 2.2, T); ddBall(q, 8, 9, 2.4, 3, T); R(q, T[2], 7, 4, 2, 5); }); ddFlower(g, 7, 1, '#fbf8ee'); ddFlower(g, 3, 4, '#fbf8ee'); ddFlower(g, 11, 4, '#fbf8ee'); });
+const efSeas = (a, b) => (SEASON >= 2 ? b : a);
+ddDef('REED', (g, v) => {   // 蘆葦：彎彎的葉、胖胖的蒲棒
+  const S = ramp(efSeas('#86a254', '#b09a5e')), hd = ramp('#8a5a38'); R(g, 'rgba(10,14,12,.25)', 1, 20, 14, 2);
+  [[2, 6, 10, 13], [3, 7, 11, 14], [1, 5, 9, 13]][v].forEach((x, i) => { const h = 12 + ((x * 7 + v * 3) % 7), d = (x + v) % 3 - 1, X = Math.max(1, Math.min(14, x + d)); for (let y = 0; y < h; y++) { R(g, S[i % 2 ? 2 : 1], y > h * .55 ? X : x, 20 - y, 1, 1); } if (i % 2 === (v & 1)) ccL(g, (q) => { R(q, hd[3], X, 20 - h, 1, 5); R(q, hd[1], X + 1 > 15 ? X - 1 : X + 1, 20 - h, 1, 5); }); else R(g, S[3], X, 20 - h, 1, 4); for (const s of [-1, 1]) for (let j = 0; j < 6; j++) R(g, S[s > 0 ? 3 : 2], Math.max(0, Math.min(15, x + s * (1 + (j >> 1)))), 19 - j - (i % 2) * 2, 1, 1); });
+});
+const efBam = (g, x, top, by, T) => { ccL(g, (q) => { ccCyl(q, x, top, 2, by - top, T); for (let y = top + 4; y < by - 1; y += 6) { R(q, T[0], x, y, 2, 1); R(q, T[4], x, y + 1, 2, 1); } }); };
+const efBLeaf = (g, x, y, d, T) => { for (let i = 0; i < 4; i++) { R(g, T[3 - (i >> 1)], x + d * i, y + (i >> 1), 1, 1); R(g, T[1], x + d * i, y + (i >> 1) + 1, 1, 1); } };
+ddDef('ZN2_BAMBOO', (g, v) => { const T = ramp('#7cae4a'), L = ramp('#58a048'); ccSh(g, 1, 29, 14); (v ? [[1, 6], [5, 2], [9, 7], [13, 4]] : [[1, 3], [5, 7], [9, 2], [13, 6]]).forEach(([x, t]) => efBam(g, x, t, 29, T)); for (const [x, y, d] of [[4, 5, 1], [8, 3, 1], [12, 8, -1], [5, 13, -1], [12, 14, 1], [8, 18, -1]]) efBLeaf(g, x, y + v, d, L); });
+ddDef('DS_BAMBOO', (g, v) => {
+  const T = ramp(SEASON === 2 ? '#a0a050' : '#5aa05a'), L = SEASON === 2 ? ['#8a7a34', '#a89440', '#ccb850', '#ecdc80'] : ['#2e6e40', '#409050', '#5cb060', '#90d480']; ccSh(g, 1, 32, 14);
+  [[2, 6], [6, 3], [10, 7], [13, 4]].slice(v === 2 ? 1 : 0).forEach(([x, t]) => efBam(g, x, t, 32, T)); dcCrown(g, 16, 16, [[[4, 7, 3.6], [12, 6.4, 3.6], [8, 4.4, 4], [8, 10.4, 3.4]], [[4.4, 4.8, 3.8], [11.8, 8.6, 3.8], [8, 7, 4]], [[5, 8.4, 3.6], [11.8, 5, 3.8]]][v], L, v + 120);
+  if (SEASON === 3) for (const [x, y, w] of [[5, 1, 5], [2, 4, 4], [11, 3, 4], [7, 8, 3]]) { R(g, '#ffffff', x, y, w, 1); R(g, '#cfdce6', x + 1, y + 1, w - 1, 1); }
+});
+ddDef('XB_DRYCROP', (g, v) => { const T = ramp('#c4a458'); R(g, '#7a5a3e', 2, 10, 12, 1); R(g, '#96724e', 3, 9, 10, 1); for (const [x, h, d] of [[[3, 7, 1], [8, 9, -1], [12, 6, 1]], [[2, 6, 1], [6, 9, 1], [10, 7, -1], [13, 8, -1]], [[3, 8, 1], [7, 6, -1], [11, 9, 1], [13, 5, -1]]][v]) { for (let j = 0; j < h; j++) R(g, T[j > h - 3 ? 3 : 1], x + (j > h - 3 ? d : 0), 9 - j, 1, 1); R(g, T[3], x + d * 2, 11 - h, 1, 2); R(g, T[2], x - d, 8, 1, 1); R(g, T[4], x - d * 2, 7, 1, 1); } });
+const EF_THORN = ['#33502e', '#48703a', '#64904a', '#94b86a'], EF_THORNA = ['#5a5228', '#7a6c34', '#9c8844', '#c8b068'];
+function efThorn(g, v, y0, slope) {   // 刺叢：圓鼓鼓的一團，尖刺露出來，一兩朵小紅花
+  if (slope) { ddBox(g, 0, 11, 16, 5, ramp('#9a7852'), 0); for (let x = 2; x < 16; x += 5) R(g, '#6e5238', x, 14, 2, 1); }
+  dcCrown(g, 16, y0 + 13, [[[4, y0 + 7.6, 3.9], [12, y0 + 7.8, 3.9], [8, y0 + 4.8, 4.2], [8, y0 + 9, 3.8]], [[4.2, y0 + 5.6, 4], [11.8, y0 + 5.2, 4], [4, y0 + 9, 3.6], [11, y0 + 9, 3.8]], [[4, y0 + 8, 3.8], [10.6, y0 + 5, 4.4], [12, y0 + 9, 3.6], [7, y0 + 9, 3.6]]][v], SEASON === 2 ? EF_THORNA : EF_THORN, v + 130);
+  for (const [x, y, d] of [[1, 5, -1], [5, 2, -1], [10, 1, 1], [14, 5, 1], [6, 7, 1], [11, 8, -1], [3, 10, 1]]) { R(g, '#f4e8c4', x, y0 + y, 1, 1); R(g, '#c8b488', x + d < 0 ? 0 : x + d, y0 + y + 1, 1, 1); } R(g, '#e0506a', 8 + v, y0 + 4, 2, 2); R(g, '#ffb0bc', 8 + v, y0 + 4, 1, 1);
+}
+ddDef('QQ_SLOPE', (g, v) => efThorn(g, v, 0, 1));
+ddDef('QQ_THICK', (g, v) => { ccSh(g, 1, 16, 14); efThorn(g, v, 3); });
+/* 柵欄、欄杆、牆頭 */
+ddDef('PALISADE', (g, v) => { ccSh(g, 0, 23, 16); const W = DDT.wb; for (let i = 0; i < 4; i++) efPale(g, i * 4, 4 + (h2(i, v, 46) * 3 | 0), 23, W); for (const y of [10, 18]) { efBar(g, y, CCT.dk); efCord(g, y); } });
+ddDef('FR_PALI', (g, v) => { ccSh(g, 0, 28, 16); for (let i = 0; i < 4; i++) efPale(g, i * 4, 6 + ((i * 3) % 4) - (v ? 3 : 0), 28, CCT.wd); efBar(g, 17, CCT.dk); efCord(g, 17); efBar(g, 23, CCT.dk); if (v) ccL(g, (q) => { for (let x = 2; x < 14; x++) R(q, CCT.rd[x % 4 ? 2 : 3], x, 9, 1, 5 - (x % 4 === 0 ? 1 : 0)); R(q, CCT.rd[4], 2, 9, 12, 1); R(q, CCT.gd[4], 7, 10, 2, 2); }); });
+ddDef('ZZ_FENCE', (g, v) => { ccSh(g, 0, 22, 16); const W = ramp('#8a6c4a'); [[0, 5], [4, 3], [8, 6], [12, 4]].forEach(([x, t], i) => efPale(g, x, t + (v && i === 1 ? 4 : 0), 22, W, 1)); for (const y of [10, 17]) { efBar(g, y, ramp('#7a9448')); for (let x = 2; x < 16; x += 6) R(g, '#4a6230', x, y, 2, 2); } });
+ddDef('XB_PALISADE', (g, v) => {   // 塌掉的營柵：缺了幾根、歪著；倒在地上的一堆
+  ccSh(g, 0, 26, 16); const W = CCT.wd; if (v === 2) { for (const [y, x] of [[18, 0], [21, 1], [24, 0]]) ccL(g, (q) => { ccLog(q, x, y, 13, 3, W); R(q, DDT.wh[4], x + 13, y, 1, 3); R(q, DDT.wh[3], x + 14, y + 1, 1, 1); }); return; }
+  if (!v) { [[0, 7], [4, 12], [12, 5]].forEach(([x, t]) => efPale(g, x, t, 26, W)); } else for (const [x, t] of [[1, 8], [7, 5]]) ccL(g, (q) => { for (let y = t; y < 27; y++) { const d = Math.round((26 - y) / 6); R(q, y < t + 2 ? DDT.wh[4] : W[3], x + d, y, 1, 1); R(q, y < t + 1 ? DDT.wh[3] : W[2], x + d + 1, y, 1, 1); if (y > t + 1) R(q, W[1], x + d + 2, y, 1, 1); } });
+  efBar(g, 16, CCT.dk); efCord(g, 16);
+});
+ddDef('YZU_PALI', (g, v) => {
+  const W = DDT.wb; if (v === 1) { ccSh(g, 4, 22, 8); efStem(g, 6, 2, 4, 20, W, [7, 17]); ccL(g, (q) => { R(q, CCT.rd[3], 5, 11, 6, 2); R(q, CCT.rd[1], 5, 13, 6, 1); }); ccL(g, (q) => { R(q, DDT.wh[4], 7, 0, 2, 1); R(q, DDT.wh[3], 6, 1, 4, 1); }); return; }
+  if (v === 2) { ccSh(g, 3, 22, 10); efStem(g, 5, 4, 6, 18, W); ccL(g, (q) => { ddBox(q, 4, 1, 8, 4, W); R(q, W[4], 5, 1, 6, 1); }); ccL(g, (q) => { R(q, CCT.rd[3], 5, 10, 6, 2); R(q, CCT.rd[1], 5, 12, 6, 1); }); return; }
+  ccSh(g, 0, 22, 16); for (let x = 0; x < 16; x += 4) efPale(g, x, 6, 22, W); efBar(g, 12, CCT.rd, 3);
+});
+ddDef('PFENCE', (g, v) => {
+  const W = CCT.wd; if (v === 1) { efStem(g, 7, 0, 3, 22, W); for (const y of [3, 13]) ccL(g, (q) => ddBox(q, 6, y, 5, 4, W)); return; } if (v === 2) { ccSh(g, 4, 19, 8); efStem(g, 6, 4, 4, 16, W); ccL(g, (q) => { ddBox(q, 5, 2, 6, 3, CCT.st); }); return; }
+  ccSh(g, 0, 19, 16); for (const y of [8, 14]) efBar(g, y, W); for (const x of [2, 11]) { efStem(g, x, 4, 3, 16, W); ccL(g, (q) => { R(q, W[4], x, 2, 3, 1); R(q, W[3], x, 3, 3, 1); }); }
+});
+ddDef('GY2_RAIL', (g) => { ccSh(g, 0, 14, 16); for (const y of [5, 10]) efBar(g, y, DDT.wb); for (const x of [1, 12]) efStem(g, x, 3, 3, 12, DDT.wb); });
+ddDef('GY2_PEN', (g) => { ccSh(g, 0, 14, 16); const T = CC_STRAW; for (let x = 0; x < 16; x += 4) { R(g, OUT, x, 3, 4, 12); R(g, T[3], x + 1, 3, 1, 11); R(g, T[1], x + 2, 3, 1, 11); R(g, OUT, x + 1, 2, 2, 1); R(g, T[4], x + 1, 3, 2, 1); } for (const y of [6, 11]) { efBar(g, y, ramp('#a08a50'), 1); } });
+ddDef('QK_FENCE', (g, v) => {
+  const T = CC_STRAW; if (v < 2) { ccSh(g, 0, 16, 16); for (let x = 0; x < 16; x += 4) { const y = 4 + ((x >> 2) + v) % 2 * 2; R(g, OUT, x, y, 5, 13); R(g, T[4], x + 1, y, 1, 12); R(g, T[2], x + 2, y, 1, 12); R(g, T[1], x + 3, y, 1, 12); R(g, OUT, x + 1, y - 1, 3, 1); } for (const y of [8, 13]) { efBar(g, y, ramp('#c8a860'), 1); } return; }
+  efStem(g, 7, 0, 2, 18, T); for (const y of [2 + (v - 2) * 2, 10 + (v - 2) * 2]) ccL(g, (q) => { ddBox(q, 6, y, 4, 4, T); });
+});
+ddDef('GFENCE', (g, v) => { const T = ramp('#a08e60'); if (v) { efStem(g, 7, 0, 2, 16, T); for (const y of [2, 9]) ccL(g, (q) => { R(q, T[4], 6, y, 4, 1); R(q, T[2], 6, y + 1, 4, 1); }); return; } ccSh(g, 0, 14, 16); for (let x = 0; x < 16; x++) { const y = 6 + ((x >> 1) % 2); R(g, OUT, x, y - 1, 1, 5); R(g, T[(x >> 1) % 2 ? 3 : 2], x, y, 1, 2); R(g, T[1], x, y + 2, 1, 1); } for (const x of [2, 12]) efStem(g, x, 3, 2, 12, T); });
+ddDef('BX_RAIL', (g, v) => { const T = EF_WHT; if (v) { efStem(g, 7, 0, 3, 16, T); for (const y of [2, 10]) ccL(g, (q) => ddBox(q, 6, y, 5, 3, T)); return; } ccSh(g, 0, 13, 16); for (const y of [5, 9]) efBar(g, y, T); for (const x of [2, 11]) { efStem(g, x, 4, 3, 10, T); ccL(g, (q) => { ddBall(q, x + 1.5, 2.6, 1.9, 1.7, CCT.rd); }); } });
+ddDef('ZD_RAIL', (g, v) => { const T = ramp('#a8b4ac'), post = (y) => { ccL(g, (q) => { ccCyl(q, 6, y + 2, 4, 7, T); ddBall(q, 8, y + 1.6, 2.4, 2.2, T); }); }; if (v === 0) { ccSh(g, 0, 13, 16); efBar(g, 7, T, 3); } else if (v === 1) efStem(g, 6, 0, 4, 16, T); if (v === 2) ccSh(g, 4, 13, 8); post(3); });
+ddDef('BS3_RAIL', (g, v) => {
+  const T = ramp('#7a7480'), B = CCT.rd; if (v === 1) { ccSh(g, 5, 24, 6); efStem(g, 6, 0, 4, 25, T, [4, 12, 20], B); return; } if (v === 2) { ccSh(g, 3, 24, 10); efStem(g, 5, 5, 6, 19, T); ccL(g, (q) => { ddBox(q, 4, 2, 8, 4, T); R(q, B[3], 4, 5, 8, 1); }); return; }
+  ccSh(g, 0, 24, 16); for (const x of [0, 4, 8, 12]) { R(g, OUT, x, 5, 4, 20); R(g, T[4], x + 1, 5, 1, 19); R(g, T[2], x + 2, 5, 1, 19); R(g, OUT, x + 1, 4, 2, 1); g.clearRect(x + 3, 13, 1, 6); } for (const y of [9, 20]) { efBar(g, y, B); for (let x = 1; x < 16; x += 4) R(g, CCT.gd[3], x, y, 1, 1); }
+});
+ddDef('ZX_IRON', (g) => { ccSh(g, 0, 22, 16); const T = ramp('#8a7078'); for (let x = 1; x < 16; x += 4) { R(g, OUT, x - 1, 3, 4, 18); R(g, T[3], x, 3, 1, 18); R(g, T[1], x + 1, 3, 1, 18); } for (let x = 3; x < 16; x += 4) g.clearRect(x, 5, 1, 14); efBar(g, 2, T); efBar(g, 20, T); for (let x = 1; x < 16; x += 4) { R(g, CCT.gd[3], x, 2, 1, 1); R(g, CCT.gd[3], x, 20, 1, 1); } });
+const efCross = (g, by, W, d) => { ccSh(g, 0, by, 16); for (const s of d ? [1, 0] : [0, 1]) ccL(g, (q) => { for (let i = 0; i < 13; i++) { const x = s ? 1 + i : 12 - i, y = by - 14 + i; R(q, i < 2 ? DDT.wh[4] : W[3], x, y, 2, 1); R(q, i < 2 ? DDT.wh[2] : W[1], x + 1, y + 1, 1, 1); R(q, i < 2 ? DDT.wh[3] : W[2], x, y + 1, 1, 1); } }); };
+ddDef('CHEVAL', (g) => { efCross(g, 16, DDT.wb); ccL(g, (q) => { ccLog(q, 0, 8, 16, 3, CCT.dk); }); ccL(g, (q) => { ddBox(q, 6, 7, 4, 5, DDT.st); }); });
+ddDef('FR_CHEVAL', (g, v) => { efCross(g, 18, CCT.wd, v); ccL(g, (q) => { ccLog(q, 1, 10, 14, 3, CCT.wd); for (const x of [0, 14]) R(q, DDT.wh[4], x, 10, 2, 3); }); ccL(g, (q) => { ddBox(q, 6, 9, 4, 5, DDT.st); R(q, DDT.st[1], 6, 11, 4, 1); }); if (v) R(g, CCT.rd[3], 10, 12, 2, 4); });
+ddDef('FR_STAKE', (g, v) => { ccSh(g, 0, 20, 16); [[1, 6, 1], [6, 3, 1], [11, 7, 1]].forEach(([x, t, d], i) => ccL(g, (q) => { t += (i + v) % 2 * 2; for (let y = t; y < 21; y++) { const s = Math.round((20 - y) / 8) * d; R(q, y < t + 3 ? DDT.wh[y === t ? 4 : 3] : CCT.wd[3], x + s + (y === t ? 1 : 0), y, 1, 1); if (y > t) { R(q, y < t + 3 ? DDT.wh[3] : CCT.wd[2], x + s + 1, y, 1, 1); R(q, y < t + 3 ? DDT.wh[1] : CCT.wd[1], x + s + 2, y, 1, 1); } } })); ccL(g, (q) => { ccLog(q, 0, 14, 16, 2, CCT.dk); }); efCord(g, 14); });
+ddDef('CANVAS', (g, v) => {   // 帆布圍子：木樁撐著的米色布，上緣一道紅邊
+  const T = CCT.cl, W = CCT.wd; if (v === 1) { efStem(g, 5, 0, 6, 18, T); for (const y of [4, 12]) ccL(g, (q) => { ddBox(q, 5, y, 6, 3, W); }); return; }
+  const a = v ? 3 : 0, b = v ? 13 : 16; ccSh(g, a, 15, b - a); ccL(g, (q) => { for (let x = a + (v ? 1 : 0); x < b - (v ? 1 : 0); x++) { const k = Math.sin(x / 16 * Math.PI * 4); R(q, T[k > .4 ? 3 : k < -.5 ? 1 : 2], x, 5, 1, 10 + (k > 0 ? 1 : 0)); R(q, CCT.rd[k < -.5 ? 1 : 3], x, 5, 1, 1); R(q, T[4], x, 6, 1, 1); } }); efStem(g, 7, 1, 2, 15, W); ccL(g, (q) => { R(q, CCT.gd[4], 7, 0, 2, 1); });
+});
+ddDef('DH_ICEB', (g, v) => { ccSh(g, 0, 18, 16); for (let r = 2; r >= 0; r--) for (let i = -1; i < 3; i++) { const x = i * 8 + (r % 2 ? 4 : 0) + v * 2, y = 4 + r * 5; R(g, OUT, x, y, 8, 6); ddBox(g, x + 1, y + 1, 7, 4, efIce, 1); R(g, '#ffffff', x + 2, y + 2, 2, 1); } R(g, '#8aa8c0', 0, 2, 16, 1); R(g, '#ffffff', 0, 3, 16, 2); for (let x = v; x < 16; x += 3) R(g, '#e6eef3', x, 5, 2, 1); });
+ddDef('ZB_MERLON', (g, v) => { for (const [x, w] of v ? [[0, 7], [9, 7]] : [[1, 6], [9, 6]]) { ccL(g, (q) => { ddBox(q, x, 4, w, 12, efIce, 1); R(q, '#ffffff', x + 1, 7, 1, 4); }); ccL(g, (q) => { ddBox(q, x, 1, w, 4, ['#a8c0d4', '#cfdce6', '#f0f6fa', '#ffffff', '#ffffff'], 1); }, '#6a8aa8'); } R(g, efIce[1], 0, 14, 16, 6); R(g, efIce[2], 0, 15, 16, 3); R(g, '#ffffff', 0, 14, 16, 1); for (let x = 2; x < 16; x += 5) R(g, efIce[0], x, 17, 2, 1); });
+ddDef('ZB_PARA', (g, v) => { const T = ramp('#5e6274'), [x, y, w, h] = [[0, 7, 16, 11], [4, 1, 8, 17], [2, 1, 12, 17]][v]; ccSh(g, 1, 18, 14); ccL(g, (q) => { ccBrick(q, x, y, w, h, T, 4, 7, 51 + v); }); ccL(g, (q) => { R(q, '#ffffff', x, y - 1, w, 2); for (let i = 0; i < w; i++) if ((i + v) % 4 < 2) R(q, '#e6eef3', x + i, y + 1, 1, 1); }, '#7a90a8'); });
+ddDef('KL_RAMPART', (g, v) => { ccSh(g, 0, 20, 16); const T = ramp('#8e867e'); R(g, OUT, 0, 5, 16, 16); for (let r = 0; r < 3; r++) { const o = ((r + v) % 2) * 4; for (let x = -o; x < 16; x += 8) ddBox(g, x + 1, 6 + r * 5, 7, 4, T, 1); } R(g, '#6cae62', 3 + v * 3, 6, 3, 1); R(g, T[4], 0, 5, 16, 1); R(g, OUT, 0, 4, 16, 1); });
+ddDef('HST_HULL', (g, v) => { const W = CCT.dk; if (!v) { R(g, OUT, 0, 5, 16, 14); ccPlank(g, 0, 8, 16, 10, W, 5, 23); for (const y of [12, 15]) R(g, W[0], 0, y, 16, 1); R(g, CCT.gd[4], 0, 6, 16, 1); R(g, CCT.gd[2], 0, 7, 16, 1); R(g, W[0], 0, 8, 16, 1); return; } efStem(g, 3, 3, 10, 15, W); ccL(g, (q) => { ddBox(q, 2, 0, 12, 4, W); R(q, CCT.gd[3], 3, 4, 10, 1); }); ddBall(g, 8, 11, 2.2, 2.2, CCT.gd); });
+/* 柱子 */
+const efBase = (g, T = CCT.st, y = 25) => ccL(g, (q) => { ddBox(q, 3, y, 10, 3, T); ddBox(q, 2, y + 2, 12, 3, T); });
+ddDef('DS_PILLAR', (g, v) => { ccSh(g, 2, 28, 12); efStem(g, 5, 0, 6, 25, CCT.rd, [3], CCT.gd); for (const [x, y, w, h] of [[[6, 9, 2, 3], [9, 17, 2, 2]], [[8, 7, 3, 3], [5, 15, 2, 4], [9, 20, 2, 2]], [[5, 7, 3, 3], [9, 11, 2, 4], [6, 18, 3, 3]]][v]) { R(g, CCT.wd[1], x, y, w, h); R(g, CCT.wd[3], x, y, w, 1); R(g, CCT.rd[4], x, y + h, w, 1); } efBase(g, CCT.st, 25); });
+ddDef('KLX_PILLAR', (g, v) => { const J = ['#8a9a90', '#b4c2b6', '#d8e2d6', '#f0f6ec', '#ffffff']; ccSh(g, 1, 35, 14); efStem(g, 4, 3, 8, 31, J); for (const y of [9, 17, 25]) { R(g, J[1], 5, y, 5, 1); R(g, J[1], 9, y + 1, 1, 2); R(g, J[1], 6, y + 3, 4, 1); R(g, J[4], 5, y + 1, 2, 1); } ccL(g, (q) => { ddBox(q, 1, 0, 14, 4, J); R(q, CCT.gd[3], 2, 3, 12, 1); }); ccL(g, (q) => ddBox(q, 1, 32, 14, 4, J)); if (v) for (const [x, y, h] of [[4, 4, 12], [5, 4, 9], [6, 4, 5], [9, 4, 7]]) { R(g, 'rgba(214,72,72,.55)', x, y, 1, h); } });
+ddDef('NSA_TZPIL', (g) => { ccSh(g, 1, 27, 10); efStem(g, 3, 0, 6, 25, ramp('#cc4a34'), [2, 19], CCT.gd); ccL(g, (q) => ddPot(q, 6, 24, [8, 10, 10, 10], CCT.st)); });
+ddDef('BSX_PILLAR', (g, v) => { ccSh(g, 2, 24, 12); ccL(g, (q) => { for (let y = 2; y < 25; y++) { const w = y < 5 ? 5 + (y - 2) : y < 14 ? 8 : y < 20 ? 8 + (y > 16 ? 1 : 0) : 10; for (let i = 0; i < w; i++) R(q, efIce[i < 1 ? 3 : i < 3 ? 4 : i < w * .6 ? 2 : i < w - 1 ? 1 : 0], 8 - (w >> 1) + i, y, 1, 1); } R(q, '#ffffff', 6, 2, 4, 2); }, '#3a6a8c'); for (const y of [9, 16]) { R(g, efIce[1], 6, y, 4, 1); R(g, '#ffffff', 5, y + 1, 2, 1); } if (v) { ddBall(g, 9, 13, 2, 2.6, ['#4a7a98', '#4a7a98', '#5a8cac', '#5a8cac', '#6a9cbc']); } });
+ddDef('ST_POST', (g) => { ccSh(g, 4, 26, 8); efStem(g, 6, 7, 4, 19, CCT.wd); ccL(g, (q) => { for (let x = 2; x < 14; x++) { R(q, CC_STRAW[x % 3 === 0 ? 1 : x % 3 === 1 ? 3 : 2], x, 2, 1, 5 + (x % 2)); } R(q, CC_STRAW[4], 3, 1, 10, 1); }); R(g, CCT.rd[2], 6, 9, 4, 1); });
+// 殿柱上各種神的小像
+const EF_POLE = [[['o......o', 'oo....oo', 'oooooooo', 'okoooko.', 'owwoowwo', '.owwwwo.', '..okko..'], { o: '#f08a3c', w: '#fff4dc', k: OUT }], [['..yy..y.', '.ttttyy.', 'tkttkt..', '.tttttt.', '...yttt.', '.tttty..', 'tttt....', '.ttttty.'], { t: '#3aa898', y: '#f6cc50', k: OUT }], [['...y....', '.y.yy.y.', '..oyyo..', 'yyyWWyy.', '.yyWWyyy', '..oyyo..', '.y.yy.y.', '....y...'], { y: '#f6cc50', o: '#f09a3c', W: '#fff8dc' }], [['..gg....', '.gGGg.g.', 'gGGGGgGg', 'kkGGkkGg', 'gGGGGGGg', 'gkkkkkGg', 'gGGGGGGg'], { g: '#5a8a5a', G: '#8ab888', k: '#2e4a38' }], [['........', '..bbb..b', '.bBBBbbb', 'bkBBBBb.', 'bBBBBbbb', '.bbbb..b', '........'], { b: '#4a86c0', B: '#8cc4ec', k: OUT }], [['cccccccc', 'c.k..k.c', 'c.kkkk.c', 'cccccccc', 'c..kk..c', 'c.k..k.c', 'cccccccc', 'c.kkk..c', 'cccccccc'], { c: '#f0e4c0', '.': '#f0e4c0', k: '#3a2a30' }], [['yyyyyyyy', 'yrrrrrry', 'yyyrryyy', 'yrryyrry', 'yyyrryyy', 'yrrrrrry', 'yyyrryyy', 'yyrrrryy', 'yyyyyyyy'], { y: '#f8d860', r: '#d8483a' }], [['r......r', 'rr.rr.rr', 'rrrkrrrr', '.rrrryy.', '..rrrr..', '..rrr...', '..y.y...'], { r: '#e0503c', k: OUT, y: '#f6cc50' }]];
+ddDef('FSG_POLE', (g, v) => { ccSh(g, 2, 32, 12); efStem(g, 4, 0, 8, 29, CCT.wd, [4, 22], CCT.gd); efBase(g, CCT.st, 28); ccL(g, (q) => PX(q, EF_POLE[v][0], EF_POLE[v][1], 4, 9)); for (const x of [2, 12]) dbRib(g, x, 2, 8, DB_FIVE[(v + x) % 5], v + x, 2); });
+/* 各區的小件 */
+ddDef('TWENG', (g, v) => {   // 石翁仲：圓肩的石人，頭斷了、手捧笏板；倒下的一尊；一尊完整的陶俑
+  const T = v === 3 ? DDT.po : CCT.st; if (v === 1) { ccSh(g, 1, 22, 14); ccL(g, (q) => { ddBox(q, 1, 15, 11, 8, T, 2); ddBox(q, 11, 16, 4, 6, T, 1); R(q, T[1], 3, 19, 6, 1); }); R(g, EF_MOSS[1], 4, 15, 4, 1); R(g, EF_MOSS[0], 5, 16, 3, 1); return; }
+  ccSh(g, 2, 24, 12); ccL(g, (q) => { ddBox(q, 3, 21, 10, 4, T); }); ccL(g, (q) => { ddPot(q, 8, 8, [6, 8, 10, 10, 10, 10, 9, 9, 9, 9, 10, 10, 10], T); });
+  if (v !== 2) { ccL(g, (q) => { R(q, T[4], 7, 9, 2, 7); R(q, T[2], 8, 10, 1, 6); }); R(g, T[4], 5, 15, 2, 2); R(g, T[2], 9, 15, 2, 2); } else { R(g, T[1], 5, 14, 6, 1); R(g, T[1], 8, 15, 1, 5); }
+  if (v === 3) { ccL(g, (q) => { ddBall(q, 8, 5, 4.4, 4, T); R(q, T[1], 5, 1, 6, 2); }); for (const x of [6, 9]) R(g, OUT, x, 5, 1, 2); R(g, T[0], 7, 8, 2, 1); } else ccL(g, (q) => { ddBall(q, 8, 7.4, 3, 1.4, [T[2], T[3], T[4], T[4], T[4]]); });
+});
+ddDef('QG_JUNK', (g, v) => { ccSh(g, 1, 16, 14); if (v === 0) { dbGear(g, 11, 6, 4, 1, DDT.tl, 7); dbGear(g, 6, 11, 5, 0, DDT.cu, 8); } else if (v === 1) { ccL(g, (q) => { for (let i = 0; i < 4; i++) ddBall(q, 3 + i * 2.6, 13.4 - i * 1.8, 2.2, 2.2, DDT.cu); }); ccL(g, (q) => { ddBall(q, 13, 5, 2.6, 2.6, CCT.ir); }); R(g, OUT, 13, 4, 2, 1); } else { ccL(g, (q) => { ddBox(q, 2, 6, 12, 10, DDT.wb); R(q, DDT.cu[3], 2, 9, 12, 1); R(q, DDT.cu[1], 2, 10, 12, 1); }); ddGear(g, 8, 11.6, 2.8, 0, DDT.br); R(g, DDT.tl[3], 4, 4, 3, 2); } });
+ddDef('ZZ_BUBBLE', (g, v, f) => {   // 冒泡的泥：泥潭裡一顆泡泡慢慢鼓起來、破掉
+  ddBall(g, 8, 10, 7, 4, ['#3a3224', '#3a3224', '#4e4430', '#5e5238', '#6e6244']); ddBall(g, 8, 10.4, 5.4, 2.8, ['#4e4a2c', '#4e4a2c', '#626034', '#6e6c3a', '#8a8a4a']);
+  const pop = (x, y, k) => { if (k === 3) { for (const [a, b] of [[-3, -2], [2, -3], [3, 0], [-1, -4]]) R(g, '#b8cc6a', x + a, y + b, 1, 1); return; } const r = [1.3, 2.2, 3][k]; ccL(g, (q) => ddBall(q, x, y - r * .5, r, r * .9, ['#5a6a34', '#6e8440', '#8ca850', '#b4d070', '#ecfaa8']), '#3e4426'); }; pop(v ? 5.5 : 10, 10, f); pop(v ? 11 : 5, 11.4, (f + 2) & 3);
+}, 360);
+ddDef('HS2_PILE', (g, v) => { const y = 5 + v * 3; ccWake(g, 3, 17, 11, 0, 'rgba(214,238,246,.7)'); ccL(g, (q) => { ccCyl(q, 6, y, 5, 17 - y, CCT.dk); R(q, CCT.wd[4], 6, y, 5, 1); R(q, CCT.cl[3], 6, y + 5, 5, 1); R(q, CCT.cl[1], 6, y + 6, 5, 1); }); R(g, EF_MOSS[0], 6, 15, 5, 2); R(g, EF_MOSS[1], 6, 15, 2, 1); if (!v) ddCrow(g, 6, 1, 1); });
+ddDef('BSX_RHOLE', (g, v, f) => { ccL(g, (q) => { for (const [x, y, r] of [[3.4, 12, 2.6], [12.6, 12, 2.6], [5, 7.4, 2.8], [11, 7.4, 2.8], [8, 5.6, 2.8]]) ddBall(q, x, y, r, r, CCT.st); }); ccArch(g, 4, 6, 8, 8, '#1a1420'); if (v) { efRocks(g, [[6, 11, 2.6, 2.6], [10, 11.4, 2.4, 2.2], [8, 9, 2.4, 2]], CCT.st); return; } const d = f === 1 ? 1 : 0; ddBall(g, 6 + d, 9.4, 1.5, 1.5, CCT.sl); ddBall(g, 10 + d, 9.4, 1.5, 1.5, CCT.sl); ddBall(g, 8 + d, 12, 3, 2.4, CCT.sl); if (f !== 3) for (const x of [6, 9]) { R(g, '#ff6a4a', x + d, 11, 1, 1); } R(g, '#f0a0a0', 8 + d, 13, 1, 1); }, 420);
+ddDef('KLX_LADDER', (g) => { const T = DDT.st; for (let y = 1; y < 16; y += 5) { R(g, OUT, 4, y - 1, 8, 4); R(g, DDT.wh[4], 4, y, 8, 1); R(g, DDT.wh[1], 4, y + 1, 8, 1); } for (const x of [2, 11]) { R(g, OUT, x, 0, 4, 16); for (let y = 0; y < 16; y++) { R(g, T[y % 3 === 0 ? 1 : 3], x + 1, y, 1, 1); R(g, T[y % 3 === 1 ? 0 : 2], x + 2, y, 1, 1); } } });
+ddDef('FR_BONES', (g, v) => {   // 殘骸：斷了的車輪、折斷的旗桿、一頂破盔
+  ccSh(g, 1, 13, 14); ccL(g, (q) => { for (let i = 0; i < 11; i++) { const x = v ? 13 - i : 3 + i; R(q, CCT.wd[3], x, 13 - i, 1, 1); R(q, CCT.wd[1], x, 14 - i, 1, 1); } }); ccL(g, (q) => { for (let i = 0; i < 4; i++) R(q, CCT.rd[i ? 2 : 3], v ? 3 : 9, 3 + i, 4 - (i >> 1), 1); });
+  ccL(g, (q) => { ddBall(q, v ? 11 : 5, 10.6, 3.6, 3, CCT.ir); R(q, CCT.ir[3], v ? 7 : 1, 12, 8, 1); R(q, CCT.gd[3], v ? 11 : 5, 7, 1, 2); }); R(g, CCT.ir[0], v ? 12 : 6, 10, 1, 2);
+});
+ddDef('EXIT', (g) => { ccSh(g, 0, 14, 6); ccSh(g, 10, 14, 6); for (const x of [1, 12]) { efStem(g, x, 3, 3, 11, CCT.wd); ccL(g, (q) => { R(q, CCT.st[3], x - 1, 13, 4, 1); R(q, CCT.st[1], x - 1, 14, 5, 1); }); R(g, CCT.wd[4], x, 3, 3, 1); } for (let x = 4; x < 12; x++) R(g, CCT.cl[3], x, 4 + (x > 4 && x < 11 ? 1 : 0), 1, 1); ccL(g, (q) => { ddBall(q, 8, 9, 2.6, 3, CCT.rd); R(q, CCT.gd[4], 7, 6, 2, 1); R(q, CCT.gd[3], 7, 12, 2, 1); }); R(g, '#ffd070', 7, 8, 2, 2); });
+ddDef('QG_PLATE', (g, v) => { if (!v) return; ccL(g, (q) => { ddBox(q, 2, 2, 12, 12, CCT.ir, 2); ddBox(q, 4, 4, 8, 8, CCT.st, 2); }); for (const [x, y] of [[3, 3], [12, 3], [3, 12], [12, 12]]) R(g, CCT.gd[4], x, y, 1, 1); ccL(g, (q) => ddBall(q, 8, 8, 2, 2, CCT.rd)); });
+const EF_GLY = [['.oo.oo.', 'oCCCCCo', '.CoooC.', 'oCo.oCo', '.CoooC.', 'oCCCCCo', '.oo.oo.'], ['..oo...', '.oCCo..', 'oCCCCoo', '.oCCCCC', '..oCCo.', '..o..o.', '.......'], ['.......', '.oo..o.', 'oCCooCo', 'CCCCCC.', 'oCCooCo', '.oo..o.', '.......'], ['..oo...', '.o..o..', 'o....oC', 'CCCCCCC', 'o....oC', '.o..o..', '..oo...']];
+ddDef('HWX_TILE', (g, v) => { const lit = v > 3, T = lit ? ramp('#ecc45c') : ramp('#94785a'); R(g, '#3a2a26', 0, 0, 16, 16); ddBox(g, 1, 1, 14, 14, T, 1); R(g, T[3], 2, 2, 12, 1); R(g, T[1], 2, 13, 12, 1); PX(g, EF_GLY[v % 4], lit ? { o: '#fff6cc', C: '#fff6cc' } : { o: T[4], C: T[4] }, 5, 5); PX(g, EF_GLY[v % 4], lit ? { o: '#a8502c', C: '#e0503c' } : { o: T[0], C: '#3a2a2e' }, 4, 4); });
+ddDef('SS3_WRECK', (g, v) => {   // 沖上岸的東西：半截船板、泡爛的木箱、白布、斷木手
+  ccSh(g, 1, 14, 14); const weed = (x, y) => { R(g, '#4a8a5a', x, y, 2, 1); R(g, '#6cae72', x + 1, y + 1, 1, 3); };
+  if (v === 0) { ccL(g, (q) => { ddBox(q, 1, 6, 13, 4, DDT.wb, 1); ddBox(q, 3, 10, 12, 4, DDT.wb, 1); }); for (const [x, y] of [[3, 7], [11, 7], [5, 12], [13, 12]]) R(g, DDT.wb[0], x, y, 1, 1); R(g, DDT.cu[4], 6, 7, 3, 1); R(g, DDT.cu[4], 7, 6, 1, 3); R(g, DDT.wb[0], 7, 7, 1, 1); weed(1, 5); weed(12, 10); } else if (v === 1) { ddWood(g, 3, 4, 10); weed(3, 10); weed(11, 5); }
+  else if (v === 2) { ccL(g, (q) => { ddBall(q, 8, 10.6, 6.4, 3.8, DB_CL.wht); R(q, DB_CL.wht[1], 5, 10, 1, 4); R(q, DB_CL.wht[1], 9, 9, 1, 5); }); weed(5, 7); weed(11, 9); } else { ccL(g, (q) => { ddBox(q, 1, 8, 9, 5, DDT.wh); R(q, DDT.cu[2], 4, 8, 1, 5); for (let i = 0; i < 3; i++) { R(q, DDT.wh[3], 10, 7 + i * 3, 4 - (i === 2 ? 1 : 0), 1); R(q, DDT.wh[1], 10, 8 + i * 3, 4 - (i === 2 ? 1 : 0), 1); } }); }
+});
+ddDef('NSB_BARN', (g, v) => { for (const [x, y, r] of v ? [[4, 5, 2.4], [10, 4, 2.8], [6.4, 10, 3], [12, 10.4, 2.2]] : [[3.6, 9, 2.8], [8.6, 5, 2.8], [12.4, 9, 2.4], [8, 12.4, 2.2]]) { ccL(g, (q) => ddBall(q, x, y, r, r * .9, ramp('#b0b8a8'))); ddBall(g, x, y - .4, r * .5, r * .42, ['#2e4444', '#2e4444', '#2e4444', '#3e5c58', '#3e5c58']); } });
+const EF_COF = (g, x, y, w, h, T) => ccL(g, (q) => { for (let j = 0; j < h; j++) { const k = j === 0 || j === h - 1 ? 1 : j > h * .6 ? 1 : 0; for (let i = k; i < w - k; i++) { const u = (i + .5) / w; R(q, T[j === 0 ? 4 : u < .2 ? 3 : u < .6 ? 2 : 1], x + i, y + j, 1, 1); } } });
+ddDef('YZH_COFFIN', (g, v) => { ccSh(g, 2, 24, 12); EF_COF(g, 2, 1, 12, 23, EF_BLK); R(g, EF_BLK[4], 5, 3, 1, 18); for (const y of [5, 17]) { if (v && y === 5) { R(g, DB_CL.red[2], 3, y, 4, 1); continue; } R(g, DB_CL.red[3], 3, y, 10, 1); R(g, DB_CL.red[1], 3, y + 1, 10, 1); } ccL(g, (q) => { ddBox(q, 6, 8, 5, 7, DDT.yl, 0); }); for (const [x, y, w] of [[7, 9, 3], [8, 10, 1], [7, 11, 3], [7, 13, 3]]) R(g, '#d8483a', x, y, w, 1); });
+ddDef('ZX_COFFIN', (g) => { ccSh(g, 1, 14, 14); ccL(g, (q) => { ddBox(q, 1, 5, 14, 10, DDT.wb, 1); }); ccL(g, (q) => { ddBox(q, 0, 2, 16, 6, DDT.wb, 2); R(q, DDT.wb[4], 2, 2, 12, 2); }); ccL(g, (q) => { ddBox(q, 6, 7, 4, 5, DB_CL.wht, 0); }, DDT.wb[0]); R(g, '#8a7a70', 7, 8, 2, 1); R(g, '#8a7a70', 7, 10, 2, 1); });
+ddDef('NSA_PDOOR', (g) => { const L = DDT.lq; R(g, OUT, 0, 0, 16, 24); ccBox(g, 1, 1, 14, 22, L); R(g, '#fbf0d4', 3, 3, 10, 14); R(g, '#fff8e8', 3, 3, 5, 6); for (const x of [6, 9]) R(g, L[3], x, 3, 1, 14); for (const y of [6, 11]) R(g, L[3], 3, y, 10, 1); R(g, L[1], 3, 17, 10, 1); ddBox(g, 3, 18, 10, 4, L, 0); R(g, CCT.gd[3], 6, 19, 4, 2); R(g, CCT.gd[4], 6, 19, 2, 1); ccL(g, (q) => R(q, CCT.gd[4], 12, 12, 1, 3)); });
+ddDef('FSG_IDOLS', (g, v) => {   // 各地的神像：木台上一尊尊大頭小身的神
+  ccSh(g, 0, 24, 16); ccL(g, (q) => { ddBox(q, 0, 19, 16, 6, CCT.wd); R(q, CCT.wd[0], 1, 22, 14, 1); }); R(g, CCT.cl[3], 5, 22, 6, 2); R(g, '#5a4a44', 6, 23, 4, 1);
+  const fig = (T, F) => { ccL(g, (q) => ddPot(q, 8, 11, [6, 8, 10, 10, 10, 11, 12, 12], T)); ccL(g, (q) => ddBall(q, 8, 6.4, 5, 5, F || T)); for (const x of [5, 9]) R(g, OUT, x, 6, 2, 1); R(g, T[0], 7, 9, 2, 1); };
+  if (v === 0) { fig(CCT.st); R(g, EF_MOSS[1], 5, 2, 4, 1); } if (v === 1) { fig(DDT.wb); for (const y of [13, 16]) R(g, DDT.wb[1], 5, y, 6, 1); } if (v === 2) { fig(DDT.po); R(g, DDT.po[0], 9, 2, 1, 3); R(g, DDT.po[0], 10, 4, 1, 2); R(g, CCT.cl[3], 3, 14, 10, 1); R(g, CCT.cl[1], 7, 15, 2, 2); }
+  if (v === 3) { fig(DDT.yl); R(g, '#fffbe0', 4, 4, 1, 2); R(g, CCT.wd[2], 10, 13, 2, 2); R(g, CCT.wd[2], 5, 16, 2, 1); } if (v === 4) { fig(DDT.nb, DDT.bl); for (const x of [5, 9]) { R(g, '#1a1a2a', x, 5, 2, 2); } R(g, '#fbf4e2', 6, 9, 4, 1); R(g, '#e0503c', 7, 1, 2, 2); }
+  if (v === 5) [[1, 8, DDT.wh], [5, 5, CCT.cl], [9, 7, CCT.rd], [12, 10, DDT.yl]].forEach(([x, y, T]) => { ccL(g, (q) => ddBox(q, x, y, 3, 19 - y, T)); R(g, OUT, x + 1, y + 2, 1, 4); });
+  if (v === 6) { ccL(g, (q) => ddBall(q, 8, 12, 6, 6.6, CCT.st)); ccL(g, (q) => { R(q, CCT.rd[3], 2, 11, 12, 2); R(q, CCT.rd[2], 2, 13, 12, 2); ddBall(q, 8, 13, 2, 2, CCT.rd); R(q, CCT.rd[2], 6, 15, 1, 3); R(q, CCT.rd[1], 9, 15, 1, 3); }); }
+  if (v === 7) { ccL(g, (q) => { for (const x of [6, 9]) R(q, DDT.br[2], x, 15, 1, 4); ddBall(q, 7, 12, 4.8, 3.8, DDT.wb); ddBall(q, 10, 7, 3.2, 3, DDT.wb); R(q, DDT.yl[3], 13, 7, 2, 1); R(q, DDT.wb[1], 1, 9, 3, 2); }); R(g, OUT, 11, 6, 1, 1); R(g, DDT.wb[0], 5, 12, 4, 1); R(g, DDT.cu[3], 4, 11, 3, 1); }
+});
+ddDef('FR_MAT', (g, v) => { const T = DDT.st; ccL(g, (q) => { R(q, T[3], 1, 1, 14, 14); for (let y = 3; y < 14; y += 2) R(q, T[2], 2, y, 12, 1); for (const x of [1, 14]) R(q, CCT.rd[2], x, 1, 1, 14); }); ccL(g, (q) => { ddBox(q, 4, 2, 8, 3, DDT.cd, 1); }); if (v) ccL(g, (q) => { ddBox(q, 2, 7, 12, 7, CCT.sl, 1); R(q, CCT.sl[4], 3, 7, 10, 1); R(q, CCT.rd[2], 2, 11, 12, 1); }); });
+ddDef('NSA_SFOXD', (g, v) => {   // 倒了的石狐：歪著的一尊、整個躺下的一尊，都還繫著紅巾
+  ccSh(g, 2, 12, 12); const T = CCT.st; if (!v) { ccL(g, (q) => { ddPot(q, 8, 6, [5, 6, 8, 8, 8, 8, 8], T); }); ccL(g, (q) => { R(q, T[3], 4, 0, 2, 3); R(q, T[2], 10, 0, 2, 3); ddBox(q, 4, 2, 8, 5, T, 1); }); for (const x of [6, 9]) R(g, OUT, x, 4, 1, 1); R(g, T[0], 7, 5, 2, 1); R(g, CCT.rd[3], 5, 7, 6, 1); R(g, CCT.rd[2], 9, 8, 2, 2); }
+  else { ccL(g, (q) => { ddBall(q, 5.6, 9, 5, 3.2, T); }); ccL(g, (q) => { R(q, T[3], 9, 2, 2, 3); R(q, T[2], 13, 3, 2, 3); ddBox(q, 8, 5, 7, 6, T, 1); }); R(g, OUT, 10, 7, 1, 1); R(g, OUT, 13, 7, 1, 1); R(g, T[0], 11, 8, 2, 1); R(g, CCT.rd[3], 7, 6, 1, 5); R(g, CCT.rd[2], 6, 10, 2, 2); }
+});
+/* 6D 排在後面的 13 件 */
+// 小輪子：深色輪圈、淺木輻、銅軸
+const efWhl = (g, x, y) => { ddBall(g, x + .5, y + .5, 3.6, 3.6, [OUT, OUT, OUT, OUT, OUT]); ddBall(g, x + .5, y + .5, 2.6, 2.6, [DDT.wb[2], DDT.wb[2], DDT.wb[3], DDT.wb[3], DDT.wb[4]]); R(g, OUT, x, y - 1, 1, 3); R(g, OUT, x - 1, y, 3, 1); R(g, CCT.gd[4], x, y, 1, 1); };
+ddDef('BSX_RECRUIT', (g, v, f) => { ddDesk(g, 6, 16, CCT.wd); ccL(g, (q) => { R(q, CCT.wd[3], 2, 0, 1, 8); const d = f & 1; for (let j = 0; j < 4; j++) R(q, DB_CL.red[j ? 2 : 3], 3, 1 + j, 9 - (j + d) % 2 - (j > 2 ? 1 : 0), 1); }); R(g, CCT.gd[4], 6, 2, 2, 2); ccL(g, (q) => ddPaper(q, 6, 7, 7, 5, 1)); }, 380);
+ddDef('DH_RACK', (g, v) => {   // 掛凍魚的橫桿：兩條胖胖的銀魚，桿上積雪
+  ccSh(g, 0, 26, 16); ccL(g, (q) => { for (const x of [0, 14]) ccCyl(q, x, 5, 2, 22, CCT.wd); ccLog(q, 0, 4, 16, 3, CCT.wd); }); ccL(g, (q) => { R(q, '#ffffff', 0, 3, 16, 2); R(q, '#dbe6ee', 3, 5, 3, 1); R(q, '#dbe6ee', 10, 5, 2, 1); }, '#7a90a8');
+  for (const [i, x] of [[0, 3], [1, 9]]) { const h = 13 - (v + i) % 2 * 2, T = (v + i) % 2 ? ramp('#7ab0c8') : ramp('#9ab4c4'); R(g, CCT.cl[2], x + 1, 7, 1, 1); ccL(g, (q) => { R(q, T[3], x - 1, 8, 1, 2); R(q, T[2], x + 3, 8, 1, 2); R(q, T[2], x, 9, 3, 1); const p = [2]; for (let j = 0; j < h; j++) p.push(j < 2 || j > h - 3 ? 3 : 4); ddPot(q, x + 1.5, 9, p, T); }); R(g, OUT, x + 1, 7 + h, 1, 1); R(g, '#f0a05a', x + 2, 13, 1, 2); R(g, '#ffffff', x, 12, 1, 4); }
+});
+ddDef('DSX_BOOKCART', (g) => { ccSh(g, 1, 20, 14); ccL(g, (q) => { for (const [x, y, T] of [[2, 5, DDT.bl], [5, 3, DDT.lq], [8, 6, DDT.gn], [11, 4, DDT.og]]) { R(q, T[2], x, y, 3, 12 - y); R(q, T[4], x, y, 1, 12 - y); R(q, T[1], x + 2, y, 1, 12 - y); R(q, CCT.gd[4], x, y + 2, 3, 1); } }); ccL(g, (q) => { ddBox(q, 1, 11, 14, 6, DDT.wb); R(q, DDT.wb[4], 2, 11, 12, 1); R(q, DDT.wb[0], 2, 14, 12, 1); }); efWhl(g, 4, 18); efWhl(g, 12, 18); });
+ddDef('FSG_RAGS', (g, v, f) => {   // 晾著的布：竹竿之間三塊補丁布慢慢擺
+  for (const x of [0, 14]) dbBamPost(g, x, 2, 21); R(g, OUT, 2, 3, 12, 1); R(g, CCT.cl[4], 2, 4, 12, 1); (v ? [['#5a9a82', 2, 10], ['#e0a848', 7, 8], ['#8a70b8', 11, 11]] : [['#8a70b8', 2, 8], ['#e0a848', 6, 11], ['#d8603e', 11, 8]]).forEach(([c, x, h], i) => { const T = ramp(c); ccL(g, (q) => { for (let j = 0; j < h; j++) { const d = j > 3 ? Math.round(Math.sin(j * .5 - f * Math.PI / 2 + i) * .8) : 0, w = i === 1 && !v ? 4 : 3; R(q, T[d < 0 ? 3 : d > 0 ? 1 : 2], x + d, 5 + j, w, 1); R(q, T[4], x + d, 5 + j, 1, 1); } }); R(g, CCT.cl[3], x + 1, 9, 2, 2); });
+}, 420);
+ddDef('FSG_DESK', (g) => { ddDesk(g, 5, 14, CCT.wd); ccL(g, (q) => { R(q, CCT.cl[4], 3, 4, 6, 3); }, '#8a5a3c'); R(g, '#8a7a70', 4, 5, 4, 1); ccL(g, (q) => { ddPot(q, 13, 4, [3, 4, 4], DDT.bl); }); R(g, DDT.wh[4], 12, 0, 1, 4); R(g, DDT.wh[2], 14, 1, 1, 3); });
+ddDef('FSG_RACK', (g) => { ccSh(g, 0, 26, 16); for (const x of [0, 14]) dbBamPost(g, x, 1, 26); for (const y of [4, 12, 20]) { ccL(g, (q) => { ddWeave(q, 1, y, 14, 4, DDT.st, 1); R(q, '#6cae52', 2, y, 12, 1); R(q, '#4a8a42', 3, y + 1, 10, 1); }); (y === 4 ? [3, 7, 11] : [2, 6, 10]).forEach((x, i) => { ccL(g, (q) => { ddBall(q, x + 1.5, y - (y === 4 ? .6 : 0), y === 4 ? 1.8 : 2, 1.4, DB_CL.wht); }, '#6a7a5a'); if (y > 4) R(g, OUT, x + 2 + (i & 1 ? -1 : 0), y, 1, 1); }); } });
+ddDef('QQ3_STRAW', (g, v) => { ccL(g, (q) => { ddBall(q, 8, 9, 7, 5, CC_STRAW); for (let i = 0; i < 12; i++) R(q, CC_STRAW[i % 3 ? 4 : 1], 2 + (h2(i, v, 2360) * 10 | 0), 5 + (h2(i, v, 2361) * 7 | 0), 2, 1); for (const [x, y] of [[0, 9], [14, 7], [3, 13], [12, 13]]) R(q, CC_STRAW[3], x, y, 2, 1); }, '#6a5430'); ccL(g, (q) => { ddBox(q, 5, 6, 7, 5, v ? DDT.pu : DDT.lq, 1); R(q, CCT.cl[3], 7, 8, 2, 2); }); });
+ddDef('S3_CART', (g, v, f) => {   // 陷住的貨車：一輪沉在泥坑裡，麻袋、布匹歪在上頭
+  ddBall(g, 8, 18.4, 8, 2.6, ['#4a3830', '#4a3830', '#5e4a3c', '#6e5848', '#7e6854']); R(g, '#9ac0d0', 9 + (f & 1), 19, 4, 1); R(g, '#d8eef4', 2 + f, 19, 2, 1); efWhl(g, 12, 15); efWhl(g, 4, 17); ddBall(g, 4, 19, 4, 1.6, ['#4a3830', '#4a3830', '#5e4a3c', '#5e4a3c', '#6e5848']);
+  ccL(g, (q) => { for (let x = 0; x < 16; x++) { const y = 10 - (x >> 3); R(q, DDT.wb[4], x, y, 1, 1); R(q, DDT.wb[2], x, y + 1, 1, 2); R(q, DDT.wb[0], x, y + 3, 1, 1); } }); ccL(g, (q) => ddSack(q, 4.5, 10, 7, 7, DDT.st)); ccL(g, (q) => { ddBox(q, 8, 3, 7, 3, DDT.pk); ddBox(q, 8, 6, 7, 3, DDT.bl); R(q, CCT.cl[4], 11, 3, 1, 6); });
+}, 420);
+ddDef('ST_LTAB', (g, v) => { const W = DDT.wb, a = v === 0 ? 1 : 0, b = v === 2 ? 15 : 16; ccSh(g, 0, 10, 16); R(g, OUT, a ? 0 : 0, 2, 16, 7); R(g, W[4], a, 3, b - a, 1); R(g, W[3], a, 4, b - a, 2); R(g, W[1], a, 6, b - a, 1); R(g, W[0], a, 7, b - a, 1); for (const x of [4, 11]) R(g, W[2], x, 5, 3, 1); if (v !== 1) { const x = v ? 11 : 2; ccL(g, (q) => ddLeg(q, x, 8, 3, W)); } for (const x of v === 1 ? [2, 9] : [v ? 4 : 7]) ccL(g, (q) => ddBowl(q, x, 1, v === 1 ? DDT.wt : DDT.bl, '#f0c878')); });
+ddDef('ST_FEED', (g) => { ccSh(g, 0, 8, 16); ccL(g, (q) => { ddBox(q, 1, 2, 14, 7, DDT.wb); }); R(g, DDT.wb[0], 2, 3, 12, 3); ccL(g, (q) => { for (const [x, y] of [[3.6, 3.4], [8, 2.8], [12, 3.4]]) { ddBall(q, x, y, 2, 1.7, DDT.po); } }, DDT.po[0]); for (const x of [4, 8, 12]) { R(g, CCT.bn[4], x + 1, 1, 1, 2); } R(g, DDT.wb[4], 2, 6, 12, 1); });
+ddDef('WG3_SIT', (g) => { ccSh(g, 1, 12, 14); ccL(g, (q) => { ddBox(q, 1, 3, 14, 10, EF_PNK, 3); R(q, EF_PNK[4], 4, 4, 8, 1); R(q, EF_PNK[1], 3, 11, 10, 1); }); ccL(g, (q) => { R(q, EF_PNK[1], 7, 7, 2, 1); }, EF_PNK[1]); for (const [x, y] of [[1, 3], [13, 3], [1, 11], [13, 11]]) { R(g, CCT.gd[3], x, y, 2, 2); R(g, CCT.gd[4], x, y, 1, 1); } });

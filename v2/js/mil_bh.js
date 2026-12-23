@@ -134,7 +134,7 @@ function bhTraveller() {
   const nerv = (hide > 0 || k === 'fugitive') && rnd() < pTell, mid = (val + hide) * (1 + (rnd() * 2 - 1) * err * 0.5);
   return { k, val, hide, nerv: nerv ? 1 : 0, est: [Math.max(0, Math.round(mid * (1 - err))), Math.round(mid * (1 + err))], bribe: ri(C.bribe[0], C.bribe[1]) + (k === 'salt' ? 10 : 0) };
 }
-const shTv = () => S.ents.find(e => DEF[e.def].bhtv && !e._go && !e.dead);
+const shTv = () => S.ents.find(e => DEF[e.def] && DEF[e.def].bhtv && !e._go && !e.dead);
 const atPost = () => mapId() === 'guandao' && P.x === BH_POST[0] && P.y === BH_POST[1];
 function bhShift() {
   const X = milS(), C = BH.CHECK, n = ri(C.n[0], C.n[1]);

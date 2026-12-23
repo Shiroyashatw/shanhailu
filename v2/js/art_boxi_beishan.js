@@ -26,13 +26,7 @@ function buildBeiSprites() {
   });
   OBJSPR[O.BEI_HOUSE].oy = 0;
   // 名次板：寬兩格。木框黑板，上面六道彩羽與粉筆寫的名次；板頂一隻鴉（兩格：歪頭）
-  defObj(O.BEI_CROWB, 32, 26, 1, 2, (g, v, f) => {
-    sh(g, 1, 24, 30); for (const x of [2, 27]) { R(g, OUT, x, 8, 3, 17); R(g, wood[2], x + 1, 9, 1, 15); }
-    R(g, OUT, 0, 8, 32, 13); R(g, wood[1], 1, 9, 30, 11); R(g, '#1e2a26', 3, 10, 26, 9);
-    const C = ['#c8302a', '#e8e4d0', '#2a5a9a', '#e8c040', '#3a8a4a', '#8a4ab8'];
-    C.forEach((c, i) => { R(g, c, 5 + (i % 3) * 8, 11 + (i >> 1 & 1) * 0 + Math.floor(i / 3) * 4, 2, 2); R(g, '#d8d4c4', 8 + (i % 3) * 8, 12 + Math.floor(i / 3) * 4, 3, 1); });
-    R(g, OUT, 13, 1, 8, 8); R(g, '#1a1a22', 14, 2, 6, 6); R(g, '#3a3a4a', 14, 2, 2, 2); R(g, OUT, f ? 11 : 20, f ? 3 : 4, 2, 2); R(g, '#e8c040', f ? 12 : 20, f ? 4 : 5, 1, 1);
-  });
+  defObj(O.BEI_CROWB, 32, 26, 1, 4, CCD.BEI_CROWB);
   OBJSPR[O.BEI_CROWB].ox = 0;
   // 鴉架：一根橫木上蹲著三隻鴉，腳上各綁一道色帶
   defObj(O.BEI_PERCH, 16, 26, 1, 2, (g, v, f) => {

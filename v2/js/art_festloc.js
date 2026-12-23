@@ -6,7 +6,7 @@ function buildFestlocSprites() {
   const wood = ['#4a3322', '#6e4a33', '#8a6145', '#a87a54'], red = ['#5a2418', '#8f2a26', '#b8392f', '#d9584a'], grn = ['#2f4a2a', '#4a6a3a', '#6f8f4a', '#9aa852'];
   // 節攤：兩根柱撐一張條紋棚，攤上擺著那個節的貨
   const AW = [[red[2], '#d9b45a'], [grn[2], '#c8c86a'], ['#8a5c34', '#c99562'], ['#1c1c24', '#e8ecf2'], ['#4a6a8a', '#e6e2d6'], ['#c8a040', '#e8dcb0'], ['#5a5048', '#b9b2a3'], ['#7a3a2a', '#d9b45a']];
-  defObj(O.FL_STALL, 16, 28, 8, 1, DDD.FL_STALL);
+  defObj(O.FL_STALL, 16, 28, 33, 1, DDD.FL_STALL);
   // 開窯的火：窯口前一盆旺火，火盆前披一條紅布
   defObj(O.FL_FIRE, 16, 22, 1, 4, DDD.FL_FIRE);
   // 煤筐：三隻竹筐裝滿煤，一根扁擔靠在旁邊
@@ -60,15 +60,7 @@ function buildFestlocSprites() {
   // 觀禮的木欄：兩根樁、兩道橫木
   defObj(O.FL_RAIL, 16, 18, 1, 1, DDD.FL_RAIL);
   // 秤台：兩格寬的木板台，三腳架吊一桿大秤，秤盤上一堆白鹽，台上疊著鹽袋、一本帳
-  defObj(O.FL_SSCALE, 32, 34, 1, 1, (g) => {
-    shadow(g, 0, 31, 32);
-    R(g, OUT, 0, 22, 32, 10); R(g, wood[2], 1, 23, 30, 6); R(g, wood[3], 1, 23, 30, 1); R(g, wood[0], 1, 29, 30, 1); for (const x of [8, 16, 24]) R(g, wood[1], x, 23, 1, 6);
-    R(g, OUT, 3, 2, 3, 21); R(g, wood[2], 4, 3, 1, 19); R(g, OUT, 16, 2, 3, 21); R(g, wood[1], 17, 3, 1, 19); R(g, OUT, 3, 1, 16, 3); R(g, wood[3], 4, 2, 14, 1);
-    R(g, '#8a8a90', 10, 4, 1, 3); R(g, OUT, 2, 6, 18, 2); R(g, '#c9a45a', 3, 6, 16, 1); R(g, OUT, 16, 7, 4, 5); R(g, '#3a3a44', 17, 8, 2, 3);   // 秤桿、秤砣
-    R(g, '#8a8a90', 5, 8, 1, 7); R(g, '#8a8a90', 9, 8, 1, 7); R(g, OUT, 3, 15, 9, 3); R(g, '#8a8a90', 4, 16, 7, 1); R(g, OUT, 4, 11, 7, 5); R(g, '#e6e2d6', 5, 12, 5, 3); R(g, '#fff', 5, 12, 2, 1);   // 秤盤與鹽
-    for (const [x, y] of [[21, 15], [26, 15], [23, 9]]) { R(g, OUT, x, y, 6, 8); R(g, '#c8b890', x + 1, y + 1, 4, 6); R(g, '#e6dcc0', x + 1, y + 1, 1, 6); R(g, '#8a7a5a', x + 2, y, 2, 1); }   // 鹽袋
-    R(g, OUT, 12, 18, 6, 5); R(g, '#e6dcc0', 13, 19, 4, 3); R(g, '#3a3028', 14, 20, 2, 1);   // 帳本
-  });
+  defObj(O.FL_SSCALE, 32, 34, 1, 4, CCD.FL_SSCALE);
   // 鹽擔：兩只竹筐裝滿粗鹽，扁擔橫在上面
   defObj(O.FL_SALTLOAD, 16, 16, 1, 1, (g) => {
     shadow(g, 0, 14, 16);
