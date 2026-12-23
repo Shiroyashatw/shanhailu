@@ -322,7 +322,7 @@ function bhTick() {
   if (!o) return;
   if (o.op === 'smuggle') bhSmugTick(o);
   if (o.op === 'catch') bhCatchTick(o);
-  if (o.op === 'tax' && X.sh && !atPost() && !ACT) { headClose(); log('你離開了稅卡，這一班就這麼交了。', 'bad'); bhDrop(e => DEF[e.def].bhtv); bhSettle(0, 1); }
+  if (o.op === 'tax' && X.sh && !atPost() && !ACT) { headClose(); log('你離開了稅卡，這一班就這麼交了。', 'bad'); bhDrop(e => DEF[e.def] && DEF[e.def].bhtv); bhSettle(0, 1); }
 }
 { const tp0 = tickPlayer; tickPlayer = function (o) { tp0(o); bhTick(); }; }
 function bhSync() { if (S && S.mil && S.mil.wo && mapId() === 'guandao') bhTick(); }

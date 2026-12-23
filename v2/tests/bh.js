@@ -57,7 +57,7 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     ok(HEAD && HEAD.kind === 'obj' && HEAD.title === '交班' && HEAD.opts.length === 2, '班末沒有交班選單');
     const tr0 = twOf('duyin').T, t0 = X().sh.t0; X().brigP = 0; headDo('c', 0);
     ok(!X().sh && !X().wo && X().wtop === 1 && X().worders === 1 && repOf('warlord') === 3 && twOf('duyin').T - tr0 === 84 && S.t >= t0 + 240, '交班上評不對 ' + [X().wtop, repOf('warlord'), twOf('duyin').T - tr0, S.t - t0]);
-    ok(!S.ents.some(e => DEF[e.def].bhtv && !e._go), '過路人沒散');
+    ok(!S.ents.some(e => (DEF[e.def] || {}).bhtv && !e._go), '過路人沒散');
     // 剋扣、離開稅卡
     window.BH_TEST = { tv: [{ k: 'merchant', val: 150 }, { k: 'merchant', val: 150 }] }; at(10);
     bhTake('tax'); stand(BH_POST[0] - 1, BH_POST[1]); tryMove(1, 0); HEAD.on.bh_tax.call(HEAD); HEAD.on.bh_tax.call(HEAD);
