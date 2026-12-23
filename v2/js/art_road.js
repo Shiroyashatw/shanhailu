@@ -65,7 +65,7 @@ function roadGround(g) {
   const put = (px, py, c, k) => { const o = (py * W + px) * 4; dd[o] = c[0] * k; dd[o + 1] = c[1] * k; dd[o + 2] = c[2] * k; dd[o + 3] = 255; };
   const shadeAt = (t, px, py) => {
     const n = vnoise(px / 8, py / 8, 602) * .6 + vnoise(px / 3, py / 3, 603) * .4, r = h2(px, py, 604);
-    if (t === G.LOESS) { let i = n < .38 ? 1 : n < .58 ? 2 : 3; if (vnoise(px / 16, py / 1.6, 605) > .74) i--; if (r > .985) i = 4; if (r < .01) i = 0; return col(RDC[t][Math.max(0, i)]); }
+    if (t === G.LOESS) { let i = n < .38 ? 1 : n < .58 ? 2 : 3; if (dcN8(px, py, 43) > .7) i--; if (r > .985) i = 4; if (r < .01) i = 0; return col(RDC[t][Math.max(0, i)]); }
     if (t === G.STEPPE) { const b = vnoise(px / 1.3, py / 4.2, 606), m = vnoise(px / 12, py / 12, 607); let i = m < .45 ? 1 : 2; if (b > .66) i++; if (b < .3) i--; if (r > .985) i = 4; return col(stp[clamp(i, 0, 4)]); }
     if (t === G.TAMP) { let i = n < .4 ? 1 : n < .62 ? 2 : 3; if (((py >> 2) + (h2(px >> 4, py >> 2, 608) * 3 | 0)) % 5 === 0 && r < .5) i = Math.max(0, i - 1); if (r > .99) i = 0; return col(RDC[t][i]); }
     if (t === G.SCREE) { const s = vnoise(px / 2.6, py / 2.6, 609); let i = s < .3 ? 0 : s < .5 ? 1 : s < .68 ? 2 : s < .84 ? 3 : 4; return col(RDC[t][i]); }
@@ -95,7 +95,11 @@ function roadGround(g) {
   for (let ty = 0; ty < MH; ty++) for (let tx = 0; tx < MW; tx++) {
     const t = GR[K(tx, ty)], px = tx * 16, py = ty * 16, H = (i) => h2(tx, ty, 620 + i);
     if (t === G.LOESS) {
-      if (ROAD[K(tx, ty)] && GR[K(tx, ty - 1)] === G.LOESS && GR[K(tx, ty + 1)] === G.LOESS) for (const yy of [4, 11]) { R(g, 'rgba(84,64,38,.35)', px, py + yy, 16, 2); R(g, 'rgba(210,186,140,.25)', px, py + yy + 2, 16, 1); }   // 車轍
+      if (ROAD[K(tx, ty)]) {   // 車轍：順著路走的方向，路中間兩道，淺淺的、斷斷續續
+        const run = (dx, dy) => { let n = 0; for (const s of [1, -1]) for (let i = 1; i < 4; i++) { const x = tx + dx * s * i, y = ty + dy * s * i; if (inb(x, y) && GR[K(x, y)] !== G.LOESS) break; n++; } return n; };
+        const vt = run(0, 1) > 4 && run(1, 0) < 4, hz = !vt && run(1, 0) > 4 && run(0, 1) < 4, L = (x, y) => inb(x, y) && GR[K(x, y)] === G.LOESS;
+        if (vt || hz) for (const [a, on] of [[2, vt ? L(tx - 1, ty) : L(tx, ty - 1)], [12, vt ? L(tx + 1, ty) : L(tx, ty + 1)]]) if (on) for (let q = 0; q < 16; q++) { const w = a + (dcN8(vt ? py + q : px + q, 5, 44) * 3 | 0); if (dcN8((vt ? py : px) + q, 9, 45) > .3) R(g, 'rgba(84,64,38,.22)', vt ? px + w : px + q, vt ? py + q : py + w, vt ? 2 : 1, vt ? 1 : 2); }
+      }
       if (H(0) < .35) { const x = px + 2 + (H(1) * 11 | 0), y = py + 2 + (H(2) * 11 | 0); R(g, '#d8c08e', x, y, 2, 1); R(g, '#7a6240', x, y + 1, 2, 1); }
       if (SEASON === 3 && H(3) < .3) { const x = px + 1 + (H(4) * 11 | 0), y = py + 1 + (H(5) * 13 | 0); R(g, '#e0e6ea', x, y, 3, 1); R(g, '#c2ccd4', x + 1, y + 1, 2, 1); }
     } else if (t === G.STEPPE) for (let q = 0; q < 2; q++) {

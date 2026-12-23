@@ -38,7 +38,7 @@ function frGround(g) {
   for (let py = 0; py < H; py++) for (let px = 0; px < W; px++) {
     const tx = px >> 4, ty = py >> 4, t = GR[K(tx, ty)];
     if (t !== G.FRMUD && t !== G.FRTRENCH) continue;
-    const o = (py * W + px) * 4, X = px / 16, Y = py / 16, n = vnoise(X / 1.6, Y / 1.6, 792) * .6 + h2(px, py, 793) * .4;
+    const o = (py * W + px) * 4, X = px / 16, Y = py / 16, n = vnoise(X / 1.6, Y / 1.6, 792) * .6 + dcN(px, py, 17) * .4;
     let c;
     if (t === G.FRTRENCH) {   // 溝壁暗、溝底爛泥，中間一條橫鋪的踏板
       const ry = Y - FR_TRENCH[0], wall = ry < .35 || ry > FR_TRENCH[1] - FR_TRENCH[0] + .65;
@@ -51,7 +51,7 @@ function frGround(g) {
     } else {
       const gr = vnoise(X / 3, Y / 3, 796), pit = vnoise(X / 2.2, Y / 2.2, 797);
       c = FRC.mud[n < .3 ? 0 : n < .6 ? 1 : n < .85 ? 2 : 3];
-      if (gr > .58 && h2(px, py >> 1, 798) > .35) c = FRC.grass[(h2(px >> 1, py, 799) * 3) | 0];   // 被踩扁的枯草，一撮一撮
+      if (gr + dcN(px, py * 2, 8) * .14 > .66) { const b = dcN(px * 2, py, 9); c = FRC.grass[b < .36 ? 2 : b < .66 ? 0 : 1]; }   // 被踩扁的枯草，一撮一撮
       if (pit > .84) c = pit > .88 ? FRC.pool[1] : FRC.pool[0];   // 坑裡的積水
       if (h2(px >> 1, py, 800) > .997 && (py & 3) < 2) c = shade(c, .8);   // 腳印
       if (ty > FR_TRENCH[1] && ty < 26 && Math.abs(((px / 16 + Y * .2) % 3) - 1.5) < .1) c = shade(c, .85);   // 營門前的車轍

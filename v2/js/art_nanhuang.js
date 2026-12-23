@@ -95,7 +95,7 @@ function nhGround(g) {
       for (const [ax, ay, bx, by] of NH_SEGS) { const vx = bx - ax, vy = by - ay, q = clamp(((X - ax) * vx + (Y - ay) * vy) / (vx * vx + vy * vy || 1), 0, 1); pd = Math.min(pd, Math.hypot(X - ax - vx * q, Y - ay - vy * q)); }
       const pw = .72 + (vnoise(X / 2, Y / 2, 366) - .5) * .5; if (pd < pw) t = G.NHPATH; pd -= pw;
     }
-    const n = vnoise(X / 1.6, Y / 1.6, 368) * .6 + h2(px, py, 369) * .4;
+    const n = vnoise(X / 1.6, Y / 1.6, 368) * .6 + dcN(px, py, 78) * .4;
     if (t === G.NHMIST) { put(o, col(NHC.mist[n < .4 ? 1 : n < .7 ? 0 : 2]), 1); continue; }
     let c = NHC.dust[n < .3 ? 3 : n < .5 ? 1 : n < .75 ? 0 : n < .93 ? 2 : 4];
     if (t === G.NHPATH) c = NHC.path[n < .4 ? 1 : n < .8 ? 0 : 2];

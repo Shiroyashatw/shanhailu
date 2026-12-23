@@ -44,7 +44,7 @@ function dhGround(g) {
   const own = (t) => t >= G.DH_SNOW && t <= G.DH_WALLTOP;
   for (let py = 0; py < H; py++) for (let px = 0; px < W; px++) {
     const tx = px >> 4, ty = py >> 4, t = GR[K(tx, ty)]; if (!own(t)) continue;
-    const o = (py * W + px) * 4, n = vnoise(px / 9, py / 9, 951) * .6 + vnoise(px / 3, py / 3, 952) * .3 + h2(px, py, 953) * .1;
+    const o = (py * W + px) * 4, n = vnoise(px / 9, py / 9, 951) * .6 + vnoise(px / 3, py / 3, 952) * .3 + dcN(px, py, 80) * .1;
     if (t === G.DH_SNOW) {
       const bare = vnoise(px / 14, py / 14, 954) * .7 + vnoise(px / 4, py / 4, 955) * .3;
       if (bare > thinSnow) { put(o, col(DHG.soil[n < .4 ? 0 : n < .6 ? 1 : n < .8 ? 2 : 3])); continue; }
@@ -72,25 +72,16 @@ function dhGround(g) {
       const cr = Math.abs(vnoise(px / 7, py / 7, 961) - .5); if (cr < .015) c = '#9cc6d6';
       put(o, col(c)); continue;
     }
-    if (t === G.DH_SOIL) { let c = DHG.soil[n < .35 ? 0 : n < .6 ? 1 : n < .85 ? 2 : 3]; if (h2(px, py, 962) > .93) c = '#c9d1d8'; put(o, col(c)); continue; }   // 凍土：黑褐，結著白霜
+    if (t === G.DH_SOIL) { let c = DHG.soil[n < .35 ? 0 : n < .6 ? 1 : n < .85 ? 2 : 3]; if (h2(px >> 1, py >> 1, 962) > .985) c = '#c9d1d8'; put(o, col(c)); continue; }   // 凍土：黑褐，結著白霜
     if (t === G.DH_WALLTOP) {   // 冰牆頂：往北越來越亮，一格一格的雉堞影子
       let c = DHG.wtop[n < .35 ? 0 : n < .6 ? 1 : n < .85 ? 2 : 3]; if ((px & 15) < 2 && (py & 15) > 10) c = '#9fc2d4';
       put(o, col(c));
     }
   }
   g.putImageData(img, 0, 0);
-  // 冰面靠岸的一圈：白色的冰脊；薄冰的邊：一圈細白線，遠遠就看得出顏色不一樣
+  // 冰面靠岸的一圈白冰脊由 dcGround 照圓滑的岸線畫（art_ground2.js）
   for (let ty = 0; ty < MH; ty++) for (let tx = 0; tx < MW; tx++) {
     const t = GR[K(tx, ty)], px = tx * 16, py = ty * 16;
-    const nb = (dx, dy) => { const x = tx + dx, y = ty + dy; return inb(x, y) ? GR[K(x, y)] : t; };
-    if (t === G.DH_ICE || t === G.DH_THIN) {
-      const land = (q) => q !== G.DH_ICE && q !== G.DH_THIN;
-      if (land(nb(0, -1))) { R(g, '#f2f8fb', px, py, 16, 2); R(g, '#d2e6ee', px, py + 2, 16, 1); }
-      if (land(nb(0, 1))) R(g, '#7fa9bb', px, py + 15, 16, 1);
-      if (land(nb(-1, 0))) R(g, '#e8f2f6', px, py, 2, 16);
-      if (land(nb(1, 0))) R(g, '#8fb4c4', px + 15, py, 1, 16);
-    }
-    if (t === G.DH_THIN) for (const [dx, dy, x, y, w, h] of [[0, -1, 0, 0, 16, 1], [0, 1, 0, 15, 16, 1], [-1, 0, 0, 0, 1, 16], [1, 0, 15, 0, 1, 16]]) if (nb(dx, dy) === G.DH_ICE) R(g, 'rgba(240,250,255,.75)', px + x, py + y, w, h);
     if (t === G.DH_SNOW && h2(tx, ty, 963) < .08 && SEASON !== 1) { const x = px + 2 + (h2(tx, ty, 964) * 10 | 0), y = py + 3 + (h2(tx, ty, 965) * 9 | 0); R(g, '#c2ccd6', x, y, 2, 1); R(g, '#c2ccd6', x + 3, y + 2, 2, 1); }   // 雪上的小腳印
   }
 }

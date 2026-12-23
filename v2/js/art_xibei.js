@@ -50,7 +50,7 @@ function xbGround(g) {
   for (let py = 0; py < H; py++) for (let px = 0; px < W; px++) {
     const tx = px >> 4, ty = py >> 4, t = GR[K(tx, ty)];
     if (t !== G.XBCRACK && t !== G.XBSLOPE && t !== G.WATER) continue;
-    const o = (py * W + px) * 4, X = px / 16, Y = py / 16, n = vnoise(X / 1.4, Y / 1.4, 662) * .6 + h2(px, py, 663) * .4;
+    const o = (py * W + px) * 4, X = px / 16, Y = py / 16, n = vnoise(X / 1.4, Y / 1.4, 662) * .6 + dcN(px, py, 81) * .4;
     if (t === G.WATER) {
       const brine = tx >= XB_BRINE[0] && tx <= XB_BRINE[2] && ty >= XB_BRINE[1] && ty <= XB_BRINE[3];
       const edge = Math.min(px - XB_BRINE[0] * 16, (XB_BRINE[2] + 1) * 16 - 1 - px, py - XB_BRINE[1] * 16, (XB_BRINE[3] + 1) * 16 - 1 - py);

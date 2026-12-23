@@ -58,14 +58,14 @@ function sanweiGround(g) {
     const t0 = GR[K(px >> 4, py >> 4)]; if (!sw3Own(t0)) continue;
     let t = t0;
     if (soft(t0)) { const jx = Math.round((vnoise(px / 8, py / 8, 4301) - .5) * 10), jy = Math.round((vnoise(px / 8, py / 8, 4302) - .5) * 10), tq = GR[K(clamp((px + jx) >> 4, 0, MW - 1), clamp((py + jy) >> 4, 0, MH - 1))]; if (soft(tq)) t = tq; }
-    const o = (py * W + px) * 4, X = px / 16, Y = py / 16, n = vnoise(X / 1.3, Y / 1.3, 4303) * .6 + h2(px, py, 4304) * .4;
+    const o = (py * W + px) * 4, X = px / 16, Y = py / 16, n = vnoise(X / 1.3, Y / 1.3, 4303) * .6 + dcN(px, py, 36) * .4;
     let c;
     if (t === G.SW3_SNOW) {   // 雪岩：灰白，岩的層理斜著走，雪一塊一塊
       c = sn[n < .22 ? 0 : n < .45 ? 1 : n < .7 ? 2 : n < .9 ? 3 : 4];
       const band = vnoise(X * .9 + Y * .5, Y * 2.6, 4305); if (band > .64 && band < .68) c = '#9aa0aa';
       if (vnoise(X / 1.8, Y / 1.8, 4306) > (winter ? .45 : .62)) c = n > .5 ? '#fafcfe' : '#eef2f6';
     } else if (t === G.SW3_SCREE) {
-      c = SW3C.scree[n < .3 ? 0 : n < .55 ? 1 : n < .8 ? 2 : 3]; if (h2(px >> 1, py >> 1, 4307) > .93) c = '#5e636c'; if (winter && vnoise(X / 1.1, Y / 1.1, 4308) > .48 && c !== '#5e636c') c = n > .6 ? '#eef2f6' : '#dfe3ea';   // 冬天碎石坡上一塊塊積雪（原本逐點撒白，看起來像雜訊）
+      c = SW3C.scree[n < .3 ? 0 : n < .55 ? 1 : n < .8 ? 2 : 3]; if (h2(px >> 1, py >> 1, 4307) > .97) c = '#5e636c'; if (winter && vnoise(X / 1.1, Y / 1.1, 4308) > .48 && c !== '#5e636c') c = n > .6 ? '#eef2f6' : '#dfe3ea';   // 冬天碎石坡上一塊塊積雪（原本逐點撒白，看起來像雜訊）
     } else if (t === G.SW3_SEA) {   // 紅雲海：一團一團的紅霧，亮處偏橘
       const v = vnoise(X / 2.6, Y / 1.6, 4309) * .7 + vnoise(X / .9, Y / .7, 4310) * .3; c = SW3C.sea[v < .3 ? 0 : v < .48 ? 1 : v < .66 ? 2 : v < .84 ? 3 : 4];
     } else if (t === G.SW3_CHASM) {   // 深谷：黑裡透紅，往下看是霧
@@ -84,23 +84,14 @@ function sanweiGround(g) {
     } else if (t === G.SW3_PATH) {   // 鳥道：踩出來的碎石路
       c = SW3C.path[n < .3 ? 0 : n < .6 ? 1 : n < .85 ? 2 : 3]; if (h2(px >> 1, py >> 1, 4318) > .95) c = '#6a6258';
     } else if (t === G.SW3_MOSS) {   // 祖地：岩縫後的小谷，背陰，黑苔，鴉糞一點一點白
-      c = SW3C.moss[n < .3 ? 0 : n < .6 ? 1 : n < .85 ? 2 : 3]; if (h2(px, py, 4319) > .985) c = '#e8e4dc'; if (vnoise(X * 2, Y * 2, 4320) > .78) c = '#2e2a30';
+      c = SW3C.moss[n < .3 ? 0 : n < .6 ? 1 : n < .85 ? 2 : 3]; if (h2(px >> 1, py >> 1, 4319) > .994) c = '#e8e4dc'; if (vnoise(X * 2, Y * 2, 4320) > .78) c = '#2e2a30';
     } else {   // 石室地板：方石，縫深
       const lx = px % 16, ly = py % 16; c = lx === 0 || ly === 0 ? '#45434c' : SW3C.floor[(h2(px >> 4, py >> 4, 4321) * 3) | 0]; if (lx === 1 || ly === 1) c = shade(c, 1.08);
     }
     const q = col(c); dd[o] = q[0]; dd[o + 1] = q[1]; dd[o + 2] = q[2]; dd[o + 3] = 255;
   }
   g.putImageData(img, 0, 0);
-  // 崖邊（地貼著紅雲海、深谷）：一道暗線、一排冰白的邊，看得出是斷崖
-  const land = (x, y) => inb(x, y) && sw3Own(GR[K(x, y)]) && ![G.SW3_SEA, G.SW3_CHASM, G.SW3_SPIRE].includes(GR[K(x, y)]);
-  for (let ty = 0; ty < MH; ty++) for (let tx = 0; tx < MW; tx++) {
-    const t = GR[K(tx, ty)]; if (t !== G.SW3_SEA && t !== G.SW3_CHASM) continue;
-    const px = tx * 16, py = ty * 16;
-    if (land(tx, ty - 1)) { R(g, '#4a4e58', px, py, 16, 3); R(g, '#6a6e7a', px, py + 3, 16, 2); R(g, 'rgba(40,10,14,.5)', px, py + 5, 16, 4); }
-    if (land(tx - 1, ty)) { R(g, '#4a4e58', px, py, 2, 16); R(g, 'rgba(40,10,14,.4)', px + 2, py, 2, 16); }
-    if (land(tx + 1, ty)) R(g, '#4a4e58', px + 14, py, 2, 16);
-    if (land(tx, ty + 1)) R(g, '#f0f2f6', px, py + 14, 16, 2);
-  }
+  // 崖邊由 dcGround 照圓滑的邊畫（art_ground2.js）
   // 針峰的腳：底下一圈碎石、陰影
   for (let ty = 0; ty < MH; ty++) for (let tx = 0; tx < MW; tx++) if (GR[K(tx, ty)] === G.SW3_SPIRE && inb(tx, ty + 1) && GR[K(tx, ty + 1)] !== G.SW3_SPIRE) { R(g, 'rgba(30,30,44,.35)', tx * 16, ty * 16 + 16, 16, 5); R(g, '#5a5e6a', tx * 16 + 2, ty * 16 + 13, 4, 3); R(g, '#7a7e8a', tx * 16 + 9, ty * 16 + 14, 3, 2); }
 }

@@ -57,7 +57,7 @@ function sanshenGround(g) {
       const tj = GR[K(clamp((px + Math.round((vnoise(px / 10, py / 10, 4040) - .5) * 26)) >> 4, 0, MW - 1), clamp((py + Math.round((vnoise(px / 10, py / 10, 4041) - .5) * 26)) >> 4, 0, MH - 1))];
       if (soft(tj)) t = tj;
     }
-    const n = vnoise(px / 9, py / 9, 4011) * .6 + vnoise(px / 3, py / 3, 4012) * .3 + h2(px, py, 4013) * .1;
+    const n = vnoise(px / 9, py / 9, 4011) * .6 + vnoise(px / 3, py / 3, 4012) * .3 + dcN(px, py, 36) * .1;
     if (t === G.DEEP) {   // 灰藍、很靜的海：大片的深淺，偶爾一道細浪
       let c = mix(SEA[0], SEA[1], vnoise(px / 48, py / 30, 4014));
       if (vnoise(px / 30, py / 2, 4015) > .86) c = mix(c, col('#9ab8bc'), .3);

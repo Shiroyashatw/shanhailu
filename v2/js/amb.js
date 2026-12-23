@@ -97,7 +97,7 @@ function amGround(now) {
       if (h2(x, y, 4106) < .5) { vg.globalAlpha = a * .7; R(vg, '#e8f6ff', px + ((h2(x, y, 4107) * 10 + ph * 5) | 0), py + 1 + ((h2(x, y, 4108) * 13) | 0), 2, 1); }
       if (sh) {
         if (AM_SEA[k]) amWave(now, x, y, px, py, sh);
-        else { vg.globalAlpha = .16 + .08 * Math.sin(now / 1100 + x * .7 + y * .5); const d = 1 + (Math.sin(now / 1300 + x * .9 + y * .4) > .3 ? 1 : 0); amEdge(px, py, sh, d, '#dff2ff'); }   // 岸邊一圈淡淡的波
+        else if (!dcSwampMap()) { vg.globalAlpha = .16 + .08 * Math.sin(now / 1100 + x * .7 + y * .5); const d = 1 + (Math.sin(now / 1300 + x * .9 + y * .4) > .3 ? 1 : 0); vg.drawImage(dcEdge(k, d, amWet), px, py); }   // 岸邊一圈淡淡的波
       }
       if (rain && h2(x, y, ((now / 700) | 0)) < .12) { const t = (now % 700) / 700; vg.globalAlpha = .45 * (1 - t); amRing(px + 3 + ((h2(x, y, 4109) * 10) | 0), py + 4 + ((h2(x, y, 4110) * 8) | 0), 1 + t * 3, '#dcecff'); amCount('rainring'); }
       continue;
@@ -124,17 +124,11 @@ function amGround(now) {
   amFish(now);
   AM_MS += performance.now() - t0;
 }
-// 格子的某幾邊（1 北 2 東 4 南 8 西）往水裡 d 像素畫一條線
-function amEdge(px, py, sh, d, col) {
-  if (sh & 1) R(vg, col, px, py + d, 16, 1);
-  if (sh & 4) R(vg, col, px, py + 15 - d, 16, 1);
-  if (sh & 2) R(vg, col, px + 15 - d, py, 1, 16);
-  if (sh & 8) R(vg, col, px + d, py, 1, 16);
-}
+const amWet = (g) => AM_GCAT[g] === AM_C.WATER || DC_DECK.has(g);   // 岸線照 art_ground2.js 那一條畫（dcEdge）
 // 海邊：浪線從外頭推上岸，到岸邊碎成白沫；沿岸錯開，看起來是一道一道的
 function amWave(now, x, y, px, py, sh) {
   const ph = (now / 3400 + x * .09 + y * .06) % 1, d = Math.round((1 - ph) * 9), a = ph < .8 ? ph / .8 * .55 : (1 - ph) / .2 * .55;
-  vg.globalAlpha = a; amEdge(px, py, sh, d, '#f4fbff');
+  vg.globalAlpha = a; vg.drawImage(dcEdge(K(x, y), Math.min(d, 7), amWet), px, py);
   if (ph > .82) { vg.globalAlpha = (1 - ph) / .18 * .7; for (let i = 0; i < 3; i++) { const o = (h2(x, y, 4150 + i) * 14) | 0; if (sh & 1) R(vg, '#ffffff', px + o, py + 1, 1, 1); if (sh & 4) R(vg, '#ffffff', px + o, py + 14, 1, 1); if (sh & 2) R(vg, '#ffffff', px + 14, py + o, 1, 1); if (sh & 8) R(vg, '#ffffff', px + 1, py + o, 1, 1); } }
   amCount('wave');
 }

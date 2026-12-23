@@ -39,10 +39,9 @@ function hynGround(g) {
   const col = (h) => cache[h] || (cache[h] = rgb(h));
   const put = (o, c) => { dd[o] = c[0]; dd[o + 1] = c[1]; dd[o + 2] = c[2]; dd[o + 3] = 255; };
   const own = (t) => (t >= G.HYN_SNOW && t <= G.HYN_SOIL) || t === G.DEEP;
-  const deepAt = (x, y) => inb(x, y) && GR[K(x, y)] === G.DEEP;
   for (let py = 0; py < H; py++) for (let px = 0; px < W; px++) {
     const tx = px >> 4, ty = py >> 4, t = GR[K(tx, ty)]; if (!own(t)) continue;
-    const o = (py * W + px) * 4, n = vnoise(px / 9, py / 9, 3951) * .6 + vnoise(px / 3, py / 3, 3952) * .3 + h2(px, py, 3953) * .1;
+    const o = (py * W + px) * 4, n = vnoise(px / 9, py / 9, 3951) * .6 + vnoise(px / 3, py / 3, 3952) * .3 + dcN(px, py, 73) * .1;
     if (t === G.HYN_SNOW) {   // 藍灰的雪：風吹出的斜紋更深，偶爾露一點黑石屑
       const drift = vnoise((px + py * .5) / 24, (py - px * .25) / 5, 3954);
       let c = HYG.snow[n < .3 ? 1 : n < .55 ? 2 : n < .8 ? 3 : 4]; if (drift > .74) c = HYG.snow[0]; else if (drift > .67) c = HYG.snow[1];
@@ -77,17 +76,7 @@ function hynGround(g) {
     }
   }
   g.putImageData(img, 0, 0);
-  // 黑水的岸：挨著冰的那一格冰邊一道白唇，水那邊一道墨綠
-  for (let ty = 0; ty < MH; ty++) for (let tx = 0; tx < MW; tx++) {
-    const t = GR[K(tx, ty)], px = tx * 16, py = ty * 16;
-    if (t === G.DEEP) {
-      if (inb(tx, ty + 1) && !deepAt(tx, ty + 1)) { R(g, '#1a3a44', px, py + 13, 16, 1); R(g, '#2a5260', px, py + 14, 16, 2); }
-      if (inb(tx - 1, ty) && !deepAt(tx - 1, ty)) R(g, '#1a3a44', px, py, 2, 16);
-      if (inb(tx + 1, ty) && !deepAt(tx + 1, ty)) R(g, '#1a3a44', px + 14, py, 2, 16);
-      continue;
-    }
-    if (t === G.HYN_RIM && deepAt(tx, ty - 1)) { R(g, '#ffffff', px, py, 16, 2); R(g, '#e8f6fb', px, py + 2, 16, 1); for (let x = 0; x < 16; x += 5) if (h2(tx * 4 + x, ty, 3961) < .5) R(g, '#ffffff', px + x, py - 1, 3, 1); }
-  }
+  // 黑水的岸由 dcGround 照圓滑的岸線畫（art_ground2.js）
 }
 // 冰窟：磨平的冰地（斜斜的反光）、深層的暗冰；冰壁頂面深藍、南面透亮，冰裡有光有影
 function hynCaveGround(g) {

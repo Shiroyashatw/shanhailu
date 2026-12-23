@@ -44,9 +44,9 @@ function renderGround() {
     const t = GR[K(x, y)], nb = [y > 0 ? GR[K(x, y - 1)] : t, x < MW - 1 ? GR[K(x + 1, y)] : t, y < MH - 1 ? GR[K(x, y + 1)] : t, x > 0 ? GR[K(x - 1, y)] : t];
     drawGround(g, t, x * 16, y * 16, x, y, nb);
   }
-  groundPass(g, 0); if (M.ground) M.ground(g);   // 腐骨沼的地（art_swamp.js）
+  groundPass(g); if (M.ground) M.ground(g);   // 腐骨沼的地（art_swamp.js）
   floorPass(g);   // 室內地上的磨損、門檻、地毯、煤灰（art_floor.js）
-  g2.drawImage(c, 0, 0); groundPass(g2, 1);
+  dcGround(g, g2);   // 交界畫圓、岸線與水（第二格的水；art_ground2.js）
   const tall = (k) => OB[k] >= O.WALL_H && OB[k] <= O.WIN_S && OB[k] !== O.DOOR;   // 門洞不投影
   for (const gg of [g, g2]) for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) {
     const k = K(x, y), px = x * 16, py = y * 16;

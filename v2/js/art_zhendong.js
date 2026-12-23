@@ -39,7 +39,7 @@ function zdGround(g) {
   const gr = ZD_GRASS[SEASON], pd = ZD_PAD[SEASON];
   for (let py = 0; py < H; py++) for (let px = 0; px < W; px++) {
     const tx = px >> 4, ty = py >> 4, t = GR[K(tx, ty)]; if (!own(t)) continue;
-    const o = (py * W + px) * 4, n = vnoise(px / 7, py / 7, 3901) * .6 + h2(px, py, 3902) * .4, i = px & 15, j = py & 15, q = n < .3 ? 0 : n < .55 ? 1 : n < .8 ? 2 : 3;
+    const o = (py * W + px) * 4, n = vnoise(px / 7, py / 7, 3901) * .6 + dcN(px, py, 22) * .4, i = px & 15, j = py & 15, q = n < .3 ? 0 : n < .55 ? 1 : n < .8 ? 2 : 3;
     if (t === G.GRASS || t === G.DGRASS) {   // 濕綠的草，石頭上青苔
       let c = gr[t === G.DGRASS ? Math.max(0, q - 1) : q];
       if (h2(px >> 1, py >> 1, 3903) > .985) c = SEASON === 0 ? '#e8d870' : SEASON === 2 ? '#c87a3a' : '#2a5a3a';

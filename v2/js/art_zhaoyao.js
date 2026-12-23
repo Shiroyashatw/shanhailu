@@ -54,7 +54,7 @@ function zhaoyaoGround(g) {
       const tj = GR[K(clamp((px + Math.round((vnoise(px / 10, py / 10, 3870) - .5) * 26)) >> 4, 0, MW - 1), clamp((py + Math.round((vnoise(px / 10, py / 10, 3871) - .5) * 26)) >> 4, 0, MH - 1))];
       if (soft(tj)) t = tj;
     }
-    const n = vnoise(px / 9, py / 9, 3850) * .6 + vnoise(px / 3, py / 3, 3851) * .3 + h2(px, py, 3852) * .1;
+    const n = vnoise(px / 9, py / 9, 3850) * .6 + vnoise(px / 3, py / 3, 3851) * .3 + dcN(px, py, 69) * .1;
     if (t === G.DEEP) {   // 亮藍的海：大塊深淺、橫的浪線
       let c = mix(col(ZY_SEA[0]), col(ZY_SEA[1]), vnoise(px / 46, py / 30, 3853));
       const w = vnoise(px / 26, py / 2.2, 3854); if (w > .82) c = mix(c, col(ZY_WAVE), .55); else if (w > .76) c = mix(c, col('#5ab8dc'), .4);

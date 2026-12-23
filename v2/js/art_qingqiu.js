@@ -31,8 +31,8 @@ Object.assign(O, { QK_MAPLE: 2200, QK_MAPLES: 2201, QK_LANTERN: 2202, QK_STALL: 
 })();
 
 /* ---------- 地 ---------- */
-const QK_LEAFC = ['#6e2418', '#8a2a1e', '#a8361f', '#c4502a', '#d87a34', '#e8a040', '#b8322a'];
-const qkSoil = ['#4a281c', '#56301f', '#603624', '#4e2c22'];
+const QK_LEAFC = ['#8e2e1e', '#9c3a22', '#a8421f', '#bc5228', '#cc7030', '#d89040', '#a83826'];
+const qkSoil = ['#6e3220', '#7a3823', '#864027', '#743522'];
 const QKG = { slate: ['#56666c', '#62727a', '#6e8088', '#7a8c92'], moss: ['#44602e', '#4e6a34', '#5a7a3c', '#688a44'] };
 function qingqiuGround(g) {
   const W = MW * 16, H = MH * 16, img = g.getImageData(0, 0, W, H), dd = img.data, cache = {};
@@ -44,7 +44,7 @@ function qingqiuGround(g) {
     // 邊界抖一抖：照雜訊偏幾格去取地，交界一團一團地咬進去，不是方塊（只在自己的三種地之間）
     const jx = Math.round((vnoise(px / 9, py / 9, 2201) - .5) * 12), jy = Math.round((vnoise(px / 9, py / 9, 2202) - .5) * 12);
     const qx = clamp((px + jx) >> 4, 0, MW - 1), qy = clamp((py + jy) >> 4, 0, MH - 1), tq = GR[K(qx, qy)], t = own(tq) ? tq : t0;
-    const o = (py * W + px) * 4, X = px / 16, Y = py / 16, n = vnoise(X / 1.3, Y / 1.3, 2203) * .6 + h2(px, py, 2204) * .4;
+    const o = (py * W + px) * 4, X = px / 16, Y = py / 16, n = vnoise(X / 1.3, Y / 1.3, 2203) * .6 + dcN(px, py, 70) * .4;
     let c;
     if (t === G.QK_SLATE) {   // 青石板：錯縫的長條石，縫裡長一點苔
       const row = Math.floor(py / 7), off = (row % 2) * 6, sx = Math.floor((px + off) / 12), lx = (px + off) % 12, ly = py % 7;
@@ -61,7 +61,7 @@ function qingqiuGround(g) {
   // 落葉：林地鋪得密、苔徑稀、石板只在邊上幾片；一片葉 2–3 像素，左上亮、右下暗
   for (let ty = 0; ty < MH; ty++) for (let tx = 0; tx < MW; tx++) {
     const t = GR[K(tx, ty)]; if (!own(t)) continue;
-    const n = t === G.QK_LEAF ? 22 : t === G.QK_MOSS ? 5 : 2, px = tx * 16, py = ty * 16;
+    const n = t === G.QK_LEAF ? 11 + (h2(tx >> 1, ty >> 1, 2209) * 5 | 0) : t === G.QK_MOSS ? 4 : 1, px = tx * 16, py = ty * 16;
     for (let i = 0; i < n; i++) {
       const x = px + (h2(tx * 31 + i, ty, 2210) * 15 | 0), y = py + (h2(tx, ty * 31 + i, 2211) * 15 | 0), c = QK_LEAFC[(h2(tx + i, ty - i, 2212) * QK_LEAFC.length) | 0], s = h2(i, tx + ty, 2213);
       if (s < .4) { R(g, c, x, y, 2, 1); R(g, shade(c, .75), x + 1, y + 1, 1, 1); }

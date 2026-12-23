@@ -38,7 +38,7 @@ function zbGround(g) {
   const own = (t) => t >= G.ZB_SLAB && t <= G.ZB_PLAT;
   for (let py = 0; py < H; py++) for (let px = 0; px < W; px++) {
     const tx = px >> 4, ty = py >> 4, t = GR[K(tx, ty)]; if (!own(t)) continue;
-    const o = (py * W + px) * 4, n = vnoise(px / 7, py / 7, 1901) * .6 + h2(px, py, 1902) * .4, i = px & 15, j = py & 15;
+    const o = (py * W + px) * 4, n = vnoise(px / 7, py / 7, 1901) * .6 + dcN(px, py, 59) * .4, i = px & 15, j = py & 15;
     if (t === G.ZB_SLAB) {   // 黑石板：一塊塊方石，縫裡塞著白雪；路中間踩得發亮
       const row = (py >> 3), off = (row % 2) * 6, seam = (j % 8 === 0) || ((px + off) % 12 === 0);
       let c = ZBG.slab[n < .3 ? 0 : n < .55 ? 1 : n < .8 ? 2 : 3]; if (seam) c = h2(px >> 2, py >> 2, 1903) < .5 ? '#d8e0e6' : '#2a2c34';

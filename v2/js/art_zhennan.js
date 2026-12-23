@@ -47,7 +47,7 @@ function zhennanGround(g) {
   const pick = (a, n) => a[n < .3 ? 0 : n < .55 ? 1 : n < .8 ? 2 : 3];
   for (let py = 0; py < H; py++) for (let px = 0; px < W; px++) {
     const tx = px >> 4, ty = py >> 4, t = GR[K(tx, ty)]; if (!own(t)) continue;
-    const o = (py * W + px) * 4, n = vnoise(px / 7, py / 7, 2201) * .6 + h2(px, py, 2202) * .4, i = px & 15, j = py & 15;
+    const o = (py * W + px) * 4, n = vnoise(px / 7, py / 7, 2201) * .6 + dcN(px, py, 68) * .4, i = px & 15, j = py & 15;
     let c;
     if (t === G.ZN2_RED) { c = pick(ZN2G.red, n); const r = h2(px >> 1, py >> 1, 2203); if (r > .985) c = '#d8885a'; else if (r < .012) c = '#5a2416'; }   // 赤土：碎石子、深色的土塊
     else if (t === G.ZN2_SLAB) {   // 青石板：長條石錯縫鋪，縫裡一點紅土；中間走得發亮
@@ -56,7 +56,7 @@ function zhennanGround(g) {
     } else if (t === G.ZN2_TERR) {   // 梯田：一層層水田，埂是紅土，田裡一行行稻秧
       const band = (py + ((vnoise(px / 30, 0, 2206) * 10) | 0)) % 24;
       c = band < 2 ? '#8a4a2e' : band < 3 ? '#6a3a24' : pick(ZN2G.terr, n); if (band >= 3 && (px % 4 === 0) && (band % 3 === 0)) c = '#82b05e';
-      if (band >= 3 && h2(px, py, 2207) > .97) c = '#8ab0c0';   // 水光
+      if (band >= 3 && h2(px >> 1, py, 2207) > .988) c = '#8ab0c0';   // 水光
     } else if (t === G.ZN2_TERRW) {   // 荒了的梯田：乾裂的土，雜草一叢叢
       const band = (py + ((vnoise(px / 30, 0, 2206) * 10) | 0)) % 24;
       c = band < 2 ? '#8a4a2e' : pick(ZN2G.terrw, n); if (h2(px >> 1, py >> 1, 2208) > .9) c = '#6a7a38'; if (band >= 3 && h2(px, py >> 2, 2209) > .985) c = '#5a3a1e';

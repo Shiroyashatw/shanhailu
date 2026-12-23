@@ -60,15 +60,15 @@ function ganyuanGround(g) {
     // 軟的地（石、草、土）之間交界抖一抖；雲、谷、潭、石階、石板邊緣是直的
     let t = t0;
     if (!hard(t0)) { const jx = Math.round((vnoise(px / 8, py / 8, 3301) - .5) * 10), jy = Math.round((vnoise(px / 8, py / 8, 3302) - .5) * 10), tq = GR[K(clamp((px + jx) >> 4, 0, MW - 1), clamp((py + jy) >> 4, 0, MH - 1))]; if (gy2Own(tq) && !hard(tq)) t = tq; }
-    const o = (py * W + px) * 4, X = px / 16, Y = py / 16, n = vnoise(X / 1.4, Y / 1.4, 3303) * .6 + h2(px, py, 3304) * .4;
+    const o = (py * W + px) * 4, X = px / 16, Y = py / 16, n = vnoise(X / 1.4, Y / 1.4, 3303) * .6 + dcN(px, py, 6) * .4;
     let c;
     if (t === G.GY2_ROCK) {   // 崖石：米白、一層一層的橫紋，偶爾一點金
       const band = vnoise(X * .7, Y * 3.2, 3305); c = GY2C.rock[n < .25 ? 0 : n < .5 ? 1 : n < .75 ? 2 : n < .92 ? 3 : 4];
       if (band > .66 && band < .7) c = '#b0a07c'; if (h2(px, py, 3306) > .994) c = '#e8c870';
     } else if (t === G.GY2_GRASS) {
       c = gr[n < .3 ? 0 : n < .55 ? 1 : n < .8 ? 2 : 3];
-      if (vnoise(X * 2, Y * 2, 3307) > .74) c = GY2C.rock[1];   // 草間露出的石頭
-      if (winter && h2(px, py, 3308) > .82) c = '#e4e8ec';
+      if (vnoise(X * 1.4, Y * 1.4, 3307) > .8) c = GY2C.rock[1];   // 草間露出的石頭
+      if (winter && vnoise(X / 1.6, Y / 1.1, 3308) * .7 + dcN(px, py, 9) * .3 > .5) c = '#e4e8ec';
     } else if (t === G.GY2_CLOUD) {   // 雲海：白，一團一團的陰影
       const v = vnoise(X / 2.2, Y / 1.4, 3309) * .7 + vnoise(X / .8, Y / .6, 3310) * .3; c = GY2C.cloud[v < .35 ? 0 : v < .55 ? 1 : v < .78 ? 2 : 3];
     } else if (t === G.GY2_CHASM) {   // 深谷：越往裡越暗，偶爾一縷霧
@@ -86,15 +86,7 @@ function ganyuanGround(g) {
     const q = col(c); dd[o] = q[0]; dd[o + 1] = q[1]; dd[o + 2] = q[2]; dd[o + 3] = 255;
   }
   g.putImageData(img, 0, 0);
-  // 崖邊（石、草貼著雲或谷）：一道暗線加一排亮邊，看得出是斷崖
-  for (let ty = 0; ty < MH; ty++) for (let tx = 0; tx < MW; tx++) {
-    const t = GR[K(tx, ty)]; if (t !== G.GY2_CLOUD && t !== G.GY2_CHASM) continue;
-    const px = tx * 16, py = ty * 16, land = (x, y) => inb(x, y) && gy2Own(GR[K(x, y)]) && GR[K(x, y)] !== G.GY2_CLOUD && GR[K(x, y)] !== G.GY2_CHASM && GR[K(x, y)] !== G.GY2_POOL;
-    if (land(tx - 1, ty)) { R(g, '#8a7a5a', px, py, 2, 16); R(g, t === G.GY2_CHASM ? '#3a3e48' : '#c8ccd8', px + 2, py, 2, 16); }
-    if (land(tx, ty - 1)) { R(g, '#8a7a5a', px, py, 16, 3); R(g, t === G.GY2_CHASM ? '#4a4e58' : '#cdd2dc', px, py + 3, 16, 3); }
-    if (land(tx + 1, ty)) R(g, '#8a7a5a', px + 14, py, 2, 16);
-    if (land(tx, ty + 1)) R(g, '#ece4cc', px, py + 14, 16, 2);
-  }
+  // 崖邊由 dcGround 照圓滑的邊畫（art_ground2.js）
   // 草地上幾簇小花（春夏）
   if (SEASON < 2) for (let ty = 0; ty < MH; ty++) for (let tx = 0; tx < MW; tx++) if (GR[K(tx, ty)] === G.GY2_GRASS && h2(tx, ty, 3317) < .08) { const x = tx * 16 + 3 + (h2(tx, ty, 3318) * 10 | 0), y = ty * 16 + 3 + (h2(tx, ty, 3319) * 10 | 0); R(g, '#f4e8a0', x, y, 1, 1); R(g, '#f4e8a0', x + 2, y + 1, 1, 1); R(g, '#e8f0f4', x + 1, y + 2, 1, 1); }
 }

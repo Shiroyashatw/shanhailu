@@ -59,7 +59,7 @@ function qigongGround(g) {
       const tj = GR[K(clamp((px + Math.round((vnoise(px / 10, py / 10, 4140) - .5) * 26)) >> 4, 0, MW - 1), clamp((py + Math.round((vnoise(px / 10, py / 10, 4141) - .5) * 26)) >> 4, 0, MH - 1))];
       if (soft(tj)) t = tj;
     }
-    const n = vnoise(px / 9, py / 9, 3601) * .6 + vnoise(px / 3, py / 3, 3602) * .3 + h2(px, py, 3603) * .1;
+    const n = vnoise(px / 9, py / 9, 3601) * .6 + vnoise(px / 3, py / 3, 3602) * .3 + dcN(px, py, 14) * .1;
     if (t === G.DEEP) {   // 亮的藍綠海：深淺斑塊、橫的浪光
       let c = mix(SEA[0], SEA[1], vnoise(px / 40, py / 26, 3604));
       if (vnoise(px / 22, py / 2.5, 3605) > .8) c = mix(c, col('#7ad0d8'), .45);

@@ -83,7 +83,7 @@ function fsgGround(g) {
       }
       if (own) {
         let q;
-        if (t === G.FSG_DIRT) { const n = vnoise(px / 4, py / 4, 3405); q = n < .25 ? 0 : n < .55 ? 1 : n < .85 ? 2 : 3; if (h2(px, py, 3406) > .96) q = 0; if (SEASON === 2 && h2(px >> 1, py >> 1, 3407) > .93) { put(o, h2(px, py, 3) > .5 ? '#e0a838' : '#c87a28'); continue; } }
+        if (t === G.FSG_DIRT) { const n = vnoise(px / 14, py / 11, 3405) * .55 + dcN8(px, py, 41) * .3 + dcN(px, py, 42) * .15; q = n < .25 ? 0 : n < .55 ? 1 : n < .85 ? 2 : 3; if (h2(px >> 1, py >> 1, 3406) > .985) q = 0; if (SEASON === 2 && h2(px >> 1, py >> 1, 3407) > .93) { put(o, h2(px, py, 3) > .5 ? '#e0a838' : '#c87a28'); continue; } }
         else if (t === G.FSG_MULB) { const row = py % 16; q = row < 3 ? 0 : row < 6 ? 1 : row < 13 ? 2 : 3; if (row >= 5 && row <= 11) { const c = SEASON === 3 ? '#8a8a70' : SEASON === 2 ? '#a89a3a' : '#4f8a3a'; if (h2(px, py >> 1, 3408) > .35) { put(o, h2(px >> 1, py, 3409) > .7 ? (SEASON === 0 ? '#9ac85a' : '#6aa048') : c); continue; } } }
         else if (t === G.FSG_FLOOR) { const ex = px % 16, plank = (py >> 2) % 4; q = ex === 0 || py % 4 === 0 ? 0 : plank === 0 ? 3 : plank === 2 ? 1 : 2; if (h2(px >> 3, py >> 2, 3410) > .9) q = 1; }
         else if (t === G.FSG_ROOTG) { const n = vnoise(px / 3, py / 6, 3411), r = Math.abs(Math.sin(px / 7 + vnoise(px / 13, py / 13, 3412) * 6)); q = r > .85 ? 3 : r > .7 ? 2 : n < .4 ? 0 : 1; }

@@ -31,7 +31,7 @@ function nsbGround(g) {
   const own = (t) => t >= G.NSB_DECK && t <= G.NSB_WET;
   for (let py = 0; py < H; py++) for (let px = 0; px < W; px++) {
     const tx = px >> 4, ty = py >> 4, t = GR[K(tx, ty)]; if (!own(t)) continue;
-    const o = (py * W + px) * 4, n = vnoise(px / 6, py / 6, 6201) * .6 + h2(px, py, 6202) * .4; let c;
+    const o = (py * W + px) * 4, n = vnoise(px / 6, py / 6, 6201) * .6 + dcN(px, py, 91) * .4; let c;
     if (t === G.NSB_DECK || t === G.NSB_WET) {   // 斜著鋪的船板：船倒向一邊，板縫往右下斜
       const s = (px + (py >> 1)) % 12, wet = t === G.NSB_WET;
       c = s === 0 ? '#2a1e16' : n < .35 ? (wet ? '#3e4a40' : '#5a4230') : n < .7 ? (wet ? '#4a564a' : '#6a5038') : (wet ? '#566252' : '#7a5c40');

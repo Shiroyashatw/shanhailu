@@ -60,14 +60,14 @@ function yanzhouGround(g) {
     const t0 = GR[K(px >> 4, py >> 4)]; if (!own(t0)) continue;
     let t = t0;
     if (soft(t0)) { const jx = Math.round((vnoise(px / 8, py / 8, 3201) - .5) * 12), jy = Math.round((vnoise(px / 8, py / 8, 3202) - .5) * 12), tq = GR[K(clamp((px + jx) >> 4, 0, MW - 1), clamp((py + jy) >> 4, 0, MH - 1))]; if (soft(tq)) t = tq; }
-    const o = (py * W + px) * 4, X = px / 16, Y = py / 16, n = vnoise(X / 1.4, Y / 1.4, 3203) * .6 + h2(px, py, 3204) * .4, q4 = (p) => p[n < .3 ? 0 : n < .55 ? 1 : n < .8 ? 2 : 3];
+    const o = (py * W + px) * 4, X = px / 16, Y = py / 16, n = vnoise(X / 1.4, Y / 1.4, 3203) * .6 + dcN(px, py, 3) * .4, q4 = (p) => p[n < .3 ? 0 : n < .55 ? 1 : n < .8 ? 2 : 3];
     let c;
     if (t === G.YZU_ASH) {   // 積灰：米黃帶暖的灰，雜著黑石露頭與幾顆黑砂
       c = q4(YZU_GP.ash); const r = vnoise(X / 2.2, Y / 2.2, 3205);
       if (r > .78) c = YZU_GP.basalt[r > .86 ? 2 : 1]; else if (r > .74) c = '#6a6458';
-      if (h2(px, py, 3206) > .985) c = '#2a2626';
+      if (h2(px >> 1, py >> 1, 3206) > .99) c = '#2a2626';
     } else if (t === G.YZU_BASALT) {   // 黑石地：孔洞與稜，落一層薄灰
-      c = q4(YZU_GP.basalt); if (h2(px >> 1, py >> 1, 3207) > .9) c = '#1a1616'; if (h2(px, py, 3208) > .95) c = '#8a8274';
+      c = q4(YZU_GP.basalt); if (dcN(px, py, 7) > .86) c = '#1a1616'; if (h2(px >> 1, py >> 1, 3208) > .985) c = '#8a8274';
     } else if (t === G.YZU_SCORCH) {   // 焦土：黑褐，偶爾一點暗紅的餘燼
       c = q4(YZU_GP.scorch); if (h2(px, py, 3209) > .992) c = '#a83a1a';
     } else if (t === G.YZU_LAVAG) {   // 熔岩：橘紅的流紋（上面還有一層會冒泡的物件）

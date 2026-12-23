@@ -51,18 +51,18 @@ function klGround(g) {
     if (t0 === G.KLTRACK || t === G.KLTRACK) t = t0 === G.KLTRACK ? G.KLSCREE : t0;   // 亡卒踩出的一圈：照路線的折線畫，不照格子（下面）
     if (t0 === G.KLDEEP || t === G.KLDEEP) t = t0;
     if ((t === G.KLSCREE || t === G.KLCRACK) && (t0 === G.KLSCREE || t0 === G.KLCRACK)) t = vnoise((X - .5) / 5, (Y - .5) / 5, 2143) + (h2(px >> 1, py >> 1, 2185) - .5) * .02 > .66 ? G.KLCRACK : G.KLSCREE;   // 裂地的邊照雜訊畫圓，不照格子
-    const n = vnoise(X / 1.4, Y / 1.4, 2172) * .6 + h2(px, py, 2173) * .4, P5 = KLC[t] || KLC[G.KLSCREE];
+    const n = vnoise(X / 1.4, Y / 1.4, 2172) * .6 + dcN(px, py, 39) * .4, P5 = KLC[t] || KLC[G.KLSCREE];
     let c = P5[n < .3 ? 0 : n < .48 ? 1 : n < .68 ? 2 : n < .88 ? 3 : 4];
     if (t === G.KLSCREE || t === G.KLCRACK) {   // 碎石：一顆顆亮面、暗面的小石子
-      const s = h2(px >> 1, py >> 1, 2174); if (s > .96) c = P5[4]; else if (h2(px >> 1, (py - 1) >> 1, 2174) > .96) c = P5[0];
+      const s = h2(px >> 1, py >> 1, 2174); if (s > .985) c = P5[4]; else if (h2(px >> 1, (py - 2) >> 1, 2174) > .985) c = P5[0];
     }
     if (t === G.KLCRACK) { const v = vnoise(X * 1.3, Y * 1.3, 2175), w = vnoise(X * .6, Y * .6, 2176); if (Math.abs(v - .5) < .03 && w > .45) c = '#2e2624'; else if (Math.abs(v - .5) < .06 && w > .45) c = P5[0]; }   // 裂開的地：細碎的裂紋，一片片斷開
     if (t === G.KLJADE) { const bx = (px + ((py >> 3) % 2) * 4) % 8, by = py % 8; if (bx === 0 || by === 0) c = '#a8ae9e'; else if (bx === 1 || by === 1) c = '#f4f6ee'; if (h2(px >> 2, py >> 2, 2177) > .93) c = '#8a8e80'; }   // 玉磚縫、碎角
     if (t === G.KLCAMP && h2(px >> 1, py >> 1, 2178) > .985) c = '#4e3e2e';   // 腳印、炭屑
     if (t === G.KLPATH && Math.abs(((py + jy * .3) % 16) - 8) > 5 && h2(px >> 1, py >> 1, 2179) > .55) c = P5[1];
     if (t === G.KLDEEP) { const w = vnoise(X / 2, Y / 3, 2180); c = w > .6 ? P5[3] : w > .4 ? P5[2] : P5[1]; }
-    if (winter && t !== G.KLDEEP && t !== G.KLPATH) { const sn = vnoise((px + py) / 13, (px - py) / 13, 2181) * .7 + h2(px, py, 2182) * .3; if (sn > .62) c = sn > .7 ? '#b8b4ac' : '#9a948a'; }   // 髒雪：灰白，被霧染過
-    if (t !== G.KLPATH && t !== G.KLDEEP && t !== G.KLJADE) { const dr = klRouteD(X + jx * .02, Y + jy * .02); if (dr < 1.1) { const tr = KLC[G.KLTRACK]; c = dr < .7 ? tr[n < .45 ? 1 : n < .8 ? 2 : 3] : (h2(px, py, 2186) > .5 ? tr[2] : c); if (dr < .7 && h2(px >> 1, py >> 1, 2187) > .93) c = tr[0]; } }
+    if (winter && t !== G.KLDEEP && t !== G.KLPATH) { const sn = vnoise((px + py) / 13, (px - py) / 13, 2181) * .7 + dcN(px, py, 82) * .3; if (sn > .62) c = sn > .7 ? '#b8b4ac' : '#9a948a'; }   // 髒雪：灰白，被霧染過
+    if (t !== G.KLPATH && t !== G.KLDEEP && t !== G.KLJADE) { const dr = klRouteD(X + jx * .02, Y + jy * .02); if (dr < 1.1) { const tr = KLC[G.KLTRACK]; c = dr < .7 ? tr[n < .45 ? 1 : n < .8 ? 2 : 3] : (dcN(px, py, 86) > .5 ? tr[2] : c); if (dr < .7 && h2(px >> 1, py >> 1, 2187) > .93) c = tr[0]; } }
     let q = col(c), r = q[0], gg = q[1], b = q[2];
     const f = t === G.KLDEEP ? 0 : mf(X, Y), a = clamp(f / 4.5, 0, 1) * .3;   // 越往西越紅
     r += (128 - r) * a; gg += (34 - gg) * a; b += (30 - b) * a;

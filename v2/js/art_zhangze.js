@@ -68,7 +68,7 @@ function zhangzeGround(g) {
         r += (r2 - r) * w; gg += (g2 - gg) * w; b += (b2 - b) * w;
       }
       if (SEASON === 3 && !w && !wet && t !== G.BOARD && BIN[k] < 0) {   // 冬天：岸上一層薄雪，背風處積成一片（斜的兩個雜訊相加，邊不成方塊）；毒沼有瘴氣悶著，不結冰
-        const sn = vnoise((px + py) / 11, (px - py) / 11, 642) * .6 + vnoise(px / 4, py / 4, 644) * .3 + h2(px, py, 643) * .1, a = sn > .62 ? .85 : .3;
+        const sn = vnoise((px + py) / 11, (px - py) / 11, 642) * .6 + vnoise(px / 4, py / 4, 644) * .3 + dcN(px, py, 61) * .1, a = sn > .62 ? .85 : .3;
         r += (224 - r) * a; gg += (228 - gg) * a; b += (232 - b) * a;
       }
       dd[o] = r + (162 - r) * f; dd[o + 1] = gg + (170 - gg) * f; dd[o + 2] = b + (58 - b) * f;
