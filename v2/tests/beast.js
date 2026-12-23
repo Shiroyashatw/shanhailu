@@ -107,7 +107,7 @@ const path = require('path');
     P.x = 84; P.y = 30; S.t = 60 * 1440; toDawn(); out.autumnCount = count();
     ok(S.ents.filter(e => e.lair === 0 && !e.dead).length === 3, '秋天狼群沒有多一隻');
     S.t = 90 * 1440; toDawn(); out.winterCount = count();
-    ok(!mons().some(e => e.mon === 'boar'), '冬天還有山豬');
+    ok(!mons().some(e => e.mon === 'boar' && e.lair != null), '冬天還有山豬');   // 只看窩裡的；懸賞的山豬（沒有 lair）不歸換季管
     return { fail, out };
   });
   console.log(JSON.stringify(r.out, null, 1));
