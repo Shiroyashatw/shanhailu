@@ -259,13 +259,6 @@ function zySprite(id) {
 }
 Object.assign(FOE_SPR, { zy_turtle: { zy: 'turtle' }, zy_pirate: { zy: 'pirate' }, zy_bees: { zy: 'bees' } });
 { const CS0 = charSprite; charSprite = function (look, back) { return look && look.zy ? zySprite(look.zy) : CS0(look, back); }; }
-// 野蜂群：一圈黃黑的小點繞著蜂窩飛
-{ const DE0 = drawEnt; drawEnt = function (e, p, now) {
-  DE0(e, p, now);
-  if (e.k !== 'mon' || e.mon !== 'zy_bees' || e.dead) return;
-  const sx = Math.round(p[0] * 16 - camx), sy = Math.round(p[1] * 16 - camy - (p[2] || 0));
-  for (let i = 0; i < 7; i++) { const a = now / (260 - i * 14) + i * .9, x = Math.round(sx + 8 + Math.cos(a) * (4 + i % 3 * 2)), y = Math.round(sy + 7 + Math.sin(a * 1.3) * (3 + i % 2 * 2)); R(vg, '#1a1a1a', x, y, 2, 1); R(vg, '#f2d040', x, y, 1, 1); }
-}; }
 
 /* ---------- 狌狌、鹿蜀（不是敵人：畫在特效層） ---------- */
 const ZY_BEAST = {

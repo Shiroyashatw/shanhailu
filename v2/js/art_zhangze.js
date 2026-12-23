@@ -311,17 +311,6 @@ function zzSprite(id, now) {
 }
 Object.assign(FOE_SPR, { zz_toad: { zz: 'toad' }, zz_gu: { zz: 'gu' }, zz_puppet: { zz: 'puppet' }, zz_bandit: { zz: 'bandit' } });
 { const CS0 = charSprite; charSprite = function (look, back) { return look && look.zz ? zzSprite(look.zz, performance.now()) : CS0(look, back); }; }
-// 蠱蟲群：一團黑點繞著中心亂飛，追人時飛得更急、拉得更散
-{ const DE0 = drawEnt; drawEnt = function (e, p, now) {
-  DE0(e, p, now); if (e.k !== 'mon' || e.mon !== 'zz_gu' || e.dead) return;
-  const cx = p[0] * 16 + 8 - camx, cy = p[1] * 16 + 4 - camy, sp = e.aw ? 2.2 : 1, sd = e._seed || 0;
-  R(vg, 'rgba(10,10,12,.18)', Math.round(cx - 7), Math.round(cy + 10), 14, 2);
-  for (let i = 0; i < 26; i++) {
-    const a = now / (380 - (i % 5) * 40) * sp + i * 2.4 + sd, r = 3 + (h2(i, 1, 661) * 6) * (e.aw ? 1.3 : 1), z = Math.sin(now / 300 * sp + i * 1.7) * 3;
-    const x = Math.round(cx + Math.cos(a) * r + Math.sin(a * 1.7 + i) * 1.5), y = Math.round(cy + Math.sin(a * 1.3) * r * .55 + z);
-    R(vg, '#120e10', x, y, 1, 1); if (i % 4 === 0) R(vg, ((now / 120 + i) | 0) % 2 ? '#8aa85a' : '#3a4a2a', x + 1, y, 1, 1);
-  }
-}; }
 
 /* ---------- 物品圖示（8×8，第二版自有的 ICONS） ---------- */
 Object.assign(ICONS, {

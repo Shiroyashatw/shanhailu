@@ -309,7 +309,6 @@ Object.assign(FOE_SPR, { qg_patrol: { qg: 'patrol' }, qg_blade: { qg: 'blade' },
 { const DE0 = drawEnt; drawEnt = function (e, p, now) {
   DE0(e, p, now);
   const sx = Math.round(p[0] * 16 - camx), sy = Math.round(p[1] * 16 - camy - (p[2] || 0));
-  if (e.k === 'mon' && e.mon === 'qg_birds' && !e.dead) return qgBirds(e, sx, sy, now);
   if (e.k === 'mon' && e.mon === 'qg_blade' && !e.dead && e.aw) { const a = now / 90; for (let i = 0; i < 6; i++) { const b = a + i * Math.PI / 3; R(vg, 'rgba(232,236,244,.35)', sx + 8 + Math.round(Math.cos(b) * 8), sy + 8 + Math.round(Math.sin(b) * 5), 2, 1); } return; }
   const d = e.k === 'npc' && !e.down && e.st !== 's' && DEF[e.def]; if (!d || !d.qgx) return;
   const fl = e.fx < 0, X = (x) => sx + (fl ? 15 - x : x);
@@ -318,12 +317,6 @@ Object.assign(FOE_SPR, { qg_patrol: { qg: 'patrol' }, qg_blade: { qg: 'blade' },
   if (d.qgGog !== 0) { const lk = typeof lookOf === 'function' ? lookOf(e) : d.look, H = lk && CH_HEADS[lk.head], ey = H ? H.f.findIndex(r => r.includes('e')) - (H.top || 0) : 7;
     if (ey > 0) { R(vg, '#5a3418', sx + 3, sy + ey, 10, 1); for (const x of sd ? [10] : [5, 10]) { R(vg, OUT, X(x) - 1, sy + ey - 1, 3, 3); R(vg, '#9ad8e0', X(x), sy + ey, 1, 1); } } }
 }; }
-function qgBirds(e, sx, sy, now) {
-  for (let i = 0; i < 5; i++) {
-    const a = now / (420 - i * 25) + i * 1.25 + (e._seed || 0), x = Math.round(sx + 8 + Math.cos(a) * (3 + i % 3 * 2)), y = Math.round(sy + 6 + Math.sin(a * 1.4) * 3), w = ((now / 120 + i) | 0) % 2;
-    R(vg, OUT, x - 2, y - 1, 5, 3); R(vg, QG_CU[2], x - 1, y, 3, 1); R(vg, '#e8dcc0', x - 2 + (w ? 0 : 1), y - 1 - w, 1, 1); R(vg, '#e8dcc0', x + 2 - (w ? 0 : 1), y - 1 - w, 1, 1);
-  }
-}
 
 /* ---------- 物品圖示（16×16） ---------- */
 const QG_ICP = { o: OUT, c: '#8a5428', C: '#b87a44', h: '#e0a868', p: '#2e6a5e', P: '#4a9a8a', q: '#7cc4b0', w: '#efe6cf', W: '#ffffff', m: '#8e92a3', M: '#c3c7d4', k: '#1a1a1a', y: '#f6dc7a', Y: '#fff4c0', b: '#5e4630', B: '#86684a',

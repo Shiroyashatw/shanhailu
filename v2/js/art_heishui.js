@@ -163,13 +163,12 @@ function hs2Sprite(id) {
 }
 Object.assign(FOE_SPR, { hs2_ling: { hs2: 'ling' }, hs2_pirate: { hs2: 'pirate' }, hs2_crab: { hs2: 'crab' }, hs2_leech: { hs2: 'leech' } });
 { const CS0 = charSprite; charSprite = function (look, back) { return look && look.hs2 ? hs2Sprite(look.hs2) : CS0(look, back); }; }
-// 蟹群：一團紅褐的小蟹橫著爬；撐舢舨的人：船身蓋住下半身；三個異國人：背後的羽、胸口凸起、胸口一個洞
+// 撐舢舨的人：船身蓋住下半身；三個異國人：背後的羽、胸口凸起、胸口一個洞
 { const DE0 = drawEnt; drawEnt = function (e, p, now) {
   const sx = Math.round(p[0] * 16 - camx), sy = Math.round(p[1] * 16 - camy);
   if (e !== P && e.k === 'npc' && !e.down && e.st !== 's' && DEF[e.def] && DEF[e.def].hs2x === 'wing') hs2Wings(sx, sy, now, e.fx < 0);
   DE0(e, p, now);
   if (e === P && typeof hs2Riding === 'function' && hs2Riding()) return hs2Hull(sx, sy, now);
-  if (e.k === 'mon' && e.mon === 'hs2_crab' && !e.dead) return hs2Crabs(e, sx, sy, now);
   const x = e.k === 'npc' && !e.down && e.st !== 's' && DEF[e.def] && DEF[e.def].hs2x;
   if (x === 'chest') { R(vg, OUT, sx + 5, sy + 6, 6, 4); R(vg, '#c8a070', sx + 6, sy + 6, 4, 3); R(vg, '#e0bc88', sx + 6, sy + 6, 2, 1); }
   else if (x === 'hole') { R(vg, OUT, sx + 6, sy + 6, 4, 4); R(vg, 'rgba(120,140,130,.55)', sx + 7, sy + 7, 2, 2); }
@@ -183,13 +182,6 @@ function hs2Hull(sx, sy, now) {
   for (let x = -6; x < 22; x++) { const e = Math.min(x + 6, 21 - x), hh = Math.min(4, 1 + e * .5) | 0; R(vg, OUT, sx + x, y + 4 - hh - 1, 1, hh * 2 + 2); R(vg, '#5e462c', sx + x, y + 4 - hh, 1, hh * 2); R(vg, '#7a5c3a', sx + x, y + 4 - hh, 1, 1); }
   for (let i = 0; i < 18; i++) R(vg, '#c8aa66', sx - 2 + i, y - 6 + Math.round(i * .45), 1, 1);   // 竹篙
   R(vg, 'rgba(150,190,170,.3)', sx - 6, y + 9, 28, 1);
-}
-function hs2Crabs(e, sx, sy, now) {
-  const sp = e.aw ? 2 : 1;
-  for (let i = 0; i < 7; i++) {
-    const a = now / (500 - i * 30) * sp + i * 1.9 + (e._seed || 0), x = Math.round(sx + 8 + Math.cos(a) * (3 + i % 3 * 2)), y = Math.round(sy + 9 + Math.sin(a * 1.3) * 3);
-    R(vg, OUT, x - 2, y - 1, 5, 3); R(vg, i % 2 ? '#a8442a' : '#c85a34', x - 1, y - 1, 3, 2); R(vg, '#e87a4a', x - 2, y - 2, 1, 1); R(vg, '#e87a4a', x + 2, y - 2, 1, 1);
-  }
 }
 
 /* ---------- 物品圖示（16×16，舊版調色盤；照 icons_fix.js 登記） ---------- */
