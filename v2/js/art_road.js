@@ -156,38 +156,16 @@ function buildRoadSprites() {
     R(g, '#b85a44', 5, 24, 6, 5); R(g, '#7a3a2e', 5, 28, 6, 1);
     R(g, OUT, v ? 0 : 3, 0, v ? 13 : 13, 5); R(g, wood[2], v ? 1 : 4, 1, 11, 3); R(g, wood[3], v ? 1 : 4, 1, 11, 1);
   });
-  defObj(O.STABLE, 16, 18, 1, 1, (g) => {
-    shadow(g, 1, 16, 14);
-    R(g, OUT, 5, 9, 6, 8); R(g, stone[0], 6, 10, 4, 6);
-    for (let y = 2; y < 11; y++) { const w = Math.round(Math.sqrt(1 - ((y - 6.5) / 4.6) ** 2) * 7.5); R(g, OUT, 8 - w - 1, y, (w + 1) * 2, 1); R(g, y < 4 ? stone[3] : stone[2], 8 - w, y, w * 2, 1); }
-    for (let i = 0; i < 4; i++) { R(g, stone[1], 4 + i * 2, 5, 1, 4); } R(g, stone[1], 4, 7, 8, 1);   // 棋盤刻線
-  });
+  defObj(O.STABLE, 16, 18, 1, 1, DDD.STABLE);
   defObj(O.STOOL, 16, 12, 1, 1, (g) => {
     shadow(g, 3, 10, 10); R(g, OUT, 3, 2, 10, 9); R(g, stone[1], 4, 3, 8, 7); R(g, stone[3], 4, 3, 8, 2); R(g, stone[0], 4, 8, 8, 2);
   });
   // 里碑：圓頭石碑，刻「十里」
-  defObj(O.MILE, 16, 28, 1, 1, (g) => {
-    shadow(g, 1, 26, 14);
-    R(g, OUT, 3, 4, 10, 22); R(g, OUT, 4, 2, 8, 2); R(g, '#8a8676', 4, 4, 8, 21); R(g, '#8a8676', 5, 3, 6, 1); R(g, '#aaa694', 4, 4, 2, 20); R(g, '#6a665a', 11, 5, 1, 20);
-    R(g, '#4a463e', 7, 8, 3, 1); R(g, '#4a463e', 8, 7, 1, 4);    // 十
-    R(g, '#4a463e', 6, 14, 5, 1); R(g, '#4a463e', 6, 14, 1, 5); R(g, '#4a463e', 10, 14, 1, 5); R(g, '#4a463e', 6, 16, 5, 1); R(g, '#4a463e', 6, 18, 5, 1); R(g, '#4a463e', 8, 14, 1, 7);   // 里
-    R(g, '#5f7a4a', 3, 22, 3, 3); R(g, '#4a463e', 2, 24, 12, 2);
-  });
+  defObj(O.MILE, 16, 28, 1, 1, DDD.MILE);
   // 拴馬樁：木樁頂上一個鐵環
-  defObj(O.HITCH, 16, 22, 2, 1, (g, v) => {
-    shadow(g, 4, 20, 8);
-    R(g, OUT, 6, 4, 5, 17); R(g, wood[2], 7, 5, 3, 15); R(g, wood[3], 7, 5, 1, 15); R(g, wood[1], 9, 5, 1, 15); R(g, wood[3], 7, 4, 3, 1);
-    R(g, OUT, 9, 8, 5, 5); R(g, '#9a9ca6', 10, 9, 3, 3); R(g, OUT, 11, 10, 1, 1); R(g, '#d0d2da', 10, 9, 1, 1);
-    if (v) { R(g, '#8a7a52', 4, 14, 3, 1); R(g, '#8a7a52', 3, 15, 2, 4); }   // 斷繩
-  });
+  defObj(O.HITCH, 16, 22, 2, 1, DDD.HITCH);
   // 稅告示：木框上貼著兩張告示，一張新的蓋紅印
-  defObj(O.NOTICE, 16, 28, 1, 1, (g) => {
-    shadow(g, 1, 26, 14);
-    for (const x of [2, 12]) { R(g, OUT, x, 10, 3, 17); R(g, wood[2], x + 1, 11, 1, 15); }
-    R(g, OUT, 0, 2, 16, 13); R(g, wood[1], 1, 3, 14, 11); R(g, wood[2], 1, 3, 14, 1);
-    R(g, '#e6dcc0', 2, 4, 6, 9); R(g, '#c8bc9c', 2, 12, 6, 1); for (let y = 5; y < 11; y += 2) R(g, '#5a5040', 3, y, 4, 1); R(g, '#c03a2e', 5, 10, 2, 2);
-    R(g, '#cfc19a', 9, 5, 5, 7); for (let y = 6; y < 11; y += 2) R(g, '#7a6e58', 10, y, 3, 1); R(g, '#9a8a6a', 12, 11, 2, 1);
-  });
+  defObj(O.NOTICE, 16, 28, 1, 1, DDD.NOTICE);
   // 路障：兩個木架撐著一根紅白相間的橫桿（寬兩格）
   defObj(O.BOOM, 32, 20, 1, 1, CCD.BOOM);
   // 天星騾車：板車上堆著貨箱、麻包，插一面藍底金星的小旗；車轅靠在地上（寬兩格）
@@ -195,25 +173,10 @@ function buildRoadSprites() {
   // 乘黃車：土黃的車篷、兩個大輪；篷上畫著一匹乘黃（寬兩格）
   defObj(O.COACH, 32, 30, 1, 1, CCD.COACH);
   // 候車牌：木柱掛一塊牌子，柱頂綁黃布條
-  defObj(O.CSIGN, 16, 30, 1, 2, (g, v, f) => {
-    shadow(g, 4, 28, 8);
-    R(g, OUT, 6, 2, 4, 27); R(g, wood[2], 7, 3, 2, 25); R(g, wood[3], 7, 3, 1, 25);
-    R(g, OUT, 9, 2 + f, 6, 3); R(g, '#e0b040', 9, 3 + f, 5, 1); R(g, '#c08a20', 12, 4 + f, 3, 1);
-    R(g, OUT, 1, 9, 14, 11); R(g, '#e6d6a8', 2, 10, 12, 9); R(g, '#c8b888', 2, 18, 12, 1);
-    R(g, '#8a5a1a', 4, 12, 8, 1); R(g, '#8a5a1a', 7, 11, 2, 6); R(g, '#8a5a1a', 4, 15, 8, 1);   // 車
-  });
+  defObj(O.CSIGN, 16, 30, 1, 2, DDD.CSIGN);
   // 茶爐：泥爐坐著銅壺，爐口的火
-  defObj(O.STOVE, 16, 22, 1, 2, (g, v, f) => {
-    shadow(g, 1, 20, 14);
-    R(g, OUT, 2, 10, 12, 11); R(g, '#8a5a3a', 3, 11, 10, 9); R(g, '#a87050', 3, 11, 3, 9); R(g, '#6a4028', 12, 11, 1, 9);
-    R(g, '#2a1a14', 5, 15, 6, 4); R(g, f ? '#f6b23c' : '#e8672e', 6, 16, 4, 3); R(g, '#fff1b0', 7, 17 + f, 2, 1);
-    R(g, OUT, 3, 3, 10, 8); R(g, '#b07a3a', 4, 4, 8, 6); R(g, '#d8a058', 4, 4, 3, 2); R(g, OUT, 12, 5, 3, 2); R(g, '#b07a3a', 13, 5, 1, 1);
-    R(g, 'rgba(240,240,240,.6)', 13 + f, 2 - f, 1, 2); R(g, 'rgba(240,240,240,.35)', 14 - f, 0, 1, 2);
-  });
-  defObj(O.RUBBLE, 16, 14, 3, 1, (g, v) => {
-    for (let q = 0; q < 5; q++) { const x = 1 + (h2(q, v, 660) * 10 | 0), y = 3 + (h2(q, v, 661) * 7 | 0), w = 3 + (h2(q, v, 662) * 3 | 0), c = h2(q, v, 663) > .5;
-      R(g, OUT, x - 1, y - 1, w + 2, 4); R(g, c ? '#9a6a4a' : '#6a6a74', x, y, w, 2); R(g, c ? '#b8805a' : '#8a8a94', x, y, w - 1, 1); }
-  });
+  defObj(O.STOVE, 16, 22, 1, 4, DDD.STOVE);
+  defObj(O.RUBBLE, 16, 14, 3, 1, DDD.RUBBLE);
   // 烽燧：夯土台上的大火盆，燒得焦黑，早就不點了
   defObj(O.BEACON, 16, 24, 1, 1, (g) => {
     shadow(g, 0, 22, 16);
@@ -254,13 +217,7 @@ function buildRoadSprites() {
     R(g, OUT, 0, 9, 16, 3); R(g, wood[1], 1, 10, 14, 1); R(g, '#d8c8a0', 0, 3, 2, 2); R(g, '#d8c8a0', 14, 3, 2, 2);
   });
   // 募兵榜：空的木榜，只剩釘痕與撕剩的紙角
-  defObj(O.DBOARD, 16, 28, 1, 1, (g) => {
-    shadow(g, 1, 26, 14);
-    for (const x of [2, 12]) { R(g, OUT, x, 10, 3, 17); R(g, wood[2], x + 1, 11, 1, 15); }
-    R(g, OUT, 0, 2, 16, 13); R(g, wood[2], 1, 3, 14, 11); R(g, wood[3], 1, 3, 14, 1); R(g, '#a8482a', 1, 3, 14, 1);
-    for (const [x, y] of [[3, 6], [9, 5], [6, 10], [12, 9]]) R(g, '#3a2618', x, y, 1, 1);
-    R(g, '#d8ccb0', 3, 5, 2, 2); R(g, '#d8ccb0', 11, 9, 2, 1);
-  });
+  defObj(O.DBOARD, 16, 28, 1, 1, DDD.DBOARD);
   // 橋拱：石橋南面，一格寬兩格的拱（底下是黑水）
   defObj(O.ARCH, 32, 16, 1, 1, (g) => {
     R(g, stone[1], 0, 0, 32, 16); for (let y = 3; y < 16; y += 4) R(g, stone[0], 0, y, 32, 1);
@@ -274,13 +231,8 @@ function buildRoadSprites() {
     for (let r = 0; r < 3; r++) { R(g, '#5a4430', 1, 2 + r * 5, 14, 3); R(g, '#6e5640', 1, 2 + r * 5, 14, 1);
       for (let x = 2; x < 14; x += 3) { if (v && r === 1) { R(g, '#d8d8c8', x, 2 + r * 5, 2, 2); R(g, '#5a8a3a', x, 1 + r * 5, 2, 1); } else { R(g, '#5a8a3a', x, r * 5 + 1, 1, 3); R(g, '#78a84a', x + 1, r * 5, 1, 3); } } }
   });
-  defObj(O.HAY, 16, 16, 2, 1, (g, v) => {
-    shadow(g, 1, 14, 14);
-    R(g, OUT, 1, 4 + v, 14, 11 - v); R(g, '#c8a858', 2, 5 + v, 12, 9 - v); R(g, '#e0c878', 2, 5 + v, 12, 2); for (let x = 3; x < 14; x += 2) R(g, '#a88a40', x, 8 + (x % 3), 1, 4);
-  });
-  defObj(O.TROUGH, 16, 12, 1, 1, (g) => {
-    shadow(g, 0, 10, 16); R(g, OUT, 0, 2, 16, 9); R(g, stone[1], 1, 3, 14, 7); R(g, stone[3], 1, 3, 14, 1); R(g, '#3a4a50', 3, 5, 10, 3); R(g, '#6a7a7a', 3, 5, 10, 1);
-  });
+  defObj(O.HAY, 16, 16, 2, 1, DDD.HAY);
+  defObj(O.TROUGH, 16, 12, 1, 1, DDD.TROUGH);
   for (const id of [O.BOOM, O.MULECART, O.COACH, O.MEDSTALL]) OBJSPR[id].ox = 0;   // 寬兩格的：從左邊那格畫起（右邊那格放 O.WIDE）
   if (SEASON === 3) for (const id of [O.PARAPET, O.STABLE, O.MILE, O.NOTICE, O.MULECART, O.COACH, O.BEACON, O.CARVE, O.CHEVAL, O.DBOARD, O.HAY]) for (const fs of OBJSPR[id].v) for (const c of fs) snowCap(c, id);
 }

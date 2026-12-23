@@ -138,18 +138,9 @@ function buildSanshenSprites() {
   defObj(O.SS3_FERRY, 48, 40, 1, 4, CCD.SS3_FERRY);
   OBJSPR[O.SS3_FERRY].ox = 0;
   // 驗身台：白石的高台，上面一本冊子、一枝筆；台邊刻著三道杠（一條命一道）
-  defObj(O.SS3_CHECK, 16, 24, 1, 1, (g) => {
-    shadow(g, 1, 22, 14);
-    R(g, OUT, 1, 8, 14, 14); R(g, SS3_ST[2], 2, 9, 12, 12); R(g, SS3_ST[3], 2, 9, 12, 2); R(g, SS3_ST[0], 2, 19, 12, 2);
-    R(g, OUT, 3, 4, 10, 6); R(g, '#f8f8f4', 4, 5, 8, 4); R(g, '#8a9094', 5, 6, 6, 1); R(g, '#8a9094', 5, 8, 4, 1); R(g, '#2a2a2a', 12, 3, 1, 5);
-    for (const x of [5, 8, 11]) R(g, SS3_TEAL[0], x, 13, 1, 5);
-  });
+  defObj(O.SS3_CHECK, 16, 24, 1, 1, DDD.SS3_CHECK);
   // 冷白燈：細白瓷桿、白燈罩
-  defObj(O.SS3_LAMP, 16, 34, 1, 2, (g, v, f) => {
-    shadow(g, 5, 32, 6);
-    R(g, OUT, 7, 9, 3, 24); R(g, SS3_ST[2], 8, 10, 1, 22);
-    R(g, OUT, 4, 2, 9, 8); R(g, '#e8f4f4', 5, 3, 7, 6); R(g, '#ffffff', 6, 4, 3, 3 + f); R(g, SS3_TEAL[1], 5, 8, 7, 1);
-  });
+  defObj(O.SS3_LAMP, 16, 34, 1, 4, DDD.SS3_LAMP);
   // 門牌：白石上刻一個數；v 是第幾號（只畫刻痕的條數，字寫在說明裡）
   defObj(O.SS3_NUM, 16, 20, 6, 1, (g, v) => {
     shadow(g, 4, 18, 8);
@@ -167,13 +158,7 @@ function buildSanshenSprites() {
   });
   OBJSPR[O.SS3_TABLE].ox = 0;
   // 玻璃缸：青綠的藥水，裡面一團看不清的影子慢慢浮
-  defObj(O.SS3_TANK, 16, 28, 1, 4, (g, v, f) => {
-    shadow(g, 2, 26, 12);
-    R(g, OUT, 2, 1, 12, 26); R(g, SS3_MT[1], 3, 2, 10, 3); R(g, SS3_MT[2], 3, 2, 10, 1);
-    R(g, '#6aa8a0', 3, 5, 10, 18); R(g, '#8cc4bc', 3, 5, 2, 18);
-    const y = 12 + [0, 1, 2, 1][f]; R(g, 'rgba(30,50,50,.55)', 6, y - 3, 5, 6); R(g, 'rgba(30,50,50,.35)', 5, y - 1, 7, 3);
-    R(g, '#e8fffc', 11, 7 + f * 3, 1, 1); R(g, SS3_MT[1], 3, 23, 10, 3); R(g, SS3_MT[0], 3, 25, 10, 1);
-  });
+  defObj(O.SS3_TANK, 16, 28, 1, 4, DDD.SS3_TANK);
   // 器械牆：一排排的鉗、鋸、鉤，照大小排好
   defObj(O.SS3_RACK, 16, 28, 1, 1, (g) => {
     shadow(g, 1, 26, 14);
@@ -181,10 +166,7 @@ function buildSanshenSprites() {
     for (let r = 0; r < 3; r++) { R(g, SS3_MT[1], 2, 8 + r * 7, 12, 1); for (let c = 0; c < 4; c++) { const h = 2 + c; R(g, SS3_MT[2], 3 + c * 3, 7 + r * 7 - h, 1, h); R(g, SS3_MT[3], 3 + c * 3, 7 + r * 7 - h, 1, 1); } }
   });
   // 候診的長椅（寬兩格）
-  defObj(O.SS3_PEW, 32, 16, 1, 1, (g) => {
-    shadow(g, 1, 14, 30);
-    R(g, OUT, 1, 2, 30, 6); R(g, '#f0f2ee', 2, 3, 28, 4); R(g, OUT, 1, 7, 30, 4); R(g, '#e0e4e0', 2, 8, 28, 2); R(g, OUT, 3, 11, 2, 3); R(g, OUT, 27, 11, 2, 3);
-  });
+  defObj(O.SS3_PEW, 32, 16, 1, 1, DDD.SS3_PEW);
   OBJSPR[O.SS3_PEW].ox = 0;
   // 白木桌（寬兩格）：v0 問診桌（脈枕、一盞小燈）、v1 帳桌（算盤、帳冊）、v2 靜室的矮几（一杯水）
   defObj(O.SS3_DESK, 32, 20, 3, 1, (g, v) => {

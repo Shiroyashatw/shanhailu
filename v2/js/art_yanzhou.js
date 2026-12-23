@@ -154,11 +154,7 @@ function buildYanzhouSprites() {
   });
   OBJSPR[O.YZU_BRIDGE].ox = -16;
   // 火盆：石座、鐵盆、一團火（兩格）
-  defObj(O.YZU_FIREBOWL, 16, 26, 1, 2, (g, v, f) => {
-    shadow(g, 3, 23, 10); R(g, OUT, 5, 15, 6, 9); R(g, '#3a3434', 6, 16, 4, 7); R(g, '#5a5250', 6, 16, 1, 7);
-    R(g, OUT, 2, 12, 12, 4); R(g, '#2a2626', 3, 13, 10, 2); R(g, '#6a6260', 3, 13, 10, 1); R(g, '#e8501a', 4, 12, 8, 1);
-    yzuFlame(g, 8, 11, 10, f);
-  });
+  defObj(O.YZU_FIREBOWL, 16, 26, 1, 4, DDD.YZU_FIREBOWL);
   // 祝火：寬三格的大火盆，三足銅鼎，火終年不滅（三格，跑快一點）
   defObj(O.YZU_ETERNAL, 48, 44, 1, 3, (g, v, f) => {
     R(g, 'rgba(20,10,10,.3)', 6, 40, 36, 3);
@@ -173,10 +169,7 @@ function buildYanzhouSprites() {
   defObj(O.YZU_ALTAR, 32, 34, 1, 4, CCD.YZU_ALTAR);
   OBJSPR[O.YZU_ALTAR].ox = -8;
   // 火塘：一圈黑石圍著炭火（兩格）
-  defObj(O.YZU_HEARTH, 16, 18, 1, 2, (g, v, f) => {
-    for (let a = 0; a < 8; a++) { const x = Math.round(8 + Math.cos(a / 8 * Math.PI * 2) * 6) - 1, y = Math.round(13 + Math.sin(a / 8 * Math.PI * 2) * 3) - 1; R(g, OUT, x - 1, y - 1, 4, 4); R(g, '#3e3838', x, y, 2, 2); }
-    R(g, '#2a1a12', 4, 12, 8, 3); R(g, '#e8501a', 5, 12, 6, 2); yzuFlame(g, 8, 12, 7, f);
-  });
+  defObj(O.YZU_HEARTH, 16, 18, 1, 4, DDD.YZU_HEARTH);
   // 炎祝部旗：黑底、紅金的火（兩格擺動）；朱雀旗借青丘那面
   defObj(O.YZU_ZFLAG, 16, 34, 1, 2, (g, v, f) => {
     shadow(g, 4, 32, 6); R(g, OUT, 4, 2, 3, 31); R(g, '#3a3434', 5, 3, 1, 29); R(g, '#e8501a', 4, 1, 3, 2);
@@ -195,12 +188,7 @@ function buildYanzhouSprites() {
   defObj(O.YZU_SHED, 32, 30, 1, 1, CCD.YZU_SHED);
   OBJSPR[O.YZU_SHED].ox = -8;
   // 半埋的車
-  defObj(O.YZU_CART, 24, 18, 1, 1, (g) => {
-    blob(g, 12, 13, 11, 4, 3240, ['#6a6458', '#8e8676', '#a69e8c', '#b2aa98']);
-    R(g, OUT, 2, 4, 12, 8); R(g, wood[1], 3, 5, 10, 6); R(g, wood[2], 3, 5, 10, 1);
-    for (let a = 0; a < 10; a++) R(g, OUT, Math.round(16 + Math.cos(a * .63) * 4), Math.round(9 + Math.sin(a * .63) * 4), 2, 2);
-    R(g, wood[2], 15, 8, 3, 3); R(g, OUT, 14, 3, 10, 2); R(g, wood[2], 15, 3, 8, 1);
-  });
+  defObj(O.YZU_CART, 24, 18, 1, 1, DDD.YZU_CART);
   OBJSPR[O.YZU_CART].ox = -4;
   // 火紋石柱
   defObj(O.YZU_PILLAR, 16, 34, 1, 1, (g) => {
@@ -229,11 +217,7 @@ function buildYanzhouSprites() {
   // 渣堆
   defObj(O.YZU_SLAG, 16, 18, 2, 2, (g, v, f) => { shadow(g, 1, 15, 14); blob(g, 8, 11, 7.5, 6, 3246 + v, ['#151212', '#2a2424', '#3a3030', '#4a3a36']); R(g, '#e8501a', 6 + v * 3, 9, 1, 1); R(g, 'rgba(220,220,220,.35)', 7 + f, 2 + f, 2, 2); });
   // 礦車：木車裝赤礦
-  defObj(O.YZU_MINECART, 16, 16, 1, 1, (g) => {
-    shadow(g, 1, 14, 14); R(g, OUT, 1, 5, 14, 8); R(g, wood[2], 2, 6, 12, 6); R(g, wood[3], 2, 6, 12, 1);
-    for (const [x, y] of [[3, 3], [6, 2], [9, 3], [11, 4], [5, 5]]) { R(g, OUT, x - 1, y - 1, 4, 4); R(g, '#b85a2a', x, y, 2, 2); R(g, '#4aa88a', x, y, 1, 1); }
-    for (const x of [2, 11]) { R(g, OUT, x, 12, 3, 3); R(g, '#c87a3a', x + 1, 13, 1, 1); }
-  });
+  defObj(O.YZU_MINECART, 16, 16, 1, 1, DDD.YZU_MINECART);
   // 礦道口：寬兩格；木框撐著的黑洞，熱氣往外冒
   defObj(O.YZU_ADIT, 32, 30, 1, 2, (g, v, f) => {
     blob(g, 16, 16, 16, 14, 3248, ['#3a1a10', '#5a2a18', '#7a3a22', '#8a4628']);
@@ -253,7 +237,7 @@ function buildYanzhouSprites() {
   defObj(O.YZU_CAKESTALL, 32, 24, 1, 4, CCD.YZU_CAKESTALL);
   OBJSPR[O.YZU_CAKESTALL].ox = -8;
   // 蓋著的井：石圈壓一塊石板，板上積灰
-  defObj(O.YZU_WELL, 16, 16, 1, 1, (g) => { shadow(g, 1, 13, 14); R(g, OUT, 1, 4, 14, 10); R(g, '#3e3838', 2, 5, 12, 8); R(g, OUT, 3, 3, 10, 7); R(g, '#5a5250', 4, 4, 8, 5); R(g, '#a39a88', 4, 4, 6, 2); });
+  defObj(O.YZU_WELL, 16, 16, 1, 1, DDD.YZU_WELL);
   // 冶爐：黑石高爐，爐口紅光（兩格）
   defObj(O.YZU_FURNACE, 16, 30, 1, 2, (g, v, f) => {
     shadow(g, 1, 27, 14); R(g, OUT, 2, 6, 12, 22); R(g, '#3a3434', 3, 7, 10, 20); R(g, '#4a4242', 3, 7, 2, 20); R(g, OUT, 4, 2, 8, 6); R(g, '#2a2626', 5, 3, 6, 4);
@@ -261,7 +245,7 @@ function buildYanzhouSprites() {
     R(g, `rgba(200,60,40,${.35 + f * .1})`, 5, 0, 6, 3);
   });
   // 水缸：三只蓋木板的缸
-  defObj(O.YZU_WATERJAR, 16, 16, 1, 1, (g) => { shadow(g, 0, 13, 16); for (const x of [0, 8]) { blob(g, x + 4, 9, 4, 4.5, 3250 + x, ['#2a3a42', '#3a5260', '#5a7a8a', '#7a9aa8']); R(g, OUT, x + 1, 4, 7, 2); R(g, wood[2], x + 1, 4, 7, 1); } });
+  defObj(O.YZU_WATERJAR, 16, 16, 1, 1, DDD.YZU_WATERJAR);
   // 灰裡的腳印
   defObj(O.YZU_PRINT, 16, 16, 2, 1, (g, v) => { for (let i = 0; i < 3; i++) { const x = 4 + (i % 2) * 5 + v, y = 2 + i * 5; R(g, 'rgba(60,56,50,.55)', x, y, 3, 4); R(g, 'rgba(40,36,32,.5)', x + 1, y + 1, 1, 2); } });
   // 火山岩壁：黑稜的岩，頂上一層灰

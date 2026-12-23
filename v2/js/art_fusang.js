@@ -159,17 +159,7 @@ function buildFusangSprites() {
     if (v) { R(g, OUT, 6, 8, 4, 13); R(g, '#f04a2a', 7, 8, 2, 12); R(g, '#ffe08a', 7, 8, 2, 1); R(g, '#c8a868', 6, 18, 4, 3); R(g, '#6a4a30', 7, 19, 2, 1); }
   });
   // 路邊的小神龕：六種樣子（石龕、木龕蓋紅布、一堆石頭頂一塊畫了眼睛的卵石、泥捏的小屋、刻了臉的木樁、木框裡一塊牌）；前面一只碗
-  defObj(O.FSG_SHRINE, 16, 22, 6, 1, (g, v) => {
-    shadow(g, 1, 20, 14);
-    const bowl = () => { R(g, OUT, 5, 17, 6, 3); R(g, '#c8c0aa', 6, 17, 4, 2); R(g, '#e8e0c8', 6, 17, 4, 1); };
-    if (v === 0) { R(g, OUT, 2, 4, 12, 15); R(g, STONE[1], 3, 5, 10, 13); R(g, STONE[2], 3, 5, 3, 13); R(g, '#2a2a2a', 5, 8, 6, 7); R(g, OUT, 1, 2, 14, 3); R(g, STONE[2], 2, 3, 12, 1); R(g, '#c8a868', 7, 10, 2, 4); R(g, '#e8c060', 7, 10, 2, 1); }
-    if (v === 1) { R(g, OUT, 3, 5, 10, 13); R(g, WOOD[1], 4, 6, 8, 11); R(g, WOOD[2], 4, 6, 2, 11); R(g, OUT, 2, 3, 12, 3); R(g, '#b8402a', 2, 3, 12, 2); R(g, '#b8402a', 3, 5, 3, 6); R(g, '#b8402a', 10, 5, 3, 4); R(g, '#e0b040', 7, 9, 2, 3); }
-    if (v === 2) { for (const [x, y, w] of [[2, 14, 12], [4, 10, 8], [5, 7, 6]]) { R(g, OUT, x, y, w, 5); R(g, STONE[1 + (x % 2)], x + 1, y + 1, w - 2, 3); } R(g, OUT, 6, 3, 4, 5); R(g, '#d8d0c0', 7, 4, 2, 3); R(g, '#2a2233', 7, 5, 1, 1); R(g, '#b8402a', 8, 5, 1, 1); }
-    if (v === 3) { R(g, OUT, 3, 8, 10, 10); R(g, '#a86a3a', 4, 9, 8, 8); R(g, '#c88a52', 4, 9, 2, 8); R(g, OUT, 2, 5, 12, 4); R(g, '#8a4a2a', 3, 5, 10, 3); R(g, '#1a1410', 6, 12, 4, 5); R(g, '#3a8a4a', 7, 4, 1, 2); }
-    if (v === 4) { R(g, OUT, 5, 1, 6, 18); R(g, WOOD[2], 6, 2, 4, 16); R(g, WOOD[3], 6, 2, 1, 16); R(g, OUT, 6, 5, 1, 1); R(g, OUT, 9, 5, 1, 1); R(g, '#8a2a1a', 7, 8, 2, 1); R(g, '#3a5a9a', 5, 12, 6, 2); }
-    if (v === 5) { R(g, OUT, 3, 3, 10, 15); R(g, WOOD[1], 4, 4, 8, 13); R(g, '#e8d8a8', 5, 5, 6, 11); for (let y = 6; y < 15; y += 2) R(g, '#3a2a1a', 7, y, 2, 1); R(g, '#b8402a', 6, 3, 4, 2); }
-    bowl();
-  });
+  defObj(O.FSG_SHRINE, 16, 22, 6, 1, DDD.FSG_SHRINE);
   // 大神龕（坡下、山腰）：石砌的龕，一張祭案，案上的香插著，從來沒點著過
   defObj(O.FSG_BIGSHRINE, 16, 30, 1, 1, (g) => {
     shadow(g, 0, 28, 16);
@@ -232,11 +222,7 @@ function buildFusangSprites() {
   defObj(O.FSG_POT, 32, 26, 1, 4, CCD.FSG_POT);
   OBJSPR[O.FSG_POT].ox = 0;
   // 長桌（兩格寬）：一摞粗碗、一個大木桶
-  defObj(O.FSG_LTABLE, 32, 16, 1, 1, (g) => {
-    shadow(g, 1, 14, 30); R(g, OUT, 1, 3, 30, 9); R(g, WOOD[1], 2, 4, 28, 7); R(g, WOOD[2], 2, 4, 28, 2); for (const x of [3, 27]) { R(g, OUT, x, 11, 2, 4); R(g, WOOD[0], x, 11, 1, 3); }
-    for (let i = 0; i < 4; i++) { R(g, OUT, 4 + i * 4, 1 - (i % 2), 4, 4); R(g, '#c8c0aa', 5 + i * 4, 2 - (i % 2), 2, 2); }
-    R(g, OUT, 21, 0, 7, 7); R(g, WOOD[2], 22, 1, 5, 5); R(g, '#e8e0c8', 22, 1, 5, 1); R(g, WOOD[0], 22, 3, 5, 1);
-  });
+  defObj(O.FSG_LTABLE, 32, 16, 1, 1, DDD.FSG_LTABLE);
   OBJSPR[O.FSG_LTABLE].ox = 0;
   // 功德箱：朱紅木箱，箱面嵌萬神教的小徽記，頂上一道縫
   defObj(O.FSG_BOX, 16, 20, 1, 1, (g) => {
@@ -244,11 +230,7 @@ function buildFusangSprites() {
     R(g, OUT, 0, 2, 16, 3); R(g, '#6a2a1e', 1, 3, 14, 1); R(g, '#1a1410', 5, 3, 6, 1); fsgEmbSmall(g, 4, 8);
   });
   // 糧袋：兩三袋米靠在一起（1＝見底了，只剩一袋癟的）
-  defObj(O.FSG_GRAIN, 16, 18, 2, 1, (g, v) => {
-    shadow(g, 0, 16, 16);
-    const sack = (x, y, w, h) => { R(g, OUT, x, y, w, h); R(g, '#c8b088', x + 1, y + 1, w - 2, h - 2); R(g, '#e0cca0', x + 1, y + 1, 2, h - 3); R(g, '#a08860', x + 1, y + h - 3, w - 2, 1); R(g, OUT, x + (w >> 1) - 1, y - 1, 3, 2); };
-    if (v) { sack(4, 9, 9, 8); return; } sack(0, 6, 8, 11); sack(7, 4, 9, 13); sack(3, 1, 7, 8); R(g, '#b8402a', 10, 8, 3, 3);
-  });
+  defObj(O.FSG_GRAIN, 16, 18, 2, 1, DDD.FSG_GRAIN);
   // 難民棚（兩格寬）：竹架子上鋪草、蓋破布，補丁什麼顏色都有
   defObj(O.FSG_HUT, 32, 28, 3, 1, CCD.FSG_HUT);
   OBJSPR[O.FSG_HUT].ox = 0;
@@ -264,7 +246,7 @@ function buildFusangSprites() {
   OBJSPR[O.FSG_TENT].ox = 0;
   // 擔架、藥箱
   defObj(O.FSG_STRETCH, 16, 12, 1, 1, (g) => { for (const y of [2, 9]) { R(g, OUT, 0, y - 1, 16, 3); R(g, '#c8b880', 0, y, 16, 1); } R(g, OUT, 2, 3, 12, 6); R(g, '#d8ccaa', 3, 3, 10, 5); R(g, '#8a3a2a', 9, 5, 3, 2); });
-  defObj(O.FSG_MEDBOX, 16, 16, 1, 1, (g) => { shadow(g, 1, 14, 14); R(g, OUT, 1, 3, 14, 12); R(g, WOOD[1], 2, 4, 12, 10); R(g, WOOD[2], 2, 4, 12, 2); R(g, OUT, 5, 1, 6, 3); R(g, '#e8e2d0', 6, 7, 4, 4); R(g, '#3a8a4a', 7, 8, 2, 2); });
+  defObj(O.FSG_MEDBOX, 16, 16, 1, 1, DDD.FSG_MEDBOX);
   // 鐘樓（兩格寬）：四根木柱撐一個頂架，吊一口青銅鐘，柱上纏五色布
   defObj(O.FSG_BELLT, 32, 52, 1, 4, CCD.FSG_BELLT);
   OBJSPR[O.FSG_BELLT].ox = 0;
@@ -278,10 +260,7 @@ function buildFusangSprites() {
     for (const y of [3, 13]) { R(g, OUT, 0, y, 16, 1); for (let i = 0; i < 3; i++) { R(g, '#e8e0c8', 2 + i * 4, y + 1, 3, 8); R(g, '#d8ccaa', 2 + i * 4, y + 6, 3, 1); } }
   });
   // 藥櫃：一格一格的小抽屜，抽屜上貼紅籤
-  defObj(O.FSG_HERBS, 16, 28, 1, 1, (g) => {
-    shadow(g, 0, 26, 16); R(g, OUT, 0, 2, 16, 25); R(g, WOOD[1], 1, 3, 14, 23); for (let y = 0; y < 5; y++) for (let x = 0; x < 3; x++) { R(g, WOOD[2], 2 + x * 4, 4 + y * 4, 3, 3); R(g, '#c8402a', 3 + x * 4, 5 + y * 4, 1, 1); }
-    R(g, OUT, 2, 0, 5, 3); R(g, '#5a8a3a', 3, 0, 3, 2);
-  });
+  defObj(O.FSG_HERBS, 16, 28, 1, 1, DDD.FSG_HERBS);
   // 門額（兩格寬、走得過去）：兩根柱子撐一塊米白的匾，匾上萬神教的徽記，兩頭垂五色布條
   defObj(O.FSG_PLAQUE, 32, 48, 1, 4, CCD.FSG_PLAQUE);
   OBJSPR[O.FSG_PLAQUE].ox = 0;
@@ -300,12 +279,7 @@ function buildFusangSprites() {
     for (const y of [4, 12, 20]) { R(g, OUT, 1, y, 14, 4); R(g, '#c8b880', 2, y + 1, 12, 2); for (let i = 0; i < 5; i++) R(g, i % 2 ? '#f4f0e0' : '#e8e0c8', 3 + i * 2, y + 1, 2, 1); R(g, '#5a8a3a', 4, y + 2, 2, 1); R(g, '#5a8a3a', 10, y + 2, 2, 1); }
   });
   // 繅絲鍋：一口熱水鍋，鍋上架一個木輪，絲從鍋裡拉上輪
-  defObj(O.FSG_REEL, 16, 26, 1, 2, (g, v, f) => {
-    shadow(g, 1, 24, 14); R(g, OUT, 1, 14, 14, 10); R(g, '#8a6a4a', 2, 15, 12, 8); R(g, '#1a1410', 5, 19, 6, 4); R(g, '#e8672e', 6, 21, 4, 2);
-    R(g, OUT, 0, 11, 16, 4); R(g, '#3a3632', 1, 12, 14, 2); R(g, '#e8e0c8', 3, 12, 6, 1);
-    R(g, OUT, 7, 0, 9, 9); R(g, WOOD[2], 8, 1, 7, 7); R(g, '#1a1410', 10, 3, 3, 3); R(g, WOOD[3], 8 + f * 4, 1, 3, 1); R(g, '#f4f0e0', 6, 4, 1, 9);
-    R(g, 'rgba(240,240,244,.5)', 3 + f, 9 - f, 2, 2);
-  });
+  defObj(O.FSG_REEL, 16, 26, 1, 4, DDD.FSG_REEL);
   // 桑葉（採集點）：一叢寬葉的嫩桑；採過只剩枝
   defObj(O.GN_FSGLEAF, 16, 18, 2, 1, (g, v) => {
     shadow(g, 2, 16, 12); R(g, OUT, 7, 9, 2, 8); R(g, WOOD[1], 7, 9, 1, 7);

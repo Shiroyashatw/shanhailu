@@ -28,16 +28,7 @@ ODEF[O.TWSTALL] = { n: '臨時小攤', b: true, s: false, l: 0, t: '市面熱鬧
   });
   OBJSPR[O.YC_TOWER].ox = 0;
   // 臨時小攤：一張矮桌、竹竿撐的布篷；兩種顏色
-  defObj(O.TWSTALL, 16, 26, 2, 1, (g, v) => {
-    const C = v ? ['#3a5a7a', '#5a7a9a', '#e6dfcf'] : ['#8a3a2a', '#b05a3a', '#efe0b8'];
-    R(g, 'rgba(20,16,30,.22)', 1, 23, 14, 2);
-    R(g, OUT, 1, 3, 1, 21); R(g, OUT, 14, 3, 1, 21);
-    R(g, OUT, 0, 1, 16, 7); for (let x = 1; x < 15; x++) R(g, (x >> 1) % 2 ? C[1] : C[2], x, 2, 1, 4); R(g, C[0], 1, 6, 14, 1);
-    for (let x = 1; x < 15; x += 2) R(g, C[0], x, 7, 1, 1);   // 篷布的垂邊
-    R(g, OUT, 1, 15, 14, 7); R(g, '#8a5c34', 2, 16, 12, 2); R(g, '#6b4424', 2, 18, 12, 3);
-    const goods = v ? [['#e8c86a', 3], ['#c9a070', 7], ['#a8c0d8', 11]] : [['#d86a5a', 3], ['#e6c84a', 7], ['#7aa85a', 11]];
-    for (const [c, x] of goods) { R(g, OUT, x - 1, 12, 4, 4); R(g, c, x, 13, 2, 2); }
-  });
+  defObj(O.TWSTALL, 16, 26, 2, 1, DDD.TWSTALL);
   // 勢力徽記：舊版圖示縮成 16 格，飄字用（render.js drawFloats 照 itemIcon16 找）
   for (const f of ['dawn', 'star', 'crow']) { const raw = SHL_ICONS.raw('f_' + f); if (!raw) continue; const [c, g] = mkc(raw.size, raw.size); PX(g, raw.rows, raw.palette, 0, 0); ICON16.set('fac_' + f, c); }
 })();

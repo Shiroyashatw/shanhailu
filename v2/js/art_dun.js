@@ -226,16 +226,8 @@ function buildDunSprites() {
   defObj(O.DSTAIR_UP, 16, 16, 1, 1, (g) => steps(g, false, false));
   defObj(O.DSTAIR_DN, 16, 16, 1, 1, (g) => steps(g, true, false));
   // 匣缽堆：一摞圓筒，裂口
-  defObj(O.SAGGAR, 16, 20, 2, 1, (g, v) => {
-    shadow(g, 2, 17, 12); const n = 3 + v;
-    for (let i = 0; i < n; i++) { const y = 15 - i * 4, x = 3 + (i % 2); R(g, OUT, x - 1, y - 1, 11, 6); R(g, '#8c8274', x, y, 9, 4); R(g, '#a89c8a', x, y, 9, 1); R(g, '#6a6056', x + 7, y + 1, 2, 3); if ((i + v) % 2) R(g, '#3a3230', x + 3, y + 1, 1, 3); }
-    R(g, '#2a2220', 5, 15 - (n - 1) * 4 - 1, 5, 1);
-  });
-  defObj(O.JARS, 16, 14, 2, 1, (g, v) => {
-    shadow(g, 1, 11, 14);
-    const jar = (x, h, broke) => { R(g, OUT, x, 12 - h, 7, h + 1); R(g, '#7a5a42', x + 1, 13 - h, 5, h - 1); R(g, '#9a7656', x + 1, 13 - h, 2, h - 1); R(g, '#4a3428', x + 2, 12 - h, 3, 1); if (broke) { R(g, '#0c080b', x + 3, 13 - h, 3, 3); R(g, OUT, x + 6, 10, 1, 1); } };
-    jar(1 + v, 9, 0); jar(8 - v, 6, 1); R(g, '#7a5a42', 12, 12, 3, 1); R(g, '#9a7656', 13, 11, 2, 1);
-  });
+  defObj(O.SAGGAR, 16, 20, 2, 1, DDD.SAGGAR);
+  defObj(O.JARS, 16, 14, 2, 1, DDD.JARS);
   defObj(O.BONEPILE, 16, 12, 2, 1, (g, v) => {
     const B = '#d6cfbf', S2 = '#a8a090';
     R(g, 'rgba(20,16,30,.25)', 2, 9, 12, 2);
@@ -313,12 +305,7 @@ function buildDunSprites() {
     R(g, '#d8d0b8', 9, 4, 2, 1);
   });
   // 舊火塘：窯磚圍成的方火塘，塘心燻黑
-  defObj(O.HEARTH, 16, 14, 1, 1, (g) => {
-    shadow(g, 1, 11, 14);
-    R(g, OUT, 1, 2, 14, 10); R(g, '#86684f', 2, 3, 12, 8); R(g, '#a07a5a', 2, 3, 12, 1); R(g, '#5b4a3f', 2, 10, 12, 1);
-    for (let x = 4; x < 14; x += 4) R(g, '#4a3a30', x, 3, 1, 8);
-    R(g, '#1a1210', 4, 5, 8, 4); R(g, '#3a3030', 5, 6, 6, 2); R(g, '#6d645b', 6, 7, 3, 1); R(g, '#2a2022', 9, 6, 2, 1);
-  });
+  defObj(O.HEARTH, 16, 14, 1, 1, DDD.HEARTH);
   // 粗鐵礦脈：一塊突出的暗岩，帶鏽紅的鐵紋；挖空了只剩碎石
   defObj(O.VEIN_FE, 16, 16, 2, 1, (g, v) => {
     shadow(g, 1, 13, 14);

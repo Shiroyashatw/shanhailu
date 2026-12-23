@@ -104,24 +104,9 @@ function buildZhangzeSprites() {
     for (const y of [9, 16]) { R(g, OUT, 0, y - 1, 16, 3); R(g, '#5a6a32', 0, y, 16, 1); R(g, '#7a8a48', 0, y, 16, 1); for (let x = 1; x < 16; x += 5) R(g, '#3a4420', x, y, 2, 1); }
   });
   // 警示木牌：一根木樁頂著一塊木板，板上用石灰畫了骷髏、打了紅叉；樁上綁著一束艾
-  defObj(O.ZZ_WARN, 16, 32, 1, 1, (g) => {
-    shadow(g, 3, 30, 10); R(g, OUT, 6, 13, 4, 18); R(g, '#6a5236', 7, 13, 2, 17); R(g, '#86684a', 7, 13, 1, 17);
-    R(g, OUT, 0, 1, 16, 14); R(g, '#7a6040', 1, 2, 14, 12); R(g, '#8e7250', 1, 2, 14, 1); R(g, '#5e4a30', 1, 13, 14, 1);
-    PX(g, ['..wwwww..', '.wwwwwww.', '.wkkwkkw.', '.wkkwkkw.', '.wwwkwww.', '..wwwww..', '..wkwkw..', '...www...'], { w: '#e8e2d0', k: '#2a2018' }, 3, 3);
-    for (let i = 0; i < 10; i++) { R(g, '#c83a2a', 3 + i, 3 + i, 1, 1); R(g, '#c83a2a', 12 - i, 3 + i, 1, 1); }
-    R(g, OUT, 9, 16, 5, 9); R(g, AI[1], 10, 17, 3, 7); R(g, AI[3], 10, 17, 1, 3); R(g, '#c83a2a', 9, 18, 5, 1);
-  });
+  defObj(O.ZZ_WARN, 16, 32, 1, 1, DDD.ZZ_WARN);
   // 掛艾的架子：兩根竹竿一根橫竿，掛三串瘴艾（紅繩綁著）
-  defObj(O.ZZ_AIRACK, 16, 26, 1, 1, (g) => {
-    shadow(g, 0, 24, 16);
-    for (const x of [0, 14]) { R(g, OUT, x, 3, 2, 22); R(g, '#9a9a62', x, 4, 1, 20); }
-    R(g, OUT, 0, 3, 16, 3); R(g, '#a8a870', 1, 4, 14, 1);
-    for (const [x, h] of [[3, 12], [7, 15], [11, 11]]) {
-      R(g, '#c83a2a', x + 1, 6, 1, 2);
-      R(g, OUT, x - 1, 8, 5, h + 1); R(g, AI[1], x, 8, 3, h); R(g, AI[2], x, 8, 1, h - 2); R(g, AI[0], x + 2, 10, 1, h - 2);
-      for (let y = 10; y < 8 + h; y += 3) R(g, AI[3], x + (y % 2), y, 1, 1);
-    }
-  });
+  defObj(O.ZZ_AIRACK, 16, 26, 1, 1, DDD.ZZ_AIRACK);
   // 瘴艾：一叢鋸齒葉，灰綠、葉尖發黃；採過只剩幾根斷莖
   defObj(O.GN_ZHANGAI, 16, 18, 2, 1, (g, v) => {
     shadow(g, 2, 16, 12);
@@ -150,14 +135,7 @@ function buildZhangzeSprites() {
     R(g, OUT, 10, 1, 3, 9); R(g, '#e8e0cc', 11, 2, 1, 7); R(g, OUT, 9, 0, 5, 2); R(g, '#f4eedc', 10, 0, 3, 1);
   });
   // 瘴蟾窩：一圈爛泥堆，泥裡纏著成串的黃膠卵，卵裡一點一點的黑芯；兩格交替微微發亮
-  defObj(O.ZZ_NEST, 16, 16, 1, 2, (g, v, f) => {
-    shadow(g, 0, 14, 16);
-    blob(g, 8, 10, 7.5, 5, 654, ['#2a2016', '#3e3022', '#4e3c2a', '#5e4a34']);
-    blob(g, 8, 10, 4.5, 2.6, 655, ['#1a2416', '#1e2a1a', '#22301e', '#2a3a24']);
-    const egg = f ? '#e8dc88' : '#d8cc70';
-    for (let i = 0; i < 18; i++) { const a = i / 18 * Math.PI * 2, x = Math.round(8 + Math.cos(a) * (5.4 + (i % 2))), y = Math.round(10 + Math.sin(a) * 3.2); R(g, egg, x, y, 1, 1); if (i % 3 === 0) R(g, '#2a2018', x, y, 1, 1); }
-    for (const [x, y] of [[6, 9], [9, 10], [7, 11]]) { R(g, egg, x, y, 2, 1); R(g, '#2a2018', x + (f ? 1 : 0), y, 1, 1); }
-  });
+  defObj(O.ZZ_NEST, 16, 16, 1, 4, DDD.ZZ_NEST);
   // 冒泡的泥：黑泥上一大一小兩個泡，一格鼓起、一格破開
   defObj(O.ZZ_BUBBLE, 16, 16, 2, 2, (g, v, f) => {
     blob(g, 8, 10, 6, 3.4, 656 + v, ['#1e1810', '#2a2016', '#241c12', '#32281c']);
@@ -230,13 +208,7 @@ function buildZhangzeSprites() {
     for (let i = 0; i < 6; i++) R(g, '#8a7c54', 11 + (i >> 1), 9 + i * 2, 1, 2);
   });
   // 墳包：土堆，插著半截木板；有的長了草
-  defObj(O.ZZ_MOUND, 16, 16, 3, 1, (g, v) => {
-    shadow(g, 1, 14, 14);
-    blob(g, 8, 11, 7, 4, 660 + v, ['#3a342a', '#5a5040', '#6a5e4c', '#7a6e5a']);
-    if (v !== 1) { R(g, OUT, 7, 2, 3, 9); R(g, '#7a6248', 8, 3, 1, 8); }
-    if (v === 2) { R(g, '#5a6a3a', 3, 9, 2, 2); R(g, '#5a6a3a', 11, 10, 3, 1); }
-    if (v === 1) { R(g, '#d8d2c0', 6, 8, 3, 2); R(g, '#3a3020', 7, 9, 1, 1); }
-  });
+  defObj(O.ZZ_MOUND, 16, 16, 3, 1, DDD.ZZ_MOUND);
   // 村口的攤子：寬兩格；一張矮桌，鋪著疊好的蒙面巾、一捆捆瘴艾，桌角掛一塊寫著「巾」「艾」的小木板
   defObj(O.ZZ_STALL, 32, 24, 1, 1, CCD.ZZ_STALL);
   OBJSPR[O.ZZ_STALL].ox = 0;

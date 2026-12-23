@@ -122,18 +122,11 @@ function buildZhendongSprites() {
   defObj(O.ZD_BELL, 32, 40, 1, 4, CCD.ZD_BELL);
   OBJSPR[O.ZD_BELL].ox = 0;
   // 蒲團
-  defObj(O.ZD_MAT, 16, 12, 1, 1, (g) => { blob(g, 8, 7, 6, 4, 3922, ['#6a5428', '#c8aa6a', '#b89a5a', '#9a7e44']); for (let a = 0; a < 3; a++) R(g, '#8a6e3a', 4 + a * 3, 6, 2, 1); });
+  defObj(O.ZD_MAT, 16, 12, 1, 1, DDD.ZD_MAT);
   // 書架：一格一格的書卷、書函
-  defObj(O.ZD_SHELF, 16, 28, 2, 1, (g, v) => {
-    sh(g, 1, 25, 14); R(g, OUT, 1, 2, 14, 24); R(g, '#5a4430', 2, 3, 12, 22);
-    for (let r = 0; r < 4; r++) { const y = 4 + r * 5; R(g, '#3a2c20', 2, y + 4, 12, 1);
-      for (let x = 3; x < 13; x += 2) { const k = h2(x, r + v * 7, 3923); R(g, k < .4 ? '#e8dcc0' : k < .7 ? '#c8b080' : k < .85 ? '#2e5a58' : '#8a3a2a', x, y, 2, 4); if (k < .4) R(g, '#8a6a40', x, y + 1, 2, 1); } }
-  });
+  defObj(O.ZD_SHELF, 16, 28, 2, 1, DDD.ZD_SHELF);
   // 抄書案：矮案，一疊紙、硯、筆架
-  defObj(O.ZD_DESK, 16, 18, 1, 1, (g) => {
-    sh(g, 1, 15, 14); R(g, OUT, 1, 6, 14, 8); R(g, '#7a5a3a', 2, 7, 12, 6); R(g, '#9a7a52', 2, 7, 12, 1); for (const x of [2, 12]) R(g, OUT, x, 13, 2, 3);
-    R(g, '#f0eadc', 3, 4, 6, 5); R(g, '#3a3a40', 4, 5, 4, 1); R(g, '#3a3a40', 4, 7, 3, 1); R(g, '#1a1a1e', 10, 5, 3, 2); R(g, '#c8a840', 11, 2, 1, 4);
-  });
+  defObj(O.ZD_DESK, 16, 18, 1, 1, DDD.ZD_DESK);
   // 青龍旗：青底白邊，盤龍；兩格交替飄
   defObj(O.ZD_FLAG, 16, 34, 1, 2, (g, v, f) => {
     sh(g, 2, 32, 8); R(g, OUT, 2, 2, 3, 31); R(g, '#5a4a3a', 3, 3, 1, 29); R(g, '#d8b040', 2, 1, 3, 2);
@@ -155,10 +148,7 @@ function buildZhendongSprites() {
     R(g, '#3e6a46', 0, 0, 1, 16); R(g, '#3e6a46', 15, 0, 1, 16); R(g, '#c8dce0', 3 + f * 4, 7, 4, 1); R(g, '#c8dce0', 10 - f * 3, 12, 3, 1);
   });
   // 石燈籠
-  defObj(O.ZD_LANTERN, 16, 26, 1, 2, (g, v, f) => {
-    sh(g, 3, 23, 10); R(g, OUT, 5, 16, 6, 8); R(g, '#7a8682', 6, 17, 4, 6); R(g, OUT, 3, 13, 10, 4); R(g, '#8a9690', 4, 14, 8, 2);
-    R(g, OUT, 4, 6, 8, 8); R(g, '#7a8682', 5, 7, 6, 6); R(g, '#f2c060', 6, 8 + f, 4, 3); R(g, OUT, 2, 3, 12, 4); R(g, '#5e6a66', 3, 4, 10, 2); R(g, '#3e5e58', 5, 1, 6, 3);
-  });
+  defObj(O.ZD_LANTERN, 16, 26, 1, 4, DDD.ZD_LANTERN);
   // 老井：青石井欄、轆轤、木桶
   defObj(O.ZD_WELL, 16, 24, 1, 1, (g) => {
     sh(g, 1, 21, 14); blob(g, 8, 16, 7, 5, 3926, [OUT, '#7a8682', '#9aa49e', '#5e6a66']); blob(g, 8, 16, 4.4, 3, 3927, ['#0e1e22', '#14282c', '#1a3236', '#203c40']); R(g, '#3e6a46', 3, 19, 3, 1);
@@ -190,10 +180,7 @@ function buildZhendongSprites() {
     R(g, '#c8c070', 6, 2, 2, 3); R(g, '#c8c070', 10, 4, 2, 3);
   });
   // 木牌：兩根腳、一塊黑漆木板、白字、角上一條青龍
-  defObj(O.ZD_BOARD, 16, 26, 1, 1, (g) => {
-    sh(g, 2, 23, 12); for (const x of [3, 11]) { R(g, OUT, x, 8, 2, 16); R(g, '#5a4430', x, 9, 1, 14); }
-    R(g, OUT, 0, 2, 16, 13); R(g, '#2a2a26', 1, 3, 14, 11); for (let y = 5; y < 13; y += 2) R(g, '#d8d8cc', 3, y, 8 - (y % 4), 1); R(g, '#2e7a78', 11, 10, 3, 3); R(g, '#d8b040', 12, 11, 1, 1);
-  });
+  defObj(O.ZD_BOARD, 16, 26, 1, 1, DDD.ZD_BOARD);
   // 茶棚：矮桌、長嘴銅壺、板凳、一面「茶」字小旗
   defObj(O.ZD_TEA, 32, 32, 1, 4, CCD.ZD_TEA);
   OBJSPR[O.ZD_TEA].ox = 0;
@@ -201,10 +188,7 @@ function buildZhendongSprites() {
   defObj(O.ZD_BLOCK, 32, 24, 1, 4, CCD.ZD_BLOCK);
   OBJSPR[O.ZD_BLOCK].ox = 0;
   // 香爐：三足銅爐，一縷青煙
-  defObj(O.ZD_CENSER, 16, 22, 1, 2, (g, v, f) => {
-    sh(g, 2, 19, 12); for (const x of [4, 7, 11]) R(g, OUT, x, 16, 2, 4); R(g, OUT, 2, 10, 12, 7); R(g, '#8a7a4a', 3, 11, 10, 5); R(g, '#a8985a', 3, 11, 10, 1); R(g, '#c8c0a8', 4, 10, 8, 1);
-    for (const x of [6, 9]) R(g, '#a83a2a', x, 5, 1, 5); R(g, 'rgba(220,226,230,.55)', 6 + f, 0, 2, 5); R(g, 'rgba(220,226,230,.4)', 9 - f, 1, 2, 4);
-  });
+  defObj(O.ZD_CENSER, 16, 22, 1, 4, DDD.ZD_CENSER);
   // 長廊的柱子：黑木柱、青石柱礎、柱上一塊木牌
   defObj(O.ZD_PILLAR, 16, 34, 1, 1, (g) => {
     sh(g, 3, 31, 10); R(g, OUT, 3, 27, 10, 5); R(g, '#8a9690', 4, 28, 8, 3); R(g, OUT, 5, 0, 6, 28); R(g, '#2e2e2a', 6, 1, 4, 27); R(g, '#4a4a42', 6, 1, 1, 27);

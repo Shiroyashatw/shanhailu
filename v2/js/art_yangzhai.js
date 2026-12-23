@@ -102,14 +102,7 @@ function buildYzhSprites() {
   const sh = (g, x, y, w) => { R(g, 'rgba(10,10,16,.24)', x + 1, y, w - 2, 1); R(g, 'rgba(10,10,16,.3)', x, y + 1, w, 1); };
   const WH = '#e8e4da', WH2 = '#c8c4ba', BK = '#1e1e24', BK2 = '#34343c', ZS = '#b5382c', ZS2 = '#dc6350', WD = '#3a2e2a', WD2 = '#54443a';
   // 白燈籠：竹竿挑一盞白紙燈籠，紅穗；兩格搖曳的燭光
-  defObj(O.YZH_LAMP, 16, 32, 1, 2, (g, v, f) => {
-    sh(g, 4, 30, 8); R(g, OUT, 7, 8, 3, 23); R(g, '#7a6a4a', 8, 9, 1, 21); R(g, OUT, 4, 6, 9, 2); R(g, '#7a6a4a', 5, 6, 7, 1);
-    R(g, OUT, 3, 8, 11, 12); R(g, OUT, 4, 7, 9, 14); R(g, WH, 4, 9, 9, 10); R(g, WH, 5, 8, 7, 12); R(g, WH2, 11, 9, 2, 10);
-    R(g, f ? '#fff4d8' : '#f6e8c0', 6, 11, 4, 6);
-    for (const y of [10, 13, 16]) R(g, 'rgba(120,110,100,.35)', 4, y, 9, 1);
-    PX(g, ['.kk.', 'k..k', '.kk.'], { k: BK }, 7, 12);   // 一個墨圈
-    R(g, BK, 5, 20, 7, 1); R(g, ZS, 7, 21, 3, 4); R(g, ZS2, 8, 21, 1, 3); R(g, ZS, 8, 25, 1, 2);
-  });
+  defObj(O.YZH_LAMP, 16, 32, 1, 4, DDD.YZH_LAMP);
   // 大門（裡面看）：兩扇黑漆大門，銅門環，門額正中畫屍傀門的徽記
   defObj(O.YZH_EXIT, 32, 40, 1, 1, (g) => {
     R(g, OUT, 0, 0, 32, 40); R(g, BK2, 1, 1, 30, 14); R(g, '#4a4a54', 1, 1, 30, 1); sflEmb(g, 'shikui', 8, 0);
@@ -159,19 +152,9 @@ function buildYzhSprites() {
   });
   OBJSPR[O.YZH_STITCH].ox = 0;
   // 藥櫃：一整面小抽屜，白籤
-  defObj(O.YZH_SHELF, 16, 30, 1, 1, (g) => {
-    sh(g, 0, 28, 16); R(g, OUT, 0, 2, 16, 27); R(g, WD, 1, 3, 14, 25); R(g, WD2, 1, 3, 14, 1);
-    for (let y = 5; y < 27; y += 4) for (let x = 2; x < 14; x += 4) { R(g, '#2a201c', x, y, 3, 3); R(g, WH, x + 1, y, 1, 2); }
-  });
+  defObj(O.YZH_SHELF, 16, 30, 1, 1, DDD.YZH_SHELF);
   // 紙人：白臉、兩頰紅點、沒畫眼睛；紙糊的衣裳（0 童男青、1 童女粉）
-  defObj(O.YZH_PAPERMAN, 16, 30, 2, 1, (g, v) => {
-    const cl = v ? '#c89aa0' : '#8aa0a8', cl2 = shade(cl, .8);
-    sh(g, 4, 28, 8); R(g, OUT, 5, 2, 7, 8); R(g, WH, 6, 3, 5, 6); R(g, '#1a1a1e', 6, 2, 5, 2); if (v) { R(g, '#1a1a1e', 5, 3, 1, 3); R(g, '#1a1a1e', 11, 3, 1, 3); }
-    R(g, ZS2, 6, 7, 1, 1); R(g, ZS2, 10, 7, 1, 1); R(g, ZS, 8, 8, 1, 1);
-    R(g, OUT, 3, 10, 11, 17); R(g, cl, 4, 11, 9, 15); R(g, cl2, 4, 22, 9, 4); R(g, WH, 7, 11, 3, 10); R(g, '#e0cc6a', 4, 18, 9, 1);
-    R(g, OUT, 2, 12, 2, 8); R(g, OUT, 13, 12, 2, 8); R(g, cl, 2, 13, 1, 6); R(g, cl, 14, 13, 1, 6);
-    R(g, '#7a6a4a', 6, 27, 1, 2); R(g, '#7a6a4a', 10, 27, 1, 2);
-  });
+  defObj(O.YZH_PAPERMAN, 16, 30, 2, 1, DDD.YZH_PAPERMAN);
   // 紙紮案：寬兩格；案上竹篾的骨架、一疊白紙、漿糊碗、一個做到一半的紙人頭
   defObj(O.YZH_CRAFT, 32, 22, 1, 1, (g) => {
     sh(g, 1, 20, 30); R(g, OUT, 1, 8, 30, 8); R(g, WD, 2, 9, 28, 6); R(g, WD2, 2, 9, 28, 1); R(g, WD, 3, 15, 2, 6); R(g, WD, 27, 15, 2, 6);
@@ -189,10 +172,7 @@ function buildYzhSprites() {
   });
   OBJSPR[O.YZH_BIER].ox = 0;
   // 紙錢盆：銅盆裡燒著紙錢，兩格火光
-  defObj(O.YZH_BASIN, 16, 20, 1, 2, (g, v, f) => {
-    sh(g, 1, 18, 14); R(g, OUT, 1, 10, 14, 8); R(g, '#8a5a2a', 2, 11, 12, 6); R(g, '#b07a3a', 2, 11, 12, 1); R(g, '#2a2020', 3, 11, 10, 2);
-    flame(g, 5 + f, 12, f, 1); R(g, '#e8e0c0', 10 - f, 7 + f, 2, 2); R(g, '#c8b06a', 4, 6 - f, 2, 2);
-  });
+  defObj(O.YZH_BASIN, 16, 20, 1, 4, DDD.YZH_BASIN);
   // 線架：木架上一束束黑線、紅線垂下來
   defObj(O.YZH_THREAD, 16, 30, 1, 1, (g) => {
     sh(g, 1, 28, 14); R(g, OUT, 1, 2, 2, 27); R(g, OUT, 13, 2, 2, 27); R(g, WD2, 2, 3, 1, 25); R(g, WD2, 13, 3, 1, 25); R(g, OUT, 1, 2, 14, 3); R(g, WD, 2, 3, 12, 1);

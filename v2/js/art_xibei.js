@@ -14,6 +14,8 @@ Object.assign(O, { XB_WILLOW: 650, XB_MILL: 651, XB_STALL: 652, XB_WELLFRAME: 65
   d(O.XB_STALL, '村攤', 1, '', '#b08a5a');
   d(O.XB_WELLFRAME, '鹽井', 1, '', '#8a6a44');
   d(O.XB_PAN, '熬鹽的大鍋', 1, '', '#5a5a62');
+  // 灶口有火，夜裡照亮腳邊
+  ODEF[O.XB_PAN].l = 1.8;
   d(O.XB_SALT, '粗鹽堆', 1, '堆成小山的粗鹽，灰白色，摸一把手上全是鹹味。', '#e8e4d8');
   d(O.XB_LOOKOUT, '瞭望台', 1, '', '#6a4a30');
   d(O.XB_RAGFLAG, '破旗', 1, '一面黑底的破旗，上頭畫著一隻長翅膀的老虎——窮奇寨的記號。', '#3a2a2a');
@@ -106,33 +108,15 @@ function buildXibeiSprites() {
   // 枯柳：粗短歪扭的樹幹，頂上一叢禿枝，細枝垂到半腰
   defObj(O.XB_WILLOW, 28, 42, 2, 4, CCD.XB_WILLOW);
   // 石磨：兩片圓石疊著，上面插一根推杆
-  defObj(O.XB_MILL, 16, 18, 1, 1, (g) => {
-    shadow(g, 1, 16, 14);
-    for (let y = 6; y < 16; y++) { const w = Math.round(Math.sqrt(Math.max(0, 1 - ((y - 11) / 5.5) ** 2)) * 7); R(g, OUT, 8 - w - 1, y, w * 2 + 2, 1); R(g, y < 11 ? stone[2] : stone[1], 8 - w, y, w * 2, 1); }
-    R(g, stone[0], 2, 11, 12, 1); R(g, stone[3], 5, 7, 4, 1); R(g, OUT, 7, 8, 2, 2);   // 兩片之間的縫、磨眼
-    R(g, OUT, 10, 1, 3, 9); R(g, wood[2], 11, 2, 1, 7); R(g, '#c8a868', 3, 13, 2, 1); R(g, '#c8a868', 12, 14, 2, 1);   // 推杆、灑出來的粟殼
-  });
+  defObj(O.XB_MILL, 16, 18, 1, 1, DDD.XB_MILL);
   // 村攤（寬兩格）：木架子一張；v0 雜糧（麻袋、竹筐、串起來的乾菜），v1 粗鹽（竹筐裡的鹽、一把秤）
   defObj(O.XB_STALL, 32, 28, 2, 4, CCD.XB_STALL);
   // 鹽井（寬兩格）：石砌的井口，上面一座木頭井架，架上一具轆轤，繩子垂進井裡；兩格動畫：轆轤轉
   defObj(O.XB_WELLFRAME, 32, 44, 1, 4, CCD.XB_WELLFRAME);
   // 熬鹽的大鍋：泥砌的灶，上頭一口大鐵鍋，鍋裡白濁的滷水；灶口的火（兩格閃）
-  defObj(O.XB_PAN, 16, 18, 1, 2, (g, v, f) => {
-    shadow(g, 0, 16, 16);
-    R(g, OUT, 0, 7, 16, 10); R(g, '#8a6a4a', 1, 8, 14, 8); R(g, '#a07a54', 1, 8, 14, 1); R(g, '#6a4e34', 1, 14, 14, 2);   // 灶
-    R(g, OUT, 5, 11, 6, 5); R(g, f ? '#e8672e' : '#d8542a', 6, 12, 4, 4); R(g, '#f6b23c', 7, 13 + f, 2, 2);   // 灶口
-    for (let y = 1; y < 9; y++) { const w = Math.round(Math.sqrt(Math.max(0, 1 - ((y - 5) / 4.2) ** 2)) * 8); R(g, OUT, 8 - w - 1, y, w * 2 + 2, 1); R(g, '#3a3a40', 8 - w, y, w * 2, 1); }
-    for (let y = 3; y < 8; y++) { const w = Math.round(Math.sqrt(Math.max(0, 1 - ((y - 5) / 2.6) ** 2)) * 6); R(g, y < 5 ? '#dcd8cc' : '#c4c8c0', 8 - w, y, w * 2, 1); }   // 滷水
-    R(g, '#f4f2ea', 5, 4, 3, 1); R(g, '#6a6a72', 2, 2, 3, 1);
-  });
+  defObj(O.XB_PAN, 16, 18, 1, 4, DDD.XB_PAN);
   // 粗鹽堆：灰白的小山；v1 矮一點，插一把木鍬
-  defObj(O.XB_SALT, 16, 20, 2, 1, (g, v) => {
-    shadow(g, 0, 18, 16);
-    const top = v ? 8 : 3;
-    for (let y = top; y < 19; y++) { const w = Math.round(Math.min(8, (y - top + 1) * (v ? .8 : .6) + 1)); R(g, OUT, 8 - w - 1, y, w * 2 + 2, 1); R(g, '#d8d4c8', 8 - w, y, w * 2, 1); R(g, '#f2efe6', 8 - w, y, Math.max(1, w - 1), 1); R(g, '#b8b4a8', 8 + w - 2, y, 2, 1); }
-    for (let i = 0; i < 6; i++) R(g, '#a8a498', 4 + (h2(i, v, 675) * 8 | 0), top + 4 + (h2(i, v, 676) * 10 | 0), 1, 1);
-    if (v) { R(g, OUT, 12, 2, 2, 10); R(g, wood[2], 12, 3, 1, 8); R(g, OUT, 10, 10, 5, 3); R(g, wood[3], 11, 11, 3, 1); }
-  });
+  defObj(O.XB_SALT, 16, 20, 2, 1, DDD.XB_SALT);
   // 瞭望台（寬兩格）：四根木柱撐起一塊平台，台邊一圈插著樹枝的欄；台上的人影在 xbFx 畫
   defObj(O.XB_LOOKOUT, 32, 40, 1, 1, CCD.XB_LOOKOUT);
   // 破旗：黑底，畫著一隻長翅膀的老虎；旗面撕成一條一條
@@ -194,20 +178,11 @@ function buildXibeiSprites() {
     for (let i = 0; i < 4 + v; i++) { const x = 2 + (h2(i, v, 680) * 12 | 0), hgt = 4 + (h2(i, v, 681) * 6 | 0); R(g, '#8a7a4a', x, 11 - hgt, 1, hgt); R(g, '#b8a060', x + 1, 11 - hgt, 1, 2); if (hgt > 7) R(g, '#a08a50', x - 1, 12 - hgt, 1, 1); }
   });
   // 農具：鋤頭、耙子靠在牆邊，一只竹籃
-  defObj(O.XB_TOOLS, 16, 26, 1, 1, (g) => {
-    shadow(g, 1, 24, 14);
-    for (const [x, y0] of [[3, 2], [9, 4]]) { for (let y = y0; y < 24; y++) { const dx = Math.round((24 - y) / 22 * 2); R(g, OUT, x + dx - 1, y, 3, 1); R(g, wood[2], x + dx, y, 1, 1); } }
-    R(g, OUT, 2, 1, 6, 3); R(g, '#7a7c86', 3, 2, 4, 1);   // 鋤頭
-    R(g, OUT, 7, 3, 8, 3); for (let x = 8; x < 14; x += 2) R(g, '#5a5e66', x, 4, 1, 2);   // 耙
-    R(g, OUT, 8, 17, 8, 7); R(g, '#a8844e', 9, 18, 6, 5); R(g, '#7a5a34', 9, 20, 6, 1);   // 竹籃
-  });
+  defObj(O.XB_TOOLS, 16, 26, 1, 1, DDD.XB_TOOLS);
   // 軍旗：v0 白虎（白底黑紋）、v1 玄武（黑底青邊）；兩格動畫
   defObj(O.XB_ARMYFLAG, 16, 42, 2, 4, CCD.XB_ARMYFLAG);
   // 柴堆：碼起來的劈柴
-  defObj(O.XB_WOODPILE, 16, 16, 1, 1, (g) => {
-    shadow(g, 0, 14, 16);
-    for (let r = 0; r < 3; r++) for (let i = 0; i < 4 - (r === 2 ? 1 : 0); i++) { const x = 1 + i * 4 + (r === 2 ? 2 : 0), y = 10 - r * 4; R(g, OUT, x - 1, y - 1, 5, 5); R(g, wood[2], x, y, 3, 3); R(g, '#c8a070', x + 1, y + 1, 1, 1); }
-  });
+  defObj(O.XB_WOODPILE, 16, 16, 1, 1, DDD.XB_WOODPILE);
   for (const id of [O.XB_STALL, O.XB_WELLFRAME, O.XB_LOOKOUT]) OBJSPR[id].ox = 0;   // 寬兩格的：從左邊那格畫起（右邊那格放 O.WIDE）
   OBJSPR[O.XB_WILLOW].ox = -6;
   if (OBJSPR[O.NH_REMAINS]) OBJSPR[O.XB_REMAINS] = OBJSPR[O.NH_REMAINS];   // 遺骸照南荒的畫

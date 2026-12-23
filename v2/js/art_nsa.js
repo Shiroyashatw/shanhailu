@@ -131,7 +131,7 @@ function buildNsaSprites() {
   // 朱柱：漆皮翹起、柱礎是石的
   defObj(O.NSA_TZPIL, 12, 30, 1, 1, (g) => { shadow(g, 1, 27, 10); R(g, OUT, 2, 0, 8, 28); R(g, '#b83a2a', 3, 1, 6, 24); R(g, '#d85a3a', 3, 1, 2, 24); R(g, '#7a2418', 8, 1, 1, 24); for (const [x, y] of [[5, 6], [6, 14], [4, 19]]) R(g, '#2a1410', x, y, 2, 2); R(g, '#8a867c', 1, 24, 10, 4); R(g, '#a8a49a', 1, 24, 10, 1); });
   // 白紙燈：竹架上一盞紙燈，火光一閃一閃
-  defObj(O.NSA_TZLAMP, 12, 22, 1, 2, (g, v, f) => { shadow(g, 2, 19, 8); R(g, '#5a4028', 5, 10, 2, 10); R(g, OUT, 1, 1, 10, 10); R(g, f ? '#fff8e0' : '#f4ecd0', 2, 2, 8, 8); R(g, '#e8d8a8', 2, 5, 8, 1); R(g, '#e8d8a8', 2, 8, 8, 1); R(g, f ? '#ffd870' : '#f6c050', 5, 5, 2, 3); R(g, '#3a2a1a', 4, 0, 4, 1); });
+  defObj(O.NSA_TZLAMP, 12, 22, 1, 4, DDD.NSA_TZLAMP);
   // 倒了的石狐：坐著缺一耳／橫倒
   defObj(O.NSA_SFOXD, 16, 14, 2, 1, (g, v) => {
     shadow(g, 2, 11, 12);
@@ -139,7 +139,7 @@ function buildNsaSprites() {
     else { R(g, OUT, 1, 5, 14, 7); R(g, '#a8a49a', 2, 6, 12, 5); R(g, '#78746c', 2, 10, 12, 1); R(g, OUT, 13, 3, 2, 3); R(g, '#c83a3a', 9, 6, 1, 5); R(g, '#8a867c', 5, 12, 3, 1); }
   });
   // 供台：朱漆矮台，空碗、冷燈、台後一束紅繩
-  defObj(O.NSA_TZALTAR, 18, 16, 1, 2, (g, v, f) => { shadow(g, 1, 13, 16); R(g, OUT, 1, 5, 16, 9); R(g, '#a8382a', 2, 6, 14, 7); R(g, '#d05a3a', 2, 6, 14, 1); R(g, '#5a1a14', 3, 12, 2, 2); R(g, '#5a1a14', 13, 12, 2, 2); R(g, OUT, 4, 2, 5, 4); R(g, '#e8e0cc', 5, 3, 3, 2); R(g, '#5a4a3a', 12, 1, 2, 5); R(g, f ? '#9ad8ff' : '#6ab0e0', 12, 0, 2, 1); });
+  defObj(O.NSA_TZALTAR, 18, 16, 1, 4, DDD.NSA_TZALTAR);
   // 塚門：紅葉堆裡半埋的圓土丘，朱紅的石門，兩盞白紙燈
   defObj(O.NSA_TZMOUTH, 36, 30, 1, 4, CCD.NSA_TZMOUTH);
   // 門邊石狐：繫紅繩、腳邊一只碗
@@ -237,22 +237,11 @@ Object.assign(O, { NSA_HJLAN: 6130, NSA_HJFEAST: 6131, NSA_ZBRAZ: 6132, NSA_PSUN
 function buildNsaSprites2() {
   const shadow = (g, x, y, w) => { R(g, 'rgba(20,10,10,.22)', x + 1, y, w - 2, 1); R(g, 'rgba(20,10,10,.26)', x, y + 1, w, 1); };
   // 紅紙燈：竹竿挑一盞紅燈；節後的褪了色、破了一角
-  defObj(O.NSA_HJLAN, 14, 28, 2, 2, (g, v, f) => {
-    shadow(g, 3, 25, 8); R(g, '#6a5a2a', 6, 6, 1, 20); R(g, '#8a7a3a', 6, 4, 5, 1);
-    const c = v ? ['#8a4038', '#b86a5a'] : ['#c8302a', f ? '#ff6a4a' : '#ff5a3a'];
-    R(g, OUT, 7, 6, 7, 10); R(g, c[0], 8, 7, 5, 8); R(g, c[1], 9, 8, 3, 6); R(g, '#3a2420', 8, 6, 5, 1); R(g, '#3a2420', 8, 15, 5, 1); R(g, '#f0c040', 10, 16, 1, 3);
-    if (!v) R(g, f ? '#fff0a0' : '#ffe070', 10, 10, 1, 2); else R(g, 'rgba(0,0,0,0)', 12, 7, 1, 2);
-  });
+  defObj(O.NSA_HJLAN, 14, 28, 2, 4, DDD.NSA_HJLAN);
   // 喜宴桌：紅漆矮桌、酒壺、杯、一盤喜糖
-  defObj(O.NSA_HJFEAST, 20, 16, 1, 1, (g) => { shadow(g, 1, 13, 18); R(g, OUT, 1, 6, 18, 7); R(g, '#b8302a', 2, 7, 16, 5); R(g, '#e05a3a', 2, 7, 16, 1); R(g, '#5a1a14', 3, 12, 2, 3); R(g, '#5a1a14', 15, 12, 2, 3);
-    R(g, OUT, 4, 2, 4, 5); R(g, '#f0ece0', 5, 3, 2, 3); for (const x of [10, 13]) { R(g, OUT, x, 4, 3, 3); R(g, '#f0e0a0', x + 1, 5, 1, 1); } R(g, '#e8c040', 15, 5, 2, 1); R(g, '#d83a2a', 15, 4, 1, 1); });
+  defObj(O.NSA_HJFEAST, 20, 16, 1, 1, DDD.NSA_HJFEAST);
   // 祝火盆：三腳銅盆；冷的一盆灰、點著的火（三格動）
-  defObj(O.NSA_ZBRAZ, 16, 22, 2, 3, (g, v, f) => {
-    shadow(g, 2, 19, 12); R(g, OUT, 3, 12, 2, 8); R(g, OUT, 11, 12, 2, 8); R(g, '#8a5a2a', 4, 13, 1, 6); R(g, '#8a5a2a', 11, 13, 1, 6);
-    R(g, OUT, 1, 9, 14, 5); R(g, '#b8783a', 2, 10, 12, 3); R(g, '#e0a050', 2, 10, 12, 1); R(g, '#6a3a1a', 2, 12, 12, 1);
-    if (!v) { R(g, '#8a8680', 3, 8, 10, 2); R(g, '#6a6660', 5, 8, 6, 1); return; }
-    flame(g, 4, 9, f % 2, 1); flame(g, 9, 9, (f + 1) % 2, 0); R(g, '#fff1b0', 7, 3 + (f === 2 ? 1 : 0), 2, 3);
-  });
+  defObj(O.NSA_ZBRAZ, 16, 22, 2, 4, DDD.NSA_ZBRAZ);
   // 紙日：竹竿頂上一個金紙圓；射下來的折了掛著
   defObj(O.NSA_PSUN, 16, 30, 2, 2, (g, v, f) => {
     shadow(g, 5, 27, 6); R(g, '#7a5a2a', 7, 10, 2, 18); R(g, '#9a7a4a', 7, 10, 1, 18);
@@ -279,7 +268,7 @@ function buildNsaSprites2() {
   // ----- 事件 -----
   defObj(O.NSA_ASHPILE, 16, 10, 2, 1, (g, v) => { blob(g, 8, 6, v ? 7 : 5.5, 3.5, 6182 + v, ['#5a5654', '#7a7672', '#9a9690', '#b8b4ae']); R(g, '#c8c4be', 6, 3, 3, 1); });
   defObj(O.NSA_FLOW, 16, 16, 1, 3, (g, v, f) => { for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) { const n = vnoise((x + f * 2) / 4, (y - f) / 4, 6183); R(g, n > .7 ? '#ffd060' : n > .52 ? '#ff8a2a' : n > .34 ? '#e8501a' : '#3a2018', x, y, 1, 1); } R(g, '#1a1010', 0, 0, 16, 2); R(g, '#1a1010', 0, 14, 16, 2); for (const x of [2, 9, 13]) R(g, '#2a1a14', x, 2 + (x % 3), 3, 2); });
-  defObj(O.NSA_CARGO, 16, 14, 1, 1, (g) => { shadow(g, 1, 11, 14); R(g, OUT, 1, 3, 6, 9); R(g, '#a87a4a', 2, 4, 4, 7); R(g, OUT, 8, 5, 7, 7); R(g, '#c8a070', 9, 6, 5, 5); R(g, '#6a4a2a', 1, 7, 14, 1); R(g, '#e8e0cc', 3, 5, 2, 2); R(g, '#3a7aa8', 10, 7, 3, 2); });
+  defObj(O.NSA_CARGO, 16, 14, 1, 1, DDD.NSA_CARGO);
   defObj(O.NSA_GUIZHI, 16, 24, 2, 1, (g, v) => { shadow(g, 4, 21, 8); R(g, OUT, 6, 4, 4, 18); R(g, '#6a4a2a', 7, 5, 2, 16); R(g, '#8a6a3a', 7, 5, 1, 16);
     if (v) { blob(g, 8, 6, 5, 3.5, 6184, ['#2a4a20', '#3a6a2a', '#4e8a36', '#6aa84a'], 1); for (const [x, y] of [[5, 5], [9, 4], [11, 7], [7, 8]]) R(g, '#f6d050', x, y, 1, 1); R(g, '#d83a2a', 7, 9, 2, 1); } });
   defObj(O.NSA_LURE, 16, 18, 1, 3, (g, v, f) => { const y = 7 + [0, -1, 1][f]; R(g, 'rgba(255,140,170,.25)', 3, y - 4, 10, 10); blob(g, 8, y, 3.5, 4.5, 6185 + f, ['#e86a8a', '#ff9ab0', '#ffc8d8', '#fff0f4']); R(g, '#ff9ab0', 7 + (f - 1), y + 4, 2, 3); R(g, '#fff', 7, y - 1, 2, 2); });

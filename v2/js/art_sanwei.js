@@ -149,10 +149,7 @@ function buildSanweiSprites() {
     if (f) R(g, '#ffffff', 6 + v, 6, 1, 1);
   });
   // 供台：巢下一塊平石，上面一只陶碗
-  defObj(O.SW3_ALTAR, 16, 16, 2, 1, (g, v) => {
-    shadow(g, 1, 13, 14); R(g, OUT, 1, 7, 14, 7); R(g, '#a8a49a', 2, 8, 12, 5); R(g, '#c8c4ba', 2, 8, 12, 1);
-    R(g, OUT, 5, 3, 6, 5); R(g, '#8a5a3a', 6, 4, 4, 3); R(g, '#a87a4a', 6, 4, 4, 1); if (v) { R(g, '#e8b840', 6, 3, 4, 1); R(g, '#f8d870', 7, 3, 1, 1); }
-  });
+  defObj(O.SW3_ALTAR, 16, 16, 2, 1, DDD.SW3_ALTAR);
   // 三危鴉樁：一棵枯樹，枝杈上一間小木屋（觀察用），繩梯垂下來；鴉停在枝上
   defObj(O.SW3_POST, 40, 56, 1, 2, (g, v, f) => {
     R(g, 'rgba(30,30,50,.3)', 10, 52, 22, 4);
@@ -173,22 +170,11 @@ function buildSanweiSprites() {
     R(g, 'rgba(200,180,120,.35)', 7, 18, 2, 6);
   });
   // 鴉架：兩根柱一排橫桿，蹲著三隻鴉（兩格：換頭）
-  defObj(O.SW3_ROOST, 16, 24, 2, 2, (g, v, f) => {
-    shadow(g, 0, 21, 16); for (const x of [1, 13]) { R(g, OUT, x, 6, 2, 15); R(g, wood[1], x, 7, 1, 13); }
-    for (const y of [7, 14]) { R(g, OUT, 0, y, 16, 2); R(g, wood[2], 0, y, 16, 1); }
-    crow(g, 2, 4, f); crow(g, 9, 4 + v, 1 - f); if (!v) crow(g, 6, 11, f); R(g, '#e8e4dc', 4, 20, 1, 1); R(g, '#e8e4dc', 10, 21, 1, 1);
-  });
+  defObj(O.SW3_ROOST, 16, 24, 2, 2, DDD.SW3_ROOST);
   // 卷宗架：一格一格的木架，插滿竹筒，筒口封著黑蠟
-  defObj(O.SW3_SCROLLS, 16, 26, 2, 1, (g, v) => {
-    shadow(g, 0, 23, 16); R(g, OUT, 0, 2, 16, 22); R(g, wood[1], 1, 3, 14, 20);
-    for (let r = 0; r < 4; r++) { R(g, wood[3], 1, 3 + r * 5, 14, 1); for (let c = 0; c < 4; c++) { const x = 2 + c * 3, y = 4 + r * 5; if (h2(c + v * 5, r, 4355) < .15) continue; R(g, '#c8a868', x, y, 2, 4); R(g, '#a88848', x + 1, y, 1, 4); R(g, '#2a2228', x, y, 2, 1); } }
-  });
+  defObj(O.SW3_SCROLLS, 16, 26, 2, 1, DDD.SW3_SCROLLS);
   // 觀霧儀：石座上三道銅環套著一根窺管，旁邊一面銅鏡
-  defObj(O.SW3_SCOPE, 16, 26, 1, 1, (g) => {
-    shadow(g, 2, 23, 12); R(g, OUT, 4, 17, 8, 7); R(g, '#7a7884', 5, 18, 6, 5);
-    for (const [rx, ry] of [[6, 6], [6, 3], [3, 6]]) for (let a = 0; a < 40; a++) { const t = a / 40 * Math.PI * 2; R(g, '#b8903a', Math.round(8 + Math.cos(t) * rx), Math.round(10 + Math.sin(t) * ry), 1, 1); }
-    for (let i = 0; i < 9; i++) R(g, '#5a4a2a', 4 + i, 14 - i, 1, 1); R(g, '#e8c870', 12, 5, 2, 2);
-  });
+  defObj(O.SW3_SCOPE, 16, 26, 1, 1, DDD.SW3_SCOPE);
   // 望霧石：崖邊一塊平頂的大石，頂上刻著一圈方位，鑿了一道細槽對著霧
   defObj(O.SW3_LOOKOUT, 16, 18, 1, 1, (g) => {
     shadow(g, 1, 15, 14); blob(g, 8, 11, 7.5, 5.5, 4357, rock); R(g, OUT, 3, 6, 10, 5); R(g, '#d0d4dc', 4, 7, 8, 3);

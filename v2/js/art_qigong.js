@@ -227,14 +227,7 @@ function buildQigongSprites() {
     for (const [x, y, w, h] of pts) { R(g, OUT, x, y, w, h); R(g, '#3a4a50', x + 1, y + 1, w - 2, h - 2); R(g, '#5a6c72', x + 1, y + 1, w - 2, 1); R(g, '#e8f0ec', x + 2, y + h - 2, 1, 1); }
   });
   // 陳列台：石座上一件機巧；v0 機關鳥、v1 連弩、v2 一座小齒輪塔、v3 小飛車
-  defObj(O.QG_DISPLAY, 16, 24, 4, 2, (g, v, f) => {
-    shadow(g, 2, 22, 12);
-    R(g, OUT, 3, 14, 10, 9); R(g, '#c8c0a8', 4, 15, 8, 7); R(g, '#e0d8c4', 4, 15, 8, 1); R(g, QG_CU[2], 4, 18, 8, 1);
-    if (v === 0) { R(g, OUT, 4, 6 - f, 9, 6); R(g, QG_CU[2], 5, 7 - f, 7, 4); R(g, QG_CU[3], 5, 7 - f, 3, 1); R(g, '#1a1a1a', 10, 8 - f, 1, 1); R(g, '#e8dcc0', 3 + f, 5 - f, 3, 2); R(g, '#e8dcc0', 10 - f, 5 - f, 3, 2); }
-    else if (v === 1) { R(g, OUT, 3, 8, 11, 3); R(g, QG_WD[2], 4, 9, 9, 1); R(g, OUT, 7, 4, 3, 11); R(g, '#c3c7d4', 8, 5, 1, 9); R(g, '#e8e0c8', 4, 10, 8, 1); }
-    else if (v === 2) { gear(g, 8, 11, 3, f, QG_CU, 6); gear(g, 8, 6, 2, -f, [QG_PAT[0], QG_PAT[0], QG_PAT[1], QG_PAT[2]], 6); }
-    else { R(g, OUT, 2, 8, 12, 3); R(g, '#e8dcc0', 3, 9, 10, 1); R(g, OUT, 6, 6, 4, 7); R(g, QG_WD[2], 7, 7, 2, 5); R(g, '#c3c7d4', 7 + f, 12, 2, 1); }
-  });
+  defObj(O.QG_DISPLAY, 16, 24, 4, 2, DDD.QG_DISPLAY);
   // 圖紙庫的齒輪門：v0 鎖著（大齒輪卡住門）、v1 開了（齒輪轉到一邊）
   defObj(O.QG_LOCK, 16, 28, 2, 1, (g, v) => {
     R(g, OUT, 0, 0, 16, 28); R(g, '#4a4a52', 1, 1, 14, 6); R(g, '#6a6a74', 1, 1, 14, 1);
@@ -242,15 +235,7 @@ function buildQigongSprites() {
     else { R(g, '#3a2a1c', 2, 7, 12, 21); R(g, '#5a4232', 3, 8, 10, 19); gear(g, 8, 17, 5, 0, QG_CU, 10); R(g, '#1a1a1a', 7, 16, 3, 3); }
   });
   // 議事廳的椅子：v0 射日宗（朱紅椅背、金日）、v1 千機閣（銅齒輪椅背）、v2 換骨樓（黑鐵椅、轉過去背對大家：看到的是椅背的後面與骨白的鉚釘）
-  defObj(O.QG_CHAIR, 16, 24, 3, 1, (g, v) => {
-    shadow(g, 2, 22, 12);
-    const c = [['#7a2a22', '#a83a2e', '#d85a44'], [QG_CU[0], QG_CU[1], QG_CU[2]], ['#1e1e24', '#2e2e36', '#44444e']][v];
-    R(g, OUT, 2, 14, 12, 4); R(g, c[1], 3, 15, 10, 2); R(g, OUT, 3, 18, 2, 5); R(g, OUT, 11, 18, 2, 5);
-    if (v < 2) { R(g, OUT, 2, 1, 12, 14); R(g, c[1], 3, 2, 10, 12); R(g, c[2], 3, 2, 10, 1);
-      if (v === 0) { R(g, '#f2d040', 6, 5, 4, 4); R(g, '#f2d040', 7, 4, 2, 6); R(g, '#f2d040', 5, 6, 6, 2); }
-      else gear(g, 8, 7, 3, 0, [QG_CU[1], QG_PAT[0], QG_CU[3], QG_CU[3]], 8); }
-    else { R(g, OUT, 2, 6, 12, 9); R(g, c[0], 3, 7, 10, 7); for (const x of [4, 7, 10]) { R(g, '#e8e0d0', x, 8, 1, 1); R(g, '#e8e0d0', x, 12, 1, 1); } R(g, c[2], 3, 7, 10, 1); }
-  });
+  defObj(O.QG_CHAIR, 16, 24, 3, 1, DDD.QG_CHAIR);
   // 工作台（寬兩格）
   defObj(O.QG_BENCH, 32, 20, 1, 1, (g) => {
     shadow(g, 1, 18, 30);
@@ -259,20 +244,11 @@ function buildQigongSprites() {
   });
   OBJSPR[O.QG_BENCH].ox = 0;
   // 發條路燈：銅桿、燈罩上一顆小齒輪
-  defObj(O.QG_LAMP, 16, 36, 1, 2, (g, v, f) => {
-    shadow(g, 4, 34, 8);
-    R(g, OUT, 7, 8, 3, 27); R(g, QG_CU[1], 8, 9, 1, 25); R(g, QG_CU[3], 8, 9, 1, 3);
-    R(g, OUT, 4, 2, 9, 8); R(g, '#f6dc7a', 5, 3, 7, 6); R(g, '#fff4c0', 6, 4, 3, 3 + f); R(g, QG_CU[2], 5, 8, 7, 1);
-    gear(g, 12, 3, 2, f, QG_CU, 5);
-  });
+  defObj(O.QG_LAMP, 16, 36, 1, 4, DDD.QG_LAMP);
   // 千機旗：銅色的桿、米白的旗、旗上三個咬著的齒輪（缺一齒）
   defObj(O.QG_FLAG, 16, 42, 1, 4, CCD.QG_FLAG);
   // 圖紙架：一格一格捲起來的圖紙
-  defObj(O.QG_SHELF, 16, 26, 1, 1, (g) => {
-    shadow(g, 1, 24, 14);
-    R(g, OUT, 1, 1, 14, 23); R(g, QG_WD[1], 2, 2, 12, 21);
-    for (let r = 0; r < 4; r++) { R(g, QG_WD[3], 2, 6 + r * 5, 12, 1); for (let c = 0; c < 4; c++) { R(g, h2(r, c, 3632) < .3 ? '#a8c4d8' : '#efe6cf', 3 + c * 3, 3 + r * 5, 2, 3); R(g, '#8a7a5a', 3 + c * 3, 4 + r * 5, 2, 1); } }
-  });
+  defObj(O.QG_SHELF, 16, 26, 1, 1, DDD.QG_SHELF);
   // 鋪子的檯子（寬兩格）：v0 零件（一盤盤齒輪發條）、v1 機關鳥（一排銅鳥）、v2 食肆（海藻餅、烤魚）
   defObj(O.QG_STALL, 32, 22, 3, 2, (g, v, f) => {
     shadow(g, 1, 20, 30);

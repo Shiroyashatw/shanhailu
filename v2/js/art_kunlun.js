@@ -76,14 +76,7 @@ function buildKunlunSprites() {
   const shadow = (g, x, y, w) => { R(g, 'rgba(20,10,10,.22)', x + 1, y, w - 2, 1); R(g, 'rgba(20,10,10,.28)', x, y + 1, w, 1); };
   const JADE = ['#9a9e90', '#c4c8ba', '#dfe3d6', '#f2f4ec'], WD = ['#3a2a1e', '#5a4230', '#7a5a40', '#9a7652'], IRON = ['#2a2628', '#45403e', '#625c58'];
   // 驅霧火盆：三腳鐵架托一只鐵盆，白黃的火（三格）
-  defObj(O.KL_BRAZIER, 16, 26, 1, 3, (g, v, f) => {
-    shadow(g, 2, 24, 12);
-    for (const [x0, x1] of [[4, 2], [11, 13], [8, 8]]) chLine(g, x0, 15, x1, 24, IRON[1]);
-    R(g, OUT, 1, 11, 14, 6); R(g, IRON[1], 2, 12, 12, 4); R(g, IRON[2], 2, 12, 12, 1); R(g, IRON[0], 3, 15, 10, 1); for (const x of [4, 8, 11]) R(g, '#a85a2a', x, 13, 2, 1);
-    const h = [9, 11, 10][f]; R(g, '#e8672e', 4, 12 - h + 2, 8, h - 1); R(g, '#f6b23c', 5, 12 - h + 4, 6, h - 3); R(g, '#fff4c8', 6 + (f % 2), 12 - h + 6, 3, h - 5);
-    R(g, '#e8672e', 3 + f * 3, 12 - h, 1, 2); R(g, '#f6b23c', 7, 12 - h - 1 - (f === 1 ? 1 : 0), 2, 2);
-    for (let i = 0; i < 3; i++) R(g, `rgba(255,230,180,${.5 - i * .15})`, 6 + ((f + i) % 3), 1 + i * 0 + (2 - i), 1, 1);
-  });
+  defObj(O.KL_BRAZIER, 16, 26, 1, 4, DDD.KL_BRAZIER);
   // 破曉軍旗：三面舊旗縫成一面（紅、青、土黃），縫線歪扭；兩格飄
   defObj(O.KL_FLAG, 16, 38, 1, 2, (g, v, f) => {
     shadow(g, 3, 36, 8); R(g, OUT, 2, 1, 3, 36); R(g, WD[2], 3, 2, 1, 34); R(g, '#d8b050', 2, 0, 3, 2);
@@ -167,10 +160,7 @@ function buildKunlunSprites() {
   });
   OBJSPR[O.KL_VIEW].ox = 0;
   // 名冊箱：一只木箱，塞滿捲起來的名冊
-  defObj(O.KL_ROLLS, 16, 20, 1, 1, (g) => {
-    shadow(g, 1, 18, 14); R(g, OUT, 1, 8, 14, 11); R(g, WD[2], 2, 9, 12, 9); R(g, WD[3], 2, 9, 12, 1); R(g, WD[1], 2, 13, 12, 1);
-    for (const [x, y] of [[3, 4], [6, 3], [9, 5], [11, 3], [4, 6], [8, 6]]) { R(g, OUT, x - 1, y - 1, 4, 5); R(g, '#e8dcc0', x, y, 2, 3); R(g, '#c8b890', x, y + 2, 2, 1); R(g, '#b83a2e', x, y + 1, 2, 1); }
-  });
+  defObj(O.KL_ROLLS, 16, 20, 1, 1, DDD.KL_ROLLS);
   // 採集點：玉屑（白玉碎片堆）、霧晶（地裡冒出的紅色晶簇）、青鳥羽（石上一根青羽）。礦類：0、2 可採，1、3 採過
   defObj(O.GN_KLJADE, 16, 16, 4, 1, (g, v) => {
     if (v % 2) { blob(g, 8, 11, 6, 3, 2194, ['#4a4440', '#5a524a', '#625a52', '#6a6258']); R(g, JADE[2], 5, 10, 2, 1); return; }

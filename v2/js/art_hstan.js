@@ -106,10 +106,7 @@ function buildHstSprites() {
   });
   OBJSPR[O.HST_DESK].ox = 0;
   // 封箱：0 一隻、1 兩隻疊著；都貼著水紋封條
-  defObj(O.HST_CRATE, 16, 24, 2, 1, (g, v) => {
-    const box = (y) => { R(g, OUT, 1, y, 14, 10); R(g, '#5a4a36', 2, y + 1, 12, 8); R(g, '#6a5840', 2, y + 1, 12, 1); R(g, '#3a2e22', 2, y + 5, 12, 1); R(g, '#d8cca8', 6, y + 1, 3, 8); R(g, '#3a6a5a', 7, y + 4, 1, 2); };
-    sh(g, 1, 22, 14); box(12); if (v) box(3);
-  });
+  defObj(O.HST_CRATE, 16, 24, 2, 1, DDD.HST_CRATE);
   // 船屋：寬四格；黑漆的艙房，兩盞金燈，門簾後透出光，簷下一面黑水旗
   defObj(O.HST_CABIN, 64, 48, 1, 4, CCD.HST_CABIN);
   OBJSPR[O.HST_CABIN].ox = 0;
@@ -119,23 +116,15 @@ function buildHstSprites() {
     else { R(g, OUT, 2, 0, 12, 18); R(g, BK, 3, 1, 10, 16); R(g, '#2a221c', 3, 1, 10, 2); R(g, GD2, 3, 8, 10, 1); R(g, OUT, 6, 0, 4, 2); }
   });
   // 水燈：銅柱上一盞金燈；兩格閃
-  defObj(O.HST_LAMP, 16, 34, 1, 2, (g, v, f) => {
-    sh(g, 5, 32, 6); R(g, OUT, 7, 10, 2, 23); R(g, '#8a6a3a', 7, 11, 1, 21); R(g, OUT, 4, 2, 8, 10); R(g, '#f4e8c8', 5, 3, 6, 8); R(g, f ? '#ffd870' : GD, 6, 5, 4, 4); R(g, OUT, 5, 1, 6, 2);
-  });
+  defObj(O.HST_LAMP, 16, 34, 1, 4, DDD.HST_LAMP);
   // 水榭欄杆
   defObj(O.HST_RAIL, 16, 20, 1, 1, (g) => { sh(g, 0, 18, 16); for (const x of [0, 14]) { R(g, OUT, x, 4, 2, 15); R(g, '#3a3026', x, 5, 1, 13); } R(g, OUT, 0, 5, 16, 3); R(g, '#3a3026', 0, 6, 16, 1); R(g, OUT, 0, 12, 16, 2); });
   // 黑水旗：一根竿，黑旗，旗心水紋
   defObj(O.HST_FLAG, 16, 40, 1, 4, CCD.HST_FLAG);
   // 茶桌
-  defObj(O.HST_TEA, 16, 18, 1, 2, (g, v, f) => {
-    sh(g, 1, 16, 14); R(g, OUT, 1, 9, 14, 5); R(g, WD2, 2, 10, 12, 3); R(g, '#2a2018', 2, 13, 2, 4); R(g, '#2a2018', 12, 13, 2, 4);
-    R(g, OUT, 4, 4, 6, 6); R(g, '#1a1a1e', 5, 5, 4, 4); R(g, OUT, 10, 6, 3, 4); R(g, '#d8cca8', 11, 7, 1, 2); R(g, 'rgba(220,220,210,.4)', 6 + f, 1, 1, 3);
-  });
+  defObj(O.HST_TEA, 16, 18, 1, 4, DDD.HST_TEA);
   // 賬架：一格一格的賬本
-  defObj(O.HST_SHELF, 16, 32, 1, 1, (g) => {
-    sh(g, 0, 30, 16); R(g, OUT, 0, 0, 16, 31); R(g, '#2a2018', 1, 1, 14, 29);
-    for (let r = 0; r < 4; r++) { R(g, '#3a2e22', 1, 7 + r * 7, 14, 1); for (let i = 0; i < 6; i++) R(g, ['#d8cca8', '#c8bc98', '#3a6a5a', '#b8a888'][(i + r) % 4], 2 + i * 2, 2 + r * 7, 1, 5); }
-  });
+  defObj(O.HST_SHELF, 16, 32, 1, 1, DDD.HST_SHELF);
   // 拴船樁
   defObj(O.HST_POST, 16, 20, 1, 1, (g) => { sh(g, 4, 18, 8); R(g, OUT, 5, 4, 6, 15); R(g, WD2, 6, 5, 4, 13); R(g, GD2, 5, 4, 6, 2); for (let y = 9; y < 15; y += 2) R(g, '#8a7a5a', 5, y, 6, 1); });
 }

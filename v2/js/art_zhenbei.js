@@ -140,11 +140,7 @@ function buildZhenbeiSprites() {
     for (let i = 0; i < 6; i++) R(g, '#c8a840', 7 + i, 7 + Math.round(Math.sin(i * .9) * 2) + 2 + Math.round(Math.sin((7 + i) * .5 + f * 1.6) * 1.2), 1, 1);
   });
   // 火盆：三腳鐵盆
-  defObj(O.ZB_BRAZIER, 16, 22, 1, 3, (g, v, f) => {
-    sh(g, 2, 19, 12); for (const [x0, x1] of [[4, 2], [8, 8], [12, 14]]) for (let i = 0; i < 9; i++) R(g, '#2a2a30', Math.round(x0 + (x1 - x0) * i / 8), 12 + i, 1, 1);
-    R(g, OUT, 2, 9, 12, 5); R(g, '#3a3a44', 3, 10, 10, 3); R(g, '#5a5a66', 3, 10, 10, 1); R(g, '#c8442a', 4, 9, 8, 1);
-    flame(g, 5, 9, f % 2, 1); if (f === 2) R(g, '#fff1b0', 8, 1, 1, 1);
-  });
+  defObj(O.ZB_BRAZIER, 16, 22, 1, 4, DDD.ZB_BRAZIER);
   // 烽燧的女牆：0 橫（南北邊）、1 直（東西邊）、2 轉角
   defObj(O.ZB_PARA, 16, 20, 3, 1, (g, v) => {
     const st = (x, y, w, h) => { R(g, OUT, x, y, w, h); R(g, '#3e4048', x + 1, y + 1, w - 2, h - 2); R(g, '#4e505a', x + 1, y + 1, w - 2, 1); for (let yy = y + 4; yy < y + h - 1; yy += 4) R(g, '#2c2e36', x + 1, yy, w - 2, 1); R(g, '#eef3f6', x, y, w, 2); };
@@ -152,11 +148,7 @@ function buildZhenbeiSprites() {
     sh(g, 1, 18, 14);
   });
   // 烽火盆：0 沒點、1–3 點了幾把（三根柴束一字排開）
-  defObj(O.ZB_FPOT, 16, 26, 4, 3, (g, v, f) => {
-    sh(g, 1, 23, 14); R(g, OUT, 1, 14, 14, 9); R(g, '#3a3a44', 2, 15, 12, 7); R(g, '#5a5a66', 2, 15, 12, 1); R(g, '#24242a', 2, 20, 12, 2);
-    for (let i = 0; i < 3; i++) { const x = 3 + i * 4; R(g, OUT, x, 9, 3, 6); R(g, '#8a6a42', x + 1, 10, 1, 5); if (i < v) { flame(g, x - 1, 10 - (f + i) % 2, (f + i) % 2, 1); R(g, '#fff1b0', x + 1, 3 + (f + i) % 3, 1, 1); } }
-    if (!v) R(g, '#eef3f6', 3, 9, 10, 1);
-  });
+  defObj(O.ZB_FPOT, 16, 26, 4, 4, DDD.ZB_FPOT);
   // 路邊的小烽燧：石砌的方墩，頂上一盆柴；v 1 點著
   defObj(O.ZB_SIGNAL, 16, 36, 2, 2, (g, v, f) => {
     sh(g, 1, 33, 14); R(g, OUT, 3, 10, 10, 24); R(g, '#3e4048', 4, 11, 8, 22); R(g, '#4e505a', 4, 11, 2, 22); for (let y = 15; y < 33; y += 4) R(g, '#2c2e36', 4, y, 8, 1);
@@ -183,25 +175,14 @@ function buildZhenbeiSprites() {
     R(g, '#c8c0b0', 8, 4, 1, 6); R(g, OUT, 6, 9, 5, 4); R(g, '#6a5440', 7, 10, 3, 2);
   });
   // 黑甲架
-  defObj(O.ZB_ARMOR, 16, 26, 1, 1, (g) => {
-    sh(g, 2, 23, 12); R(g, OUT, 7, 4, 2, 21); R(g, '#5a4a38', 7, 5, 1, 19); R(g, OUT, 2, 8, 12, 2);
-    R(g, OUT, 3, 9, 10, 11); for (let y = 10; y < 19; y += 2) for (let x = 4; x < 12; x += 2) R(g, (x + y) % 4 ? '#24242c' : '#34343e', x, y, 2, 2); R(g, '#c8a840', 7, 11, 2, 2);
-    R(g, OUT, 5, 1, 6, 5); R(g, '#24242c', 6, 2, 4, 3); R(g, '#4a4a56', 6, 2, 4, 1);
-  });
+  defObj(O.ZB_ARMOR, 16, 26, 1, 1, DDD.ZB_ARMOR);
   // 糧袋：堆起來的麻袋，蓋著龜蛇印
-  defObj(O.ZB_GRAIN, 16, 20, 2, 1, (g, v) => {
-    sh(g, 1, 17, 14); const S = v ? [[4, 13], [11, 13], [8, 7]] : [[5, 13], [11, 12]];
-    for (const [x, y] of S) { blob(g, x, y, 4, 3.6, 1944 + x + y, [OUT, '#8a7458', '#a89270', '#c4ae8a']); R(g, '#14141a', x - 1, y - 1, 2, 2); R(g, '#6a5a40', x - 1, y - 4, 2, 1); }
-  });
+  defObj(O.ZB_GRAIN, 16, 20, 2, 1, DDD.ZB_GRAIN);
   // 路障：原木、尖樁、壓著雪
   defObj(O.ZB_BLOCK, 32, 22, 1, 1, CCD.ZB_BLOCK);
   OBJSPR[O.ZB_BLOCK].ox = 0;
   // 告示牌：黑木牌、白紙、紅印
-  defObj(O.ZB_BOARD, 16, 26, 1, 1, (g) => {
-    sh(g, 2, 23, 12); for (const x of [2, 12]) { R(g, OUT, x, 6, 2, 18); R(g, '#3a2e24', x, 7, 1, 16); }
-    R(g, OUT, 0, 2, 16, 14); R(g, '#24242c', 1, 3, 14, 12); R(g, '#e8e6de', 2, 4, 12, 10);
-    for (let y = 6; y < 13; y += 2) R(g, '#5a5a62', 3, y, 9 - (y % 4), 1); R(g, '#b8322a', 10, 11, 3, 2); R(g, '#eef3f6', 0, 1, 16, 2);
-  });
+  defObj(O.ZB_BOARD, 16, 26, 1, 1, DDD.ZB_BOARD);
   // 雪堆（走得過去：鬆雪）
   defObj(O.ZB_SNOWPILE, 16, 12, 3, 1, (g, v) => {
     const s = [[8, 8, 7, 3.4], [6, 8, 5, 3], [9, 7, 6, 3.8]][v];

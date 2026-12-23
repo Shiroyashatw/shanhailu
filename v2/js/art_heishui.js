@@ -60,10 +60,7 @@ function buildHeishuiSprites() {
   const wood = ['#2e2218', '#4a3624', '#634a32', '#7e6042'], hull = ['#2a1e16', '#46321f', '#5e462c', '#7a5c3a'];
   const wake = (g, x, y, w) => { R(g, 'rgba(150,190,170,.25)', x, y, w, 1); R(g, 'rgba(150,190,170,.12)', x + 2, y + 1, w - 4, 1); };
   // 拴船樁：棧橋邊一根矮樁，繞著纜繩
-  defObj(O.HS2_POST, 16, 16, 1, 1, (g) => {
-    R(g, OUT, 6, 4, 5, 10); R(g, wood[1], 7, 5, 3, 8); R(g, wood[3], 7, 5, 1, 8); R(g, '#8a7a5a', 7, 4, 3, 1);
-    R(g, '#a89a6a', 6, 8, 5, 1); R(g, '#8a7c54', 6, 10, 5, 1); R(g, '#8a7c54', 11, 11, 2, 1); R(g, '#8a7c54', 13, 12, 1, 3);
-  });
+  defObj(O.HS2_POST, 16, 16, 1, 1, DDD.HS2_POST);
   // 舢舨：一條窄長的小船（寬兩格），v0 空的、v1 船裡放著一根竹篙（自己的）
   const skiff = (g, w, h, pole, c) => {
     const cx = w / 2;
@@ -94,15 +91,9 @@ function buildHeishuiSprites() {
   defObj(O.HS2_HULK, 32, 30, 2, 4, CCD.HS2_HULK);
   OBJSPR[O.HS2_HULK].ox = 0;
   // 沒點的燈籠：竹竿上一盞綠紙燈籠
-  defObj(O.HS2_GLAMP, 16, 36, 1, 1, (g) => {
-    R(g, OUT, 7, 2, 3, 33); R(g, wood[2], 8, 3, 1, 31); R(g, OUT, 8, 6, 7, 2);
-    R(g, OUT, 10, 8, 6, 9); R(g, '#2e4a34', 11, 9, 4, 7); R(g, '#4a6a4a', 11, 9, 1, 7); R(g, '#7a9a6a', 12, 12, 2, 2); R(g, '#1a1a1a', 11, 8, 4, 1); R(g, '#1a1a1a', 11, 16, 4, 1);
-  });
+  defObj(O.HS2_GLAMP, 16, 36, 1, 1, DDD.HS2_GLAMP);
   // 油燈：竹竿上一盞黃燈罩
-  defObj(O.HS2_LAMP, 16, 36, 1, 2, (g, v, f) => {
-    R(g, OUT, 7, 2, 3, 33); R(g, wood[2], 8, 3, 1, 31); R(g, OUT, 8, 6, 7, 2);
-    R(g, OUT, 10, 8, 6, 8); R(g, '#e8c060', 11, 9, 4, 6); R(g, '#fff0b0', 12, 10, 2, 3 + f); R(g, '#a8783a', 11, 14, 4, 1);
-  });
+  defObj(O.HS2_LAMP, 16, 36, 1, 4, DDD.HS2_LAMP);
   // 擱淺的舊船（寬兩格）：船身斜躺在泥裡，破了個大洞，肋骨露出來；v1 翻過的（艙板掀開）
   defObj(O.HS2_WRECK, 32, 28, 2, 1, CCD.HS2_WRECK);
   OBJSPR[O.HS2_WRECK].ox = 0;
@@ -127,12 +118,7 @@ function buildHeishuiSprites() {
   // 泊位旗：v0 黑水（黑底、一道白水紋）、v1 天星（藍底、一顆金星）；兩格動畫
   defObj(O.HS2_FLAG, 16, 40, 2, 4, CCD.HS2_FLAG);
   // 貨堆：麻包、木箱、捆好的竹筒
-  defObj(O.HS2_CARGO, 16, 22, 2, 1, (g, v) => {
-    shadow(g, 0, 20, 16);
-    R(g, OUT, 1, 9, 9, 11); R(g, v ? '#7a8aa8' : '#8a6a44', 2, 10, 7, 9); R(g, v ? '#9aaac8' : '#a8845a', 2, 10, 7, 1); R(g, OUT, 2, 14, 7, 1);
-    R(g, OUT, 8, 4, 8, 16); R(g, '#b8a070', 9, 5, 6, 14); R(g, '#d0b888', 9, 5, 6, 1); R(g, '#8a7448', 11, 5, 1, 14);
-    if (v) R(g, '#f2d040', 11, 9, 2, 2); else R(g, '#e8e8e0', 10, 10, 4, 1);   // 天星的星、黑水的水紋封條
-  });
+  defObj(O.HS2_CARGO, 16, 22, 2, 1, DDD.HS2_CARGO);
   // 水裡的木樁：一截黑樁露出水面
   defObj(O.HS2_PILE, 16, 20, 2, 1, (g, v) => {
     R(g, OUT, 6, 4 + v * 3, 5, 14 - v * 3); R(g, '#2e241c', 7, 5 + v * 3, 3, 12 - v * 3); R(g, '#4a3a2a', 7, 5 + v * 3, 1, 12 - v * 3);

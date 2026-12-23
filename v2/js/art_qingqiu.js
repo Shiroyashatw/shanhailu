@@ -112,21 +112,9 @@ function buildQingqiuSprites() {
   // 紅葉矮叢
   defObj(O.QK_MAPLES, 16, 14, 2, 1, (g, v) => { shadow(g, 2, 11, 12); blob(g, 8, 7, 7.5, 5.8, 2240 + v, QK_CROWN[v + 1], 1); R(g, '#f0b050', 5 + v, 4, 1, 1); });
   // 燈籠柱：木柱、橫桿、一盞紅紙燈（兩格：燭火晃）
-  defObj(O.QK_LANTERN, 16, 34, 1, 2, (g, v, f) => {
-    shadow(g, 4, 32, 8); R(g, OUT, 6, 4, 3, 29); R(g, wood[2], 7, 5, 1, 27); R(g, OUT, 5, 4, 9, 2); R(g, wood[3], 6, 4, 7, 1);
-    R(g, '#2a2018', 11, 6, 1, 2);
-    R(g, OUT, 8, 8, 7, 9); R(g, '#c8402a', 9, 9, 5, 7); R(g, f ? '#f08a44' : '#e8703a', 9, 10, 2, 5); R(g, '#ffd070', 10, 11, 1, 3);
-    R(g, '#2a2018', 9, 8, 5, 1); R(g, '#2a2018', 9, 16, 5, 1); R(g, '#e8b040', 11, 17, 1, 2);
-  });
+  defObj(O.QK_LANTERN, 16, 34, 1, 4, DDD.QK_LANTERN);
   // 狐市的攤子：一張矮桌鋪青布，擺著幾樣貨，桌角一盞青白的燈（兩格）
-  defObj(O.QK_STALL, 16, 20, 3, 2, (g, v, f) => {
-    R(g, 'rgba(10,10,30,.3)', 0, 18, 16, 2);
-    R(g, OUT, 0, 9, 16, 5); R(g, '#2e4a5a', 1, 10, 14, 3); R(g, '#3e6070', 1, 10, 14, 1); R(g, '#1e3040', 1, 12, 14, 1);
-    for (const x of [1, 13]) { R(g, OUT, x, 13, 2, 6); R(g, wood[1], x, 13, 1, 5); }
-    const goods = [[['#d8d0b0', 3, 7, 3, 3], ['#6a9a7a', 8, 6, 3, 4]], [['#c8a040', 3, 6, 4, 4], ['#b8b8c8', 8, 8, 4, 2]], [['#a85a3a', 3, 7, 3, 3], ['#9ac8b0', 8, 7, 2, 3]]][v];
-    for (const [c, x, y, w, h] of goods) { R(g, OUT, x - 1, y - 1, w + 2, h + 2); R(g, c, x, y, w, h); R(g, shade(c, 1.25), x, y, w, 1); }
-    R(g, OUT, 12, 2, 4, 8); R(g, '#e8f4ff', 13, 3, 2, 6); R(g, f ? '#a8d8ff' : '#c8e8ff', 13, 4, 2, 3); R(g, '#ffffff', 13, 4, 1, 1); R(g, '#2a2a3a', 13, 2, 2, 1);
-  });
+  defObj(O.QK_STALL, 16, 20, 3, 4, DDD.QK_STALL);
   // 狐火：一團藍火（亮光另外在特效裡畫）
   defObj(O.QK_WISP, 16, 16, 1, 2, (g, v, f) => {
     const y = f ? 4 : 5;
@@ -136,13 +124,7 @@ function buildQingqiuSprites() {
   defObj(O.QK_STONE9, 32, 36, 1, 1, CCD.QK_STONE9);
   OBJSPR[O.QK_STONE9].ox = 0;
   // 供品：一只粗碗盛著棪木果、一盞小酒、一炷香（兩格：香頭的火一明一暗）
-  defObj(O.QK_OFFER, 16, 18, 1, 2, (g, v, f) => {
-    R(g, 'rgba(30,10,10,.25)', 2, 15, 12, 2);
-    R(g, OUT, 1, 9, 9, 6); R(g, '#c8b898', 2, 10, 7, 4); R(g, '#e0d4b8', 2, 10, 7, 1);
-    for (const [x, y] of [[3, 8], [5, 7], [6, 9]]) { R(g, OUT, x - 1, y - 1, 4, 4); R(g, '#8a2a4a', x, y, 2, 2); R(g, '#c85a7a', x, y, 1, 1); }
-    R(g, OUT, 10, 10, 5, 5); R(g, '#d8d0c0', 11, 11, 3, 3); R(g, '#e8c060', 11, 11, 3, 1);
-    R(g, '#6a4a2a', 12, 2, 1, 8); R(g, f ? '#ffb040' : '#e05a2a', 12, 1, 1, 1); R(g, 'rgba(220,220,230,.5)', 12 + f, 0, 1, 1);
-  });
+  defObj(O.QK_OFFER, 16, 18, 1, 4, DDD.QK_OFFER);
   // 竹籬笆：一排劈開的竹片，兩道橫的
   // 竹籬笆：0、1 橫的一段（竹樁一根根並排、兩道橫竹）；2、3 直的一段（從上往下看是一排樁頭、一道直竹）
   defObj(O.QK_FENCE, 16, 18, 4, 1, (g, v) => {
@@ -170,10 +152,7 @@ function buildQingqiuSprites() {
     for (const y of [5, 7]) R(g, '#3a2a1a', 4, y, 8, 1);
   });
   // 酒甕：三只封紅布的大甕
-  defObj(O.QK_WINEJAR, 16, 18, 1, 1, (g) => {
-    shadow(g, 1, 15, 14);
-    for (const [x, y] of [[1, 7], [8, 6]]) { blob(g, x + 3.5, y + 5, 3.8, 4.5, 2266 + x, ['#3a2418', '#6a3e24', '#8a5430', '#a8703e']); R(g, OUT, x + 1, y - 1, 5, 3); R(g, '#c83a2a', x + 2, y - 1, 3, 2); R(g, '#e8604a', x + 2, y - 1, 1, 1); }
-  });
+  defObj(O.QK_WINEJAR, 16, 18, 1, 1, DDD.QK_WINEJAR);
   // 磨玉的砣：木架上一片圓石砣，一碗水
   defObj(O.QK_JADEWHEEL, 16, 20, 1, 2, (g, v, f) => {
     shadow(g, 1, 17, 14); R(g, OUT, 1, 10, 14, 4); R(g, wood[2], 2, 11, 12, 2); for (const x of [2, 12]) { R(g, OUT, x, 13, 2, 6); R(g, wood[1], x, 13, 1, 5); }

@@ -120,15 +120,11 @@ function buildBsxSprites() {
     if (v) R(g, '#6a2a22', 4, 13, 2, 1);
   });
   defObj(O.BSX_FLAG, 16, 44, 1, 4, CCD.BSX_FLAG);
-  defObj(O.BSX_DRUM, 16, 22, 1, 2, (g, v, f) => {
-    sh(g, 1, 20, 14); for (const x of [1, 13]) R(g, '#5a3a24', x, 6, 2, 14);
-    R(g, OUT, 2, 3 + f, 12, 13); R(g, '#8a2a22', 3, 4 + f, 10, 11); R(g, '#e8dcc0', 3, 4 + f, 10, 3); R(g, '#c8a840', 3, 9 + f, 10, 1);
-    blob(g, 8, 5.5 + f, 2.4, 1, 6062, ['#3e6a3a', '#5a8a46', '#5a8a46', '#7aa85a']);
-  });
+  defObj(O.BSX_DRUM, 16, 22, 1, 2, DDD.BSX_DRUM);
   defObj(O.BSX_STONE, 16, 14, 1, 1, (g) => { sh(g, 1, 12, 14); R(g, OUT, 2, 4, 12, 9); R(g, '#6a6a72', 3, 5, 10, 7); R(g, '#8a8a92', 3, 5, 10, 2); R(g, OUT, 5, 0, 6, 5); R(g, '#4a4a52', 6, 1, 4, 1); R(g, '#4a4a52', 6, 1, 1, 4); R(g, '#4a4a52', 9, 1, 1, 4); });
   // 長夜的大火：兩格寬，柴架成塔，火舌高；0 旺、1 快滅了
   defObj(O.BSX_FIRE, 32, 36, 2, 4, CCD.BSX_FIRE);
-  defObj(O.BSX_LOG, 16, 10, 2, 1, (g, v) => { sh(g, 0, 8, 16); R(g, OUT, 0, 2, 16, 7); R(g, v ? '#6a4a32' : '#7a5a3a', 1, 3, 14, 5); R(g, '#9a7a5a', 1, 3, 14, 1); R(g, '#c8a878', 1, 3, 3, 5); R(g, '#8a6a4a', 2, 4, 1, 3); R(g, '#f2f6f9', 5, 2, 8, 1); });
+  defObj(O.BSX_LOG, 16, 10, 2, 1, DDD.BSX_LOG);
   // 冰燈陣：一圈冰燈，中間空著（0）；1 多一盞你的
   defObj(O.BSX_LAMPS, 32, 24, 2, 4, CCD.BSX_LAMPS);
   // 冰釣會的秤：木架吊大秤，秤盤上一尾魚
@@ -164,13 +160,9 @@ function buildBsxSprites() {
     else if (v === 4) { man(g, 1, 8, '#8a7a62', '#e8e4d8', f); man(g, 9, 8, '#5a5a52', '#d8d4c8', 1 - f); R(g, '#eef2f4', 3, 11, 2, 1); R(g, '#eef2f4', 11, 11, 2, 1); }
     else { R(g, OUT, 2, 9, 12, 6); R(g, '#c8c8cc', 3, 10, 10, 4); R(g, '#5a5a62', 3, 10, 5, 2); R(g, OUT, 11, 6, 5, 5); R(g, '#d8d8dc', 12, 7, 3, 3); R(g, '#0a0a0c', 14, 8, 1, 1); R(g, '#c83a2a', 10, 11, 2, 1); R(g, OUT, 3 + f, 14, 2, 3); R(g, OUT, 10 - f, 14, 2, 3); }
   });
-  defObj(O.BSX_SUPPLY, 16, 16, 1, 1, (g) => { sh(g, 0, 14, 16); R(g, OUT, 1, 6, 8, 9); R(g, '#7a5a3a', 2, 7, 6, 7); for (let i = 0; i < 4; i++) R(g, '#c8c8d0', 3 + i, 2, 1, 6); R(g, OUT, 9, 5, 6, 10); R(g, '#3a3a30', 10, 6, 4, 8); R(g, '#c8a840', 10, 8, 4, 1); });
+  defObj(O.BSX_SUPPLY, 16, 16, 1, 1, DDD.BSX_SUPPLY);
   // 第 36 批 VA：灶（磚砌，灶口的火，頂上一口鐵鍋冒白氣）
-  defObj(O.BSX_STOVE, 16, 20, 1, 2, (g, v, f) => {
-    sh(g, 0, 18, 16); R(g, OUT, 0, 6, 16, 13); R(g, '#8a4a32', 1, 7, 14, 11); for (let y = 9; y < 18; y += 3) R(g, '#6a3a26', 1, y, 14, 1);
-    R(g, OUT, 4, 12, 8, 6); R(g, '#1a0e08', 5, 13, 6, 5); flame(g, 6, 17, f, 0);
-    R(g, OUT, 2, 3, 12, 5); R(g, '#3a3a40', 3, 4, 10, 3); R(g, '#5a5a62', 3, 4, 10, 1); R(g, 'rgba(236,240,244,.7)', 5 + f, 0, 2, 3); R(g, 'rgba(236,240,244,.5)', 9 - f, 1, 2, 2);
-  });
+  defObj(O.BSX_STOVE, 16, 20, 1, 4, DDD.BSX_STOVE);
   // 山韭：雪裡冒出一叢細綠葉；採過剩一個雪窩
   defObj(O.GN_BSX_JIU, 16, 16, 2, 1, (g, v) => {
     sh(g, 3, 13, 10); R(g, '#f2f6f8', 3, 12, 10, 2); R(g, '#c8d4dc', 4, 13, 8, 1);

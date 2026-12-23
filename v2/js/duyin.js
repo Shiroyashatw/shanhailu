@@ -214,19 +214,9 @@ function buildDuyinSprites() {
     for (const [x, y] of [[5, 3], [8, 8], [5, 12]]) { R(g, OUT, x - 1, y - 1, 6, 4); R(g, '#8a8578', x, y, 4, 2); R(g, '#a8a294', x, y, 3, 1); R(g, '#e8e4dc', x + 1, y + 1, 2, 1); }
   });
   // 暗紅燈籠：竹竿上一盞糊紅紙的燈籠，光壓得很暗
-  defObj(O.GLANT, 16, 30, 3, 2, (g, v, f) => {
-    shadow(g, 5, 28, 6); R(g, '#3a2a1e', 7, 3, 2, 26); R(g, '#5a4430', 7, 3, 1, 26); R(g, '#3a2a1e', 8, 2, 4 - v, 1);
-    const x = 10 - v + f, c = ['#4a1414', '#7a1e1c', '#a8302a'];
-    [1, 2, 3, 3, 3, 2, 1].forEach((hw, i) => { R(g, OUT, x - hw - 1, 5 + i, hw * 2 + 3, 1); R(g, i < 1 || i > 5 ? c[0] : c[1], x - hw, 5 + i, hw * 2 + 1, 1); });
-    R(g, c[2], x - 1, 7, 2, 3); R(g, f ? '#ffb070' : '#e8904a', x, 8, 1, 2); R(g, '#2a1a10', x - 1, 4, 3, 1); R(g, '#2a1a10', x, 12, 1, 3);
-  });
+  defObj(O.GLANT, 16, 30, 3, 4, DDD.GLANT);
   // 鬼市的席子：草蓆上擺鹽包、藥瓶、一捆皮子
-  defObj(O.GMAT, 16, 16, 3, 1, (g, v) => {
-    R(g, OUT, 0, 5, 16, 11); R(g, '#8a7448', 1, 6, 14, 9); for (let y = 7; y < 15; y += 2) R(g, '#6e5a36', 1, y, 14, 1); R(g, '#a89060', 1, 6, 14, 1);
-    if (v === 0) { R(g, OUT, 2, 2, 7, 9); R(g, '#d8d2c4', 3, 3, 5, 7); R(g, '#f0ece4', 3, 3, 4, 2); R(g, '#8a7a5a', 4, 3, 3, 1); R(g, OUT, 10, 5, 5, 6); R(g, '#d8d2c4', 11, 6, 3, 4); }   // 鹽包
-    else if (v === 1) { for (const [x, c] of [[2, '#6a8a5a'], [6, '#8a3a3a'], [10, '#5a5a8a']]) { R(g, OUT, x, 4, 4, 8); R(g, c, x + 1, 5, 2, 6); R(g, '#e8e4dc', x + 1, 5, 1, 2); R(g, '#3a2a1e', x + 1, 3, 2, 2); } }   // 藥瓶
-    else { R(g, OUT, 2, 4, 12, 8); R(g, '#7a5a3a', 3, 5, 10, 6); R(g, '#9a7a54', 3, 5, 10, 2); R(g, '#3a2a1e', 6, 4, 1, 8); R(g, '#3a2a1e', 10, 4, 1, 8); R(g, OUT, 11, 1, 4, 4); R(g, '#b8a888', 12, 2, 2, 2); }   // 一捆皮子、一塊軍牌
-  });
+  defObj(O.GMAT, 16, 16, 3, 1, DDD.GMAT);
   // 後巷的門：鑿進崖裡的一扇門。0 閂死、掛鎖；1 黑水的門：不掛招牌，門縫透一線暗光
   defObj(O.GDOOR, 16, 28, 2, 2, (g, v, f) => {
     if (OBJSPR[O.CLIFF]) g.drawImage(OBJSPR[O.CLIFF].v[0][0], 0, 0);
@@ -243,14 +233,7 @@ function buildDuyinSprites() {
     for (const [x, y] of [[4, 11], [8, 15], [12, 12]]) R(g, '#5a4028', x, y, 2, 1);
   });
   // 委託榜（募兵處門口）：0 空的、1 貼著委託單、2 有沒看過的（頂上一面小黃旗）
-  defObj(O.DBOARD, 16, 30, 3, 1, (g, v) => {
-    shadow(g, 1, 28, 14);
-    for (const x of [2, 12]) { R(g, OUT, x, 12, 3, 17); R(g, wood[2], x + 1, 13, 1, 15); }
-    R(g, OUT, 0, 4, 16, 13); R(g, wood[2], 1, 5, 14, 11); R(g, wood[3], 1, 5, 14, 1); R(g, '#a8482a', 1, 5, 14, 1);
-    if (!v) { for (const [x, y] of [[3, 8], [9, 7], [6, 12], [12, 11]]) R(g, '#3a2618', x, y, 1, 1); R(g, '#d8ccb0', 3, 7, 2, 2); R(g, '#d8ccb0', 11, 11, 2, 1); }
-    else for (const [x, y, w, h] of [[2, 7, 5, 6], [8, 7, 5, 4], [9, 12, 4, 3]]) { R(g, OUT, x - 1, y - 1, w + 2, h + 2); R(g, '#e8dcc0', x, y, w, h); R(g, '#a89a80', x + 1, y + 2, w - 2, 1); R(g, '#a89a80', x + 1, y + h - 2, w - 3, 1); R(g, '#a8482a', x + (w >> 1), y - 1, 1, 1); }
-    if (v === 2) { R(g, OUT, 13, 0, 1, 6); R(g, OUT, 14, 0, 2, 4); R(g, '#f2c94d', 14, 1, 2, 2); }
-  });
+  defObj(O.DBOARD, 16, 30, 3, 1, DDD.DBOARD);
   if (SEASON === 3) for (const id of [O.GLANT, O.LOWWALL, O.DBOARD]) for (const fs of OBJSPR[id].v) for (const c of fs) snowCap(c, id);
 }
 { const br0 = buildRoadSprites; buildRoadSprites = function () { br0(); buildDuyinSprites(); }; }

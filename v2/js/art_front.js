@@ -131,12 +131,7 @@ function buildFrontSprites() {
     const cx = x + (w >> 1), cy = y + (h >> 1); R(g, '#c8322a', cx - 1, cy - 3, 2, 6); R(g, '#c8322a', cx - 3, cy - 1, 6, 2);
   });
   // 營火：石頭圍一圈，濕柴，火兩格閃
-  defObj(O.FR_FIRE, 16, 18, 1, 2, (g, v, f) => {
-    shadow(g, 1, 16, 14);
-    for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, x = Math.round(8 + Math.cos(a) * 6), y = Math.round(12 + Math.sin(a) * 3.5); R(g, OUT, x - 2, y - 1, 4, 3); R(g, '#7a7c86', x - 1, y - 1, 2, 2); }
-    R(g, wood[0], 4, 12, 8, 2); R(g, wood[1], 6, 11, 4, 1);
-    flame(g, 6, 12, f, 1); R(g, '#9a9a9a', 7 + f, 2, 2, 2); R(g, '#7a7a7a', 8 - f, 0, 2, 2);   // 煙
-  });
+  defObj(O.FR_FIRE, 16, 18, 1, 4, DDD.FR_FIRE);
   // 墳：v0 舊（長了枯草的土包、歪掉的木牌）、v1 半新、v2 新（濕黑的土、白木牌）
   defObj(O.FR_GRAVE, 16, 20, 3, 1, (g, v) => {
     shadow(g, 0, 18, 16);
@@ -160,12 +155,7 @@ function buildFrontSprites() {
     R(g, OUT, 4, 7, 9, 7); R(g, '#8a6a4a', 5, 10, 7, 3); R(g, '#a07a54', 5, 10, 7, 1); R(g, '#e8e0c8', 5, 8, 7, 2); R(g, '#f4eed8', 6, 7, 4, 1); R(g, '#5a7a3a', 8, 8, 2, 1);
   });
   // 槍架
-  defObj(O.FR_RACK, 16, 28, 1, 1, (g) => {
-    shadow(g, 1, 26, 14);
-    for (const x of [1, 13]) { R(g, OUT, x, 8, 3, 19); R(g, wood[1], x + 1, 9, 1, 17); }
-    R(g, OUT, 0, 12, 16, 3); R(g, wood[2], 1, 13, 14, 1); R(g, OUT, 0, 21, 16, 3); R(g, wood[2], 1, 22, 14, 1);
-    for (const x of [4, 7, 10]) { R(g, OUT, x, 2, 2, 24); R(g, wood[3], x, 4, 1, 21); R(g, OUT, x - 1, 0, 4, 5); R(g, '#b8bac2', x, 1, 2, 3); R(g, '#e8e8f0', x, 1, 1, 1); }
-  });
+  defObj(O.FR_RACK, 16, 28, 1, 1, DDD.FR_RACK);
   // 破曉軍旗：紅底、白「曉」的一角；兩格動畫
   defObj(O.FR_FLAG, 16, 42, 1, 4, CCD.FR_FLAG);
   // 殘骸：泡在泥裡的骨頭、斷槍

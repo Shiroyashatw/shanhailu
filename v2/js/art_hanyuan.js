@@ -173,10 +173,7 @@ function buildHanyuanSprites() {
   });
   OBJSPR[O.HYN_DEN].ox = 0;
   // 供冰台：冰上一圈小石，v1 擺著一碗供品
-  defObj(O.HYN_OFFER, 16, 16, 2, 1, (g, v) => {
-    for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; R(g, '#3a4450', 7 + Math.round(Math.cos(a) * 5), 9 + Math.round(Math.sin(a) * 3), 2, 2); }
-    if (v) { R(g, OUT, 5, 6, 6, 4); R(g, '#8a6a48', 6, 7, 4, 2); R(g, '#c8b090', 6, 6, 4, 1); }
-  });
+  defObj(O.HYN_OFFER, 16, 16, 2, 1, DDD.HYN_OFFER);
   // 冰部旗：白底，銜尾的魚，旗桿是一根骨
   defObj(O.HYN_BANNER, 16, 34, 1, 2, (g, v, f) => {
     sh(g, 2, 32, 8); R(g, OUT, 2, 2, 3, 31); R(g, '#e8e0cc', 3, 3, 1, 29); R(g, '#e8e0cc', 1, 1, 5, 2);
@@ -189,11 +186,7 @@ function buildHanyuanSprites() {
     R(g, '#f6f8fa', v ? 3 : 8, 1, 4, 2);
   });
   // 熬脂鍋：石灶上一口大鐵鍋，鍋裡黃油翻滾
-  defObj(O.HYN_FATPOT, 16, 22, 1, 3, (g, v, f) => {
-    sh(g, 1, 19, 14); R(g, OUT, 1, 12, 14, 8); R(g, '#3a4450', 2, 13, 12, 6); flame(g, 5, 19, f % 2, 0);
-    R(g, OUT, 2, 7, 12, 6); R(g, '#24282e', 3, 8, 10, 4); R(g, '#e0b860', 3, 8, 10, 2); R(g, '#f6d890', 4 + f * 2, 8, 2, 1);
-    R(g, 'rgba(240,240,230,.4)', 5 + f, 2, 4, 4);
-  });
+  defObj(O.HYN_FATPOT, 16, 22, 1, 4, DDD.HYN_FATPOT);
   // 曬皮架
   defObj(O.HYN_RACKS, 16, 28, 2, 1, (g, v) => {
     sh(g, 1, 25, 14); for (const x of [1, 13]) { R(g, OUT, x, 4, 2, 22); R(g, '#6a5440', x, 5, 1, 20); }
@@ -224,18 +217,12 @@ function buildHanyuanSprites() {
   // 冰柱：一根到頂的透明冰柱，裡頭氣泡
   defObj(O.HYN_PILLAR, 16, 40, 2, 1, CCD.HYN_PILLAR);
   // 冰燈：冰塊裡一點冷白的火
-  defObj(O.HYN_ILAMP, 16, 22, 1, 3, (g, v, f) => {
-    sh(g, 2, 19, 12); R(g, OUT, 3, 6, 10, 14); R(g, '#a8d8ec', 4, 7, 8, 12); R(g, '#d8f0fa', 4, 7, 3, 12);
-    R(g, f === 1 ? '#ffffff' : '#e8f8ff', 7, 10 - (f % 2), 2, 4); R(g, 'rgba(255,255,255,.6)', 6, 9, 4, 6); R(g, '#f6fbfd', 3, 5, 10, 2);
-  });
+  defObj(O.HYN_ILAMP, 16, 22, 1, 4, DDD.HYN_ILAMP);
   // 議事的冰台：三格寬的冰階台，正中一張鋪著白皮的冰座，背後立著銜尾魚
   defObj(O.HYN_DAIS, 48, 40, 1, 4, CCD.HYN_DAIS);
   OBJSPR[O.HYN_DAIS].ox = 0; OBJSPR[O.HYN_DAIS].oy = -24;
   // 冰室的存糧：冰架上碼著凍魚與肉塊
-  defObj(O.HYN_STORE, 16, 26, 2, 1, (g, v) => {
-    sh(g, 1, 23, 14); R(g, OUT, 1, 3, 14, 21); R(g, '#8cc4dc', 2, 4, 12, 19); for (const y of [9, 15, 21]) R(g, '#5a9cbc', 2, y, 12, 1);
-    for (let r = 0; r < 3; r++) for (let i = 0; i < 3; i++) { const x = 3 + i * 4, y = 5 + r * 6; if (v && r === 1) { R(g, '#8a3a32', x, y + 1, 3, 3); R(g, '#e8d0c0', x, y + 1, 3, 1); } else { R(g, '#9aa8b0', x, y + 1, 3, 2); R(g, '#5a6870', x + 2, y + 1, 1, 2); } }
-  });
+  defObj(O.HYN_STORE, 16, 26, 2, 1, DDD.HYN_STORE);
   // 骨器台：一塊鯨骨案，上頭擺著骨矛頭、刮刀、半張皮
   defObj(O.HYN_BENCH, 32, 22, 1, 1, (g) => {
     sh(g, 1, 19, 30); R(g, OUT, 1, 8, 30, 10); R(g, '#e8e0cc', 2, 9, 28, 8); R(g, '#c8bca4', 2, 15, 28, 2);

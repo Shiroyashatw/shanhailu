@@ -31,15 +31,7 @@ function buildJeSprites() {
     sack(0, 8, 8, 8); sack(8, 8, 8, 8); if (v === 0) sack(4, 2, 8, 8); else { sack(1, 2, 7, 7); R(g, '#e6dfcf', 10, 12, 3, 2); }   // 撒出來的米
     R(g, '#b03a3a', 3, 11, 2, 2); R(g, '#b03a3a', 11, 11, 2, 2);
   });
-  defObj(O.JFSTALL, 16, 28, 3, 1, (g, v) => {
-    const C = [['#3f5a7a', '#e6dfcf'], ['#9a3a32', '#e8c86a'], ['#4a6a3a', '#e6dfcf']][v];
-    sh(g, 0, 25, 16); R(g, OUT, 1, 6, 2, 19); R(g, OUT, 13, 6, 2, 19); R(g, '#8a5c34', 1, 7, 1, 17); R(g, '#8a5c34', 13, 7, 1, 17);
-    R(g, OUT, 0, 2, 16, 7); for (let i = 0; i < 4; i++) R(g, i % 2 ? C[0][1] : C[0][0], 1 + i * 3.5 | 0, 3, 4, 5);   // 條紋布篷
-    for (let i = 0; i < 8; i++) R(g, C[0][0], 1 + i * 2, 8, 1, 1);
-    R(g, OUT, 0, 16, 16, 6); R(g, '#a87446', 1, 17, 14, 4); R(g, '#8a5c34', 1, 20, 14, 1);
-    const goods = [['#c9b28a', '#e6dfcf', '#b03a3a'], ['#6a8a4a', '#c9a45a', '#8a6a9a'], ['#b5804f', '#e6dfcf', '#3f5a7a']][v];
-    for (let i = 0; i < 4; i++) { R(g, OUT, 1 + i * 4, 13, 3, 4); R(g, goods[i % 3], 2 + i * 4, 14, 1, 2); R(g, goods[(i + 1) % 3], 2 + i * 4 + 1, 14, 1, 2); }
-  });
+  defObj(O.JFSTALL, 16, 28, 3, 1, DDD.JFSTALL);
   defObj(O.JFURROW, 16, 16, 2, 1, (g, v) => {
     for (const y of [3, 9]) { R(g, '#4a3628', 0, y, 16, 4); R(g, '#6a4e38', 0, y, 16, 1); R(g, '#382a20', 0, y + 3, 16, 1); }
     if (v) for (const y of [2, 8]) for (let x = 1; x < 16; x += 4) { R(g, '#4a8a3a', x, y, 1, 2); R(g, '#7ab85a', x + 1, y - 1, 1, 2); R(g, '#7ab85a', x - 1, y, 1, 1); }

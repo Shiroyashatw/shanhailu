@@ -29,22 +29,11 @@ function buildHsSprites() {
   // 矮棚（寬兩格）：四根樁、背後一道葦牆，棚下鋪乾草、靠牆疊著鹽袋。不畫棚頂
   defObj(O.HS_SHED, 32, 26, 1, 4, CCD.HS_SHED);
   // 鹽袋堆：0 三袋、1 兩袋
-  defObj(O.HS_SACKS, 16, 18, 2, 1, (g, v) => { shadow(g, 1, 16, 14); sack(g, 1, 9, 8, 7); sack(g, 7, 9, 8, 7); if (!v) sack(g, 4, 3, 8, 7); });
+  defObj(O.HS_SACKS, 16, 18, 2, 1, DDD.HS_SACKS);
   // 桿秤：三腳木架吊一桿秤，秤盤裡一堆鹽，秤砣墜在另一頭
-  defObj(O.HS_SCALE, 16, 24, 1, 2, (g, v, f) => {
-    shadow(g, 2, 22, 12);
-    for (const [x0, x1] of [[2, 7], [13, 8]]) for (let i = 0; i < 20; i++) { const x = Math.round(x0 + (x1 - x0) * i / 20); R(g, OUT, x - 1, 22 - i, 3, 1); R(g, wood[2], x, 22 - i, 1, 1); }
-    R(g, OUT, 2, 3 + f, 13, 3); R(g, wood[3], 3, 4 + f, 11, 1);   // 秤桿
-    R(g, OUT, 3, 6 + f, 1, 6); R(g, OUT, 1, 12 + f, 6, 3); R(g, '#6a6a72', 2, 12 + f, 4, 1); R(g, salt[3], 2, 11 + f, 4, 1);   // 秤盤
-    R(g, OUT, 13, 6 - f, 1, 3); R(g, OUT, 12, 9 - f, 3, 3); R(g, '#3a3a42', 13, 10 - f, 1, 1);   // 秤砣
-  });
+  defObj(O.HS_SCALE, 16, 24, 1, 4, DDD.HS_SCALE);
   // 草料槽（寬兩格）：挖空的木頭，裡面乾草與豆渣
-  defObj(O.HS_TROUGH, 32, 14, 1, 1, (g) => {
-    shadow(g, 1, 12, 30);
-    R(g, OUT, 1, 3, 30, 9); R(g, wood[1], 2, 4, 28, 7); R(g, wood[3], 2, 4, 28, 1);
-    R(g, '#a68c54', 4, 5, 24, 4); for (let x = 5; x < 27; x += 3) R(g, x % 2 ? '#c8a86a' : '#7a6438', x, 5 + (x % 3), 2, 1); R(g, '#d8c8a0', 12, 6, 3, 1);
-    for (const x of [3, 26]) { R(g, OUT, x, 10, 3, 3); R(g, wood[0], x + 1, 11, 1, 1); }
-  });
+  defObj(O.HS_TROUGH, 32, 14, 1, 1, DDD.HS_TROUGH);
   // 拴驢樁：木樁繞著韁繩
   defObj(O.HS_POST, 16, 20, 1, 1, (g) => {
     shadow(g, 4, 18, 8); R(g, OUT, 6, 4, 4, 15); R(g, wood[2], 7, 5, 2, 13); R(g, wood[3], 7, 5, 1, 13);

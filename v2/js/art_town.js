@@ -47,26 +47,12 @@ function buildTownSprites() {
   }, { ms: 300 }));
   OBJSPR[O.KILN].ox = 0;
 
-  defObj(O.COAL, 16, 13, 2, 1, (g, v) => {
-    shadow(g, 1, 10, 14); blob(g, 8, 6, 7.4 - v, 5.4, v + 90, ['#15131a', '#23202a', '#34303c', '#4a4654']);
-    for (const [x, y] of [[5, 3], [9, 5], [6, 7], [11, 4]]) R(g, '#6a6578', x + v, y, 1, 1);
-  });
+  defObj(O.COAL, 16, 13, 2, 1, DDD.COAL);
 
   // 礦車:0 裝煤 1 裝赤石 2 空車
-  defObj(O.CART, 16, 16, 3, 1, (g, v) => {
-    shadow(g, 1, 13, 14);
-    if (v < 2) { blob(g, 8, 4, 5.5, 3, v + 95, v ? RED : ['#15131a', '#23202a', '#34303c', '#4a4654']); }
-    R(g, OUT, 1, 4, 14, 9); R(g, '#8f6240', 2, 5, 12, 7); R(g, '#b5804f', 2, 5, 12, 1); R(g, '#6b4424', 2, 11, 12, 1);
-    R(g, '#55556a', 2, 7, 12, 1); R(g, '#55556a', 5, 5, 1, 7); R(g, '#55556a', 10, 5, 1, 7);
-    for (const x of [2, 10]) { R(g, OUT, x, 11, 4, 4); R(g, '#3a3a48', x + 1, 12, 2, 2); R(g, '#8e92a3', x + 1, 12, 1, 1); }
-  });
+  defObj(O.CART, 16, 16, 3, 1, DDD.CART);
 
-  defObj(O.BONES, 16, 10, 3, 1, (g, v) => {
-    const B = '#e6dfcf', S = '#b9b09c';
-    if (v === 0) { R(g, OUT, 2, 2, 7, 6); R(g, B, 3, 3, 5, 4); R(g, B, 4, 7, 3, 1); R(g, OUT, 4, 4, 1, 2); R(g, OUT, 6, 4, 1, 2); R(g, S, 7, 3, 1, 4); R(g, B, 10, 6, 4, 1); R(g, S, 10, 7, 4, 1); R(g, B, 9, 5, 1, 1); R(g, B, 14, 5, 1, 1); }
-    else if (v === 1) { for (let i = 0; i < 4; i++) { R(g, B, 3 + i * 3, 3, 1, 5); R(g, S, 4 + i * 3, 4, 1, 4); } R(g, B, 2, 5, 12, 1); R(g, S, 2, 6, 12, 1); }
-    else { R(g, B, 2, 4, 6, 1); R(g, S, 2, 5, 6, 1); R(g, B, 1, 3, 1, 1); R(g, B, 8, 5, 1, 1); R(g, B, 9, 2, 1, 5); R(g, S, 10, 3, 1, 4); R(g, B, 12, 7, 3, 1); }
-  });
+  defObj(O.BONES, 16, 10, 3, 1, DDD.BONES);
 
   // 礦口:赤岩壁上的木框坑道,釘了木條
   defObj(O.MINE, 32, 40, 1, 1, (g) => {
@@ -116,35 +102,13 @@ function buildTownSprites() {
     R(g, T, 10, 3, 1, 8);
   });
   // 商會旗:木桿、藍底金星,旗面會飄
-  defObj(O.BANNER, 16, 32, 1, 2, (g, v, f) => {
-    shadow(g, 1, 29, 8); R(g, OUT, 2, 2, 4, 29); R(g, '#8a5c34', 3, 3, 2, 27); R(g, '#b98552', 3, 3, 1, 27); R(g, OUT, 2, 0, 4, 3); R(g, '#d9b45a', 3, 0, 2, 2);
-    for (let x = 0; x < 10; x++) { const dy = f ? (x > 6 ? 1 : x > 2 ? 0 : 0) + (x === 4 || x === 5 ? 1 : 0) : (x > 4 ? 1 : 0); const cut = x === 9 ? 3 : x === 8 ? 1 : 0;
-      R(g, OUT, 6 + x, 3 + dy, 1, 14); R(g, x < 2 ? '#4a6fb5' : '#2f4f8f', 6 + x, 4 + dy, 1, 12); R(g, '#22396b', 6 + x, 13 + dy, 1, 3); R(g, '#5f86cc', 6 + x, 4 + dy, 1, 1);
-      if (cut) { g.clearRect(6 + x, 9 + dy - (cut >> 1), 1, cut); } }
-    const sy = 8 + (f ? 1 : 0); R(g, '#f6dc6a', 10, sy, 1, 5); R(g, '#f6dc6a', 8, sy + 2, 5, 1); R(g, '#f6dc6a', 9, sy + 1, 3, 3); R(g, '#fff1b0', 10, sy + 2, 1, 1);
-  });
+  defObj(O.BANNER, 16, 32, 1, 2, DDD.BANNER);
   // 皮架:兩根柱子繃一張皮
-  defObj(O.HIDERACK, 16, 24, 2, 1, (g, v) => {
-    shadow(g, 0, 21, 16); for (const x of [0, 13]) { R(g, OUT, x, 2, 3, 21); R(g, '#7d5231', x + 1, 3, 1, 19); } R(g, OUT, 0, 2, 16, 3); R(g, '#a36f44', 1, 3, 14, 1);
-    const HC = v ? ['#8a8a96', '#6c6c7a', '#a9a9b4'] : ['#c99562', '#a87446', '#dcb07c'];
-    for (let y = 6; y < 20; y++) { const hw = 3.2 + 1.6 * Math.abs(Math.cos(Math.PI * (y - 6) / 13)) + (h2(y, v, 7) - .5) * .6; for (let x = 3; x < 13; x++) { const ex = Math.abs(x - 7.5); if (ex > hw) continue;
-      g.fillStyle = ex > hw - 1 || y === 6 || y === 19 ? HC[1] : x < 7 && y < 12 ? HC[2] : HC[0]; g.fillRect(x, y, 1, 1); } }
-    for (const [x, y] of [[3, 6], [12, 6], [3, 19], [12, 19]]) R(g, '#e8dcc0', x, y, 1, 1);
-  });
+  defObj(O.HIDERACK, 16, 24, 2, 1, DDD.HIDERACK);
   // 鞣皮桶:矮木桶,泡著皮子
-  defObj(O.VAT, 16, 15, 1, 1, (g) => {
-    shadow(g, 1, 12, 14); R(g, OUT, 1, 3, 14, 11); R(g, OUT, 2, 2, 12, 1); R(g, '#a36f44', 2, 6, 12, 7); R(g, '#c18d5e', 2, 6, 2, 7); R(g, '#7d5231', 11, 6, 3, 7); for (const x of [5, 8, 11]) R(g, '#84582f', x, 6, 1, 7);
-    R(g, '#77747f', 2, 8, 12, 1); R(g, '#77747f', 2, 11, 12, 1); R(g, '#8a5c34', 2, 3, 12, 3); R(g, '#3a2a22', 3, 3, 10, 2); R(g, '#5a4032', 4, 3, 4, 1); R(g, '#c99562', 9, 3, 3, 2); R(g, '#dcb07c', 9, 3, 2, 1);
-  });
+  defObj(O.VAT, 16, 15, 1, 1, DDD.VAT);
   // 窯神像:磚龕裡一尊燻黑的神像,手捧火
-  defObj(O.KILNGOD, 16, 30, 1, 2, (g, v, f) => {
-    shadow(g, 1, 27, 14); R(g, OUT, 1, 22, 14, 7); R(g, '#8a8896', 2, 23, 12, 5); R(g, '#b5b3c0', 2, 23, 12, 1);
-    for (let y = 1; y < 23; y++) for (let x = 2; x < 14; x++) { const dx = (x + .5 - 8) / 6, dy = (y + .5 - 23) / 22; if (dx * dx + dy * dy > 1) continue; const edge = dx * dx + dy * dy > .7;
-      g.fillStyle = edge ? ((y % 3 === 0 || (x + (y / 3 | 0) * 2) % 4 === 0) ? BRICK[2] : x < 6 ? BRICK[0] : BRICK[1]) : '#2a1c1e'; g.fillRect(x, y, 1, 1); }
-    R(g, '#4a3a38', 6, 8, 4, 4); R(g, '#6b5552', 6, 8, 1, 3); R(g, '#1d1622', 7, 10, 1, 1); R(g, '#1d1622', 9, 10, 1, 1);
-    R(g, '#8f3a30', 5, 12, 6, 10); R(g, '#b0483c', 5, 12, 2, 10); R(g, '#6e2c26', 10, 13, 1, 9); R(g, '#d9b45a', 5, 17, 6, 1);
-    flame(g, 7, 17, f, false);
-  });
+  defObj(O.KILNGOD, 16, 30, 1, 4, DDD.KILNGOD);
   // 早市攤:粗布棚,0 菜 1 魚 2 肉
   defObj(O.MSTALL, 16, 28, 3, 1, CCD.MSTALL);
   // 冬天:室外的幾樣上緣積雪(窯是熱的,不積)

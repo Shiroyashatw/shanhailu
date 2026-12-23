@@ -105,11 +105,6 @@ function buildStallSprites() {
   });
   OBJSPR[O.BSTALL].ox = 0;
   // 鋪蓋：草蓆上一床捲起來的舊被，頭那邊壓一塊石頭
-  defObj(O.BEDROLL, 16, 10, 1, 1, (g) => {
-    shadow(g, 1, 8, 14);
-    R(g, '#6a5a3a', 1, 4, 14, 5); R(g, '#7e6c48', 1, 4, 14, 1); for (let x = 2; x < 15; x += 3) R(g, '#5a4a30', x, 5, 1, 4);   // 草蓆
-    R(g, OUT, 4, 2, 10, 6); R(g, '#5a4e6a', 5, 3, 8, 4); R(g, '#71668a', 5, 3, 8, 1); R(g, '#433a52', 8, 3, 1, 4); R(g, '#7a4a44', 10, 4, 2, 2);   // 舊被、補丁
-    R(g, OUT, 0, 3, 4, 4); R(g, '#8a8a92', 1, 4, 2, 2); R(g, '#b0b0b8', 1, 4, 1, 1);   // 壓的石頭
-  });
+  defObj(O.BEDROLL, 16, 10, 1, 1, DDD.BEDROLL);
   if (SEASON === 3) for (const id of [O.BSTALL, O.BEDROLL]) for (const fs of OBJSPR[id].v) for (const c of fs) snowCap(c, id);
 }

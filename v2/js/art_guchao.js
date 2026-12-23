@@ -89,11 +89,7 @@ function buildGcSprites() {
     for (let y = 2; y < 27; y++) { const w = Math.round(Math.sin((y - 2) / 25 * Math.PI) * (5 + (f && y > 10 && y < 18 ? 1 : 0))); R(g, OUT, 8 - w - 1, y, w * 2 + 2, 1); R(g, c[0], 8 - w, y, w * 2, 1); R(g, c[2], 8 - w, y, 2, 1); R(g, c[1], 8 + w - 2, y, 2, 1); if (y % 3 === 0) R(g, c[1], 8 - w, y, w * 2, 1); }
   });
   // 陶罐：一摞圓肚陶罐，封口油紙
-  defObj(O.GC_JAR, 16, 22, 2, 1, (g, v) => {
-    sh(g, 1, 20, 14);
-    const jar = (x, y, s) => { for (let j = 0; j < s; j++) { const w = Math.round(Math.sin((j + 1) / (s + 1) * Math.PI) * s / 2); R(g, OUT, x - w - 1, y + j, w * 2 + 2, 1); R(g, '#7a5a3a', x - w, y + j, w * 2, 1); R(g, '#9a7a52', x - w, y + j, 1, 1); } R(g, '#e8dcb0', x - 2, y - 1, 4, 2); };
-    jar(5, 11, 9); jar(11, 12, 8); if (v) jar(8, 3, 8);
-  });
+  defObj(O.GC_JAR, 16, 22, 2, 1, DDD.GC_JAR);
   // 毒案：寬兩格；彎木的矮案，案上幾隻小碗、一隻蟾、研缽
   defObj(O.GC_BENCH, 32, 20, 1, 1, (g) => {
     sh(g, 1, 18, 30);
@@ -108,11 +104,7 @@ function buildGcSprites() {
     R(g, '#3a0e22', 7 + f, 4, 1, 18); R(g, 'rgba(230,220,120,.5)', 4, 6 + f * 3, 1, 4);
   });
   // 螢蟲燈：葫蘆裡養滿螢蟲，兩格：光點換位置
-  defObj(O.GC_LAMP, 16, 26, 1, 2, (g, v, f) => {
-    sh(g, 4, 24, 8); R(g, OUT, 7, 14, 2, 11); R(g, '#4a3a2e', 7, 15, 1, 9);
-    for (let y = 0; y < 15; y++) { const w = y < 5 ? 2 + (y >> 1) : Math.round(Math.sin((y - 4) / 11 * Math.PI) * 5); R(g, OUT, 8 - w - 1, y, w * 2 + 2, 1); R(g, 'rgba(150,210,120,.85)', 8 - w, y, w * 2, 1); }
-    for (let i = 0; i < 6; i++) R(g, '#f0ff9a', 5 + ((h2(i, f, 2220) * 6) | 0), 3 + ((h2(i, f, 2221) * 10) | 0), 1, 1);
-  });
+  defObj(O.GC_LAMP, 16, 26, 1, 4, DDD.GC_LAMP);
   // 蠱母堂的幡：彎竿上一條暗紫長幡，繡著徽記
   defObj(O.GC_BANNER, 16, 36, 1, 2, (g, v, f) => {
     sh(g, 4, 34, 8); R(g, OUT, 2, 2, 2, 33); R(g, '#4a3a2e', 2, 3, 1, 31);

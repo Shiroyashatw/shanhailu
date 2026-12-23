@@ -157,12 +157,7 @@ function buildGanyuanSprites() {
   defObj(O.GY2_PILLAR, 16, 48, 1, 1, CCD.GY2_PILLAR);
   OBJSPR[O.GY2_PILLAR].oy = 16 - 48;
   // 靶：草捆圓靶，紅心；近靶小架、中靶高架、遠靶立在崖上（大一點、架子長）
-  defObj(O.GY2_TARGET, 16, 26, 3, 1, (g, v) => {
-    shadow(g, 3, 23, 10); const y0 = [8, 5, 2][v];
-    for (const x of [4, 11]) { R(g, OUT, x, y0 + 8, 2, 25 - y0 - 8); R(g, wood[1], x, y0 + 8, 1, 24 - y0 - 8); }
-    for (let r = 6; r >= 0; r--) { const c = ['#e8dcc0', '#d84a3a', '#e8dcc0', '#d84a3a', '#e8dcc0', '#d84a3a', '#f8f0d8'][6 - r]; for (let y = -r; y <= r; y++) { const w = Math.round(Math.sqrt(r * r - y * y)); R(g, r === 6 ? OUT : c, 8 - w, y0 + 6 + y, w * 2, 1); } }
-    R(g, gold, 7, y0 + 5, 2, 2);
-  });
+  defObj(O.GY2_TARGET, 16, 26, 3, 1, DDD.GY2_TARGET);
   // 風旗：細竿上一面長條旗（兩格擺動）；旗往哪邊飄由特效另外畫
   defObj(O.GY2_FLAG, 16, 32, 1, 2, (g, v, f) => {
     shadow(g, 5, 30, 5); R(g, OUT, 6, 2, 2, 29); R(g, '#c8b898', 6, 3, 1, 27);
@@ -172,24 +167,11 @@ function buildGanyuanSprites() {
     R(g, '#f4f0e4', 0, 15, 16, 2); R(g, OUT, 5, 4, 6, 12); R(g, wood[2], 6, 5, 4, 10); R(g, wood[3], 6, 5, 1, 10); R(g, gold, 6, 5, 4, 2); R(g, '#f8e080', 6, 5, 1, 1);
   });
   // 晾弓架：兩根柱一根橫桿，掛三張彎弓胎
-  defObj(O.GY2_RACK, 16, 22, 2, 1, (g, v) => {
-    shadow(g, 0, 19, 16); for (const x of [0, 14]) { R(g, OUT, x, 3, 2, 18); R(g, wood[1], x, 4, 1, 16); }
-    R(g, OUT, 0, 2, 16, 3); R(g, wood[2], 0, 3, 16, 1);
-    for (let i = 0; i < 3; i++) { const x = 3 + i * 4; for (let y = 0; y < 12; y++) { const dx = Math.round(Math.sin(y / 11 * Math.PI) * 2); R(g, OUT, x + dx - 1, 5 + y, 3, 1); R(g, (i + v) % 2 ? '#c8a070' : '#e0d0a0', x + dx, 5 + y, 1, 1); } }
-  });
+  defObj(O.GY2_RACK, 16, 22, 2, 1, DDD.GY2_RACK);
   // 熬膠鍋：三腳架下一團火，鍋裡黃濁（兩格：冒泡、冒氣）
-  defObj(O.GY2_GLUE, 16, 22, 1, 2, (g, v, f) => {
-    shadow(g, 1, 19, 14); R(g, OUT, 1, 4, 2, 17); R(g, OUT, 13, 4, 2, 17); R(g, OUT, 1, 3, 14, 2); R(g, wood[1], 2, 3, 12, 1);
-    R(g, '#e05a2a', 5, 17, 6, 3); R(g, '#f0a040', 6 + f, 17, 3, 2);
-    R(g, OUT, 3, 10, 10, 8); R(g, '#3a3632', 4, 11, 8, 6); R(g, '#c8a050', 4, 11, 8, 2); R(g, '#e8c870', 5 + f * 3, 11, 2, 1);
-    R(g, 'rgba(230,230,220,.5)', 6 + f, 6, 2, 3); R(g, 'rgba(230,230,220,.35)', 8 - f, 3, 2, 3);
-  });
+  defObj(O.GY2_GLUE, 16, 22, 1, 4, DDD.GY2_GLUE);
   // 箭台：木桌上一捆箭桿、一盤鵝羽、一排箭鏃
-  defObj(O.GY2_FLETCH, 16, 18, 1, 1, (g) => {
-    shadow(g, 0, 15, 16); R(g, OUT, 0, 7, 16, 5); R(g, wood[2], 1, 8, 14, 3); R(g, wood[3], 1, 8, 14, 1);
-    for (const x of [1, 13]) { R(g, OUT, x, 11, 2, 6); R(g, wood[1], x, 11, 1, 5); }
-    for (let i = 0; i < 5; i++) R(g, '#d8c890', 2 + i, 3 + (i % 2), 1, 5); R(g, '#f4f0e6', 9, 5, 4, 2); R(g, '#d8d4c8', 10, 6, 3, 1); R(g, '#9aa0aa', 9, 8, 5, 1);
-  });
+  defObj(O.GY2_FLETCH, 16, 18, 1, 1, DDD.GY2_FLETCH);
   // 白鵝：兩種站姿，兩格（低頭、抬頭）
   defObj(O.GY2_GOOSE, 16, 16, 2, 2, (g, v, f) => {
     R(g, 'rgba(40,30,10,.2)', 3, 14, 10, 2);
@@ -226,12 +208,9 @@ function buildGanyuanSprites() {
   // 浴日石階：入水的三級石階，水面泛金
   defObj(O.GY2_BATH, 16, 16, 1, 1, (g) => { for (let i = 0; i < 3; i++) { R(g, '#8a7e64', 0, 4 + i * 4, 16, 1); R(g, GY2C.rock[3 - i], 0, 1 + i * 4, 16, 3); } R(g, 'rgba(232,200,112,.5)', 0, 12, 16, 4); });
   // 鵰巢：崖縫裡一團枯枝，兩顆白蛋
-  defObj(O.GY2_NEST, 16, 12, 1, 1, (g) => { blob(g, 8, 7, 7, 4, 3367, ['#3a2a1a', '#5a4028', '#7a5a36', '#9a7a4a']); R(g, OUT, 5, 3, 7, 4); R(g, '#f0ece2', 6, 4, 2, 2); R(g, '#e0dccc', 9, 4, 2, 2); });
+  defObj(O.GY2_NEST, 16, 12, 1, 1, DDD.GY2_NEST);
   // 茶爐：紅泥爐、銅壺（三格：火光快閃）
-  defObj(O.GY2_KETTLE, 16, 20, 1, 3, (g, v, f) => {
-    shadow(g, 2, 17, 12); R(g, OUT, 3, 9, 10, 9); R(g, '#a84a2a', 4, 10, 8, 7); R(g, '#c85a3a', 4, 10, 8, 1); R(g, ['#f08a2e', '#f6dc6a', '#e05a2a'][f], 6, 14, 4, 2);
-    R(g, OUT, 4, 3, 8, 7); R(g, '#c8903a', 5, 4, 6, 5); R(g, '#e8b860', 5, 4, 2, 2); R(g, OUT, 11, 5, 3, 2); R(g, 'rgba(240,240,235,.5)', 7 + (f % 2), 0, 2, 3);
-  });
+  defObj(O.GY2_KETTLE, 16, 20, 1, 4, DDD.GY2_KETTLE);
   // 採集點：箭竹（細直的一叢）、日晷石（帶金紋的扁石）、野牛骨（一副牛角半埋在土裡）
   defObj(O.GN_GY2_BAMBOO, 16, 24, 2, 1, (g, v) => { shadow(g, 2, 21, 12); for (let i = 0; i < (v % 2 ? 2 : 5); i++) { const x = 3 + i * 2 + (i % 2); R(g, OUT, x - 1, 4 + i % 3, 3, 19 - i % 3); R(g, '#6a9a4a', x, 5 + i % 3, 1, 17 - i % 3); R(g, '#3e6a2a', x, 10 + i, 1, 1); } if (!(v % 2)) { R(g, '#5a8a3a', 1, 6, 4, 1); R(g, '#5a8a3a', 11, 9, 4, 1); } });
   defObj(O.GN_GY2_SUN, 16, 14, 2, 1, (g, v) => { blob(g, 8, 9, 6.5, 3.5, 3370, ['#8a7a5a', '#b4a482', '#d2c4a0', '#e8dec4']); if (v % 2) return; R(g, OUT, 4, 6, 8, 5); R(g, '#e8dcc0', 5, 7, 6, 3); R(g, gold, 6, 8, 4, 1); R(g, '#f8e080', 7, 7, 1, 1); });

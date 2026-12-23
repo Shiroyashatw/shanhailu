@@ -27,10 +27,7 @@ function buildDarkSprites() {
   defObj(O.CTABLE, 32, 22, 1, 1, CCD.CTABLE);
   OBJSPR[O.CTABLE].ox = 0;
   // 凳子：矮圓凳
-  defObj(O.STOOL, 16, 16, 4, 1, (g) => {
-    shadow(g, 3, 13, 10); R(g, OUT, 3, 6, 10, 7); R(g, wood[2], 4, 7, 8, 4); R(g, wood[3], 4, 7, 8, 1); R(g, wood[1], 4, 11, 8, 1);
-    R(g, OUT, 4, 12, 2, 3); R(g, OUT, 10, 12, 2, 3);
-  });
+  defObj(O.STOOL, 16, 16, 4, 1, DDD.STOOL);
   // 搖錢匣：千機閣造的木櫃，銅邊、三個輪窗、右邊一根拉桿；頂上兩盞小燈輪流亮
   defObj(O.SLOTM, 16, 30, 3, 2, (g, v, f) => {
     shadow(g, 1, 27, 14); const body = [['#4a2a1a', '#6a3a22', '#8a5030'], ['#2a3a3a', '#3a5050', '#507070'], ['#3a2a40', '#503a58', '#6a5076']][v];
@@ -45,11 +42,7 @@ function buildDarkSprites() {
   });
   OBJSPR[O.SLOTM].ox = 0;
   // 油燈：木架上一盞豆油燈（兩格閃）；1 是吊在樑上的
-  defObj(O.OLAMP, 16, 24, 2, 2, (g, v, f) => {
-    if (v) { R(g, OUT, 7, 0, 2, 12); R(g, iron[1], 7, 0, 1, 12); } else { shadow(g, 4, 21, 8); R(g, OUT, 6, 12, 4, 10); R(g, wood[2], 7, 12, 2, 9); R(g, OUT, 4, 20, 8, 2); }
-    const y = v ? 12 : 9; R(g, OUT, 4, y, 8, 4); R(g, brass[1], 5, y + 1, 6, 2); R(g, brass[3], 5, y + 1, 3, 1);
-    flame(g, 6, y + 1, f, 0);
-  });
+  defObj(O.OLAMP, 16, 24, 2, 4, DDD.OLAMP);
   // 坑底：踩爛的沙土；1 血跡、2 爪痕、3 拖痕
   defObj(O.PITF, 16, 16, 4, 1, (g, v) => {
     R(g, 'rgba(60,30,20,.28)', 0, 0, 16, 16);

@@ -5,15 +5,7 @@ function buildTournSprites() {
   const shadow = (g, x, y, w) => { R(g, 'rgba(20,16,30,.2)', x + 1, y, w - 2, 1); R(g, 'rgba(20,16,30,.26)', x, y + 1, w, 1); };
   const wood = ['#4a3322', '#6e4a33', '#8a6145', '#a87a54'], red = ['#5a2418', '#8f2a26', '#b8392f', '#d9584a'], paper = ['#c8b898', '#e6dcc0', '#f4ecd6'];
   // 報名榜：兩根木柱撐一塊木板，貼紅紙告示與名單；頂上一條小簷。0 鍛劍（紙上一個鐵砧）、1 比武（兩把交叉的刀）
-  defObj(O.TBOARD, 16, 26, 2, 1, (g, v) => {
-    shadow(g, 1, 24, 14);
-    for (const x of [2, 12]) { R(g, OUT, x - 1, 8, 4, 17); R(g, wood[1], x, 9, 2, 15); R(g, wood[2], x, 9, 1, 15); }
-    R(g, OUT, 0, 2, 16, 15); R(g, wood[2], 1, 3, 14, 13); R(g, wood[3], 1, 3, 14, 1); R(g, wood[0], 1, 15, 14, 1);
-    R(g, OUT, 0, 0, 16, 3); R(g, red[1], 1, 1, 14, 1); R(g, red[2], 1, 0, 14, 1);
-    R(g, red[2], 2, 5, 6, 9); R(g, red[3], 2, 5, 6, 1); R(g, '#e8c870', 4, 6, 2, 1);
-    if (v === 0) { R(g, '#2a2830', 3, 9, 4, 2); R(g, '#4a4854', 4, 11, 2, 2); } else { for (let i = 0; i < 4; i++) { R(g, '#dfe6ee', 3 + i, 8 + i, 1, 1); R(g, '#dfe6ee', 6 - i, 8 + i, 1, 1); } }
-    R(g, paper[1], 9, 5, 5, 9); R(g, paper[2], 9, 5, 5, 1); for (let y = 7; y < 14; y += 2) R(g, '#5a4a3a', 10, y, 3, 1);
-  });
+  defObj(O.TBOARD, 16, 26, 2, 1, DDD.TBOARD);
   // 彩旗：竹竿頂一面三角旗，四色輪著插，兩格會飄
   const FC = [[red[2], red[3]], ['#d9b45a', '#f0d080'], ['#3a6a8a', '#5a8aaa'], ['#4a7a4a', '#6a9a5a']];
   defObj(O.TFLAG, 16, 32, 4, 2, (g, v, f) => {

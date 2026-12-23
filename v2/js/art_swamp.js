@@ -186,27 +186,11 @@ function buildSwampSprites() {
     for (const [x, h] of v ? [[4, 7], [10, 5]] : [[3, 5], [11, 8]]) { ripple(g, x + 1, 12, 3); R(g, OUT, x - 1, 12 - h, 4, h + 1); R(g, '#4a3b2c', x, 12 - h, 2, h); R(g, '#6a5640', x, 12 - h, 1, 1); R(g, '#2c3a30', x, 10, 2, 2); }
   });
   // 草蓆：編得密密的稻草蓆，一頭捲成枕
-  defObj(O.MAT, 16, 16, 1, 1, (g) => {
-    R(g, OUT, 1, 2, 14, 13); R(g, '#b8a46a', 2, 3, 12, 11);
-    for (let y = 3; y < 14; y++) for (let x = 2; x < 14; x++) if ((x + y) % 3 === 0) R(g, '#9a8650', x, y, 1, 1);
-    R(g, '#d0bc80', 2, 3, 12, 1); R(g, OUT, 1, 3, 14, 1); R(g, '#c8b478', 2, 4, 12, 2); R(g, '#8a7644', 2, 6, 12, 1);
-  });
+  defObj(O.MAT, 16, 16, 1, 1, DDD.MAT);
   // 火盆：三腳鐵盆，盆裡的炭與一點火
-  defObj(O.FIREPAN, 16, 20, 1, 2, (g, v, f) => {
-    shadow(g, 2, 18, 12); R(g, '#2a2830', 3, 14, 1, 5); R(g, '#2a2830', 12, 14, 1, 5); R(g, '#2a2830', 8, 15, 1, 4);
-    R(g, OUT, 1, 9, 14, 6); R(g, '#4a4854', 2, 10, 12, 4); R(g, '#6a6878', 2, 10, 12, 1); R(g, '#33313c', 3, 13, 10, 1);
-    R(g, '#3a1c14', 3, 9, 10, 2); for (const x of [4, 7, 10]) R(g, f ? '#e8672e' : '#c84a22', x, 9, 2, 1);
-    flame(g, 5, 9, f, false); flame(g, 8, 9, 1 - f, false);
-  });
+  defObj(O.FIREPAN, 16, 20, 1, 4, DDD.FIREPAN);
   // 晾網：兩根竹竿一根橫桿，網垂下來，掛著幾個浮子
-  defObj(O.NETRACK, 16, 28, 1, 1, (g) => {
-    shadow(g, 1, 26, 14);
-    for (const x of [1, 13]) { R(g, OUT, x, 2, 3, 25); R(g, '#8a8a5a', x + 1, 3, 1, 23); R(g, '#a8a870', x + 1, 3, 1, 1); }
-    R(g, OUT, 1, 3, 15, 3); R(g, '#8a8a5a', 2, 4, 13, 1);
-    for (let y = 6; y < 21; y++) for (let x = 4; x < 13; x++) { const sag = Math.round(Math.sin((x - 4) / 8 * Math.PI) * 2); if (y > 18 + sag) continue; if ((x + y) % 3 === 0 || (x - y + 30) % 3 === 0) R(g, '#9a9478', x, y, 1, 1); }
-    for (const [x, y] of [[6, 14], [10, 17], [8, 9]]) { R(g, OUT, x - 1, y - 1, 3, 3); R(g, '#d8a040', x, y, 1, 1); }
-    R(g, '#4f6a3a', 5, 18, 2, 3); R(g, '#4f6a3a', 11, 16, 1, 4);   // 水草
-  });
+  defObj(O.NETRACK, 16, 28, 1, 1, DDD.NETRACK);
   // 半埋的肋骨：一排弧形的白骨從土丘裡拱出來（寬兩格）
   defObj(O.RIBS, 32, 26, 1, 1, CCD.RIBS);
   // 大獸頭骨：半埋，一隻長角，眼窩積黑水

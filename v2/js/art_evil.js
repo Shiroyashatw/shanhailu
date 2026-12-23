@@ -103,10 +103,7 @@ function buildEvilSprites() {
     if (!v) for (let i = 0; i < 2; i++) R(g, 'rgba(230,226,210,.7)', 6 + i * 3, 6 - ((f + i) % 3), 2, 2);   // 冒煙
   });
   // 草蓆：攤平的一張，捲起一角
-  defObj(O.QQ_MAT, 16, 12, 1, 1, (g) => {
-    R(g, '#6a5a30', 1, 2, 14, 9); R(g, '#b8a060', 2, 3, 12, 7); for (let y = 4; y < 10; y += 2) R(g, '#9a8448', 2, y, 12, 1);
-    R(g, OUT, 11, 1, 4, 3); R(g, '#c8b070', 12, 2, 2, 1);
-  });
+  defObj(O.QQ_MAT, 16, 12, 1, 1, DDD.QQ_MAT);
   // 埋伏的草窩：一片壓倒的長草
   defObj(O.QQ_AMB, 16, 16, 1, 1, (g) => {
     for (let i = 0; i < 14; i++) { const x = 1 + ((h2(i, 2, 394) * 14) | 0), hh = 4 + ((h2(i, 3, 394) * 6) | 0); R(g, aut ? '#a89040' : '#5a7a3a', x, 15 - hh, 1, hh); R(g, aut ? '#c8b060' : '#7a9a4a', x, 15 - hh, 1, 1); }

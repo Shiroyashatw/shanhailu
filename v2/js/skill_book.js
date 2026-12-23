@@ -54,15 +54,7 @@ ODEF[O.WC_SHUTAN] = { n: '書攤', b: true, s: false, l: 0, t: '一張長桌，�
 { const br0 = buildRoadSprites; buildRoadSprites = function () {
   br0();
   const wood = ['#3a2618', '#5a3c26', '#7a5434', '#9a7048'];
-  defObj(O.WC_SHUTAN, 16, 26, 1, 1, (g) => {
-    R(g, 'rgba(20,16,30,.2)', 1, 24, 14, 1); R(g, 'rgba(20,16,30,.26)', 0, 25, 16, 1);
-    R(g, OUT, 0, 13, 16, 11); R(g, wood[2], 1, 14, 14, 4); R(g, wood[3], 1, 14, 14, 1); for (const x of [1, 13]) R(g, wood[1], x, 18, 2, 6);
-    for (const x of [0, 14]) { R(g, OUT, x, 0, 2, 14); R(g, wood[1], x, 1, 1, 12); }
-    R(g, OUT, 0, 0, 16, 4); for (let x = 1; x < 15; x += 2) R(g, x % 4 === 1 ? '#e8e0d0' : '#2f4a6a', x, 1, 2, 2);   // 藍白相間的布篷
-    // 桌上：一疊藍皮、一疊紅皮的書，一卷攤開的方子
-    for (const [x, c] of [[2, '#2f4a6a'], [6, '#8f3a2a']]) { R(g, OUT, x, 7, 4, 7); for (let y = 8; y < 13; y += 2) { R(g, c, x + 1, y, 2, 1); R(g, '#efe6cf', x + 1, y + 1, 2, 1); } }
-    R(g, OUT, 10, 10, 5, 4); R(g, '#efe6cf', 11, 11, 3, 2); R(g, '#5a5040', 11, 11, 3, 1);
-  });
+  defObj(O.WC_SHUTAN, 16, 26, 1, 1, DDD.WC_SHUTAN);
   if (SEASON === 3 && typeof snowCap === 'function') for (const fs of OBJSPR[O.WC_SHUTAN].v) for (const c of fs) snowCap(c, O.WC_SHUTAN);
 }; }
 

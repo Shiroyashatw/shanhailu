@@ -130,10 +130,7 @@ function buildBs3Sprites() {
     for (const [dx, dy] of [[-5, 1], [5, 2], [-2, 4]]) for (let i = 0; i < 8; i++) R(g, i % 2 ? IR2 : IR, 8 + Math.round(dx * i / 8), 8 + i * 2 + dy, 2, 2);
   });
   // 食槽：寬兩格，石槽裡黑血與骨頭
-  defObj(O.BS3_TROUGH, 32, 16, 1, 1, (g) => {
-    sh(g, 1, 14, 30); R(g, OUT, 1, 4, 30, 10); R(g, '#7a6a5a', 2, 5, 28, 8); R(g, '#9a8a7a', 2, 5, 28, 1); R(g, '#2a0e0a', 4, 7, 24, 4); R(g, '#5a1e14', 5, 8, 22, 2);
-    R(g, BN, 9, 7, 6, 2); R(g, BN, 8, 6, 2, 2); R(g, BN2, 19, 8, 5, 2);
-  });
+  defObj(O.BS3_TROUGH, 32, 16, 1, 1, DDD.BS3_TROUGH);
   OBJSPR[O.BS3_TROUGH].ox = 0;
   // 合獸台：寬兩格；血紅的石台，四角鐵環拴著鍊子，台上縫獸的針線與兩盆獸血，兩格火光
   defObj(O.BS3_ALTAR, 32, 26, 1, 2, (g, v, f) => {
@@ -145,22 +142,11 @@ function buildBs3Sprites() {
   });
   OBJSPR[O.BS3_ALTAR].ox = 0;
   // 骨堆：0 牛骨與頭骨，1 一堆長骨
-  defObj(O.BS3_BONES, 16, 18, 2, 1, (g, v) => {
-    sh(g, 1, 16, 14); R(g, OUT, 2, 8, 12, 8); R(g, BN2, 3, 9, 10, 6);
-    for (let i = 0; i < 5; i++) { const x = 2 + (h2(i, v, 2830) * 10 | 0), y = 6 + (h2(v, i, 2831) * 7 | 0); R(g, OUT, x, y, 6, 3); R(g, BN, x + 1, y + 1, 4, 1); }
-    if (!v) { R(g, OUT, 4, 2, 8, 7); R(g, BN, 5, 3, 6, 5); R(g, '#1a1210', 6, 4, 1, 2); R(g, '#1a1210', 9, 4, 1, 2); R(g, BN, 2, 1, 3, 2); R(g, BN, 11, 1, 3, 2); }
-  });
+  defObj(O.BS3_BONES, 16, 18, 2, 1, DDD.BS3_BONES);
   // 火盆：鐵盆上燒著獸脂，兩格火
-  defObj(O.BS3_TORCH, 16, 24, 1, 2, (g, v, f) => {
-    sh(g, 2, 22, 12); R(g, OUT, 7, 12, 3, 10); R(g, IR, 8, 13, 1, 9); R(g, OUT, 4, 19, 9, 3); R(g, IR, 5, 20, 7, 1);
-    R(g, OUT, 2, 8, 13, 5); R(g, IR, 3, 9, 11, 3); R(g, RU, 3, 9, 11, 1); flame(g, 5, 9 - f, f, 1); flame(g, 9, 9, 1 - f, 0);
-  });
+  defObj(O.BS3_TORCH, 16, 24, 1, 4, DDD.BS3_TORCH);
   // 皮架：木框繃著兩張皮，一張兩種毛色
-  defObj(O.BS3_RACK, 16, 30, 1, 1, (g) => {
-    sh(g, 0, 28, 16); R(g, OUT, 0, 2, 2, 27); R(g, OUT, 14, 2, 2, 27); R(g, WD, 1, 3, 1, 25); R(g, WD, 14, 3, 1, 25); R(g, OUT, 0, 2, 16, 2);
-    R(g, OUT, 2, 5, 12, 10); R(g, HD, 3, 6, 10, 8); R(g, HD2, 3, 6, 5, 8); R(g, '#3a2a1e', 5, 8, 1, 4);
-    R(g, OUT, 3, 16, 10, 10); R(g, '#5a5a62', 4, 17, 4, 8); R(g, '#c8a040', 8, 17, 4, 8); for (let y = 18; y < 25; y += 2) R(g, '#3a2a1e', 9, y, 2, 1); R(g, BN, 8, 17, 1, 8);
-  });
+  defObj(O.BS3_RACK, 16, 30, 1, 1, DDD.BS3_RACK);
   // 藥案：寬兩格；案上一缽獸血、一堆暗紅藥丸、研杵
   defObj(O.BS3_BENCH, 32, 22, 1, 1, (g) => {
     sh(g, 1, 20, 30); R(g, OUT, 1, 8, 30, 8); R(g, WD, 2, 9, 28, 6); R(g, '#6a4a30', 2, 9, 28, 1); R(g, WD, 3, 15, 2, 6); R(g, WD, 27, 15, 2, 6);

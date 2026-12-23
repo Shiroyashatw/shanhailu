@@ -179,33 +179,16 @@ function buildDanhuSprites() {
   });
   OBJSPR[O.DH_KANG].ox = 0;
   // 火塘：一圈黑石，中間燒著松柴
-  defObj(O.DH_HEARTH, 16, 18, 1, 3, (g, v, f) => {
-    sh(g, 1, 15, 14);
-    for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2, x = Math.round(8 + Math.cos(a) * 5.5), y = Math.round(13 + Math.sin(a) * 3); R(g, OUT, x - 1, y - 1, 3, 3); R(g, '#4a4a52', x, y, 1, 1); R(g, '#6a6a74', x, y - 1, 1, 1); }
-    R(g, '#2a1a12', 5, 12, 7, 3); R(g, '#6a4a2a', 4, 13, 8, 1); R(g, '#5a3a20', 6, 11, 5, 1);
-    flame(g, 6, 12, f % 2, 1); if (f === 2) R(g, '#fff1b0', 8, 4, 1, 1);
-  });
+  defObj(O.DH_HEARTH, 16, 18, 1, 4, DDD.DH_HEARTH);
   // 石堆路標：一塊疊一塊，頂上綁一條紅布
-  defObj(O.DH_CAIRN, 16, 22, 1, 2, (g, v, f) => {
-    sh(g, 2, 20, 12);
-    for (const [cx, cy, rx, ry] of [[8, 18, 5.5, 3], [7.5, 13, 4.5, 2.6], [8.5, 8.5, 3.5, 2.2], [8, 4.5, 2.4, 1.8]]) blob(g, cx, cy, rx, ry, 983 + cy, [OUT, '#4a4a52', '#626270', '#7e7e8c']);
-    R(g, '#f2f6f9', 5, 6, 6, 1); R(g, '#f2f6f9', 4, 11, 4, 1); R(g, '#f2f6f9', 4, 16, 5, 1);
-    R(g, '#b8322a', 9, 3, 2, 2); R(g, '#d8433b', 11, 3 + f, 3, 1); R(g, '#b8322a', 12, 4 + f, 2, 1);
-  });
+  defObj(O.DH_CAIRN, 16, 22, 1, 2, DDD.DH_CAIRN);
   // 埋了一半的車：兩格寬，車板斜著露出雪面，一個輪子
   defObj(O.DH_CART, 32, 20, 1, 1, CCD.DH_CART);
   OBJSPR[O.DH_CART].ox = 0;
   // 醃缸：0 敞口，鹽水結著薄冰；1 蓋著木蓋、壓著石頭
-  defObj(O.DH_VAT, 16, 20, 2, 1, (g, v) => {
-    sh(g, 1, 18, 14); R(g, OUT, 2, 5, 12, 14); R(g, '#6a5a4c', 3, 6, 10, 12); R(g, '#8a7a6a', 3, 6, 2, 12); R(g, '#4a3e34', 11, 6, 2, 12);
-    R(g, '#5a4c40', 3, 10, 10, 1); R(g, '#5a4c40', 3, 15, 10, 1);
-    if (v) { R(g, OUT, 1, 3, 14, 4); R(g, '#8e6c4a', 2, 4, 12, 2); blob(g, 8, 3, 3, 2, 990, [OUT, '#4a4a52', '#626270', '#7e7e8c']); }
-    else { R(g, OUT, 1, 4, 14, 3); R(g, '#9fc4d2', 2, 5, 12, 1); R(g, '#d8ecf2', 4, 5, 5, 1); }
-  });
+  defObj(O.DH_VAT, 16, 20, 2, 1, DDD.DH_VAT);
   // 鹽水池：木框的一格水池
-  defObj(O.DH_BRINE, 16, 16, 1, 2, (g, v, f) => {
-    R(g, OUT, 0, 2, 16, 14); R(g, '#6a5440', 1, 3, 14, 12); R(g, '#7fa0aa', 3, 5, 10, 8); R(g, '#a8c4cc', 4 + f, 6, 4, 1); R(g, '#e8f0f2', 3, 5, 10, 1);
-  });
+  defObj(O.DH_BRINE, 16, 16, 1, 2, DDD.DH_BRINE);
   // 難民棚：獸皮繃在棍上的牆、冰磚牆
   defObj(O.DH_HIDEW, 16, 22, 2, 1, (g, v) => {
     sh(g, 0, 20, 16); for (const x of [0, 14]) { R(g, OUT, x, 2, 2, 19); R(g, '#5a4a38', x, 3, 1, 17); }

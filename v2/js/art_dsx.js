@@ -143,14 +143,7 @@ function buildDsxSprites() {
     dsxGodHead(g, v, 4, 2, false);
   });
   // 供台：青銅鼎與兩只豆；1＝擺了供品，2＝供錯了、翻倒
-  defObj(O.DSX_OFFER, 16, 20, 3, 1, (g, v) => {
-    shadow(g, 0, 18, 16);
-    R(g, OUT, 0, 9, 16, 9); R(g, STONE[1], 1, 10, 14, 7); R(g, STONE[2], 1, 10, 14, 1); R(g, STONE[0], 1, 16, 14, 1);
-    if (v === 2) { R(g, OUT, 2, 6, 6, 4); R(g, BRONZE[1], 3, 7, 4, 2); R(g, OUT, 10, 7, 5, 3); R(g, BRONZE[0], 11, 8, 3, 1); R(g, '#a88a5a', 6, 9, 5, 1); return; }
-    R(g, OUT, 4, 2, 8, 8); R(g, BRONZE[1], 5, 3, 6, 6); R(g, BRONZE[2], 5, 3, 2, 5); R(g, OUT, 3, 2, 2, 2); R(g, OUT, 11, 2, 2, 2);   // 鼎
-    R(g, OUT, 1, 6, 3, 4); R(g, BRONZE[0], 2, 7, 1, 2); R(g, OUT, 12, 6, 3, 4); R(g, BRONZE[0], 13, 7, 1, 2);
-    if (v === 1) { R(g, '#c84a3a', 6, 1, 2, 2); R(g, '#e0a040', 8, 1, 2, 2); R(g, '#e8e0c8', 6, 0, 4, 1); R(g, 'rgba(230,230,240,.6)', 7, 0, 1, 1); }
-  });
+  defObj(O.DSX_OFFER, 16, 20, 3, 1, DDD.DSX_OFFER);
   // 壁畫：一面褪色的畫，畫著那位神管的事（頭的顏色照神）
   defObj(O.DSX_MURAL, 16, 26, 12, 1, (g, v) => {
     R(g, OUT, 0, 0, 16, 25); R(g, '#6a5a4a', 1, 1, 14, 23); R(g, '#8a7a62', 2, 2, 12, 21);
@@ -204,22 +197,14 @@ function buildDsxSprites() {
     R(g, OUT, 10, 7, 4, 3); R(g, '#e8d8b8', 11, 8, 2, 1);
   });
   // 內龕：廟裡上鎖的小龕。0 鎖著（銅鎖）、1 開了有東西、2 開了空的
-  defObj(O.DSX_NICHE, 16, 24, 3, 1, (g, v) => {
-    shadow(g, 1, 22, 14); R(g, OUT, 1, 2, 14, 21); R(g, '#7a2a22', 2, 3, 12, 19); R(g, '#9a3a2e', 2, 3, 12, 2); R(g, OUT, 1, 0, 14, 3); R(g, '#5a4a3a', 2, 1, 12, 1);
-    if (v === 0) { R(g, OUT, 7, 5, 2, 15); R(g, '#c8a040', 6, 10, 4, 4); R(g, OUT, 7, 12, 2, 1); return; }
-    R(g, '#2a1a14', 4, 6, 8, 13); if (v === 1) { R(g, OUT, 6, 11, 4, 6); R(g, '#e8c050', 7, 12, 2, 4); R(g, '#c83a2a', 7, 14, 2, 1); }
-  });
+  defObj(O.DSX_NICHE, 16, 24, 3, 1, DDD.DSX_NICHE);
   // 長明燈（萬神大會）：竹架上三盞紙燈
   defObj(O.DSX_LAMP, 16, 28, 2, 2, (g, v, f) => {
     shadow(g, 2, 26, 12); R(g, OUT, 2, 6, 2, 21); R(g, OUT, 12, 6, 2, 21); R(g, WOOD[2], 2, 7, 1, 19); R(g, WOOD[2], 12, 7, 1, 19); R(g, OUT, 1, 5, 14, 2);
     for (const [x, y] of v ? [[3, 9], [8, 13]] : [[2, 9], [7, 12], [11, 9]]) { R(g, OUT, x, y, 4, 6); R(g, '#f0e0b0', x + 1, y + 1, 2, 4); R(g, f ? '#f8c060' : '#f0b050', x + 1, y + 2, 2, 2); }
   });
   // 點燈的燈架：一層層木架點滿小油燈，前面一隻功德箱
-  defObj(O.DSX_LAMPRACK, 16, 26, 1, 2, (g, v, f) => {
-    shadow(g, 0, 24, 16); R(g, OUT, 0, 4, 16, 20); R(g, WOOD[1], 1, 5, 14, 18);
-    for (const y of [7, 12, 17]) { R(g, WOOD[3], 1, y + 3, 14, 1); for (let x = 2; x < 14; x += 3) { R(g, '#d8c8a0', x, y + 1, 2, 2); R(g, (x + y + f) % 2 ? '#ffd27a' : '#ff9a3a', x, y, 2, 1); } }
-    R(g, OUT, 4, 20, 8, 5); R(g, '#8a3a2a', 5, 21, 6, 3); R(g, OUT, 6, 21, 4, 1);
-  });
+  defObj(O.DSX_LAMPRACK, 16, 26, 1, 4, DDD.DSX_LAMPRACK);
   // 攤開的書（曬經）：地上鋪蓆，蓆上幾本攤開的線裝書
   defObj(O.DSX_BOOKS, 16, 16, 4, 1, (g, v) => {
     R(g, '#b8a070', 0, 2, 16, 13); R(g, '#a08858', 0, 2, 16, 1); for (let y = 4; y < 15; y += 3) R(g, '#a89060', 0, y, 16, 1);
@@ -231,16 +216,9 @@ function buildDsxSprites() {
     for (let i = 0; i < 4; i++) { R(g, OUT, 2 + i * 3, 4 + (i % 2) * 2, 4, 9 - (i % 2) * 2); R(g, ['#3a5a8a', '#8a3a2a', '#3a6a4a', '#6a5a3a'][i], 3 + i * 3, 5 + (i % 2) * 2, 2, 7 - (i % 2) * 2); }
   });
   // 鬥茶桌：一張小方桌、炭爐、茶盞
-  defObj(O.DSX_TEATABLE, 16, 20, 1, 2, (g, v, f) => {
-    shadow(g, 0, 18, 16); R(g, OUT, 0, 8, 16, 7); R(g, WOOD[2], 1, 9, 14, 5); R(g, WOOD[3], 1, 9, 14, 1); R(g, OUT, 1, 14, 2, 5); R(g, OUT, 13, 14, 2, 5);
-    R(g, OUT, 2, 4, 5, 5); R(g, '#3a3a3a', 3, 5, 3, 3); R(g, f ? '#ff9a3a' : '#e8672e', 3, 7, 3, 1);   // 炭爐
-    R(g, OUT, 9, 5, 4, 4); R(g, '#e8e8e0', 10, 6, 2, 2); R(g, '#8ab07a', 10, 6, 2, 1); R(g, 'rgba(230,230,240,.5)', 10 + f, 3, 1, 2);
-  });
+  defObj(O.DSX_TEATABLE, 16, 20, 1, 2, DDD.DSX_TEATABLE);
   // 沙包：一袋袋疊起來的麻袋
-  defObj(O.DSX_SANDBAG, 16, 16, 2, 1, (g, v) => {
-    shadow(g, 0, 14, 16);
-    for (const [x, y] of v ? [[0, 8], [8, 8], [4, 3]] : [[0, 8], [8, 8], [4, 3], [0, 3], [8, 3]].slice(0, 4)) { R(g, OUT, x, y, 8, 6); R(g, '#b8a478', x + 1, y + 1, 6, 4); R(g, '#d0bc90', x + 1, y + 1, 6, 1); R(g, '#7a6a4a', x + 3, y + 1, 1, 1); }
-  });
+  defObj(O.DSX_SANDBAG, 16, 16, 2, 1, DDD.DSX_SANDBAG);
   // 泡水的稻：一叢稻浸在黃水裡，穗是黃的
   defObj(O.DSX_RICE, 16, 18, 2, 2, (g, v, f) => {
     R(g, 'rgba(150,130,80,.7)', 0, 12, 16, 5); R(g, 'rgba(200,190,140,.6)', 1 + f * 2, 13, 4, 1);

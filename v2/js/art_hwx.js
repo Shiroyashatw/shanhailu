@@ -66,11 +66,7 @@ function buildHwxSprites() {
   });
   OBJSPR[O.HWX_TOWER].ox = 0;
   // 銅榜：一塊銅牌，刻著名字與步數
-  defObj(O.HWX_BOARD, 16, 26, 1, 1, (g) => {
-    sh(g, 2, 24, 12); R(g, OUT, 3, 14, 2, 11); R(g, OUT, 11, 14, 2, 11); R(g, HWX_CU[1], 4, 15, 1, 9); R(g, HWX_CU[1], 12, 15, 1, 9);
-    R(g, OUT, 1, 2, 14, 13); R(g, HWX_CU[2], 2, 3, 12, 11); R(g, HWX_CU[3], 2, 3, 12, 1);
-    for (let i = 0; i < 4; i++) { R(g, HWX_CU[0], 3, 5 + i * 2, 6, 1); R(g, HWX_CU[0], 10, 5 + i * 2, 3, 1); }
-  });
+  defObj(O.HWX_BOARD, 16, 26, 1, 1, DDD.HWX_BOARD);
   // 塔門（裡面）：兩扇銅門
   defObj(O.HWX_TEXIT, 16, 24, 1, 1, (g) => { R(g, OUT, 1, 2, 14, 22); R(g, HWX_CU[1], 2, 3, 12, 21); R(g, HWX_CU[2], 2, 3, 5, 21); R(g, HWX_CU[2], 9, 3, 5, 21); R(g, OUT, 7, 3, 2, 21); R(g, HWX_CU[4], 6, 12, 1, 2); R(g, HWX_CU[4], 9, 12, 1, 2); });
   // 銅梯：上（亮）、下（暗的洞口）
@@ -117,7 +113,7 @@ function buildHwxSprites() {
     for (const x of [6, 24, 38, 56]) { R(g, OUT, x - 1, 42, 4, 5); R(g, '#1a120a', x, 43, 2, 3); }
   });
   OBJSPR[O.HWX_LOCK].ox = 0;
-  defObj(O.HWX_LAMP, 16, 26, 1, 2, (g, v, f) => { sh(g, 4, 24, 8); R(g, OUT, 7, 10, 2, 15); R(g, HWX_CU[1], 7, 11, 1, 13); gear(g, 8, 24, 2, f, HWX_CU, 6); R(g, OUT, 4, 2, 8, 9); R(g, f ? '#fff4c0' : '#f6dc7a', 5, 3, 6, 7); R(g, HWX_CU[2], 4, 2, 8, 1); });
+  defObj(O.HWX_LAMP, 16, 26, 1, 4, DDD.HWX_LAMP);
   defObj(O.HWX_IDLE, 16, 24, 1, 1, (g) => { sh(g, 2, 22, 12); PX(g, ['....oooo....', '...owwwwo...', '...oeeewo...', '....oooo....', '..oooooooo..', '.owwwggwwwo.', '.owowgggwowo', '.oo.owwwo.oo', '....oooo....', '...owo.owo..', '...owo.owo..', '..oooo.oooo.'], { o: OUT, w: '#8a6a44', e: '#3a3a3a', g: '#5a5a5a' }, 2, 6); });
   defObj(O.HWX_PLAQUE, 16, 24, 1, 1, (g) => { sh(g, 2, 22, 12); R(g, OUT, 7, 14, 2, 9); R(g, OUT, 1, 3, 14, 12); R(g, '#e8dcc0', 2, 4, 12, 10); for (let i = 0; i < 4; i++) R(g, '#8a7a5a', 3, 6 + i * 2, 4 + (i * 3) % 7, 1); R(g, HWX_CU[2], 2, 4, 12, 1); });
   // 廢料井：白石井欄，蓋板掀開一半，繩子垂下去
@@ -133,10 +129,7 @@ function buildHwxSprites() {
   });
   defObj(O.HWX_WUP, 16, 16, 1, 1, (g) => { R(g, 'rgba(255,255,240,.25)', 2, 0, 12, 16); for (let y = 1; y < 16; y += 3) { R(g, OUT, 3, y, 10, 2); R(g, '#c8b898', 4, y, 8, 1); } R(g, '#8a7a5a', 3, 0, 1, 16); R(g, '#8a7a5a', 12, 0, 1, 16); });
   defObj(O.HWX_WDN, 16, 16, 1, 1, (g) => { R(g, OUT, 1, 1, 14, 14); R(g, '#08080a', 2, 2, 12, 12); R(g, HWX_WH[1], 1, 1, 14, 1); R(g, '#c8b898', 8, 2, 1, 8); });
-  defObj(O.HWX_PILE, 16, 20, 2, 1, (g, v) => {
-    sh(g, 0, 18, 16); const h = v ? 9 : 12; R(g, OUT, 1, 18 - h, 14, h); R(g, HWX_WH[2], 2, 19 - h, 12, h - 2); R(g, HWX_WH[3], 2, 19 - h, 6, 2);
-    R(g, HWX_WH[1], 5, 12, 1, 5); R(g, HWX_WH[1], 10, 11, 1, 6); R(g, '#3a3c3a', 11, 16, 3, 1); R(g, '#8e96a0', v ? 12 : 3, 15, 2, 2);
-  });
+  defObj(O.HWX_PILE, 16, 20, 2, 1, DDD.HWX_PILE);
   // 彩旗：竹竿頂一串三角小旗（v 三種顏色），四格擺
   const BC = [['#d84a3a', '#f6dc7a', '#4a9a8a'], ['#3a5a9a', '#f0f0ea', '#d84a3a'], ['#e0a868', '#7cc4b0', '#c8402e']];
   defObj(O.HWX_BUNT, 16, 34, 3, 4, (g, v, f) => {
@@ -150,16 +143,7 @@ function buildHwxSprites() {
     R(g, '#c3c7d4', 6 + (f % 2) * 2, 12, 2, 1);
   });
   // 百工展的攤（v：0 會走的木鳥、1 算命的銅人、2 澆水的機括、3 會唱的風箱、4 自己剝殼的蚌機）
-  defObj(O.HWX_EXPO, 16, 28, 5, 2, (g, v, f) => {
-    sh(g, 0, 26, 16); R(g, OUT, 0, 14, 16, 12); R(g, '#8a6a44', 1, 15, 14, 10); R(g, '#a88a62', 1, 15, 14, 2);
-    R(g, OUT, 0, 0, 16, 2); for (let i = 0; i < 4; i++) R(g, i % 2 ? '#e8dcc0' : ['#d84a3a', '#4a9a8a', '#3a5a9a', '#e0a868', '#7a6ab0'][v], i * 4, 1, 4, 5);
-    R(g, '#8a6a44', 0, 6, 1, 9); R(g, '#8a6a44', 15, 6, 1, 9);
-    if (v === 0) { R(g, OUT, 4 + f, 8, 7, 6); R(g, HWX_CU[2], 5 + f, 9, 5, 4); R(g, '#e8dcc0', 3 + f, 9 - f, 3, 1); R(g, OUT, 10 + f, 9, 2, 2); }
-    if (v === 1) { R(g, OUT, 5, 4, 6, 11); R(g, HWX_CU[2], 6, 5, 4, 9); R(g, '#fff4c0', 7, 7, 1, 1); R(g, '#fff4c0', 9, 7, 1, 1); R(g, OUT, 7, 10 + f, 2, 1); }
-    if (v === 2) { R(g, OUT, 3, 8, 6, 6); R(g, HWX_PAT[1], 4, 9, 4, 4); R(g, OUT, 9, 9, 5, 2); R(g, '#7ad0e0', 13, 11 + f, 1, 2); R(g, '#3e7a3a', 12, 13, 3, 1); }
-    if (v === 3) { R(g, OUT, 3, 7, 10, 7); R(g, '#7a4a2a', 4, 8 + f, 8, 5 - f); R(g, '#e8dcc0', 12, 5 - f, 2, 1); R(g, '#e8dcc0', 13, 3, 1, 1); }
-    if (v === 4) { R(g, OUT, 4, 8, 8, 6); R(g, '#3a3a44', 5, 9, 6, 4); R(g, '#e8e0d0', 6 + f, 10, 3, 2); R(g, HWX_CU[3], 3, 8, 1, 6); }
-  });
+  defObj(O.HWX_EXPO, 16, 28, 5, 2, DDD.HWX_EXPO);
   // 競速的起點台：紅白的台子，上頭一面方旗
   defObj(O.HWX_RACE, 16, 32, 1, 2, (g, v, f) => { sh(g, 0, 30, 16); R(g, OUT, 0, 20, 16, 10); for (let i = 0; i < 4; i++) R(g, i % 2 ? '#e8e8e0' : '#d84a3a', 1 + i * 4 - (i === 0 ? 0 : 0), 21, 4, 8); R(g, OUT, 7, 2, 2, 19); R(g, OUT, 9, 2 + f, 7, 6); for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++) R(g, (i + j) % 2 ? '#1a1a1a' : '#f0f0ea', 10 + i * 2, 3 + f + j * 2, 2, 2); });
   // 水燈：浮在水上的紙燈（v 兩種），火一閃一閃
@@ -167,7 +151,7 @@ function buildHwxSprites() {
     R(g, 'rgba(255,190,100,.25)', 2, 11, 12, 3); R(g, OUT, 4, 5, 8, 8); R(g, ['#f0e0c0', '#f0c8a8', '#e8e0f0'][v], 5, 6, 6, 6); R(g, ['#d84a3a', '#e0a868', '#7cc4b0'][v], 5, 6, 6, 1);
     R(g, f ? '#fff4c0' : '#ffc870', 7, 8, 2, 3); R(g, 'rgba(255,220,140,.5)', 6, 13, 4, 1);
   });
-  defObj(O.HWX_LDESK, 16, 22, 1, 1, (g) => { sh(g, 0, 20, 16); R(g, OUT, 0, 8, 16, 7); R(g, '#a88a5a', 1, 9, 14, 5); R(g, OUT, 1, 14, 2, 7); R(g, OUT, 13, 14, 2, 7); R(g, OUT, 3, 4, 5, 5); R(g, '#f0e0c0', 4, 5, 3, 3); R(g, OUT, 9, 5, 5, 4); R(g, '#f0c8a8', 10, 6, 3, 2); R(g, '#2a2420', 9, 10, 4, 1); });
+  defObj(O.HWX_LDESK, 16, 22, 1, 1, DDD.HWX_LDESK);
   defObj(O.HWX_DRIFT, 16, 16, 1, 2, (g, v, f) => { R(g, 'rgba(255,190,100,.3)', 1, 11 + f, 14, 3); R(g, OUT, 3, 5 + f, 9, 7); R(g, '#e8d8b8', 4, 6 + f, 7, 5); R(g, '#c8402e', 4, 6 + f, 7, 1); R(g, '#ffe0a0', 6, 8 + f, 3, 2); R(g, '#f6f0e0', 11, 7 + f, 3, 2); });
   // 面具架：一排一模一樣的白面具
   defObj(O.HWX_MASKST, 16, 28, 1, 1, (g) => {

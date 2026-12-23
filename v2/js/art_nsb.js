@@ -118,14 +118,11 @@ function buildNsbSprites() {
   // 藤壺團
   defObj(O.NSB_BARN, 16, 16, 2, 1, (g, v) => { for (let i = 0; i < 7; i++) { const x = 1 + (h2(i, v, 6250) * 12 | 0), y = 3 + (h2(i, v, 6251) * 10 | 0); R(g, OUT, x, y, 4, 4); R(g, '#a8b0a4', x + 1, y + 1, 2, 2); R(g, '#3a4a40', x + 1, y + 1, 1, 1); } });
   // 沉貨：泡爛的木箱，掛著海草
-  defObj(O.NSB_CARGO, 16, 18, 2, 1, (g, v) => { sh(g, 1, 15, 14); R(g, OUT, 1, 4, 14, 12); R(g, '#5a4430', 2, 5, 12, 10); R(g, '#3a2a1c', 2, 9, 12, 1); R(g, '#3a2a1c', 7, 5, 1, 10); R(g, '#3a6a4a', 3 + v * 6, 5, 2, 8); R(g, '#4a7a5a', 4 + v * 6, 5, 1, 5); });
+  defObj(O.NSB_CARGO, 16, 18, 2, 1, DDD.NSB_CARGO);
   // 破口的光：斜斜一道光柱落在地上
   defObj(O.NSB_SHAFT, 16, 32, 1, 2, (g, v, f) => { for (let y = 0; y < 30; y++) R(g, `rgba(220,240,255,${(.08 + y / 300).toFixed(3)})`, 2 + (y >> 2), y, 6, 1); R(g, 'rgba(240,250,255,.3)', 8, 28, 8, 3); R(g, '#f4faff', 4 + f * 3, 10 + f * 6, 1, 1); });
   // 火藥桶（紅圈標記）
-  defObj(O.NSB_KEG, 16, 20, 1, 1, (g) => {
-    sh(g, 2, 17, 12); R(g, OUT, 2, 3, 12, 15); R(g, '#6a4630', 3, 4, 10, 13); R(g, '#8a6040', 3, 4, 3, 13); for (const y of [5, 15]) R(g, '#3a3a44', 3, y, 10, 1);
-    R(g, '#e0503a', 4, 7, 8, 7); R(g, '#6a4630', 6, 9, 4, 3); R(g, '#e0503a', 7, 10, 2, 1); R(g, '#c8a870', 8, 0, 1, 4);
-  });
+  defObj(O.NSB_KEG, 16, 20, 1, 1, DDD.NSB_KEG);
   // 絆線：兩根小釘之間一條細麻繩
   defObj(O.NSB_WIRE, 16, 16, 1, 2, (g, v, f) => { R(g, '#3a2a1c', 0, 8, 2, 3); R(g, '#3a2a1c', 14, 8, 2, 3); R(g, '#d8c090', 1, 9, 14, 1); R(g, f ? '#ff8a5a' : '#e0503a', 7, 9, 2, 1); });
   // 畫了記號的牆：赤土牆上白粉筆一個圈、三道槓；v 1 推開了（一道暗門洞）
@@ -139,7 +136,7 @@ function buildNsbSprites() {
   // 點著的引線：嘶嘶冒火星
   defObj(O.NSB_FUSE, 16, 16, 1, 2, (g, v, f) => { R(g, '#3a2a1c', 2, 11, 12, 1); R(g, '#ff8a2a', 3 + f * 2, 9, 2, 2); R(g, '#fff1b0', 4 + f * 2, 8 - f, 1, 1); R(g, '#ffd070', 2 + f * 3, 7 + f, 1, 1); });
   // 私銅一摞
-  defObj(O.NSB_COPPER, 16, 18, 1, 1, (g) => { sh(g, 1, 15, 14); for (let r = 0; r < 3; r++) for (let i = 0; i < 3 - (r > 1); i++) { const x = 2 + i * 4 + r * 2, y = 11 - r * 3; R(g, OUT, x, y, 5, 4); R(g, '#d8804a', x + 1, y + 1, 3, 2); R(g, '#ffd0a0', x + 1, y + 1, 1, 1); } R(g, '#c8a870', 2, 13, 12, 1); });
+  defObj(O.NSB_COPPER, 16, 18, 1, 1, DDD.NSB_COPPER);
 
   // ---- 節慶 ----
   // 燈謎：一盞大花燈底下吊著一張紅紙條（v 0 還沒猜、1 猜過）
@@ -160,10 +157,7 @@ function buildNsbSprites() {
   defObj(O.NSB_ALTAR, 32, 26, 1, 4, CCD.NSB_ALTAR);
   OBJSPR[O.NSB_ALTAR].ox = 0;
   // 大鼓
-  defObj(O.NSB_DRUM, 16, 26, 1, 2, (g, v, f) => {
-    sh(g, 1, 23, 14); for (const x of [2, 13]) { R(g, OUT, x, 14, 2, 10); R(g, '#4a3020', x, 15, 1, 8); }
-    R(g, OUT, 1, 2 + f, 14, 13); R(g, '#a8302a', 2, 3 + f, 12, 11); R(g, '#e8d8b0', 4, 5 + f, 8, 7); for (const [x, y] of [[2, 3], [13, 3], [2, 13], [13, 13]]) R(g, '#e0b040', x, y + f, 1, 1);
-  });
+  defObj(O.NSB_DRUM, 16, 26, 1, 2, DDD.NSB_DRUM);
   // 開洋旗：竹竿上白帆布、一串彩旗
   defObj(O.NSB_FLAGS, 16, 44, 1, 4, CCD.NSB_FLAGS);
   // 龍舟：長船，龍頭、鼓手、一排槳（三格寬）；v 0 紅、1 青、2 黃
@@ -178,10 +172,7 @@ function buildNsbSprites() {
   });
   OBJSPR[O.NSB_DBOAT].ox = -16;
   // 香爐（望海石上）
-  defObj(O.NSB_INCENSE, 16, 24, 2, 2, (g, v, f) => {
-    sh(g, 2, 21, 12); R(g, OUT, 2, 10, 12, 11); R(g, '#8a6a3a', 3, 11, 10, 9); R(g, '#c8a050', 3, 11, 10, 2); for (const x of [3, 11]) R(g, OUT, x, 20, 2, 2);
-    if (v) { for (let i = 0; i < 3; i++) { R(g, '#8a3a2a', 5 + i * 3, 4, 1, 7); R(g, '#ff8a3a', 5 + i * 3, 4, 1, 1); } R(g, 'rgba(220,220,220,.5)', 6 + f, 0, 2, 4); }
-  });
+  defObj(O.NSB_INCENSE, 16, 24, 2, 4, DDD.NSB_INCENSE);
   // 繩梯（望海石的近路）
   defObj(O.NSB_ROPE, 16, 30, 1, 1, (g) => { for (const x of [4, 11]) { R(g, OUT, x, 0, 2, 29); R(g, '#c8a870', x, 0, 1, 28); } for (let y = 2; y < 28; y += 4) R(g, '#a88a58', 5, y, 6, 1); R(g, '#6a6a70', 2, 0, 12, 2); });
   // 拍賣台：藍布桌、一面天星的牌、小木槌
