@@ -15,222 +15,145 @@ const WB_C = {
   G: '#7acb60', g: '#3d7f3a', B: '#66adf0', b: '#2f5f9f', P: '#b682ef', p: '#5f3a8f', S: '#ecb88f', s: '#b9835e', K: '#c98d52', k: '#865a30',
   F: '#f8f0de', C: '#92f2ee', O: '#f59a30', N: '#9aa0a8', n: '#565c66', E: '#f290a0', Z: '#1d1824', T: '#e8d6a0', t: '#b49a5a'
 };
-const WB_OUT = '#0a0710';
-// 一張 16×16 的格子與筆
-function wbPen() {
-  const px = new Array(256).fill(null), c = (k) => WB_C[k] || k;
+const WB_OUT = OUT;
+// 材質：暗、中、亮、高光（暗的偏冷、亮的偏暖）。大寫的筆用這裡的鍵；別的地方寫 'R0'–'R3' 直接拿其中一階
+const WB_R = {
+  L: ['#717b98', '#b0bacf', '#e8eef7', '#ffffff'], N: ['#42465c', '#6a7189', '#9aa3b8', '#ccd3e0'], M: ['#605e72', '#908e9e', '#bcbac4', '#e2e0e6'], Z: ['#1e1a2a', '#383448', '#5c5672', '#8e88a6'],
+  W: ['#6e4230', '#a66c3e', '#d2985a', '#f2c886'], w: ['#4a2c26', '#774832', '#9e6a44', '#c89464'], K: ['#7e4c36', '#bc7c4a', '#e0aa6c', '#f8d49c'], k: ['#5e4638', '#8a6a4c', '#b8946a', '#dcc094'],
+  Y: ['#b4701e', '#f0b436', '#ffe06a', '#fff8cc'], O: ['#b84a24', '#f28a30', '#ffbe56', '#ffeaa6'], R: ['#98263c', '#e04444', '#ff7e64', '#ffd4c2'], c: ['#7c3a2c', '#bc6440', '#e6925a', '#ffc48a'], E: ['#b24a7a', '#f28cac', '#ffbccc', '#ffeaf0'],
+  G: ['#2f6e48', '#58b250', '#9ade64', '#dcf8a4'], g: ['#26523e', '#3e7e4a', '#66aa58', '#9cd274'], T: ['#246c74', '#3eaa9a', '#80e2c2', '#d6fae8'], B: ['#30509e', '#4c92e2', '#8acafa', '#e2f6ff'], C: ['#4e90c4', '#8ad2f0', '#caf2fc', '#ffffff'],
+  P: ['#583690', '#9262d2', '#c498f4', '#eed8ff'], S: ['#bc7454', '#ecb28a', '#ffdab2', '#fff2dc'], F: ['#ae9880', '#ecdfbe', '#fdf6e0', '#ffffff']
+};
+// 一張 n×n 的格子與筆（預設 16）
+function wbPen(n = 16) {
+  const px = new Array(n * n).fill(null), c = (k) => (k && k.length === 2 && WB_R[k[0]] ? WB_R[k[0]][k[1]] : WB_C[k] || k), at = (x, y) => (x >= 0 && x < n && y >= 0 && y < n ? px[y * n + x] : null);
+  // 一塊形狀 hit(x, y)：左上的邊亮、右下的邊暗；norm 給球面的明暗。材質後面加 '!'：壓在別的東西上時先描一圈深色分開；'R1' 這種兩個字的整塊平塗
+  const solid = (hit, m, norm) => {
+    const flat = m && /\d/.test(m[1]) ? m : m === null ? '' : 0, r = WB_R[m && m[0]], M = [];
+    for (let y = -1; y <= n; y++) for (let x = -1; x <= n; x++) if (hit(x, y)) M.push([x, y]);
+    if (m && m[1] === '!') for (const [x, y] of M) for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (!hit(x + a, y + b) && at(x + a, y + b)) d.px(x + a, y + b, WB_OUT);
+    for (const [x, y] of M) {
+      if (flat !== 0) { d.px(x, y, flat || null); continue; }
+      const tl = !hit(x - 1, y) || !hit(x, y - 1), br = !hit(x + 1, y) || !hit(x, y + 1);
+      d.px(x, y, norm ? r[norm(x, y)] : r[tl === br ? 1 : tl ? 2 : 0]);
+    }
+  };
+  const dseg = (x, y, x0, y0, x1, y1) => { const a = x1 - x0, b = y1 - y0, t = Math.max(0, Math.min(1, ((x - x0) * a + (y - y0) * b) / (a * a + b * b || 1))); return Math.hypot(x - x0 - t * a, y - y0 - t * b); };
+  const inPoly = (pts) => (x, y) => { let s = false; const X = x + .5, Y = y + .5; for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) { const [xi, yi] = pts[i], [xj, yj] = pts[j]; if ((yi > Y) !== (yj > Y) && X < (xj - xi) * (Y - yi) / (yj - yi) + xi) s = !s; } return s; };
   const d = {
-    px(x, y, k) { x = Math.round(x); y = Math.round(y); if (x >= 0 && x < 16 && y >= 0 && y < 16) px[y * 16 + x] = c(k); },
+    // 有體積的：E 橢圓、B 圓角方塊（r 角缺幾格）、P 多邊形、S 粗線、A 弧、M 字母格（一個字母一種材質）
+    E(cx, cy, rx, ry, m) { solid((x, y) => { const u = (x - cx) / (rx + .5), v = (y - cy) / (ry + .5); return u * u + v * v <= 1; }, m, rx >= 1.5 && ry >= 1.5 && ((x, y) => { const v = -((x - cx) / (rx + .5) * .6 + (y - cy) / (ry + .5) * .8); return v > .82 && rx > 3 ? 3 : v > .38 ? 2 : v < -.42 ? 0 : 1; })); },
+    B(x0, y0, w, h, m, r = 1) { solid((x, y) => { const i = Math.min(x - x0, x0 + w - 1 - x), j = Math.min(y - y0, y0 + h - 1 - y); return i >= 0 && j >= 0 && i + j >= r; }, m); },
+    P(pts, m) { solid(inPoly(pts), m); },
+    S(x0, y0, x1, y1, w, m) { solid((x, y) => dseg(x, y, x0, y0, x1, y1) <= w / 2 + .01, m); },
+    A(cx, cy, r, a0, a1, w, m) { solid((x, y) => { let a = Math.atan2(y - cy, x - cx) * 180 / Math.PI; while (a < a0) a += 360; return a <= a1 && Math.abs(Math.hypot(x - cx, y - cy) - r) <= w / 2; }, m); },
+    M(rows, x0 = 0, y0 = 0) { x0 = Math.round(x0); y0 = Math.round(y0); for (const m of new Set(rows.join('').replace(/\./g, ''))) solid((x, y) => (rows[y - y0] || '')[x - x0] === m, m); },
+    // 常用的小東西
+    star(x, y, k) { d.px(x, y, k); for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) d.px(x + a, y + b, 'Y2'); },
+    starPts(cx, cy, R, r) { return Array.from({ length: 10 }, (_, i) => { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r : R; return [cx + q * Math.cos(a), cy + q * Math.sin(a)]; }); },
+    drop(cx, cy, r, m) { const T = inPoly([[cx + .5, cy - r * 1.9], [cx + r * .95 + .5, cy - r * .1], [cx - r * .95 + .5, cy - r * .1]]); solid((x, y) => Math.hypot(x - cx, y - cy) <= r + .3 || T(x, y), m, (x, y) => { const v = -((x - cx) * .7 + (y - cy) * .7) / (r + .3); return v > .3 ? 2 : v < -.4 ? 0 : 1; }); },
+    leaf(x, y, s, m) { d.E(x + s * 2.6, y - .6, 2.4, 1.3, m); d.line(x, y, x + s * 3, y - 1, m[0] + '0'); },
+    heart(cx, cy, m) { const x0 = Math.floor(cx) - 5; d.M(['.RRR...RRR.', 'RRRRR.RRRRR', 'RRRRRRRRRRR', 'RRRRRRRRRRR', 'RRRRRRRRRRR', '.RRRRRRRRR.', '..RRRRRRR..', '...RRRRR...', '....RRR....', '.....R.....'].map(r => r.replace(/R/g, m)), x0, Math.floor(cy) - 4); d.px(x0 + 2, Math.floor(cy) - 2, m + '3'); d.px(x0 + 1, Math.floor(cy) - 1, m + '3'); },
+    moon(cx, cy, m) { solid((x, y) => Math.hypot(x - cx, y - cy) <= 6.2 && Math.hypot(x - cx - 3.4, y - cy + 2) > 4.9, m); },
+    gear(cx, cy, r, m) { for (let a = 0; a < 8; a++) { const t = a * Math.PI / 4; if (r > 2) d.S(cx, cy, cx + r * .92 * Math.cos(t), cy + r * .92 * Math.sin(t), r * .36, m); } d.E(cx, cy, r * .72, r * .72, m); },
+    flame(cx, by, s) { d.P([[cx + .5, by - 11 * s], [cx + 3.6 * s, by - 6.5 * s], [cx + 5 * s, by - 7 * s], [cx + 5.4 * s, by - 2 * s], [cx + 3 * s, by + 1], [cx - 2 * s, by + 1], [cx - 4.6 * s, by - 2 * s], [cx - 4 * s, by - 7 * s], [cx - 1.6 * s, by - 6 * s]], 'R'); d.P([[cx + .5, by - 7.5 * s], [cx + 3.6 * s, by - 3 * s], [cx + 2.4 * s, by + 1], [cx - 1.6 * s, by + 1], [cx - 2.8 * s, by - 3 * s]], 'O'); d.P([[cx + .5, by - 4.4 * s], [cx + 2.2 * s, by - 1.4 * s], [cx + 1.6 * s, by + 1], [cx - .8 * s, by + 1], [cx - 1.4 * s, by - 1.4 * s]], 'Y3'); },
+    px(x, y, k) { x = Math.round(x); y = Math.round(y); if (x >= 0 && x < n && y >= 0 && y < n) px[y * n + x] = c(k); },
     rect(x, y, w, h, k) { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) d.px(x + i, y + j, k); },
     line(x0, y0, x1, y1, k) {   // Bresenham
       x0 = Math.round(x0); y0 = Math.round(y0); x1 = Math.round(x1); y1 = Math.round(y1);
       const dx = Math.abs(x1 - x0), dy = -Math.abs(y1 - y0), sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1; let e = dx + dy;
       for (;;) { d.px(x0, y0, k); if (x0 === x1 && y0 === y1) break; const e2 = 2 * e; if (e2 >= dy) { e += dy; x0 += sx; } if (e2 <= dx) { e += dx; y0 += sy; } }
     },
-    ell(cx, cy, rx, ry, k) { for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) { const u = (x - cx) / (rx + .5), v = (y - cy) / (ry + .5); if (u * u + v * v <= 1) d.px(x, y, k); } },
+    ell(cx, cy, rx, ry, k) { for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const u = (x - cx) / (rx + .5), v = (y - cy) / (ry + .5); if (u * u + v * v <= 1) d.px(x, y, k); } },
     disc(cx, cy, r, k) { d.ell(cx, cy, r, r, k); },
-    ring(cx, cy, r, k) { for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) { const q = Math.hypot(x - cx, y - cy); if (q > r - .5 && q <= r + .5) d.px(x, y, k); } },
+    ring(cx, cy, r, k) { for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const q = Math.hypot(x - cx, y - cy); if (q > r - .5 && q <= r + .5) d.px(x, y, k); } },
     arc(cx, cy, r, a0, a1, k) { for (let a = a0; a <= a1; a += 2) { const t = a * Math.PI / 180; d.px(cx + r * Math.cos(t), cy + r * Math.sin(t), k); } },
     poly(pts, k) {   // 掃描線填滿（取格子中心）
-      for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+      for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
         let inside = false; const X = x + .5, Y = y + .5;
         for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) { const [xi, yi] = pts[i], [xj, yj] = pts[j]; if ((yi > Y) !== (yj > Y) && X < (xj - xi) * (Y - yi) / (yj - yi) + xi) inside = !inside; }
         if (inside) d.px(x, y, k);
       }
     },
     grid(rows) { rows.forEach((r, y) => [...r].forEach((k, x) => { if (k !== '.') d.px(x, y, k); })); },   // 一列一字串，'.' 透明
-    clear(x, y) { if (x >= 0 && x < 16 && y >= 0 && y < 16) px[y * 16 + x] = null; },
+    clear(x, y) { if (x >= 0 && x < n && y >= 0 && y < n) px[y * n + x] = null; },
     px_: px
   };
   return d;
 }
-// 圖樣：每個一支函式，在 d 上畫
+// 圖樣：每個一支函式，在 d 上畫。大寫的筆（E B P S A M）有體積：左上亮、右下暗，材質見 WB_R
 const WB_ART = {
-  slash(d) { d.arc(8, 9, 7, 150, 250, 'C'); d.line(13, 2, 6, 9, 'L'); d.line(14, 2, 7, 9, 'M'); d.px(14, 1, 'F'); d.line(3, 8, 7, 12, 'Y'); d.line(5, 11, 2, 14, 'W'); d.px(1, 15, 'y'); },
-  stab(d) { d.line(1, 7, 10, 7, 'W'); d.line(1, 8, 10, 8, 'w'); d.poly([[10, 4.5], [16, 7.5], [10, 10.5]], 'L'); d.line(10, 8, 14, 8, 'M'); d.px(9, 6, 'Y'); d.px(9, 9, 'Y'); d.line(0, 3, 5, 3, 'C'); d.line(2, 12, 7, 12, 'C'); },
-  smash(d) { d.rect(1, 2, 8, 5, 'M'); d.rect(1, 2, 8, 1, 'L'); d.rect(1, 6, 8, 1, 'D'); d.rect(4, 7, 2, 8, 'W'); d.rect(5, 7, 1, 8, 'w');
-    d.line(12, 8, 12, 14, 'Y'); d.line(9, 11, 15, 11, 'Y'); d.line(10, 9, 14, 13, 'O'); d.line(14, 9, 10, 13, 'O'); d.px(12, 11, 'F'); },
-  shot(d) { d.line(3, 12, 11, 4, 'W'); d.poly([[15, 1], [9, 2], [14, 7]], 'L'); d.px(13, 3, 'M'); d.line(1, 11, 4, 14, 'R'); d.line(2, 10, 5, 13, 'R'); d.line(0, 12, 3, 15, 'r'); },
-  fist(d) { d.rect(3, 4, 10, 8, 'S'); d.rect(4, 3, 8, 1, 'S'); d.line(6, 4, 6, 7, 's'); d.line(9, 4, 9, 7, 's'); d.rect(3, 8, 7, 2, 's'); d.rect(4, 8, 5, 1, 'S'); d.rect(5, 12, 7, 3, 'K'); d.rect(5, 13, 7, 1, 'k'); d.line(4, 5, 4, 7, 'F'); },
-  kick(d) { d.grid([
-    '..BB............',
-    '.BBBb...........',
-    '..BBBb..........',
-    '...BBBb.........',
-    'C...BBBb........',
-    '.....BBBb.....Y.',
-    'CC....BBBb...Y..',
-    '.......BBKKKK...',
-    'CCC....KKKKKKKY.',
-    '.......KKKKKKKKY',
-    'CC.....kkkkkkk..',
-    '..............Y.',
-    'C..............Y'
-  ]); },
-  shield(d) { d.poly([[2, 2], [14, 2], [14, 8], [8, 15], [2, 8]], 'y'); d.poly([[3.5, 3.5], [12.5, 3.5], [12.5, 8], [8, 13.3], [3.5, 8]], 'B'); d.poly([[3.5, 3.5], [8, 3.5], [8, 13.3], [3.5, 8]], 'b'); d.disc(8, 7, 1.4, 'Y'); d.px(7, 6, 'F'); },
-  dodge(d) { d.grid([
-    '..........SS....',
-    '.........SSSS...',
-    '.........SSSS...',
-    'C.........SS....',
-    '........BBBB.S..',
-    'CC.....BBBBBBS..',
-    '......S.BBBB....',
-    'CCC.....BBBB....',
-    '........bBBb....',
-    'CC.....bb..bb...',
-    '......bb....bb..',
-    'C....bb......bb.',
-    '....KK........KK',
-    '................',
-    'R.RRRRRRRRRRRO..',
-    '.............RO.'
-  ]); },
-  armor_l(d) { d.poly([[2, 4], [5, 2], [6, 2], [8, 5], [10, 2], [11, 2], [14, 4], [13, 8], [12, 8], [12, 14], [4, 14], [4, 8], [3, 8]], 'K'); d.line(8, 6, 8, 13, 'k'); for (let y = 7; y <= 12; y += 2) { d.px(7, y, 'T'); d.px(9, y, 'T'); } d.rect(4, 11, 8, 1, 'k'); d.px(5, 4, 'T'); },
-  armor_h(d) { d.poly([[2, 4], [5, 2], [6, 2], [8, 4], [10, 2], [11, 2], [14, 4], [13, 9], [12, 9], [12, 14], [4, 14], [4, 9], [3, 9]], 'M'); d.line(5, 6, 11, 6, 'L'); d.line(4, 9, 12, 9, 'D'); d.line(4, 12, 12, 12, 'D'); d.line(8, 5, 8, 13, 'L');
-    d.px(5, 10, 'Y'); d.px(11, 10, 'Y'); d.px(5, 13, 'Y'); d.px(11, 13, 'Y'); d.rect(2, 4, 2, 2, 'L'); d.rect(12, 4, 2, 2, 'L'); },
-  guard(d) { d.line(2, 2, 13, 13, 'L'); d.line(3, 2, 14, 13, 'M'); d.line(13, 2, 2, 13, 'L'); d.line(14, 2, 3, 13, 'M'); d.line(1, 12, 4, 15, 'W'); d.line(14, 12, 11, 15, 'W'); d.disc(8, 7, 1.6, 'Y'); d.px(8, 7, 'F'); d.px(8, 3, 'Y'); d.px(5, 7, 'Y'); d.px(11, 7, 'Y'); },
-  burst(d) { d.disc(8, 8, 2.6, 'O'); d.disc(8, 8, 1.4, 'Y'); d.px(8, 8, 'F'); d.ring(8, 8, 5, 'R');
-    for (const [a, b] of [[0, 0], [15, 0], [0, 15], [15, 15]]) { d.line(a, b, a + (a ? -3 : 3), b + (b ? -3 : 3), 'Y'); } d.px(3, 1, 'Y'); d.px(1, 3, 'Y'); d.px(12, 1, 'Y'); d.px(14, 3, 'Y'); d.px(1, 12, 'Y'); d.px(3, 14, 'Y'); d.px(14, 12, 'Y'); d.px(12, 14, 'Y'); },
-  multi(d) { for (const o of [-4, 0, 4]) { d.line(4 + o, 13, 12 + o, 3, 'F'); d.line(5 + o, 13, 13 + o, 3, 'C'); } },
-  sweep(d) { d.ell(8, 8, 7.5, 6, 'C'); d.ell(8, 6, 7, 5, null); d.ell(8, 9.5, 6.5, 4, 'F'); d.ell(8, 7, 6.5, 4.5, null); d.rect(2, 15, 12, 1, 'n');
-    d.line(12, 7, 15, 1, 'L'); d.line(13, 7, 15, 3, 'M'); d.line(11, 8, 14, 9, 'Y'); d.px(11, 10, 'W'); d.px(10, 11, 'W'); },
-  stun(d) { d.disc(8, 10.5, 5, 'S'); d.line(13, 8, 13, 13, 's'); d.line(12, 14, 9, 15, 's'); d.px(5, 7, 'F'); d.px(4, 8, 'F');
-    for (const x of [5, 11]) { d.px(x - 1, 8, 'Z'); d.px(x + 1, 8, 'Z'); d.px(x, 9, 'Z'); d.px(x - 1, 10, 'Z'); d.px(x + 1, 10, 'Z'); }
-    d.rect(7, 12, 2, 2, 'r');
-    d.grid(['................', '...YYYYYYYYYY...', '.YY..........YY.', 'Y..............Y', '.YY..........YY.']);
-    for (const [x, y] of [[3, 2], [12, 3]]) { d.px(x, y, 'F'); d.px(x - 1, y, 'Y'); d.px(x + 1, y, 'Y'); d.px(x, y - 1, 'Y'); d.px(x, y + 1, 'Y'); } },
-  bleed(d) { d.line(1, 14, 14, 1, 'F'); d.line(2, 14, 15, 1, 'L'); d.disc(5, 6, 1.6, 'R'); d.px(5, 3, 'R'); d.px(5, 4, 'R'); d.disc(11, 11, 1.8, 'R'); d.px(11, 8, 'R'); d.px(11, 9, 'R'); d.disc(13, 14, 1, 'r'); d.px(10, 10, 'E'); d.px(4, 5, 'E'); },
-  pierce(d) { d.rect(6, 2, 4, 12, 'M'); d.rect(6, 2, 1, 12, 'L'); d.rect(9, 2, 1, 12, 'D'); d.line(0, 8, 13, 8, 'W'); d.poly([[12, 5.5], [16, 8.5], [12, 11.5]], 'L'); d.line(7, 4, 9, 6, 'Z'); d.line(8, 10, 6, 12, 'Z'); d.px(5, 6, 'Y'); d.px(10, 10, 'Y'); },
-  mark(d) { d.ring(8, 8, 6, 'R'); d.ring(8, 8, 3, 'R'); for (const [x, y] of [[8, 0], [8, 15], [0, 8], [15, 8]]) d.line(x, y, x + (x === 8 ? 0 : x ? -3 : 3), y + (y === 8 ? 0 : y ? -3 : 3), 'F'); d.px(8, 8, 'F'); d.clear(8, 2); d.clear(8, 14); d.clear(2, 8); d.clear(14, 8); },
-  eye(d) { d.ell(8, 8, 7, 4, 'F'); d.disc(8, 8, 3, 'B'); d.disc(8, 8, 1.3, 'Z'); d.px(7, 7, 'F'); d.arc(8, 11, 8, 220, 320, 'k'); d.line(1, 8, 2, 8, 'k'); d.line(14, 8, 15, 8, 'k'); },
-  ear(d) { d.grid([
-    '................',
-    '.....SSSSs......',
-    '...SSFFFSSs.....',
-    '..SFSsssSSSs....',
-    '..SFskkksSSs..C.',
-    '..SFsSSSksSs...C',
-    '.SFFsSkkSksSs..C',
-    '.SFFsSkZSksSs..C',
-    '.SFSssSZSksSs..C',
-    '..SFSSsSskSs...C',
-    '..SSFSSskSSs..C.',
-    '...SSSSSSSs.....',
-    '....sSSSSs......',
-    '....sSSs........',
-    '.....ss.........'
-  ]); d.arc(6, 8, 6.5, -35, 35, 'C'); },
-  nose(d) { d.grid([
-    '.......Ss.......',
-    '.G....FSs.....G.',
-    'G.G...FSs....G.G',
-    '.G....FSSs....G.',
-    '......FSSs......',
-    '.G...FSSSs....G.',
-    'G.G..FSSSSs..G.G',
-    '.G..FSSSSSs...G.',
-    '....FSSSSSSs....',
-    '...FSSSSSSSSs...',
-    '..FSSSSSSSSSSs..',
-    '.SSSSSSSSSSSSSs.',
-    '.SSSZZsSSsZZSSs.',
-    '.sSSZZSSSSZZSss.',
-    '..ssssssssssss..'
-  ]); },
-  herb(d) { d.line(8, 15, 8, 4, 'g'); d.ell(5, 10, 2.5, 1.2, 'G'); d.ell(11, 8, 2.5, 1.2, 'G'); d.ell(5, 6, 2, 1, 'G'); d.ell(11, 12, 2, 1, 'g'); d.px(4, 10, 'g'); d.px(12, 8, 'g'); d.disc(8, 2, 1.3, 'F'); d.px(8, 2, 'Y'); },
-  mushroom(d) { d.ell(8, 7, 7, 4.5, 'R'); for (let x = 0; x < 16; x++) for (let y = 8; y < 16; y++) d.clear(x, y); d.rect(1, 7, 14, 1, 'r'); d.rect(6, 8, 4, 6, 'T'); d.rect(9, 8, 1, 6, 't'); d.rect(5, 14, 6, 1, 'g');
-    d.px(5, 5, 'F'); d.px(9, 4, 'F'); d.px(12, 6, 'F'); d.px(3, 6, 'F'); d.px(7, 3, 'F'); },
-  ore(d) { d.poly([[2, 13], [1, 8], [4, 4], [9, 2], [14, 6], [15, 12], [11, 14]], 'n'); d.poly([[3, 12], [2, 8], [5, 5], [9, 3], [13, 7], [13, 11]], 'N'); d.poly([[5, 9], [7, 5], [9, 9]], 'B'); d.px(7, 6, 'C'); d.poly([[10, 12], [11, 8], [13, 11]], 'Y'); d.px(11, 9, 'F'); },
-  pick(d) { d.line(9, 4, 3, 15, 'W'); d.line(10, 4, 4, 15, 'w'); d.arc(9, 11, 8, 220, 320, 'M'); d.arc(9, 12, 8, 222, 318, 'L'); d.px(3, 6, 'L'); d.px(15, 6, 'L'); },
-  paw(d) { d.ell(8, 11, 3.5, 3, 'k'); d.ell(8, 11, 2.5, 2, 'K'); d.disc(3, 6, 1.6, 'K'); d.disc(6, 3, 1.6, 'K'); d.disc(10, 3, 1.6, 'K'); d.disc(13, 6, 1.6, 'K'); },
-  track(d) { d.grid([
-    '.........T.T....',
-    '........T.T.T...',
-    '.........TTT....',
-    '........TTTTt...',
-    '........TTTTt...',
-    '.........TTt....',
-    '..T.T....TT.....',
-    '.T.T.T...TTt....',
-    '..TTT....tTt....',
-    '.TTTTt..........',
-    '.TTTTt..........',
-    '..TTt...........',
-    '..TT............',
-    '..TTt...........',
-    '..tTt...........'
-  ]); },
-  knife(d) { d.poly([[14, 1], [15, 3], [8, 10], [6, 8]], 'L'); d.line(14, 2, 8, 8, 'M'); d.line(6, 8, 8, 10, 'Y'); d.line(6, 10, 2, 14, 'W'); d.line(7, 11, 3, 15, 'w'); },
-  hide(d) { d.poly([[1, 2], [4, 4], [12, 4], [15, 2], [14, 7], [12, 9], [14, 14], [10, 12], [6, 12], [2, 14], [4, 9], [2, 7]], 'K'); d.ell(8, 8, 3, 2.5, 'k'); d.px(7, 7, 'T'); d.px(4, 6, 'T'); d.px(12, 6, 'T'); },
-  meat(d) { d.ell(9, 7, 5.5, 5, 'E'); d.ell(9, 7, 4, 3.6, 'R'); d.px(7, 5, 'E'); d.px(11, 8, 'r'); d.line(5, 11, 2, 14, 'F'); d.line(4, 11, 1, 14, 'T'); d.disc(1, 14, 1, 'F'); d.px(0, 13, 'F'); d.px(2, 15, 'F'); },
-  fire(d) { d.poly([[8, 1], [12, 6], [13, 10], [11, 13], [5, 13], [3, 10], [4, 6], [6, 7]], 'R'); d.poly([[8, 4], [11, 9], [10, 12], [6, 12], [5, 9], [7, 8]], 'O'); d.poly([[8, 7], [10, 11], [6, 11]], 'Y');
-    d.line(2, 14, 13, 15, 'W'); d.line(2, 15, 13, 14, 'w'); },
-  tent(d) { d.poly([[8, 1], [15.5, 14], [0.5, 14]], 'T'); d.poly([[8, 1], [15.5, 14], [8, 14]], 't'); d.poly([[8, 7], [10.5, 14], [5.5, 14]], 'Z'); d.line(8, 0, 8, 2, 'W'); d.line(0, 14, 15, 14, 'g'); d.px(1, 15, 'W'); d.px(14, 15, 'W'); },
-  star(d) { const p = []; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 2.8 : 7; p.push([8 + r * Math.cos(a), 8.5 + r * Math.sin(a)]); } d.poly(p, 'Y'); d.px(7, 6, 'F'); d.px(8, 7, 'F'); },
-  lamp(d) { d.rect(6, 0, 4, 1, 'n'); d.ring(8, 1, 1, 'n'); d.rect(4, 3, 8, 2, 'N'); d.rect(5, 5, 6, 7, 'Y'); d.rect(6, 6, 4, 5, 'F'); d.disc(8, 9, 1, 'O'); d.line(4, 5, 4, 11, 'N'); d.line(11, 5, 11, 11, 'N'); d.rect(3, 12, 10, 2, 'N'); d.rect(4, 14, 8, 1, 'n'); },
-  map(d) { d.poly([[1, 3], [5, 1], [10, 3], [15, 1], [15, 13], [10, 15], [5, 13], [1, 15]], 'T'); d.line(5, 1, 5, 13, 't'); d.line(10, 3, 10, 15, 't');
-    for (const [x, y] of [[2, 12], [3, 10], [4, 9], [6, 8], [7, 7], [9, 7]]) d.px(x, y, 'k'); d.line(11, 4, 13, 6, 'R'); d.line(13, 4, 11, 6, 'R'); d.px(12, 10, 'G'); d.px(3, 5, 'B'); d.px(4, 5, 'B'); },
-  fish(d) { d.ell(7, 8, 5.5, 3.5, 'B'); d.ell(7, 9, 5, 2, 'C'); d.poly([[11, 8], [15.5, 4], [15.5, 12]], 'B'); d.disc(4, 7, .9, 'Z'); d.px(4, 7, 'F'); d.line(7, 5, 9, 5, 'b'); d.arc(7, 8, 3, 60, 120, 'b'); },
-  hook(d) { d.line(9, 0, 9, 3, 'N'); d.line(9, 3, 9, 10, 'L'); d.arc(6, 10, 3, 0, 180, 'L'); d.line(3, 10, 3, 8, 'L'); d.px(4, 9, 'L'); d.disc(9, 3, .8, 'M'); d.px(6, 13, 'M'); d.disc(12, 3, 1.2, 'R'); d.px(12, 2, 'F'); },
-  sprout(d) { d.ell(8, 14, 7, 1.6, 'k'); d.ell(8, 13.5, 6, 1, 'K'); d.rect(7, 6, 2, 7, 'g'); d.rect(7, 6, 1, 7, 'G');
-    d.poly([[7, 7], [1, 6], [0, 3], [3, 2], [7, 5]], 'G'); d.line(6, 6, 2, 4, 'g'); d.poly([[9, 6], [15, 4], [16, 1], [12, 0], [9, 3]], 'G'); d.line(10, 4, 14, 2, 'g'); d.px(2, 3, 'F'); d.px(13, 1, 'F'); },
-  water(d) { d.disc(8, 7, 3.6, 'B'); d.poly([[8, 0], [4.5, 6], [11.5, 6]], 'B'); d.px(6, 6, 'C'); d.px(6, 7, 'C'); d.px(7, 5, 'F');
-    for (let x = 0; x < 16; x++) { d.px(x, 13 + (x % 4 < 2 ? 0 : 1), 'C'); d.px(x, 15 - (x % 4 < 2 ? 0 : 1), 'b'); } },
-  flask(d) { d.rect(6, 0, 4, 2, 'W'); d.rect(6, 2, 4, 4, 'C'); d.disc(8, 10, 5, 'C'); d.disc(8, 10, 4, 'G'); d.rect(4, 7, 8, 2, 'C'); d.px(6, 9, 'F'); d.px(9, 11, 'F'); d.px(7, 12, 'F'); d.px(5, 8, 'F'); },
-  pill(d) { d.ring(8, 8, 7, 'y'); d.disc(8, 8, 4.5, 'R'); d.disc(8, 8, 3.5, 'O'); d.disc(7, 7, 1.5, 'Y'); d.px(6, 6, 'F'); d.px(1, 3, 'Y'); d.px(14, 2, 'F'); d.px(13, 14, 'Y'); },
-  poison(d) { d.disc(8, 6, 5, 'G'); d.rect(5, 10, 6, 3, 'G'); d.disc(6, 6, 1.5, 'Z'); d.disc(10, 6, 1.5, 'Z'); d.px(8, 8, 'Z'); d.line(6, 11, 6, 12, 'g'); d.line(8, 11, 8, 12, 'g'); d.line(10, 11, 10, 12, 'g');
-    d.px(2, 3, 'P'); d.px(14, 9, 'P'); d.line(12, 13, 12, 15, 'P'); d.px(11, 14, 'G'); },
-  pot(d) { d.line(5, 1, 5, 3, 'N'); d.line(8, 0, 8, 3, 'N'); d.line(11, 1, 11, 3, 'N'); d.rect(1, 5, 14, 2, 'N'); d.ell(8, 9, 6, 5, 'n'); for (let x = 0; x < 16; x++) for (let y = 0; y < 7; y++) if (y > 4) d.px(x, y, d.px_[y * 16 + x] ? 'N' : null);
-    d.rect(2, 7, 12, 1, 'N'); d.rect(0, 7, 2, 2, 'n'); d.rect(14, 7, 2, 2, 'n'); d.px(4, 10, 'N'); d.rect(2, 5, 12, 1, 'M'); },
-  gem(d) { d.poly([[4, 2], [12, 2], [15, 6], [8, 15], [1, 6]], 'B'); d.poly([[4, 2], [12, 2], [15, 6], [1, 6]], 'C'); d.line(1, 6, 15, 6, 'b'); d.line(5, 6, 8, 14, 'b'); d.line(11, 6, 8, 14, 'b'); d.line(6, 2, 5, 6, 'B'); d.line(10, 2, 11, 6, 'B'); d.px(5, 3, 'F'); d.px(6, 4, 'F'); },
-  hammer(d) { d.line(3, 14, 10, 7, 'W'); d.line(4, 14, 11, 7, 'w'); d.poly([[6, 5], [10, 1], [15, 6], [11, 10]], 'M'); d.line(10, 1, 15, 6, 'L'); d.line(6, 5, 11, 10, 'D'); },
-  anvil(d) { d.poly([[1, 4], [12, 4], [15, 3], [14, 6], [11, 8], [4, 8], [3, 6]], 'M'); d.line(1, 4, 13, 4, 'L'); d.rect(5, 8, 6, 3, 'D'); d.rect(3, 11, 10, 3, 'N'); d.rect(3, 11, 10, 1, 'M'); d.px(13, 1, 'O'); d.px(11, 0, 'Y'); d.px(14, 0, 'Y'); },
-  brush(d) { d.line(14, 0, 8, 6, 'T'); d.line(15, 1, 9, 7, 't'); d.px(12, 2, 'k'); d.px(10, 4, 'k'); d.line(7, 7, 8, 8, 'Y'); d.px(9, 7, 'y');
-    d.poly([[5, 7], [9, 10], [4, 14], [2, 13]], 'N'); d.line(5, 8, 3, 12, 'F'); d.poly([[2, 12], [4, 14], [1, 15]], 'Z');
-    d.line(6, 15, 15, 12, 'R'); d.line(7, 14, 12, 13, 'R'); },
-  talisman(d) { d.rect(4, 0, 8, 16, 'Y'); d.rect(4, 0, 8, 1, 'y'); d.rect(4, 15, 8, 1, 'y'); d.line(8, 2, 8, 13, 'R'); d.line(6, 4, 10, 4, 'R'); d.line(6, 7, 10, 9, 'R'); d.line(10, 7, 6, 9, 'R'); d.ring(8, 12, 1.5, 'R'); d.px(6, 2, 'R'); d.px(10, 2, 'R'); },
-  needle(d) { d.line(3, 14, 13, 2, 'L'); d.line(4, 14, 14, 2, 'M'); d.clear(12, 3); d.px(13, 3, 'Z'); d.arc(10, 7, 4, 280, 460, 'R'); d.line(10, 11, 5, 13, 'R'); d.px(4, 12, 'R'); },
-  boot(d) { d.rect(5, 1, 6, 9, 'K'); d.rect(5, 1, 6, 2, 'k'); d.poly([[5, 9], [11, 9], [12, 11], [15, 12], [15, 14], [4, 14], [4, 10]], 'K'); d.rect(4, 14, 12, 1, 'w'); d.line(5, 4, 10, 4, 'T'); d.px(6, 6, 'T'); },
-  wind(d) { d.line(1, 4, 10, 4, 'C'); d.arc(10, 2, 2, -90, 90, 'C'); d.line(0, 8, 13, 8, 'F'); d.arc(13, 6, 2, -90, 90, 'F'); d.line(2, 12, 9, 12, 'C'); d.arc(9, 14, 2, -90, 90, 'C'); d.px(9, 0, 'C'); d.px(12, 4, 'F'); },
-  pack(d) { d.line(0, 3, 15, 3, 'W'); d.line(0, 4, 15, 4, 'w'); d.line(3, 4, 2, 8, 'T'); d.line(3, 4, 4, 8, 'T'); d.line(12, 4, 11, 8, 'T'); d.line(12, 4, 13, 8, 'T');
-    d.ell(3, 11, 3, 3, 'K'); d.ell(12, 11, 3, 3, 'K'); d.line(1, 10, 5, 10, 'k'); d.line(10, 10, 14, 10, 'k'); d.px(3, 8, 'k'); d.px(12, 8, 'k'); },
-  coin(d) { d.disc(10, 6, 5, 'y'); d.disc(6, 10, 5.5, 'Y'); d.ring(6, 10, 5, 'y'); d.rect(5, 9, 3, 3, 'Z'); d.ring(6, 10, 3, 'y'); d.px(3, 7, 'F'); d.px(4, 6, 'F'); },
-  scale(d) { d.line(8, 1, 8, 13, 'W'); d.rect(5, 13, 7, 2, 'w'); d.line(2, 3, 14, 3, 'Y'); d.px(8, 2, 'Y'); d.line(2, 3, 0, 9, 'N'); d.line(2, 3, 4, 9, 'N'); d.line(14, 3, 12, 8, 'N'); d.line(14, 3, 16, 8, 'N');
-    d.rect(0, 9, 5, 1, 'M'); d.rect(1, 10, 3, 1, 'M'); d.rect(11, 8, 5, 1, 'M'); d.rect(12, 9, 3, 1, 'M'); d.px(2, 8, 'Y'); },
-  scroll(d) { d.rect(2, 3, 12, 10, 'T'); d.rect(0, 2, 2, 12, 'W'); d.rect(14, 2, 2, 12, 'W'); d.rect(1, 2, 1, 12, 'w'); d.rect(15, 2, 1, 12, 'w'); for (const y of [5, 7, 9, 11]) d.line(4, y, 11 - (y === 11 ? 3 : 0), y, 'k'); d.rect(2, 3, 12, 1, 't'); },
-  mouth(d) { d.poly([[1, 2], [15, 2], [15, 10], [8, 10], [4, 14], [5, 10], [1, 10]], 'F'); d.ell(8, 6, 4.5, 2, 'R'); d.line(4, 6, 12, 6, 'r'); d.px(6, 5, 'E'); d.px(10, 5, 'E'); },
-  hand(d) { d.rect(4, 7, 8, 7, 'S'); for (const [x, h] of [[4, 4], [6, 6], [8, 6.5], [10, 5]]) d.rect(x, 7 - h, 2, h, 'S'); d.line(5, 4, 5, 7, 's'); d.line(7, 2, 7, 7, 's'); d.line(9, 2, 9, 7, 's');
-    d.poly([[12, 9], [15, 6], [15, 8], [12, 12]], 'S'); d.rect(5, 14, 6, 2, 'K'); d.px(6, 10, 's'); },
-  key(d) { d.ring(4, 4, 3, 'Y'); d.ring(4, 4, 2, 'y'); d.line(6, 6, 14, 14, 'Y'); d.line(7, 6, 15, 14, 'y'); d.line(11, 11, 9, 13, 'Y'); d.line(13, 13, 11, 15, 'Y'); },
-  mask(d) { d.grid([
-    '................',
-    '................',
-    '................',
-    '.PPP........PPP.',
-    'PPZZZZZZZZZZZZPP',
-    'ZZZZZZZZZZZZZZZZ',
-    'ZZCCCZZZZZZCCCZZ',
-    'ZZCFCZZnnZZCFCZZ',
-    'ZZZCCZZnnZZCCZZZ',
-    '.ZZZZZZ..ZZZZZZ.',
-    '..ZZZZ....ZZZZ..',
-    '................',
-    '................'
-  ]); d.line(1, 5, 14, 5, 'p'); },
-  pray(d) { d.ring(8, 7, 6.5, 'y'); d.arc(8, 7, 6.5, 180, 360, 'Y'); d.poly([[8, 2], [11, 8], [11, 13], [5, 13], [5, 8]], 'S'); d.line(8, 3, 8, 12, 's'); d.rect(4, 13, 8, 3, 'K'); d.px(7, 5, 'F'); },
-  curse(d) { d.ring(8, 8, 7, 'p'); d.ring(8, 8, 6, 'P'); d.line(3, 4, 13, 4, 'P'); d.line(3, 4, 8, 13, 'P'); d.line(13, 4, 8, 13, 'P'); d.disc(8, 7, 1.5, 'R'); d.px(8, 7, 'Y'); d.px(1, 1, 'R'); d.px(14, 14, 'R'); },
-  blood(d) { d.disc(8, 10, 5, 'R'); d.poly([[8, 0], [3.5, 8], [12.5, 8]], 'R'); d.disc(8, 11, 3.5, 'r'); d.disc(8, 10, 3, 'R'); d.px(6, 8, 'E'); d.px(6, 9, 'E'); d.px(7, 7, 'F'); },
-  heart(d) { d.disc(5, 6, 3.5, 'R'); d.disc(11, 6, 3.5, 'R'); d.poly([[1.5, 7], [14.5, 7], [8, 14.5]], 'R'); d.px(4, 4, 'E'); d.px(4, 5, 'F'); d.px(5, 4, 'E'); d.line(8, 6, 8, 6, 'r'); },
-  wall(d) { d.rect(0, 2, 16, 13, 'k'); for (let r = 0; r < 4; r++) { const y = 2 + r * 3 + (r ? 1 : 0); d.line(0, y + 2, 15, y + 2, 'Z'); for (let x = (r % 2 ? 2 : 6); x < 16; x += 8) d.line(x, y, x, y + 1, 'Z'); } d.rect(0, 2, 16, 1, 'K'); d.px(3, 4, 'K'); d.px(11, 8, 'K'); d.px(5, 12, 'K'); },
-  snow(d) { for (const a of [0, 60, 120]) { const t = a * Math.PI / 180, x = 7 * Math.cos(t), y = 7 * Math.sin(t); d.line(8 - x, 8 - y, 8 + x, 8 + y, 'F'); }
-    for (const a of [0, 60, 120, 180, 240, 300]) { const t = a * Math.PI / 180, x = 8 + 4.5 * Math.cos(t), y = 8 + 4.5 * Math.sin(t); d.px(x + 1.5 * Math.cos(t + 1.2), y + 1.5 * Math.sin(t + 1.2), 'C'); d.px(x + 1.5 * Math.cos(t - 1.2), y + 1.5 * Math.sin(t - 1.2), 'C'); } d.px(8, 8, 'C'); },
-  moon(d) { d.disc(7, 8, 6, 'Y'); d.disc(10, 6, 5, null); d.px(3, 9, 'F'); d.px(4, 12, 'y'); d.px(13, 12, 'F'); d.px(14, 2, 'Y'); d.px(12, 14, 'Y'); },
+  slash(d) { d.A(9, 9, 7, 170, 280, 2.4, 'C'); d.S(5.5, 10.5, 12.5, 3.5, 2, 'L!'); d.S(3.5, 8.5, 7.5, 12.5, 1.4, 'Y!'); d.S(2, 14, 3.5, 12.5, 1.6, 'W'); },
+  stab(d) { d.S(1, 7.5, 9, 7.5, 1, 'W'); d.P([[9, 3], [15, 8], [9, 13], [10.5, 8]], 'L'); d.B(8, 5, 2, 6, 'R!'); d.rect(1, 3, 5, 1, 'C2'); d.rect(2, 12, 5, 1, 'C2'); },
+  smash(d) { d.S(13,13,8,7,1.8,'W'); d.P([[1,6],[6,1],[11,6],[6,11]],'N!'); d.P([[1,6],[6,1],[7.5,2.5],[2.5,7.5]],'L'); d.star(2,12,'Y3'); d.star(12,2,'Y3'); d.rect(5,13,3,1,'O2'); d.rect(13,6,1,3,'O2'); },
+  shot(d) { d.S(4, 11, 11, 4, 1.2, 'W'); d.P([[15, 1], [14, 8], [11.5, 6], [10, 4.5], [8, 2]], 'L!'); d.P([[1, 10], [4, 8], [5, 11], [8, 12], [6, 15], [4, 14.5], [4, 12], [1.5, 12]], 'R!'); },
+  fist(d) { d.B(5, 11, 7, 4, 'R', 1); d.B(2, 3, 12, 9, 'S', 2); for (const x of [5, 8, 11]) d.rect(x, 4, 1, 4, 'S0'); d.B(3, 8, 7, 3, 'S!'); d.px(3, 4, 'S3'); },
+  kick(d) { d.S(3, 2, 8.5, 7.5, 3.4, 'B'); d.S(8.5, 7.5, 7, 10, 2, 'B'); d.M(['KKK...', 'KKKK..', '.KKKKK', '..KKKK'], 7, 9); d.S(12.5, 4, 14, 2.5, 1, 'Y'); d.rect(13, 7, 2, 1, 'Y2'); d.rect(1, 9, 3, 1, 'C2'); d.rect(2, 12, 3, 1, 'C2'); },
+  shield(d) { d.P([[2, 2], [14, 2], [14, 9], [8, 15], [2, 9]], 'Y'); d.P([[4, 4], [12, 4], [12, 8.5], [8, 12.6], [4, 8.5]], 'B'); d.E(7.5, 7, 1.5, 1.5, 'Y!'); },
+  dodge(d) { d.E(10.5,3.5,2.4,2.4,'S'); d.M(['ZZZZZ','Z....'],8,1); d.px(12,4,'Z0'); d.S(9.5,7.5,7.5,10,3.4,'B'); d.S(6.5,11.5,3.5,13.5,1.8,'K'); d.S(8.5,12,12,13.5,1.8,'K'); d.S(10.5,8,13.5,9,1.6,'S!'); d.rect(1,4,5,1,'C2'); d.rect(0,7,4,1,'C2'); d.rect(1,10,3,1,'C2'); },
+  armor_l(d) { d.M(['..KK....KK..','.KKKK..KKKK.','KKKKKKKKKKKK','KKKKKKKKKKKK','KKKKKKKKKKKK','.KKKKKKKKKK.','.KKKKKKKKKK.','.KKKKKKKKKK.','.wwwwwwwwww.','.KKKKKKKKKK.','KKKKKKKKKKKK'],2,3); d.rect(7,5,2,6,'K0'); for (const y of [6,8]) { d.px(6,y,'F2'); d.px(9,y,'F2'); } d.B(7,10,2,3,'Y',0); },
+  armor_h(d) { d.M(['..YY....YY..','NNNLL..LLNNN','NNNLLLLLLNNN','NNNLLLLLLNNN','NNNLLLLLLNNN','.NLLLLLLLLN.','..LLLLLLLL..','..LLLLLLLL..','..RRRRRRRR..','..LLLLLLLL..','.NNNNNNNNNN.','.NNNNNNNNNN.'],2,2); d.E(7.5,7,1.3,1.3,'Y!'); },
+  guard(d) { d.S(3,3,12,12,1.8,'L'); d.S(12,3,3,12,1.8,'L!'); for (const [a,b] of [[2.5,10],[10,12.5]]) d.S(a,b,a+2.5,b+(a<5?2.5:-2.5),1.2,'Y!'); d.star(7,1,'Y3'); },
+  burst(d) { d.P([[8, 0], [10, 4.5], [14.5, 2], [12, 6.5], [16, 8], [12, 10], [14.5, 14.5], [10, 12], [8, 16], [6, 12], [1.5, 14.5], [4, 10], [0, 8], [4, 6.5], [1.5, 2], [6, 4.5]], 'R'); d.E(7.5, 7.7, 3.4, 3.4, 'O'); d.E(7.3, 7.4, 1.8, 1.8, 'Y'); },
+  multi(d) { for (const o of [-4, 0, 4]) d.P([[2.5 + o, 14], [12.5 + o, 2], [13.5 + o, 3], [6 + o, 13]], 'C'); },
+  sweep(d) { d.A(7.5, 6, 7, 10, 170, 3, 'C'); d.S(9, 7, 13, 2, 1.8, 'L!'); d.S(7, 6.5, 11, 9, 1.2, 'Y!'); d.S(6.5, 10, 7.5, 8.5, 1.4, 'W!'); },
+  stun(d) { d.E(7.5, 9.5, 5.4, 5, 'S'); for (const x of [5, 10]) { d.px(x - 1, 8, 'Z0'); d.px(x + 1, 8, 'Z0'); d.px(x, 9, 'Z0'); d.px(x - 1, 10, 'Z0'); d.px(x + 1, 10, 'Z0'); } d.rect(7, 12, 2, 1, 'R0'); d.M(['...YYYYYYYY....', '.YY........YY..', 'YY..........YY.', '.YYY......YYY..', '...YYYYYYYY....'], 0, 1); d.star(3, 3, 'Y3'); d.star(12, 2, 'Y3'); },
+  bleed(d) { d.S(3, 12, 12, 3, 2, 'L'); d.S(1.5, 11, 4, 13.5, 1, 'Y!'); d.drop(11, 11, 2.5, 'R!'); d.drop(6, 4, 1.4, 'R!'); },
+  pierce(d) { d.B(6, 1, 5, 14, 'M', 1); d.S(1, 7.5, 12, 7.5, 1, 'W!'); d.P([[11, 4], [16, 8], [11, 12]], 'L!'); d.line(7, 4, 8, 5, 'M0'); d.line(9, 11, 8, 13, 'M0'); d.S(1, 5.5, 2, 6.5, 1, 'R'); d.S(1, 9.5, 2, 8.5, 1, 'R'); },
+  mark(d) { d.E(7.5, 7.5, 6, 6, 'F'); d.A(7.5, 7.5, 5.6, 0, 360, 1.8, 'R'); d.E(7.5, 7.5, 2, 2, 'R'); d.S(9, 6, 13.5, 1.5, 1, 'W!'); d.S(12, 1.5, 14, 3.5, 1.2, 'Y!'); },
+  eye(d) { d.E(7.5, 8, 6.5, 4.2, 'F'); d.E(7.5, 8, 3.1, 3.1, 'B'); d.rect(7, 7, 2, 3, 'Z0'); d.px(6, 6, 'F3'); d.px(7, 6, 'F3'); d.A(7.5, 11.5, 8.6, 222, 318, 1.6, 'w'); },
+  ear(d) { d.M(['..SSSSS..','.SSSSSSS.','SSSSSSSSS','SSSSSSSSS','SSSSSSSSS','SSSSSSSSS','.SSSSSSS.','..SSSSSS.','..SSSSS..','..SSSSS..','...SSS...'],1,2); d.A(5,6,2.4,170,410,1.6,'c0'); d.rect(4,7,2,2,'E1'); d.px(5,10,'c0'); d.S(12,4.5,12,10,1.4,'Y'); d.S(14.4,2.5,14.4,12,1.2,'Y'); },
+  nose(d) { d.S(8, 3, 7.5, 8, 2.6, 'S'); d.E(7.5, 10.5, 5, 3, 'S'); d.E(7.5, 9.5, 2.5, 3, 'S'); d.rect(4, 11, 2, 1, 'S0'); d.rect(9, 11, 2, 1, 'S0'); for (const x of [2, 13]) { d.px(x, 2, 'G2'); d.px(x - 1, 3, 'G2'); d.px(x - 1, 4, 'G2'); d.px(x, 5, 'G1'); d.px(x + (x < 5 ? -1 : 1), 6, 'G1'); } },
+  herb(d) { d.S(7.5, 14, 7.5, 5, 1, 'g'); d.leaf(6.5, 11, -1, 'G'); d.leaf(8.5, 9, 1, 'G'); for (const [x, y] of [[7.5, 1.6], [5.3, 3.8], [9.7, 3.8], [7.5, 6]]) d.E(x, y, 1.1, 1.1, 'E'); d.E(7.5, 3.8, 1, 1, 'Y'); },
+  mushroom(d) { d.B(5, 8, 6, 6, 'F', 1); d.M(['...RRRRR....', '..RRRRRRRR..', '.RRRRRRRRRR.', 'RRRRRRRRRRRR', 'RRRRRRRRRRRR', 'RRRRRRRRRRRR', '.RRRRRRRRRR.'], 2, 2); d.E(6, 5, 1.2, 1.2, 'F'); d.E(10.6, 5.6, 1.1, 1.1, 'F'); d.px(8, 3, 'F2'); },
+  ore(d) { d.E(7.5, 10, 6.4, 4.4, 'M'); d.E(5.5, 7, 3.4, 3.4, 'M'); d.P([[8, 9], [8, 4], [10, 1], [12, 4], [12, 9]], 'B!'); d.P([[4, 12], [3, 8.5], [5, 7], [7, 9], [6.6, 12]], 'Y!'); },
+  pick(d) { d.S(8, 6, 3.5, 13.5, 1.8, 'W'); d.A(5.5, 12, 9.4, 258, 360, 2.4, 'L!'); },
+  paw(d) { d.M(['...KKK..KKK...','...KKK..KKK...','...KKK..KKK...','KK..........KK','KKK..KKKK..KKK','KKK.KKKKKK.KKK','...KKKKKKKK...','..KKKKKKKKKK..','..KKKKKKKKKK..','...KKK..KKK...'],1,3); },
+  track(d) { for (const [x,y] of [[1,8],[8,1]]) d.M(['.K..K.','K....K','..KK..','.KKKK.','KKKKKK','.K..K.'],x,y); },
+  knife(d) { d.P([[14.5, 1], [15, 4], [8, 11], [5, 8]], 'L'); d.S(4.5, 8, 7.5, 11, 1, 'Y!'); d.S(2.5, 13, 5, 10.5, 2, 'W'); },
+  hide(d) { d.M(['KK........KK', 'KKK..KK..KKK', '.KKKKKKKKKK.', '..KKKKKKKK..', '..KKKKKKKK..', '..KKKKKKKK..', '.KKKKKKKKKK.', '.KKKKKKKKKK.', 'KKKKKKKKKKKK', 'KKK.KKKK.KKK', '......KK....', '.......KK...'], 2, 2); d.E(7.5, 8, 2, 2.2, 'F'); },
+  meat(d) { d.S(4, 11, 2.5, 12.5, 2, 'F'); d.E(2, 11.4, 1, 1, 'F'); d.E(3.6, 13.4, 1, 1, 'F'); d.E(9, 6.5, 5, 4.6, 'c'); d.S(5.2, 10, 7, 8.5, 3, 'c'); d.A(9, 6.5, 3, 190, 270, 1, 'O2'); },
+  fire(d) { d.S(3, 14, 12, 12.5, 1.6, 'W'); d.S(3, 12.5, 12, 14, 1.6, 'W!'); d.flame(7.5, 12, 1); },
+  tent(d) { d.P([[8, 1], [15, 14], [1, 14]], 'O'); d.P([[8, 6], [11.4, 14], [4.6, 14]], 'w!'); d.P([[8, 8], [9.8, 14], [6.2, 14]], 'Z'); d.rect(7, 0, 2, 2, 'W1'); },
+  star(d) { d.P(d.starPts(7.9, 8.2, 7.6, 3.4), 'Y'); d.px(6, 7, 'Z0'); d.px(6, 8, 'Z0'); d.px(9, 7, 'Z0'); d.px(9, 8, 'Z0'); },
+  lamp(d) { d.A(7.5, 3, 2.4, 180, 360, 1, 'N'); d.B(4, 4, 8, 9, 'O', 2); d.E(7.5, 8.6, 2.6, 3, 'Y'); d.rect(7, 7, 2, 3, 'Y3'); d.B(4, 3, 8, 2, 'N!'); d.B(4, 12, 8, 2, 'N!'); d.rect(7, 14, 2, 1, 'R1'); },
+  map(d) { d.B(1, 3, 5, 11, 'F'); d.B(6, 2, 5, 11, 'F'); d.B(11, 3, 4, 11, 'F'); for (const [x, y] of [[3, 11], [4, 9], [6, 8], [8, 9], [9, 7]]) d.px(x, y, 'k0'); d.line(11, 4, 13, 6, 'R1'); d.line(13, 4, 11, 6, 'R1'); d.rect(3, 5, 2, 2, 'G1'); d.rect(8, 11, 2, 1, 'B1'); },
+  fish(d) { d.P([[10, 8], [15, 3], [14, 8], [15, 13]], 'B'); d.P([[6, 5], [9, 1.5], [10, 6]], 'B'); d.E(6.5, 8, 5, 3.8, 'B'); d.M(['CCCCC', '.CCC.'], 4, 10); d.rect(3, 6, 2, 2, 'F3'); d.px(4, 7, 'Z0'); d.rect(8, 7, 1, 3, 'B0'); },
+  hook(d) { d.S(10, 2, 10, 9, 1.8, 'L'); d.A(6.5, 9.5, 3.5, 0, 185, 1.8, 'L'); d.P([[1.5, 10], [3, 6], [5.5, 9.5]], 'L'); d.E(10, 2, 1.6, 1.6, 'R!'); },
+  sprout(d) { d.E(7.5, 13, 6, 1.8, 'w'); d.S(7.5, 12, 7.5, 7, 1, 'g'); d.E(4, 5.5, 3, 2.2, 'G'); d.E(11.2, 4.4, 3, 2.4, 'G'); d.line(3, 5, 6, 7, 'G0'); d.line(12, 4, 9, 6, 'G0'); },
+  water(d) { d.drop(7.5, 9.5, 4.6, 'B'); d.A(7.5, 9.5, 2.8, 100, 170, 1.2, 'B3'); },
+  flask(d) { d.B(6, 3, 4, 4, 'C'); d.E(7.5, 9.8, 5, 4.4, 'C'); d.M(['GGGGGGGG', 'GGGGGGGG', '.GGGGGG.', '..GGGG..'], 4, 9); d.B(6, 1, 4, 2, 'W'); d.px(6, 11, 'G3'); d.px(9, 10, 'G3'); d.px(5, 7, 'C3'); },
+  pill(d) { d.E(7.5, 7.5, 5.4, 5.4, 'R'); d.E(5.4, 5.2, 1.4, 1.1, 'R3'); d.A(8, 8, 2.6, -30, 190, 1, 'Y2'); d.star(13, 2, 'Y3'); d.px(2, 13, 'Y2'); },
+  poison(d) { d.B(5, 9, 6, 5, 'P', 1); d.E(7.5, 6.5, 5, 4.6, 'P'); d.E(5.4, 7, 1.3, 1.5, 'Z0'); d.E(9.6, 7, 1.3, 1.5, 'Z0'); d.rect(7, 10, 2, 1, 'P0'); d.rect(6, 12, 1, 2, 'P0'); d.rect(9, 12, 1, 2, 'P0'); d.px(5, 6, 'G2'); d.px(9, 6, 'G2'); d.px(1, 11, 'G1'); d.px(14, 3, 'G2'); },
+  pot(d) { d.E(7.5, 10, 5.4, 4, 'N'); d.B(1, 7, 14, 2, 'N!'); d.E(7.5, 6.4, 4.6, 1.2, 'O'); d.px(6, 6, 'Y3'); for (const [x, y] of [[4, 2], [8, 1], [11, 2]]) { d.px(x, y, 'F2'); d.px(x + 1, y + 1, 'F2'); d.px(x, y + 2, 'F1'); } },
+  gem(d) { d.P([[4, 2], [12, 2], [15, 6.5], [8, 15], [1, 6.5]], 'B'); d.P([[4, 2], [12, 2], [15, 6.5], [1, 6.5]], 'C'); d.P([[5.6, 7], [10.4, 7], [8, 13.6]], 'C'); d.px(5, 4, 'C3'); d.px(4, 5, 'C3'); },
+  hammer(d) { d.S(3, 13, 9, 7, 1.8, 'W'); d.P([[5, 5.5], [9.5, 1], [15, 6.5], [10.5, 11]], 'N!'); d.P([[5, 5.5], [9.5, 1], [11, 2.5], [6.5, 7]], 'L'); },
+  anvil(d) { d.B(3, 11, 10, 3, 'N'); d.B(6, 8, 4, 4, 'N'); d.M(['....LLLLLLLL..', 'LLLLLLLLLLLLL.', '.LLLLLLLLLLL..', '..LLLLLLLLL...', '....LLLLLL....'], 1, 4); d.px(9, 1, 'Y2'); d.px(12, 2, 'O2'); d.px(6, 2, 'O2'); },
+  brush(d) { d.S(13.5, 1.5, 8.5, 6.5, 2, 'W'); d.S(6.8, 6.4, 9, 8.6, 1.2, 'Y!'); d.P([[6.5, 7], [9, 9.5], [6, 13], [1.5, 14.5], [3, 10]], 'F'); d.P([[3.4, 10.6], [5.6, 12.6], [1.5, 14.5]], 'Z'); d.rect(9, 14, 5, 1, 'R1'); d.rect(8, 13, 3, 1, 'R1'); },
+  talisman(d) { d.B(4, 1, 8, 14, 'Y'); d.rect(5, 3, 6, 1, 'R1'); d.rect(7, 2, 2, 5, 'R1'); d.rect(5, 6, 6, 1, 'R1'); d.line(6, 8, 9, 11, 'R1'); d.line(9, 8, 6, 11, 'R1'); d.rect(6, 13, 4, 1, 'R1'); },
+  needle(d) { d.S(4, 13, 12, 3, 1.6, 'L'); d.px(12, 3, 'Z0'); d.px(11, 4, 'Z0'); d.A(8.5, 6.5, 5.4, 300, 455, 1.4, 'R'); d.S(8, 12, 9.5, 12.5, 1.4, 'R'); },
+  boot(d) { d.M(['.KKKKKK...', '.KKKKKK...', '.KKKKKK...', '.KKKKKK...', '.KKKKKK...', '.KKKKKKK..', '.KKKKKKKKK', '.KKKKKKKKK', '.KKKKKKKKK'], 3, 4); d.B(3, 2, 8, 3, 'F!'); d.B(4, 12, 10, 2, 'w'); d.rect(5, 9, 4, 1, 'Y1'); },
+  wind(d) { d.S(2,4,9,4,2,'C'); d.A(9.5,3.6,2,-120,60,1.8,'C'); d.S(1,8,11,8,2,'F'); d.A(12,6.6,2,-130,80,1.8,'F'); d.S(4,12,9,12,2,'C'); d.A(9.5,12.6,1.9,-80,120,1.8,'C'); },
+  pack(d) { d.B(3, 1, 10, 4, 'B', 1); d.rect(5, 2, 1, 3, 'Y1'); d.rect(10, 2, 1, 3, 'Y1'); d.B(2, 5, 12, 9, 'K', 2); d.B(3, 5, 10, 4, 'W!', 1); d.B(7, 8, 2, 3, 'Y!', 0); d.B(5, 11, 6, 3, 'K!', 0); },
+  coin(d) { d.E(9.5, 5.5, 4, 4, 'Y'); d.E(6, 9, 5, 5, 'Y!'); d.A(6, 9, 3.6, 0, 360, 1, 'Y0'); d.rect(5, 8, 3, 3, 'Z0'); },
+  scale(d) { d.S(7.5, 2, 7.5, 12, 1, 'W'); d.B(4, 12, 8, 2, 'W'); d.S(2, 4, 13, 4, 1, 'Y'); d.E(7.5, 2, 1, 1, 'Y'); for (const x of [2.5, 12.5]) { d.line(x, 5, x - 2, 8, 'Y0'); d.line(x, 5, x + 2, 8, 'Y0'); d.M(['LLLLL', '.LLL.'], x - 2.5, 9); } d.rect(2, 8, 2, 1, 'Y2'); },
+  scroll(d) { d.B(3, 3, 10, 10, 'F', 0); d.B(1, 2, 3, 12, 'R', 1); d.B(12, 2, 3, 12, 'R', 1); for (const y of [5, 7, 9]) d.rect(5, y, 6, 1, 'k0'); d.rect(5, 11, 3, 1, 'k0'); },
+  mouth(d) { d.P([[4, 10], [9, 10], [4, 15]], 'F'); d.B(1, 1, 14, 10, 'F', 2); d.E(7.5, 6, 4.4, 2.8, 'R'); d.M(['.FFFFF.', 'ZZZZZZZ', '.ZEEEZ.'], 4, 5); },
+  hand(d) { d.B(4, 6, 9, 7, 'S', 2); for (const [x, y] of [[4, 3], [6, 1], [8, 1], [10, 3]]) d.B(x, y, 2, 7, 'S', 0); d.S(13, 9, 14, 7, 1.4, 'S'); for (const [x, y] of [[4, 2], [5, 2], [6, 0], [7, 0], [8, 0], [9, 0], [10, 2], [11, 2]]) d.px(x, y, null); d.rect(5, 9, 4, 1, 'S0'); d.B(4, 13, 8, 2, 'B', 0); },
+  key(d) { d.S(7, 7, 13, 13, 1.8, 'Y'); d.S(10, 13, 11.5, 11.5, 1.4, 'Y'); d.A(5, 5, 2.8, 0, 360, 2, 'Y'); d.rect(4, 4, 2, 2, null); },
+  mask(d) { d.E(7.5, 8, 6, 6, 'Z'); d.S(12, 12, 14, 14, 2, 'Z'); d.B(3, 6, 10, 4, 'S!', 1); d.rect(5, 7, 1, 2, 'Z0'); d.rect(10, 7, 1, 2, 'Z0'); d.rect(4, 6, 3, 1, 'Z0'); d.rect(9, 6, 3, 1, 'Z0'); },
+  pray(d) { d.A(7.5, 7.5, 6.2, 150, 390, 1.6, 'Y'); d.P([[7.5, 2], [10, 7], [11, 12], [7.5, 12]], 'S'); d.P([[8, 2], [5.5, 7], [4.5, 12], [8, 12]], 'S'); d.rect(7, 4, 1, 8, 'S0'); d.B(3, 12, 10, 3, 'O', 1); },
+  curse(d) { d.E(7.5, 7.5, 6, 6, 'P'); d.E(7.5, 7.5, 4.2, 4.2, 'Z'); d.E(7.5, 7.5, 3.4, 2, 'Y'); d.rect(7, 6, 2, 4, 'R1'); for (const [x, y] of [[7, 0], [8, 0], [0, 7], [15, 7], [7, 15], [8, 15]]) d.px(x, y, 'P2'); },
+  blood(d) { d.drop(7.5, 9.5, 4.6, 'R'); d.A(7.5, 9.5, 2.8, 100, 170, 1.2, 'R3'); },
+  heart(d) { d.heart(7.5, 7.5, 'R'); },
+  wall(d) { d.B(1,2,14,12,'k0',0); for (const [x,y,w] of [[1,2,6],[8,2,7],[1,6,3],[5,6,6],[12,6,3],[1,10,6],[8,10,7]]) d.B(x,y,w,3,'c',0); d.rect(1,13,14,1,'k1'); },
+  snow(d) { for (const a of [0, 60, 120]) { const t = a * Math.PI / 180, x = 6 * Math.sin(t), y = 6 * Math.cos(t); d.S(7.5 - x, 7.5 - y, 7.5 + x, 7.5 + y, 1.2, 'C'); } for (const [x, y] of [[5, 3], [10, 3], [2, 7], [13, 7], [5, 12], [10, 12]]) d.px(x, y, 'C2'); d.E(7.5, 7.5, 1.4, 1.4, 'F'); },
+  moon(d) { d.moon(7, 8, 'Y'); d.star(12, 4, 'Y3'); d.px(13, 11, 'Y2'); },
   // 熟練專用（武藝四項的兵器）
-  sword(d) { d.line(8, 0, 8, 10, 'L'); d.line(9, 0, 9, 10, 'M'); d.line(4, 10, 13, 10, 'Y'); d.line(4, 11, 13, 11, 'y'); d.rect(8, 12, 2, 3, 'W'); d.rect(8, 15, 2, 1, 'Y'); },
-  spear(d) { d.poly([[8.5, 0], [11, 5], [8.5, 6], [6, 5]], 'L'); d.line(9, 1, 9, 5, 'M'); d.rect(7, 6, 3, 1, 'R'); d.px(6, 7, 'R'); d.px(10, 7, 'R'); d.rect(8, 7, 1, 9, 'W'); d.rect(9, 7, 1, 9, 'w'); },
-  axe(d) { d.line(4, 15, 11, 2, 'W'); d.line(5, 15, 12, 2, 'w'); d.poly([[9, 2], [15, 1], [15, 9], [10, 7]], 'M'); d.line(15, 1, 15, 9, 'L'); d.line(10, 3, 10, 6, 'D'); },
-  bow(d) { d.arc(2, 8, 12, -45, 45, 'W'); d.arc(2, 8, 11, -42, 42, 'w'); d.line(10, 0, 10, 16, 'N'); d.line(1, 8, 14, 8, 'T'); d.poly([[16, 8], [13, 6], [13, 10]], 'L'); d.px(1, 7, 'R'); d.px(1, 9, 'R'); d.px(2, 7, 'R'); d.px(2, 9, 'R'); }
+  sword(d) { d.B(7, 1, 3, 10, 'L', 1); d.B(3, 10, 11, 2, 'Y!'); d.B(7, 12, 3, 2, 'W', 0); d.rect(7, 14, 3, 1, 'Y1'); },
+  spear(d) { d.B(8, 7, 2, 8, 'W', 0); d.P([[9, 0], [12, 4], [9, 8], [6, 4]], 'L!'); d.P([[5, 7], [13, 7], [11, 10], [9, 8.6], [7, 10]], 'R!'); },
+  axe(d) { d.S(4, 13.5, 10.5, 3, 1.8, 'W'); d.P([[8, 1], [13, 1.5], [15, 6], [13, 10], [10.5, 8], [7, 5.5]], 'L!'); d.S(8.5, 4, 10.5, 6, 1.6, 'N'); },
+  bow(d) { d.line(4, 2, 4, 13, 'F2'); d.A(2, 7.5, 7.6, -55, 55, 2.4, 'W'); d.S(1, 7.5, 11, 7.5, 1, 'F'); d.P([[12, 4.5], [16, 8], [12, 11.5]], 'L!'); }
 };
 // 31 項熟練 → 圖樣（沒列的退回刀劍）
 const WB_PROF_ART = { dao: 'sword', qiang: 'spear', fu: 'axe', gong: 'bow', quan: 'fist', dun: 'shield', shan: 'dodge', qing: 'armor_l', zhong: 'armor_h',
@@ -240,18 +163,16 @@ const WB_PROF_ART = { dao: 'sword', qiang: 'spear', fu: 'axe', gong: 'bow', quan
 // 底牌的顏色：[底, 邊, 亮邊]
 const WB_GRP_C = { wu: ['#4a1f1a', '#c0503f', '#e88a6a'], ye: ['#1d3a24', '#5fa04e', '#9ad07a'], gong: ['#41301a', '#c8903a', '#f0c070'], xing: ['#1a2c46', '#5a92d0', '#9ac4f0'], shu: ['#30204a', '#9a70d8', '#c8a8f4'] };
 const WB_CV = new Map(), WB_URL = new Map();
+// 照筆畫好一張 n×n 的圖，透明格只要上下左右有顏色就描深色外框
+function wbDraw(f, n = 16) {
+  const d = wbPen(n); f(d);
+  const px = d.px_, [c, g] = mkc(n, n), at = (x, y) => x >= 0 && x < n && y >= 0 && y < n && px[y * n + x];
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const k = at(x, y) || ((at(x + 1, y) || at(x - 1, y) || at(x, y + 1) || at(x, y - 1)) && WB_OUT); if (k) { g.fillStyle = k; g.fillRect(x, y, 1, 1); } }
+  return c;
+}
 function wbArt(name) {
-  if (WB_CV.has(name)) return WB_CV.get(name);
-  const f = WB_ART[name]; if (!f) return null;
-  const d = wbPen(); f(d);
-  const px = d.px_, [c, g] = mkc(16, 16);
-  // 外框：透明格只要上下左右有顏色就描深色
-  for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
-    if (px[y * 16 + x]) continue;
-    if ([[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => { const X = x + a, Y = y + b; return X >= 0 && X < 16 && Y >= 0 && Y < 16 && px[Y * 16 + X]; })) { g.fillStyle = WB_OUT; g.fillRect(x, y, 1, 1); }
-  }
-  for (let i = 0; i < 256; i++) if (px[i]) { g.fillStyle = px[i]; g.fillRect(i % 16, (i / 16) | 0, 1, 1); }
-  WB_CV.set(name, c); return c;
+  if (!WB_CV.has(name)) { if (!WB_ART[name]) return null; WB_CV.set(name, wbDraw(WB_ART[name])); }
+  return WB_CV.get(name);
 }
 const wbScaled = (src, n) => { const [c, g] = mkc(n, n); g.imageSmoothingEnabled = false; g.drawImage(src, 0, 0, n, n); return c.toDataURL(); };
 function wbIcoURL(ic) {

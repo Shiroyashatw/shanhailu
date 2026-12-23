@@ -225,7 +225,7 @@ function btClaim(b) {
 }
 
 /* ---------- 委託榜上的列（3A qbRowAdd） ---------- */
-const btIc = (b) => { const ic = FOE[b.foe].ic || b.foe; return ICOURL.has(ic) || SHL_ICONS.raw(ic) ? icoURL(ic) : bustURL(foeLook(b.foe)); };   // 外區的獸沒有舊版圖示：畫牠在地圖上的樣子（跟 qregion.js 一樣）
+const btIc = (b) => bustURL(foeLook(b.foe));   // 畫牠在地圖上的樣子（跟 qregion.js 一樣）
 // 這塊榜貼哪幾張：自己這一區的、鄰區的最多 BT.near 張；帶著信物到哪塊都有
 function btOn(bid) {
   const R = QB_BOARD[bid].region, live = S.bt.filter(b => b.st === 0);

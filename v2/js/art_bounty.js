@@ -1,11 +1,11 @@
 'use strict';
 /* 第 43 批 3C 懸賞的圖：信物兩種（人：腰牌；獸：獸牙）、眼下那一列的懸賞令小圖、對象頭上的懸賞令記號（走近了才畫，bounty.js 叫 btMark）。 */
-const BT_ICP = { o: '#1a1410', b: '#8a5c34', y: '#d9b45a', r: '#c8402c', W: '#f4ecd8', g: '#b0a890', w: '#efe3bf' };
+const BT_ICP = { o: OUT, d: '#6e4230', b: '#a66c3e', B: '#d2985a', y: '#f0b436', Y: '#ffe06a', r: '#e04444', R: '#ff7e64', q: '#98263c', W: '#fdf6e0', w: '#ecdfbe', g: '#ae9880' };
 const BT_ICONS = {
-  bt_pai: ['......oooo......', '.....o....o.....', '.....o....o.....', '...oooooooooo...', '..obbbbbbbbbbo..', '..obyyyyyyyybo..', '..obybbbbbbybo..', '..obybyyyybybo..',
-    '..obybbbbbbybo..', '..obybyyyybybo..', '..obybbbbbbybo..', '..obyyyyyyyybo..', '..obbbbbbbbbbo..', '...oooooooooo...', '......orro......', '.......rr.......'],
-  bt_ya: ['................', '.oooooooooooooo.', '.orrrrrrrrrrrro.', '.oooooWWooooooo.', '.....oWWo.......', '.....oWWWo......', '.....oWWWo......', '......oWWWo.....',
-    '......oWWWo.....', '.......oWWWo....', '.......oWWgo....', '........oWgo....', '........oggo....', '.........oo.....', '................', '................']
+  bt_pai: ['......oooo......', '.....orrqo......', '.....orooqo.....', '...ooorooqooo...', '..oBBBBBBBBBbo..', '.oBBbbbbbbbbbdo.', '.oBbyyyyyyyybdo.', '.oBbyboooobybdo.',
+    '.oBbybbYYbbybdo.', '.oBbybYyyybybdo.', '.oBbybbyybbybdo.', '.oBbyyyyyyyybdo.', '.oBbbbbbbbbbddo.', '..obddddddddoo..', '...ooorRqooo....', '......orqo......'],
+  bt_ya: ['................', '..oo........oo..', '.oRro......orqo.', '..oRro....orqo..', '...oRrooooRqo...', '....oorRRqoo....', '....oyYYyyyo....', '....oYyyyydo....',
+    '....oWWWwwgo....', '....oWWWwwgo....', '.....oWWwwgo....', '.....oWWwgo.....', '......oWwgo.....', '......oWwo......', '.......oo.......', '................']
 };
 { const RAW0 = SHL_ICONS.raw; SHL_ICONS.raw = (id) => (BT_ICONS[id] ? { rows: BT_ICONS[id], palette: Object.assign({}, BT_ICP), size: 16 } : RAW0(id));
   const HAS0 = SHL_ICONS.has; SHL_ICONS.has = (id) => !!BT_ICONS[id] || HAS0(id); }

@@ -186,7 +186,7 @@ function zyBoard() {
   if (!zyS().board) { zyS().board = 1; ferryCodex('c_zy_board'); }
   openPanel({ render() {
     const rows = zyBoardRows().map(x => `<tr><td><b>${x.n}</b> ${x.up > 0 ? '<span style="color:#e86a4a">▲</span>' : x.up < 0 ? '<span style="color:#6ac0e0">▼</span>' : '<span style="color:#aaa">－</span>'}</td>`
-      + x.ids.map((id, i) => `<td><img src="${icoURL(ITEMS[id].ic)}" alt="" style="width:24px;vertical-align:middle;image-rendering:pixelated"> ${ITEMS[id].n} <b>${x.p[i]}</b> 兩</td>`).join('') + '</tr>').join('');
+      + x.ids.map((id, i) => `<td><img src="${itemIconURL(id)}" alt="" style="width:24px;vertical-align:middle;image-rendering:pixelated"> ${ITEMS[id].n} <b>${x.p[i]}</b> 兩</td>`).join('') + '</tr>').join('');
     return { title: '行情牌樓', cls: 'wide', body: `<p class="say">${hl('范老三：「今天的價！北山、東山、西山、崑崙、海內海外——帶來就收。▲ 比昨天高，▼ 比昨天低。」')}</p>`
       + `<table style="border-collapse:collapse;line-height:2">${rows}</table><p class="note">牌樓只收外地的特產（南山本地的不收）；收價每天變。找唱價的范老三賣。</p>` };
   } });
@@ -200,7 +200,7 @@ function zyShipPanel() {
   const pick = new Set();
   openPanel({ render() {
     const s = zyS(), n = [...pick].reduce((a, it) => a + (P.inv.includes(it) ? it.n : 0), 0);
-    const bag = P.inv.filter(zyShipOk).map(it => `<button class="opt${pick.has(it) ? ' on' : ''}" type="button" data-act="pick" data-arg="${P.inv.indexOf(it)}"><img src="${icoURL(ITEMS[it.id].ic)}" alt="" style="width:22px;vertical-align:middle;image-rendering:pixelated"> ${ITEMS[it.id].n} ×${it.n}${pick.has(it) ? ' ✓' : ''}</button>`).join('');
+    const bag = P.inv.filter(zyShipOk).map(it => `<button class="opt${pick.has(it) ? ' on' : ''}" type="button" data-act="pick" data-arg="${P.inv.indexOf(it)}"><img src="${itemIconURL(it.id)}" alt="" style="width:22px;vertical-align:middle;image-rendering:pixelated"> ${ITEMS[it.id].n} ×${it.n}${pick.has(it) ? ' ✓' : ''}</button>`).join('');
     const go = Object.keys(ZY_SHIP_TO).map(to => { const T = ZY_SHIP_TO[to], c = zyShipFee(to, n), no = !n ? '先挑貨' : s.ship.length >= 3 ? '已有三批在路上' : P.gold < c ? '銀兩不夠' : '';
       return `<button class="opt" type="button" data-act="send" data-arg="${to}"${no ? ' disabled' : ''}>送到${T.n}・${c} 兩・${T.days} 天${no ? '・' + no : ''}</button>`; }).join(' ');
     const mine = s.ship.map(x => `<li>往${ZY_SHIP_TO[x.to].n}：${x.items.map(([id, k]) => ITEMS[id].n + '×' + k).join('、')}・${x.ready <= day() ? '到了，去那邊的天星管事取' : '第 ' + x.ready + ' 天到'}</li>`).join('');
