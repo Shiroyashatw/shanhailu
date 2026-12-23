@@ -122,7 +122,7 @@ function headRender() {
   const pop = now - HEAD._popT < 150;   // 剛打開或換了一圈：圓鈕從他身上彈出去（期間重畫也照演）
   hmEl.className = 'rg' + (HEAD.sub === 1 || HEAD.sub === 2 ? ' red' : '') + (pop ? ' pop' : '') + (wait ? ' wait' : '');
   HEAD._lay = lay; HEAD._pos = list.map(o => lay.items.find(p => p.o === o));
-  hmEl.innerHTML = `<div class="bub npc rgs"><img class="rgp" src="${portraitURL(e)}" alt="">${talkCardWho(e)}<div class="rgt">${hl(pages[HEAD._pg], 'npc')}</div>${wait ? '<i class="more" aria-hidden="true">▼</i>' : ''}</div>`
+  hmEl.innerHTML = `<div class="bub npc rgs"><img ${deFace(e)} alt="">${talkCardWho(e)}<div class="rgt">${hl(pages[HEAD._pg], 'npc')}</div>${wait ? '<i class="more" aria-hidden="true">▼</i>' : ''}</div>`
     + list.map((o, k) => { const ic = hbIcon(o), n = seen[ic] = (seen[ic] || 0) + 1; return hbHTML(o, act.indexOf(o), e, HEAD._pos[k], k, n > 1 ? n : 0); }).join('');   // DOM 照數字的順序（Tab 也照這個走）
 }
 // 一圈的位置（相對他的中心，CSS px）：弧 220°（左上 → 腳下 → 右上），頭頂留給泡泡；鈕距 50px。半徑至少讓站在旁邊（或隔著櫃台）的玩家落在圈內；

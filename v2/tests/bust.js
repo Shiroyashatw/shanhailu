@@ -33,11 +33,13 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
       const lk = Object.assign({}, base, { [k]: v }, k === 'plume' ? { head: 'helmet' } : {}), c = draw(lk, 'calm', `${k}=${v}`);
       if (c) ok(diff(c, k === 'plume' ? bustCanvas(Object.assign({}, base, { head: 'helmet' }), 'calm') : plain) > 0, `${k}=${v} 畫了跟沒畫一樣`);
     }
-    // 3. 神情：七種彼此都不一樣（三個人）
+    // 3. 神情：八種彼此都不一樣（三個人）
     for (const lk of [base, Object.assign({}, base, { head: 'douli', beardStyle: 'full' }), Object.assign({}, base, { head: 'bun', body: 'dress', kid: 0 })]) {
       const ms = BST_MOODS.map(m => draw(lk, m, '神情 ' + m)); if (ms.some(c => !c)) continue;
       for (let i = 0; i < ms.length; i++) for (let j = i + 1; j < ms.length; j++) ok(diff(ms[i], ms[j]) >= 3, `${lk.head} 的 ${BST_MOODS[i]} 跟 ${BST_MOODS[j]} 分不出來`);
     }
+    ok(diff(bustCanvas(base, 'calm'), bustCanvas(base, 'calm~')) > 0, '閉眼那張跟睜眼一樣');
+    { const kd = Object.assign({}, base, { body: 'kid', kid: 1 }), set = new Set(BST_MOODS.map(m => bustCanvas(kd, m).toDataURL())); ok(set.size === 4 && bustCanvas(kd, 'angry').toDataURL() === bustCanvas(kd, 'sad').toDataURL(), '孩子的臉不是平常、笑、驚訝、難過四種：' + set.size); }
     ok(bustCanvas(base, 'nonsense') === bustCanvas(base, 'calm'), '不認得的神情沒當平常');
     // 4. 不是人的：回退成小人放大，不壞
     for (const lk of [{ spr: 'wolf' }, { spr: 'hen' }, { mist: 'wraith' }, FOE_SPR.soldier_dead, { zz: 'toad' }, DEF.eb_pw ? DEF.eb_pw.look : base]) {
@@ -72,12 +74,13 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     e.aff = -40; ok(moodOf(e) === 'angry', '反感不是 angry');
     e.aff = 0; e.st = 'h'; ok(moodOf(e) === 'angry', '動手的不是 angry'); e.st = 'n';
     P.x = e.x + 1; P.y = e.y; P.stance = 1; ok(moodOf(e) === 'fear', '握著兵器站在旁邊，平民不怕'); P.stance = 0;
+    { const w0 = P.wanted; P.wanted = 3; ok(moodOf(e) === 'surprise', '平民見了重犯不驚訝'); P.wanted = w0; }
     e.hurt = day() + 2; ok(moodOf(e) === 'sad', '在家養傷不是 sad'); delete e.hurt;
     ok(moodOf({ k: 'npc', def: 'yu_f3', aff: 0, x: 0, y: 0, st: 'n' }) === 'drunk', '帶酒來的閒漢不是 drunk');
     Object.assign(e, e0);
     // 7. 接上了：對話環上方的人頭、名冊、Alt 名牌
     P.x = e.x; P.y = e.y + 1; e.st = 'n'; interactPanel(e);
-    ok(!!document.querySelector('.rgs img.rgp'), '對話環上方沒有半身像'); headClose(); closePanel();
+    ok(!!document.querySelector('.rgs img.rgp'), '對話環上方沒有半身像'); ok(document.querySelector('.rgs img.rgp.deb') && getComputedStyle(document.querySelector('.rgp.deb')).width === '64px', '對話框的頭像不會眨眼或大小變了'); headClose(); closePanel();
     charPanel(); PANEL.tab = 'chron'; renderPanel(); out.roster = document.querySelectorAll('.npc-seats img.npc-pt').length; ok(out.roster >= 6, '名冊沒有人頭：' + out.roster); closePanel();
     const pj = S.ents.find(x => x.def === 'np_pijiang'), pn = DEF.np_pijiang.n; DEF.np_pijiang.n = DEF.np_pijiang.role;   // 皮匠第 36 批取了名（龐六），借他裝回沒名字的
     SEE_ALL = true; out.alt = tagText(pj); SEE_ALL = false;
