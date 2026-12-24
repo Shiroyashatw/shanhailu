@@ -29,7 +29,9 @@ function xcTown(m, D) {
         rect(b.x, b.y, x1, y1, (x, y) => { const k = K(x, y); ZN[k] = BIN[k] = bi; ROAD[k] = 0; GR[k] = b.floor; put(x, y, x === b.x || x === x1 || y === b.y || y === y1 ? b.wall : 0); });
         for (const [x, y, d] of b.doors) { put(x, y, O.DOOR); DOORS[K(x, y)] = Object.assign({ b: bi }, d); }
         for (const [x, y] of b.wins) put(x, y, b.wall === O.WALL_S ? O.WIN_S : O.WIN_H); } } });
-    LIGHTS.length = 0; for (let k = 0; k < MW * MH; k++) { const o = OB[k]; if (o && ODEF[o].l) LIGHTS.push({ x: k % MW, y: (k / MW) | 0, r: ODEF[o].l, o }); }
+    // 原本就有的燈照原樣留著（勢力據點的燈帶光色，facdress.js）
+    const old = new Map(LIGHTS.map(L => [K(L.x, L.y), L])); LIGHTS.length = 0;
+    for (let k = 0; k < MW * MH; k++) { const o = OB[k]; if (o && ODEF[o].l) { const L0 = old.get(k); LIGHTS.push(L0 && L0.o === o ? L0 : { x: k % MW, y: (k / MW) | 0, r: ODEF[o].l, o }); } }
     return r;
   };
   // 舊存檔：這張圖來過、沒有這幾個人的，第一拍補上；本來在這塊荒地上的人與東西若落在牆裡、屋裡，挪到市集口
