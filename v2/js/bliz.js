@@ -199,7 +199,7 @@ function bzIceSync() {
   for (let k = 0; k < MW * MH; k++) {
     if (!bzWater(GR[k]) || BIN[k] >= 0 || brk.has(k)) continue;
     const x = k % MW, y = (k / MW) | 0;
-    if (T && x >= T.rect[0] - 4 && x <= T.rect[2] + 4 && y >= T.rect[1] - 4 && y <= T.rect[3] + 4) continue;
+    if (T && [T.rect].concat(T.ext || []).some(r => x >= r[0] - 4 && x <= r[2] + 4 && y >= r[1] - 4 && y <= r[3] + 4)) continue;
     let wall = false; for (let dy = -3; dy <= 3 && !wall; dy++) for (let dx = -3; dx <= 3; dx++) if (inb(x + dx, y + dy) && BZ_WALLO(OB[K(x + dx, y + dy)])) { wall = true; break; }
     if (!wall) A[k] = 1;
   }

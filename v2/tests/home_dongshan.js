@@ -122,7 +122,7 @@ const path = require('path');
   // 5. 鎮東城推出去的那一塊：城牆接得上、新街接回舊街、南門洞接矮石板橋、拱橋拆了、算在城裡
   let r = await ev(() => {
     newGame(); closePanel(); gotoMap('zhendong', 79, 36); const o = {}, W = (x, y) => OB[K(x, y)] === O.WALL_T;
-    o.ext = JSON.stringify(MAPS.zhendong.town.ext) === '[[79,46,99,63]]';
+    o.ext = JSON.stringify(MAPS.zhendong.town.ext[0]) === '[79,46,99,63]';   // 後面還有東市（mk_zhendong.js）
     o.wall = [[79, 46], [99, 46], [99, 63], [79, 63], [80, 57], [98, 50], [85, 62], [85, 47], [79, 55]].every(([x, y]) => W(x, y));
     o.open = [79, 80].every(x => [48, 51, 54].every(y => !OB[K(x, y)] && GR[K(x, y)] === G.ZD_SLAB));
     o.gate = !!findPath(null, 90, 61, 92, 64, 400) && GR[K(92, 65)] === G.ZD_LOWBR && !W(92, 62) && !W(93, 63);

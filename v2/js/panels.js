@@ -59,7 +59,7 @@ function renderPanel() {
   panelEl.querySelectorAll('.list, .grid').forEach((el, i) => { if (tops[i]) el.scrollTop = tops[i]; });
   let n = 0; panelEl.querySelectorAll('.opt').forEach(b => { n++; if (n <= 9) b.insertAdjacentHTML('afterbegin', `<kbd>${n}</kbd>`); });
 }
-function validEnt(e) { return !e.dead && !isHostile(e) && e.st !== 'f' && mdist(e, P) <= 2 && !S.arrest && !S.over; }
+function validEnt(e) { return !e.dead && !isHostile(e) && e.st !== 'f' && mdist(e, P) <= (e.xam ? 3 : 2) && !S.arrest && !S.over; }
 let GCLK = null;   // 格子：同一格 400ms 內點兩下、或 Shift＋點＝面板的預設動作（dbl）
 panelEl.addEventListener('click', (ev) => {
   const b = ev.target.closest('[data-act]'); if (!b || !PANEL || b.disabled) return; const act = b.dataset.act, p0 = PANEL;
