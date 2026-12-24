@@ -88,7 +88,7 @@ const XAM = {
     s: ['敲敲看，聲音脆的才是好罐！', '輕拿輕放，碎了算你的。', '這一窯燒得最勻。', '裝酒裝醬都不漏。'] },
   zhu: { n: '竹編攤', v: '編竹', tag: 'goods', buys: 'none', g: ['hat', 'straw', 'xam_fengche', 'xam_bolang', 'rod_bamboo'], L: [{ head: 'douli', body: 'vest', cloth: '#7a8a4a' }, { head: 'topknot', hair: '#8a8478', skin: 1, body: 'short', cloth: '#6a7a6a' }],
     s: ['斗笠、籃子、小風車！', '竹子是後山砍的，韌得很。', '編一頂斗笠要半天呢。', '風車拿去，跑起來才轉。'] },
-  tie: { n: '鐵器攤', v: '打鐵', tag: 'goods', buys: ['ore'], g: ['shovel', 'hoe', 'hunt_knife', 'wi_whet', 'pig_iron'], L: [{ head: 'band', hat: '#5a4a3a', skin: 2, body: 'apron', cloth: '#4a4a54' }, { head: 'bald', skin: 2, body: 'vest', cloth: '#5a5a64' }],
+  tie: { n: '鐵器攤', v: '打鐵', tag: 'goods', buys: ['ore'], g: ['shovel', 'hoe', 'hunt_knife', 'wi_whet', 'pig_iron'], L: [{ head: 'topknot', skin: 2, body: 'apron', cloth: '#4a4a54' }, { head: 'bald', skin: 2, body: 'vest', cloth: '#5a5a64' }],
     s: ['鍋子補好了，下一位！', '這口鐵硬，用十年。', '鋤頭鏟子，下田的都來看。', '敲兩下你聽，沒雜音。'] },
   yao: { n: '藥材攤', v: '賣藥', tag: 'goods', buys: ['herb'], g: ['herb_zx', 'mint', 'ginger', 'che_qian', 'antidote', 's3_xionghuang'], L: [{ head: 'topknot', hair: '#a8a49c', body: 'gown', cloth: '#5a7a4a', waist: 'gourd' }, { head: 'bun', skin: 1, body: 'gown', cloth: '#7a8a6a' }],
     s: ['山上採的，曬足三天。', '哪裡不舒服？先說來聽聽。', '薑和薄荷，家裡常備。', '藥不能亂吃，問清楚再買。'] },

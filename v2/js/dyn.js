@@ -238,22 +238,24 @@ function dyWant() {
   return w;
 }
 function dynSync() {
-  if (!S || CUR_MAP !== 'wild') return;
+  const out = S && CUR_MAP !== 'wild' && ybHere();   // 外區野外（dyn2.js）：同一套放上、收掉
+  if (!S || (CUR_MAP !== 'wild' && !out)) return;
   if (OB !== DY_OB) { DY_OB = OB; DY_PUT = {}; DY_SEEN = -1; }   // 地圖重蓋了：原本的格子已經在新陣列裡
   const key = DY_VER + ':' + S.t + ':' + dySites().length;
   if (key === DY_SEEN) return; DY_SEEN = key;
-  const want = dyWant(); let ch = 0;
+  const want = out ? ybWant() : dyWant(); let ch = 0;
   for (const k in DY_PUT) {
     const w = want[k], p = DY_PUT[k]; if (w && w[0] === p.o) continue;
     OB[k] = p.orig; if (p.ov === undefined) delete OVAR[k]; else OVAR[k] = p.ov; delete DY_PUT[k]; ch = 1; if (typeof miniPaint === 'function') miniPaint(+k);
   }
   for (const k in want) {
-    if (DY_PUT[k]) continue; const x = k % MW, y = (k / MW) | 0;
+    if (DY_PUT[k]) { if (out) OVAR[k] = want[k][1]; continue; } const x = k % MW, y = (k / MW) | 0;
     if (want[k][0] && ((P.x === x && P.y === y) || entAt(x, y))) { DY_SEEN = -1; continue; }   // 有人站著：等他走開再放
     DY_PUT[k] = { o: want[k][0], orig: OB[k], ov: OVAR[k] }; OB[k] = want[k][0];
     if (want[k][1] === undefined) delete OVAR[k]; else OVAR[k] = want[k][1];
     ch = 1; if (typeof miniPaint === 'function') miniPaint(+k);
   }
+  if (out) return ybLights();
   // 營火的光、市集的人（07–17 在攤前）
   const lit = dySites().filter(s => s.kind === 'camp' && s.st === 'on').map(s => s.slot).join();
   if (ch || lit !== DY_LIT) { DY_LIT = lit; for (let i = LIGHTS.length - 1; i >= 0; i--) if (LIGHTS[i].dyn) LIGHTS.splice(i, 1); for (const s of dySites()) if (s.kind === 'camp' && s.st === 'on') { const L = dySlot(s); LIGHTS.push({ x: L.x, y: L.y, r: 4.2, o: O.CAMPFIRE, dyn: 1 }); } }
@@ -581,12 +583,16 @@ function dyEvArrive(ev, e) {
 // 頭上的黃色「！」：還在等人幫忙的
 { const DE0 = drawEnt; drawEnt = function (e, p, now) {
   DE0(e, p, now);
+  if (e.yb) { if (ybBang(e)) dyBang(e, p, now); return; }
   if (!e.ev || e.k !== 'npc' || e.follow) return; const ev = dynX().ev.find(x => x.id === e.ev); if (!ev || ev.st !== 'wait') return;
+  dyBang(e, p, now);
+}; }
+function dyBang(e, p, now) {
   const sx = Math.round(p[0] * 16 - camx), sy = Math.round(p[1] * 16 - camy), b = ((now / 300) | 0) % 2;
   const x = sx + 5, y = (e.down ? sy - 10 : sy - 16) - b;   // 黃底對話框裡一個深色「！」：跟敵人頭上的意圖記號分開
   R(vg, '#0d141a', x - 1, y - 1, 8, 10); R(vg, '#0d141a', x + 2, y + 9, 3, 2); R(vg, '#ffe27a', x, y, 6, 8); R(vg, '#ffe27a', x + 3, y + 8, 1, 2);
   R(vg, '#0d141a', x + 2, y + 1, 2, 4); R(vg, '#0d141a', x + 2, y + 6, 2, 1);
-}; }
+}
 
 /* ---------- 跟事件裡的人互動：頭上的按鈕 ---------- */
 Object.assign(HB, { dv_help: ['a_attack', '助戰'], dv_thanks: ['ui_coin', '道謝'], dv_leave: ['a_retreat', '不管'], dv_rob: ['o_dagger', '劫貨'], dv_go: ['ui_explore', '護送'],

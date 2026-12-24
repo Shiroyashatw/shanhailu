@@ -386,7 +386,7 @@ function pgUrge(e, k, h) {
   return TM0(dx, dy, atk);
 }; }
 function pgCheck(ev) {
-  const g = S.ents.find(e => e.yi === 'chk' && !e.dead) || S.ents.filter(e => !e.dead && DEF[e.def].guard).sort((a, b) => mdist(a, P) - mdist(b, P))[0];
+  const g = S.ents.find(e => e.yi === 'chk' && !e.dead) || S.ents.filter(e => !e.dead && (DEF[e.def] || {}).guard).sort((a, b) => mdist(a, P) - mdist(b, P))[0];
   if (sickHas('yi')) {
     if (!g) return log('鎮衙設卡：身上有時疫的人不准出城。', 'bad');
     headOpen({ kind: 'ent', e: g, line: '「你身上帶著病，不准出城。回疫棚去，治好了再說。」', on: {},

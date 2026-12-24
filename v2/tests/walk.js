@@ -121,7 +121,9 @@ const TOWN = ['wild', 'zhenxi', 'zhennan', 'zhenbei', 'zhendong'];
     return { on: +(on / 3).toFixed(3), off: +(off / 3).toFixed(3), extra: +((on - off) / 3).toFixed(3) };
   });
   console.log('鎮西一圈畫面（毫秒）', JSON.stringify(perf));
-  ok(perf.extra < 2, '一圈畫面多花太久 ' + JSON.stringify(perf));
+  // 門檻原本是絕對的 2 毫秒（平常一圈 7–8 毫秒，約四分之一）。機器忙的時候一圈 25–110 毫秒，同樣的比例就超過 2 毫秒，
+  // 所以一圈比 8 毫秒慢的時候改看比例：多花不超過四分之一
+  ok(perf.extra < Math.max(2, perf.off * 0.25), '一圈畫面多花太久 ' + JSON.stringify(perf));
 
   ok(!errs.length, '有錯誤 ' + errs.slice(0, 3).join(' | '));
   console.log(JSON.stringify({ walk, stand, ani, talk, puff }));

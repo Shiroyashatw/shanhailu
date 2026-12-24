@@ -167,7 +167,7 @@ function rfPlan(t) {
   const ks = nightK.length ? nightK : rfKindsHere(h).filter(id => !RF_KINDS[id].hours); if (!ks.length) return null;
   return { o, d, kind: ks[Math.floor(rfH(t, 3) * ks.length)] };
 }
-const rfIs = (e) => !!e.rf;
+const rfIs = (e) => !!(e.rf || e.yb);   // e.yb：外區地點、路上的事裡的人（dyn2.js）
 const rfCount = () => S.ents.reduce((n, e) => n + (e.rf && !e.dead ? 1 : 0), 0);
 const RF_DONE = new Set();   // 這一趟在圖上走完了的（換圖、讀檔清掉）：同一個時刻不再生一次
 // 生一隊：站在 at（沒給就起點）；帶著的人站在旁邊
