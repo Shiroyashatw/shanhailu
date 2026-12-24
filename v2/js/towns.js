@@ -146,10 +146,10 @@ function twSync() {
   }
   twStalls(tid);
 }
-// 臨時小攤：繁榮 ≥ 65 的白天在廣場擺 1–2 攤（物件寫進 OB，收攤時放回原樣）
+// 臨時小攤（還沒有市集的鎮才有，有市集的看 market.js）：繁榮 ≥ 65 的白天在廣場擺 1–2 攤（物件寫進 OB，收攤時放回原樣）
 let TW_KS = [];
 function twStalls(tid) {
-  const t = tid && twOf(tid), h = hour(), n = t && h >= 7 && h < 19 ? (t.P >= 72 ? 2 : t.P >= 65 ? 1 : 0) : 0;
+  const t = tid && twOf(tid), h = hour(), n = t && !townHere().market && h >= 7 && h < 19 ? (t.P >= 72 ? 2 : t.P >= 65 ? 1 : 0) : 0;
   const want = n ? TW_STALL[tid].slice(0, n) : [], key = want.join(';');
   if (TW_KS.key === key && TW_KS.map === mapId() && TW_KS.every(([k]) => OB[k] === O.TWSTALL)) return;
   for (const [k, o0] of TW_KS) if (OB[k] === O.TWSTALL && TW_KS.map === mapId()) OB[k] = o0;
