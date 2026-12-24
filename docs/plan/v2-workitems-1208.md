@@ -3338,3 +3338,20 @@ BA、BB、BC 與第 29 批的 AB 都合併了；AC（測試穩定）還在做，
 
 
 之後（前面合併後再寫規格）：各地 NPC 分族與各族聚落、台詞；雛形系統加深（照 8K 的盤點）；地圖實走巡檢；光影與夜景；人物動作；市集玩法（趕集日、夜市、玩家擺攤與出錢修市集）。
+
+### 第 48 批第二次中途上 main（8F、8H、8R–8Z、9A）
+
+`main` 快轉到 `af027379`；試玩版更新到 `1798139587-f80f`（從同一個凍結副本打包，130 個檔有變）。9E、9F、9C 是之後才合併的，還只在工作分支。
+
+- **這次帶上去的**：小物件掃尾二、小遊戲實玩巡檢、魚譜與外區田、家宅第二輪、坐騎加深與外區驛站、地城共用事件層、市集第二輪、光影與夜景、後期裝備、大賽生涯、行會外區分會、人物動作第二輪。
+- **測試**（都在凍結副本上跑，開頁時限放寬到三分鐘；機器負載 20–54）：
+  - `46b46faa`：37 支一次過（smoke panels hud text lines lookwho mk_hd stall pet light facdress fog season2 gear2 affix craft elem2 mount2 town trade home3 dun_ev2 fishbook cup2 cup guild2 guild stir3 quest3 child reach heart casino boxi quest look look2），`market_xb` 失敗。
+  - `9d60d477`（門口修正後）：market market2 mk_dn mk_hd stall lookwho smoke town zhenbei zhendong zhennan 11 支一次過；`market_xb` 單跑過。
+  - `af027379`（加人物動作）：smoke panels hud lookwho walk combat market2 text lines look2 race_art mount2 pet facdress fog cup2 guild2 child 18 支一次過；`town` 第一次沒跑完（沒有失敗訊息）、重跑過。
+- **這一輪修的**：
+  - 市集逛街的人、行商會站到鋪子門口，撞他只開對話，玩家進出那間鋪子被堵（`market2.js`）。
+  - 外區鎮上某類小事發生時撞任何物件會丟錯（`stir.js`，8Y 順手修）。
+  - 勢力面板 11 頁分頁折成兩行（`index.html` 樣式）。
+  - 8R 驛站物件代號撞到 8N 元素物件（改到 8540–8543）。
+  - 測試：`mk_hd`、`mount2`、`market_xb` 的鍵盤走位不再被路人與漏鍵卡住。
+- **沒驗到**：`live`（「輪到你上場沒說一句」每個版本都敗；「連走時多加了拍」偶發）；完整 `soak`、`live_soak`、`qboard` 沒跑；`anim`「跑條期間沒有擊中」基準版也 3 次敗 2 次；沒跟 `aba6ffa5` 比速度（等 9D）；沒有 GamRef 工具，介面沒對照過。
