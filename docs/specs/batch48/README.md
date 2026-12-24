@@ -32,6 +32,7 @@
 | 8V | 市集第二輪：趕集日、夜市、自己擺攤、出錢修市集 | `xv` | `market.js`、`mk_*.js`、`pet.js`、新 `market2.js`、`art_market2.js` |
 | 8W | 光影與夜景、勢力門額 | `xw` | `render.js`、`art_facdress.js`、新 `light.js`、`art_light.js` |
 | 8X | 後期裝備（照盤點第 10 名） | `xx` | `affix.js`、`craft.js`、新 `gear2.js`、`art_gear2.js` |
+| 8Y | 大賽生涯（照盤點第 3 名） | `xy` | `cup.js`、`cup_base.js`、四支 `cup_*.js`、`live_cup.js`、新 `cup2.js` |
 
 ## 市集的介面（8A 讀、8B–8D 寫，兩邊各自照這個做，合併後才接上）
 
