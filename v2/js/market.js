@@ -317,7 +317,7 @@ for (let t = 0; t < 6; t++) ODEF[O['XAM_S' + t]] = { n: '攤子', b: true, s: fa
   },
   hint(k, x, y) { const a = xamAt(x, y), e = a && a.e; return { how: '撞上去', act: '看貨', t: xamType(k).n + (e ? '・' + DEF[e.def].n : ''), st: e ? '' : '攤主走開了', off: !e, need: '' }; } };
 const xamWhy = () => { const T = townHere(), a = xamAt(P.x, P.y - 1); return T && T.market && a && T.market.slots[a.i][2] > xaTier(T.id) ? `市面${XAM_LV[xaTier(T.id)]}，這個位子沒人擺。` : '空攤架，棚布捲著。攤販早上七點來、傍晚七點收。'; };
-ODEF[O.XAM_RACK] = { n: '空攤架', b: true, s: false, l: 0, t: '空著的攤架，棚布捲起來綁著。', use() { log(xamWhy()); } };
+ODEF[O.XAM_RACK] = { n: '空攤架', b: true, s: false, l: 0, t: '空著的攤架，棚布捲起來綁著。', use() { log(xamWhy()); }, hint() { return { how: '撞上去', act: '看看', t: '', st: '沒人擺攤', off: false, need: '' }; } };
 
 /* ---------- 看得出變了：升降那天的一行、告示牌 ---------- */
 const XAM_UP = ['', '', '市集又有人來擺攤了。', '市集熱鬧起來，多了好些攤子，還有挑擔的行商。', '市集鼎盛，攤子擺滿了，外地的客商也來了。'];
