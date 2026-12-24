@@ -254,7 +254,7 @@ cupDef('cb_cy', {
 });
 // 你的馴鴉：餵過放過越多回越快
 const cbCyMe = () => { const n = Math.min(10, klxRS().fed + klxRS().fly); return { n: '你的鴉', spd: 4 + Math.round(n * 0.4), sta: 6, tmp: 3, mud: 0 }; };
-const cbCyH = (f) => (f.me ? cbCyMe() : CR_B[f.ci]);
+const cbCyH = (f) => (f.me ? cbCyMe() : Object.assign({}, CR_B[f.ci], f.up));
 BX.G.crow.cupSim = (field, rng) => rcRun(field.map(cbCyH), crWindy(crDay()), rng).order;
 // 你那一組：你的鴉跟三隻鴉衛的鴉繞三座針峰（你不用按，看著）
 const CBY = { H: null, st: null, t0: 0, n: [], mi: -1, msg: '' };

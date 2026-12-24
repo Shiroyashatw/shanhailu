@@ -26,7 +26,7 @@ const SHOT = (process.env.LOGDIR || '/tmp') + '/v2cupx'; fs.mkdirSync(SHOT, { re
     const ck = FEST_EXTRA.find(f => f.id === 'cup_cxck'); ok(ck && ck.at.join() === '2,5' && ck.map === 'zhenxi', '鬥雞大會沒進日曆');
     ok(!FEST_EXTRA.some(f => f.map === 'zhenxi' && f.id !== 'cup_cxck' && f.at && f.at.join() === '2,5'), '秋 5 日鎮西另有節');
     for (const id of ['cxbh', 'cxck']) { const D = CUP[id]; ok(D.foes.length >= 8 && D.foes.every(f => f.n.length <= 5 && f.say && f.say.length <= 30 && DEF[f.id]), id + ' 對手名字超過五字或沒有一句話'); ok(D.crowd.every(c => c[2].length <= 6), id + ' 圍觀的名字太長'); }
-    ok(new Set(CUP.cxbh.foes.map(f => f.say).concat(CUP.cxck.foes.map(f => f.say), CUP.cxbh.crowd.map(c => c[3]), CUP.cxck.crowd.map(c => c[3]))).size === 25, '同圖有人說同一句');
+    const says = CUP.cxbh.foes.map(f => f.say).concat(CUP.cxck.foes.map(f => f.say), CUP.cxbh.crowd.map(c => c[3]), CUP.cxck.crowd.map(c => c[3])); ok(says.length >= 25 && new Set(says).size === says.length, '同圖有人說同一句');   // 8Y 補了候補，不寫死 25 句
     ok(HOME_FURN.cup_cxbh && HOME_FURN.cup_cxck && HOME_FURN.cup_cxbh.price === 0 && !HOME_SITES.some(s => homeShop(s).some(f => /^cup_cx/.test(f.id))), '獎盃買得到或沒有');
     const pg = helpPages().find(x => x[0] === '大賽'); ok(pg && /白虎盃/.test(pg[1]) && /鬥雞大會/.test(pg[1]), '說明頁沒有兩場');
     ok(/白虎盃/.test(FL_STR.today.baihu) && FL_STR.talk.baihu.some(t => /白虎盃/.test(t)), '白虎校閱那天沒提白虎盃');

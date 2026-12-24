@@ -52,7 +52,7 @@ const SHOT = (process.env.LOGDIR || '/tmp') + '/v2cup'; fs.mkdirSync(SHOT, { rec
     ok(c.E && c.E[0] === 'me' && c.E.length === 8 && !c.E.includes(D.host), '排表不對 ' + JSON.stringify(c.E));
     ok(c.E.slice(1).every((f, i, a) => !i || D.foes[a[i - 1]].s <= D.foes[f].s), '對手沒照強度排（你先碰最弱的）');
     ok(S.log.slice(-6).some(l => /八強：/.test(l.t)), '對手之間的勝負沒唱出來');
-    ok(S.ents.some(e => e.cupC === 'jw' && e.def === 'cup_jw_c0') && S.ents.filter(e => e.cupC === 'jw' && /_hq|hq_/.test(e.def)).length >= 6, '圍觀的人或對手沒到場');
+    ok(S.ents.some(e => e.cupC === 'jw' && e.def === 'cup_jw_c0') && S.ents.filter(e => e.cupC === 'jw' && /_hq|hq_|cup_xy_t/.test(e.def)).length >= 6, '圍觀的人或對手沒到場');
     ok(OB[K(93, 22)] === O.CUP_FLAG && OB[K(93, 24)] === O.CUP_FLAG, '比賽日沒插彩旗');
     const t = cupTurn(D); ok(t && t.r === 0 && t.foe === c.E[1], '輪不到你');
     out.hintSite = hintLine(objHint(K(97, 16))); ok(/上場・酒王會/.test(out.hintSite), '輪到你時撞桌子的提示沒寫上場 ' + out.hintSite);
@@ -123,7 +123,7 @@ const SHOT = (process.env.LOGDIR || '/tmp') + '/v2cup'; fs.mkdirSync(SHOT, { rec
     ok(!cupS().cur.jw && cupS().hist.slice(-1)[0].place === 0 && P.gold === g3, '人不在沒算棄權 ' + JSON.stringify(cupS().hist.slice(-1)));
     const pg = helpPages().find(x => x[0] === '大賽'); ok(/你最好第 1 名/.test(pg[1]), '說明頁沒寫你最好的名次');
     // hist 上限
-    const H = cupS().hist; for (let i = 0; i < 60; i++) cupHist(D, { y: 9 }, 5); ok(H.length === 40, 'hist 沒有上限 ' + H.length);
+    const H = cupS().hist; for (let i = 0; i < 300; i++) cupHist(D, { y: 9 }, 5); ok(H.length === 260, 'hist 沒有上限 ' + H.length);
     return { fail, out };
   });
 

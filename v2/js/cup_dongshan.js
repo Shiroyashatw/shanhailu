@@ -182,7 +182,7 @@ BX.G.feiche.cupSim = (F, rng) => { const c = cdFcCur(); return cdFcRun(c, c.O.le
 const CD_FCO = new Map();
 { const O0 = cupOdds; cupOdds = function (D, c) {
   if (D.id !== 'cdfc') return O0.apply(this, arguments);
-  const d0 = (Math.floor(S.t / 1440) + cupUntil(D)) * 1440, key = c.y + ':' + d0; if (CD_FCO.has(key)) return CD_FCO.get(key);
+  const d0 = (Math.floor(S.t / 1440) + cupUntil(D)) * 1440, key = [c.y, d0, c.tk || 0, c.F].join(':'); if (CD_FCO.has(key)) return CD_FCO.get(key);
   const rng = rcRng(strH('cdfco:' + key)), wl = SHL_TIME.windAt(d0 + D.rounds[0]).level, d = c.F.slice().reverse(), w = c.F.map(() => 0);
   const fly = (L) => { const st = cdFcFly(L.map(f => D.foes[f]), wl, rng, {}); return st.order.map(i => L[i]); };
   for (let n = 0; n < CUP_N.mc; n++) { const a = fly([0, 3, 4, 7].map(i => d[i])), b = fly([1, 2, 5, 6].map(i => d[i])); w[c.F.indexOf(fly(a.slice(0, 2).concat(b.slice(0, 2)))[0])]++; }

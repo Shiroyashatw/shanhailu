@@ -558,7 +558,7 @@ UI.interact = (e) => {
 // 撞物件：井、著火的牆、倒樹、翻開的墳土
 const _stObj = interactObj;
 interactObj = function (x, y) {
-  if (S.stir) { const o = OB[K(x, y)]; for (const ev of S.stir.ev) if (STIR[ev.id].obj && stMap(ev) === mapId() && STIR[ev.id].obj(ev, x, y, o)) return; }
+  if (S.stir) { const o = OB[K(x, y)]; for (const ev of S.stir.ev) if (typeof STIR[ev.id].obj === 'function' && stMap(ev) === mapId() && STIR[ev.id].obj(ev, x, y, o)) return; }
   return _stObj(x, y);
 };
 const _stUse = useItem;

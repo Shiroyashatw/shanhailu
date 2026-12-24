@@ -257,6 +257,8 @@ button.it:hover { border-color: var(--accent); }
 /* 背包、角色（panel_char.js） */
 .tabs { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 6px; }
 .tab { padding: 3px 10px; background: none; border: 1px solid var(--line); color: var(--muted); font: 500 13px var(--f-ui); }
+/* 勢力面板現在 11 頁（多了魚譜、大賽錄）：內距收一點才排得進一行 */
+.fac .tabs .tab { padding: 3px 7px; }
 .tab.on { color: var(--ink); background: var(--accent); border-color: var(--accent); } .tab.dim { opacity: .4; }
 .tab:hover:not(.on) { color: var(--accent); border-color: var(--accent); }
 i.pb { display: block; height: 6px; background: var(--ed-pit); box-shadow: inset 0 0 0 1px var(--ed-edge); }
@@ -1010,6 +1012,8 @@ html { scrollbar-color: var(--ed-wood2) var(--ed-well); }
 <script src="js/light.js"></script>
 <script src="js/art_gear2.js"></script>
 <script src="js/gear2.js"></script>
+<script src="js/art_cup2.js"></script>
+<script src="js/cup2.js"></script>
 <script src="js/child.js"></script>
 <script src="js/input.js"></script>
 </body>

@@ -8,11 +8,11 @@
  *   chip 籌碼賽（一百枚籌碼、六人一桌、十二手；底自己叫玩法的 play 算每一手，cupFix(out) 讓同桌開同一個結果）。
  * 押冠軍：沒報名的人開賽前押一注（照強度算勝率，莊家抽一成，上限照場子平常的大注），一屆一注。
  * 稱號：當地人招呼時叫你（cupCall 一個入口：大賽的、鍛劍大會的 tnTitle、角抵手都走這裡）。
- * 存檔 S.cup { cur { 大賽: 這一屆的進度 }, hist [{ id, y 哪一年, place 名次（0 棄權）}]（上限 40）, won { 大賽: 冠軍幾次 } }；缺了補。一屆收榜只留 hist，進度清掉。
+ * 存檔 S.cup { cur { 大賽: 這一屆的進度 }, hist [{ id, y 哪一年, place 名次（0 棄權）}]（上限 260：十三場二十年）, won { 大賽: 冠軍幾次 } }；缺了補。一屆收榜只留 hist，進度清掉。
  * 測試鉤：cupGo(id, 'post'|'day'|輪次 0–2) 把時間撥到那一刻；cupMine(id, 結果) 塞你那一場；window.CUP_WIN(a, b, 輪) 指定對手之間誰贏、window.CUP_ORDER = [[名次]…] 指定預賽名次；
  *   window.CUP_OFF = true 停辦；window.CUP_RUN = 'smart'|'mash'|'idle' 自己跑不用真的按（cup_base.js）。 */
 const CUP = {}, CUP_IDS = [];
-const CUP_N = { post: 5, win: 60, hist: 40, cut: 0.9, mc: 300, chips: 100, hands: 12, stay: 180 };
+const CUP_N = { post: 5, win: 60, hist: 260, cut: 0.9, mc: 300, chips: 100, hands: 12, stay: 180 };
 const CUP_FMT = { ko: '淘汰賽', race: '競速賽', chip: '籌碼賽' };
 const CUP_RN = { ko: ['八強', '四強', '決賽'], race: ['預賽一組', '預賽二組', '決賽'], chip: ['開桌'] };
 const cupHM = (m) => `${Math.floor(m / 60) % 24}:${String(m % 60).padStart(2, '0')}`;
@@ -25,17 +25,19 @@ function cupS() { const c = S.cup || (S.cup = {}); if (!c.cur || typeof c.cur !=
 //   fmt 'ko'|'race'|'chip', rounds [分鐘…], foes [{ n, look, s 強度 1–9, say, style, site 他平常在哪個場子（大賽那天不在）, id 用現成的人 …玩法自己要的 }],
 //   host 地主那一位（foes 的序號：你報名就讓出位子）, prize { gold [冠, 亞, 季], cup 家具代號, title, rep [勢力, n], fav [鎮, n] },
 //   board [x, y], flags [[x, y, 色]], crowd [[x, y, 名字, 一句話]], wait [[x, y]…] 對手等著的地方, calls [圖…] 叫你稱號的地方, off() 另外的停辦理由, betMax, meS() 你的強度（算賠率用）
+const cupLk = (o) => Object.assign({ hair: '#2a2622', skin: 2, body: 'tunic', pants: '#2a2622' }, o);
+// 一位對手：沒給 id 就開一個人物；cup2.js 的候補也走這裡
+function cupFoeAdd(D, f, i) {
+  f.i = i;
+  if (!f.id) { f.id = `cup_${D.id}_f${i}`; DEF[f.id] = { id: f.id, n: f.n, role: `${D.n}・對手`, job: 'drifter', temper: 'frank', lvl: 4, map: D.map, look: cupLk(f.look), pos: [0, 0], sched: [[0, 0, 0, 0]], lines: [f.say] }; AFF_GIFT[f.id] = GIFT_JOB.drifter; }
+  if (f.site && BX.S[f.site] && i !== D.host) { const s = BX.S[f.site], w0 = s.why; s.why = function () { return cupAway(f.id) || (w0 ? w0.apply(this, arguments) : ''); }; }
+}
 function cupDef(id, d) {
   const D = Object.assign({ fee: 5, rounds: [600], foes: [], crowd: [], flags: [], wait: [], prize: { gold: [0, 0, 0] }, host: -1 }, d, { id });
   D.size = D.fmt === 'chip' ? 6 : 8; D.calls = D.calls || [D.map];
   CUP[id] = D; CUP_IDS.push(id);
-  const L = (o) => Object.assign({ hair: '#2a2622', skin: 2, body: 'tunic', pants: '#2a2622' }, o);
-  D.foes.forEach((f, i) => {
-    f.i = i;
-    if (!f.id) { f.id = `cup_${id}_f${i}`; DEF[f.id] = { id: f.id, n: f.n, role: `${D.n}・對手`, job: 'drifter', temper: 'frank', lvl: 4, map: D.map, look: L(f.look), pos: [0, 0], sched: [[0, 0, 0, 0]], lines: [f.say] }; AFF_GIFT[f.id] = GIFT_JOB.drifter; }
-    if (f.site && BX.S[f.site] && i !== D.host) { const s = BX.S[f.site], w0 = s.why; s.why = function () { return cupAway(f.id) || (w0 ? w0.apply(this, arguments) : ''); }; }
-  });
-  D.crowd.forEach(([x, y, n, line, look], i) => { const cid = `cup_${id}_c${i}`; DEF[cid] = { id: cid, n, role: `來看${D.n}的`, job: 'drifter', temper: 'quiet', lvl: 3, map: D.map, look: L(look || {}), pos: [x, y], sched: [[0, x, y, 0]], lines: [line] }; AFF_GIFT[cid] = GIFT_JOB.drifter; });
+  D.foes.forEach((f, i) => cupFoeAdd(D, f, i));
+  D.crowd.forEach(([x, y, n, line, look], i) => { const cid = `cup_${id}_c${i}`; DEF[cid] = { id: cid, n, role: `來看${D.n}的`, job: 'drifter', temper: 'quiet', lvl: 3, map: D.map, look: cupLk(look || {}), pos: [x, y], sched: [[0, x, y, 0]], lines: [line] }; AFF_GIFT[cid] = GIFT_JOB.drifter; });
   if (!D.fest && typeof FEST_EXTRA !== 'undefined') FEST_EXTRA.push({ id: 'cup_' + id, local: 1, n: D.n, where: D.where, map: D.map, at: D.at, days: 1, night: D.rounds[0] >= 1080 });
   return D;
 }
@@ -311,7 +313,7 @@ function cupChipPanel(D) {
 const CUPO = new Map();
 // 各對手奪冠的機率（照排表的規矩跑幾百回）→ 賠率：1＋(1／勝率－1)×0.9
 function cupOdds(D, c) {
-  const key = D.id + ':' + c.y; if (CUPO.has(key)) return CUPO.get(key);
+  const key = [D.id, c.y, c.tk || 0, c.F].join(':'); if (CUPO.has(key)) return CUPO.get(key);
   const rng = rcRng(strH('cupo:' + key)), F = c.F, w = F.map(() => 0), s = (f) => D.foes[f].s;
   const race = (L) => L.map(f => [s(f) * (0.6 + rng() * 0.8), f]).sort((a, b) => b[0] - a[0]).map(x => x[1]);
   for (let n = 0; n < CUP_N.mc; n++) {
@@ -522,8 +524,9 @@ HELP_GROUP[1].splice(HELP_GROUP[1].indexOf('博戲') + 1, 0, '大賽'); HELP_LEA
 
 /* ---------- 測試鉤 ---------- */
 // 把時間撥到一屆的某一刻：'post' 貼榜那天 10 點、'day' 比賽日 6 點、0–2 第幾輪的時刻
-function cupGo(id, at) {
+// 日子每年會挪的（曬經雅集），撥過年之後對不上就再撥一次
+function cupGo(id, at, n = 0) {
   const D = CUP[id], u = cupUntil(D), d0 = Math.floor(S.t / 1440) + u;
   S.t = at === 'post' ? (d0 - CUP_N.post) * 1440 + 600 : d0 * 1440 + (at === 'day' ? 360 : D.rounds[at]);
-  return cupCur(D, 1);
+  return cupCur(D, 1) || (n < 4 ? cupGo(id, at, n + 1) : null);
 }
