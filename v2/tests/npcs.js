@@ -71,6 +71,13 @@ const SHOT = '/tmp/v2bb'; fs.mkdirSync(SHOT, { recursive: true });
     ok(S.npc.seats.np_pijiang.p && !npc('np_pijiang').dead && DEF.np_pijiang.shop === 'hy_leather', '皮匠位沒補上');
     out.chron = S.npc.chron.map(chronText);
 
+    // V2-9H：外區三座城不擲每天的生老病死（照排好的日子交棒，npcs_out.js）；告老當天就有人接
+    // 前面過了幾天看亂數：超過第 30 天，排好的第一位已經照日子交棒了，所以比的是「擲之前、擲之後有沒有多換人」
+    const yh0 = Object.keys(YHO).filter(yhoNew).join();
+    SHL_DATA.NPC.RATE = { field: 1, mid: 1, head: 1, street: 1 }; for (const t of YHO_TOWNS) npcDawn(t); SHL_DATA.NPC.RATE = { field: 0, mid: 0, head: 0, street: 0 };
+    ok(YHO_TOWNS.every(t => SEAT_DEFS.filter(d => SEAT[d.id].town === t).length === 10) && Object.keys(YHO).every(id => S.npc.seats[id].p) && Object.keys(YHO).filter(yhoNew).join() === yh0, '外區的人照機率換掉了 ' + JSON.stringify([Math.floor(S.t / 1440), yh0, Object.keys(YHO).filter(id => !S.npc.seats[id].p || yhoNew(id))]));
+    yhoRetire('zd_tea'); ok(S.npc.seats.zd_tea.p.n === '甄露白' && DEF.zd_tea.shop === 'zd_teashop' && S.npc.chron.some(r => r.ev === 'retire' && r.town === 'zhendong'), '告老當天沒人接');
+
     // 6. 傳聞：客棧打聽要錢（第一則老闆請）；富脈真的多一處好礦點，異獸真的有一頭赤鬃異豬，殺了掉內丹
     const liu = npc('np_liu'); at(12); P.x = liu.x - 1; P.y = liu.y;
     if (S.ties) delete S.ties.p.np_liu;   // V2-GC：前面殺人若被她看見會記仇、不賣傳聞，這裡只測收費

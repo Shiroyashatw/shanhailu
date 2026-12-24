@@ -37,7 +37,10 @@ const { chromium } = require('playwright'), path = require('path');
   r = await ev(() => {
     closePanel(); gotoMap('qigong', 45, 23); S.t = 14 * 1440 + 720; const L = S.ents.filter(e => e.k === 'npc' && DEF[e.def] && DEF[e.def].qgx), bad = [], V = vg, cu = new Set(QG_CU.slice(1));
     let n = 0; const cop = (e) => { let k = 0; const fs = Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype, 'fillStyle'), R0 = V.fillRect; V.fillRect = function () { if (cu.has(fs.get.call(V))) k++; return R0.apply(V, arguments); }; drawEnt(e, [e.x, e.y], 1000); delete V.fillRect; return k; };
+    // 人物動作那層（anim2.js）會照時間逐格補畫衣襬，銅色筆數跟著變；這裡比的是機關臂有沒有多疊一次，先關掉
+    window.YA_OFF = 1;
     for (const e of L) { const d = DEF[e.def], q = d.qgx, a = cop(e); delete d.qgx; const c = cop(e); d.qgx = q; n++; if (a !== c) bad.push(e.def); }
+    window.YA_OFF = 0;
     const px = (l) => { const d = charSprite(l, 0).getContext('2d').getImageData(0, 0, 16, 16).data.join(); return d; }, bl = lookOf(S.ents.find(e => e.def === 'qg_boss'));
     return { n, bad, look: L.filter(e => lookOf(e).race !== 'qigong').map(e => e.def), two: px(bl) !== px(Object.assign({}, bl, { arm2: 0 })), wing: !DEF.hs2_yu.hs2x };
   });

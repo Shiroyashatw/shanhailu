@@ -40,6 +40,10 @@ const path = require('path');
     fresh(); tyAddC('np_shigan', 6, '測試'); window.TIE_FORCE.revenge = true; P.x = 40; P.y = 30; const n0 = S.ents.length; tyRevenge();
     ok(S.ents.filter(m => m.tyBy === 'np_shigan').length === 2, '血仇沒派人攔路'); ok(S.ents.length === n0 + 2, '攔路的人數不對');
 
+    // V2-9H 外區：能記人情、仇；接任的接下人情一半、仇六成；兩本帳互不相干
+    fresh(); tyAddQ('zn_star', 4, '測試'); tyAddC('zn_tong', 5, '測試'); yhoRetire('zn_star'); yhoRetire('zn_tong');
+    ok(tyQ('zn_star') === 2 && tyC('zn_star') === 0 && tyC('zn_tong') === 3 && tyQ('zn_tong') === 0, '外區接任的人情、仇不對：' + [tyQ('zn_star'), tyC('zn_tong')]);
+
     // ---------- 賒帳、借宿、引薦、作保 ----------
     fresh(); const s2 = who('np_shigan'); s2.aff = 35; near(s2); at(4, 10);
     const i0 = S.shops.hy_smith.findIndex(x => x.n > 0), pr = buyPrice(s2, S.shops.hy_smith[i0].id); P.gold = pr - 6;

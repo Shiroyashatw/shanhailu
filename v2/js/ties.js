@@ -145,10 +145,12 @@ function tyInform(e) {
 }
 // 血仇攔路：每天第一次出鎮擲一次；同一個仇家 30 日最多一次，25%（舊版 3.5）
 function tyRevenge() {
-  const T = tyS(); if (!outdoors() || inTown(P.x, P.y) || !['wild', 'guandao'].includes(mapId()) || T.rvDay === day()) return;
+  const T = tyS(); if (!outdoors() || inTown(P.x, P.y) || !['wild', 'guandao', ...YHO_TOWNS].includes(mapId()) || T.rvDay === day()) return;
   T.rvDay = day();
   for (const id in T.p) {
     const r = T.p[id]; if (!DEF[id] || r.n !== DEF[id].n || r.c < TY_REL.CHOU_TIER.blood || !tyHeld(id)) continue;
+    // 外區三城的仇家只在自己城外攔路（V2-9H，npcs_out.js）
+    if ((YHO[id] || YHO_TOWNS.includes(mapId())) && DEF[id].map !== mapId()) continue;
     if (T.rv[id] && day() - T.rv[id] < TY_REL.REVENGE.every) continue;
     if (!tyRoll('revenge', TY_REL.REVENGE.p)) continue;
     T.rv[id] = day(); const mil = (tySeat(id) || {}).faction === 'dawn';

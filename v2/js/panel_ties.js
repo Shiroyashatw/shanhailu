@@ -34,7 +34,7 @@ function tyIconsHTML(id) {
 }
 { const CT0 = chronTabHTML; chronTabHTML = function () {
   const t = document.createElement('template'); t.innerHTML = CT0();
-  for (const town of ['huiyao', 'duyin']) {
+  for (const town of ['huiyao', 'duyin', ...yhoSeen()]) {
     const box = t.content.querySelector(`[data-testid="npc-seats${town === 'huiyao' ? '' : '-' + town}"]`); if (!box) continue;
     const ids = SEAT_DEFS.filter(d => !SEAT[d.id].kid && SEAT[d.id].town === town).map(d => d.id);
     [...box.children].forEach((div, i) => {

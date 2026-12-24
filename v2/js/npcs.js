@@ -108,7 +108,7 @@ function seatLeave(id, why, cause) {
   for (const k in N.seats) if (N.seats[k].act === id) N.seats[k].act = null;   // 他正在代理的位子沒人代理了，等補人
   Object.assign(st, { p: null, last: p, pv: DEF[id].n, act: null });
   const e = seatEnt(id); if (e && !e.dead) { e.dead = 1; e.deadT = S.t; e.inv = []; e.gold = 0; e.follow = 0; }   // 病故、遷走：人就不見了
-  if (why === 'promote' || why === 'replace') { seatFill(id); return; }
+  if (why === 'promote' || why === 'replace' || why === 'retire') { seatFill(id); return; }
   const T = SEAT[id].tier === 'street' ? 'field' : SEAT[id].tier, v = NPCD.VAC[why === 'migrate' ? 'migrate' : 'death'][T];
   st.until = day() + ri(v[0], v[1]);
   const dep = SEAT[id].dep, de = dep && seatEnt(dep);

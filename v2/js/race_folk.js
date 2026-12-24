@@ -4,7 +4,7 @@
  * 路人、攤主、行商這些沒名字的照代號的雜湊抽（xoMixed），同一個代號每次開都是同一族。 */
 const XO_FOLK = {
   // 青丘：鎮民 11 人裡 6 個；狐市的狐面人本來就是（其中兩個是桂守成、連水生戴了狐面）
-  fox: 'qq2_inn qq2_winer qq2_kid qq2_jader qq2_oldw qq2_fisher qq2_fox1 qq2_fox2 qq2_fox3 hu_fox4 fe_hufx_qingqiu yzu_waterman pw_v_zd zn_v_tang pw_v_zn',
+  fox: 'qq2_inn qq2_winer qq2_kid qq2_jader qq2_oldw qq2_fisher qq2_fox1 qq2_fox2 qq2_fox3 hu_fox4 fe_hufx_qingqiu yzu_waterman pw_v_zd pw_v_zn',
   // 丹狐 7／17、寒原與冰窟 8／14（節日與冰部差事的人另計）
   kuafu: 'dh_oldfish dh_kid dh_bbchief dh_bbtrade dh_bbfish dh_hunter dh_granny hyn_barter hyn_kid hyn_guard hyn_hunter hyn_campw hyn_keeper hyn_smith hyn_store fsg_old zb_porter xc_haul zx_porter2 yb_v5 fe_guard_beihai_hanyuan fe_bhlift_hanyuan fe_bhlift2_hanyuan fh_r_au1 fh_r_au2 fh_r_au3',
   // 西口 4／10、西北郊 7／16

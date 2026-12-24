@@ -16,9 +16,9 @@ function chronTabHTML() {
   const N = S.npc, seatsOf = (town) => SEAT_DEFS.filter(d => !SEAT[d.id].kid && SEAT[d.id].town === town).map(d => {
     const st = N.seats[d.id], R = NPC_BASE[d.id].role;
     if (!st.p) { const a = st.act ? `${DEF[st.act].n}（${NPC_STR.acting}）` : NPC_STR.vacant; return `<div class="${st.act ? 'a' : 'v'}"><b>${esc(R)}</b>${esc(a)}</div>`; }
-    return `<div class="${seatFresh({ def: d.id }) ? 'f' : ''}"><img class="npc-pt" src="${bustURL(lookOf({ k: 'npc', def: d.id }), 'calm', 1)}" alt=""><b>${esc(R)}</b>${esc(d.n)}　<small>${ageOf(st.p)} 歲</small></div>`;
+    return `<div class="${seatFresh({ def: d.id }) ? 'f' : ''}"><img class="npc-pt" src="${bustURL(lookOf({ k: 'npc', def: d.id }), 'calm', 1)}" alt=""><b>${esc(R)}</b>${esc(d.n)}　<small>${ageOf(st.p)} 歲${yhoTag(d.id)}</small></div>`;
   }).join('');
-  const towns = ['huiyao', 'duyin'].map(t => `<div class="npc-h">${townName(t)}的人</div><div class="npc-seats" data-testid="npc-seats${t === 'huiyao' ? '' : '-' + t}">${seatsOf(t)}</div>`).join('');   // V2-DA：渡陰關的六個位子另一欄
+  const towns = ['huiyao', 'duyin', ...yhoSeen()].map(t => `<div class="npc-h">${townName(t)}的人</div><div class="npc-seats" data-testid="npc-seats${t === 'huiyao' ? '' : '-' + t}">${seatsOf(t)}</div>`).join('');   // V2-DA：渡陰關的六個位子另一欄；V2-9H：外區去過的城（npcs_out.js）
   const rows = N.chron.slice(-40).reverse().map(r => `<div class="npc-row"><small>第 ${r.d} 天</small>${esc(chronText(r))}</div>`).join('') || emptyHTML(NPC_STR.empty);
   return `${towns}<div class="npc-h">${NPC_STR.chronHead}</div><div data-testid="npc-chron">${rows}</div>`;
 }
