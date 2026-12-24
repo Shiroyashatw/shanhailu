@@ -226,7 +226,7 @@ function wxWildfire(sp) {
   }
   S.fires = fires().filter(f => f.x !== sp[0] || f.y !== sp[1]); fireSync();
   wxS().blaze = { m: CUR_MAP, c: cells, until: S.t + 120 }; WX_BLAZE0 = performance.now();
-  const [a, b] = WXJ.DROUGHT.FIRE_DMG, d = ri(a, b); P.hp -= d;
+  const [a, b] = WXJ.DROUGHT.FIRE_DMG, d = xiFire(ri(a, b)); P.hp -= d;
   UI.float(P.x, P.y, '-' + d, '#ff8a4a'); edgeFlash('rgba(255,120,40,.7)');
   log(wxFill(WXST.wildfire, { d }), 'bad');
   if (P.hp <= 0) playerDie('野火');

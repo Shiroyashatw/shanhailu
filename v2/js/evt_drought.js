@@ -206,7 +206,7 @@ PRICE_MULTS.unshift((e, id) => (S && S.evt && droDry() && ITEMS[id] && ITEMS[id]
   for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1]]) { const x = sp[0] + dx, y = sp[1] + dy; if (inb(x, y) && !(x === P.x && y === P.y) && GR[K(x, y)] !== G.WATER && GR[K(x, y)] !== G.PATH) cells.push([x, y]); }
   S.fires = fires().filter(f => f.x !== sp[0] || f.y !== sp[1]); fireSync();
   wxS().blaze = { m: CUR_MAP, c: cells, until: S.t + 120 }; WX_BLAZE0 = performance.now();
-  const [a, b] = WXJ.DROUGHT.FIRE_DMG, d = ri(a, b); P.hp -= d; UI.float(P.x, P.y, '-' + d, '#ff8a4a'); edgeFlash('rgba(255,120,40,.7)');
+  const [a, b] = WXJ.DROUGHT.FIRE_DMG, d = xiFire(ri(a, b)); P.hp -= d; UI.float(P.x, P.y, '-' + d, '#ff8a4a'); edgeFlash('rgba(255,120,40,.7)');
   log(wxFill(WXST.wildfire, { d }) + '（旱年，草都乾透了）', 'bad'); if (P.hp <= 0) playerDie('野火');
   return true;
 }; }

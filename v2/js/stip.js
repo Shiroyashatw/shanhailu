@@ -34,7 +34,7 @@ const TIPS = {
   sat() {
     const L = stageList('food'), g = stageOf('food', P.sat), i = L.indexOf(g), r = satPerH(), nx = L[i + 1];
     return { t: `飽食 ${Math.round(P.sat)}/100・${g.name}`, what: '肚子裡還有多少東西。醒著會一直往下掉，睡著掉得慢。',
-      now: `${stageFxText(g.fx)}。醒著每小時 −${tNum(r)}${sickFx().foodMult > 1 ? '（病著消耗變快）' : ''}。`,
+      now: `${stageFxText(g.fx)}。醒著每小時 −${tNum(r)}${sickFx().foodMult > raceMod(P, 'food') ? '（病著消耗變快）' : ''}${raceMod(P, 'food') > 1 ? '（夸父遺民食量大）' : ''}。`,
       left: nx ? `照現在的消耗，${tDur((P.sat - (g.from || 0)) / r * 60)}後變「${nx.name}」。` : '已經斷糧，每小時掉生命。',
       fix: '吃東西：背包裡選食物按「吃」，或放上技能列。飽食 30 以上才會回血。' };
   },

@@ -102,7 +102,7 @@ function tombEnter(f, hole) {
   log(`你下到了無名古塚的${GZ_FN[f - 1]}。` + (t.u ? '墓裡的空氣比上次更沉，像有什麼東西醒著。' : ''), 'sys');
   if (hole) {
     if (!gv().ferry) { gv().ferry = 1; log('摸金頭在洞口補了一句：「出來的東西，拿去北岸東邊的渡口。」', 'sys'); }
-    if (rnd() < GZ_HOLE.trap) { const n = Math.round(maxHp() * GZ_HOLE.hp); P.hp -= n; UI.float(P.x, P.y, '-' + n, '#ff7a6b'); log(`盜洞底下埋著舊機關，一排竹籤彈了出來（生命 −${n}）！`, 'bad'); corruptAdd(GZ_HOLE.cor, '竹籤上沾著屍毒'); if (P.hp <= 0) return playerDie('盜洞的機關'); }
+    if (rnd() < GZ_HOLE.trap && !xiLight('盜洞底下彈出一排竹籤，你翅膀一拍，落在旁邊。')) { const n = Math.round(maxHp() * GZ_HOLE.hp); P.hp -= n; UI.float(P.x, P.y, '-' + n, '#ff7a6b'); log(`盜洞底下埋著舊機關，一排竹籤彈了出來（生命 −${n}）！`, 'bad'); corruptAdd(GZ_HOLE.cor, '竹籤上沾著屍毒'); if (P.hp <= 0) return playerDie('盜洞的機關'); }
   }
   if (!lightVal()) log('四下漆黑，只看得見身邊兩格。', 'bad');
 }

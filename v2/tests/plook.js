@@ -58,15 +58,17 @@ const SHOTS = process.argv.includes('--shots'), OUT = '/tmp/claude-0/s/256272881
   // 5. 開局面板：玩家開新局（不是測試）才出現；選了存進 P.look；重載後還在
   r = await ev(() => {
     window.ACT_FAST = false; newGame(); delete P.look; closePanel(); helpPanel(true);
+    // 先選種族（race.js；人族）
+    const race = panelEl.querySelector('h2').textContent; panelEl.querySelector('[data-act="ok"]').click();
     const t = PANEL && panelEl.querySelector('h2').textContent, locked = !!(PANEL && PANEL.locked), rows = panelEl.querySelectorAll('.lkp-row').length;
     const click = (a) => panelEl.querySelector(`[data-arg="${a}"]`).click();
     click('head:pony'); click('hair:#7a4a2a'); click('skin:2'); click('body:f:thin'); click('cloth:#8a3a34'); panelEl.querySelector('[data-act="turn"]').click();
     panelEl.querySelector('[data-act="ok"]').click(); const next = PANEL ? panelEl.querySelector('h2').textContent : '';
     window.ACT_FAST = true; closePanel();
     const look = JSON.stringify(P.look); loadState(serialize()); const L = plook();
-    return { t, locked, rows, look, again: JSON.stringify(P.look), body: L.body, build: L.build };
+    return { race, t, locked, rows, look, again: JSON.stringify(P.look), body: L.body, build: L.build };
   });
-  ok(r.t === '你的樣子' && r.locked && r.rows === 5, '開新局出現選樣子面板（5 排，要按「就這樣」）');
+  ok(r.race === '你是哪一族' && r.t === '你的樣子' && r.locked && r.rows === 5, '開新局出現選樣子面板（5 排，要按「就這樣」）');
   ok(r.look === '{"head":"pony","hair":"#7a4a2a","skin":2,"sex":"f","cloth":"#8a3a34","build":"thin"}' && r.again === r.look, '選的存進 P.look，重載還在：' + r.look);
   ok(r.body === 'dress' && r.build === 'thin', '女身形、瘦');
   r = await ev(() => { newGame(); closePanel(); return { t: PANEL, look: !!P.look }; });

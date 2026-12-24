@@ -163,11 +163,11 @@ const SHOT = process.env.SHOTDIR || path.resolve(__dirname, '../../shots');
   const open2 = async (re) => { await (re ? p2.reload({ timeout: 180000 }) : p2.goto('file://' + path.resolve(__dirname, '../index.html'), { timeout: 180000 })); await p2.waitForFunction(() => typeof S !== 'undefined' && S && P && typeof PANEL !== 'undefined', null, { timeout: 180000 }); };
   const st2 = () => p2.evaluate(() => ({ pan: PANEL ? panelEl.querySelector('h2').textContent : '', map: mapId(), tut: !!S.tut, log: S.log.map(l => l.t).join('｜'), saved: !!localStorage.getItem(SAVE_KEY) }));
   await open2(); r = await st2();
-  ok(r.pan === '你的樣子' && r.map === 'xishan' && r.tut && !/60 兩/.test(r.log), '開新局：選樣子的面板開在西山道上，訊息列沒有灰窯鎮的 60 兩 ' + JSON.stringify(r));
+  ok(r.pan === '你是哪一族' && r.map === 'xishan' && r.tut && !/60 兩/.test(r.log), '開新局：選種族（race.js，下一頁才是樣子）的面板開在西山道上，訊息列沒有灰窯鎮的 60 兩 ' + JSON.stringify(r));
   await p2.evaluate(() => { closePanel(); newGame(); delete P.look; save(); });   // 佈置：回到還沒按過的新局（說明頁「重新開始」也是這樣）
   r = await st2(); ok(!r.saved, '還沒按過的新局不存檔 ' + JSON.stringify(r));
   await open2(1); r = await st2();
-  ok(r.pan === '你的樣子' && r.map === 'xishan', '重新整理：照樣從選樣子開始 ' + JSON.stringify(r));
+  ok(r.pan === '你是哪一族' && r.map === 'xishan', '重新整理：照樣從選種族開始 ' + JSON.stringify(r));
 
   ok(!errs.length, '沒有錯誤 ' + errs.slice(0, 3).join(' | '));
   console.log(`tut ${fail ? 'FAIL' : 'ok'}（${((Date.now() - t0) / 1000).toFixed(1)} 秒）`);

@@ -77,13 +77,15 @@ const SHOTS = process.argv.includes('--shots'), OUT = '/tmp/claude-0/s/256272881
     window.ACT_FAST = false; const out = {};
     newGame(); closePanel(); P.look = { head: 'pony', hair: '#7a4a2a', skin: 2, sex: 'f', cloth: '#8a3a34' };
     helpPanel(); const rs = () => panelEl.querySelector('[data-act="reset"]'); rs().click(); rs().click();
+    // 先選種族（race.js）
+    out.race = panelEl.querySelector('h2').textContent; panelEl.querySelector('[data-act="ok"]').click();
     out.reset = PANEL ? panelEl.querySelector('h2').textContent : ''; out.cleared = !P.look;
     closePanel(); P.look = { head: 'pony', hair: '#7a4a2a', skin: 2, sex: 'f', cloth: '#8a3a34' }; S.t = 480;
     newGame(); save(); closePanel(); helpPanel(true);   // panel_law.js 死後的「重新開始」
     out.death = PANEL ? panelEl.querySelector('h2').textContent : ''; out.kept = P.look && P.look.head;
     window.ACT_FAST = true; closePanel(); newGame(); closePanel(); return out;
   });
-  ok(r.reset === '你的樣子' && r.cleared, '說明頁重新開始：再問一次樣子 ' + r.reset);
+  ok(r.race === '你是哪一族' && r.reset === '你的樣子' && r.cleared, '說明頁重新開始：再問一次樣子 ' + r.reset);
   ok(r.death !== '你的樣子' && r.kept === 'pony', '死後重來：沿用舊樣子、不問（' + r.death + '）');
 
   // 5. 溪口客店的銅鏡：在客店裡、門前與櫃子不擋、屋裡沒有一格寬的夾道、F 照得到

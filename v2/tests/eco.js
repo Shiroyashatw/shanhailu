@@ -23,7 +23,7 @@ const path = require('path');
     // 幫工每小時 3 兩
     ok(jobPay('honglu', { kind: 'work', n: 4 }).g === 12, '幫工 4 小時不是 12 兩');
     // 農事加快三倍（素質照開局）
-    P.prof.nong = { lv: 0, xp: 0 }; const x = gainProf('nong', 1); ok(Math.abs(x - 3) < 0.01, '農事經驗沒加快：' + x);
+    P.prof.nong = { lv: 0, xp: 0 }; const x = gainProf('nong', 1); ok(Math.abs(x - 3 * raceMod(P, 'xp')) < 0.01, '農事經驗沒加快：' + x);
     // 兵器防具、馬變貴：照一般賺法第 3–4 天買得起第一把兵器、第 12–15 天買得起馬
     const blade = Object.values(SHOPS).map(s => (s.stock || []).find(r => r[0] === 'blade_short')).find(Boolean); ok(blade && blade[2] >= 120, '短刃標價沒變貴：' + (blade && blade[2]));
     ok(MOUNT.price >= 200, '馬沒變貴：' + MOUNT.price);

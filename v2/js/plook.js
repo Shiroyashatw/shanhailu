@@ -78,7 +78,7 @@ const PL_PICK = {
 };
 const PL_DEF = () => ({ head: PLOOK.head, hair: PLOOK.hair, skin: PLOOK.skin, sex: 'm', cloth: PLOOK.cloth });
 function plPanel(mirror, then) {
-  const L0 = P.look || PL_DEF();
+  const L0 = P.look || Object.assign(PL_DEF(), P.race && { race: P.race });
   openPanel({ locked: !mirror, c: Object.assign({}, L0), back: 0,
     render() {
       const c = this.c, E = Object.assign({}, P.eq, { head: null }), pv = (k) => plookOf(k, E, P.eqq || PL_NO, 0), alt = (k, v) => Object.assign({}, c, { [k]: v });   // 預覽不戴帽盔，看得到頭髮
@@ -99,7 +99,7 @@ function plPanel(mirror, then) {
     on: {
       set(a) { const [k, v, b] = a.split(':'); if (k === 'body') { this.c.sex = v; if (b) this.c.build = b; else delete this.c.build; } else this.c[k] = k === 'skin' ? +v : v; },
       turn() { this.back = this.back ? 0 : 1; },
-      ok() { const c = this.c; P.look = { head: c.head, hair: c.hair, skin: c.skin, sex: c.sex || 'm', cloth: c.cloth }; if (c.build) P.look.build = c.build; if (c.race) P.look.race = c.race;
+      ok() { const c = this.c; P.look = { head: c.head, hair: c.hair, skin: c.skin, sex: c.sex || 'm', cloth: c.cloth }; if (c.build) P.look.build = c.build; const xr = P.race || c.race; if (xr && xr !== 'human') P.look.race = xr;
         if (mirror && (c.head !== L0.head || c.hair !== L0.hair)) log('你對著銅鏡把頭髮重新打理了一番。');
         save(); closePanel(); UI.refresh(); if (then) then(); }
     }

@@ -155,7 +155,7 @@ function tradePanel(e) {
         price: (x) => (sellPrice(e, x) ? `賣價 ${sellPrice(e, x)} 兩` : ''), tip: (x) => (sellPrice(e, x) ? tagTxt(seasonTag(x.id)) : `<span class="bad">${rejectWord(sh, x)}</span>`) });
       // 上方一行：掌櫃、營業時段、議價與好感的折扣；選中那一條：名稱、效果、買賣鈕；下方：銀兩與負重
       const b = priceBonus(), fm = favorPrice(e), h = SHL_DATA.BUILDINGS[sh] && TM.hoursOf(SHL_DATA.BUILDINGS[sh]);
-      const top = `<p class="note tline">${h ? fmtClock(h[0]) + '–' + fmtClock(h[1]) + '・' : SHL_DATA.BUILDINGS[sh] ? '全天・' : ''}議價 ${profLv('yi')}・口才 ${attrVal('kou')}：買價 ${pct(1 / b - 1)}、賣價 ${pct(b - 1)}${fm !== 1 ? `；${townName(fvTown())}當你是${favorCallWord()}：買價 ${pct(fm - 1)}` : ''}${SHOPS[sh].fence ? stallNote(sh) : ''}</p>`;
+      const top = `<p class="note tline">${h ? fmtClock(h[0]) + '–' + fmtClock(h[1]) + '・' : SHL_DATA.BUILDINGS[sh] ? '全天・' : ''}議價 ${profLv('yi')}・口才 ${attrVal('kou')}：買價 ${pct(1 / b - 1)}、賣價 ${pct(b - 1)}${fm !== 1 ? `；${townName(fvTown())}當你是${favorCallWord()}：買價 ${pct(fm - 1)}` : ''}${xiTradeNote()}${SHOPS[sh].fence ? stallNote(sh) : ''}</p>`;
       let btn = '', note = this.msg ? `<span class="bad">${esc(this.msg)}</span>` : '', price = '';
       if (it) {   // 價錢一律寫「N 兩」：格子右下只寫數字，說明區寫「買價／賣價 N 兩」，按鈕寫這一下總共多少
         const buying = this.sel[0] === 'b', p = buying ? buyPrice(e, it.id, it.q) : sellPrice(e, it), w = buying ? '買' : '賣', ok = buying ? P.gold >= p : p > 0;

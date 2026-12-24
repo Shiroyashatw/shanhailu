@@ -141,7 +141,7 @@ function charPanel() {
       // 熟練分頁：一項一張小卡（panel_skill.js），點了進那一項的樹；其餘分頁照舊
       const profs = (wbIsTab(this.tab) ? wbOverHTML(this) : this.tab === 'guild' ? guildTabHTML() : this.tab === 'chron' ? chronTabHTML() : this.tab === 'rumor' ? rumorListHTML() : '') || '<div class="empty">這一類的本事還沒練過。</div>';
       return { title: `${esc(P.name)}<small>${D.ORIGINS[0].name}</small>`, cls: 'wide wbw', body: `<div class="cp">
-<div><div class="sec">素質</div><div class="attrs chattrs">${attrs}</div><div class="sec">狀態</div><div class="chbars">${chBarsHTML()}</div>${sickCharHTML()}<div class="sec">名聲</div><div class="stats chrep">${chRepHTML()}</div></div>
+<div><div class="sec">素質</div><div class="attrs chattrs">${attrs}</div><div class="sec">狀態</div><div class="chbars">${chBarsHTML()}</div>${sickCharHTML()}${xiCharHTML()}<div class="sec">名聲</div><div class="stats chrep">${chRepHTML()}</div></div>
 <div><div class="tabs">${tabs}</div><div class="list profs">${profs}</div></div></div>
 <p class="note">滑鼠移到圖示上看說明。本事是做出來的：做什麼，什麼就會長。</p>` };
     },

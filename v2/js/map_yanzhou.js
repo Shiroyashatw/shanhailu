@@ -297,7 +297,7 @@ function yzuFlames() {
     s.fl[k] = S.t + 20; OB[k] = O.YZU_FLAME; OVAR[k] = k % 2; ch = true;
   }
   if (ch) yzuLights();
-  const pk = K(P.x, P.y); if (OB[pk] === O.YZU_FLAME && !P._away) { const d = P.eq.chest === 'yzu_robe' ? 1 : 3; P.hp = Math.max(1, P.hp - d); s.heat = Math.min(100, s.heat + 4); UI.float(P.x, P.y, '-' + d, '#ff7a2a'); log('腳底下的灰燒起來了！', 'bad'); }
+  const pk = K(P.x, P.y); if (OB[pk] === O.YZU_FLAME && !P._away) { const d = xiFire(P.eq.chest === 'yzu_robe' ? 1 : 3); P.hp = Math.max(1, P.hp - d); s.heat = Math.min(100, s.heat + 4); UI.float(P.x, P.y, '-' + d, '#ff7a2a'); log('腳底下的灰燒起來了！', 'bad'); }
 }
 function yzuChoke() {
   const s = yzuS(); if (P._away || SHL_TIME.weatherHere(S.t) !== 'heavyfog' || yzuShade() || P.eq.head === 'mask') return;

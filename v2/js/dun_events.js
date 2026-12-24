@@ -161,6 +161,7 @@ const EV = {
         const tx = bx + dx, ty = by + dy; if (passable(tx, ty) && !entAt(tx, ty)) moveEnt(P, tx, ty);
         rs.ev = 1; mapSet(k, OB[k], 1); log(EVS.bridge.made, 'good'); UI.float(P.x, P.y, '過了！', '#8fd07f'); dunSee(); return;
       }
+      if (xiLight('你一腳踩空，翅膀一拍，輕輕落回原處。')) return void devBack(k);
       const n = Math.round(maxHp() * 0.1); P.hp -= n; UI.float(P.x, P.y, '-' + n, '#ff7a6b'); UI.flash(P); devBack(k);
       log(dtx(EVS.bridge.fell, { n }), 'bad'); if (P.hp <= 0) playerDie('墜橋');
     });
