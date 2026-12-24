@@ -154,15 +154,6 @@ function hdsChime() {
   log(`自鳴鐘噹噹響了幾下：${HDS_SHI[Math.floor(((h + 1) % 24) / 2)]}時到了。`, 'sys');
 }
 { const TP0 = tickPlayer; tickPlayer = function (o) { TP0(o); if (S && P && !P._away && !S.over) hdsChime(); }; }
-// 黑水燈：夜裡在燈的周圍再疊一圈冷藍的光（現成的燈光一律是暖黃，render.js lighting）
-{ const fx0 = MAPS.heishui.fx; MAPS.heishui.fx = function (now, x0, y0, x1, y1, na, post) {
-  const r = fx0.apply(this, arguments); if (!post || na < .02) return r;
-  vg.globalCompositeOperation = 'lighter';
-  for (const L of LIGHTS) { if (L.o !== O.HM_HS_LAMP || L.x < x0 - 4 || L.x > x1 + 4 || L.y < y0 - 4 || L.y > y1 + 4) continue;
-    const cx = L.x * 16 + 8 - camx, cy = L.y * 16 + 2 - camy, rr = L.r * 16 * .8, gr = vg.createRadialGradient(cx, cy, 0, cx, cy, rr);
-    gr.addColorStop(0, `rgba(110,190,255,${(.32 * na).toFixed(3)})`); gr.addColorStop(1, 'rgba(110,190,255,0)'); vg.fillStyle = gr; vg.fillRect(cx - rr, cy - rr, rr * 2, rr * 2); }
-  vg.globalCompositeOperation = 'source-over'; return r;
-}; }
 
 /* ---------- 鎮東城：城牆往東南推出去一塊（貧民坊東邊、無皋村的南半），宅子在裡面 ---------- */
 // 推出去的那一塊（含城牆）：北牆 y46–47、東牆 x98–99、南牆 y62–63、西牆 x79–80（y57 以下；y48–54 原本的東牆拆開，接貧民坊的街）

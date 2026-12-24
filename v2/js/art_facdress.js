@@ -58,9 +58,7 @@ function fdsEmb(f, n) {
 const FDS_PLQ = new Map();
 function fdsPlaque(f) {
   if (FDS_PLQ.has(f)) return FDS_PLQ.get(f);
-  const S0 = FDS_SET[f], [c, g] = mkc(16, 14);
-  R(g, OUT, 0, 0, 16, 14); R(g, S0.trim, 1, 1, 14, 12); R(g, S0.cloth, 2, 2, 12, 10); R(g, shade(S0.trim, 1.25), 1, 1, 14, 1);
-  g.drawImage(fdsEmb(f, 10), 3, 2); R(g, 'rgba(20,16,30,.35)', 1, 12, 14, 1);
+  const [c, g] = mkc(16, 14); xwPlaque(g, f);   // 畫法在 art_light.js
   FDS_PLQ.set(f, c); return c;
 }
 

@@ -274,25 +274,7 @@ function dunDark(now, pp, x0, y0, x1, y1) {
   vg.globalCompositeOperation = 'lighter'; vg.fillStyle = gr; vg.fillRect(cx - rr, cy - rr, rr * 2, rr * 2); vg.globalCompositeOperation = 'source-over';
 }
 function nightAlpha() { const h = (S.t % 1440) / 60; if (h >= 21 || h < 4.5) return .68; if (h >= 19) return (h - 19) / 2 * .68; if (h < 6.5) return (6.5 - h) / 2 * .68; return 0; }
-function lighting(now, pp) {
-  const a = nightAlpha(), hh = (S.t % 1440) / 60;
-  if (a > .01) {
-    lg.globalCompositeOperation = 'source-over'; lg.clearRect(0, 0, VW, VH); lg.fillStyle = `rgba(8,12,40,${a})`; lg.fillRect(0, 0, VW, VH);
-    lg.globalCompositeOperation = 'destination-out';
-    const hole = (cx, cy, r) => { const gr = lg.createRadialGradient(cx, cy, 0, cx, cy, r); gr.addColorStop(0, 'rgba(0,0,0,.92)'); gr.addColorStop(.55, 'rgba(0,0,0,.5)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); lg.fillStyle = gr; lg.fillRect(cx - r, cy - r, r * 2, r * 2); };
-    const vis = [];
-    for (const L of LIGHTS) { const s = OBJSPR[L.o], cx = L.x * 16 + (s && s.w > 16 && OB[L.y * MW + L.x] === L.o ? s.ox + s.w / 2 : 8) - camx, cy = L.y * 16 + (L.o === O.LAMP ? -8 : 4) - camy, r = L.r * 16 * (1 + Math.sin(now / 170 + L.x * 3) * .035); if (cx < -r || cy < -r || cx > VW + r || cy > VH + r) continue; hole(cx, cy, r); vis.push([cx, cy, r, L.c]); }   // 寬的物件從正中亮，不是從左邊那格；L.c：燈自己的光色 'r,g,b'（勢力的燈，facdress.js）
-    BLD.forEach((b, bi) => { if (!LIT[bi]) return; for (const w of b.wins) { const cx = w[0] * 16 + 8 - camx, cy = w[1] * 16 + 10 - camy, r = 34; if (cx < -r || cy < -r || cx > VW + r || cy > VH + r) continue; hole(cx, cy, r); vis.push([cx, cy, r]); } });
-    if (XJR_GLOW.t === now) for (const [cx, cy] of XJR_GLOW.a) { hole(cx, cy, 20); vis.push([cx, cy, 26, '255,130,50']); }   // 厭火人的火苗髮（art_race.js）
-    hole(pp[0] * 16 + 8 - camx, pp[1] * 16 + 6 - camy, (3.1 + lightVal()) * 16);   // 提燈、火把照得遠一點（dun.js）
-    vg.drawImage(lightC, 0, 0);
-    vg.globalCompositeOperation = 'lighter';
-    for (const [cx, cy, r, c] of vis) { const rr = r * .75, gr = vg.createRadialGradient(cx, cy, 0, cx, cy, rr), lc = c || '255,170,70'; gr.addColorStop(0, `rgba(${lc},${(c ? .34 : .2) * a})`); gr.addColorStop(1, `rgba(${lc},0)`); vg.fillStyle = gr; vg.fillRect(cx - rr, cy - rr, rr * 2, rr * 2); }
-    vg.globalCompositeOperation = 'source-over';
-  }
-  if (hh >= 17.5 && hh < 20) R(vg, `rgba(255,120,50,${.11 * (1 - Math.abs(hh - 18.75) / 1.25)})`, 0, 0, VW, VH);
-  else if (hh >= 5 && hh < 7.5) R(vg, `rgba(255,190,130,${.1 * (1 - Math.abs(hh - 6.25) / 1.25)})`, 0, 0, VW, VH);
-}
+function lighting(now, pp) { xwLight(now, pp); }   // 天色、燈、窗光（light.js）；別的檔包的是這個名字
 function critters(now, hh, na, wx) {
   if (hh >= 7 && hh < 18.5 && SEASON < 3 && (wx === 'clear' || wx === 'overcast') && onWild()) FLOWERS.forEach((f, i) => {   // 白天:花叢邊的蝴蝶
     const t = now / 1000 + i * 2.3, sx = Math.round(f[0] * 16 + 8 + Math.sin(t * .9) * 12 + Math.sin(t * 2.3) * 4 - camx), sy = Math.round(f[1] * 16 - 2 + Math.cos(t * .7) * 7 - camy);
@@ -361,7 +343,7 @@ function draw(now) {
   vg.drawImage(GROUND[fr], -camx, -camy);
   amGround(now);   // 水面、風吹過的草、冰的亮點、地城的滴水（amb.js）
   const x0 = Math.max(0, (camx >> 4) - 1), x1 = Math.min(MW - 1, ((camx + VW) >> 4) + 1), y0 = Math.max(0, (camy >> 4) - 1), y1 = Math.min(MH - 1, ((camy + VH) >> 4) + 2);
-  const dn = !outdoors();
+  const dn = !outdoors(); xwShadows(now, x0, y0, x1, y1);   // 腳下的影子（light.js）
   for (const g of S.gitems) { if (dn && !VIS[K(g.x, g.y)]) continue; if (g.x < x0 || g.x > x1 || g.y < y0 || g.y > y1) continue; const sx = g.x * 16 - camx, sy = g.y * 16 - camy; R(vg, 'rgba(20,16,30,.3)', sx + 4, sy + 13, 8, 1); vg.drawImage(itemIcon(g.id), sx + 4, sy + 5 - (((now / 600 + g.x) | 0) % 2)); }
   if (auto && auto.path.length) { const tk = auto.path[0], tx = tk % MW, ty = (tk / MW) | 0; vg.strokeStyle = `rgba(242,180,65,${.5 + Math.sin(now / 120) * .3})`; vg.strokeRect(tx * 16 - camx + 2.5, ty * 16 - camy + 2.5, 11, 11); }
   const rows = new Array(y1 - y0 + 1);
@@ -375,7 +357,7 @@ function draw(now) {
   { const ox = Math.round(pp[0]), oy = Math.ceil(pp[1] - .001) + 1; if (inb(ox, oy) && OB[K(ox, oy)] && !(dn && !VIS[K(ox, oy)])) { vg.globalAlpha = .45; drawEnt(P, pp, now); vg.globalAlpha = 1; } }   // 走到樹、牆後面：人再淡淡疊一層在上面，不會整個不見（第 37 批 7I）
   taFx(now);   // 做事飛出的碎屑（anim.js）
   if (dn) dunDark(now, pp, x0, y0, x1, y1);
-  else { const M = MAPS[CUR_MAP]; critters(now, hh, na, wx); wxTint(wx); if (M.fx) M.fx(now, x0, y0, x1, y1, na, 0); stirFx(now, x0, y0, x1, y1); heroFx(now, x0, y0, x1, y1, na); lighting(now, pp); if (M.fx) M.fx(now, x0, y0, x1, y1, na, 1); wxParticles(now, na, wx); nightLife(now, hh, na, wx); mistFx(now, hh, na); }   // 紅霧潮（mist.js）   // M.fx：這張圖自己的特效，光影前、後各畫一次（腐骨沼的油光、磷火）
+  else { const M = MAPS[CUR_MAP]; critters(now, hh, na, wx); wxTint(wx); if (M.fx) M.fx(now, x0, y0, x1, y1, na, 0); stirFx(now, x0, y0, x1, y1); heroFx(now, x0, y0, x1, y1, na); lighting(now, pp); xwWet(now, wx, x0, y0, x1, y1); if (M.fx) M.fx(now, x0, y0, x1, y1, na, 1); wxParticles(now, na, wx); nightLife(now, hh, na, wx); mistFx(now, hh, na); }   // 紅霧潮（mist.js）   // M.fx：這張圖自己的特效，光影前、後各畫一次（腐骨沼的油光、磷火）
   drawSparks(now, dn);
   if (AIM) for (const e of AIM.cands) if (!e.dead) {   // 瞄準：可選的敵人描邊（深框＋閃的金框）
     const p = rpos(e, now), x = Math.round(p[0] * 16 - camx), y = Math.round(p[1] * 16 - camy) - 4;

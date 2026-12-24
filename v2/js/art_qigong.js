@@ -296,13 +296,5 @@ function qigongFx(now, x0, y0, x1, y1, na, post) {
     if (B) { vg.strokeStyle = `rgba(224,168,104,${.35 + Math.sin(now / 300) * .1})`; vg.lineWidth = 1; vg.beginPath(); vg.arc(B.x * 16 + 8 - camx, B.y * 16 + 8 - camy, QG_BIRD_R * 16, 0, Math.PI * 2); vg.stroke(); }
     return;
   }
-  if (na < .2) return;
-  // 夜裡：發條路燈在石板上一圈暖光，海上一點月光
-  vg.globalCompositeOperation = 'lighter';
-  for (const L of LIGHTS) {
-    if (L.o !== O.QG_LAMP || L.x < x0 - 3 || L.x > x1 + 3 || L.y < y0 - 3 || L.y > y1 + 3) continue;
-    const cx = L.x * 16 + 8 - camx, cy = L.y * 16 + 10 - camy, gr = vg.createRadialGradient(cx, cy, 0, cx, cy, 40);
-    gr.addColorStop(0, `rgba(255,200,110,${.2 * na})`); gr.addColorStop(1, 'rgba(255,200,110,0)'); vg.fillStyle = gr; vg.fillRect(cx - 40, cy - 40, 80, 80);
-  }
-  vg.globalCompositeOperation = 'source-over';
+  // 夜裡發條路燈的光色在 light.js 的 XW_LAMPC
 }

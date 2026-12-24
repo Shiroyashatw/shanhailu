@@ -276,12 +276,5 @@ function sanshenFx(now, x0, y0, x1, y1, na, post) {
     if (na < .5) { vg.fillStyle = `rgba(246,250,250,${.07 * (1 - na * 2)})`; vg.fillRect(0, 0, VW, VH); }
     return;
   }
-  if (na < .2) return;
-  vg.globalCompositeOperation = 'lighter';
-  for (const L of LIGHTS) {
-    if (L.o !== O.SS3_LAMP || L.x < x0 - 3 || L.x > x1 + 3 || L.y < y0 - 3 || L.y > y1 + 3) continue;
-    const cx = L.x * 16 + 8 - camx, cy = L.y * 16 + 6 - camy, gr = vg.createRadialGradient(cx, cy, 0, cx, cy, 44);
-    gr.addColorStop(0, `rgba(200,240,244,${.22 * na})`); gr.addColorStop(1, 'rgba(200,240,244,0)'); vg.fillStyle = gr; vg.fillRect(cx - 44, cy - 44, 88, 88);
-  }
-  vg.globalCompositeOperation = 'source-over';
+  // 夜裡燈的光色在 light.js 的 XW_LAMPC
 }

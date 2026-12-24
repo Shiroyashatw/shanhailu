@@ -300,13 +300,8 @@ function zhaoyaoFx(now, x0, y0, x1, y1, na, post) {
     return;
   }
   if (na < .2) return;
-  // 夜裡：燈籠在石階上一圈紅光；鬼市開了，倉房一圈綠火
+  // 夜裡（燈籠的紅光在 light.js 的 XW_LAMPC）：鬼市開了，倉房一圈綠火
   vg.globalCompositeOperation = 'lighter';
-  for (const L of LIGHTS) {
-    if ((L.o !== O.ZY_LAMP && L.o !== O.ZY_BOARD) || L.x < x0 - 3 || L.x > x1 + 3 || L.y < y0 - 3 || L.y > y1 + 3) continue;
-    const cx = L.x * 16 + 8 - camx, cy = L.y * 16 + 8 - camy, gr = vg.createRadialGradient(cx, cy, 0, cx, cy, 42);
-    gr.addColorStop(0, `rgba(255,140,90,${.22 * na})`); gr.addColorStop(1, 'rgba(255,140,90,0)'); vg.fillStyle = gr; vg.fillRect(cx - 42, cy - 42, 84, 84);
-  }
   if (typeof zyGhostOpen === 'function' && zyGhostOpen()) for (const [x, y] of [[74, 60], [82, 60], [78, 63]]) {
     const cx = x * 16 + 8 - camx, cy = y * 16 + 4 - camy, a = .25 + Math.sin(now / 300 + x) * .06, gr = vg.createRadialGradient(cx, cy, 0, cx, cy, 30);
     gr.addColorStop(0, `rgba(120,255,190,${a * na})`); gr.addColorStop(1, 'rgba(120,255,190,0)'); vg.fillStyle = gr; vg.fillRect(cx - 30, cy - 30, 60, 60);
