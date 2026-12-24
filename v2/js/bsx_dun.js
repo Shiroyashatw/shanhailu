@@ -13,7 +13,9 @@
  * 存檔 S.bsx.dun = { s 種子, c 輪次, fz {層:序:1 敲過}, boss 打過的輪次 }；S.bsx.rift = { open 開封, boss 打倒過, lit {格:1} }；委託在 S.quests。
  * 測試鉤：window.BSX_FORCE = { froze: 0 兵屍／1 箱子／2 活的 }。 */
 function bsxS() {
-  const s = S.bsx || (S.bsx = {}), D = { dun: { s: (rnd() * 1e9) | 0, c: -1, fz: {}, boss: -1 }, rift: { open: 0, boss: 0, lit: {} }, ev: {}, fest: {}, ice: {}, meet: {}, buff: {} };
+  // 地城的種子缺了才抽：這支每次畫資訊列都會被叫到，每叫一次就抽一次的話，介面重畫幾次會影響玩法的亂數
+  const s = S.bsx || (S.bsx = {}), D = { rift: { open: 0, boss: 0, lit: {} }, ev: {}, fest: {}, ice: {}, meet: {}, buff: {} };
+  if (s.dun === undefined) s.dun = { s: (rnd() * 1e9) | 0, c: -1, fz: {}, boss: -1 };
   for (const k in D) if (s[k] === undefined) s[k] = D[k];
   return s;
 }

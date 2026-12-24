@@ -96,8 +96,9 @@ const M2_HOST = { sl: 'np_huo', sc: 'm2_sch' };   // 射柳的主事是營裡的
 // 這一刻該不該在：賽事那天的時段、在那張圖；第三位評判一年換一個
 const m2Want = (id) => { const [k] = M2_NPC[id]; return M2[k].map === mapId() && m2Live(k) && (!/^m2_j_(niu|sun|zhou)$/.test(id) || id === 'm2_j_' + m2ScJudge3()); };
 function m2Ents() {
+  const at = ydByDef();
   for (const id in M2_NPC) {
-    const e = S.ents.find(x => x.def === id), want = m2Want(id);
+    const e = at.get(id), want = m2Want(id);
     if (want && !e) { const m = mkNpc(DEF[id]); placeNear(m, DEF[id].pos[0], DEF[id].pos[1]); S.ents.push(m); }
     else if (e && !want && !(PANEL && PANEL.e === e) && !(HEAD && HEAD.e === e)) S.ents.splice(S.ents.indexOf(e), 1);
   }

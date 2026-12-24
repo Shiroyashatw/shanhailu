@@ -10,17 +10,24 @@ const CCT = {
 // 登記一種畫法：ms 一格幾毫秒；snow＝冬天積雪（那一區的檔自己已經補雪的不要給）
 function ccDef(n, ms, fn, snow) { const F = snow ? (g, v, f) => { fn(g, v, f); if (SEASON === 3) snowCap(g.canvas, O[n]); } : fn; F.ms = ms; F.sn = !!snow; CCD[n] = F; }
 // 一層：先畫在透明底上，沿剪影外緣描一像素外框，再疊回去
+// 底稿用完就還，疊幾層就開幾張：每一層都開新畫布、讀回來，是第一次畫物件最貴的一步
+const YD_SCR = []; let ydDep = 0;
+function ydScr(W, H, fn) {
+  const q = YD_SCR[ydDep] || (YD_SCR[ydDep] = document.createElement('canvas').getContext('2d', { willReadFrequently: true })), c = q.canvas;
+  c.width = W; c.height = H; ydDep++; try { return fn(q, c); } finally { ydDep--; }
+}
 function ccL(g, fn, ol = OUT) {
-  const W = g.canvas.width, H = g.canvas.height, [c, q] = mkc(W, H); fn(q);
-  const d = q.getImageData(0, 0, W, H).data, a = (x, y) => x >= 0 && y >= 0 && x < W && y < H && d[(y * W + x) * 4 + 3] > 200;
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (!a(x, y) && (a(x - 1, y) || a(x + 1, y) || a(x, y - 1) || a(x, y + 1))) R(g, ol, x, y, 1, 1);
-  g.drawImage(c, 0, 0);
+  const W = g.canvas.width, H = g.canvas.height;
+  ydScr(W, H, (q, c) => {
+    fn(q); const d = q.getImageData(0, 0, W, H).data; g.fillStyle = ol;
+    for (let y = 0, o = 3; y < H; y++) for (let x = 0; x < W; x++, o += 4) if (d[o] <= 200 && ((x > 0 && d[o - 4] > 200) || (x < W - 1 && d[o + 4] > 200) || (y > 0 && d[o - W * 4] > 200) || (y < H - 1 && d[o + W * 4] > 200))) g.fillRect(x, y, 1, 1);
+    g.drawImage(c, 0, 0);
+  });
 }
 // 只留 test(x,y) 為真的像素
 function ccMask(q, paint, test) {
-  const W = q.canvas.width, H = q.canvas.height, [c, m] = mkc(W, H); paint(m);
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (!test(x, y)) m.clearRect(x, y, 1, 1);
-  q.drawImage(c, 0, 0);
+  const W = q.canvas.width, H = q.canvas.height;
+  ydScr(W, H, (m, c) => { paint(m); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (!test(x, y)) m.clearRect(x, y, 1, 1); q.drawImage(c, 0, 0); });
 }
 const ccSh = (g, x, y, w) => { R(g, 'rgba(20,16,30,.2)', x + 1, y - 1, w - 2, 1); R(g, 'rgba(20,16,30,.28)', x, y, w, 2); R(g, 'rgba(20,16,30,.2)', x + 1, y + 2, w - 2, 1); };
 // 方塊：上緣最亮、左亮右暗、底暗

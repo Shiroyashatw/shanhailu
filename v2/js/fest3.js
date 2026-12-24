@@ -66,9 +66,9 @@ function udFdSync() {
 
 /* ---------- 各地的節：守在固定位置的人（收注的把頭、秤手…）被看熱鬧的人佔了位子，就跟那人換位 ---------- */
 { const E0 = flEnts; flEnts = function () {
-  E0();
+  E0(); const at = ydByDef();
   for (const id in FL_NPC) {
-    const e = S.ents.find(x => x.def === id), [px, py] = DEF[id].pos; if (!e || e.dead || DEF[id].sched[0][3] || (e.x === px && e.y === py)) continue;
+    const e = at.get(id), [px, py] = DEF[id].pos; if (!e || e.dead || DEF[id].sched[0][3] || (e.x === px && e.y === py)) continue;
     const o = entAt(px, py); if (!o || o.k !== 'npc' || DEF[o.def].flF || o.follow || (PANEL && PANEL.e === o)) continue;
     [o.x, o.y, e.x, e.y] = [e.x, e.y, px, py]; o._path = e._path = null;
   }

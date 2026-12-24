@@ -23,7 +23,7 @@ const MAX_SAVE = 400 * 1024;   // 存檔上限（7L 改玩到第 120 天，門�
   await p.goto(url); await p.waitForFunction(() => typeof S !== 'undefined' && S && P);
 
   // 共用：換到某張圖（直接 gotoMap 或進地城）、亂走 n 步
-  await p.evaluate(() => {
+  const kit = () => {
     window.__k = {};
     __k.calm = () => { if (S.over) { closePanel(); revive(); } S.arrest = null; P.wanted = 0; if (P.law) P.law.case = null; if (PANEL && !PANEL.locked) closePanel(); if (PANEL) { PANEL = null; } headClose(); P.hp = maxHp(); P.sat = 100; P.fat = 0; if (!countItem('lantern')) addItem('lantern', 1); };
     __k.go = (id) => {
@@ -55,7 +55,8 @@ const MAX_SAVE = 400 * 1024;   // 存檔上限（7L 改玩到第 120 天，門�
       }
       return moved;
     };
-  });
+  };
+  await p.evaluate(kit);
 
   /* ---------- 一、結構 ---------- */
   const st = await p.evaluate(() => {
@@ -165,6 +166,8 @@ const MAX_SAVE = 400 * 1024;   // 存檔上限（7L 改玩到第 120 天，門�
   console.log(`每步平均（各圖平均）${avg.toFixed(3)} ms`);
 
   /* ---------- 三、玩到第 DAYS 天、去過所有圖（7L：加外區、八種大事輪流起、按 F）：存檔大小、哪些陣列一直長、走路有沒有變慢 ---------- */
+  // 這一輪開頭的樣子，最後拿來比快慢
+  const young = await p.evaluate(() => serialize());
   const big = await p.evaluate(async ([days, PH]) => {
     let i = 0; const EV = [['drought', 'huiyao'], ['feud', 'huiyao'], ['flood', 'huiyao'], ['king', 'huiyao'], ['plague', 'huiyao'], ['rotate', 'zhenxi'], ['snow', 'huiyao'], ['tide', 'duyin']]; let ev = 0;
     const grow = {}, snap = (tag) => { const walk = (o, path, dep) => { if (!o || typeof o !== 'object' || dep > 3) return; const n = Array.isArray(o) ? o.length : Object.keys(o).length; if (n >= 20) (grow[path] || (grow[path] = {}))[tag] = n; for (const k in o) if (k[0] !== '_' && o[k] && typeof o[k] === 'object' && !(o[k] instanceof Uint8Array)) walk(o[k], path + '.' + (/^\d+$/.test(k) ? '#' : k), dep + 1); }; walk(S, 'S', 0); (grow['@map'] || (grow['@map'] = {}))[tag] = mapId(); };
@@ -196,13 +199,42 @@ const MAX_SAVE = 400 * 1024;   // 存檔上限（7L 改玩到第 120 天，門�
   console.log(`  走路每步：前五分之一 ${big.early.toFixed(2)} ms、後五分之一 ${big.late.toFixed(2)} ms、最慢的一次 ${big.worst.toFixed(1)} ms（只記錄）；經歷過的大事 ${[...new Set(big.evs)].join('、')}`);
   console.log('  第 30 天到最後長了兩倍以上的（50 筆以上）：' + (big.growing.join('、') || '沒有'));
   if (big.growing.length) { console.log('FAIL 有陣列一直長'); fails.push('一直長'); }
-  if (big.late > big.early * 3 && big.late > 20) { console.log('FAIL 玩久了每步變慢三倍以上'); fails.push('變慢'); }
   const missEv = ['drought', 'feud', 'flood', 'king', 'plague', 'rotate', 'snow', 'tide'].filter(k => !big.evs.includes(k));
   if (big.day >= 100 && missEv.length) { console.log('FAIL 沒經歷到的大事：' + missEv.join('、')); fails.push('大事'); }
   console.log('  最大的幾樣：' + big.top.map(([k, v]) => `${k} ${(v / 1024).toFixed(1)}K`).join('、'));
   console.log('  各圖：' + Object.entries(big.maps).map(([k, v]) => `${k} ${(v / 1024).toFixed(1)}K`).join('、'));
   if (big.size > MAX_SAVE) { console.log(`FAIL 存檔 ${big.size} 超過 ${MAX_SAVE}`); fails.push('存檔大小'); }
   const back = await p.evaluate(() => { const s = serialize(); newGame(); return loadState(s) && day(); });
+  // 玩久了有沒有變慢（9D）：另開一頁讀這一輪開頭的存檔，跟玩到現在的這一頁在同幾張圖上輪流走同樣多步，比主執行緒真的用掉的 CPU（不是牆上時間）。
+  // 兩頁交錯著量，機器忙就一起忙；每輪算一個比值取中位數。最後故意在每步塞 4 倍的活再量一次，確定這個檢查真的抓得到
+  const p2 = await b.newPage({ viewport: { width: 1280, height: 800 } }), SLOW = 2.5;
+  await p2.addInitScript(() => { window.ACT_FAST = true; });
+  await p2.goto(url, { timeout: 120000 }); await p2.waitForFunction(() => typeof S !== 'undefined' && S && P, null, { timeout: 120000 }); await p2.evaluate(kit);
+  if (!await p2.evaluate((s) => loadState(s), young)) { console.log('FAIL 開頭的存檔讀不進來'); fails.push('變慢'); }
+  const meter = async (pg) => {
+    // 畫面迴圈停著、換圖不重畫地面（一張好幾秒），只算走路
+    await pg.evaluate(() => { window.requestAnimationFrame = () => 0; mapRedraw = () => {}; });
+    const c = await pg.context().newCDPSession(pg); await c.send('Performance.enable', { timeDomain: 'threadTicks' });
+    const cpu = async () => (await c.send('Performance.getMetrics')).metrics.find(m => m.name === 'TaskDuration').value * 1000;
+    const walk = async () => {
+      let ms = 0, n = 0;
+      for (const id of ['town', 'fuzhao', 'zhenxi', 'xibei']) { await pg.evaluate((id) => { __k.go(id); }, id); const a = await cpu(); n += await pg.evaluate(() => __k.walk(40)); ms += await cpu() - a; }
+      return ms / Math.max(1, n);
+    };
+    walk.cpu = cpu; return walk;
+  };
+  const mOld = await meter(p), mNew = await meter(p2), med = (a) => a.slice().sort((x, y) => x - y)[a.length >> 1];
+  const ratio = async (n) => { const r = [], ms = []; for (let i = 0; i < n; i++) { const y = await mNew(), o = await mOld(); r.push(o / y); ms.push([y, o]); } return [med(r), med(ms.map(x => x[0])), med(ms.map(x => x[1]))]; };
+  // 先暖身，不算
+  await ratio(1);
+  const sl = await ratio(7); console.log(`  玩久了的每步：開頭 ${sl[1].toFixed(2)} ms、第 ${big.day} 天 ${sl[2].toFixed(2)} ms（CPU），${sl[0].toFixed(2)} 倍`);
+  if (!(sl[0] < SLOW)) { console.log(`FAIL 玩久了每步變慢 ${SLOW} 倍以上`); fails.push('變慢'); }
+  const c0 = await mOld.cpu(); await p.evaluate(() => { for (let i = 0; i < 50; i++) serialize(); });
+  // 存一次檔用多少 CPU：拿它當「多出來的活」
+  const each = (await mOld.cpu() - c0) / 50;
+  await p.evaluate((n) => { const f0 = tryMove; tryMove = function () { for (let i = 0; i < n; i++) serialize(); return f0.apply(this, arguments); }; }, Math.ceil(sl[1] * 4 / Math.max(.01, each)));
+  const sl2 = await ratio(3); if (!(sl2[0] >= SLOW)) { console.log(`FAIL 故意變慢了還是沒抓到（${sl2[0].toFixed(2)} 倍）`); fails.push('變慢檢查'); }
+  await p2.close();
   // 讀不進來的存檔（7L）：重新整理後開新局，但原檔另存一份、訊息列說清楚
   await p.evaluate(() => { save = () => {}; localStorage.setItem(SAVE_KEY, '{"v":3,壞掉'); });
   errs.length = 0; await p.reload(); await p.waitForFunction(() => typeof S !== 'undefined' && S && P);

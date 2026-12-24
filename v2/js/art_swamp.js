@@ -32,10 +32,10 @@ function swampGround(g) {
   const col = (hex) => rgbc[hex] || (rgbc[hex] = rgb(hex));
   const dry = DRYSEASON[SEASON] || SWC[G.DRY];
   const NB = [[0, -1], [1, 0], [0, 1], [-1, 0], [1, -1], [1, 1], [-1, 1], [-1, -1]];
-  const dist = (n, i, j) => [j + .5, 15.5 - i, 15.5 - j, i + .5, Math.hypot(15.5 - i, j + .5), Math.hypot(15.5 - i, 15.5 - j), Math.hypot(i + .5, 15.5 - j), Math.hypot(i + .5, j + .5)][n];
+  const dist = ydNbDist;
   const put = (px, py, c, k) => { const o = (py * W + px) * 4; dd[o] = c[0] * k; dd[o + 1] = c[1] * k; dd[o + 2] = c[2] * k; dd[o + 3] = 255; };
   const shade = (t, px, py) => {   // 一種地在這一點的顏色
-    const n = vnoise(px / 9, py / 9, 402) * .65 + vnoise(px / 3, py / 3, 403) * .35, r = h2(px, py, 404);
+    const r = h2(px, py, 404), n = t === G.DRY ? 0 : vnoise(px / 9, py / 9, 402) * .65 + vnoise(px / 3, py / 3, 403) * .35;
     if (t === G.DEEP) { let i = n < .42 ? 0 : n < .6 ? 1 : 2; if (vnoise(px / 22, py / 3.5, 405) > .78) i = 3; return col(SWC[t][i]); }
     if (t === G.SHALLOW) {
       let i = n < .38 ? 0 : n < .56 ? 1 : n < .72 ? 2 : 3; if (vnoise(px / 9, py / 2.2, 406) > .8) i = Math.min(3, i + 1);
@@ -53,11 +53,14 @@ function swampGround(g) {
     const t = GR[K(tx, ty)]; if (t < G.MUD) continue;
     const nb = NB.map(([dx, dy]) => inb(tx + dx, ty + dy) ? GR[K(tx + dx, ty + dy)] : t);
     if (t === G.BOARD) { boardTile(put, col, tx, ty, nb); if (wetGround(nb[2]) && ty < MH - 1) legs.push([tx, ty + 1]); continue; }
+    // 四周都是同一種地的格子（大半張圖）不用量離邊多遠
+    const near = [0, 1, 2, 3, 4, 5, 6, 7].filter((n) => nb[n] !== t && nb[n] in SWRANK);
+    if (!near.length) { for (let j = 0; j < 16; j++) for (let i = 0; i < 16; i++) put(tx * 16 + i, ty * 16 + j, shade(t, tx * 16 + i, ty * 16 + j), 1); continue; }
     for (let j = 0; j < 16; j++) for (let i = 0; i < 16; i++) {
       const px = tx * 16 + i, py = ty * 16 + j, T = 2.5 + 7 * vnoise(px / 5.3, py / 5.3, 411);
       let eff = t, wetD = 99, landD = 99;
-      for (let n = 0; n < 8; n++) {
-        const nt = nb[n]; if (nt === t || !(nt in SWRANK)) continue;
+      for (const n of near) {
+        const nt = nb[n];
         const dm = dist(n, i, j);
         if (SWRANK[nt] >= 0 && SWRANK[nt] > SWRANK[eff] && dm < T) eff = nt;   // 地勢高的吃進來（土蓋水、淺蓋深）
         if (SWRANK[nt] >= 0 && SWRANK[nt] <= 1) wetD = Math.min(wetD, dm); else landD = Math.min(landD, dm);

@@ -10,7 +10,13 @@ function R(g, c, x, y, w, h) { g.fillStyle = c; g.fillRect(x, y, w, h); }
 function PX(g, rows, pal, ox, oy) {
   for (let y = 0; y < rows.length; y++) { const r = rows[y]; for (let x = 0; x < r.length; x++) { const c = pal[r[x]]; if (c) { g.fillStyle = c; g.fillRect(ox + x, oy + y, 1, 1); } } }
 }
+// 算過的留著：地面逐像素上色時同一組顏色會問幾十萬次
+const YD_SHADE = new Map();
 function shade(hex, f) {
+  let m = YD_SHADE.get(f); if (!m) { if (YD_SHADE.size > 500) YD_SHADE.clear(); YD_SHADE.set(f, m = new Map()); }
+  let r = m.get(hex); if (r === undefined) { if (m.size > 2000) m.clear(); m.set(hex, r = ydShade(hex, f)); } return r;
+}
+function ydShade(hex, f) {
   if (hex.length === 4) hex = '#' + hex[1] + hex[1] + hex[2] + hex[2] + hex[3] + hex[3];
   const n = parseInt(hex.slice(1), 16), r = Math.min(255, ((n >> 16) & 255) * f) | 0, gg = Math.min(255, ((n >> 8) & 255) * f) | 0, b = Math.min(255, (n & 255) * f) | 0;
   return '#' + ((1 << 24) | (r << 16) | (gg << 8) | b).toString(16).slice(1);
@@ -25,6 +31,15 @@ function vnoise(x, y, s) {
   if (VN[q] !== xi || VN[q + 1] !== yi || VN[q + 2] !== s) { VN[q] = xi; VN[q + 1] = yi; VN[q + 2] = s; VN[q + 3] = h2(xi, yi, s); VN[q + 4] = h2(xi + 1, yi, s); VN[q + 5] = h2(xi, yi + 1, s); VN[q + 6] = h2(xi + 1, yi + 1, s); }
   const a = VN[q + 3], b = VN[q + 4], c = VN[q + 5], d = VN[q + 6];
   return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
+}
+// 一格裡的每個像素離八個鄰格多遠（0–3 上右下左、4–7 四個角）：沼地、官道的交界每個像素要問八次，查表
+const YD_NB = new Float64Array(2048); for (let j = 0; j < 16; j++) for (let i = 0; i < 16; i++) [j + .5, 15.5 - i, 15.5 - j, i + .5, Math.hypot(15.5 - i, j + .5), Math.hypot(15.5 - i, 15.5 - j), Math.hypot(i + .5, 15.5 - j), Math.hypot(i + .5, j + .5)].forEach((d, n) => { YD_NB[n * 256 + j * 16 + i] = d; });
+const ydNbDist = (n, i, j) => YD_NB[n * 256 + j * 16 + i];
+// 龜裂的地：第 (gx, gy) 塊附近九塊的裂紋中心（像素），同一塊裡的像素共用（南荒 art_nanhuang.js）；s1、s2 是亂數種子
+const YD_CR = new Float64Array(18);
+function ydCrack(gx, gy, cs, s1, s2) {
+  let n = 0; for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) { const cx = gx + i, cy = gy + j; YD_CR[n++] = (cx + .15 + h2(cx, cy, s1) * .7) * cs; YD_CR[n++] = (cy + .15 + h2(cx, cy, s2) * .7) * cs; }
+  return YD_CR;
 }
 const rgb = (h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
 const GHEX = { [G.GRASS]: ['#457a3f', '#4f8745', '#5f9a50', '#6ba657', '#7fb863'], [G.DGRASS]: ['#36603a', '#3f6f40', '#4d8149', '#588f50', '#6a9f5c'] };
@@ -458,10 +473,18 @@ function snowCap(c, seed) {
 const OBJSPR = {}; // id -> {ox, oy, v:[[frame0, frame1]]}
 // 第一次要用（讀 .v）才畫（7L）：一千多種物件、每換一季全部重畫要好幾秒，一張圖用得到的只有幾十種
 // fn.ms：一格幾毫秒；fn.sn：自己會積雪，換季時就算那支檔只登記一次（各勢力據點）也重畫
+// warm()：一次只畫一張、畫完回 false（render.js 進圖後趁空先畫還沒看到的）；讀 .v 時還沒畫完的一次補完
 function defObj(id, w, h, variants, frames, fn) {
-  let v = null, S0 = SEASON;
-  const paint = () => { const S1 = SEASON; SEASON = S0; v = []; try { for (let i = 0; i < variants; i++) { const fs = []; for (let f = 0; f < frames; f++) { const [c, g] = mkc(w, h); fn(g, i, f); fs.push(c); } v.push(fs); } } finally { SEASON = S1; } return v; };
-  OBJSPR[id] = Object.defineProperty({ ox: ((16 - w) / 2) | 0, oy: 16 - h, w, ms: fn.ms }, 'v', { get: () => { if (fn.sn && S0 !== SEASON) { S0 = SEASON; v = null; } return v || paint(); }, set: (x) => { v = x; }, enumerable: true, configurable: true });
+  let v = null, S0 = SEASON, part = null, n = 0, busy = false; const N = variants * frames;
+  const fresh = () => { if (fn.sn && S0 !== SEASON) { S0 = SEASON; v = part = null; } };
+  const one = () => {
+    if (!part) { part = []; n = 0; }
+    if (!N) { v = Array.from({ length: variants }, () => []); return; }
+    const i = (n / frames) | 0, f = n % frames; if (!f) part.push([]);
+    const S1 = SEASON, [c, g] = mkc(w, h); SEASON = S0; busy = true; try { fn(g, i, f); } finally { SEASON = S1; busy = false; }
+    part[i].push(c); if (++n === N) { v = part; part = null; }
+  };
+  OBJSPR[id] = Object.defineProperty({ ox: ((16 - w) / 2) | 0, oy: 16 - h, w, ms: fn.ms, warm() { fresh(); if (!v && !busy) one(); return !v; } }, 'v', { get: () => { fresh(); if (busy) return part; while (!v) one(); return v; }, set: (x) => { v = x; part = null; }, enumerable: true, configurable: true });
 }
 function flame(g, x, y, f, big) {
   const h = big ? 7 : 4, w = big ? 5 : 3;

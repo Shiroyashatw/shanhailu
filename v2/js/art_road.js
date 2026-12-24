@@ -61,10 +61,10 @@ function roadGround(g) {
   const col = (hex) => rgbc[hex] || (rgbc[hex] = rgb(hex));
   const stp = STEPPESEASON[SEASON] || RDC[G.STEPPE];
   const NB = [[0, -1], [1, 0], [0, 1], [-1, 0], [1, -1], [1, 1], [-1, 1], [-1, -1]];
-  const dist = (n, i, j) => [j + .5, 15.5 - i, 15.5 - j, i + .5, Math.hypot(15.5 - i, j + .5), Math.hypot(15.5 - i, 15.5 - j), Math.hypot(i + .5, 15.5 - j), Math.hypot(i + .5, j + .5)][n];
+  const dist = ydNbDist;
   const put = (px, py, c, k) => { const o = (py * W + px) * 4; dd[o] = c[0] * k; dd[o + 1] = c[1] * k; dd[o + 2] = c[2] * k; dd[o + 3] = 255; };
   const shadeAt = (t, px, py) => {
-    const n = vnoise(px / 8, py / 8, 602) * .6 + vnoise(px / 3, py / 3, 603) * .4, r = h2(px, py, 604);
+    const r = h2(px, py, 604), n = t === G.STEPPE || t === G.SCREE ? 0 : vnoise(px / 8, py / 8, 602) * .6 + vnoise(px / 3, py / 3, 603) * .4;
     if (t === G.LOESS) { let i = n < .38 ? 1 : n < .58 ? 2 : 3; if (dcN8(px, py, 43) > .7) i--; if (r > .985) i = 4; if (r < .01) i = 0; return col(RDC[t][Math.max(0, i)]); }
     if (t === G.STEPPE) { const b = vnoise(px / 1.3, py / 4.2, 606), m = vnoise(px / 12, py / 12, 607); let i = m < .45 ? 1 : 2; if (b > .66) i++; if (b < .3) i--; if (r > .985) i = 4; return col(stp[clamp(i, 0, 4)]); }
     if (t === G.TAMP) { let i = n < .4 ? 1 : n < .62 ? 2 : 3; if (((py >> 2) + (h2(px >> 4, py >> 2, 608) * 3 | 0)) % 5 === 0 && r < .5) i = Math.max(0, i - 1); if (r > .99) i = 0; return col(RDC[t][i]); }
@@ -76,6 +76,8 @@ function roadGround(g) {
     const t = GR[K(tx, ty)]; if (!isRoadG(t)) continue;
     const nb = NB.map(([dx, dy]) => inb(tx + dx, ty + dy) ? GR[K(tx + dx, ty + dy)] : t);
     if (t === G.FLAG) { flagTile(put, col, tx, ty, nb); continue; }
+    // 四周都是同一種地：不用量離邊多遠
+    if (nb.every((q) => q === t)) { for (let j = 0; j < 16; j++) for (let i = 0; i < 16; i++) put(tx * 16 + i, ty * 16 + j, shadeAt(t, tx * 16 + i, ty * 16 + j), 1); continue; }
     for (let j = 0; j < 16; j++) for (let i = 0; i < 16; i++) {
       const px = tx * 16 + i, py = ty * 16 + j, T = 2 + 6 * vnoise(px / 5.1, py / 5.1, 612);
       let eff = t, wetD = 99;

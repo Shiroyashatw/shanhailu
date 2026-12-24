@@ -33,14 +33,30 @@ function applyPreview() {
 
 /* ---------- 預繪 ---------- */
 const GCACHE = new Map();   // 換地圖不重畫地表（一張要 0.4 秒）：地圖＋地城這一輪＋季節 → [c, c2]
+// 同一張圖、同一季只差宅子的地板、地毯（home.js homeGKey 加的 :hm…）：拿快取裡最近的一張，比出哪些格變了，只重畫那一塊
+function ydGroundFrom(base) {
+  for (const G0 of [...GCACHE.values()].reverse()) {
+    const D = G0.yd; if (!D || D.base !== base) continue;
+    let x0 = MW, y0 = MH, x1 = -1, y1 = -1; for (let k = 0; k < MW * MH; k++) if (GR[k] !== D.gr[k] || OB[k] !== D.ob[k]) { const x = k % MW, y = (k / MW) | 0; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+    // 變得多就整張重畫
+    if (x1 < 0 || (x1 - x0 + 7) * (y1 - y0 + 7) > 1500) return null;
+    // 門口的磨損、交界的花邊會畫到旁邊幾格
+    return { G0, x0: Math.max(0, x0 - 3), y0: Math.max(0, y0 - 3), x1: Math.min(MW - 1, x1 + 3), y1: Math.min(MH - 1, y1 + 3) };
+  }
+  return null;
+}
 function renderGround() {
   if (!S) return;   // 季節要看存檔;讀檔後第一格畫面再畫
   WALLC.clear();
   GSEASON = SEASON;
   const M = MAPS[CUR_MAP], key = (M.out ? CUR_MAP + (M.gkey ? ':' + M.gkey() : '') : CUR_MAP + ':' + (M.key ? M.key() : S.dun.s + ':' + S.dun.c)) + ':' + SEASON;   // M.gkey：同一張戶外圖地表有幾種樣子（黑水渡的潮，7L）   // M.key：小地城（dyn.js）
   if (GCACHE.has(key)) { GROUND = GCACHE.get(key); return; }
+  const yd = { base: key.replace(/:hm[^:]*/, ''), gr: GR.slice(), ob: OB.slice() }, part = ydGroundFrom(yd.base);
+  // 只畫一塊：離那一塊十格以外的地先當成石板（各張圖逐像素的畫法碰到就跳過），畫完換回來
+  if (part) for (let k = 0; k < MW * MH; k++) { const x = k % MW, y = (k / MW) | 0; if (x < part.x0 - 10 || x > part.x1 + 10 || y < part.y0 - 10 || y > part.y1 + 10) GR[k] = G.STONE; }
   const [c, g] = mkc(MW * 16, MH * 16), [c2, g2] = mkc(MW * 16, MH * 16);
   for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) {
+    if (part && GR[K(x, y)] === G.STONE && yd.gr[K(x, y)] !== G.STONE) continue;
     const t = GR[K(x, y)], nb = [y > 0 ? GR[K(x, y - 1)] : t, x < MW - 1 ? GR[K(x + 1, y)] : t, y < MH - 1 ? GR[K(x, y + 1)] : t, x > 0 ? GR[K(x - 1, y)] : t];
     drawGround(g, t, x * 16, y * 16, x, y, nb);
   }
@@ -56,10 +72,25 @@ function renderGround() {
     if (x > 0 && tall(k - 1)) { R(gg, 'rgba(24,18,40,.22)', px, py, 1, 16); R(gg, 'rgba(24,18,40,.1)', px + 1, py, 1, 16); }
   }
   GROUND = [c, c2];
+  if (part) {
+    const { G0, x0, y0, x1, y1 } = part, a = x0 * 16, b = y0 * 16, w = (x1 - x0 + 1) * 16, h = (y1 - y0 + 1) * 16; GR.set(yd.gr);
+    GROUND = G0.map((o, i) => { const [n, q] = mkc(o.width, o.height); q.drawImage(o, 0, 0); q.clearRect(a, b, w, h); q.drawImage(GROUND[i], a, b, w, h, a, b, w, h); n._ks = o._ks; return n; });
+  }
+  GROUND.yd = yd;
   GCACHE.set(key, GROUND); if (GCACHE.size > 4) GCACHE.delete(GCACHE.keys().next().value);   // 留兩張戶外圖＋兩層
 }
 // 換了地圖（maps.js mapArrays）：動畫歸零、換地表與小地圖
-function mapRedraw() { ANIM.clear(); FLASH.clear(); auto = null; if (GSEASON < 0) return; renderGround(); buildMini(); }
+function mapRedraw() { ANIM.clear(); FLASH.clear(); auto = null; if (GSEASON < 0) return; renderGround(); buildMini(); ydWarmStart(); }
+// 進圖第一拍只畫畫面裡的物件；這張圖其他的，離你近的先、趁瀏覽器有空一次畫一張小圖（art.js defObj 的 warm），走過去時就不會頓一下
+let YD_Q = null, ydIdle = 0;
+function ydWarmStart() { YD_Q = null; if (!ydIdle && window.requestIdleCallback) ydIdle = requestIdleCallback(ydWarm, { timeout: 400 }); }
+function ydWarm(dl) {
+  ydIdle = 0; if (!S || !P) return;
+  // 最近的放最後，從後面拿
+  if (!YD_Q) { const D = new Map(); for (let k = 0; k < MW * MH; k++) if (OB[k]) { const d = Math.abs(k % MW - P.x) + Math.abs(((k / MW) | 0) - P.y); if (!(D.get(OB[k]) <= d)) D.set(OB[k], d); } YD_Q = [...D].sort((a, b) => b[1] - a[1]).map(x => x[0]); }
+  do { const s = OBJSPR[YD_Q[YD_Q.length - 1]]; if (!s || !s.warm || !s.warm()) YD_Q.pop(); } while (YD_Q.length && dl.timeRemaining() > 3);
+  if (YD_Q.length) ydIdle = requestIdleCallback(ydWarm, { timeout: 400 });
+}
 const GC = ['#4f8745', '#b89a6a', '#8d8a94', '#3f86bf', '#a9744a', '#a5a4b0', '#7a5536', '#a87446', '#a23b3b', '#d9c58c', '#3f6f40', '#8a5a44', '#6d645b', '#1a1418',
   '#4a3a2b', '#7d7552', '#887f6e', '#3b4c3a', '#14241f', '#7a684f',   // 腐骨沼：泥、枯草、骨丘土、淺水、深水、棧道
   '#d2b070', '#8a8558', '#6e6458', '#6c7078', '#5a4440', '#5e8ea8'];   // 官道西段：黃土官道、荒坡、夯土、石板、亂石灘、淺灘
@@ -329,7 +360,7 @@ function nightLife(now, hh, na, wx) {
 }
 function draw(now) {
   actPre(now);   // 跑條到了就出結果、誰看得到你、頭上按鈕該不該收（act.js）
-  const se = TM.seasonOf(S.t); if (se !== GSEASON) { setSeason(se); buildObjSprites(); buildTownSprites(); buildWildSprites(); buildCampSprites(); buildSwampSprites(); buildMistSprites(); buildRoadSprites(); renderGround(); buildMini(); }   // 換季才重畫
+  const se = TM.seasonOf(S.t); if (se !== GSEASON) { setSeason(se); buildObjSprites(); buildTownSprites(); buildWildSprites(); buildCampSprites(); buildSwampSprites(); buildMistSprites(); buildRoadSprites(); renderGround(); buildMini(); ydWarmStart(); }   // 換季才重畫
   festSync();   // 節慶擺設（fest.js）
   stirSync();   // 鎮上動靜的臨時擺設、頭上的「！」（stir.js）
   npcSync();   // 墳、傳聞的富脈（npcs.js）

@@ -47,7 +47,8 @@ const SHOT = process.env.SHOT || '';
       ODEF[O.BSX_FROZE].use(k % MW, (k / MW) | 0, k); pick(0); window.BSX_FORCE = null; return [OB[k] === 0, countItem('bsx_sui') - s0, S.ents.filter(e => e.mon === 'bsx_dongbing' && !e.dead).length - n0]; };
     if (!fz.length) { for (const f of [2, 3]) { gotoMap('bsxd' + f, ...cellXY(bsxdLayout(f).up)); if (bsxdFroze(bsxdLayout(f), f).length) break; } peace(); }
     const fr0 = tryFroze(0); out.fr0 = fr0; ok(fr0 && fr0[0] && fr0[1] === 1, '兵屍沒給冰髓 ' + JSON.stringify(fr0));
-    const fr2 = tryFroze(2); out.fr2 = fr2; if (fr2) ok(fr2[2] === 1, '活的沒醒 ' + JSON.stringify(fr2)); peace();
+    // 上一塊敲開會吵醒附近的東西，有怪追著就敲不成第二塊：先清場
+    peace(); const fr2 = tryFroze(2); out.fr2 = fr2; if (fr2) ok(fr2[2] === 1, '活的沒醒 ' + JSON.stringify(fr2)); peace();
     // 冰蝨怕火
     const lo = spawnFoe('bsx_shi', P.x, P.y); placeNear(lo, P.x + 1, P.y); lightAdd('torch', 1, 60); let fled = 0; for (let i = 0; i < 6; i++) { lo.x = P.x + 1; lo.y = P.y; monTurn(lo); if (lo.bsxScare > S.t) fled++; } ok(fled >= 1, '冰蝨不怕火'); lo.dead = 1;
     // 委託：鎮北將軍給

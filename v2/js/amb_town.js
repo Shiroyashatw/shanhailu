@@ -74,7 +74,8 @@ function atScan() {   // 物件：灶、窯、爐、火、燈、桅、桂樹、�
     if (AT_SMOKY.includes(c) && L[c].some(s => Math.abs(s.x - x) <= 2 && Math.abs(s.y - y) <= 2)) continue;
     if (c === 'gui' && h2(x, y, 77) > .16) continue;
     const s = OBJSPR[o]; let top = y * 16 + (s ? s.oy : 0) + 3, cx = x * 16 + 8;
-    if (s && s.v && s.v[0] && s.v[0][0]) cx = x * 16 + s.ox + (s.v[0][0].width >> 1);
+    // 有登記寬度就不讀圖：讀了會把整張圖上看不到的也一次畫完
+    if (s) cx = x * 16 + s.ox + ((s.w || (s.v[0] && s.v[0][0] ? s.v[0][0].width : 16)) >> 1);
     if (c === 'kiln') top += 16;   // 窯：煙從窯口往上翻過窯身（窯多半挨著圖的上緣，從頂上冒就出了畫面）
     L[c].push({ x, y, o, k, cx, top, seed: h2(x, y, 41) });
     if (BIN[k] >= 0) has.add(BIN[k]);

@@ -58,6 +58,7 @@ function nhGround(g) {
   const put = (o, c, k) => { dd[o] = c[0] * k; dd[o + 1] = c[1] * k; dd[o + 2] = c[2] * k; dd[o + 3] = 255; };
   const tAt = (px, py) => { const x = clamp(px >> 4, 0, MW - 1), y = clamp(py >> 4, 0, MH - 1); return GR[K(x, y)]; };
   const winter = SEASON === 3;
+  let crx = -1, cry = -1, cr = null, wy = -1, wx = 0;
   for (let py = 0; py < H; py++) for (let px = 0; px < W; px++) {
     const o = (py * W + px) * 4, X = px / 16, Y = py / 16, t0 = tAt(px, py);
     if (t0 < 40) continue;
@@ -103,8 +104,9 @@ function nhGround(g) {
     // 龜裂：泥地乾裂成一塊塊多邊形（Worley：離最近兩個點的距離差小＝裂縫），每塊深淺不一
     if (t !== G.NHPATH) {
       const cs = 21, gx = Math.floor(px / cs), gy = Math.floor(py / cs); let d1 = 1e9, d2 = 1e9, id = 0;
-      let ax = 0, ay = 0, bx = 0, by = 0;
-      for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) { const cx = gx + i, cy = gy + j, fx = (cx + .15 + h2(cx, cy, 370) * .7) * cs - px, fy = (cy + .15 + h2(cx, cy, 372) * .7) * cs - py, dq = fx * fx + fy * fy; if (dq < d1) { d2 = d1; bx = ax; by = ay; d1 = dq; ax = fx; ay = fy; id = cx * 31 + cy; } else if (dq < d2) { d2 = dq; bx = fx; by = fy; } }
+      let ax = 0, ay = 0, bx = 0, by = 0, m = 0;
+      if (gx !== crx || gy !== cry) { crx = gx; cry = gy; cr = ydCrack(gx, gy, cs, 370, 372); }
+      for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) { const cx = gx + i, cy = gy + j, fx = cr[m++] - px, fy = cr[m++] - py, dq = fx * fx + fy * fy; if (dq < d1) { d2 = d1; bx = ax; by = ay; d1 = dq; ax = fx; ay = fy; id = cx * 31 + cy; } else if (dq < d2) { d2 = dq; bx = fx; by = fy; } }
       const gap = (d2 - d1) / (2 * Math.hypot(bx - ax, by - ay) || 1), wide = vnoise(X / 4, Y / 4, 371) > .55 ? 1.6 : 1;
       if (gap < wide) c = NHC.crack; else if (gap < wide + 1.2) c = shade(c, 1.08); else c = shade(c, .95 + h2(id, 3, 373) * .09);
     }
@@ -114,7 +116,8 @@ function nhGround(g) {
     if (bh > bp && t !== G.NHPATH) c = h2(px >> 2, py >> 1, 375) > .5 ? '#ece4d0' : '#d8cfb8';
     else if (h2(px >> 2, (py - 1) >> 1, 374) > bp && t !== G.NHPATH) c = shade(c, .82);
     let k = 1;
-    const wx = nhWallX(Y), dm = X - wx;
+    if (wy !== Y) { wy = Y; wx = nhWallX(Y); }
+    const dm = X - wx;
     if (dm < 2.5) { const a = (1 - dm / 2.5) * .4, q = rgb(c); dd[o] = q[0] * (1 - a) + 130 * a; dd[o + 1] = q[1] * (1 - a) + 50 * a; dd[o + 2] = q[2] * (1 - a) + 40 * a; dd[o + 3] = 255; continue; }   // 霧牆邊染紅
     if (winter && n > .8) c = '#d8dce0';
     put(o, col(c), k);

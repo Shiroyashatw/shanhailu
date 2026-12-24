@@ -37,14 +37,14 @@ function facDressPut(fac, piece, x, y, v) {
 const fdsWalk = (k) => { const o = OB[k], gr = GR[k]; return gr !== G.WATER && gr !== G.DEEP && (!o || o === O.DOOR || (ODEF[o] && !ODEF[o].b)); };
 // 割點（站一格就把走得通的地方分成兩半的格子）：擺東西不能擺在割點上，擺了也不能多出新的割點（不把路擠成一格寬）
 function fdsCuts() {
-  const N = MW * MH, disc = new Int32Array(N), low = new Int32Array(N), cut = new Uint8Array(N), nb = new Int32Array(4); let t = 0;
+  const N = MW * MH, wk = new Uint8Array(N), disc = new Int32Array(N), low = new Int32Array(N), cut = new Uint8Array(N), nb = new Int32Array(4); let t = 0; for (let k = 0; k < N; k++) wk[k] = fdsWalk(k) ? 1 : 0;
   const nbs = (c) => { let n = 0; const x = c % MW, y = (c / MW) | 0; if (x > 0) nb[n++] = c - 1; if (x < MW - 1) nb[n++] = c + 1; if (y > 0) nb[n++] = c - MW; if (y < MH - 1) nb[n++] = c + MW; return n; };
   for (let r = 0; r < N; r++) {
-    if (disc[r] || !fdsWalk(r)) continue;
+    if (disc[r] || !wk[r]) continue;
     const st = [[r, -1, 0]]; disc[r] = low[r] = ++t; let kids = 0;
     while (st.length) {
       const f = st[st.length - 1], c = f[0], n = nbs(c);
-      if (f[2] < n) { const v = nb[f[2]++]; if (!fdsWalk(v)) continue; if (!disc[v]) { disc[v] = low[v] = ++t; if (c === r) kids++; st.push([v, c, 0]); } else if (v !== f[1]) low[c] = Math.min(low[c], disc[v]); continue; }
+      if (f[2] < n) { const v = nb[f[2]++]; if (!wk[v]) continue; if (!disc[v]) { disc[v] = low[v] = ++t; if (c === r) kids++; st.push([v, c, 0]); } else if (v !== f[1]) low[c] = Math.min(low[c], disc[v]); continue; }
       st.pop(); if (!st.length) break; const p = st[st.length - 1][0]; low[p] = Math.min(low[p], low[c]); if (p !== r && low[c] >= disc[p]) cut[p] = 1;
     }
     if (kids > 1) cut[r] = 1;

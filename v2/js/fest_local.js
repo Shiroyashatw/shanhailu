@@ -107,9 +107,12 @@ function flWant(id) {
   const f = DEF[id].flF; if (FLX[f].map !== mapId() || !flOn(f)) return false;
   return !(f === 'guishi' && typeof dyS === 'function' && dyS().rn === nightOf(S.t));
 }
+// 每一拍都要問：先把人照代號排好一次，不要每個代號從頭找一遍
+const ydByDef = () => { const m = new Map(); for (const e of S.ents) if (!m.has(e.def)) m.set(e.def, e); return m; };
 function flEnts() {
+  const at = ydByDef();
   for (const id in FL_NPC) {
-    const e = S.ents.find(x => x.def === id), want = flWant(id);
+    const e = at.get(id), want = flWant(id);
     if (want && !e) { const m = mkNpc(DEF[id]); placeNear(m, DEF[id].pos[0], DEF[id].pos[1]); S.ents.push(m); }
     else if (e && !want && !(PANEL && PANEL.e === e) && !(HEAD && HEAD.e === e) && (!e._gone || S.t >= e._gone)) S.ents.splice(S.ents.indexOf(e), 1);
   }
