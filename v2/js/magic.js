@@ -30,7 +30,7 @@ const spProf = (id) => SCHOOL_PROF[SP[id].school];
 const spPerk = (id, k) => { const p = MG.PERK[spProf(id)]; return p && p[k] && perk(spProf(id), p[k][0]) ? p[k][1] : null; };
 // 術力 = floor(熟練 ÷ 5) + (主素質 − 10)
 const spPower = (id) => Math.floor(profLv(spProf(id)) / 5) + attrVal(PROF[spProf(id)].attr) - 10;
-const spCost = (id, use) => Math.round(((use || SP[id].use).qi || 0) * (spPerk(id, 'qi') || 1) * (typeof wksQiMul === 'function' ? wksQiMul(id) : 1));   // 香火（skx_wk.js）
+const spCost = (id, use) => Math.round(((use || SP[id].use).qi || 0) * (spPerk(id, 'qi') || 1) * (typeof wksQiMul === 'function' ? wksQiMul(id) : 1) * (typeof ycmQi === 'function' ? ycmQi(id) : 1));   // 香火（skx_wk.js）、種族（magic2.js）
 const spCast = (id) => Math.round((SP[id].cast || 0) * (spPerk(id, 'cast') || 1));
 // 舊存檔、新開局：補上欄位
 function magicFix() {

@@ -203,7 +203,7 @@ function xnTick() {
 { const ML0 = mapLoad; mapLoad = function () { EL_PUD.clear(); XN_ZAP = null; ML0(); xnSync(); }; }
 { const NG0 = newGame; newGame = function () { NG0.apply(this, arguments); XN_ZAP = null; xnSync(); }; }
 // 撞上去
-const xnTorch = () => ['torch', 'lantern'].some(k => P.lights && P.lights[k] && P.lights[k].until > S.t);
+const xnTorch = () => ['torch', 'lantern', 'zhangdeng'].some(k => P.lights && P.lights[k] && P.lights[k].until > S.t);
 const xnH = (act, st, t, need) => ({ how: '撞上去', act, t: t || '', st: st || '', off: !!need, need: need || '' });
 Object.assign(ODEF[O.XN_OIL], { hint: () => xnH('撞翻', '流一灘油，碰火就燒'), use(x, y, k) { const r = xnAt(k); if (!r) return; UI.bump(P, x - P.x, y - P.y); xnSpill(r, P); log('油桶翻了，油流了一地。別讓火靠近。'); passTime(2, { w: actW('item') }); } });
 Object.assign(ODEF[O.XN_POW], { hint: (k) => { const v = OVAR[k]; return v === 2 ? xnH('看', '澆濕了，點不著') : v === 1 ? xnH('看', '快炸了，離遠一點') : xnH('點引線', '退開兩格，沒幾步就炸', '', xnTorch() ? '' : '點著的火把或提燈'); },

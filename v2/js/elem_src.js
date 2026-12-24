@@ -127,7 +127,7 @@ function exRay(d, n) {
   for (let i = 1; i <= n; i++) {
     const x = P.x + d[0] * i, y = P.y + d[1] * i; if (!inb(x, y)) break; const k = K(x, y), e = entAt(x, y);
     if (e) { out.push({ x, y, k, e }); break; }
-    if (xnAt(k) && !passable(x, y)) { out.push({ x, y, k, e: null }); break; }   // 桶、火盆、冰門：打得到、擋住後面
+    if ((xnAt(k) || (elCell(k) || {}).f === 'wall') && !passable(x, y)) { out.push({ x, y, k, e: null }); break; }   // 桶、火盆、冰門：打得到、擋住後面
     if (!passable(x, y) && !elWater(k) && !exLava(k) && !(typeof dhBroken === 'function' && dhBroken(k))) { const o = OB[k]; wall = o && ODEF[o] && ODEF[o].n || '牆'; break; }
     out.push({ x, y, k, e: null });
   }

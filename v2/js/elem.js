@@ -160,7 +160,7 @@ function elMelt(c) {
   elFx(x, y, 'splash');
   const e = P.x === x && P.y === y ? P : entAt(x, y); if (!e) return;
   elOn(e, 'wet', null, { quiet: 1 }); if (EL_PUD.has(c.k)) return; elFloat(e, '落水', '#9fc3e8');
-  if (e === P) log('腳下的冰化了，你掉進水裡。', 'bad');
+  if (e === P) log(c.eb ? '潮水漲了回來，你掉進水裡。' : '腳下的冰化了，你掉進水裡。', 'bad');
   if (!elDeep(c.k)) return;
   const seen = new Set([c.k]); let q = [c.k];
   for (let r = 0; r < 8 && q.length; r++) {
@@ -230,12 +230,12 @@ function elHit(x, y, kind, o) {
     const k = K(cx, cy), c = elCell(k);
     if (!(c && c.n)) {   // 天生的不會變
       if (kind === 'fire') {
-        if (c && c.f === 'ice') { elMelt(c); res.melt++; }
+        if (c && c.f === 'ice' && !c.eb) { elMelt(c); res.melt++; }
         else if (c && c.f === 'oil') { if (elIgnite(k, byN, bp, 1)) res.lit++; }
         else if (!c && elBurnable(k)) { if (elRainOn(k)) { if (elNear(cx, cy)) elFx(cx, cy, 'steam'); } else if (elIgnite(k, byN, bp)) res.lit++; }
       } else if (kind === 'ice') {
         if (c && c.f === 'fire') { elAsh(c); elFx(cx, cy, 'steam'); res.douse++; }
-        else if (c && c.f === 'ice') c.u = S.t + EL.ICE_H[SHL_TIME.seasonOf(S.t)] * 60;
+        else if (c && c.f === 'ice') c.u = c.eb ? c.u : S.t + EL.ICE_H[SHL_TIME.seasonOf(S.t)] * 60;
         else if (!c && elWater(k) && elList().filter(q => q.f === 'ice').length < EL.ICE_CAP) { elAdd({ k, f: 'ice', u: S.t + EL.ICE_H[SHL_TIME.seasonOf(S.t)] * 60 }); elFx(cx, cy, 'crack'); res.ice++; elSay('ice', cx, cy); }
       } else if (kind === 'water') {
         if (c && c.f === 'fire') { elAsh(c); elFx(cx, cy, 'steam'); res.douse++; }
@@ -463,6 +463,8 @@ const elView = () => [Math.max(0, (camx >> 4) - 1), Math.max(0, (camy >> 4) - 1)
     const sx = x * 16 - camx, sy = y * 16 - camy;
     if (c.f === 'fire') elDrawFire(vg, sx, sy, c.k, now, c.u - S.t <= 4 && !c.n);
     else if (c.f === 'ash') elDrawAsh(vg, sx, sy, c.k);
+    else if (c.eb) ycmDrawEbb(vg, sx, sy, c.k, c.u - S.t < 6);   // 退潮祝（art_magic2.js）
+    else if (c.f === 'wall') ycmDrawWall(vg, sx, sy, c.k, c.u - S.t < 4);
     else if (c.f === 'ice') elDrawIce(vg, sx, sy, c.k, now, c.u - S.t < 30 && !c.n);
     else if (c.f === 'oil') elDrawOil(vg, sx, sy, c.k, now);
   }

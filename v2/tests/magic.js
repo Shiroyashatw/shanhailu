@@ -57,12 +57,14 @@ const path = require('path');
 
     // 3. 放祝火：扣 8 氣，吟唱中不生效，唸完才打中（9 + 術力 − 護甲/2），且不早於吟唱
     const w = foe('wolf', 3); w.hp = w.mhp = 999; P.qi = 30;
+    const wh0 = SHL_TIME.weatherHere; SHL_TIME.weatherHere = () => 'clear';   // V2-9C：祝火接上元素，雨天會變弱，這裡固定晴天；打中後著火，後搖那一拍多燒 EL.FIRE.dmg
     const zi = barSlots().findIndex(s => s.id === 'zhuhuo');
     ok(useSlot(zi) === 'done' || P._chant, '祝火放不出去');
     ok(near(P.qi, 22), '祝火應扣 8 氣 ' + P.qi);
     ok(P._chant && w.hp === 999, '吟唱還沒完就生效了');
     out.steps = 1; while (P._chant) { chantStep(); out.steps++; }
-    const want = Math.max(1, Math.round(9 + spPower('zhuhuo') - FOE.wolf.armor / 2));
+    const want = Math.max(1, Math.round(9 + spPower('zhuhuo') - FOE.wolf.armor / 2)) + EL.FIRE.dmg;
+    SHL_TIME.weatherHere = wh0; ok(elHas(w, 'fire'), '祝火沒讓敵人著火');
     out.dmg = 999 - w.hp; ok(out.steps === 3 && out.dmg === want, `祝火應唸 3 步、傷害 ${want}，實際 ${out.steps} 步 ${out.dmg}`);
     ok(P.prof.zhufa.xp > 0, '放祝沒練到祝法');
     clear();
