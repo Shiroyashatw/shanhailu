@@ -238,7 +238,7 @@ const url = 'file://' + path.resolve(__dirname, '../index.html'), SHOTS = proces
     const o = {}; fake('nsb_search', 110); go('zhennan', 46, 47, T(111, 21), 2);
     talk('zn_v_tong', 'nsb_box'); o.box = countItem('nsb_hidebox');
     // 走地道（清過了）到枯井
-    gotoMap('zhaoyao', 60, 40); gotoMap('zhennan', 24, 28); P.x = 24; P.y = 28; const g0 = P.gold; interactObj(24, 27); o.paid = P.gold - g0; o.b = S.nsb.ev.nsb_search.b;
+    gotoMap('zhaoyao', 60, 40); gotoMap('zhennan', 24, 33); P.x = 24; P.y = 33; const g0 = P.gold; interactObj(24, 32); o.paid = P.gold - g0; o.b = S.nsb.ev.nsb_search.b;
     const vt = S.nsb.vtong, c1 = buyM({ def: 'zn_v_tang', k: 'npc' }, 'zn_candy'); S.nsb.vtong = 0; o.cheap = +(c1 / buyM({ def: 'zn_v_tang', k: 'npc' }, 'zn_candy')).toFixed(3); S.nsb.vtong = vt;
     // 兩邊都插手：穿幫
     const ev0 = revtOn('nsb_search'), ans = Math.floor(h2(ev0.start, 1, 6285) * 3), g1 = P.gold; talk('zn_shiling', 'nsb_ident'); choose(ans); o.both = S.nsb.ev.nsb_search.caught; o.fine = g1 - P.gold;

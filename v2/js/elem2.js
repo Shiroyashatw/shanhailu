@@ -92,15 +92,22 @@ function xnDoorOk(x, y) {
   for (let i = 0; i < q.length && i < 2500; i++) for (const [dx, dy] of DIRS) { const nx = (q[i] % MW) + dx, ny = ((q[i] / MW) | 0) + dy, k = K(nx, ny); if (k === b) return true; if (!inb(nx, ny) || seen.has(k) || !passable(nx, ny)) continue; seen.add(k); q.push(k); }
   return false;
 }
+// 這一層所有陷阱的格（看出來沒有都算）
+function ylTrapKs() {
+  const m = mapId(); if (XS_MAP[m]) return ylTraps(xsCtx());
+  const F = /^guyao/.test(m) ? dunLayout(curF()) : /^tomb/.test(m) ? tombLayout(tombF()) : /^jiku/.test(m) ? jkLayout(jkF()) : /^rift/.test(m) ? rkLayout(rkF()) : null; return F ? F.traps.map(trapK) : [];
+}
 function xnScatter() {
   const out = [], sd = ((S.t | 0) + [...mapId()].reduce((a, c) => a * 31 + c.charCodeAt(0), 7)) % 100000, bad = [], keep = new Set(), near = (x, y, L, r) => L.some(([a, b]) => Math.max(Math.abs(a - x), Math.abs(b - y)) <= r);
   bad.push([P.x, P.y]); const lord = [];
   for (const e of S.ents) if (!e.dead) { keep.add(K(e.x, e.y)); if (e.k === 'mon' && (e.boss || FOE[e.mon].boss)) lord.push([e.hx === undefined ? e.x : e.hx, e.hy === undefined ? e.y : e.hy]); for (const [a, b] of Array.isArray(e.route) ? e.route : []) keep.add(K(a, b)); }
-  if (/^guyao/.test(mapId())) for (const t of dunLayout(curF()).traps) keep.add(trapK(t));   // 沒察覺的陷阱上面不擺
+  for (const k of ylTrapKs()) keep.add(k);   // 沒察覺的陷阱上面不擺
   if (typeof xsKeep === 'function') for (const k of xsKeep()) keep.add(k);   // 外區地城的陷阱與事件（dun_ev2.js）
   for (const g of S.gitems) keep.add(K(g.x, g.y));
   const busy = [], C = [], D = [];
   for (let k = 0; k < MW * MH; k++) { const o = OB[k]; if (!o) continue; const at = [k % MW, (k / MW) | 0]; if (XN_STAIR.has(o)) bad.push(at); else if (ODEF[o] && (ODEF[o].use || S.cont[k])) busy.push(at); }   // 整張只掃這一次（這一層第一次進來）
+  // 陷阱看出來之後擋路：先當成擋著再挑位置，不然冰門封住一頭、陷阱擋住另一頭，中間那段就進不去了
+  const tk = ylTrapKs().filter(k => k > 0 && !OB[k]); for (const k of tk) OB[k] = O.XT_ICE;
   for (let k = 0; k < MW * MH; k++) {
     if (!xnFree(k, 1) || keep.has(k)) continue; const x = k % MW, y = (k / MW) | 0;
     if (near(x, y, bad, XN.FAR_IN) || near(x, y, lord, XN.FAR_BOSS) || near(x, y, busy, 1)) continue;
@@ -117,6 +124,7 @@ function xnScatter() {
     if (near(x, y, out.map(r => [r.k % MW, (r.k / MW) | 0]), XN.GAP) || !xnOpen(x, y)) continue;
     const i = kinds.findIndex(o => !elWater(k) || (o !== O.XN_OIL && o !== O.XN_PUD)); if (i < 0) continue; const o = kinds.splice(i, 1)[0]; put(o, k); if (o === O.XN_PUD) xnPool(out[out.length - 1], 5);
   }
+  for (const k of tk) OB[k] = 0;
   return out;
 }
 // 一灘水：中間那格＋旁邊空著的

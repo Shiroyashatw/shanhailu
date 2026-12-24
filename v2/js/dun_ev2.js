@@ -64,21 +64,41 @@ function xsOpen(x, y) {
 }
 const xsSpot = (c, L) => { const bx = DOX + c.x * DCW, by = DOY + c.y * DCH_, p = L.find(([a, b]) => xsOpen(bx + a, by + b)); return p ? K(bx + p[0], by + p[1]) : -1; };
 const XS_AT = [[2, 2], [5, 2], [2, 4], [5, 4], [3, 2], [3, 4], [6, 3]], XS_AT2 = [[5, 4], [2, 4], [5, 2], [2, 2], [3, 4]];
+// 整層找一格：先挑空房；沒有空房就擺在別間房的角落（入口與首領房不算）。回 [第幾間, 格]，真的沒有回 null
+function ylSpot(F, L) {
+  const at = (c) => c[1] * F.w + c[0], used = new Set([...F.rooms, ...F.traps].map(q => at([q.x, q.y])).concat(F.mons.map(m => at(m.home)), [F.up, F.down, F.boss, F.rest, F.next, F.tag, F.voice].filter(Boolean).map(at)));
+  for (const any of [0, 1]) for (let c = 0; c < F.w * F.h; c++) {
+    if (F.cell[c] !== '2' || (any ? c === at(F.up) || (F.boss && c === at(F.boss)) : used.has(c))) continue;
+    const k = xsSpot({ x: c % F.w, y: (c / F.w) | 0 }, L); if (k > 0) return [c, k];
+  }
+  return null;
+}
+// 每一層一定有一件事件、一個陷阱：生成時沒有空房可放（或位置被佔）的，在這裡補上。事件與陷阱用的格子不重複（XS_AT、YL_TR）
+const YL_TR = [[4, 2], [4, 4], [3, 3], [5, 3]];
+function ylFill(id, F) {
+  const move = (q, L) => { const p = ylSpot(F, L); if (p) { q.x = p[0] % F.w; q.y = (p[0] / F.w) | 0; q.at = p[1]; } return !!p; };
+  // 格局的 key 最後三段是 種子:第幾輪:層，跟六支 gen 餵給 xsEvs 的一樣
+  if (!evRooms(F).length) { const [s, c, f] = F.key.split(':').slice(-3), rm = { k: 'event', done: false, d: { id: xsEvs(XS_D[id].r, +f, +s + +c)[0] } }; if (move(rm, XS_AT)) F.rooms.push(rm); }
+  for (const rm of evRooms(F)) if (rm.at < 0) move(rm, XS_AT);
+  if (!F.traps.length) { const t = { k: XS_TRAP[XS_D[id].r], found: false, done: false }; if (move(t, YL_TR)) F.traps.push(t); }
+  for (const t of F.traps) if (t.at < 0) move(t, YL_TR);
+}
 const xsCell = (k) => ({ x: Math.floor((k % MW - DOX) / DCW), y: Math.floor((((k / MW) | 0) - DOY) / DCH_) });
 function xsBuild(id) {
   const x = xsCtx(), F = x.F, st = x.st, gen = !!XS_D[id].lay;
   if (st.room) xsDig(st.room);
+  if (st.xch) OB[st.xch] = O.CHEST;
   if (gen && !F.xsAt) {
     F.xsAt = 1;
     for (const rm of evRooms(F)) rm.at = xsSpot(rm, XS_AT);
-    for (const t of F.traps) if (OB[trapK(t)]) t.at = F.cell[t.y * F.w + t.x] === '2' ? xsSpot(t, [[4, 2], [4, 4], [3, 3], [5, 3]]) : -1;   // 路口上已經有別的東西（絆線、假門…）
+    for (const t of F.traps) if (OB[trapK(t)]) t.at = F.cell[t.y * F.w + t.x] === '2' ? xsSpot(t, YL_TR) : -1;   // 路口上已經有別的東西（絆線、假門…）；道上的由 ylFill 挪到房裡
+    ylFill(id, F);
   }
   if (id === 'bsxd') for (const c of [...evRooms(F), ...F.traps]) {   // 滑冰房自己有題目：放了事件或陷阱的那間不結冰
     for (let yy = 1; yy <= 5; yy++) for (let xx = 1; xx <= 6; xx++) { const k = K(DOX + c.x * DCW + xx, DOY + c.y * DCH_ + yy); if (GR[k] === G.BSX_SLICK) GR[k] = G.BSX_DFLOOR; }
   }
   if (gen) devPlace(x); else for (const rm of F.rooms) { const rs = x.rs(rm); if (!rs.ev || rs.n === xsD(id).n) devPlace(x); }   // 手繪圖：做過的那件，下一趟換了位置就不再擺
   F.traps.forEach((t, i) => { const k = trapK(t); if (st.tr[i] === 2 && k > 0 && !OB[k]) OB[k] = XT_O[t.k]; });
-  if (st.xch) OB[st.xch] = O.CHEST;
 }
 for (const m in XS_MAP) { const M = MAPS[m], b0 = M.build; M.build = function () { const r = b0.apply(this, arguments), c = S.map; S.map = m; try { xsBuild(XS_MAP[m][0]); } finally { S.map = c; } return r; }; }
 // 多一間小房：挑一格沒用到的，從隔壁的路開過去；找不到（四周都有東西）回 null
@@ -92,7 +112,8 @@ function xsRoomFind(F) {
       const nx = x + dx, ny = y + dy, n = ny * F.w + nx; if (nx < 0 || ny < 0 || nx >= F.w || ny >= F.h || F.cell[n] === '0' || (F.boss && F.boss[0] === nx && F.boss[1] === ny)) continue;
       const P0 = [bx + 4, by + 3], N0 = [at(n)[0] + 4, at(n)[1] + 3]; let q = P0.slice(), hit = 0, good = 1;
       while (q[0] !== N0[0] || q[1] !== N0[1]) { const o = OB[K(...q)]; if (o === rock) { if (hit) good = 0; } else if (o) good = 0; else hit = 1; q = [q[0] + dx, q[1] + dy]; }
-      if (good) L.push([c, dx, dy, bx, by, K(...N0), h2(c, dx * 3 + dy, 8604)]);
+      // 道的路口正好是冰門：小房只通那一格，不化開就進不去，不選
+      if (good && (hit || !OB[K(...N0)])) L.push([c, dx, dy, bx, by, K(...N0), h2(c, dx * 3 + dy, 8604)]);
     }
   }
   return L.length ? L.sort((a, b) => a[6] - b[6])[0].slice(0, 6) : null;
@@ -103,10 +124,12 @@ function xsDig([c, dx, dy, bx, by, nk]) {
   for (let n = 0; n < 8; n++) dig(bx + 4 + dx * n, by + 3 + dy * n);
   OB[K(bx + 3, by + 2)] = O.CHEST;
 }
+// 這一層可能有陷阱的格（手繪圖：每一趟會換的候選都算）
+const ylTraps = (x) => { const T = XS_D[x.id]; return T.lay ? x.F.traps.map(trapK).filter(k => k > 0) : T.tr.map(p => K(...p)); };
 // 給 elem2.js 的 xnScatter：這幾格與事件旁邊不擺桶
 function xsKeep() {
   const x = xsCtx(); if (!x) return []; const T = XS_D[x.id], out = [], pt = (k) => { if (k > 0) out.push(k, k + 1, k - 1, k + MW, k - MW); };
-  if (T.lay) { evRooms(x.F).forEach(r => pt(roomK(r))); x.F.traps.forEach(t => pt(trapK(t))); } else for (const p of T.ev.concat(T.tr)) pt(K(...p));
+  (T.lay ? evRooms(x.F).map(roomK) : T.ev.map(p => K(...p))).concat(ylTraps(x)).forEach(pt);
   return out;
 }
 
@@ -165,12 +188,10 @@ function xsApply(x, run) {
     st.room = r; S.cont[K(r[3] + 3, r[4] + 2)] = xsBox(x, 8606); xnSave(() => dunRebuild());
   }
   if (V === 'rich' && !run.did) {
-    run.did = 1; const at = (c) => c[1] * F.w + c[0], used = new Set([...F.rooms.map(q => q.y * F.w + q.x), ...F.traps.map(q => q.y * F.w + q.x), ...F.mons.map(m => at(m.home)), ...[F.up, F.down, F.boss, F.rest, F.next, F.tag, F.voice].filter(Boolean).map(at)]);
-    let k = -1, c = 0; for (; c < F.w * F.h && k < 0; c++) if (F.cell[c] === '2' && !used.has(c)) k = xsSpot({ x: c % F.w, y: (c / F.w) | 0 }, XS_AT2);
-    if (k < 0) for (c = 0; c < F.w * F.h && k < 0; c++) if (F.cell[c] === '2' && c !== at(F.up) && !(F.boss && c === at(F.boss))) k = xsSpot({ x: c % F.w, y: (c / F.w) | 0 }, XS_AT2);   // 沒有空房：擺在別間房的角落
-    if (k < 0) return;
+    run.did = 1; const p0 = ylSpot(F, XS_AT2); if (!p0) return; const k = p0[1];
     st.xch = k; mapSet(k, O.CHEST); S.cont[k] = xsBox(x, 8607);
-    const m = F.mons.find(q => !q.boss && q.foes.some(i => !FOE[i].nsaStone && i !== 'nsb_barn')), ids = m ? m.foes.filter(i => !FOE[i].nsaStone && i !== 'nsb_barn').slice(0, 3) : [];
+    // 會走動的那一群優先；整層都是石狐、藤壺人的話就照樣多一群（一動不動地守著）
+    const go = (i) => !FOE[i].nsaStone && i !== 'nsb_barn', gs = F.mons.filter(q => !q.boss), m = gs.find(q => q.foes.some(go)) || gs[0], ids = !m ? [] : (m.foes.some(go) ? m.foes.filter(go) : m.foes).slice(0, 3);
     for (const i of ids) { const p = freeNear(k % MW, (k / MW) | 0); if (p) dunFoe(i, p, f); }
   }
 }

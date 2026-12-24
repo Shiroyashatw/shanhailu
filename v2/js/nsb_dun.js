@@ -55,7 +55,7 @@ const NSB_D = {
     pool: { 1: [['zn_smug'], ['nsb_dog', 'nsb_dog'], ['nsb_thug']], 2: [['nsb_thug', 'zn_smug'], ['nsb_dog', 'nsb_thug'], ['zn_smug', 'nsb_dog']] } }
 };
 const NSB_WB_OUT = [47, 71], NSB_WB_AT = [46, 72], NSB_CU_HATCH = [71, 45], NSB_CU_OUT = [71, 44];
-const NSB_CU_EXITS = [{ n: '西門外的枯井', at: [24, 27], out: [24, 28] }, { n: '貧民區的後巷鐵格', at: [78, 54], out: [78, 53] }];
+const NSB_CU_EXITS = [{ n: '西門外的枯井', at: [24, 32], out: [24, 33] }, { n: '貧民區的後巷鐵格', at: [78, 54], out: [78, 53] }];
 const nsbCyc = (kd) => Math.floor((S.t - 360) / 1440 / NSB_D[kd].reset);
 function nsbDS(kd) { const s = nsbS(); if (!s[kd]) s[kd] = kd === 'wb' ? { s: (rnd() * 1e9) | 0, c: -1, inv0: null } : { s: (rnd() * 1e9) | 0, c: -1, know: 0, open: {}, boom: {}, cut: {}, cleared: 0 }; return s[kd]; }
 const nsbKd = (m) => (m && m.startsWith('nsbwb') ? 'wb' : m && m.startsWith('nsbcu') ? 'cu' : '');

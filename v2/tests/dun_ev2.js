@@ -12,8 +12,8 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
 
   const r = await p.evaluate(() => {
    try {
-    // 只驗規則的這一大段不畫地表（一張要零點幾秒，這裡進出幾百次）
-    const RG0 = renderGround; renderGround = () => {};
+    // 只驗規則的這一大段不畫地表與小地圖（一張要零點幾秒，這裡進出幾百次）
+    const RG0 = renderGround, BM0 = buildMini; renderGround = buildMini = () => {};
     const fail = window.XFAIL = [], out = {}, tick = (n) => { out['s' + n] = Math.round(performance.now() / 1000); }, ok = (c, m) => { if (!c && fail.length < 40) fail.push(m); return c; };
     const said = (t, n) => S.log.slice(-(n || 10)).some(x => x.t.includes(t));
     const fresh = () => { window.XS_FORCE = ''; newGame(); closePanel(); SHL_TIME._force({ wx: 'clear', wind: 0 }); S.t = 30 * 1440 + 600; P.hp = maxHp(); P.sat = 100; P.fat = 0; bsxS().rift.open = 1; };
@@ -123,6 +123,18 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
         else ok(cont() === c0 + 1 && mons() > m0, `${id} 多一口箱子、一群怪：${cont()}/${c0} ${mons()}/${m0}`); } }
     out.rooms = rooms; ok(rooms >= 5, '開得出小房的地城太少 ' + rooms);
 
+    tick('4a');
+    /* ---------- 4b. 抽樣：每座三十次，每層一定有事件與陷阱；rich 同一趟裡放之前／放之後比，一定多一口箱子、多一群怪 ---------- */
+    { const A0 = xsApply; let df = null; xsApply = function () { const a = [Object.keys(S.cont).length, xsFoes().length], r = A0.apply(this, arguments); df = [Object.keys(S.cont).length - a[0], xsFoes().length - a[1]]; return r; };
+      const chk = (t) => { const x = xsCtx(), k = evRooms(x.F).map(roomK); ok(k.length === 1 && k[0] > 0 && isEvObj(OB[k[0]]), `${t} 沒有事件 ${x.F.key}`); ok(x.F.traps.some(q => trapK(q) > 0 && trapK(q) !== k[0]), `${t} 沒有陷阱 ${x.F.key}`); };
+      for (const id in ENTER) for (let n = 0; n < 30; n++) { fresh(); S.t += n * 1440; window.XS_FORCE = XS_D[id].lay ? 'rich' : 'bare'; df = null; ENTER[id](); closePanel(); chk(id); if (XS_D[id].lay) ok(df && df[0] === 1 && df[1] > 0, `${id} rich 多了 ${df} ${xsCtx().F.key}`); }
+      // 生成時沒有空房放事件的格局（抽樣找到的種子）：補得上、走得到、讀檔後還在原地
+      for (const [kd, s, c, f] of [['wb', 285539721, 22, 1], ['wb', 956050085, 9, 2], ['cu', 201574560, 14, 2]]) {
+        fresh(); const T = nsbDS(kd); T.s = s; T.c = c; ok(!evRooms(nsbLayout(kd, f)).length, `${kd} 這個種子生成時就有事件了，換一個`); gotoMap(`nsb${kd}${f}`, ...cellXY(nsbLayout(kd, f).up)); closePanel(); calm(); chk('nsb' + kd);
+        const k = roomK(evRooms(xsCtx().F)[0]); for (let q = 0; q < OB.length; q++) if (OB[q] === O.NSB_MARK) OB[q] = 0; ok(DIRS.some(([a, b]) => reach().has(k + a + b * MW)), kd + ' 補上的事件走不到');
+        const sv = serialize(); newGame(); ok(loadState(sv) && evRooms(xsCtx().F).length === 1 && roomK(evRooms(xsCtx().F)[0]) === k && isEvObj(OB[k]), kd + ' 補上的事件讀檔後換了地方'); }
+      xsApply = A0; }
+
     tick(4);
     /* ---------- 5. 加難與紀錄 ---------- */
     fresh(); { const c = BSXD_AT; gotoMap('danhu', c[0], c[1] + 1); interactObj(c[0], c[1]); ok(HEAD && HEAD.opts.length === 2 && HEAD.opts[0].label === '擠進去' && HEAD.opts[1].label.includes('加難'), '入口沒有兩個選項 ' + (HEAD && HEAD.opts.map(o => o.label))); headDo('c', 1); ok(mapId() === 'bsxd1' && xsRun().h === 1 && XS_HARD === 0, '加難沒進去'); ok(said('（加難）'), '沒講是加難');
@@ -140,7 +152,7 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     for (const id in ENTER) { fresh(); ENTER[id](); closePanel(); const x = xsCtx(), k = roomK(evRooms(x.F)[0]), v = xsRun().v, s = serialize(); newGame(); ok(loadState(s) && xsRun() && xsRun().v === v && roomK(evRooms(xsCtx().F)[0]) === k && isEvObj(OB[k]), id + ' 讀檔後不一樣了'); const o = JSON.parse(s); const strip = (z) => { if (z && typeof z === 'object') { delete z.xs; delete z.xh; for (const q in z) strip(z[q]); } }; strip(o); newGame(); ok(loadState(JSON.stringify(o)) && TP_DUN[id].maps.includes(mapId()) && xsCtx() && !xsRun(), id + ' 舊存檔讀不進來'); passTime(4, { safe: 1 }); mapStepped(); closePanel(); headClose(); leave(); ENTER[id](); ok(xsRun(), id + ' 舊存檔再進去沒有這一趟'); }
     // 每一步多花多少（畫面外的那一半）
     fresh(); klxdEnter(); closePanel(); calm(); { const t = performance.now(); for (let i = 0; i < 2000; i++) xsStepped(); out.stepUs = Math.round((performance.now() - t) / 2); ok(out.stepUs < 200, '每步太慢 ' + out.stepUs + ' 微秒'); }
-    tick(6); renderGround = RG0; return { fail, out };
+    tick(6); renderGround = RG0; buildMini = BM0; return { fail, out };
    } catch (e) { return { fail: (window.XFAIL || []).concat(e.stack.slice(0, 400)), out: {} }; }
   });
   console.log(JSON.stringify(r.out)); const fails = r.fail;

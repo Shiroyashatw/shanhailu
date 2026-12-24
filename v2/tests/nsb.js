@@ -106,7 +106,7 @@ const url = 'file://' + path.resolve(__dirname, '../index.html'), SHOTS = proces
   /* ---------- 私銅地道 ---------- */
   r = await ev(() => {
     reset(); const o = {}; S.t = T(10, 21); gotoMap('zhennan', 71, 44); festSync();
-    o.hatch = OB[K(71, 45)] === O.NSB_HATCH && OB[K(24, 27)] === O.NSB_WELL && OB[K(78, 54)] === O.NSB_GRATE;
+    o.hatch = OB[K(71, 45)] === O.NSB_HATCH && OB[K(24, 32)] === O.NSB_WELL && OB[K(78, 54)] === O.NSB_GRATE;
     // 找一個有桶、有暗門、兩道梯子的格局
     const st = nsbDS('cu'); st.c = nsbCyc('cu');
     for (let s = 1; s < 400; s++) { st.s = s; const F = nsbLayout('cu', 1); if (F.kegs.length >= 2 && F.marks.length && F.ladders.length === 2) break; }
@@ -178,14 +178,14 @@ const url = 'file://' + path.resolve(__dirname, '../index.html'), SHOTS = proces
   r = await ev(() => {
     reset(); const o = {}; const F = nsbLayout('cu', 1); gotoMap('nsbcu1', ...cellXY(F.up)); const L = F.ladders.find(l => l.i === 0); P.x = L.at[0]; P.y = L.at[1] + 1;
     interactObj(...L.at); choose(0); o.out = mapId() + ':' + P.x + ',' + P.y;
-    P.x = 24; P.y = 28; interactObj(24, 27); choose(0); o.back = mapId();
+    P.x = 24; P.y = 33; interactObj(24, 32); choose(0); o.back = mapId();
     nsbOut('cu'); addItem('nsb_cbox', 2); addItem('nsb_recipe', 3);
     save(); loadState(localStorage.getItem(SAVE_KEY)); o.kept = S.nsb && S.nsb.cu && S.nsb.cu.cleared === 1 && S.nsb.cu.know === 1 && S.nsb.wb && S.nsb.charts === 1;
     const g = P.gold; talk('zn_shiling', 'nsb_cbox'); o.cbox = P.gold - g; talk('zn_huoqi', 'nsb_recipe'); o.bomb = countItem('zn_bomb');
     return o;
   });
   out.cuOut = r;
-  if (!/^zhennan:24,28/.test(r.out)) fail.push('梯子沒通到枯井 ' + r.out);
+  if (!/^zhennan:24,33/.test(r.out)) fail.push('梯子沒通到枯井 ' + r.out);
   if (r.back !== 'nsbcu1') fail.push('清過後枯井下不去');
   if (!r.kept) fail.push('存讀檔後地城進度沒了');
   if (r.cbox !== 10 || r.bomb < 3) fail.push('交私銅、方子不對 ' + JSON.stringify(r));

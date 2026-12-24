@@ -75,6 +75,9 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
       fresh(); S.t += seed * 1440 * 9; try { ENTER[id](); } catch (e) { ok(0, id + ' 進不去 ' + e.message); break; } closePanel(); const m = mapId(); if (!xnDun()) { ok(0, id + ' 沒進到地城：' + m); break; } check(m);
       const D = Object.values(TP_DUN).find(d => d.maps.includes(m)); for (const f of D.maps) { if (f === m) continue; try { gotoMap(f, 1, 1); const at = []; for (let k = 0; k < MW * MH; k++) if (XN_STAIR.has(OB[k])) at.push(k); const k = at.find(k => /UP|OUT/.test(Object.keys(O).find(n => O[n] === OB[k]))) || at[0]; delete S.xno; for (const q of XN_AT.values()) OB[q.k] = 0; P.x = k % MW; P.y = (k / MW) | 0; xnSync(); check(f); } catch (e) { ok(0, f + ' ' + e.message); } }
     }
+    // 陷阱全看得見（這一趟：機關露了餡）時，冰門與陷阱不能前後夾住一段路
+    for (const id of ['bsxd', 'dsxsd']) for (let n = 0; n < 8; n++) { fresh(); S.t += n * 1440; window.XS_FORCE = 'bare'; ENTER[id](); closePanel(); check(mapId()); for (const f of TP_DUN[id].maps.slice(1)) { gotoMap(f, ...cellXY(XS_D[id].lay(+f.slice(-1)).up)); closePanel(); check(f); } }
+    window.XS_FORCE = '';
     out.floors = floors; out.cnt = cnt; out.tot = Object.fromEntries(Object.entries(tot).map(([k, v]) => [k, (v.reduce((a, b) => a + b, 0) / v.length).toFixed(1)])); for (const o of XN_IDS) ok(cnt[o] > 0, ODEF[o].n + ' 從來沒出現過');
     fresh(); hwxTEnter(); ok(!S.xno, '試煉塔不該撒'); gotoMap('wild', 30, 40); ok(!S.xno && !XN_AT.size && !EL_PUD.size, '回到地面還留著地城物件');
 
