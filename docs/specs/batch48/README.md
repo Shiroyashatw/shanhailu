@@ -42,6 +42,9 @@
 | 9F | 同行夥伴 | `yf` | `heart.js`、`combat.js`、`pet.js`、新 `buddy.js`、`buddy_talk.js` |
 | 9G | 外區的大事件與區事件 | `yg` | `revt.js`、六支 `*_evt.js`、新 `evt_out.js`、`art_evt_out.js` |
 | 9H | 外區三座鎮城的人事更替與人情 | `yh` | `npcs.js`、`ties.js`、`panel_ties.js`、新 `npcs_out.js`、`ties_out.js` |
+| 9I | 攤位差異化 | `yi` | `art_market.js`、`art_market2.js`、`market.js`、新 `art_stall2.js` |
+| 9J | 房子與地磚 | `yj` | `art.js`、`art_floor.js`、新 `art_house2.js` |
+| 9K | 櫃子、貨架、櫃台與店裡的貨；圖示 | `yk` | `art_prop2.js`、`icons_cute*.js`、新 `art_goods2.js`、`icons_cute3.js` |
 
 ## 市集的介面（8A 讀、8B–8D 寫，兩邊各自照這個做，合併後才接上）
 
