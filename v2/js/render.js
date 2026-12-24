@@ -342,15 +342,7 @@ function nightLife(now, hh, na, wx) {
     if (cx < -r * 1.7 || cx > VW + r * 1.7 || cy < -r || cy > VH + r) continue;
     vg.save(); vg.translate(cx, cy); vg.scale(1.7, .6); const gr = vg.createRadialGradient(0, 0, 0, 0, 0, r); gr.addColorStop(0, `rgba(168,232,222,${mal})`); gr.addColorStop(1, 'rgba(168,232,222,0)'); vg.fillStyle = gr; vg.fillRect(-r, -r, r * 2, r * 2); vg.restore();
   }
-  // 霧:天候是霧或大霧時才起(SHL_TIME 的霧只在 05:00–10:00,大霧整日);大雪時帶一點白茫
-  const amt = (wx === 'heavyfog' ? .42 : wx === 'fog' ? .27 : wx === 'blizzard' ? .14 : 0) * (MAPS[CUR_MAP].fog || 1); if (amt <= .01) return;   // 腐骨沼的霧比灰窯原濃
-  R(vg, `rgba(222,232,240,${amt * .45})`, 0, 0, VW, VH);
-  const span = MW * 16 + 400;
-  for (let i = 0; i < 26; i++) {
-    const r = 70 + h2(i, 4, 60) * 70, cx = ((h2(i, 1, 60) * span + now * (.004 + h2(i, 2, 60) * .005)) % span) - 200 - camx, cy = h2(i, 3, 60) * MH * 16 - camy;
-    if (cx < -r * 1.7 || cx > VW + r * 1.7 || cy < -r || cy > VH + r) continue;
-    vg.save(); vg.translate(cx, cy); vg.scale(1.7, .55); const gr = vg.createRadialGradient(0, 0, 0, 0, 0, r); gr.addColorStop(0, `rgba(228,236,242,${amt})`); gr.addColorStop(1, 'rgba(228,236,242,0)'); vg.fillStyle = gr; vg.fillRect(-r, -r, r * 2, r * 2); vg.restore();
-  }
+  xeFog(now, hh, na, wx);   // 起霧、晨靄、大雪的白茫（fog.js）
 }
 function draw(now) {
   actPre(now);   // 跑條到了就出結果、誰看得到你、頭上按鈕該不該收（act.js）

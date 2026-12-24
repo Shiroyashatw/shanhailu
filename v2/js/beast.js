@@ -82,7 +82,7 @@ function monTurn(e) {
   if (e.trapW > 0) { e.trapW--; if (e.aw && !P._away) foeAct(e); return; }   // 被捕獸夾夾住：走不了，貼身的照樣咬（tools.js）
   const dh = Math.abs(e.x - e.hx) + Math.abs(e.y - e.hy), rad = e.lair !== undefined ? LAIRS[e.lair].rad : 4;
   if (e.aw) {
-    if (playerOut() && mdist(e, P) <= seeRange() + 4 && los(e.x, e.y, P.x, P.y)) e.seen = S.t;
+    if (playerOut() && mdist(e, P) <= seeRange() + (xeThick() ? XE.LEASH : 4) && los(e.x, e.y, P.x, P.y)) e.seen = S.t;
     const inFight = playerOut() && mdist(e, P) <= 1;   // 還貼著你打：不放棄（原本追過頭就「甩掉」，你一打牠又回頭，訊息一直重複）
     if (!inFight && (!playerOut() || dh > LEASH || S.t - e.seen > LOST * (hasSk('shan_flee') ? SHAN_FLEE : 1))) {   // 放棄，回窩；閃躲 25 走為上：早 8% 放棄
       e.aw = 0; e.ret = 1; e._path = null;

@@ -36,10 +36,10 @@ function threatOf(e) {
   if (typeof sackVisible === 'function' && sackVisible() && !e.sk && !(e._skOK > S.t) && sackKind(e) === 'law') return { lv: 'yellow', on: !!e._skGo, why: e._skGo ? '正朝你來盤查麻布袋' : '看到麻布袋會上前盤查' };
   return null;
 }
-// 玩家看不看得到：地城照視野；戶外夜裡、起霧只到看得到的距離（照野獸察覺的距離 beast.js seeRange、身上的燈）
+// 玩家看不看得到：地城照視野；戶外白天起霧只到霧裡看得清楚的距離（fog.js xeSight），夜裡照野獸察覺的距離（beast.js seeRange）與身上的燈
 function seeVis(e) {
   if (!outdoors()) return !!VIS[K(e.x, e.y)];
-  if (nightAlpha() < .3 && !/fog/.test(wxNow())) return true;
+  if (nightAlpha() < .3) return Math.hypot(e.x - P.x, e.y - P.y) <= xeSight();
   return mdist(e, P) <= Math.max(seeRange(), 3 + lightVal()) && los(P.x, P.y, e.x, e.y);
 }
 

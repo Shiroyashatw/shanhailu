@@ -122,11 +122,9 @@ function veinSprite() { defObj(O.VEIN_FE, 20, 28, 2, 1, (g, v) => oreGround(g, '
 
 /* ---------- 地圖上：哪一格是什麼礦、看不看得到、反光、鎬子記號、小地圖色點 ---------- */
 const oreKeyAt = (k) => NODE_AT[k] ? ORE_KEY()[NODE_AT[k].o] || null : OB[k] === O.VEIN_FE ? 'fe' : null;
-// 玩家現在看不看得到這一格（照 see.js seeVis：地城看視野，戶外夜裡、起霧只到看得到的距離）
+// 玩家現在看不看得到這一格（see.js seeVis）
 function oreVisible(k) {
-  if (!outdoors()) return !!VIS[k];
-  const x = k % MW, y = (k / MW) | 0;
-  return (nightAlpha() < .3 && !/fog/.test(wxNow())) || (Math.abs(x - P.x) + Math.abs(y - P.y) <= Math.max(seeRange(), 3 + lightVal()) && los(P.x, P.y, x, y));
+  return seeVis({ x: k % MW, y: (k / MW) | 0 });
 }
 let ORE_ON = [];   // 這一格畫面上看得到、還能挖的礦（drawSparks 前收集；鎬子記號用）
 // 反光：每處礦每 1.5–2.1 秒，沿著礦脈輪到下一塊閃一顆四角星（礦的顏色）；順便記下看過的礦

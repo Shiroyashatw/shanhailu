@@ -514,7 +514,7 @@ TIPS.klmist = () => {
 
 /* ---------- 地圖登記 ---------- */
 MAPS.kunlun = {
-  out: 1, name: '崑崙丘', desc: '霧從西邊的山口流下來，紅的，貼著地。山徑兩邊全是枯樹，路邊每隔幾丈插著一根刻滿裂紋的木杖。帶夠乾糧，帶香。', wx: 'kunlun', fog: 1.6, entry: KL_ENTRY,
+  out: 1, name: '崑崙丘', desc: '霧從西邊的山口流下來，紅的，貼著地。山徑兩邊全是枯樹，路邊每隔幾丈插著一根刻滿裂紋的木杖。帶夠乾糧，帶香。', wx: 'kunlun', fog: 1.35, entry: KL_ENTRY,
   region: 'kunlun', cold: 1, spec: ['kl_jade', 'kl_jadebit', 'kl_feather', 'kl_mistgem', 'kl_ration', 'kl_incense'],
   dawn: '天亮了，可天還是暗紅的。最前線換了一班崗，伙房的煙往東飄。',
   areas: KL_AREAS, lairs: KL_LAIRS, layout: KL_LAYOUT, exits: [{ to: 'xibei', x: MW - 1, y: 44, hours: KL.hours }],

@@ -168,7 +168,7 @@ function lawCrime(kind, o, ws) {
 const isGate = (d) => d.guard && d.sched.length === 1;
 // 在南門口攔下才是城門盤查；站崗的差役被人喊去鎮裡拿人時不算（原本只看是不是站崗的，市集裡被抓也寫「城門盤查」）
 const atGate = (e) => isGate(DEF[e.def]) && Math.abs(e.x - DEF[e.def].pos[0]) + Math.abs(e.y - DEF[e.def].pos[1]) <= 2;
-const sees = (e) => mdist(e, P) <= 8 && los(e.x, e.y, P.x, P.y);
+const sees = (e) => mdist(e, P) <= (xeThick() ? XE.LAW : 8) && los(e.x, e.y, P.x, P.y);
 function guardMode(e) {
   const s = lawSt(), t = P.wanted || 0;
   if (s.pend || (s.insp && S.t - s.insp < 60)) return 'check';   // insp：城門查驗擲中了（black.js）
