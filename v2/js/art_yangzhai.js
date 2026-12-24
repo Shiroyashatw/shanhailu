@@ -106,13 +106,7 @@ function buildYzhSprites() {
   defObj(O.YZH_EXIT, 32, 40, 1, 1, CCD.YZH_EXIT);
   OBJSPR[O.YZH_EXIT].ox = 0;
   // 內門：黑格扇門，門縫交叉貼著硃砂封條；0 左扇、1 右扇
-  defObj(O.YZH_INNER, 16, 30, 2, 1, (g, v) => {
-    R(g, OUT, 0, 0, 16, 30); R(g, BK, 1, 1, 14, 28); R(g, BK2, 1, 1, 14, 1);
-    for (let y = 3; y < 18; y += 4) for (let x = 3; x < 14; x += 4) R(g, '#2c2c34', x, y, 2, 2);
-    R(g, '#2a2a32', 2, 20, 12, 8);
-    for (let i = 0; i < 12; i++) { R(g, WH, v ? 1 + i : 14 - i, 6 + i, 2, 2); } R(g, ZS, v ? 6 : 8, 11, 3, 3);
-    R(g, '#8a6a2a', v ? 2 : 12, 16, 2, 3);
-  });
+  defObj(O.YZH_INNER, 16, 30, 2, 1, DDD.YZH_INNER);
   // 家人牌位：寬兩格；黑漆供案，一排白牌位，兩支白蠟燭，供案正中一面小徽記
   defObj(O.YZH_ALTAR, 32, 30, 1, 4, CCD.YZH_ALTAR);
   OBJSPR[O.YZH_ALTAR].ox = 0;
@@ -122,8 +116,8 @@ function buildYzhSprites() {
   // 棺木：黑漆，頭寬腳窄；交叉的硃砂封條（變體 1：封條撕開一角）
   defObj(O.YZH_COFFIN, 16, 26, 2, 1, DDD.YZH_COFFIN);
   // 往下的石階：石框裡一道道往下的台階，越下越黑；往上的：台階往上，盡頭透光
-  defObj(O.YZH_STAIRD, 16, 16, 1, 1, (g) => { R(g, OUT, 0, 0, 16, 16); for (let i = 0; i < 5; i++) { const c = 150 - i * 28; R(g, `rgb(${c},${c},${c + 6})`, 1 + i, 1 + i * 3, 14 - i * 2, 3); R(g, '#1a1a1e', 1 + i, 3 + i * 3, 14 - i * 2, 1); } });
-  defObj(O.YZH_STAIRU, 16, 16, 1, 1, (g) => { R(g, OUT, 0, 0, 16, 16); for (let i = 0; i < 5; i++) { const c = 70 + i * 26; R(g, `rgb(${c},${c},${c + 6})`, 5 - i, 13 - i * 3, 6 + i * 2, 3); R(g, '#1a1a1e', 5 - i, 15 - i * 3, 6 + i * 2, 1); } R(g, '#fff4d8', 6, 1, 4, 2); });
+  defObj(O.YZH_STAIRD, 16, 16, 1, 1, DDD.YZH_STAIRD);
+  defObj(O.YZH_STAIRU, 16, 16, 1, 1, DDD.YZH_STAIRU);
   // 縫屍台：寬兩格；石台、白布蓋著人形，台邊黑線與一盆青綠的藥水
   defObj(O.YZH_STITCH, 32, 22, 1, 1, CCD.YZH_STITCH);
   OBJSPR[O.YZH_STITCH].ox = 0;
@@ -144,10 +138,7 @@ function buildYzhSprites() {
   // 紙錢盆：銅盆裡燒著紙錢，兩格火光
   defObj(O.YZH_BASIN, 16, 20, 1, 4, DDD.YZH_BASIN);
   // 線架：木架上一束束黑線、紅線垂下來
-  defObj(O.YZH_THREAD, 16, 30, 1, 1, (g) => {
-    sh(g, 1, 28, 14); R(g, OUT, 1, 2, 2, 27); R(g, OUT, 13, 2, 2, 27); R(g, WD2, 2, 3, 1, 25); R(g, WD2, 13, 3, 1, 25); R(g, OUT, 1, 2, 14, 3); R(g, WD, 2, 3, 12, 1);
-    for (let i = 0; i < 5; i++) { const x = 3 + i * 2, c = i % 2 ? ZS : BK, h = 10 + (h2(i, 1, 2120) * 12 | 0); R(g, c, x, 5, 1, h); R(g, c, x + 1, 5, 1, h - 3); }
-  });
+  defObj(O.YZH_THREAD, 16, 30, 1, 1, DDD.YZH_THREAD);
 }
 { const BR0 = buildRoadSprites; buildRoadSprites = function () { BR0(); buildYzhSprites(); }; }
 

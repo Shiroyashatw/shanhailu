@@ -71,11 +71,7 @@ function buildQq3Sprites() {
   // 贓物堆：箱子、布匹、鍋、馬鞍堆成一堆
   defObj(O.QQ3_LOOT, 16, 24, 2, 1, DDD.QQ3_LOOT);
   // 牢柵：粗木柵，一道鐵鏈
-  defObj(O.QQ3_BARS, 16, 28, 1, 1, (g) => {
-    for (const x of [0, 5, 10, 14]) { R(g, OUT, x, 2, 3, 26); R(g, WD, x + 1, 3, 1, 24); }
-    R(g, OUT, 0, 5, 16, 3); R(g, WD3, 0, 6, 16, 1); R(g, OUT, 0, 20, 16, 3); R(g, WD3, 0, 21, 16, 1);
-    for (let x = 1; x < 15; x += 2) R(g, '#8a8a92', x, 13 + (x % 4 ? 1 : 0), 2, 1);
-  });
+  defObj(O.QQ3_BARS, 16, 28, 1, 1, DDD.QQ3_BARS);
   // 賭桌：寬兩格；圓木桌上一只大碗、三顆骰子、一堆銅錢
   defObj(O.QQ3_DICE, 32, 22, 1, 4, CCD.QQ3_DICE);
   OBJSPR[O.QQ3_DICE].ox = 0;
@@ -83,17 +79,9 @@ function buildQq3Sprites() {
   defObj(O.QQ3_TABLE, 32, 20, 1, 1, CCD.QQ3_TABLE);
   OBJSPR[O.QQ3_TABLE].ox = 0;
   // 贓物庫的門：木柵門，掛一把大鐵鎖，門上釘一塊虎皮
-  defObj(O.QQ3_VAULT, 16, 30, 1, 1, (g) => {
-    R(g, OUT, 0, 0, 16, 30); R(g, WD, 1, 1, 14, 28); for (const x of [4, 8, 12]) R(g, WD3, x, 1, 1, 28); R(g, WD3, 1, 6, 14, 2); R(g, WD3, 1, 22, 14, 2);
-    for (let y = 9; y < 19; y++) for (let x = 3; x < 13; x++) R(g, (x + y) % 4 < 2 ? TY : TK, x, y, 1, 1);
-    R(g, OUT, 6, 18, 5, 6); R(g, '#6a6a72', 7, 19, 3, 4); R(g, '#8a8a92', 7, 17, 3, 2);
-  });
+  defObj(O.QQ3_VAULT, 16, 30, 1, 1, DDD.QQ3_VAULT);
   // 窮奇旗：竹竿上一面黑旗，畫著徽記；兩格飄
-  defObj(O.QQ3_FLAG, 16, 38, 1, 2, (g, v, f) => {
-    sh(g, 0, 36, 6); R(g, OUT, 0, 1, 3, 36); R(g, '#8a7a4a', 1, 2, 1, 34);
-    for (let y = 2; y < 21; y++) { const s = Math.round(Math.sin(y / 4 + f * 1.5) * .8); R(g, OUT, 2, y, 14 + s, 1); R(g, '#1e1a1a', 3, y, 12 + s, 1); }
-    PX(g, SFL_EMB.qiongqi[0].slice(1, 13).map(r => r.slice(2, 14)), SFL_EMB.qiongqi[1], 3, 5);
-  });
+  defObj(O.QQ3_FLAG, 16, 38, 1, 2, DDD.QQ3_FLAG);
   // 石灰案：寬兩格；木案上一袋袋石灰、一疊油紙、一捆麻繩
   defObj(O.QQ3_BENCH, 32, 20, 1, 1, CCD.QQ3_BENCH);
   OBJSPR[O.QQ3_BENCH].ox = 0;
@@ -102,10 +90,7 @@ function buildQq3Sprites() {
   // 草鋪：一片爛草，散著破襖
   defObj(O.QQ3_STRAW, 16, 16, 2, 1, DDD.QQ3_STRAW);
   // 外面的岩壁（鎮西北郊東坡）：一塊塊黃褐的石頭
-  defObj(O.QQ3_CRAG, 16, 22, 2, 1, (g, v) => {
-    R(g, OUT, 0, 2, 16, 20); for (let y = 3; y < 21; y++) for (let x = 1; x < 15; x++) R(g, QQ3C.face[(h2((x >> 2) + v, y >> 2, 2362) * 4) | 0], x, y, 1, 1);
-    R(g, '#8a7a5a', 1, 3, 14, 2); R(g, '#3a2e24', 5 + v * 3, 8, 1, 8); if (v) R(g, '#7a8a4a', 11, 4, 3, 2);
-  });
+  defObj(O.QQ3_CRAG, 16, 22, 2, 1, DDD.QQ3_CRAG);
 }
 { const BR0 = buildRoadSprites; buildRoadSprites = function () { BR0(); buildQq3Sprites(); }; }
 

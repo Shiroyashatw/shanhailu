@@ -199,26 +199,13 @@ function buildZhaoyaoSprites() {
   // 海邊矮叢
   defObj(O.ZY_SHRUB, 16, 14, 2, 1, DDD.ZY_SHRUB);
   // 祝餘：一叢像韭菜的細長葉，開青花
-  defObj(O.GN_ZY_ZHUYU, 16, 16, 2, 1, (g, v) => {
-    for (let i = 0; i < 6; i++) { const x = 3 + i * 2, h = 7 + ((i * 3 + v) % 4); R(g, OUT, x, 15 - h, 2, h); R(g, i % 2 ? '#4a9a5a' : '#5ab06a', x, 16 - h, 1, h - 1); }
-    for (const [x, y] of [[4, 5], [8, 3], [12, 6]]) { R(g, OUT, x - 1, y - 1, 4, 3); R(g, '#6ac8f0', x, y, 2, 1); R(g, '#b8ecff', x, y, 1, 1); }
-  });
+  defObj(O.GN_ZY_ZHUYU, 16, 16, 2, 1, DDD.GN_ZY_ZHUYU);
   // 迷穀花：一根黑紋的枝，頂上一朵發光的白花
-  defObj(O.GN_ZY_MIGU, 16, 16, 1, 2, (g, v, f) => {
-    R(g, OUT, 7, 6, 2, 10); R(g, '#5a5a48', 7, 7, 1, 8); R(g, '#1a1a14', 7, 9, 1, 1); R(g, '#1a1a14', 7, 12, 1, 1);
-    R(g, OUT, 4, 7, 4, 2); R(g, '#2e4a36', 5, 7, 2, 1); R(g, OUT, 9, 9, 4, 2); R(g, '#2e4a36', 9, 9, 2, 1);
-    R(g, OUT, 5, 1, 6, 6); R(g, '#ffffff', 6, 2, 4, 4); R(g, '#f8e890', 7, 3, 2, 2);
-    if (f) { R(g, 'rgba(255,255,220,.6)', 3, 3, 2, 2); R(g, 'rgba(255,255,220,.6)', 11, 3, 2, 2); R(g, 'rgba(255,255,220,.6)', 7, 0, 2, 1); }
-  });
+  defObj(O.GN_ZY_MIGU, 16, 16, 1, 2, DDD.GN_ZY_MIGU);
   // 曬鹽盤：一方淺淺的泥盤，結著白鹽
-  defObj(O.GN_ZY_SALT, 16, 14, 2, 1, (g, v) => {
-    R(g, OUT, 1, 3, 14, 10); R(g, '#8a7a60', 2, 4, 12, 8); R(g, v ? '#d8e8f0' : '#f8f8f4', 3, 5, 10, 6); for (let i = 0; i < 6; i++) R(g, '#ffffff', 3 + (h2(i, v, 3887) * 9 | 0), 5 + (h2(i, v, 3888) * 5 | 0), 1, 1);
-  });
+  defObj(O.GN_ZY_SALT, 16, 14, 2, 1, DDD.GN_ZY_SALT);
   // 鹿蜀鬃：地上一撮白中帶紅的長毛
-  defObj(O.ZY_MANE, 16, 12, 1, 2, (g, v, f) => {
-    for (let i = 0; i < 5; i++) { R(g, '#f4f0e8', 3 + i * 2, 4 + (i % 2), 1, 6); R(g, '#d8402e', 3 + i * 2, 9 + (i % 2), 1, 2); }
-    if (f) R(g, '#ffffff', 5, 2, 1, 1);
-  });
+  defObj(O.ZY_MANE, 16, 12, 1, 2, DDD.ZY_MANE);
 }
 { const BR0 = buildRoadSprites; buildRoadSprites = function () { BR0(); buildZhaoyaoSprites(); }; }
 

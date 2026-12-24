@@ -6,14 +6,7 @@ ODEF[O.YBCHAIR] = { n: '窯首的椅子', b: false, s: false, l: 0, t: '窯場�
 function buildTiesSprites() {
   const wood = ['#3a2618', '#5e3e28', '#7e5638', '#a07048'], red = ['#7a2a1a', '#a8482a', '#d0683a'];
   // 窯首椅：寬木椅（椅背在北）、扶手、椅面一塊紅墊，旁邊一個小炭盆
-  defObj(O.YBCHAIR, 16, 16, 1, 1, (g) => {
-    R(g, 'rgba(20,16,30,.25)', 3, 14, 12, 2);
-    R(g, OUT, 2, 1, 12, 13); R(g, wood[2], 3, 2, 10, 4); R(g, wood[3], 3, 2, 10, 1);   // 椅背
-    for (const x of [5, 8, 11]) R(g, red[2], x, 3, 1, 2);   // 火紋
-    R(g, wood[1], 3, 6, 2, 7); R(g, wood[1], 11, 6, 2, 7); R(g, wood[3], 3, 6, 1, 6);   // 扶手
-    R(g, red[0], 5, 7, 6, 5); R(g, red[1], 5, 7, 6, 4); R(g, red[2], 5, 7, 3, 1);   // 紅墊
-    R(g, wood[0], 3, 13, 2, 1); R(g, wood[0], 11, 13, 2, 1);
-  });
+  defObj(O.YBCHAIR, 16, 16, 1, 1, DDD.YBCHAIR);
 }
 { const b0 = buildObjSprites; buildObjSprites = function () { b0(); buildTiesSprites(); }; }
 

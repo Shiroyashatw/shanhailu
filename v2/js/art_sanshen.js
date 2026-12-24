@@ -142,23 +142,14 @@ function buildSanshenSprites() {
   // 冷白燈：細白瓷桿、白燈罩
   defObj(O.SS3_LAMP, 16, 34, 1, 4, DDD.SS3_LAMP);
   // 門牌：白石上刻一個數；v 是第幾號（只畫刻痕的條數，字寫在說明裡）
-  defObj(O.SS3_NUM, 16, 20, 6, 1, (g, v) => {
-    shadow(g, 4, 18, 8);
-    R(g, OUT, 4, 4, 8, 12); R(g, SS3_ST[3], 5, 5, 6, 10); R(g, SS3_ST[0], 5, 14, 6, 1);
-    for (let i = 0; i <= v; i++) R(g, '#5a6064', 6 + (i % 3) * 2, 7 + ((i / 3) | 0) * 3, 1, 2);
-    R(g, OUT, 7, 16, 2, 3);
-  });
+  defObj(O.SS3_NUM, 16, 20, 6, 1, DDD.SS3_NUM);
   // 蓋著布的台子（寬兩格）：白布平平地蓋著，底下的形狀看不清
   defObj(O.SS3_TABLE, 32, 22, 2, 1, CCD.SS3_TABLE);
   OBJSPR[O.SS3_TABLE].ox = 0;
   // 玻璃缸：青綠的藥水，裡面一團看不清的影子慢慢浮
   defObj(O.SS3_TANK, 16, 28, 1, 4, DDD.SS3_TANK);
   // 器械牆：一排排的鉗、鋸、鉤，照大小排好
-  defObj(O.SS3_RACK, 16, 28, 1, 1, (g) => {
-    shadow(g, 1, 26, 14);
-    R(g, OUT, 1, 1, 14, 25); R(g, '#d8dcd8', 2, 2, 12, 23); R(g, SS3_ST[3], 2, 2, 12, 1);
-    for (let r = 0; r < 3; r++) { R(g, SS3_MT[1], 2, 8 + r * 7, 12, 1); for (let c = 0; c < 4; c++) { const h = 2 + c; R(g, SS3_MT[2], 3 + c * 3, 7 + r * 7 - h, 1, h); R(g, SS3_MT[3], 3 + c * 3, 7 + r * 7 - h, 1, 1); } }
-  });
+  defObj(O.SS3_RACK, 16, 28, 1, 1, DDD.SS3_RACK);
   // 候診的長椅（寬兩格）
   defObj(O.SS3_PEW, 32, 16, 1, 1, DDD.SS3_PEW);
   OBJSPR[O.SS3_PEW].ox = 0;
@@ -182,26 +173,14 @@ function buildSanshenSprites() {
     R(g, OUT, 2, 5 + f, 12, 11 - f); R(g, '#d8d4c8', 3, 6 + f, 10, 9 - f); R(g, '#ecebe4', 3, 6 + f, 10, 1);
     R(g, OUT, 12, 13, 3, 3); R(g, '#b8a898', 13, 14, 1, 1); R(g, OUT, 1, 12, 3, 3); R(g, '#b8a898', 2, 13, 1, 1);
   });
-  defObj(O.SS3_SHELF, 16, 26, 1, 1, (g) => {
-    shadow(g, 1, 24, 14);
-    R(g, OUT, 1, 1, 14, 23); R(g, '#e8e8e2', 2, 2, 12, 21);
-    for (let r = 0; r < 5; r++) for (let c = 0; c < 3; c++) { R(g, '#c8ccc8', 2 + c * 4, 6 + r * 4, 4, 1); R(g, SS3_MT[1], 3 + c * 4, 4 + r * 4, 2, 1); }
-  });
+  defObj(O.SS3_SHELF, 16, 26, 1, 1, DDD.SS3_SHELF);
   // 鋪子的檯子（寬兩格）：v0 義肢鋪（護腕、腿架擺得整整齊齊）、v1 藥局（一包包白紙包）、v2 當鋪（什麼都有：一隻鞋、一面鏡、一節木手）
   defObj(O.SS3_STALL, 32, 22, 3, 1, CCD.SS3_STALL);
   OBJSPR[O.SS3_STALL].ox = 0;
   // 白皮樹：直直的白幹、修得左右一樣的樹冠
-  defObj(O.SS3_TREE, 16, 36, 1, 1, (g) => {
-    shadow(g, 3, 34, 10);
-    R(g, OUT, 6, 16, 4, 19); R(g, '#e8ece4', 7, 17, 2, 17); R(g, '#a8aca4', 8, 20, 1, 3);
-    R(g, OUT, 1, 2, 14, 16); R(g, '#8a9a7a', 2, 3, 12, 14); R(g, '#a4b494', 2, 3, 6, 6); R(g, '#7a8a6a', 8, 10, 6, 7);
-  });
+  defObj(O.SS3_TREE, 16, 36, 1, 1, DDD.SS3_TREE);
   // 白石（ore：v2 可採、v3 採過）
-  defObj(O.GN_SS3_STONE, 16, 14, 4, 1, (g, v) => {
-    R(g, OUT, 1, 4, 14, 10); R(g, '#b8bcb8', 2, 5, 12, 8); R(g, '#d8dcd8', 2, 5, 12, 1);
-    if (v % 2) { R(g, '#a0a4a0', 6, 7, 4, 3); return; }
-    for (const [x, y] of [[5, 6], [9, 8]]) { R(g, OUT, x - 1, y - 1, 4, 4); R(g, '#ffffff', x, y, 2, 2); R(g, '#f0f4f0', x, y, 1, 1); }
-  });
+  defObj(O.GN_SS3_STONE, 16, 14, 4, 1, DDD.GN_SS3_STONE);
   // 骨渣堆：工坊倒出來的白骨渣（採過剩幾片）
   defObj(O.GN_SS3_BONE, 16, 14, 2, 1, (g, v) => {
     if (v) { R(g, '#e8e2d0', 5, 10, 2, 1); R(g, '#d8d0b8', 9, 11, 2, 1); return; }

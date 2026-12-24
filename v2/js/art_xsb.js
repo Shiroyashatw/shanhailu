@@ -72,18 +72,11 @@ for (const id in XSB_ICON) {
 }
 
 /* ---------- 採集點：採過的變體 1 剩根或空簍 ---------- */
-const XSB_GN_PX = {
-  [O.GN_XSB_XUN]: [XSB_ICON.xsb_xuncao[0], ['................', '................', '................', '................', '................', '................', '................', '................', '................', '................', '.......g........', '......ggg.......', '.....g.g.g......', '......bbbb......', '................', '................'], XSB_ICON.xsb_xuncao[1]],
-  [O.GN_XSB_MAI]: [['..y...y...y.....', '.yYy.yYy.yYy....', '.yyy.yyy.yyy..y.', '.yYy.yYy.yYy.yYy', '..y...y...y..yyy', '..c...c...c..yYy', '..c...c...c...y.', '..c..c....c...c.', '...c.c...c....c.', '...cc....c...c..', '....c...cc...c..', '....c..c....c...', '...cc..c...cc...', '..bbbbbbbbbbbb..', '................', '................'],
-    ['................', '................', '................', '................', '................', '................', '................', '................', '................', '..c...c...c...c.', '..c...c...c...c.', '..c...c...c...c.', '..c...c...c...c.', '..bbbbbbbbbbbbb.', '................', '................'], Object.assign({ b: '#7a6040' }, XSB_ICON.xsb_mai[1])],
-  [O.GN_XSB_GUA]: [['................', '................', '..l.....l.......', '.lLl...lLl...l..', '..lvvvvvlvvvvLl.', '.....v.....v.l..', '....oooo...v....', '...oGgGgo.oooo..', '..oGgGgGgoGgGgo.', '..ogGgGgGogGgGo.', '..oGgGgGgoGgGgo.', '...oGgGgo.oooo..', '....oooo........', '................', '................', '................'],
-    ['................', '................', '..l.....l.......', '.lLl...lLl...l..', '..lvvvvvlvvvvLl.', '.....v.....v.l..', '................', '................', '................', '................', '................', '................', '................', '................', '................', '................'], Object.assign({ l: '#6a9a3a', L: '#8ac050', v: '#4a6a2a' }, XSB_ICON.xsb_gua[1])],
-  [O.GN_XSB_JUE]: [XSB_ICON.xsb_jue[0], ['................', '................', '................', '................', '................', '................', '................', '................', '................', '...G.....G....G.', '...G.....G....G.', '....G...G....G..', '.....GGGG...G...', '.......GGGGG....', '................', '................'], XSB_ICON.xsb_jue[1]],
-  [O.GN_XSB_XIA]: [['................', '................', '................', '....nnnnnnn.....', '...nbnbnbnbn....', '..nbbnbnbnbbn...', '..nbsnbnbnsbn...', '.wnbbnbnbnbbnw..', 'wwnbnbsnbnbbnww.', 'wwwnbnbnbnbnwwww', 'wwwwnnnnnnnwwWww', 'wwWwwwwwwwwwwwww', 'wwwwwwWwwwwwwWww', '.wwwwwwwwwwwwww.', '................', '................'],
-    ['................', '................', '................', '....nnnnnnn.....', '...nbnbnbnbn....', '..nbbnbnbnbbn...', '..nbbnbnbnbbn...', '.wnbbnbnbnbbnw..', 'wwnbnbbnbnbbnww.', 'wwwnbnbnbnbnwwww', 'wwwwnnnnnnnwwWww', 'wwWwwwwwwwwwwwww', 'wwwwwwWwwwwwwWww', '.wwwwwwwwwwwwww.', '................', '................'],
-    { n: '#6a4a2a', b: '#a8844e', s: '#c87a5a', w: '#5a8ab0', W: '#a8c8e0' }]
-};
 { const BR0 = buildRoadSprites; buildRoadSprites = function () {
   BR0();
-  for (const id in XSB_GN_PX) { const [a, b, pal] = XSB_GN_PX[id]; defObj(+id, 16, 16, 2, 1, (g, v) => PX(g, v ? b : a, Object.assign({ o: OUT }, pal), 0, 0)); }
+  defObj(O.GN_XSB_MAI, 16, 16, 2, 1, DDD.GN_XSB_MAI);
+  defObj(O.GN_XSB_JUE, 16, 16, 2, 1, DDD.GN_XSB_JUE);
+  defObj(O.GN_XSB_XUN, 16, 16, 2, 1, DDD.GN_XSB_XUN);
+  defObj(O.GN_XSB_GUA, 16, 16, 2, 1, DDD.GN_XSB_GUA);
+  defObj(O.GN_XSB_XIA, 16, 16, 2, 1, DDD.GN_XSB_XIA);
 }; }

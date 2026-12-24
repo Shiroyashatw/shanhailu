@@ -285,9 +285,9 @@ function buildRiftSprites() {
     if (sky) { R(g, 'rgba(220,200,180,.4)', 3, 2, 10, 2); R(g, 'rgba(220,200,180,.18)', 3, 4, 10, 3); }
     if (down) R(g, 'rgba(220,50,30,.35)', 6, 12, 4, 3);
   };
-  defObj(O.RK_OUT, 16, 16, 1, 1, (g) => steps(g, false, true));
-  defObj(O.RK_UP, 16, 16, 1, 1, (g) => steps(g, false, false));
-  defObj(O.RK_DN, 16, 16, 1, 1, (g) => steps(g, true, false));
+  defObj(O.RK_OUT, 16, 16, 1, 1, DDD.RK_OUT);
+  defObj(O.RK_UP, 16, 16, 1, 1, DDD.RK_UP);
+  defObj(O.RK_DN, 16, 16, 1, 1, DDD.RK_DN);
   // 肋骨拱門：兩根巨肋從地裡拱起，在頭頂合起來（不擋路）
   defObj(O.RK_ARCH, 16, 36, 1, 1, (g) => {
     for (let y = 0; y < 34; y++) {
@@ -305,19 +305,9 @@ function buildRiftSprites() {
     R(g, '#4a2420', 0, 19, 16, 2);   // 埋進去的那一截邊上的土
   });
   // 斷戰旗：插在岩縫裡，布燒掉一半
-  defObj(O.RK_FLAG, 16, 30, 2, 2, (g, v, f) => {
-    shadow(g, 4, 28, 8);
-    R(g, OUT, 6, v ? 8 : 3, 3, 26 - (v ? 8 : 3)); R(g, '#4a3424', 7, v ? 9 : 4, 1, 24 - (v ? 8 : 3));
-    const t = v ? 9 : 4;
-    for (let y = t; y < t + 12; y++) { const sw = Math.round(Math.sin(y / 3 + f * 1.3) * .8), L = y > t + 7 ? 3 : 7; R(g, OUT, 9 + sw, y, L + 1, 1); R(g, y % 3 ? '#7a2a20' : '#5a1e18', 9 + sw, y, L, 1); }
-    R(g, '#2a1410', 13, t + 8, 2, 3); R(g, '#c88a3a', 11, t + 3, 2, 2);
-  });
+  defObj(O.RK_FLAG, 16, 30, 2, 2, DDD.RK_FLAG);
   // 金羽碎片：地上幾片小羽（不擋路），v0–2
-  defObj(O.RK_FEATHER, 16, 16, 3, 2, (g, v, f) => {
-    const P = [[[3, 9], [9, 5]], [[5, 11], [11, 8], [7, 3]], [[2, 4], [8, 10]]][v];
-    for (const [x, y] of P) { for (let i = 0; i < 5; i++) R(g, i === 0 ? '#fff0a0' : i < 3 ? '#e0b040' : '#a8802a', x + i, y - (i >> 1), 1, 1); R(g, '#8a6a20', x + 1, y + 1, 3, 1); }
-    if (f) R(g, 'rgba(255,240,160,.8)', P[0][0] + 1, P[0][1] - 1, 1, 1);
-  });
+  defObj(O.RK_FEATHER, 16, 16, 3, 2, DDD.RK_FEATHER);
   // 斷羽（寬兩格）：一根巨羽插在神墜處正中，羽枝還發著金光
   defObj(O.RK_GFEATHER, 32, 60, 1, 2, (g, v, f) => {
     R(g, 'rgba(10,4,4,.4)', 4, 56, 24, 4);
@@ -337,21 +327,10 @@ function buildRiftSprites() {
     nhBoneH(g, 4, 7, 8, '#e8d8a0'); R(g, f ? NHB.gold3 : NHB.gold, 6, 7, 2, 1); R(g, f ? NHB.gold3 : NHB.gold, 10, 8, 1, 1);
   });
   // 血苔：岩上一片暗紅的苔，冒著細細的紅霧；採過只剩黑斑
-  defObj(O.RK_MOSS, 16, 16, 2, 2, (g, v, f) => {
-    if (v) { R(g, '#2a1210', 3, 9, 10, 4); return; }
-    blob(g, 8, 10, 6.5, 4.5, 379, ['#4a0e0e', '#6a1616', '#8a2020', '#b02a2a']);
-    for (const [x, y] of [[5, 8], [9, 9], [11, 11], [6, 12]]) R(g, '#e04a3a', x, y, 1, 1);
-    R(g, `rgba(220,60,50,${f ? .35 : .2})`, 5 + f, 3, 6, 3);
-  });
+  defObj(O.RK_MOSS, 16, 16, 2, 2, DDD.RK_MOSS);
   // 察覺了的陷阱：v0 紅霧縫、v1 落石、v2 絆索；四角白灰記號
   const chalk = (g) => { for (const [x, y] of [[0, 3], [13, 3], [0, 14], [13, 14]]) { R(g, '#d8d0b8', x, y, 3, 1); R(g, '#d8d0b8', x + (x ? 2 : 0), y + (y > 8 ? -2 : 0), 1, 3); } };
-  defObj(O.RK_TRAP, 16, 16, 3, 2, (g, v, f) => {
-    chalk(g);
-    if (v === 0) { R(g, '#0a0202', 3, 10, 10, 2); R(g, '#2a0808', 4, 9, 8, 1); for (const [x, y] of [[5, 6], [8, 4], [10, 7], [6, 2]]) R(g, `rgba(220,60,40,${f ? .6 : .4})`, x + f, y - f, 3, 2); return; }
-    if (v === 2) { for (let x = 1; x < 15; x++) R(g, '#b8a878', x, 9, 1, 1); R(g, '#4a3424', 1, 8, 1, 3); R(g, '#4a3424', 14, 8, 1, 3); R(g, '#c8a040', 8, 8, 2, 2); return; }
-    R(g, 'rgba(10,4,4,.3)', 3, 12, 10, 2);
-    for (const [x, y, w] of [[4, 8, 4], [8, 7, 4], [6, 5, 4], [3, 10, 3], [9, 10, 4]]) { R(g, OUT, x - 1, y - 1, w + 2, 4); R(g, '#5a3a32', x, y, w, 2); R(g, '#7a5248', x, y, w - 1, 1); }
-  });
+  defObj(O.RK_TRAP, 16, 16, 3, 2, DDD.RK_TRAP);
 }
 { const BR0 = buildRoadSprites; buildRoadSprites = function () { BR0(); buildNanhuangSprites(); }; }
 

@@ -151,17 +151,11 @@ function buildZhennanSprites() {
   defObj(O.ZN2_GTOWER, 16, 46, 1, 4, Object.assign((g, v, f) => { CCD.ZN2_GTOWER(g, v, f); R(g, OUT, 3, 11, 10, 10); emb(g, 4, 12, 2); lantern(g, 0, 26, 1, f); lantern(g, 11, 26, 1, f + 1); }, { ms: 420 }));
   OBJSPR[O.ZN2_GTOWER].oy = -30;
   // 擂台柱：紅漆木柱，頂上火盆
-  defObj(O.ZN2_ROPE, 16, 30, 1, 3, (g, v, f) => {
-    sh(g, 4, 27, 8); R(g, OUT, 6, 9, 4, 20); R(g, '#a8302a', 7, 10, 2, 18); R(g, '#c84a3a', 7, 10, 1, 18); R(g, '#e0b040', 6, 14, 4, 1); R(g, '#e0b040', 6, 24, 4, 1);
-    R(g, OUT, 3, 7, 10, 3); R(g, '#3a3030', 4, 8, 8, 1); flame(g, 5, 8, f % 2, 1); if (f === 2) R(g, '#fff1b0', 8, 0, 1, 1);
-  });
+  defObj(O.ZN2_ROPE, 16, 30, 1, 3, DDD.ZN2_ROPE);
   // 擂鼓：大紅鼓立在木架上，鼓釘一圈金
   defObj(O.ZN2_DRUM, 16, 26, 1, 1, DDD.ZN2_DRUM);
   // 擂台榜：紅紙貼在木板上，三個名字，最上面一個金圈
-  defObj(O.ZN2_LBOARD, 16, 28, 1, 1, (g) => {
-    sh(g, 1, 25, 14); for (const x of [2, 12]) { R(g, OUT, x - 1, 12, 4, 15); R(g, '#4a3020', x, 13, 2, 13); }
-    R(g, OUT, 0, 1, 16, 15); R(g, '#b8392f', 1, 2, 14, 13); R(g, '#d9584a', 1, 2, 14, 1); for (let y = 5; y < 14; y += 3) R(g, '#2a1a14', 4, y, 8, 1); R(g, '#e0b040', 2, 4, 2, 2);
-  });
+  defObj(O.ZN2_LBOARD, 16, 28, 1, 1, DDD.ZN2_LBOARD);
   // 火器架
   defObj(O.ZN2_RACK, 16, 26, 1, 1, DDD.ZN2_RACK);
   // 火藥桶
@@ -169,25 +163,17 @@ function buildZhennanSprites() {
   // 試射靶：0 新的、1 燒黑冒煙
   defObj(O.ZN2_TARGET, 16, 28, 2, 4, DDD.ZN2_TARGET);
   // 試射台：斜架上三支火箭朝南
-  defObj(O.ZN2_LAUNCH, 16, 22, 1, 1, (g) => {
-    sh(g, 1, 19, 14); R(g, OUT, 1, 12, 14, 7); R(g, '#6a4630', 2, 13, 12, 5); R(g, '#8a6040', 2, 13, 12, 1);
-    for (let i = 0; i < 3; i++) { const x = 3 + i * 4; R(g, OUT, x - 1, 2 + i, 3, 11); R(g, '#c83a2a', x, 3 + i, 1, 6); R(g, '#d8c090', x, 9 + i, 1, 4); R(g, '#e0b040', x, 3 + i, 1, 1); }
-  });
+  defObj(O.ZN2_LAUNCH, 16, 22, 1, 1, DDD.ZN2_LAUNCH);
   // 白幡
-  defObj(O.ZN2_BANNER, 16, 36, 1, 2, (g, v, f) => {
-    sh(g, 3, 33, 6); R(g, OUT, 4, 1, 2, 34); R(g, '#7a9a4a', 4, 2, 1, 32); for (let y = 6; y < 34; y += 6) R(g, '#5a7a3a', 4, y, 2, 1);
-    for (let y = 0; y < 26; y++) { const dx = Math.round(Math.sin(y * .25 + f * 1.4) * (y / 10)); R(g, OUT, 6 + dx, 3 + y, 5, 1); R(g, y % 9 === 0 ? '#d8d4c8' : '#f4f0e6', 7 + dx, 3 + y, 3, 1); }
-  });
+  defObj(O.ZN2_BANNER, 16, 36, 1, 2, DDD.ZN2_BANNER);
   // 施粥鍋：大鐵鍋架在三塊石上，冒熱氣
   defObj(O.ZN2_PORRIDGE, 16, 22, 1, 4, DDD.ZN2_PORRIDGE);
   // 萬神神龕：小木龕裡擠著一排泥塑小神像，前面香爐
   defObj(O.ZN2_SHRINE, 16, 28, 1, 4, DDD.ZN2_SHRINE);
   // 魚形化石：大石頭上一條魚
   const fishOn = (g, x, y, c, c2) => { R(g, c, x + 1, y + 1, 6, 3); R(g, c, x, y + 2, 1, 1); R(g, c, x + 7, y, 1, 2); R(g, c, x + 7, y + 3, 1, 2); R(g, c2, x + 2, y + 2, 1, 1); for (let i = 3; i < 7; i += 2) R(g, c2, x + i, y + 1, 1, 3); };
-  defObj(O.ZN2_FROCK, 16, 18, 2, 1, (g, v) => {
-    sh(g, 1, 15, 14); blob(g, 8, 10, 7, 5.5, 2220 + v, [OUT, '#5a4a44', '#7a6860', '#8e7c72']); fishOn(g, 3 + v, 7 + v, '#c8b8a8', '#5a4a44');
-  });
-  defObj(O.GN_ZN2_FISH, 16, 12, 2, 1, (g, v) => { R(g, OUT, 1, 3, 14, 8); R(g, '#7a6860', 2, 4, 12, 6); R(g, '#8e7c72', 2, 4, 12, 1); fishOn(g, 4 + v, 5, '#d8c8b8', '#5a4a44'); });
+  defObj(O.ZN2_FROCK, 16, 18, 2, 1, DDD.ZN2_FROCK);
+  defObj(O.GN_ZN2_FISH, 16, 12, 2, 1, DDD.GN_ZN2_FISH);
   // 桂樹：圓圓一團深綠，點點黃花
   defObj(O.ZN2_GUI, 16, 30, 2, 1, DDD.ZN2_GUI);
   // 竹叢
@@ -195,16 +181,12 @@ function buildZhennanSprites() {
   // 紅石
   defObj(O.ZN2_REDROCK, 16, 16, 3, 1, DDD.ZN2_REDROCK);
   // 地上的火（火箭點著的）：兩格會跳
-  defObj(O.ZN2_FIRE, 16, 16, 2, 2, (g, v, f) => { R(g, 'rgba(30,10,6,.5)', 2, 11, 12, 4); flame(g, 2 + v * 2, 13, f, 1); flame(g, 9 - v, 14, 1 - f, 0); R(g, '#fff1b0', 7, 9 - f, 1, 1); });
+  defObj(O.ZN2_FIRE, 16, 16, 2, 2, DDD.ZN2_FIRE);
   // 吵架的人：兩個人揪著領子，頭上冒火
   defObj(O.ZN2_BRAWL, 32, 24, 1, 4, CCD.ZN2_BRAWL);
   OBJSPR[O.ZN2_BRAWL].ox = -8;
   // 赤銅器陳列
-  defObj(O.ZN2_COPPER, 16, 24, 1, 1, (g) => {
-    sh(g, 0, 21, 16); R(g, OUT, 0, 2, 16, 20); R(g, '#4a2a1e', 1, 3, 14, 18); R(g, OUT, 1, 11, 14, 1); R(g, OUT, 1, 20, 14, 1);
-    for (const x of [2, 8]) { R(g, OUT, x, 4, 6, 6); R(g, '#d8804a', x + 1, 5, 4, 4); R(g, '#ffd0a0', x + 1, 5, 2, 1); }
-    R(g, OUT, 2, 13, 5, 7); R(g, '#b8602a', 3, 14, 3, 5); R(g, '#e8a070', 3, 14, 1, 3); R(g, OUT, 9, 14, 5, 6); R(g, '#c8703a', 10, 15, 3, 4);
-  });
+  defObj(O.ZN2_COPPER, 16, 24, 1, 1, DDD.ZN2_COPPER);
   // 紅岩壁
   defObj(O.ZN2_CLIFF, 16, 20, 3, 1, DDD.ZN2_CLIFF);
   // 猾褢的洞口：紅岩上一個黑洞，洞口掛著一撮豬鬃似的硬毛

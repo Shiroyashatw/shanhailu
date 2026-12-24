@@ -78,15 +78,7 @@ function buildKunlunSprites() {
   // 驅霧火盆：三腳鐵架托一只鐵盆，白黃的火（三格）
   defObj(O.KL_BRAZIER, 16, 26, 1, 4, DDD.KL_BRAZIER);
   // 破曉軍旗：三面舊旗縫成一面（紅、青、土黃），縫線歪扭；兩格飄
-  defObj(O.KL_FLAG, 16, 38, 1, 2, (g, v, f) => {
-    shadow(g, 3, 36, 8); R(g, OUT, 2, 1, 3, 36); R(g, WD[2], 3, 2, 1, 34); R(g, '#d8b050', 2, 0, 3, 2);
-    const C = ['#b83a2e', '#3a6a7a', '#b8924a'], D = ['#8a2a22', '#2a4a5a', '#8a6a32'];
-    for (let y = 3; y < 19; y++) { const sw = Math.round(Math.sin(y / 3.5 + f * 2) * 1.2);
-      R(g, OUT, 5, y, 11, 1);
-      for (let x = 5; x < 15; x++) { const s = x < 8 ? 0 : x < 11 ? 1 : 2; R(g, (y + x) % 5 === 0 ? D[s] : C[s], x, y + (x > 9 ? sw : 0), 1, 1); }
-      if (y % 2) { R(g, '#e8dcc0', 8, y, 1, 1); R(g, '#e8dcc0', 11, y + sw, 1, 1); } }
-    R(g, OUT, 5, 19, 11, 1); R(g, '#f0e6cc', 9, 9, 2, 3); R(g, '#f0e6cc', 8, 10, 4, 1);
-  });
+  defObj(O.KL_FLAG, 16, 38, 1, 2, DDD.KL_FLAG);
   // 哨塔：四根木柱、斜撐，台上一圈欄杆、一面銅鑼
   defObj(O.KL_TOWER, 24, 46, 1, 4, CCD.KL_TOWER);
   OBJSPR[O.KL_TOWER].ox = -4;
@@ -95,44 +87,15 @@ function buildKunlunSprites() {
   // 丘口石柱：方柱、柱頭一塊石帽，柱身刻的字蝕得只剩一個「崑」；柱間一條麻繩掛紅布
   defObj(O.KL_GATE, 16, 46, 2, 4, CCD.KL_GATE);
   // 裂紋木杖：插在地上，刻滿裂紋，頂上一撮紅布
-  defObj(O.KL_STAFF, 16, 30, 2, 2, (g, v, f) => {
-    shadow(g, 5, 28, 6); R(g, OUT, 6, 3, 4, 26); R(g, WD[2], 7, 4, 2, 24); R(g, WD[3], 7, 4, 1, 24);
-    for (let y = 6; y < 27; y += 3) { R(g, '#2a1a12', 7 + (y % 2), y, 1, 2); R(g, '#2a1a12', 8 - (y % 2), y + 1, 1, 1); }
-    R(g, OUT, 5, 1, 6, 4); R(g, WD[1], 6, 2, 4, 2);
-    for (let i = 0; i < 6; i++) R(g, i % 2 ? '#e05040' : '#a82a22', 9 + (v ? 0 : 1), 3 + i + (i > 2 ? f : 0), 2 + (i > 3 ? f : 0), 1);
-  });
+  defObj(O.KL_STAFF, 16, 30, 2, 2, DDD.KL_STAFF);
   // 遺物：木名牌（繫著麻繩）、插在土裡的斷刃、油紙包的家書
-  defObj(O.KL_RELIC, 16, 16, 4, 1, (g, v) => {
-    shadow(g, 3, 13, 10);
-    if (v <= 1) { const x = v ? 5 : 4; R(g, OUT, x, 6, 8, 8); R(g, '#a8845a', x + 1, 7, 6, 6); R(g, '#c8a070', x + 1, 7, 6, 1); for (const yy of [9, 11]) R(g, '#5a3a22', x + 2, yy, 4, 1); R(g, '#3a2a1a', x + 3, 8, 1, 1);
-      chLine(g, x + 3, 6, x + 1 + v * 4, 2, '#c8b890', 0); return; }
-    if (v === 2) { R(g, OUT, 6, 1, 4, 13); R(g, '#b8bcc8', 7, 2, 2, 10); R(g, '#eef0f4', 7, 2, 1, 6); R(g, '#8a5a3a', 7, 8, 2, 2); R(g, OUT, 7, 0, 2, 2); R(g, '#4a3a2a', 4, 12, 8, 2); return; }
-    R(g, OUT, 2, 6, 12, 8); R(g, '#c8b080', 3, 7, 10, 6); R(g, '#a8905c', 3, 12, 10, 1); chLine(g, 3, 7, 8, 10, '#8a7448', 0); chLine(g, 12, 7, 8, 10, '#8a7448', 0); R(g, '#b83a2e', 7, 9, 2, 2);
-  });
+  defObj(O.KL_RELIC, 16, 16, 4, 1, DDD.KL_RELIC);
   // 玉階：一塊白玉階石；第五階有一道承光的凹槽；按開後滑開半寸、底下空了
-  defObj(O.KL_STEP, 16, 18, 3, 1, (g, v) => {
-    R(g, 'rgba(20,10,10,.25)', 0, 15, 16, 3);
-    R(g, OUT, 0, 3, 16, 14); R(g, JADE[2], 1, 4, 14, 8); R(g, JADE[3], 1, 4, 14, 2); R(g, JADE[1], 1, 12, 14, 4); R(g, JADE[0], 1, 15, 14, 1);
-    for (const x of [3, 12]) R(g, JADE[1], x, 7, 1, 3); R(g, JADE[0], 6, 13, 4, 1);
-    if (h2(v, 3, 2191) > .3) R(g, OUT, 13, 4, 2, 2);
-    if (v === 2) { R(g, '#a8ae9e', 4, 7, 8, 2); R(g, '#8a8e80', 4, 8, 8, 1); }
-    if (v === 1) { R(g, OUT, 4, 5, 9, 6); R(g, '#3a3832', 5, 6, 7, 4); R(g, JADE[2], 2, 4, 3, 7); }
-  });
+  defObj(O.KL_STEP, 16, 18, 3, 1, DDD.KL_STEP);
   // 半截石柱：白玉柱，雲紋，斷口發紅（三種高低）
-  defObj(O.KL_COLUMN, 16, 36, 3, 1, (g, v) => {
-    const top = [8, 16, 22][v]; R(g, 'rgba(20,10,10,.25)', 1, 33, 14, 3);
-    R(g, OUT, 3, top, 10, 35 - top); R(g, JADE[2], 4, top + 1, 8, 33 - top); R(g, JADE[3], 4, top + 1, 2, 33 - top); R(g, JADE[1], 10, top + 1, 2, 33 - top);
-    for (let y = top + 4; y < 30; y += 5) { R(g, JADE[0], 5, y, 3, 1); R(g, JADE[0], 7, y + 1, 3, 1); }
-    R(g, OUT, 1, 31, 14, 4); R(g, JADE[1], 2, 32, 12, 2);
-    for (let x = 4; x < 12; x++) R(g, x % 3 ? '#b86a5a' : OUT, x, top + (x % 2), 1, 1);
-  });
+  defObj(O.KL_COLUMN, 16, 36, 3, 1, DDD.KL_COLUMN);
   // 殘碑：白玉碑斷了上半截，字刻得淺
-  defObj(O.KL_STELE, 16, 30, 1, 1, (g) => {
-    R(g, 'rgba(20,10,10,.25)', 1, 27, 14, 3); R(g, OUT, 2, 6, 12, 22); R(g, JADE[2], 3, 7, 10, 20); R(g, JADE[3], 3, 7, 2, 20); R(g, JADE[1], 11, 7, 2, 20);
-    for (let y = 10; y < 25; y += 3) for (let x = 5; x < 11; x += 2) if (h2(x, y, 2192) > .3) R(g, '#8a8e80', x, y, 1, 2);
-    R(g, OUT, 2, 5, 4, 1); R(g, OUT, 6, 4, 4, 1); R(g, OUT, 10, 6, 4, 1);
-    R(g, OUT, 0, 26, 16, 3); R(g, '#8a8278', 1, 27, 14, 1);
-  });
+  defObj(O.KL_STELE, 16, 30, 1, 1, DDD.KL_STELE);
   // 枯樹：灰黑、裂皮，枝全朝東彎
   defObj(O.KL_DEADTREE, 22, 34, 2, 1, CCD.KL_DEADTREE);
   // 擔架：兩根竹竿繃一塊帆布；有人的蓋著軍毯，頭上纏著繃帶
@@ -150,22 +113,9 @@ function buildKunlunSprites() {
   // 名冊箱：一只木箱，塞滿捲起來的名冊
   defObj(O.KL_ROLLS, 16, 20, 1, 1, DDD.KL_ROLLS);
   // 採集點：玉屑（白玉碎片堆）、霧晶（地裡冒出的紅色晶簇）、青鳥羽（石上一根青羽）。礦類：0、2 可採，1、3 採過
-  defObj(O.GN_KLJADE, 16, 16, 4, 1, (g, v) => {
-    if (v % 2) { blob(g, 8, 11, 6, 3, 2194, ['#4a4440', '#5a524a', '#625a52', '#6a6258']); R(g, JADE[2], 5, 10, 2, 1); return; }
-    shadow(g, 1, 13, 14); blob(g, 8, 10, 6.5, 4, 2195, JADE);
-    for (const [x, y] of [[4, 8], [9, 6], [11, 10], [6, 11]]) { R(g, OUT, x - 1, y - 1, 4, 3); R(g, JADE[3], x, y, 2, 1); R(g, JADE[1], x, y + 1, 2, 1); }
-  });
-  defObj(O.GN_KLGEM, 16, 18, 4, 2, (g, v, f) => {
-    if (v % 2) { blob(g, 8, 13, 6, 3, 2196, ['#2a1210', '#3a1a16', '#4a201a', '#56261e']); R(g, '#8a2a22', 7, 12, 2, 1); return; }
-    shadow(g, 2, 15, 12);
-    for (const [x, h, w] of [[3, 7, 3], [6, 12, 4], [10, 9, 3], [12, 5, 2]]) { const y = 16 - h; R(g, OUT, x - 1, y - 1, w + 2, h + 1); R(g, '#a82a22', x, y, w, h); R(g, '#e8503a', x, y, 1, h); R(g, '#6a1410', x + w - 1, y + 1, 1, h - 1); R(g, f ? '#ffc0a0' : '#ff8a6a', x, y, 1, 1); }
-  });
-  defObj(O.GN_KLFEATHER, 16, 16, 2, 2, (g, v, f) => {
-    shadow(g, 2, 13, 12); blob(g, 8, 11, 6, 3, 2197, ['#4a4440', '#6a625a', '#7a7068', '#8a8076']);
-    if (v) return;
-    chLine(g, 3, 11, 12, 4 - f, '#e8f4f0', 1);
-    for (let i = 0; i < 8; i++) { const x = 4 + i, y = 10 - Math.round(i * .7) - (i > 5 ? f : 0); R(g, '#3aa8b8', x, y - 2, 1, 2); R(g, '#5ad0e0', x, y + 1, 1, 1); R(g, '#2a7a8a', x + 1, y - 2, 1, 1); }
-  });
+  defObj(O.GN_KLJADE, 16, 16, 4, 1, DDD.GN_KLJADE);
+  defObj(O.GN_KLGEM, 16, 18, 4, 2, DDD.GN_KLGEM);
+  defObj(O.GN_KLFEATHER, 16, 16, 2, 2, DDD.GN_KLFEATHER);
   for (const id of [O.KL_TOWER, O.KL_RAMPART, O.KL_GATE, O.KL_COLUMN, O.KL_STELE, O.KL_DEADTREE, O.KL_FLAG, O.KL_VIEW]) if (SEASON === 3) for (const fs of OBJSPR[id].v) for (const c of fs) snowCap(c, id);
 }
 { const BR0 = buildRoadSprites; buildRoadSprites = function () { BR0(); buildKunlunSprites(); }; }

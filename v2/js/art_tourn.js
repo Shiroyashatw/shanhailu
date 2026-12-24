@@ -8,34 +8,13 @@ function buildTournSprites() {
   defObj(O.TBOARD, 16, 26, 2, 1, DDD.TBOARD);
   // 彩旗：竹竿頂一面三角旗，四色輪著插，兩格會飄
   const FC = [[red[2], red[3]], ['#d9b45a', '#f0d080'], ['#3a6a8a', '#5a8aaa'], ['#4a7a4a', '#6a9a5a']];
-  defObj(O.TFLAG, 16, 32, 4, 2, (g, v, f) => {
-    shadow(g, 5, 29, 6); R(g, OUT, 6, 2, 3, 29); R(g, '#8a7448', 7, 3, 1, 27); R(g, '#c8b070', 7, 3, 1, 3); R(g, wood[0], 5, 29, 5, 2);
-    const [c0, c1] = FC[v];
-    for (let i = 0; i < 7; i++) { const h = 7 - i, y = 4 + (f && i > 2 ? 1 : 0) + (i >> 1) * 0; R(g, OUT, 8 + i, y - 1, 1, h + 2); R(g, i < 2 ? c1 : c0, 8 + i, y, 1, h); }
-    R(g, '#f6e8c0', 10, 6, 2, 1);
-  });
+  defObj(O.TFLAG, 16, 32, 4, 2, DDD.TFLAG);
   // 長案：鋪紅布的長桌，布垂到地；兩端多一截桌腳
-  defObj(O.TTABLE, 16, 18, 3, 1, (g, v) => {
-    shadow(g, 0, 16, 16);
-    R(g, OUT, 0, 4, 16, 12); R(g, wood[2], 0, 5, 16, 3); R(g, wood[3], 0, 5, 16, 1);
-    R(g, red[1], 0, 8, 16, 7); R(g, red[2], 0, 8, 16, 1); R(g, '#d9b45a', 0, 9, 16, 1);
-    for (let x = 1; x < 16; x += 4) R(g, red[0], x, 11, 1, 4);
-    if (v === 0) { R(g, OUT, 0, 4, 1, 12); R(g, wood[1], 1, 13, 2, 3); }
-    if (v === 2) { R(g, OUT, 15, 4, 1, 12); R(g, wood[1], 13, 13, 2, 3); }
-  });
+  defObj(O.TTABLE, 16, 18, 3, 1, DDD.TTABLE);
   // 白灰圈：v＝(dx＋4)×9＋(dy＋4)，畫離圈心 3 格那條線經過這一格的部分（點狀的白灰）
-  defObj(O.TRING, 16, 16, 81, 1, (g, v) => {
-    const dx = Math.floor(v / 9) - 4, dy = v % 9 - 4;
-    for (let py = 0; py < 16; py++) for (let px = 0; px < 16; px++) {
-      const X = dx * 16 + px - 7.5, Y = dy * 16 + py - 7.5, d = Math.hypot(X, Y) - 48;
-      if (Math.abs(d) < 1.5 && (px * 7 + py * 3) % 7) R(g, Math.abs(d) < .8 ? '#f4efe2' : 'rgba(239,233,220,.6)', px, py, 1, 1);
-    }
-  });
+  defObj(O.TRING, 16, 16, 81, 1, DDD.TRING);
   // 擺攤的草蓆：一張草蓆，上面幾個藥瓶
-  defObj(O.TMAT, 16, 14, 1, 1, (g) => {
-    shadow(g, 1, 12, 14); R(g, OUT, 1, 4, 14, 9); R(g, '#b8a060', 2, 5, 12, 7); for (let x = 3; x < 14; x += 2) R(g, '#9a8448', x, 5, 1, 7);
-    for (const [x, c] of [[4, '#c94a3a'], [8, '#4a8a5a'], [11, '#c94a3a']]) { R(g, OUT, x - 1, 1, 4, 7); R(g, c, x, 2, 2, 5); R(g, '#e6dfcf', x, 1, 2, 1); }
-  });
+  defObj(O.TMAT, 16, 14, 1, 1, DDD.TMAT);
   if (SEASON === 3) for (const id of [O.TBOARD, O.TFLAG, O.TTABLE]) for (const fs of OBJSPR[id].v) for (const c of fs) snowCap(c, id);
 }
 { const br0 = buildRoadSprites; buildRoadSprites = function () { br0(); buildTournSprites(); }; }

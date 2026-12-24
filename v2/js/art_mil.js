@@ -11,50 +11,20 @@ function buildMilSprites() {
   const wood = ['#4a3322', '#6e4a33', '#8a6145', '#a87a54'], cv = ['#8a7a5a', '#b0a07a', '#c8b898', '#e0d4b4'], red = ['#5a2418', '#7a3a2a', '#a8482a', '#c8642e'], iron = ['#2a2830', '#4a4854', '#6a6878', '#9a9ca6'];
   const brazier = (g, x, y, f) => { R(g, OUT, x, y, 6, 4); R(g, iron[1], x + 1, y + 1, 4, 2); R(g, iron[2], x + 1, y + 1, 4, 1); flame(g, x + 1, y + 1, f, false); };
   // 望樓：架高的木台，外側一角一盆火；0／3 有火盆（0 西側左半、3 東側右半），1／2 是另一半（守夜站的地方）
-  defObj(O.MTOWER, 16, 21, 4, 2, (g, v, f) => {
-    const left = v === 0 || v === 2;
-    R(g, 'rgba(20,16,30,.3)', left ? 3 : 0, 17, 13 + (left ? 0 : 0), 4);   // 台下的影子（往右下）
-    R(g, OUT, 0, 1, 16, 16); R(g, wood[2], 0, 2, 16, 13);
-    for (let y = 3; y < 15; y += 3) R(g, wood[1], 0, y, 16, 1);
-    R(g, wood[3], 0, 2, 16, 1); R(g, wood[0], 0, 14, 16, 2);   // 台緣的厚度
-    for (const x of left ? [1] : [14]) { R(g, OUT, x - 1, 0, 3, 17); R(g, wood[1], x, 1, 1, 15); }   // 外側欄杆
-    R(g, wood[1], 0, 1, 16, 1); R(g, wood[1], 0, 15, 16, 1);
-    for (const x of left ? [1, 8] : [7, 14]) { R(g, OUT, x - 1, 15, 3, 6); R(g, wood[0], x, 16, 1, 5); }   // 腳
-    if (v === 0) brazier(g, 2, 3, f); if (v === 3) brazier(g, 8, 3, f);
-  });
+  defObj(O.MTOWER, 16, 21, 4, 2, DDD.MTOWER);
   OBJSPR[O.MTOWER].oy = -3;
   // 轅門：粗木柱，柱頭綁赭紅布條，一面小旗往門裡垂
-  defObj(O.MGATE, 16, 36, 2, 2, (g, v, f) => {
-    shadow(g, 3, 33, 10);
-    R(g, OUT, 4, 2, 8, 33); R(g, wood[1], 5, 3, 6, 31); R(g, wood[2], 5, 3, 2, 31); R(g, wood[0], 10, 4, 1, 30);
-    R(g, OUT, 3, 0, 10, 3); R(g, wood[3], 4, 1, 8, 1);
-    R(g, red[2], 5, 7, 6, 3); R(g, red[3], 5, 7, 6, 1);
-    const dx = v ? -1 : 1, x0 = v ? 0 : 11;
-    for (let y = 10; y < 22; y++) { const w = 5 - (y > 18 ? 1 : 0) - (f && y > 14 ? 1 : 0); R(g, OUT, v ? x0 + 5 - w : x0, y, w, 1); R(g, y < 12 ? red[3] : red[2], v ? x0 + 6 - w : x0, y, w - 1, 1); }
-    R(g, '#f0d080', v ? 2 : 12, 14, 2, 2); if (dx) R(g, wood[0], 5, 33, 6, 1);
-  });
+  defObj(O.MGATE, 16, 36, 2, 2, DDD.MGATE);
   // 帆布圍子：齊腰的帆布繃在木樁上，頂掀開；0 橫的（看得到布面）、1 直的（看得到布邊）、2 轉角的樁
   defObj(O.CANVAS, 16, 18, 3, 1, DDD.CANVAS);
   // 點將台：墊高的木板台；變體是四邊（1 左、2 右、4 上、8 下）哪幾邊是台緣
-  defObj(O.DAIS, 16, 19, 16, 1, (g, v) => {
-    R(g, wood[2], 0, 0, 16, 16); for (let y = 1; y < 16; y += 4) R(g, wood[1], 0, y, 16, 1);
-    for (let y = 0; y < 16; y += 4) R(g, wood[1], (y * 3) % 13 + 1, y + 1, 1, 3);
-    if (v & 4) { R(g, OUT, 0, 0, 16, 1); R(g, wood[3], 0, 1, 16, 1); }
-    if (v & 1) { R(g, OUT, 0, 0, 1, 16); R(g, wood[3], 1, 1, 1, 15); }
-    if (v & 2) { R(g, OUT, 15, 0, 1, 16); R(g, wood[1], 14, 1, 1, 15); R(g, 'rgba(20,16,30,.25)', 16, 1, 0, 0); }
-    if (v & 8) { R(g, wood[0], 0, 16, 16, 2); R(g, OUT, 0, 18, 16, 1); for (const x of [3, 9, 14]) R(g, '#3a2618', x, 16, 1, 2); }
-    if ((v & 4) && (v & 1)) { R(g, red[2], 1, 1, 4, 2); }   // 台角的紅布
-  });
+  defObj(O.DAIS, 16, 19, 16, 1, DDD.DAIS);
   // 木人樁：木樁上綁稻草的軀幹、兩根木臂；0／1 兩種舊法
   defObj(O.DUMMY, 16, 26, 2, 1, DDD.DUMMY);
   // 箭靶：木架撐著草靶，三圈，插著兩支箭
   defObj(O.TARGET, 16, 24, 1, 1, DDD.TARGET);
   // 隊列的空位：地上白灰畫的一雙腳印、一個框
-  defObj(O.FOOT, 16, 16, 1, 1, (g) => {
-    const c = 'rgba(240,236,220,.8)';
-    R(g, c, 1, 1, 14, 1); R(g, c, 1, 14, 14, 1); R(g, c, 1, 1, 1, 14); R(g, c, 14, 1, 1, 14);
-    for (const x of [4, 9]) { R(g, c, x, 4, 3, 5); R(g, c, x, 10, 3, 2); R(g, 'rgba(240,236,220,.5)', x + 1, 9, 1, 1); }
-  });
+  defObj(O.FOOT, 16, 16, 1, 1, DDD.FOOT);
   // 大鍋：石頭架著的鐵鍋，底下的柴火，鍋上冒白氣
   defObj(O.CAULDRON, 16, 22, 1, 4, DDD.CAULDRON);
   // 長桌：三格一張（0 左端、1 中間、2 右端），桌上碗筷
@@ -72,21 +42,10 @@ function buildMilSprites() {
   // 旗杆：石座上的高杆，旗在畫面特效裡照風向畫
   defObj(O.FLAGPOLE, 16, 52, 1, 1, CCD.FLAGPOLE);
   // 木籠：籠裡一層爛稻草；籠條：0 一般、1 籠門（大鎖）
-  defObj(O.CAGE, 16, 16, 1, 1, (g) => { R(g, '#6e5a3a', 0, 0, 16, 16); for (let i = 0; i < 14; i++) R(g, '#a89060', (i * 7) % 15, (i * 5) % 15, 3, 1); R(g, 'rgba(20,16,30,.3)', 0, 0, 16, 3); });
-  defObj(O.BARS, 16, 22, 2, 1, (g, v) => {
-    shadow(g, 0, 19, 16);
-    R(g, OUT, 0, 3, 16, 3); R(g, wood[1], 0, 4, 16, 1); R(g, OUT, 0, 16, 16, 3); R(g, wood[1], 0, 17, 16, 1);
-    for (const x of [1, 5, 9, 13]) { R(g, OUT, x, 1, 3, 19); R(g, wood[2], x + 1, 2, 1, 17); }
-    if (v) { R(g, OUT, 6, 9, 5, 5); R(g, iron[3], 7, 10, 3, 3); R(g, iron[1], 8, 12, 1, 1); }
-  });
+  defObj(O.CAGE, 16, 16, 1, 1, DDD.CAGE);
+  defObj(O.BARS, 16, 22, 2, 1, DDD.BARS);
   // 巡點的小旗：竹竿插在路邊；0 待巡（褪色的白旗）、1 巡過（換上破曉的紅旗）
-  defObj(O.PFLAG, 16, 28, 2, 2, (g, v, f) => {
-    shadow(g, 5, 25, 6); R(g, OUT, 6, 1, 3, 26); R(g, '#8a8a5a', 7, 2, 1, 24);
-    const c = v ? [red[2], red[3]] : ['#b8b0a0', '#d8d0c0'];
-    for (let y = 2; y < 10; y++) { const w = 6 - (f && y > 6 ? 1 : 0); R(g, OUT, 9, y, w, 1); R(g, y < 4 ? c[1] : c[0], 9, y, w - 1, 1); }
-    if (v) R(g, '#f0d080', 11, 5, 2, 2);
-    R(g, OUT, 4, 24, 7, 3); R(g, '#6a6c74', 5, 25, 5, 1);
-  });
+  defObj(O.PFLAG, 16, 28, 2, 2, DDD.PFLAG);
   // 倒下的兵：仰躺在地上，頭盔滾在一邊，長槍斷了
   defObj(O.MFALLEN, 16, 16, 2, 1, (g, v) => {
     R(g, 'rgba(60,20,20,.35)', 2, 11, 12, 3);
@@ -100,12 +59,7 @@ function buildMilSprites() {
   // 押軍需的騾車（人物：照 drawEnt 畫在車的位置，朝走的方向）：騾子拉一輛板車，車上木箱、糧袋，插破曉小旗
   defObj(O.MCART, 32, 26, 1, 4, CCD.MCART);
   // V2-KA 撬開的軍需箱：空木箱斜倒、箱蓋扔在旁邊，斷掉的紅封條
-  defObj(O.KA_CRATE, 16, 16, 1, 1, (g) => {
-    shadow(g, 1, 13, 14);
-    R(g, OUT, 1, 5, 10, 9); R(g, wood[2], 2, 6, 8, 7); R(g, wood[0], 3, 7, 6, 4); R(g, wood[3], 2, 6, 8, 1);   // 空箱（裡頭是暗的）
-    R(g, OUT, 9, 9, 7, 5); R(g, wood[1], 10, 10, 5, 3); R(g, wood[3], 10, 10, 5, 1);   // 箱蓋
-    R(g, red[3], 4, 12, 3, 1); R(g, red[2], 11, 8, 2, 2); R(g, '#e8d8a0', 5, 6, 1, 1);
-  });
+  defObj(O.KA_CRATE, 16, 16, 1, 1, DDD.KA_CRATE);
   if (SEASON === 3) for (const id of [O.MTOWER, O.MGATE, O.CANVAS, O.DUMMY, O.TARGET, O.LTABLE, O.SACKS, O.ORDERS, O.WOODPILE, O.BARS]) for (const fs of OBJSPR[id].v) for (const c of fs) snowCap(c, id);
 }
 { const br0 = buildRoadSprites; buildRoadSprites = function () { br0(); buildMilSprites(); }; }

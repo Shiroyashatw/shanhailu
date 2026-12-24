@@ -124,52 +124,17 @@ function buildSwampSprites() {
   // 路口：兩根矮樁，中間拉一條繩，繩上綁著褪了色的紅布；樁腳壓著石頭
   defObj(O.EXIT, 16, 16, 1, 1, DDD.EXIT);
   // 鬼面蕈：泥上一大兩小的灰白菇，大的那朵傘面有兩個眼窩、一張嘴
-  defObj(O.GN_GHOST, 16, 16, 2, 1, (g, v) => {
-    shadow(g, 2, 13, 12);
-    if (v) { R(g, 'rgba(60,44,30,.6)', 3, 12, 10, 2); for (const x of [5, 9, 11]) { R(g, '#d6d0c0', x, 10, 1, 2); R(g, '#9a9284', x, 12, 1, 1); } return; }
-    PX(g, [
-      '.....oooooo.....',
-      '...ooCCCCCCoo...',
-      '..oCcCCCCCCcco..',
-      '.oCcCCCCCCCccco.',
-      '.ocCkkCCCkkCcco.',
-      '.occkkCCCkkcccoo',
-      '.occcCCkCCccccn.',
-      '..occcckkccccno.',
-      '...oonnnnnnnoo..',
-      '.oo...oSSo..oo..',
-      'oCco..oSso.oCco.',
-      'occno.oSso.ocno.',
-      '.oSo..oSso..oSo.',
-      '.oSo.oSSsso.oso.'], { o: OUT, C: '#e6e0ec', c: '#bcb2c8', n: '#8a7e98', k: '#3a2c3c', S: '#e8e2d2', s: '#b8b0a0' }, 0, 1);
-  });
+  defObj(O.GN_GHOST, 16, 16, 2, 1, DDD.GN_GHOST);
   // 沼鐵：泥裡拱出一塊鏽橘的硬殼（深段更大、更暗，旁邊滲著水）；挖過只剩一個積水的坑。0、1 給赤岩上的礦脈用不到，跟 2、3 一樣
-  for (const id of [O.GN_BOG, O.GN_BOGDEEP]) defObj(id, 16, 16, 4, 1, (g, v) => {
-    const deep = id === O.GN_BOGDEEP, dug = v % 2;
-    if (dug) { blob(g, 8, 11, 6, 3.2, id + 7, ['#1e1812', '#2a2018', '#241c15', '#33281e']); R(g, '#2f3d30', 5, 11, 5, 1); R(g, '#8a4a22', 4, 9, 1, 1); R(g, '#b8642c', 11, 12, 1, 1); return; }
-    shadow(g, 1, 13, 14);
-    blob(g, 8, 9.5, deep ? 7.2 : 6.2, deep ? 5.4 : 4.6, id + 3, deep ? ['#3a1e10', '#6a3418', '#8a4a22', '#a85a2a'] : ['#4a2614', '#8a4a22', '#b8642c', '#d8874a']);
-    for (const [x, y, w] of [[4, 7, 3], [9, 6, 2], [6, 11, 4], [11, 10, 2]]) { R(g, deep ? '#2a160c' : '#5a3018', x, y + 1, w, 1); R(g, deep ? '#b8642c' : '#e8a060', x, y, 1, 1); }
-    R(g, '#f2c890', deep ? 6 : 5, 6, 1, 1);
-    if (deep) { R(g, '#1b3029', 1, 12, 5, 2); R(g, '#566a4a', 2, 12, 2, 1); }
-  });
+  defObj(O.GN_BOG, 16, 16, 4, 1, DDD.GN_BOG); defObj(O.GN_BOGDEEP, 16, 16, 4, 1, DDD.GN_BOGDEEP);
   // 蘆葦：一叢細長的莖，頂上褐色的穗，有的歪向一邊
   defObj(O.REED, 16, 22, 3, 1, DDD.REED);
   // 歪倒的枯樹：灰褐的樹幹斜著，根翻出來，剩兩三根禿枝
   defObj(O.SNAG, 24, 30, 2, 1, CCD.SNAG);
   // 量水標竿：一根細長的竿子插在水邊，一節紅一節白，刻著水痕；頂上綁一條破布
-  defObj(O.POLE, 16, 36, 1, 1, (g) => {
-    ripple(g, 8, 33, 5); R(g, 'rgba(10,14,12,.3)', 6, 34, 5, 1);
-    R(g, OUT, 6, 2, 4, 32);
-    for (let y = 3; y < 33; y++) { const band = ((y - 3) >> 2) % 2; R(g, band ? '#e6dcc4' : '#b8443a', 7, y, 2, 1); R(g, band ? '#a89c84' : '#7a2c26', 8, y, 1, 1); }
-    for (const y of [11, 19, 27]) { R(g, OUT, 10, y, 2, 1); R(g, OUT, 4, y, 2, 1); }   // 水痕刻度
-    R(g, '#2c3a30', 7, 29, 2, 4);   // 泡過水的那一段
-    R(g, OUT, 9, 2, 5, 4); R(g, '#c8b88a', 9, 3, 4, 2); R(g, '#a8986a', 11, 4, 2, 1);
-  });
+  defObj(O.POLE, 16, 36, 1, 1, DDD.POLE);
   // 斷樁：水裡兩根泡爛的木樁頭
-  defObj(O.STAKE, 16, 14, 2, 1, (g, v) => {
-    for (const [x, h] of v ? [[4, 7], [10, 5]] : [[3, 5], [11, 8]]) { ripple(g, x + 1, 12, 3); R(g, OUT, x - 1, 12 - h, 4, h + 1); R(g, '#4a3b2c', x, 12 - h, 2, h); R(g, '#6a5640', x, 12 - h, 1, 1); R(g, '#2c3a30', x, 10, 2, 2); }
-  });
+  defObj(O.STAKE, 16, 14, 2, 1, DDD.STAKE);
   // 草蓆：編得密密的稻草蓆，一頭捲成枕
   defObj(O.MAT, 16, 16, 1, 1, DDD.MAT);
   // 火盆：三腳鐵盆，盆裡的炭與一點火
@@ -202,15 +167,7 @@ function buildSwampSprites() {
       '..mmmmmmmmmmmmmmmmmmm...'], { o: OUT, w: '#d6ccb4', W: '#efe8d6', k: '#0c1613', n: '#3a3428', s: '#b8ae96', m: '#4a4438', M: '#665f53' }, 0, 2);
   });
   // 石碑：灰石板，字跡模糊，長苔，貼著發黃的符紙
-  defObj(O.STELE, 16, 28, 1, 1, (g) => {
-    shadow(g, 1, 26, 14);
-    R(g, OUT, 2, 3, 12, 24); R(g, OUT, 3, 2, 10, 1); R(g, '#7e7c86', 3, 3, 10, 22); R(g, '#9e9ca6', 3, 3, 2, 22); R(g, '#5e5c66', 12, 3, 1, 22);
-    for (let y = 7; y < 20; y += 3) R(g, '#55535e', 5 + (y % 2), y, 6 - (y % 4 ? 1 : 0), 1);
-    R(g, '#4f6a3a', 3, 20, 4, 5); R(g, '#3a5230', 4, 22, 3, 3); R(g, '#4f6a3a', 10, 23, 3, 2);
-    R(g, OUT, 8, 1, 1, 3); R(g, '#5e5c66', 7, 3, 2, 1);   // 裂口
-    R(g, '#d8c878', 9, 10, 3, 6); R(g, '#a8983a', 10, 11, 1, 4); R(g, '#c84a3a', 10, 12, 1, 1);
-    R(g, '#4a4854', 1, 25, 14, 2); R(g, '#6a6878', 1, 25, 14, 1);
-  });
+  defObj(O.STELE, 16, 28, 1, 1, DDD.STELE);
   // 封住的洞口：一座黑石土丘，洞口用大石塊堵死，橫著一條鐵鍊，鍊上掛著符（寬兩格）
   defObj(O.CAVE, 32, 32, 1, 1, CCD.CAVE);
   OBJSPR[O.RIBS].ox = 0; OBJSPR[O.CAVE].ox = 0;   // 寬兩格的：從左邊那格畫起（右邊那格放 O.WIDE）

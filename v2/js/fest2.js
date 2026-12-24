@@ -41,26 +41,11 @@ ODEF[O.FBANK] = { n: '放燈處', b: true, s: false, l: 0, t: '', mini: '#e9a0b8
 function fjSprites() {
   const sh = (g, x, y, w) => { R(g, 'rgba(20,16,30,.2)', x + 1, y - 1, w - 2, 1); R(g, 'rgba(20,16,30,.24)', x, y, w, 2); };
   // 賑米桶：大木桶裝滿米，插一支木勺，桶邊一疊麻袋
-  defObj(O.FZHEN, 16, 18, 1, 1, (g) => {
-    sh(g, 0, 15, 16);
-    R(g, OUT, 2, 4, 11, 12); R(g, '#7d5231', 3, 5, 9, 10); R(g, '#a36f44', 3, 5, 3, 10); R(g, '#5a3a20', 10, 5, 2, 10);
-    R(g, '#3a3a48', 2, 7, 11, 1); R(g, '#3a3a48', 2, 12, 11, 1);   // 鐵箍
-    R(g, '#efe8dc', 3, 4, 9, 2); R(g, '#fff8ee', 4, 4, 4, 1);   // 米
-    R(g, '#6b4424', 9, 0, 1, 5); R(g, '#a87446', 8, 0, 1, 1);   // 木勺
-    R(g, OUT, 12, 10, 4, 6); R(g, '#b89a5c', 13, 11, 3, 4); R(g, '#d9c08a', 13, 11, 3, 1);   // 麻袋
-  });
+  defObj(O.FZHEN, 16, 18, 1, 1, DDD.FZHEN);
   // 門燈：門邊地上一盞白紙燈（神墜日只用白），竹座
-  defObj(O.FDOORLAMP, 16, 16, 1, 2, (g, v, f) => {
-    sh(g, 4, 14, 8); R(g, '#6b4424', 5, 13, 6, 2); R(g, '#a87446', 5, 13, 6, 1);
-    R(g, OUT, 4, 4, 8, 10); R(g, '#d9d2c8', 5, 5, 6, 8); R(g, '#efe8dc', 5, 5, 2, 8); R(g, '#b9b2a8', 10, 5, 1, 8);
-    R(g, f ? '#ffe08a' : '#f6c24a', 7, 8, 2, 3); R(g, '#3a3a48', 6, 3, 4, 1); R(g, '#3a3a48', 7, 2, 2, 1);
-  });
+  defObj(O.FDOORLAMP, 16, 16, 1, 2, DDD.FDOORLAMP);
   // 放燈處：岸邊一小塊木板踏台，竹籃裡疊著折好的蓮花燈
-  defObj(O.FBANK, 16, 16, 1, 1, (g) => {
-    sh(g, 0, 13, 16); R(g, OUT, 0, 9, 16, 5); R(g, '#7d5231', 1, 10, 14, 3); R(g, '#a36f44', 1, 10, 14, 1); for (const x of [4, 8, 12]) R(g, '#5a3a20', x, 10, 1, 3);
-    R(g, OUT, 3, 4, 9, 6); R(g, '#b89a5c', 4, 5, 7, 4); R(g, '#d9c08a', 4, 5, 7, 1);   // 竹籃
-    for (const x of [4, 7]) { R(g, '#e9a0b8', x, 2, 3, 3); R(g, '#f6d0dc', x + 1, 2, 1, 2); }
-  });
+  defObj(O.FBANK, 16, 16, 1, 1, DDD.FBANK);
   if (SEASON === 3) for (const id of [O.FZHEN, O.FDOORLAMP, O.FBANK]) for (const fs of OBJSPR[id].v) for (const c of fs) snowCap(c, id);
 }
 { const b0 = buildFestSprites; buildFestSprites = function () { b0(); fjSprites(); }; }   // art_town.js 換季時重畫

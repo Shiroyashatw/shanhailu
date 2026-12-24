@@ -144,30 +144,13 @@ function buildQigongSprites() {
     R(g, OUT, cx, cy, 1, 1);
   };
   // 門口的小風車：一根桿、四片葉，四格動畫轉一圈
-  defObj(O.QG_MILL, 16, 32, 1, 4, (g, v, f) => {
-    shadow(g, 4, 30, 8);
-    R(g, OUT, 7, 10, 3, 21); R(g, QG_WD[2], 8, 11, 1, 19); R(g, OUT, 5, 26, 7, 4); R(g, QG_WD[1], 6, 27, 5, 2);
-    const cx = 8, cy = 9, a0 = f * Math.PI / 8;
-    for (let b = 0; b < 4; b++) { const a = a0 + b * Math.PI / 2;
-      for (let s = 2; s <= 7; s++) { const x = Math.round(cx + Math.cos(a) * s), y = Math.round(cy + Math.sin(a) * s * .8); R(g, OUT, x - 1, y - 1, 3, 3); }
-      for (let s = 2; s <= 7; s++) { const x = Math.round(cx + Math.cos(a) * s), y = Math.round(cy + Math.sin(a) * s * .8); R(g, b % 2 ? '#e8e0c8' : '#d84a3a', x, y, 1, 1); R(g, b % 2 ? '#c8bea0' : '#a83428', x + (s % 2), y, 1, 1); } }
-    R(g, OUT, cx - 1, cy - 1, 3, 3); R(g, QG_CU[3], cx, cy, 1, 1);
-  });
+  defObj(O.QG_MILL, 16, 32, 1, 4, DDD.QG_MILL);
   // 牆上的大齒輪：木架上一大一小兩顆咬著轉
-  defObj(O.QG_WHEEL, 16, 28, 1, 4, (g, v, f) => {
-    shadow(g, 1, 26, 14);
-    R(g, OUT, 1, 6, 2, 21); R(g, OUT, 13, 6, 2, 21); R(g, QG_WD[2], 1, 7, 1, 19); R(g, QG_WD[2], 13, 7, 1, 19);
-    gear(g, 8, 12, 6, f, QG_CU, 10); gear(g, 11, 22, 3, -f * 2, [QG_PAT[0], QG_PAT[0], QG_PAT[1], QG_PAT[2]], 6);
-  });
+  defObj(O.QG_WHEEL, 16, 28, 1, 4, DDD.QG_WHEEL);
   // 吊貨的機關臂（寬兩格）：底座、三節銅臂，吊著一口箱子上上下下
   defObj(O.QG_CRANE, 32, 44, 1, 4, CCD.QG_CRANE);
   // 驗貨的木人：方頭一隻亮眼，胸口一本帳；兩格動畫眼光左右掃
-  defObj(O.QG_INSPECT, 16, 26, 1, 2, (g, v, f) => {
-    shadow(g, 3, 24, 10);
-    R(g, OUT, 4, 2, 9, 8); R(g, QG_WD[2], 5, 3, 7, 6); R(g, QG_WD[3], 5, 3, 7, 1); R(g, '#1a1a1a', 5, 5, 7, 2); R(g, '#ffd86a', 6 + f * 4, 5, 2, 2);
-    R(g, OUT, 3, 10, 11, 10); R(g, QG_WD[1], 4, 11, 9, 8); R(g, '#e8e0c8', 6, 12, 5, 5); R(g, '#8a7a5a', 7, 13, 3, 1); R(g, '#8a7a5a', 7, 15, 3, 1);
-    R(g, OUT, 5, 20, 2, 5); R(g, OUT, 10, 20, 2, 5); R(g, QG_CU[1], 1, 11, 2, 6); R(g, QG_CU[1], 14, 11, 2, 6);
-  });
+  defObj(O.QG_INSPECT, 16, 26, 1, 2, DDD.QG_INSPECT);
   // 奇肱的海船（寬三格）：尖頭的海船，一面竹篾帆上畫著齒輪
   defObj(O.QG_FERRY, 48, 40, 1, 4, CCD.QG_FERRY);
   OBJSPR[O.QG_FERRY].ox = 0;
@@ -175,19 +158,9 @@ function buildQigongSprites() {
   defObj(O.QG_FLYER, 64, 48, 1, 4, CCD.QG_FLYER);
   OBJSPR[O.QG_FLYER].ox = -24;
   // 風袋：桿頂一條紅白的布袋，四格動畫抖
-  defObj(O.QG_SOCK, 16, 36, 1, 4, (g, v, f) => {
-    shadow(g, 3, 34, 6); R(g, OUT, 3, 2, 3, 33); R(g, '#c3c7d4', 4, 3, 1, 31);
-    for (let x = 0; x < 10; x++) { const y = 4 + Math.round(Math.sin(x / 2 + f * 1.6) * 1) + (x >> 2), h = 5 - (x >> 2); R(g, OUT, 6 + x, y - 1, 1, h + 2); R(g, (x >> 1) % 2 ? '#f0ece0' : '#d84a3a', 6 + x, y, 1, h); }
-  });
+  defObj(O.QG_SOCK, 16, 36, 1, 4, DDD.QG_SOCK);
   // 刀樁：一根樁、兩把刀；v0 收著、v1 轉起來（四格）
-  defObj(O.QG_BLADE, 16, 26, 2, 4, (g, v, f) => {
-    shadow(g, 3, 24, 10);
-    R(g, OUT, 6, 6, 5, 18); R(g, QG_WD[1], 7, 7, 3, 16); R(g, QG_WD[2], 7, 7, 1, 16); R(g, OUT, 4, 21, 9, 4); R(g, '#5a5a62', 5, 22, 7, 2);
-    const cy = 10, a0 = v ? f * Math.PI / 4 : Math.PI / 2;
-    for (const s of [0, Math.PI]) for (let r = 2; r <= 7; r++) { const a = a0 + s, x = Math.round(8 + Math.cos(a) * r), y = Math.round(cy + Math.sin(a) * r * .6); R(g, OUT, x - 1, y - 1, 2, 3); R(g, r > 5 ? '#e8ecf4' : '#a8acb8', x, y, 1, 1); }
-    R(g, OUT, 6, cy - 2, 5, 5); R(g, v ? '#d84a3a' : QG_CU[2], 7, cy - 1, 3, 3);
-    if (v) R(g, 'rgba(232,236,244,.35)', 1, cy - 4, 15, 8);
-  });
+  defObj(O.QG_BLADE, 16, 26, 2, 4, DDD.QG_BLADE);
   // 機關踏板：v0 看不出來（不畫）、v1 看出來了（一塊鐵板、四顆鉚釘、縫裡的箭孔）
   defObj(O.QG_PLATE, 16, 16, 2, 1, DDD.QG_PLATE);
   // 倒下的大木人（寬兩格）：仰躺，胸口的蓋子開著；v1 拆過了
@@ -203,11 +176,7 @@ function buildQigongSprites() {
   // 陳列台：石座上一件機巧；v0 機關鳥、v1 連弩、v2 一座小齒輪塔、v3 小飛車
   defObj(O.QG_DISPLAY, 16, 24, 4, 2, DDD.QG_DISPLAY);
   // 圖紙庫的齒輪門：v0 鎖著（大齒輪卡住門）、v1 開了（齒輪轉到一邊）
-  defObj(O.QG_LOCK, 16, 28, 2, 1, (g, v) => {
-    R(g, OUT, 0, 0, 16, 28); R(g, '#4a4a52', 1, 1, 14, 6); R(g, '#6a6a74', 1, 1, 14, 1);
-    if (v) { R(g, '#1a1410', 2, 7, 12, 21); gear(g, 2, 16, 4, 0, QG_CU, 8); }
-    else { R(g, '#3a2a1c', 2, 7, 12, 21); R(g, '#5a4232', 3, 8, 10, 19); gear(g, 8, 17, 5, 0, QG_CU, 10); R(g, '#1a1a1a', 7, 16, 3, 3); }
-  });
+  defObj(O.QG_LOCK, 16, 28, 2, 1, DDD.QG_LOCK);
   // 議事廳的椅子：v0 射日宗（朱紅椅背、金日）、v1 千機閣（銅齒輪椅背）、v2 換骨樓（黑鐵椅、轉過去背對大家：看到的是椅背的後面與骨白的鉚釘）
   defObj(O.QG_CHAIR, 16, 24, 3, 1, DDD.QG_CHAIR);
   // 工作台（寬兩格）
@@ -223,18 +192,9 @@ function buildQigongSprites() {
   defObj(O.QG_STALL, 32, 22, 3, 4, CCD.QG_STALL);
   OBJSPR[O.QG_STALL].ox = 0;
   // 文玉：礁石縫裡露出一角青白的玉（ore：v2 可採、v3 採過；v0/v1 同畫）
-  defObj(O.GN_QG_JADE, 16, 14, 4, 1, (g, v) => {
-    R(g, OUT, 1, 4, 14, 10); R(g, '#3a4a50', 2, 5, 12, 8); R(g, '#5a6c72', 2, 5, 12, 1);
-    if (v % 2) { R(g, '#2a3438', 6, 7, 4, 3); return; }
-    for (const [x, y] of [[5, 6], [9, 8]]) { R(g, OUT, x - 1, y - 1, 4, 4); R(g, '#c8e8d8', x, y, 2, 2); R(g, '#f0fff8', x, y, 1, 1); }
-  });
+  defObj(O.GN_QG_JADE, 16, 14, 4, 1, DDD.GN_QG_JADE);
   // 廢零件堆：一小堆鏽齒輪、彈簧；採過剩幾顆螺栓
-  defObj(O.GN_QG_SCRAP, 16, 14, 2, 1, (g, v) => {
-    if (v) { R(g, '#6a6e78', 5, 10, 2, 1); R(g, '#8a5a34', 9, 11, 2, 1); return; }
-    gear(g, 6, 8, 3, 1, ['#3a2a1c', '#6a4a2a', '#8a5a34', '#c8844a'], 6);
-    for (let i = 0; i < 4; i++) R(g, i % 2 ? '#c3c7d4' : '#8e92a3', 10 + i, 7 + (i % 2) * 2, 1, 2);
-    R(g, OUT, 9, 11, 6, 2); R(g, '#c3c7d4', 10, 11, 4, 1);
-  });
+  defObj(O.GN_QG_SCRAP, 16, 14, 2, 1, DDD.GN_QG_SCRAP);
   // 總閣中央的大齒輪柱（寬兩格、三格高）：疊著轉的齒輪，頂上一盞燈
   defObj(O.QG_TOWER, 32, 52, 1, 4, CCD.QG_TOWER);
   OBJSPR[O.QG_TOWER].ox = 0;

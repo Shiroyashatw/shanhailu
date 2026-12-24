@@ -33,31 +33,13 @@ function buildZhenxiSprites() {
   const box = (g, x, y, w, h, c) => { R(g, OUT, x - 1, y - 1, w + 2, h + 2); R(g, c[1], x, y, w, h); R(g, c[2], x, y, w, 1); R(g, c[0], x, y + h - 1, w, 1); };
   const post = (g, x, y, h, c) => { R(g, OUT, x - 1, y, 4, h); R(g, c[1], x, y, 2, h); R(g, c[2], x, y, 1, h); };
   // 城門：0 正面（南、北門）厚門板帶鐵釘；1 側面（東門：從上面看到門板的頂）
-  defObj(O.ZX_GATE, 16, 30, 2, 1, (g, v) => {
-    if (v === 0) {
-      R(g, OUT, 0, 2, 16, 28); R(g, wood[1], 1, 3, 14, 27); R(g, wood[2], 1, 3, 14, 2);
-      for (let x = 1; x < 15; x += 4) R(g, wood[0], x, 3, 1, 27);
-      for (const y of [8, 16, 24]) { R(g, iron[1], 1, y, 14, 2); for (let x = 2; x < 15; x += 3) R(g, iron[3], x, y, 1, 1); }
-      R(g, '#c8a040', 12, 14, 2, 3);
-    } else {
-      R(g, OUT, 3, 0, 10, 30); R(g, wood[1], 4, 1, 8, 29); R(g, wood[3], 4, 1, 8, 2); R(g, wood[2], 4, 3, 2, 26);
-      for (const y of [7, 15, 23]) { R(g, iron[1], 4, y, 8, 2); R(g, iron[3], 5, y, 1, 1); R(g, iron[3], 10, y, 1, 1); }
-    }
-  });
+  defObj(O.ZX_GATE, 16, 30, 2, 1, DDD.ZX_GATE);
   // 門樓、角樓（寬兩格）：包磚墩台、垛口，台上木柱與黑紅欄杆（不畫頂）；1 角樓多一面白虎小旗
   defObj(O.ZX_GTOWER, 32, 54, 2, 4, CCD.ZX_GTOWER);
   // 鐘鼓樓（三格寬）：兩層石台，台上一面大鼓與一口銅鐘
   defObj(O.ZX_DRUM, 48, 72, 1, 1, CCD.ZX_DRUM);
   // 石獅：0 朝右（左邊那隻）、1 朝左
-  defObj(O.ZX_LION, 16, 26, 2, 1, (g, v) => {
-    shadow(g, 1, 24, 14);
-    R(g, OUT, 1, 18, 14, 7); R(g, stone[1], 2, 19, 12, 5); R(g, stone[2], 2, 19, 12, 1);
-    const Rm = (c, x, y, w, h) => R(g, c, v ? 16 - x - w : x, y, w, h);
-    Rm(OUT, 3, 5, 10, 14); Rm(stone[2], 4, 6, 8, 12); Rm(stone[3], 4, 6, 3, 10);
-    Rm(OUT, 7, 2, 8, 8); Rm(stone[2], 8, 3, 6, 6); Rm(stone[3], 8, 3, 4, 2); for (const [x, y] of [[7, 3], [7, 6], [9, 2], [12, 2]]) Rm(stone[1], x, y, 2, 2);   // 鬃
-    Rm(OUT, 12, 5, 1, 1); Rm(OUT, 13, 7, 2, 1);
-    Rm(OUT, 9, 13, 6, 5); Rm(stone[1], 10, 14, 4, 3); Rm('#b8bcc4', 10, 14, 2, 1);   // 繡球
-  });
+  defObj(O.ZX_LION, 16, 26, 2, 1, DDD.ZX_LION);
   // 影壁（三格寬）：灰磚壁身、壁心一塊白底浮雕虎紋、壁頂一道瓦脊
   defObj(O.ZX_SCREEN, 48, 34, 1, 1, CCD.ZX_SCREEN);
   // 大案（寬兩格）：烏木案面、令箭筒、印匣、公文
@@ -66,21 +48,9 @@ function buildZhenxiSprites() {
   defObj(O.ZX_GRANARY, 32, 40, 1, 1, CCD.ZX_GRANARY);
   // 大鍛爐（寬兩格）：磚砌爐身、爐口火光（兩格閃）
   defObj(O.ZX_FORGE, 32, 40, 1, 4, CCD.ZX_FORGE);
-  defObj(O.ZX_BELLOWS, 16, 22, 1, 2, (g, v, f) => {
-    shadow(g, 1, 20, 14);
-    R(g, OUT, 1, 8, 14, 12); R(g, wood[2], 2, 9, 12, 10); R(g, wood[3], 2, 9, 12, 1); R(g, '#6a4a34', 2, 12 + f, 12, 3);
-    R(g, OUT, 6, 2 + f * 2, 3, 8); R(g, wood[1], 7, 3 + f * 2, 1, 6); R(g, OUT, 3, 1 + f * 2, 9, 2); R(g, wood[3], 4, 1 + f * 2, 7, 1);
-  });
-  defObj(O.ZX_QUENCH, 32, 18, 1, 2, (g, v, f) => {
-    shadow(g, 0, 16, 32);
-    R(g, OUT, 0, 3, 32, 14); R(g, stone[1], 1, 4, 30, 12); R(g, stone[2], 1, 4, 30, 1);
-    R(g, '#2a3a44', 3, 6, 26, 8); R(g, '#3a5260', 3, 6, 26, 2); R(g, '#8a8a8a', 6 + f * 3, 9, 5, 1); R(g, '#a89878', 18 - f * 2, 11, 6, 1);
-  });
-  defObj(O.ZX_BLANKS, 16, 26, 2, 1, (g, v) => {
-    shadow(g, 0, 24, 16);
-    R(g, OUT, 0, 18, 16, 3); R(g, wood[2], 1, 19, 14, 1); for (const x of [1, 13]) post(g, x, 19, 6, wood);
-    for (let i = 0; i < 4; i++) { const x = 2 + i * 3; R(g, OUT, x, 2 + (i % 2) * 2, 3, 17); R(g, v ? '#7a7c86' : '#5a5c66', x + 1, 3 + (i % 2) * 2, 1, 15); R(g, '#a0a2aa', x + 1, 3 + (i % 2) * 2, 1, 3); }
-  });
+  defObj(O.ZX_BELLOWS, 16, 22, 1, 2, DDD.ZX_BELLOWS);
+  defObj(O.ZX_QUENCH, 32, 18, 1, 2, DDD.ZX_QUENCH);
+  defObj(O.ZX_BLANKS, 16, 26, 2, 1, DDD.ZX_BLANKS);
   // 香爐：三足銅爐、插香、煙（兩格）
   defObj(O.ZX_CENSER, 16, 26, 1, 4, DDD.ZX_CENSER);
   // 粥鍋：灶上一口大鍋，冒白汽（兩格）
@@ -93,32 +63,12 @@ function buildZhenxiSprites() {
   // 牌樓：直的（東西向的大街上，從上面看是一道窄長的樑；五格高，畫在南邊那根柱子的格子上）
   defObj(O.ZX_ARCHV, 16, 100, 1, 1, CCD.ZX_ARCHV);
   // 鎖著的門（嵌在牆上）：0 義莊（門楣一盞白燈籠、門上貼黃符）；1 不掛牌的門（門板發黑，門縫底下透一線光）
-  defObj(O.ZX_LOCKED, 16, 28, 2, 1, (g, v) => {
-    R(g, '#4f4d5c', 0, 4, 16, 8); R(g, '#65636f', 0, 4, 16, 2);
-    R(g, OUT, 1, 11, 14, 17); R(g, v ? '#2a2018' : wood[1], 2, 12, 12, 16); R(g, v ? '#3a2a20' : wood[2], 2, 12, 5, 16); R(g, OUT, 7, 12, 2, 16);
-    R(g, iron[1], 3, 19, 10, 2); R(g, OUT, 7, 18, 2, 4); R(g, iron[3], 7, 19, 2, 1);   // 門閂與鎖
-    if (v === 0) { R(g, '#e8d870', 10, 13, 3, 5); R(g, '#a8302a', 11, 14, 1, 3); R(g, OUT, 6, 0, 4, 2); R(g, OUT, 5, 2, 6, 8); R(g, '#e8e4dc', 6, 3, 4, 6); R(g, '#2a2a30', 7, 5, 2, 2); }
-    else R(g, 'rgba(255,150,90,.6)', 3, 27, 10, 1);
-  });
+  defObj(O.ZX_LOCKED, 16, 28, 2, 1, DDD.ZX_LOCKED);
   // 稅卡桌：帳簿、算盤、小秤、令旗
-  defObj(O.ZX_TOLL, 16, 26, 1, 2, (g, v, f) => {
-    shadow(g, 0, 24, 16);
-    R(g, OUT, 0, 12, 16, 12); R(g, wood[2], 1, 13, 14, 5); R(g, wood[3], 1, 13, 14, 1); for (const x of [1, 13]) R(g, wood[1], x, 18, 2, 6);
-    R(g, '#e8dcc0', 2, 10, 5, 4); R(g, '#a89a80', 3, 11, 3, 1);
-    R(g, OUT, 8, 11, 6, 3); R(g, '#3a2a1e', 9, 12, 4, 1); for (const x of [9, 11]) R(g, '#c8a040', x, 12, 1, 1);
-    R(g, OUT, 14, 0, 1, 14); R(g, OUT, 10 - f, 0, 4 + f, 5); R(g, '#1c1c24', 11 - f, 1, 3 + f, 3); R(g, '#e8ecf2', 12 - f, 2, 1, 1);
-  });
+  defObj(O.ZX_TOLL, 16, 26, 1, 2, DDD.ZX_TOLL);
   // 懸賞榜：黑框，貼三張帶畫像的榜文，蓋白虎軍的朱印
-  defObj(O.ZX_BOUNTY, 16, 30, 1, 1, (g) => {
-    shadow(g, 1, 28, 14);
-    for (const x of [1, 13]) { R(g, OUT, x, 12, 3, 17); R(g, wood[1], x + 1, 13, 1, 15); }
-    R(g, OUT, 0, 2, 16, 15); R(g, '#1c1c24', 1, 3, 14, 13);
-    for (const x of [2, 7, 11]) { R(g, '#e8dcc0', x, 5, 4, 9); R(g, '#6a5a48', x + 1, 6, 2, 3); R(g, '#8a7a62', x + 1, 10, 2, 1); R(g, '#b5382c', x + 2, 12, 1, 1); }
-  });
-  defObj(O.ZX_PUDDLE, 16, 16, 2, 1, (g, v) => {
-    const w = v ? 10 : 13, x0 = v ? 3 : 1;
-    R(g, 'rgba(40,36,30,.35)', x0, 6, w, 7); R(g, '#3a4a50', x0 + 1, 7, w - 2, 5); R(g, '#5a6e74', x0 + 2, 7, w - 5, 1); R(g, '#8aa0a4', x0 + 3, 9, 2, 1);
-  });
+  defObj(O.ZX_BOUNTY, 16, 30, 1, 1, DDD.ZX_BOUNTY);
+  defObj(O.ZX_PUDDLE, 16, 16, 2, 1, DDD.ZX_PUDDLE);
   // 藥櫃：一整面小抽屜
   defObj(O.ZX_MEDCAB, 16, 30, 1, 1, DDD.ZX_MEDCAB);
   defObj(O.ZX_DRYRACK, 16, 28, 1, 1, DDD.ZX_DRYRACK);

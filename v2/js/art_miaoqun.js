@@ -102,11 +102,7 @@ function buildMiaoqunSprites() {
   // 廟柱：朱漆剝落，底下一塊石礎
   defObj(O.DS_PILLAR, 16, 30, 3, 1, DDD.DS_PILLAR);
   // 破瓦堆：一疊灰瓦，有的碎成片
-  defObj(O.DS_TILES, 16, 12, 3, 1, (g, v) => {
-    shadow(g, 1, 10, 14);
-    for (let i = 0; i < 6; i++) { const x = 1 + (h2(i, v, 2652) * 10 | 0), y = 3 + (h2(i, v, 2653) * 6 | 0); R(g, OUT, x - 1, y - 1, 6, 4); R(g, '#5a6068', x, y, 4, 2); R(g, '#7a8088', x, y, 4, 1); R(g, '#3e444c', x + 3, y + 1, 1, 1); }
-    if (v === 2) { R(g, '#4f8a3e', 3, 8, 1, 2); R(g, '#4f8a3e', 11, 7, 1, 3); }
-  });
+  defObj(O.DS_TILES, 16, 12, 3, 1, DDD.DS_TILES);
   // 神像：坐在石座上的泥塑。0 擦得發亮（金面、紅袍），1 積灰結網、顏色褪了，2 座空了（只剩一圈印子與碎泥）
   defObj(O.DS_IDOL, 16, 30, 3, 1, DDD.DS_IDOL);
   // 供桌（兩格寬）：0 擺著供果、清水、燭；1 積了厚灰，空的
@@ -116,110 +112,52 @@ function buildMiaoqunSprites() {
   // 蒲團
   defObj(O.DS_MAT, 16, 10, 2, 1, DDD.DS_MAT);
   // 鐘：0 吊在木架上的青銅鐘；1 鐘樓倒了，鐘歪在地上長草
-  defObj(O.DS_BELL, 16, 30, 2, 1, (g, v) => {
-    shadow(g, 1, 28, 14);
-    const bell = (x, y) => { R(g, OUT, x, y, 10, 12); R(g, '#4a6a5a', x + 1, y + 1, 8, 10); R(g, '#6a8a72', x + 1, y + 1, 3, 9); R(g, '#3a4e42', x + 7, y + 2, 2, 9); R(g, OUT, x - 1, y + 10, 12, 2); R(g, '#5a7a66', x, y + 10, 10, 1); R(g, '#a8b890', x + 4, y + 4, 2, 2); };
-    if (v) { bell(3, 15); R(g, '#4f8a3e', 1, 26, 2, 2); R(g, '#4f8a3e', 13, 25, 2, 3); R(g, OUT, 0, 13, 16, 2); R(g, WOOD[1], 0, 13, 9, 1); R(g, WOOD[0], 10, 13, 6, 1); return; }
-    R(g, OUT, 0, 0, 2, 29); R(g, OUT, 14, 0, 2, 29); R(g, WOOD[2], 0, 1, 1, 27); R(g, WOOD[2], 14, 1, 1, 27);
-    R(g, OUT, 0, 0, 16, 3); R(g, WOOD[1], 1, 1, 14, 1); R(g, OUT, 7, 3, 2, 3);
-    bell(3, 6);
-  });
+  defObj(O.DS_BELL, 16, 30, 2, 1, DDD.DS_BELL);
   // 廟碑：一塊青石，頂上刻兩個地支
-  defObj(O.DS_STELE, 16, 24, 1, 1, (g) => {
-    shadow(g, 2, 22, 12);
-    R(g, OUT, 3, 2, 10, 21); R(g, STONE[1], 4, 3, 8, 19); R(g, STONE[2], 4, 3, 3, 18); R(g, STONE[0], 11, 4, 1, 18);
-    R(g, OUT, 2, 19, 12, 4); R(g, STONE[0], 3, 20, 10, 2);
-    for (let y = 6; y < 17; y += 3) R(g, '#4a4c46', 6, y, 4, 1);
-    R(g, '#4f8a3e', 4, 18, 2, 1);
-  });
+  defObj(O.DS_STELE, 16, 24, 1, 1, DDD.DS_STELE);
   // 蛛網：牆角斜拉的一張網
-  defObj(O.DS_WEB, 16, 16, 2, 1, (g, v) => {
-    if (v) return;   // 掃過了
-    for (let i = 0; i < 14; i++) { R(g, WEB, i, 0, 1, 1); R(g, WEB, 0, i, 1, 1); R(g, WEB, i >> 1, i >> 1, 1, 1); }
-    for (const r of [4, 8, 12]) for (let a = 0; a <= r; a++) R(g, 'rgba(230,230,224,.5)', a, r - a, 1, 1);
-    R(g, '#2a2a2a', 6, 5, 2, 2);
-  });
+  defObj(O.DS_WEB, 16, 16, 2, 1, DDD.DS_WEB);
   // 竹叢：幾根青竹，節是白的，竿頂一蓬葉
   defObj(O.DS_BAMBOO, 16, 34, 3, 1, DDD.DS_BAMBOO);
   // 香草：細長的一叢，葉帶紫紅的穗；採過只剩短莖
-  defObj(O.GN_DSHERB, 16, 20, 2, 1, (g, v) => {
-    shadow(g, 3, 18, 10);
-    if (v) { for (const x of [5, 8, 11]) { R(g, OUT, x - 1, 14, 3, 5); R(g, '#5a7a3a', x, 15, 1, 4); } return; }
-    for (let i = 0; i < 6; i++) { const x = 3 + i * 2, h = 10 + (i % 3) * 3; R(g, OUT, x - 1, 19 - h, 3, h); R(g, '#4a7a3a', x, 19 - h, 1, h); R(g, '#7aa852', x, 20 - h, 1, h - 4); R(g, OUT, x - 1, 17 - h, 3, 3); R(g, i % 2 ? '#a85a8a' : '#c87aa8', x, 17 - h, 1, 2); }
-  });
+  defObj(O.GN_DSHERB, 16, 20, 2, 1, DDD.GN_DSHERB);
   // 箭竹：細細的一排竹，竿直；砍過只剩幾截斜口
-  defObj(O.GN_DSBAMBOO, 16, 30, 2, 1, (g, v) => {
-    shadow(g, 1, 28, 14);
-    for (const x of [2, 5, 8, 11, 14]) {
-      const h = v ? 4 + (x % 3) : 22 + (x * 7) % 6, y0 = 29 - h;
-      R(g, OUT, x - 1, y0, 3, h); R(g, '#6a9a4a', x, y0, 1, h); for (let y = y0 + 3; y < 28; y += 4) R(g, '#c8d8a0', x, y, 1, 1);
-      if (v) R(g, '#e8d8a0', x, y0, 1, 1); else { R(g, '#3e8a40', x - 2, y0 + 2, 2, 1); R(g, '#3e8a40', x + 1, y0 + 4, 2, 1); }
-    }
-  });
+  defObj(O.GN_DSBAMBOO, 16, 30, 2, 1, DDD.GN_DSBAMBOO);
   // 茶棚（兩格寬）：四根竹柱撐一片竹簾，底下一張桌、一把大茶壺
   defObj(O.DS_TEASHED, 32, 30, 1, 4, CCD.DS_TEASHED);
   // 木塔哨（兩格寬）：四腳木塔，頂上一圈欄杆
   defObj(O.DS_TOWER, 32, 44, 1, 4, CCD.DS_TOWER);
   // 青龍旗
-  defObj(O.DS_FLAG, 16, 34, 2, 2, (g, v, f) => {
-    shadow(g, 3, 32, 8); R(g, OUT, 4, 0, 2, 33); R(g, WOOD[2], 4, 1, 1, 31);
-    const w = f ? 1 : 0; R(g, OUT, 6, 2, 10, 13); R(g, '#2e7a78', 6, 3, 9 - w, 11); R(g, '#3e9a94', 6, 3, 3, 11); R(g, '#1e5a58', 14 - w, 4, 1, 10);
-    R(g, '#e8d890', 9, 6, 3, 1); R(g, '#e8d890', 11, 7, 1, 2); R(g, '#e8d890', 9, 9, 3, 1); R(g, '#e8d890', 8, 10, 1, 2);   // 盤龍
-  });
+  defObj(O.DS_FLAG, 16, 34, 2, 2, DDD.DS_FLAG);
   // 香案（兩格寬）：做香的長桌：一盆香泥、一排竹芯、搓好的香
   defObj(O.DS_INCBENCH, 32, 20, 1, 1, CCD.DS_INCBENCH);
   // 曬香架
   defObj(O.DS_RACK, 16, 28, 1, 1, DDD.DS_RACK);
   // 龕後的牆：0 磚上一片新鑿的白痕，地上一撮新鮮的碎石；1 補過了（灰泥抹平、貼一張封條）
-  defObj(O.DS_CRACK, 16, 28, 2, 1, (g, v) => {
-    R(g, OUT, 0, 0, 16, 28); R(g, '#8a7a6a', 1, 1, 14, 26);
-    for (let y = 1; y < 27; y += 4) for (let x = (y % 8 ? 1 : 4); x < 15; x += 6) { R(g, '#6a5a4a', x, y + 3, 5, 1); R(g, '#6a5a4a', x + 5, y, 1, 4); }
-    R(g, RED[1], 1, 1, 14, 3); R(g, RED[0], 1, 4, 14, 1);
-    if (v) { R(g, '#c8c0b0', 4, 10, 8, 9); R(g, '#e8e0c8', 6, 9, 3, 12); R(g, '#c83a2a', 7, 12, 1, 6); return; }
-    R(g, '#2a221c', 5, 11, 6, 8); R(g, '#e0d8c8', 4, 10, 8, 1); R(g, '#e0d8c8', 4, 10, 1, 9); R(g, '#e0d8c8', 11, 12, 1, 6);
-    for (const [x, y] of [[3, 20], [6, 21], [10, 20], [12, 22]]) R(g, '#d8d0c0', x, y, 1, 1);
-    R(g, '#c8c0b0', 2, 25, 12, 2); R(g, '#e8e0d0', 4, 24, 3, 1);
-  });
+  defObj(O.DS_CRACK, 16, 28, 2, 1, DDD.DS_CRACK);
   // 地窖口：石板蓋著，板縫透出暗紅；1 封死了（壓了石頭、貼了封條）
-  defObj(O.DS_HATCH, 16, 14, 2, 1, (g, v) => {
-    R(g, OUT, 1, 1, 14, 12); R(g, STONE[1], 2, 2, 12, 10); R(g, STONE[2], 2, 2, 12, 1); R(g, STONE[0], 2, 11, 12, 1);
-    if (v) { R(g, OUT, 5, 3, 7, 6); R(g, STONE[2], 6, 4, 5, 4); R(g, '#e8e0c8', 2, 6, 12, 2); R(g, '#c83a2a', 7, 6, 2, 2); return; }
-    R(g, '#5a1a14', 2, 6, 12, 1); R(g, '#8a2a1e', 6, 6, 4, 1); R(g, OUT, 3, 8, 2, 2);
-  });
+  defObj(O.DS_HATCH, 16, 14, 2, 1, DDD.DS_HATCH);
   // 蹄印：枯草裡一行牛蹄，蹄印邊上的草也是黑的
-  defObj(O.DS_HOOF, 16, 16, 2, 1, (g, v) => { for (const [x, y] of v ? [[3, 9], [9, 3]] : [[3, 3], [9, 9]]) { R(g, '#2a241a', x, y, 2, 3); R(g, '#2a241a', x + 3, y, 2, 3); R(g, '#4a3e2a', x - 1, y + 3, 7, 1); } });
+  defObj(O.DS_HOOF, 16, 16, 2, 1, DDD.DS_HOOF);
   // 竹柵：山道口橫著的一道竹柵，綁著一塊木牌
-  defObj(O.DS_BLOCK, 16, 26, 1, 1, (g) => {
-    shadow(g, 0, 24, 16);
-    for (const x of [1, 5, 9, 13]) { R(g, OUT, x - 1, 4, 3, 21); R(g, '#7a9a4a', x, 5, 1, 19); }
-    for (const y of [9, 18]) { R(g, OUT, 0, y, 16, 3); R(g, '#a8b870', 0, y + 1, 16, 1); }
-    R(g, OUT, 3, 11, 10, 6); R(g, '#c8b088', 4, 12, 8, 4); R(g, '#3a2a20', 5, 13, 6, 1); R(g, '#3a2a20', 5, 14, 4, 1);
-  });
+  defObj(O.DS_BLOCK, 16, 26, 1, 1, DDD.DS_BLOCK);
   // 稅卡（兩格寬）：兩根木樁架一根紅白橫木，抬起著、靠在一邊
   defObj(O.DS_TOLL, 32, 24, 1, 1, CCD.DS_TOLL);
   // 兵棚：白虎軍的小棚，白布帘
-  defObj(O.DS_BOOTH, 16, 26, 1, 1, (g) => {
-    shadow(g, 0, 24, 16);
-    R(g, OUT, 0, 4, 16, 21); R(g, '#8a7a5a', 1, 5, 14, 19); R(g, '#e0dcd0', 3, 9, 10, 15); R(g, '#c8c4b8', 8, 9, 1, 15);
-    R(g, OUT, 0, 2, 16, 4); R(g, '#a89a72', 1, 3, 14, 2); R(g, '#d8d4c8', 4, 5, 8, 3); R(g, '#3a3a3a', 7, 6, 2, 1);
-  });
+  defObj(O.DS_BOOTH, 16, 26, 1, 1, DDD.DS_BOOTH);
   // 新栽的樹：細柏，根上一圈新土
-  defObj(O.DS_SAPLING, 16, 22, 2, 1, (g, v) => {
-    R(g, '#5a4632', 3, 19, 10, 2); R(g, '#6a5440', 4, 19, 8, 1);
-    R(g, OUT, 7, 10, 2, 10); R(g, WOOD[2], 7, 11, 1, 8);
-    blob(g, 8, 8 - v, 4.5, 7 + v, 2659 + v, SEASON === 3 ? ['#2e4a38', '#4a6a54', '#e8eef0', '#ffffff'] : ['#1e4a2e', '#2a6a3a', '#3a8a48', '#5aa85a']);
-  });
+  defObj(O.DS_SAPLING, 16, 22, 2, 1, DDD.DS_SAPLING);
   // 竹器攤（兩格寬）：竹架上掛竹簍、竹箭一捆捆
   defObj(O.DS_STALL, 32, 26, 1, 1, CCD.DS_STALL);
   // 梯子（地窖往上）
-  defObj(O.DS_LADDER, 16, 16, 1, 1, (g) => { R(g, '#1a1410', 1, 1, 14, 14); for (const x of [3, 11]) R(g, WOOD[2], x, 0, 2, 16); for (let y = 2; y < 16; y += 4) R(g, WOOD[3], 3, y, 10, 1); });
+  defObj(O.DS_LADDER, 16, 16, 1, 1, DDD.DS_LADDER);
   // 血碗：拜裂教的祭台：一只黑陶碗，碗裡是乾掉的血，碗邊一圈蠟燭頭
   defObj(O.DS_BOWL, 16, 16, 1, 1, (g) => {
     R(g, OUT, 2, 6, 12, 8); R(g, '#2a2420', 3, 7, 10, 6); R(g, '#5a1414', 4, 7, 8, 2); R(g, '#8a1e1e', 5, 7, 4, 1);
     for (const [x, y] of [[0, 10], [14, 10], [7, 14], [7, 3]]) { R(g, '#e8e0c8', x, y, 2, 2); R(g, '#ff9a3a', x, y - 1, 1, 1); }
   });
   // 枯了的草（地上那一條另外畫在地表上，這個是走過去看得到的說明格）
-  defObj(O.DS_WITHER, 16, 12, 1, 1, (g) => { for (let i = 0; i < 6; i++) { const x = 2 + i * 2; R(g, '#5a5038', x, 4 + (i % 3), 1, 7); R(g, '#7a6e4e', x + 1, 6, 1, 5); } });
+  defObj(O.DS_WITHER, 16, 12, 1, 1, DDD.DS_WITHER);
 }
 { const BR0 = buildRoadSprites; buildRoadSprites = function () { BR0(); buildMiaoqunSprites(); }; }
 

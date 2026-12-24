@@ -113,17 +113,11 @@ function buildSanweiSprites() {
   // 矮松：貼岩的松，被風吹得一邊倒，針上一層霜
   defObj(O.SW3_PINE, 20, 22, 3, 1, DDD.SW3_PINE);
   // 黑羽石堆：一堆扁石，縫裡插著黑羽
-  defObj(O.SW3_CAIRN, 16, 22, 2, 2, (g, v, f) => {
-    shadow(g, 2, 19, 12); blob(g, 8, 16, 6, 3.5, 4340, rock); blob(g, 8, 11, 4.5, 3, 4341, rock); blob(g, 8, 7.5, 3, 2, 4342, rock);
-    for (const [x, y, h] of (v ? [[5, 1, 7], [10, 3, 6], [8, 0, 5]] : [[6, 0, 8], [11, 2, 7]])) { const sw = f && h > 6 ? 1 : 0; R(g, OUT, x + sw - 1, y, 3, h); R(g, crowC[1], x + sw, y + 1, 1, h - 2); R(g, crowC[2], x + sw, y + 1, 1, 1); }
-  });
+  defObj(O.SW3_CAIRN, 16, 22, 2, 2, DDD.SW3_CAIRN);
   // 崖壁：一層一層的青灰岩，結冰
   defObj(O.SW3_CLIFF, 16, 26, 3, 1, DDD.SW3_CLIFF);
   // 橋樁：粗木樁，繩子纏三圈，一頭往橋那邊拉
-  defObj(O.SW3_ROPE, 16, 24, 1, 1, (g) => {
-    shadow(g, 3, 21, 10); R(g, OUT, 5, 2, 6, 20); R(g, wood[2], 6, 3, 4, 18); R(g, wood[3], 6, 3, 1, 18); R(g, '#f0f2f6', 5, 1, 6, 2);
-    for (const y of [6, 9, 12]) { R(g, OUT, 4, y, 8, 2); R(g, '#c8b890', 5, y, 6, 1); }
-  });
+  defObj(O.SW3_ROPE, 16, 24, 1, 1, DDD.SW3_ROPE);
   // 三青鳥巢：中峰山腰上一團巨大的巢，枯枝、青羽、一顆青白的蛋
   defObj(O.SW3_NEST, 48, 30, 1, 1, (g) => {
     R(g, 'rgba(30,30,50,.3)', 3, 25, 42, 4);
@@ -135,10 +129,7 @@ function buildSanweiSprites() {
   });
   OBJSPR[O.SW3_NEST].ox = -16;
   // 青羽：地上一根青得發亮的長羽
-  defObj(O.SW3_BFEATHER, 16, 12, 2, 2, (g, v, f) => {
-    const l = v ? 10 : 12; for (let i = 0; i < l; i++) { const x = 2 + i, y = 8 - Math.round(i * .45) + (v ? 1 : 0); R(g, OUT, x, y - 1, 1, 3); R(g, i > l - 3 ? '#a8f0f8' : '#3ab0c8', x, y, 1, 1); if (i % 2) R(g, '#2a8aa8', x, y + 1, 1, 1); }
-    if (f) R(g, '#ffffff', 6 + v, 6, 1, 1);
-  });
+  defObj(O.SW3_BFEATHER, 16, 12, 2, 2, DDD.SW3_BFEATHER);
   // 供台：巢下一塊平石，上面一只陶碗
   defObj(O.SW3_ALTAR, 16, 16, 2, 1, DDD.SW3_ALTAR);
   // 三危鴉樁：一棵枯樹，枝杈上一間小木屋（觀察用），繩梯垂下來；鴉停在枝上
@@ -154,12 +145,7 @@ function buildSanweiSprites() {
   });
   OBJSPR[O.SW3_POST].ox = -12;
   // 岩縫：沒開的時候就是一塊崖壁（細看有一道縫）；開了是一道黑口子，裡面透出一點光
-  defObj(O.SW3_CRACK, 16, 26, 2, 1, (g, v) => {
-    blob(g, 8, 16, 8.5, 10, 4344, ['#4a4e58', '#666a76', '#868a96', '#a8acb6']); R(g, '#eef2f6', 3, 6, 6, 1);
-    if (!v) { for (let y = 9; y < 24; y++) R(g, '#3a3e48', 7 + ((y >> 2) % 2), y, 1, 1); return; }
-    for (let y = 7; y < 26; y++) { const w = 2 + Math.round(Math.sin((y - 7) / 19 * Math.PI) * 2.5); R(g, OUT, 8 - w - 1, y, w * 2 + 2, 1); R(g, '#100c14', 8 - w, y, w * 2, 1); }
-    R(g, 'rgba(200,180,120,.35)', 7, 18, 2, 6);
-  });
+  defObj(O.SW3_CRACK, 16, 26, 2, 1, DDD.SW3_CRACK);
   // 鴉架：兩根柱一排橫桿，蹲著三隻鴉（兩格：換頭）
   defObj(O.SW3_ROOST, 16, 24, 2, 2, DDD.SW3_ROOST);
   // 卷宗架：一格一格的木架，插滿竹筒，筒口封著黑蠟
@@ -167,18 +153,11 @@ function buildSanweiSprites() {
   // 觀霧儀：石座上三道銅環套著一根窺管，旁邊一面銅鏡
   defObj(O.SW3_SCOPE, 16, 26, 1, 1, DDD.SW3_SCOPE);
   // 望霧石：崖邊一塊平頂的大石，頂上刻著一圈方位，鑿了一道細槽對著霧
-  defObj(O.SW3_LOOKOUT, 16, 18, 1, 1, (g) => {
-    shadow(g, 1, 15, 14); blob(g, 8, 11, 7.5, 5.5, 4357, rock); R(g, OUT, 3, 6, 10, 5); R(g, '#d0d4dc', 4, 7, 8, 3);
-    for (let a = 0; a < 8; a++) { const t = a / 8 * Math.PI * 2; R(g, '#5a5e6a', Math.round(8 + Math.cos(t) * 3.4), Math.round(8.5 + Math.sin(t) * 1.4), 1, 1); } R(g, '#b84a3a', 8, 8, 4, 1);
-  });
+  defObj(O.SW3_LOOKOUT, 16, 18, 1, 1, DDD.SW3_LOOKOUT);
   // 風鈴竿：竿頂一串骨片風鈴、一條黑布；布往哪飄由特效畫
-  defObj(O.SW3_CHIME, 16, 32, 1, 1, (g) => { shadow(g, 5, 30, 6); R(g, OUT, 6, 2, 3, 29); R(g, '#7a6a56', 7, 3, 1, 27); R(g, OUT, 4, 2, 7, 2); R(g, '#d8d4c8', 5, 4, 1, 3); R(g, '#d8d4c8', 9, 4, 1, 4); });
+  defObj(O.SW3_CHIME, 16, 32, 1, 1, DDD.SW3_CHIME);
   // 祖師龕：石壁上鑿的龕，坐著一個戴兜帽的石像，肩上一隻石鴉，獨眼
-  defObj(O.SW3_FOUNDER, 16, 30, 1, 1, (g) => {
-    R(g, 'rgba(30,30,50,.3)', 1, 27, 14, 3); R(g, OUT, 0, 0, 16, 28); R(g, '#4a4852', 1, 1, 14, 26); R(g, '#24222a', 3, 3, 10, 22);
-    R(g, OUT, 4, 12, 8, 12); R(g, '#7a7884', 5, 13, 6, 10); R(g, OUT, 5, 6, 6, 7); R(g, '#8a8894', 6, 7, 4, 5); R(g, '#6a6874', 5, 6, 6, 2); R(g, '#24222a', 6, 9, 1, 1); R(g, '#3a3842', 8, 9, 2, 1);
-    R(g, OUT, 10, 10, 4, 3); R(g, '#5a5864', 11, 10, 2, 2); R(g, '#a89a6a', 14, 11, 1, 1); R(g, '#3a2a20', 4, 25, 8, 2); R(g, '#e8c870', 7, 24, 2, 1);
-  });
+  defObj(O.SW3_FOUNDER, 16, 30, 1, 1, DDD.SW3_FOUNDER);
   // 停鴉的枯樹：兩三根枯枝，枝上蹲著鴉
   defObj(O.SW3_CROWTREE, 20, 32, 2, 2, (g, v, f) => {
     shadow(g, 4, 29, 12); R(g, OUT, 8, 10, 4, 20); R(g, '#3a3434', 9, 10, 2, 19);
@@ -186,10 +165,10 @@ function buildSanweiSprites() {
     crow(g, 2, 9, f); crow(g, 14, 5 + v, 1 - f); if (v) crow(g, 14, 14, f);
   });
   // 鴉塚：無字的石頭
-  defObj(O.SW3_TOMB, 16, 16, 1, 1, (g) => { shadow(g, 3, 13, 10); R(g, OUT, 4, 3, 8, 11); R(g, '#6a6874', 5, 4, 6, 9); R(g, '#8a8894', 5, 4, 2, 9); R(g, OUT, 8, 11, 3, 2); R(g, '#24202c', 8, 11, 3, 1); });
+  defObj(O.SW3_TOMB, 16, 16, 1, 1, DDD.SW3_TOMB);
   // 採集點：雪茶（雪線上的矮叢，葉子厚、帶白絨）、崖蜜（岩縫底下掛著黑褐的蜂巢）
-  defObj(O.GN_SW3_TEA, 16, 14, 2, 1, (g, v) => { shadow(g, 2, 11, 12); blob(g, 8, 8, 6.5, 4.5, 4360 + v, ['#1e3a2a', '#2e5a3a', '#467a4e', '#6a9a66']); if (v % 2) return; for (const [x, y] of [[4, 6], [8, 4], [11, 7], [6, 9]]) { R(g, '#e8f0e8', x, y, 2, 1); R(g, '#a8d0a0', x, y + 1, 1, 1); } });
-  defObj(O.GN_SW3_HONEY, 16, 20, 2, 1, (g, v) => { shadow(g, 1, 17, 14); blob(g, 8, 10, 7.5, 8, 4362, rock); if (v % 2) return; R(g, OUT, 4, 12, 8, 7); R(g, '#6a3e14', 5, 13, 6, 5); for (let i = 0; i < 3; i++) R(g, '#a8641e', 5 + i * 2, 14 + (i % 2), 1, 2); R(g, '#e8a838', 7, 17, 1, 2); });
+  defObj(O.GN_SW3_TEA, 16, 14, 2, 1, DDD.GN_SW3_TEA);
+  defObj(O.GN_SW3_HONEY, 16, 20, 2, 1, DDD.GN_SW3_HONEY);
 }
 { const BR0 = buildRoadSprites; buildRoadSprites = function () { BR0(); buildSanweiSprites(); }; }
 

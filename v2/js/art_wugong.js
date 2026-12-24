@@ -75,16 +75,9 @@ function buildWg3Sprites() {
   // 細柱：細長的紅柱，柱腳一圈白石
   defObj(O.WG3_PILLAR, 16, 40, 1, 1, CCD.WG3_PILLAR);
   // 紗簾：兩格飄；0、1 兩種褶
-  defObj(O.WG3_GAUZE, 16, 34, 2, 2, (g, v, f) => {
-    R(g, '#4a2a30', 0, 0, 16, 2);
-    for (let i = 0; i < 5; i++) { const x = 1 + i * 3 + (v ? 1 : 0), sw = Math.round(Math.sin(i + f * 1.5) * 1.5); R(g, 'rgba(240,228,232,.55)', x, 2, 2, 28 + (i % 2) * 2); R(g, 'rgba(240,228,232,.35)', x + sw, 18, 2, 14); }
-    R(g, 'rgba(200,80,100,.25)', 2, 22 + f, 12, 6);
-  });
+  defObj(O.WG3_GAUZE, 16, 34, 2, 2, DDD.WG3_GAUZE);
   // 紗門：一道白紗屏風門，兩扇；0 左、1 右
-  defObj(O.WG3_INNER, 16, 32, 2, 1, (g, v) => {
-    R(g, OUT, 0, 0, 16, 32); R(g, RD, 1, 1, 14, 30); R(g, WS, 2, 3, 12, 26); for (let y = 6; y < 28; y += 5) R(g, WS2, 2, y, 12, 1); R(g, RD2, v ? 2 : 13, 3, 1, 26);
-    R(g, 'rgba(160,40,60,.35)', 4, 12, 8, 10);
-  });
+  defObj(O.WG3_INNER, 16, 32, 2, 1, DDD.WG3_INNER);
   // 宗主座：寬兩格；紅漆座，四面垂著紗，紗後一個坐著的影子（只畫影）
   defObj(O.WG3_SEAT, 32, 40, 1, 4, CCD.WG3_SEAT);
   OBJSPR[O.WG3_SEAT].ox = 0;

@@ -25,10 +25,7 @@ function buildWjSprites() {
   const sh = (g, x, y, w) => { R(g, 'rgba(20,16,30,.2)', x + 1, y - 1, w - 2, 1); R(g, 'rgba(20,16,30,.24)', x, y, w, 2); };
   const paw = (g, x, y, c) => { R(g, c, x + 1, y + 2, 3, 3); R(g, c, x, y, 1, 2); R(g, c, x + 2, y - 1, 1, 2); R(g, c, x + 4, y, 1, 2); };
   // 大爪痕：兩個深陷的爪印
-  defObj(O.WJ_PAW, 16, 16, 2, 1, (g, v) => {
-    const c = SEASON === 3 ? '#8a93a0' : '#3a2c22';
-    paw(g, 2 + v * 2, 9, c); paw(g, 9 - v, 4 + v * 3, c);
-  });
+  defObj(O.WJ_PAW, 16, 16, 2, 1, DDD.WJ_PAW);
   // 被咬死的狼：灰毛側躺，喉嚨一灘血
   defObj(O.WJ_CARCASS, 16, 12, 1, 1, (g) => {
     sh(g, 1, 9, 14); R(g, '#6a1c1c', 1, 8, 6, 3); R(g, '#8a2a24', 2, 8, 3, 2);
@@ -44,15 +41,7 @@ function buildWjSprites() {
     R(g, '#a02a24', 4, 7, 8, 1); R(g, OUT, 12, 1, 3, 4); R(g, '#9a6a44', 13, 2, 1, 2); R(g, '#d8cfb8', 14, 0, 1, 2);
   });
   // 霧心芝：一株發光的白綠靈芝，菌蓋一層層，邊緣透光；兩格亮暗交替
-  defObj(O.WJ_ZHI, 16, 20, 1, 2, (g, v, f) => {
-    sh(g, 2, 17, 12);
-    R(g, f ? 'rgba(200,255,230,.22)' : 'rgba(200,255,230,.12)', 0, 2, 16, 15);
-    R(g, OUT, 7, 9, 3, 9); R(g, '#d8d0b0', 8, 10, 1, 7);
-    for (const [y, w, c, l] of [[4, 12, '#7ad0b0', '#c8ffe8'], [8, 9, '#5ab894', '#a8f0d0'], [12, 6, '#4aa080', '#90e0c0']]) {
-      const x = 8 - (w >> 1); R(g, OUT, x - 1, y - 1, w + 2, 4); R(g, c, x, y, w, 2); R(g, l, x, y, w - 2, 1); R(g, f ? '#ffffff' : l, x + 1, y + 1, 1, 1);
-    }
-    if (f) { R(g, '#ffffff', 2, 3, 1, 1); R(g, '#e8fff4', 13, 7, 1, 1); R(g, '#e8fff4', 4, 13, 1, 1); }
-  });
+  defObj(O.WJ_ZHI, 16, 20, 1, 2, DDD.WJ_ZHI);
   // 露出的骨層：泥裡拱出幾根巨骨、一塊脊椎
   defObj(O.WJ_BONEBED, 16, 18, 1, 1, (g) => {
     sh(g, 0, 15, 16); R(g, '#3a2c20', 0, 13, 16, 3);
@@ -62,61 +51,23 @@ function buildWjSprites() {
   // 商隊的大車：篷布、兩個輪子、車轅（寬兩格，右半 O.WIDE）
   defObj(O.WJ_WAGON, 32, 28, 2, 4, CCD.WJ_WAGON);
   // 騾子：側身，馱著鞍
-  defObj(O.WJ_MULE, 16, 16, 1, 2, (g, v, f) => {
-    sh(g, 2, 14, 12);
-    const a = '#6a5a4a', A = '#4e4236';
-    R(g, OUT, 2, 6, 11, 6); R(g, a, 3, 7, 9, 4); R(g, '#8a7a66', 3, 7, 9, 1);
-    R(g, OUT, 11, 2 + f, 5, 6); R(g, a, 12, 3 + f, 3, 4); R(g, OUT, 12, 0 + f, 1, 3); R(g, OUT, 14, 0 + f, 1, 3); R(g, '#d8c8b0', 14, 6 + f, 1, 1);
-    for (const x of [3, 5, 9, 11]) { R(g, OUT, x, 11, 2, 4); R(g, A, x, 11, 1, 3); }
-    R(g, '#8a3a2a', 5, 6, 4, 3); R(g, '#b85a3a', 5, 6, 4, 1);   // 鞍
-    R(g, OUT, 1, 7, 1, 4);
-  });
+  defObj(O.WJ_MULE, 16, 16, 1, 2, DDD.WJ_MULE);
   // 新車轍：路上兩道深溝
-  defObj(O.WJ_RUT, 16, 16, 2, 1, (g, v) => {
-    const c = 'rgba(60,40,24,.55)', l = 'rgba(200,170,120,.35)';
-    for (const y of [4 + v, 11 + v]) { R(g, c, 0, y, 16, 2); R(g, l, 0, y + 2, 16, 1); }
-  });
+  defObj(O.WJ_RUT, 16, 16, 2, 1, DDD.WJ_RUT);
   // 小木牌：一根樁上釘一塊板；0 空、1 貼著單、2 貼著沒看過的新單（紅籤）
-  defObj(O.WJ_WQB, 16, 22, 3, 1, (g, v) => {
-    sh(g, 4, 19, 8); R(g, OUT, 7, 8, 3, 13); R(g, '#6b4424', 8, 9, 1, 11);
-    R(g, OUT, 2, 2, 13, 9); R(g, '#a87446', 3, 3, 11, 7); R(g, '#c9a070', 3, 3, 11, 1); R(g, '#7a5232', 3, 9, 11, 1);
-    if (v) { R(g, '#efe6cf', 4, 4, 4, 5); R(g, '#efe6cf', 9, 4, 4, 4); for (const y of [5, 7]) { R(g, '#5a5040', 5, y, 2, 1); R(g, '#5a5040', 10, y, 2, 1); } }
-    if (v === 2) { R(g, OUT, 11, 0, 4, 5); R(g, '#d8433b', 12, 1, 2, 3); }
-  });
+  defObj(O.WJ_WQB, 16, 22, 3, 1, DDD.WJ_WQB);
   // 可疑的痕跡：壓倒的草、翻過的土、一角布
-  defObj(O.WJ_FIND, 16, 14, 1, 1, (g) => {
-    sh(g, 1, 11, 14); R(g, '#4a3a2c', 2, 8, 12, 4); R(g, '#6a5440', 3, 8, 9, 1);
-    for (const x of [1, 4, 12, 14]) R(g, '#5a7a3a', x, 5, 1, 4);
-    R(g, OUT, 7, 5, 5, 4); R(g, '#b8a47a', 8, 6, 3, 2); R(g, '#f2c94d', 10, 2, 1, 2);
-  });
+  defObj(O.WJ_FIND, 16, 14, 1, 1, DDD.WJ_FIND);
   // 暗記：石頭上刻著三道斜痕，石縫裡塞著東西；1 挖過
-  defObj(O.GN_MARK, 16, 14, 2, 1, (g, v) => {
-    sh(g, 1, 11, 14); R(g, OUT, 2, 3, 12, 9); R(g, '#7a7a82', 3, 4, 10, 7); R(g, '#9a9aa2', 3, 4, 8, 1); R(g, '#5a5a62', 3, 10, 10, 1);
-    for (let i = 0; i < 3; i++) { R(g, '#3a3a40', 5 + i * 2, 5, 1, 1); R(g, '#3a3a40', 6 + i * 2, 6, 1, 1); R(g, '#3a3a40', 7 + i * 2, 7, 1, 1); }
-    if (!v) { R(g, OUT, 10, 8, 5, 5); R(g, '#4a6a9a', 11, 9, 3, 3); R(g, '#7898c8', 11, 9, 2, 1); } else R(g, 'rgba(84,60,36,.6)', 9, 11, 6, 2);
-  });
+  defObj(O.GN_MARK, 16, 14, 2, 1, DDD.GN_MARK);
   // 暗徑：灌木下一道被踩出的窄路，巨大的蹄印；1 追過
-  defObj(O.GN_TRAIL, 16, 16, 2, 1, (g, v) => {
-    R(g, 'rgba(70,50,34,.55)', 5, 0, 6, 16);
-    const c = v ? '#6a5a4a' : '#2e221a';
-    for (const [x, y] of [[5, 2], [8, 7], [5, 12]]) { R(g, c, x, y, 2, 3); R(g, c, x + 3, y, 2, 3); }
-    R(g, OUT, 11, 4, 4, 3); R(g, '#4e3a33', 12, 5, 2, 1);   // 刮在枝上的鬃毛
-  });
+  defObj(O.GN_TRAIL, 16, 16, 2, 1, DDD.GN_TRAIL);
   // 藥簍：翻倒的竹簍，草藥撒出來
-  defObj(O.WJ_BASKET, 16, 14, 1, 1, (g) => {
-    sh(g, 1, 11, 14); R(g, OUT, 2, 4, 9, 8); R(g, '#b89a5a', 3, 5, 7, 6); for (let y = 5; y < 11; y += 2) R(g, '#8a7040', 3, y, 7, 1);
-    for (const [x, y] of [[11, 9], [13, 7], [12, 11], [14, 10]]) { R(g, '#3f8a4a', x, y, 2, 1); R(g, '#7fc97a', x, y - 1, 1, 1); }
-  });
+  defObj(O.WJ_BASKET, 16, 14, 1, 1, DDD.WJ_BASKET);
   // 橫木：一根粗木頭，綁著蒺藜
-  defObj(O.WJ_LOG, 16, 12, 1, 1, (g) => {
-    sh(g, 0, 9, 16); R(g, OUT, 0, 3, 16, 6); R(g, '#6b4424', 0, 4, 16, 4); R(g, '#8a5c34', 0, 4, 16, 1); R(g, '#c9a070', 0, 4, 2, 4);
-    for (const x of [4, 9, 13]) { R(g, '#3a3430', x, 2, 1, 2); R(g, '#3a3430', x - 1, 3, 3, 1); R(g, '#3a3430', x, 8, 1, 2); }
-  });
+  defObj(O.WJ_LOG, 16, 12, 1, 1, DDD.WJ_LOG);
   // 探路的竹竿：細竹竿頂上一塊布條
-  defObj(O.WJ_SCOUT, 16, 26, 1, 2, (g, v, f) => {
-    sh(g, 5, 23, 6); R(g, OUT, 7, 2, 3, 22); R(g, '#a8a050', 8, 3, 1, 20);
-    R(g, OUT, 9, 2, 6 + f, 5); R(g, '#c8503a', 10, 3, 4 + f, 3); R(g, '#e07a5a', 10, 3, 3, 1);
-  });
+  defObj(O.WJ_SCOUT, 16, 26, 1, 2, DDD.WJ_SCOUT);
   if (SEASON === 3) for (const id of [O.WJ_WAGON, O.WJ_WQB, O.GN_MARK]) for (const fs of OBJSPR[id].v) for (const c of fs) snowCap(c, id);
 }
 

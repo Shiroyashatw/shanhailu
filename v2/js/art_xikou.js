@@ -42,11 +42,7 @@ function buildXikouSprites() {
   });
   OBJSPR[O.XK_COOP].ox = 0;
   // 拆下的車輪：輪子平放、一截斷掉的車軸
-  defObj(O.XK_AXLE, 16, 14, 1, 1, (g) => {
-    shadow(g, 1, 12, 14);
-    for (let y = 0; y < 12; y++) for (let x = 0; x < 14; x++) { const dx = (x + .5 - 7) / 6.5, dy = (y + .5 - 6) / 5, r = dx * dx + dy * dy; if (r > 1) continue; g.fillStyle = r > .6 ? (dy < 0 ? wood[3] : wood[1]) : r < .08 ? OUT : (Math.abs(dx) < .12 || Math.abs(dy) < .14) ? wood[2] : 'rgba(0,0,0,0)'; g.fillRect(x + 1, y, 1, 1); }
-    R(g, OUT, 6, 9, 10, 3); R(g, wood[2], 7, 10, 8, 1); R(g, '#d8c8a0', 15, 9, 1, 3);   // 斷口
-  });
+  defObj(O.XK_AXLE, 16, 14, 1, 1, DDD.XK_AXLE);
 }
 { const BR0 = buildRoadSprites; buildRoadSprites = function () { BR0(); buildXikouSprites(); }; }
 

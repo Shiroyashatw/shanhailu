@@ -67,26 +67,19 @@ GY2_LAYOUT.崖上林地.push([O.NSA_GN_SUN, 2], [O.NSA_GN_BAIGAO, 1]);
 function buildNsaFoodSprites() {
   const sh = (g, x, y, w) => { R(g, 'rgba(20,16,30,.2)', x + 1, y, w - 2, 1); R(g, 'rgba(20,16,30,.26)', x, y + 1, w, 1); };
   // 白蒿：一叢細長的草，根部露出白
-  defObj(O.NSA_GN_BAIGAO, 16, 14, 2, 1, (g, v) => { sh(g, 3, 12, 10); for (const [x, h] of [[4, 7], [6, 10], [8, 8], [10, 11], [12, 6]]) { R(g, OUT, x - 1, 12 - h, 3, h); R(g, v ? '#7a8a4a' : '#8ab048', x, 13 - h, 1, h - 1); } if (!v) { R(g, OUT, 5, 10, 7, 3); R(g, '#f0ecd8', 6, 11, 5, 1); } });
+  defObj(O.NSA_GN_BAIGAO, 16, 14, 2, 1, DDD.NSA_GN_BAIGAO);
   // 紅葉根：灰地上一叢紅葉矮灌，根從土裡拱出來
-  defObj(O.NSA_GN_ROOT, 16, 14, 2, 1, (g, v) => { sh(g, 2, 12, 12); blob(g, 8, 6, 6, 4.5, 6621, ['#5a1a14', '#7a2a1a', '#a8401e', '#c8602a'], 1); if (v) return; for (const x of [4, 9]) { R(g, OUT, x, 9, 4, 4); R(g, '#a85a3a', x + 1, 10, 2, 2); R(g, '#d88a5a', x + 1, 10, 1, 1); } });
+  defObj(O.NSA_GN_ROOT, 16, 14, 2, 1, DDD.NSA_GN_ROOT);
   // 火椒：矮枝上掛著幾顆小紅椒
-  defObj(O.NSA_GN_JIAO, 16, 14, 2, 1, (g, v) => { sh(g, 3, 12, 10); R(g, '#3a5a2a', 7, 4, 2, 9); R(g, '#3a5a2a', 4, 6, 8, 1); if (v) return; for (const [x, y] of [[3, 7], [6, 9], [10, 7], [12, 9]]) { R(g, OUT, x, y, 3, 4); R(g, '#e83a1a', x + 1, y, 1, 3); R(g, '#ff8a5a', x + 1, y, 1, 1); } });
+  defObj(O.NSA_GN_JIAO, 16, 14, 2, 1, DDD.NSA_GN_JIAO);
   // 熱泉眼：一圈黃白的硫垢，中間冒泡的水，蝦是紅點
-  defObj(O.NSA_GN_XIA, 16, 14, 2, 2, (g, v, f) => { R(g, OUT, 2, 5, 12, 8); R(g, '#d8c070', 3, 6, 10, 6); R(g, '#4a9aa8', 4, 7, 8, 4); R(g, '#8ad0d8', 5 + f, 7, 2, 1); R(g, 'rgba(240,240,240,.5)', 6 - f, 2, 2, 3); if (v) return; for (const [x, y] of [[5, 9], [9, 8], [10, 10]]) R(g, '#ff6a3a', x, y, 2, 1); });
+  defObj(O.NSA_GN_XIA, 16, 14, 2, 2, DDD.NSA_GN_XIA);
   // 日照筍：土裡冒出兩根金殼的筍
-  defObj(O.NSA_GN_SUN, 16, 14, 2, 1, (g, v) => { sh(g, 3, 12, 10); for (const [x, h] of v ? [[6, 3]] : [[5, 8], [10, 6]]) { R(g, OUT, x - 1, 13 - h, 4, h); R(g, '#d8a030', x, 14 - h, 2, h - 2); R(g, '#f0d070', x, 14 - h, 1, h - 2); R(g, '#8a5a20', x, 12 - h + h / 2 | 0, 2, 1); } });
+  defObj(O.NSA_GN_SUN, 16, 14, 2, 1, DDD.NSA_GN_SUN);
   // 羊圈：竹欄裡的羊（變體＝幾頭：0–2）
-  defObj(O.NSA_PEN, 16, 16, 3, 1, (g, v) => {
-    R(g, '#8a7a4a', 0, 13, 16, 2); R(g, '#8a7a4a', 0, 6, 16, 1); for (const x of [0, 5, 10, 15]) R(g, '#6a5a32', x, 5, 1, 10);
-    for (let i = 0; i < v; i++) { const x = 2 + i * 7; R(g, OUT, x, 7, 6, 5); R(g, '#efeae0', x + 1, 8, 4, 3); R(g, OUT, x + 4, 6, 3, 3); R(g, '#3a3436', x + 5, 7, 1, 1); R(g, OUT, x + 1, 12, 1, 2); R(g, OUT, x + 4, 12, 1, 2); }
-  });
+  defObj(O.NSA_PEN, 16, 16, 3, 1, DDD.NSA_PEN);
   // 根床：一畦紅葉根（0 綠的、1 埋在灰裡）
-  defObj(O.NSA_ROOTBED, 16, 16, 2, 1, (g, v) => {
-    R(g, '#4a2a1e', 1, 4, 14, 10); R(g, '#5e3626', 1, 4, 14, 1);
-    if (v) { blob(g, 8, 8, 7, 5, 6626, ['#6a6460', '#8a847e', '#a8a29a', '#c0bab0']); R(g, '#7a2a1a', 4, 6, 1, 2); return; }
-    for (const [x, y] of [[3, 6], [7, 9], [11, 6], [4, 11], [11, 11]]) { R(g, '#2e5a26', x, y, 2, 2); R(g, '#c8502a', x + 1, y - 1, 1, 1); }
-  });
+  defObj(O.NSA_ROOTBED, 16, 16, 2, 1, DDD.NSA_ROOTBED);
 }
 { const BR0 = buildRoadSprites; buildRoadSprites = function () { BR0(); buildNsaFoodSprites(); }; }
 

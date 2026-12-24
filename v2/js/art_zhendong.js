@@ -112,12 +112,7 @@ function buildZhendongSprites() {
   const emb = (g, x, y, s) => { for (let r = 0; r < 16; r += s) for (let c = 0; c < 16; c += s) { const ch = ZD_EMB[r][c]; if (ch !== '.') R(g, ZD_EMB_PAL[ch], x + c / s, y + r / s, 1, 1); } };
   const leaf = [['#3a6a2a', '#5a9a3a', '#7ab84a', '#a8d870'], ['#1e4a2a', '#2e6a36', '#3e8240', '#5a9a4a'], ['#6a6a20', '#9a9a2a', '#c8b83a', '#e0c848'], ['#5a4a3a', '#6a5a44', '#7a6a50', '#8a7a5a']][SEASON];
   // 經文碑：青石碑身，一格一格的淺色刻字，碑頭圓角、碑座
-  defObj(O.ZD_STELE, 16, 30, 1, 1, (g) => {
-    sh(g, 1, 27, 14); R(g, OUT, 1, 22, 14, 7); R(g, '#6a7874', 2, 23, 12, 5); R(g, '#8a9894', 2, 23, 12, 1);
-    R(g, OUT, 2, 2, 12, 21); R(g, '#5e6e6a', 3, 3, 10, 19); R(g, '#7a8a86', 3, 3, 10, 1); R(g, OUT, 3, 1, 10, 2); R(g, '#7a8a86', 4, 1, 8, 1);
-    for (let y = 5; y < 21; y += 2) for (let x = 4; x < 12; x += 2) if (h2(x, y, 3921) < .85) R(g, '#c8d4d0', x, y, 1, 1);
-    R(g, '#3e4c48', 12, 4, 1, 18);
-  });
+  defObj(O.ZD_STELE, 16, 30, 1, 1, DDD.ZD_STELE);
   // 鐘架：兩根柱子一根橫樑，吊一口青銅鐘
   defObj(O.ZD_BELL, 32, 40, 1, 4, CCD.ZD_BELL);
   OBJSPR[O.ZD_BELL].ox = 0;
@@ -128,11 +123,7 @@ function buildZhendongSprites() {
   // 抄書案：矮案，一疊紙、硯、筆架
   defObj(O.ZD_DESK, 16, 18, 1, 1, DDD.ZD_DESK);
   // 青龍旗：青底白邊，盤龍；兩格交替飄
-  defObj(O.ZD_FLAG, 16, 34, 1, 2, (g, v, f) => {
-    sh(g, 2, 32, 8); R(g, OUT, 2, 2, 3, 31); R(g, '#5a4a3a', 3, 3, 1, 29); R(g, '#d8b040', 2, 1, 3, 2);
-    for (let x = 0; x < 12; x++) { const dy = Math.round(Math.sin(x * .5 + f * 1.6) * 1.2); R(g, OUT, 4 + x, 3 + dy, 1, 13); R(g, x === 11 ? '#e8eee8' : '#1e5a58', 4 + x, 4 + dy, 1, 11); R(g, '#e8eee8', 4 + x, 4 + dy, 1, 1); R(g, '#e8eee8', 4 + x, 14 + dy, 1, 1); }
-    for (let i = 0; i < 9; i++) { const a = i * .8, x = 10 + Math.round(Math.cos(a) * (3 - i * .25)), y = 9 + Math.round(Math.sin(a) * (3 - i * .25)) + Math.round(Math.sin(x * .5 + f * 1.6) * 1.2); R(g, i < 2 ? '#d8b040' : '#5ab88a', x, y, 1, 1); }
-  });
+  defObj(O.ZD_FLAG, 16, 34, 1, 2, DDD.ZD_FLAG);
   // 柳：枝條垂下來；冬天只剩細枝
   defObj(O.ZD_WILLOW, 28, 40, 2, 4, CCD.ZD_WILLOW);
   OBJSPR[O.ZD_WILLOW].oy = -24;
@@ -143,37 +134,19 @@ function buildZhendongSprites() {
   defObj(O.ZD_TOWER, 16, 46, 1, 4, CCD.ZD_TOWER);
   OBJSPR[O.ZD_TOWER].oy = -30;
   // 淹了的矮橋：渾水漫過石板，只看得見兩邊的青苔石沿
-  defObj(O.ZD_FLOOD, 16, 16, 1, 2, (g, v, f) => {
-    R(g, '#4a7a84', 0, 0, 16, 16); R(g, '#5a8a92', 0, 4 + f, 16, 2); R(g, '#3a6a74', 0, 10 - f, 16, 2);
-    R(g, '#3e6a46', 0, 0, 1, 16); R(g, '#3e6a46', 15, 0, 1, 16); R(g, '#c8dce0', 3 + f * 4, 7, 4, 1); R(g, '#c8dce0', 10 - f * 3, 12, 3, 1);
-  });
+  defObj(O.ZD_FLOOD, 16, 16, 1, 2, DDD.ZD_FLOOD);
   // 石燈籠
   defObj(O.ZD_LANTERN, 16, 26, 1, 4, DDD.ZD_LANTERN);
   // 老井：青石井欄、轆轤、木桶
-  defObj(O.ZD_WELL, 16, 24, 1, 1, (g) => {
-    sh(g, 1, 21, 14); blob(g, 8, 16, 7, 5, 3926, [OUT, '#7a8682', '#9aa49e', '#5e6a66']); blob(g, 8, 16, 4.4, 3, 3927, ['#0e1e22', '#14282c', '#1a3236', '#203c40']); R(g, '#3e6a46', 3, 19, 3, 1);
-    for (const x of [2, 13]) { R(g, OUT, x, 2, 2, 14); R(g, '#6a5038', x, 3, 1, 12); } R(g, OUT, 2, 3, 13, 3); R(g, '#8a6a48', 3, 4, 11, 1);
-    R(g, '#c8c0b0', 8, 6, 1, 6); R(g, OUT, 6, 10, 5, 4); R(g, '#6a5038', 7, 11, 3, 2);
-  });
+  defObj(O.ZD_WELL, 16, 24, 1, 1, DDD.ZD_WELL);
   // 石欄：0 橫、1 直、2 轉角
   defObj(O.ZD_RAIL, 16, 16, 3, 1, DDD.ZD_RAIL);
   // 白布幡：竹竿上的長白布，兩格交替飄
-  defObj(O.ZD_CLOTH, 16, 36, 1, 2, (g, v, f) => {
-    sh(g, 2, 34, 6); R(g, OUT, 2, 1, 2, 34); R(g, '#a8a060', 2, 2, 1, 32);
-    for (let y = 0; y < 22; y++) { const dx = Math.round(Math.sin(y * .4 + f * 2.2) * 2), w = 6 - Math.floor(y / 8); R(g, OUT, 4 + dx, 3 + y, w + 1, 1); R(g, y % 6 ? '#f4f4ec' : '#d8d8cc', 4 + dx, 3 + y, w, 1); }
-  });
+  defObj(O.ZD_CLOTH, 16, 36, 1, 2, DDD.ZD_CLOTH);
   // 萬神教神龕：小木龕，一排小神像、一碗米、兩根香
-  defObj(O.ZD_SHRINE, 16, 26, 1, 2, (g, v, f) => {
-    sh(g, 1, 23, 14); R(g, OUT, 1, 6, 14, 18); R(g, '#7a5a3a', 2, 7, 12, 16); R(g, '#3a2a1e', 3, 8, 10, 9);
-    for (let i = 0; i < 4; i++) { R(g, ['#c8a848', '#2e7a78', '#a83a2a', '#e8e0c8'][i], 4 + i * 2, 12, 1, 4); R(g, '#e0c890', 4 + i * 2, 11, 1, 1); }
-    R(g, '#e8dcb8', 4, 18, 8, 1); R(g, OUT, 5, 19, 6, 3); R(g, '#e8e0d0', 6, 19, 4, 2);
-    for (const x of [3, 12]) { R(g, '#8a3a2a', x, 1, 1, 6); R(g, 'rgba(220,220,220,.6)', x + (f ? 1 : -1), 0, 1, 2); }
-  });
+  defObj(O.ZD_SHRINE, 16, 26, 1, 2, DDD.ZD_SHRINE);
   // 稗草：水田裡比稻高一截的雜草（拔掉）
-  defObj(O.ZD_WEED, 16, 16, 1, 2, (g, v, f) => {
-    for (let i = 0; i < 5; i++) { const x = 4 + i * 2, h = 9 + (i % 3) * 2; for (let y = 0; y < h; y++) R(g, y < 3 ? '#a8b84a' : '#6a8a3a', x + (y < 4 && f ? 1 : 0), 15 - y, 1, 1); }
-    R(g, '#c8c070', 6, 2, 2, 3); R(g, '#c8c070', 10, 4, 2, 3);
-  });
+  defObj(O.ZD_WEED, 16, 16, 1, 2, DDD.ZD_WEED);
   // 木牌：兩根腳、一塊黑漆木板、白字、角上一條青龍
   defObj(O.ZD_BOARD, 16, 26, 1, 1, DDD.ZD_BOARD);
   // 茶棚：矮桌、長嘴銅壺、板凳、一面「茶」字小旗
@@ -185,25 +158,15 @@ function buildZhendongSprites() {
   // 香爐：三足銅爐，一縷青煙
   defObj(O.ZD_CENSER, 16, 22, 1, 4, DDD.ZD_CENSER);
   // 長廊的柱子：黑木柱、青石柱礎、柱上一塊木牌
-  defObj(O.ZD_PILLAR, 16, 34, 1, 1, (g) => {
-    sh(g, 3, 31, 10); R(g, OUT, 3, 27, 10, 5); R(g, '#8a9690', 4, 28, 8, 3); R(g, OUT, 5, 0, 6, 28); R(g, '#2e2e2a', 6, 1, 4, 27); R(g, '#4a4a42', 6, 1, 1, 27);
-    R(g, OUT, 4, 8, 8, 12); R(g, '#c8b890', 5, 9, 6, 10); for (let y = 10; y < 18; y += 2) R(g, '#3a3a34', 7, y, 2, 1);
-  });
+  defObj(O.ZD_PILLAR, 16, 34, 1, 1, DDD.ZD_PILLAR);
   // 小漁船：兩格寬，網晾在船幫上
-  defObj(O.ZD_BOAT, 32, 16, 1, 2, (g, v, f) => {
-    R(g, 'rgba(10,30,40,.3)', 2, 12, 28, 3);
-    for (let x = 1; x < 31; x++) { const d = Math.round(Math.abs(x - 16) * .18); R(g, OUT, x, 4 + d - f, 1, 10 - d * 2); R(g, x % 5 ? '#7a5a3a' : '#5a4028', x, 5 + d - f, 1, 8 - d * 2); }
-    R(g, '#3a2c20', 5, 7 - f, 22, 3); for (let x = 8; x < 22; x += 2) R(g, '#c8c0a0', x, 4 - f, 1, 4);
-  });
+  defObj(O.ZD_BOAT, 32, 16, 1, 2, DDD.ZD_BOAT);
   OBJSPR[O.ZD_BOAT].ox = 0;
   // 施粥桌：兩格寬的長桌、一口大鍋、一摞碗
   defObj(O.ZD_DOLE, 32, 22, 1, 4, CCD.ZD_DOLE);
   OBJSPR[O.ZD_DOLE].ox = 0;
   // 東山茶樹（採集點）：一叢矮茶，枝頭一點嫩芽；採過只剩老葉
-  defObj(O.GN_ZDTEA, 16, 18, 2, 1, (g, v) => {
-    sh(g, 2, 15, 12); blob(g, 8, 10, 7, 6, 3929, [OUT, '#2e5a2e', '#3e7a3a', '#4e8a44'], 1);
-    if (!v) for (const [a, b] of [[4, 5], [9, 4], [12, 8], [6, 9]]) { R(g, '#a8d870', a, b, 2, 1); R(g, '#c8e890', a, b - 1, 1, 1); }
-  });
+  defObj(O.GN_ZDTEA, 16, 18, 2, 1, DDD.GN_ZDTEA);
 }
 { const BR0 = buildRoadSprites; buildRoadSprites = function () { BR0(); buildZhendongSprites(); }; }
 

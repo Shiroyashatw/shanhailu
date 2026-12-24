@@ -120,47 +120,17 @@ function buildXibeiSprites() {
   // 瞭望台（寬兩格）：四根木柱撐起一塊平台，台邊一圈插著樹枝的欄；台上的人影在 xbFx 畫
   defObj(O.XB_LOOKOUT, 32, 40, 1, 1, CCD.XB_LOOKOUT);
   // 破旗：黑底，畫著一隻長翅膀的老虎；旗面撕成一條一條
-  defObj(O.XB_RAGFLAG, 16, 38, 1, 2, (g, v, f) => {
-    shadow(g, 4, 36, 6);
-    R(g, OUT, 4, 2, 3, 35); R(g, wood[1], 5, 3, 1, 33);
-    for (let y = 4; y < 16; y++) { const L = y > 11 ? 5 + ((y * 7) % 5) : 10, sw = Math.round(Math.sin(y / 3 + f * 2) * .8); R(g, OUT, 7 + sw, y, L + 1, 1); R(g, '#2a2224', 7 + sw, y, L, 1); }
-    R(g, '#a83a2a', 10, 7, 4, 2); R(g, '#a83a2a', 9, 6, 2, 1); R(g, '#a83a2a', 13, 5, 3, 2);   // 紅的翅膀與虎頭
-  });
+  defObj(O.XB_RAGFLAG, 16, 38, 1, 2, DDD.XB_RAGFLAG);
   // 塌掉的營柵：v0 還立著幾根尖木樁、v1 歪了、v2 倒在地上
   defObj(O.XB_PALISADE, 16, 28, 3, 1, DDD.XB_PALISADE);
   // 鏽兵器架：木架上三把鏽成一個顏色的長槍、一把腰刀
-  defObj(O.XB_RACK, 16, 28, 1, 1, (g) => {
-    shadow(g, 1, 26, 14);
-    for (const x of [1, 13]) { R(g, OUT, x, 8, 3, 19); R(g, wood[1], x + 1, 9, 1, 17); }
-    R(g, OUT, 0, 10, 16, 3); R(g, wood[2], 1, 11, 14, 1); R(g, OUT, 0, 20, 16, 3); R(g, wood[2], 1, 21, 14, 1);
-    for (const x of [4, 7, 10]) { R(g, OUT, x, 1, 2, 25); R(g, rust[1], x, 3, 1, 22); R(g, OUT, x - 1, 0, 4, 4); R(g, rust[2], x, 1, 2, 2); R(g, rust[3], x, 1, 1, 1); }
-    R(g, rust[0], 5, 15, 1, 3); R(g, rust[3], 8, 8, 1, 2);
-  });
+  defObj(O.XB_RACK, 16, 28, 1, 1, DDD.XB_RACK);
   // 半埋的軍旗：斜插在土裡，旗面一半埋著；v1 只剩一截旗桿和一角布
-  defObj(O.XB_FLAG, 16, 30, 2, 1, (g, v) => {
-    R(g, 'rgba(20,16,30,.25)', 1, 27, 14, 2);
-    if (v) { R(g, OUT, 6, 14, 3, 15); R(g, wood[1], 7, 15, 1, 13); R(g, OUT, 2, 24, 10, 5); R(g, '#8a4a3a', 3, 25, 8, 3); R(g, '#b8a080', 3, 27, 8, 1); return; }
-    for (let y = 2; y < 28; y++) { const x = 3 + Math.round((28 - y) / 26 * 8); R(g, OUT, x - 1, y, 3, 1); R(g, wood[2], x, y, 1, 1); }
-    for (let y = 4; y < 22; y++) { const x = 4 + Math.round((28 - y) / 26 * 8), L = Math.min(9, 3 + (y - 4)); R(g, OUT, x - L, y, L + 1, 1); R(g, y < 12 ? '#9a5040' : '#7a4434', x - L + 1, y, L - 1, 1); }
-    R(g, '#c8a070', 4, 12, 3, 3);   // 半個「征」
-    R(g, '#b89a6a', 0, 22, 16, 6); R(g, '#a88a5a', 1, 23, 14, 1);   // 蓋上來的沙
-  });
+  defObj(O.XB_FLAG, 16, 30, 2, 1, DDD.XB_FLAG);
   // 枯井：裂開的石圈，井口黑的，兩根斷掉的轆轤柱
-  defObj(O.XB_DRYWELL, 16, 22, 1, 1, (g) => {
-    shadow(g, 0, 20, 16);
-    for (let y = 8; y < 21; y++) { const w = Math.round(Math.sqrt(Math.max(0, 1 - ((y - 14.5) / 6.5) ** 2)) * 8); R(g, OUT, 8 - w - 1, y, w * 2 + 2, 1); R(g, y < 14 ? stone[2] : stone[1], 8 - w, y, w * 2, 1); }
-    for (let y = 11; y < 17; y++) { const w = Math.round(Math.sqrt(Math.max(0, 1 - ((y - 13.5) / 3.2) ** 2)) * 5); R(g, '#0e0c10', 8 - w, y, w * 2, 1); }
-    R(g, OUT, 12, 14, 1, 6); R(g, '#3a3640', 13, 15, 1, 4);   // 裂縫
-    for (const x of [0, 14]) { R(g, OUT, x, 2, 2, 10); R(g, wood[1], x, 3, 1, 8); }
-  });
+  defObj(O.XB_DRYWELL, 16, 22, 1, 1, DDD.XB_DRYWELL);
   // 營碑：風化的青石碑，刻著幾行字，碑頂缺了一角
-  defObj(O.XB_STELE, 16, 28, 1, 1, (g) => {
-    shadow(g, 1, 26, 14);
-    R(g, OUT, 2, 4, 12, 22); R(g, '#8a8a84', 3, 5, 10, 20); R(g, '#a8a8a0', 3, 5, 2, 20); R(g, '#6a6a64', 12, 5, 1, 20);
-    R(g, OUT, 3, 2, 7, 3); R(g, '#8a8a84', 4, 3, 5, 2);   // 缺角
-    for (let x = 5; x < 12; x += 3) for (let y = 8; y < 22; y += 2) if (h2(x, y, 679) > .25) R(g, '#4a4a46', x, y, 2, 1);
-    R(g, '#5f7a4a', 2, 22, 4, 3); R(g, '#4a463e', 1, 24, 14, 2);
-  });
+  defObj(O.XB_STELE, 16, 28, 1, 1, DDD.XB_STELE);
   // 封死的關門：三格一組（v0 左、v1 中、v2 右）；門洞裡兩扇大門，橫釘著木板與鐵條
   defObj(O.XB_GATE, 16, 40, 3, 1, CCD.XB_GATE);
   // 枯苗：一叢枯黃的粟苗（走得過去）

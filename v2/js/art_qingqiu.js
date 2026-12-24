@@ -116,10 +116,7 @@ function buildQingqiuSprites() {
   // 狐市的攤子：一張矮桌鋪青布，擺著幾樣貨，桌角一盞青白的燈（兩格）
   defObj(O.QK_STALL, 16, 20, 3, 4, DDD.QK_STALL);
   // 狐火：一團藍火（亮光另外在特效裡畫）
-  defObj(O.QK_WISP, 16, 16, 1, 2, (g, v, f) => {
-    const y = f ? 4 : 5;
-    R(g, '#3a7ad8', 6, y + 2, 5, 5); R(g, '#6ab0ff', 7, y + 1, 3, 5); R(g, '#bfe4ff', 7, y + 3, 2, 3); R(g, '#ffffff', 8, y + 4, 1, 1); R(g, '#6ab0ff', 8 - f, y - 1, 1, 2);
-  });
+  defObj(O.QK_WISP, 16, 16, 1, 2, DDD.QK_WISP);
   // 九尾石：寬兩格；一塊灰白的大石，九道裂縫從頂上往下散開，石腳長苔
   defObj(O.QK_STONE9, 32, 36, 1, 1, CCD.QK_STONE9);
   OBJSPR[O.QK_STONE9].ox = 0;
@@ -131,25 +128,13 @@ function buildQingqiuSprites() {
   // 棪木：矮果樹，綠葉裡掛著紅紫的果子（青丘的紅葉不長在果樹上）
   defObj(O.QK_YAN, 20, 28, 2, 1, DDD.QK_YAN);
   // 封路的木牌：一堆灰白的火山灰埋了半截路，插一塊木牌
-  defObj(O.QK_SEALED, 16, 30, 1, 1, (g) => {
-    blob(g, 8, 24, 8, 5, 2264, ['#5a5654', '#7a7672', '#9a9690', '#b8b4ae']);
-    R(g, OUT, 7, 8, 3, 18); R(g, wood[2], 8, 8, 1, 17); R(g, OUT, 1, 2, 14, 9); R(g, '#9a7a50', 2, 3, 12, 7); R(g, '#b08e60', 2, 3, 12, 1);
-    for (const y of [5, 7]) R(g, '#3a2a1a', 4, y, 8, 1);
-  });
+  defObj(O.QK_SEALED, 16, 30, 1, 1, DDD.QK_SEALED);
   // 酒甕：三只封紅布的大甕
   defObj(O.QK_WINEJAR, 16, 18, 1, 1, DDD.QK_WINEJAR);
   // 磨玉的砣：木架上一片圓石砣，一碗水
-  defObj(O.QK_JADEWHEEL, 16, 20, 1, 2, (g, v, f) => {
-    shadow(g, 1, 17, 14); R(g, OUT, 1, 10, 14, 4); R(g, wood[2], 2, 11, 12, 2); for (const x of [2, 12]) { R(g, OUT, x, 13, 2, 6); R(g, wood[1], x, 13, 1, 5); }
-    R(g, OUT, 3, 2, 8, 9); R(g, '#8a8a92', 4, 3, 6, 7); R(g, '#b0b0b8', 4, 3, 6, 2); R(g, '#5a5a62', 6 + f, 5, 2, 2);
-    R(g, OUT, 11, 7, 5, 4); R(g, '#7aa8a0', 12, 8, 3, 2); R(g, '#c8e8e0', 12, 8, 1, 1);
-  });
+  defObj(O.QK_JADEWHEEL, 16, 20, 1, 2, DDD.QK_JADEWHEEL);
   // 朱雀旗：紅底、一隻展翅的鳥（兩格擺動）
-  defObj(O.QK_ZQFLAG, 16, 34, 1, 2, (g, v, f) => {
-    shadow(g, 4, 32, 6); R(g, OUT, 4, 2, 3, 31); R(g, '#8a6a44', 5, 3, 1, 29);
-    for (let y = 3; y < 17; y++) { const sw = Math.round(Math.sin(y / 3 + f * 1.4)); R(g, OUT, 7 + sw, y, 9, 1); R(g, y < 5 || y > 14 ? '#8a2018' : '#c83a2a', 7 + sw, y, 8, 1); }
-    PX(g, ['..y.y..', '.yyyyy.', 'yyYYyyy', '..yyy..', '.y.y.y.'], { y: '#f0c040', Y: '#fff0a0' }, 8 + f, 7);
-  });
+  defObj(O.QK_ZQFLAG, 16, 34, 1, 2, DDD.QK_ZQFLAG);
   // 流民：四種（背包袱站著、坐在包袱上、抱孩子的婦人、拄杖的老人），兩格（站著的偶爾晃一下）
   const ppl = [['#8a7a5a', '#4a3a2a', 2], ['#6a6a5a', '#2a2420', 1], ['#7a5a4a', '#3a3028', 0], ['#5a5a50', '#c8c4b8', 2]];
   defObj(O.QK_REFUGEE, 16, 20, 4, 2, (g, v, f) => {
@@ -166,21 +151,10 @@ function buildQingqiuSprites() {
   defObj(O.QK_PASSGATE, 64, 44, 1, 4, CCD.QK_PASSGATE);
   OBJSPR[O.QK_PASSGATE].ox = 0;
   // 採集點：紅葉（一攤特別紅的落葉）、水玉（溪灘上一顆半透明的青石）、灌灌羽（一根灰藍帶白斑的羽毛）、野棪木（矮叢上幾顆果）
-  defObj(O.GN_QKLEAF, 16, 12, 1, 1, (g) => { for (let i = 0; i < 9; i++) { const x = 2 + (h2(i, 1, 2270) * 11 | 0), y = 2 + (h2(1, i, 2270) * 8 | 0), c = ['#e0402a', '#f06a30', '#c82a22'][i % 3]; R(g, OUT, x - 1, y - 1, 4, 3); R(g, c, x, y, 2, 1); R(g, shade(c, .7), x + 1, y + 1, 1, 1); } });
-  defObj(O.GN_QKJADE, 16, 14, 2, 1, (g, v) => {
-    blob(g, 8, 9, 6, 3.5, 2272, ['#6a645a', '#8a8478', '#a8a296', '#c0baae']);
-    if (v % 2) return;
-    R(g, OUT, 5, 4, 7, 6); R(g, '#5aa89a', 6, 5, 5, 4); R(g, '#8ad8c8', 6, 5, 3, 2); R(g, '#e0fff8', 7, 5, 1, 1); R(g, '#3a8070', 9, 8, 2, 1);
-  });
-  defObj(O.GN_QKFEATHER, 16, 12, 1, 1, (g) => {
-    for (let i = 0; i < 10; i++) { R(g, OUT, 3 + i, 8 - (i >> 1) - 1, 2, 3); }
-    for (let i = 0; i < 10; i++) { R(g, i % 3 ? '#6a7a9a' : '#e8ecf0', 3 + i, 8 - (i >> 1), 1, 1); R(g, '#4a5a7a', 3 + i, 9 - (i >> 1), 1, 1); }
-    R(g, '#d8d0b8', 2, 9, 2, 1);
-  });
-  defObj(O.GN_QKYAN, 16, 14, 2, 1, (g, v) => {
-    shadow(g, 2, 11, 12); blob(g, 8, 7, 7, 5.5, 2274, ['#24401e', '#2e5a26', '#3e7430', '#5a9440'], 1);
-    if (v % 2) return; for (const [x, y] of [[4, 5], [9, 4], [11, 8], [6, 9]]) { R(g, OUT, x - 1, y - 1, 4, 4); R(g, '#8a2a4a', x, y, 2, 2); R(g, '#d0608a', x, y, 1, 1); }
-  });
+  defObj(O.GN_QKLEAF, 16, 12, 1, 1, DDD.GN_QKLEAF);
+  defObj(O.GN_QKJADE, 16, 14, 2, 1, DDD.GN_QKJADE);
+  defObj(O.GN_QKFEATHER, 16, 12, 1, 1, DDD.GN_QKFEATHER);
+  defObj(O.GN_QKYAN, 16, 14, 2, 1, DDD.GN_QKYAN);
   for (const id of [O.QK_MAPLE, O.QK_MAPLES, O.QK_YAN, O.QK_STONE9, O.QK_FENCE]) for (const fs of OBJSPR[id].v) for (const c of fs) qkFrost(c, id);
 }
 { const BR0 = buildRoadSprites; buildRoadSprites = function () { BR0(); buildQingqiuSprites(); }; }

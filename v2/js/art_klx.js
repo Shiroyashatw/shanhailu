@@ -87,62 +87,38 @@ function buildKlxSprites() {
   // 下都青銅門：兩扇青銅門板嵌在白玉門框裡，門縫滲紅霧；兩格寬
   defObj(O.KLX_DOOR, 32, 36, 1, 4, CCD.KLX_DOOR);
   // 玉階：往上（亮、天光）、往下（暗、紅霧湧上來）
-  defObj(O.KLX_UP, 16, 16, 1, 1, (g) => { for (let i = 0; i < 4; i++) { R(g, OUT, 1, 2 + i * 3, 14, 3); R(g, J[4 - (i >> 1)], 2, 3 + i * 3, 12, 2); } R(g, 'rgba(255,250,220,.4)', 2, 0, 12, 4); });
-  defObj(O.KLX_DN, 16, 16, 1, 2, (g, v, f) => { R(g, OUT, 1, 1, 14, 14); for (let i = 0; i < 4; i++) R(g, ['#c8cec0', '#8a9080', '#5a5e54', '#2a2a26'][i], 2, 2 + i * 3, 12, 3); R(g, f ? 'rgba(200,50,36,.6)' : 'rgba(170,40,30,.45)', 3, 10, 10, 4); });
+  defObj(O.KLX_UP, 16, 16, 1, 1, DDD.KLX_UP);
+  defObj(O.KLX_DN, 16, 16, 1, 2, DDD.KLX_DN);
   // 清明台：一圈白玉圓盤，盤心一點不熄的白光
-  defObj(O.KLX_TAI, 16, 18, 1, 2, (g, v, f) => {
-    R(g, 'rgba(20,10,10,.2)', 1, 15, 14, 3); R(g, OUT, 1, 6, 14, 11); R(g, J[3], 2, 7, 12, 9); R(g, J[4], 2, 7, 12, 2); R(g, J[1], 2, 14, 12, 2);
-    R(g, '#d8c070', 4, 9, 8, 1); R(g, '#d8c070', 4, 13, 8, 1); R(g, '#d8c070', 4, 9, 1, 5); R(g, '#d8c070', 11, 9, 1, 5);
-    R(g, '#fffef0', 6, 10 - f, 4, 3); R(g, '#ffffff', 7, 9 - f, 2, 2); R(g, 'rgba(255,255,240,.5)', 7, 3 - f, 2, 6);
-  });
+  defObj(O.KLX_TAI, 16, 18, 1, 2, DDD.KLX_TAI);
   defObj(O.KLX_PILLAR, 16, 38, 2, 1, DDD.KLX_PILLAR);
   defObj(O.KLX_DING, 18, 20, 1, 4, DDD.KLX_DING);
   // 上一隊的木牌：拴著繩的木牌，半埋在地上
-  defObj(O.KLX_TAG, 16, 16, 1, 1, (g) => { shadow(g, 3, 13, 10); R(g, OUT, 4, 4, 8, 10); R(g, '#a8845a', 5, 5, 6, 8); R(g, '#c8a070', 5, 5, 6, 1); for (const y of [7, 9, 11]) R(g, '#5a3a22', 6, y, 4, 1); chLine(g, 8, 4, 11, 0, '#c8b890', 0); R(g, '#e8d070', 12, 1, 2, 2); });
+  defObj(O.KLX_TAG, 16, 16, 1, 1, DDD.KLX_TAG);
   // 陸吾的玉台：一方白玉台，台面一個淺淺的凹（放回東西的地方）
   defObj(O.KLX_ALTAR, 16, 18, 2, 1, DDD.KLX_ALTAR);
   // 鴟巢穴口：針峰腳下一道黑洞，洞口掛著羽毛與白糞
-  defObj(O.KLX_NEST, 16, 24, 1, 2, (g, v, f) => {
-    R(g, '#5a5e6a', 0, 0, 16, 24); R(g, OUT, 2, 6, 12, 18); R(g, '#0e0c12', 3, 7, 10, 17); R(g, '#1e1a24', 4, 8, 8, 4);
-    for (const [x, y] of [[2, 5], [12, 8], [3, 12]]) { R(g, '#1e1c24', x, y + f, 2, 4); R(g, '#4a3a5e', x, y + f, 1, 2); }
-    R(g, '#e0dcd4', 5, 4, 1, 3); R(g, '#e0dcd4', 10, 3, 1, 4); R(g, '#7a7e88', 0, 20, 3, 4); R(g, '#7a7e88', 13, 19, 3, 5);
-  });
+  defObj(O.KLX_NEST, 16, 24, 1, 2, DDD.KLX_NEST);
   defObj(O.KLX_LADDER, 16, 16, 1, 1, DDD.KLX_LADDER);
-  defObj(O.KLX_NICHE, 16, 16, 1, 1, (g) => { R(g, 'rgba(10,8,14,.55)', 1, 0, 14, 15); R(g, 'rgba(10,8,14,.35)', 0, 2, 16, 12); R(g, '#7a7e88', 1, 0, 14, 1); });
+  defObj(O.KLX_NICHE, 16, 16, 1, 1, DDD.KLX_NICHE);
   // 亮東西堆：鴟撿回來的亮東西：銅錢、碎鏡、鈴鐺、玉片
-  defObj(O.KLX_SHINY, 16, 16, 2, 2, (g, v, f) => {
-    shadow(g, 1, 13, 14); blob(g, 8, 11, 7, 4, 6420, ['#3a2a1e', '#5a4230', '#7a5a40', '#9a7652']);
-    if (v) return;
-    for (const [x, y, c] of [[3, 9, '#e8c050'], [7, 7, '#c8d8e8'], [10, 10, '#e8c050'], [12, 7, '#b8e0c0'], [5, 11, '#d8a040']]) { R(g, OUT, x - 1, y - 1, 3, 3); R(g, c, x, y, 2, 2); }
-    R(g, '#ffffff', 7 + f * 5, 7 + f * 3, 1, 1);
-  });
+  defObj(O.KLX_SHINY, 16, 16, 2, 2, DDD.KLX_SHINY);
   defObj(O.KLX_EGGS, 16, 14, 1, 1, DDD.KLX_EGGS);
-  defObj(O.KLX_FEATHERS, 16, 16, 3, 1, (g, v) => { for (let i = 0; i < 3; i++) { const x = 2 + ((v * 5 + i * 4) % 11), y = 4 + ((v * 3 + i * 5) % 9); chLine(g, x, y + 3, x + 4, y, '#1e1c24', 0); R(g, '#4a3a5e', x + 1, y + 1, 2, 1); } });
-  defObj(O.KLX_OUT, 16, 16, 1, 2, (g, v, f) => { R(g, '#c8d8e8', 2, 0, 12, 10); R(g, '#e8f0f8', 4, 0, 8, 6); R(g, 'rgba(200,216,232,.4)', 0, 8, 16, 8); R(g, '#7a7e88', 0, 0, 2, 16); R(g, '#7a7e88', 14, 0, 2, 16); R(g, '#ffffff', 6 + f, 2, 2, 1); });
+  defObj(O.KLX_FEATHERS, 16, 16, 3, 1, DDD.KLX_FEATHERS);
+  defObj(O.KLX_OUT, 16, 16, 1, 2, DDD.KLX_OUT);
   // 陣亡木牌：一排削平的木牌，正面刻名字；v1 沒刻字的、v2 認出名字的（新刻）、v3 前面點了名火
-  defObj(O.KLX_PLAQUE, 16, 26, 4, 2, (g, v, f) => {
-    shadow(g, 3, 24, 10); R(g, OUT, 5, 4, 6, 21); R(g, '#8a6a44', 6, 5, 4, 19); R(g, '#a8845a', 6, 5, 1, 19); R(g, OUT, 4, 3, 8, 2);
-    if (v !== 1) for (let y = 8; y < 20; y += 3) R(g, v === 2 ? '#2a1a10' : '#4a3020', 7, y, 2, 2);
-    if (v === 2) R(g, '#e8dcc0', 6, 5, 4, 2);
-    if (v === 3) { R(g, OUT, 6, 21, 4, 4); R(g, '#e8dcc0', 7, 22, 2, 2); R(g, '#e8672e', 7, 18 - f, 2, 4); R(g, '#fff4c8', 7, 20 - f, 1, 2); }
-  });
-  defObj(O.KLX_ARMOR, 16, 30, 2, 1, (g, v) => {
-    shadow(g, 1, 28, 14); R(g, OUT, 1, 4, 2, 25); R(g, OUT, 13, 4, 2, 25); R(g, WD[2], 0, 4, 16, 2);
-    const c = v ? '#3a5a7a' : '#7a3a2e'; R(g, OUT, 3, 6, 10, 14); R(g, c, 4, 7, 8, 12); for (let y = 8; y < 18; y += 2) R(g, '#c8c4b8', 4, y, 8, 1); R(g, '#e8e4d8', 4, 8, 2, 1);
-  });
-  defObj(O.KLX_RUIN, 16, 34, 1, 1, (g) => { R(g, 'rgba(20,10,10,.25)', 1, 31, 14, 3); R(g, OUT, 2, 2, 12, 30); R(g, J[3], 3, 3, 10, 28); R(g, J[4], 3, 3, 2, 28); for (let y = 7; y < 28; y += 3) for (let x = 5; x < 11; x += 2) R(g, '#7a7e70', x, y, 1, 2); R(g, '#d8c070', 3, 3, 10, 2); });
-  defObj(O.KLX_RELIQ, 16, 22, 2, 2, (g, v, f) => { R(g, 'rgba(20,10,10,.25)', 1, 19, 14, 3); R(g, OUT, 3, 12, 10, 8); R(g, J[2], 4, 13, 8, 6); R(g, J[4], 4, 13, 8, 1);
-    if (!v) { R(g, OUT, 4, 2, 8, 10); R(g, '#c8d8d0', 5, 3, 6, 8); R(g, '#f0fff8', 6, 4, 2, 4); R(g, '#ffffff', 6 + f * 3, 4 + f, 1, 1); } });
+  defObj(O.KLX_PLAQUE, 16, 26, 4, 2, DDD.KLX_PLAQUE);
+  defObj(O.KLX_ARMOR, 16, 30, 2, 1, DDD.KLX_ARMOR);
+  defObj(O.KLX_RUIN, 16, 34, 1, 1, DDD.KLX_RUIN);
+  defObj(O.KLX_RELIQ, 16, 22, 2, 2, DDD.KLX_RELIQ);
   // 鴉籠：竹籠，籠裡黑壓壓的鴉，翅膀在動
   defObj(O.KLX_CAGE, 16, 20, 1, 2, (g, v, f) => { shadow(g, 1, 18, 14); R(g, OUT, 1, 3, 14, 16); R(g, '#c8a870', 2, 4, 12, 14); R(g, '#1a1a1e', 3, 6, 10, 11);
     for (const [x, y] of [[4, 8], [8, 7], [6, 12], [10, 11]]) { R(g, '#3a3440', x, y - (f && x % 4 === 0 ? 1 : 0), 3, 2); R(g, '#e8c040', x + 2, y, 1, 1); } for (let x = 3; x < 14; x += 3) R(g, '#a88a5a', x, 4, 1, 14); R(g, '#8a6a44', 1, 2, 14, 2); });
   defObj(O.KLX_RACEBD, 16, 30, 1, 1, DDD.KLX_RACEBD);
   // 青鳥丟下的東西：一枚白玉勝，壓著一根青羽，微微發光
-  defObj(O.KLX_BBTHING, 16, 16, 1, 2, (g, v, f) => { shadow(g, 2, 13, 12); R(g, OUT, 3, 7, 10, 5); R(g, J[3], 4, 8, 8, 3); R(g, J[4], 4, 8, 3, 1); R(g, OUT, 6, 5, 4, 9); R(g, J[2], 7, 6, 2, 7);
-    chLine(g, 2, 12, 12, 3 - f, '#3aa8b8', 0); R(g, '#6ad0e0', 11, 3 - f, 2, 1); R(g, 'rgba(160,230,240,.35)', 1, 2, 14, 13); });
-  defObj(O.KLX_PGFLAG, 16, 38, 1, 2, (g, v, f) => { shadow(g, 3, 36, 8); R(g, OUT, 2, 1, 3, 36); R(g, WD[2], 3, 2, 1, 34);
-    for (let y = 3; y < 20; y++) { const sw = Math.round(Math.sin(y / 3 + f * 2)); R(g, OUT, 5, y, 9, 1); R(g, y % 5 ? '#c8282e' : '#8a1a1e', 5, y + (y > 8 ? sw : 0), 8, 1); } R(g, '#e8dcc0', 8, 6, 3, 2); R(g, '#e8dcc0', 8, 12, 3, 2); });
-  defObj(O.KLX_BAR, 16, 18, 1, 1, (g) => { shadow(g, 0, 16, 16); for (const [a, b] of [[0, 14], [15, 1], [3, 15], [12, 2]]) { chLine(g, a, 3, b, 15, OUT, 0); chLine(g, a, 2, b, 14, WD[2], 0); } R(g, '#e8dcc0', 6, 4, 4, 1); });
+  defObj(O.KLX_BBTHING, 16, 16, 1, 2, DDD.KLX_BBTHING);
+  defObj(O.KLX_PGFLAG, 16, 38, 1, 2, DDD.KLX_PGFLAG);
+  defObj(O.KLX_BAR, 16, 18, 1, 1, DDD.KLX_BAR);
   if (SEASON === 3) for (const id of [O.KLX_PLAQUE, O.KLX_ARMOR, O.KLX_CAGE, O.KLX_RACEBD, O.KLX_PGFLAG]) for (const fs of OBJSPR[id].v) for (const c of fs) snowCap(c, id);
 }
 { const BR0 = buildRoadSprites; buildRoadSprites = function () { BR0(); buildKlxSprites(); }; }
@@ -232,20 +208,13 @@ Object.assign(O, { GN_KLX_SHATANG: 6680, GN_KLX_PINCAO: 6681, GN_KLX_DANMU: 6682
 { const BR0 = buildRoadSprites; buildRoadSprites = function () { BR0();
   const sh = (g, x, y, w) => { R(g, 'rgba(20,10,10,.22)', x + 1, y, w - 2, 1); R(g, 'rgba(20,10,10,.28)', x, y + 1, w, 1); };
   // 沙棠：矮樹，黃花紅果；採過只剩葉
-  defObj(O.GN_KLX_SHATANG, 16, 24, 2, 1, (g, v) => { sh(g, 2, 21, 12); R(g, OUT, 7, 13, 3, 9); R(g, '#6a4a2e', 8, 14, 1, 8);
-    blob(g, 8, 9, 7, 6, 6680, ['#2a4a26', '#3a6a32', '#4e8a3e', '#6aa64e'], 1);
-    for (const [x, y] of [[4, 6], [11, 5], [9, 10]]) R(g, '#f0d050', x, y, 1, 1);
-    if (!v) for (const [x, y] of [[5, 9], [10, 7], [7, 12], [12, 11]]) { R(g, OUT, x - 1, y - 1, 3, 3); R(g, '#d8382a', x, y, 1, 1); } });
+  defObj(O.GN_KLX_SHATANG, 16, 24, 2, 1, DDD.GN_KLX_SHATANG);
   // 薲草：葵一樣的大圓葉，中間抽一根蔥樣的莖
-  defObj(O.GN_KLX_PINCAO, 16, 14, 2, 1, (g, v) => { sh(g, 2, 11, 12); blob(g, 8, 9, 6, 3.5, 6681, ['#2a4a1e', '#3e6a2a', '#5a8a3a', '#7aa84a']);
-    if (v) return; R(g, OUT, 7, 1, 3, 8); R(g, '#8ac86a', 8, 2, 1, 7); R(g, '#e8f0c0', 8, 1, 1, 1); for (const [x, y] of [[4, 8], [11, 8]]) R(g, '#a8d070', x, y, 2, 1); });
+  defObj(O.GN_KLX_PINCAO, 16, 14, 2, 1, DDD.GN_KLX_PINCAO);
   // 丹木：紅幹圓葉，果子赤紅；稀有，一天不一定結
-  defObj(O.GN_KLX_DANMU, 16, 26, 2, 1, (g, v) => { sh(g, 2, 23, 12); R(g, OUT, 7, 12, 3, 12); R(g, '#a8321e', 8, 13, 1, 11);
-    blob(g, 8, 8, 7, 6.5, 6682, ['#3a2a1a', '#5a4a26', '#7a6a2e', '#9a8a3e'], 1);
-    if (!v) for (const [x, y] of [[4, 7], [11, 6], [8, 10], [6, 4]]) { R(g, OUT, x - 1, y - 1, 3, 3); R(g, '#e83a2a', x, y, 1, 1); } });
+  defObj(O.GN_KLX_DANMU, 16, 26, 2, 1, DDD.GN_KLX_DANMU);
   // 崖耳：灰岩縫裡一疊褐色的耳朵菌
-  defObj(O.GN_KLX_YAER, 16, 16, 2, 1, (g, v) => { sh(g, 1, 13, 14); blob(g, 8, 10, 7, 5, 6683, ['#4a4e58', '#5c606a', '#6e727c', '#82868e']); R(g, '#2a2a30', 6, 6, 1, 8);
-    if (v) return; for (const [x, y, w] of [[3, 7, 4], [8, 9, 5], [4, 11, 4]]) { R(g, OUT, x - 1, y - 1, w + 2, 3); R(g, '#7a5a42', x, y, w, 1); R(g, '#b88a62', x, y, w - 1, 1); R(g, '#4a3424', x, y + 1, w, 1); } });
+  defObj(O.GN_KLX_YAER, 16, 16, 2, 1, DDD.GN_KLX_YAER);
 }; }
 Object.assign(ICON_FIX, {
   // 霧鱒：灰綠背、身上一排白點

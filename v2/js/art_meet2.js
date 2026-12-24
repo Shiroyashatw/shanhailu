@@ -20,78 +20,23 @@ function buildMeet2Sprites() {
   const shadow = (g, x, y, w) => { R(g, 'rgba(20,16,30,.2)', x + 1, y, w - 2, 1); R(g, 'rgba(20,16,30,.26)', x, y + 1, w, 1); };
   const wood = ['#4a3322', '#6e4a33', '#8a6145', '#a87a54'], red = ['#5a2418', '#8f2a26', '#b8392f', '#d9584a'], leaf = ['#3d6a2a', '#5a8a3a', '#8ab858', '#b8d878'];
   // 柳枝：細細一根插在土裡，中間削白一段，頂上垂著幾綹柳葉；風越大越歪、柳葉往下風拖；斷了的剩半截，上半截倒在地上
-  defObj(O.M2_WILLOW, 16, 32, 26, 2, (g, v, f) => {
-    const br = v >= 13, { lv, d } = m2WindOf(v % 13), lean = [0, 1, 3, 5][lv], sway = lv ? (f ? 1 : -1) * Math.ceil(lv / 2) : (f ? 1 : 0) * 0;
-    shadow(g, 4, 29, 8); R(g, OUT, 5, 28, 6, 3); R(g, '#6a5038', 6, 28, 4, 2); R(g, '#8a6a48', 6, 28, 2, 1);   // 插柳的土堆
-    const top = br ? 18 : 6, xs = (y) => { const t = (29 - y) / 23; return Math.round(7 + (d[0] * lean + sway) * t * t); };
-    for (let y = 28; y >= top; y--) R(g, OUT, xs(y) - 1, y, 4, 1);
-    for (let y = 28; y >= top; y--) { const x = xs(y), white = y >= 13 && y <= 19; R(g, white ? '#f4eedb' : '#6f7f3a', x, y, 2, 1); R(g, white ? '#d8cfb0' : '#8fa04e', x + (white ? 1 : 0), y, 1, 1); }
-    R(g, '#b8ac88', xs(13), 13, 2, 1); R(g, '#b8ac88', xs(19), 19, 2, 1);   // 削白那段的上下刀口
-    if (br) {   // 斷口毛刺；上半截連著柳葉倒在地上
-      const x = xs(top); R(g, OUT, x - 1, top - 2, 4, 2); R(g, '#f4eedb', x, top - 2, 1, 2); R(g, '#f4eedb', x + 1, top - 1, 1, 1);
-      for (let i = 0; i < 11; i++) { R(g, OUT, 3 + i, 25 - (i >> 2), 1, 4); }
-      for (let i = 0; i < 11; i++) R(g, i < 4 ? '#f4eedb' : '#6f7f3a', 3 + i, 26 - (i >> 2), 1, 2);
-      for (const [x2, y2] of [[13, 21], [14, 22], [12, 22], [14, 23], [13, 24], [11, 21], [15, 21]]) { R(g, OUT, x2 - 1, y2, 3, 1); }
-      for (const [x2, y2] of [[13, 21], [14, 22], [12, 22], [14, 23], [13, 24], [11, 21], [15, 21]]) R(g, leaf[1 + ((x2 + y2) % 3)], x2, y2, 1, 1);
-      return;
-    }
-    // 柳葉：七綹從頂上散開往下垂，往下風那邊拖（南北的風把柳葉往下壓長或往上掀短）
-    const tx = xs(top) + 1, dl = d[0] * (lv + (lv > 2 ? 1 : 0)), dv = d[1] * lv, S = [];
-    for (let s = -3; s <= 3; s++) {
-      const len = 10 - Math.abs(s) + (lv > 1 ? 1 : 0) + dv, x0 = tx + s + (s > 0 ? 1 : s < 0 ? -1 : 0);
-      for (let i = 0; i < Math.max(3, len); i++) { const q = i / Math.max(3, len); S.push([x0 + Math.round(dl * q * 1.6) + (f && i > 3 ? (d[0] || (s < 0 ? -1 : 1)) * (lv ? 1 : 0) : 0), top - 1 + i - Math.round(Math.abs(s) > 1 && i < 2 ? -1 : 0), i, s]); }
-    }
-    for (const [x, y] of S) R(g, OUT, x - 1, y - 1, 3, 3);
-    for (const [x, y, i, s] of S) R(g, i < 2 ? leaf[3] : leaf[1 + ((i + s + 6) % 3)], x, y, 1, 1);
-    R(g, leaf[3], tx - 1, top - 1, 3, 1);
-  });
+  defObj(O.M2_WILLOW, 16, 32, 26, 2, DDD.M2_WILLOW);
   // 射線木樁：削尖的木樁，頂上纏一到三道紅（近、中、遠），綁一條布（白、黃、紅）
-  defObj(O.M2_LINE, 16, 22, 3, 2, (g, v, f) => {
-    shadow(g, 5, 19, 6); R(g, OUT, 6, 3, 4, 18); R(g, wood[2], 7, 4, 2, 16); R(g, wood[3], 7, 4, 1, 16); R(g, wood[0], 7, 19, 2, 1); R(g, '#c8b070', 7, 3, 2, 1);
-    for (let i = 0; i <= v; i++) R(g, red[2], 7, 6 + i * 3, 2, 2);
-    const c = ['#e6e2d6', '#d9b45a', red[3]][v]; R(g, OUT, 9, 4, 5, 3); R(g, c, 10, 5, 3, 1); R(g, c, 10 + (f ? 1 : 0), 6, 3, 1);
-  });
+  defObj(O.M2_LINE, 16, 22, 3, 2, DDD.M2_LINE);
   // 白灰線：地上一道白灰，邊上撒散了幾點
-  defObj(O.M2_CHALK, 16, 16, 3, 1, (g) => {
-    for (let y = 0; y < 16; y++) { R(g, 'rgba(240,236,220,.85)', 7, y, 2, 1); if ((y * 7) % 5 === 1) R(g, 'rgba(240,236,220,.5)', y % 3 ? 6 : 9, y, 1, 1); }
-    R(g, 'rgba(200,196,180,.5)', 7, 3, 1, 2); R(g, 'rgba(200,196,180,.5)', 8, 11, 1, 2);
-  });
+  defObj(O.M2_CHALK, 16, 16, 3, 1, DDD.M2_CHALK);
   // 箭垛：兩捆草疊起來，扎著射偏的箭（箭從西邊來，箭尾朝左）
-  defObj(O.M2_BUTT, 16, 24, 1, 1, (g) => {
-    shadow(g, 0, 22, 16);
-    for (const [y, h] of [[12, 10], [3, 10]]) { R(g, OUT, 1, y, 14, h); R(g, '#c8a450', 2, y + 1, 12, h - 2); R(g, '#e0c070', 2, y + 1, 12, 2); for (let x = 3; x < 14; x += 3) R(g, '#a8843a', x, y + 3, 1, h - 4); R(g, '#8a6a30', 2, y + h - 3, 12, 1); }
-    for (const [x, y] of [[1, 7], [0, 15], [2, 18]]) { R(g, '#5a4430', x, y, 5, 1); R(g, '#e6e2d6', x, y - 1, 2, 1); R(g, '#e6e2d6', x, y + 1, 2, 1); }
-  });
+  defObj(O.M2_BUTT, 16, 24, 1, 1, DDD.M2_BUTT);
   // 鼓：木架上一面紅鼓，鼓面朝上，架邊插著兩根鼓槌
   defObj(O.M2_DRUM, 16, 24, 1, 1, DDD.M2_DRUM);
   // 風旗：竹竿上一面破曉的紅旗（中間一輪金日），往下風那邊飄；風越大拉得越平、越長
   defObj(O.M2_FLAG, 16, 40, 13, 4, CCD.M2_FLAG);
   // 名次牌：兩根柱撐一塊板。0 射柳：板上一排排白籌、頂上紅圈；1 賽廚：紅紙出題，畫著一碗冒煙的菜
-  defObj(O.M2_BOARD, 16, 28, 2, 1, (g, v) => {
-    shadow(g, 1, 26, 14);
-    for (const x of [2, 12]) { R(g, OUT, x - 1, 12, 4, 15); R(g, wood[1], x, 13, 2, 13); R(g, wood[2], x, 13, 1, 13); }
-    R(g, OUT, 0, 2, 16, 15); R(g, wood[2], 1, 3, 14, 13); R(g, wood[3], 1, 3, 14, 1); R(g, wood[0], 1, 15, 14, 1);
-    if (!v) {
-      R(g, OUT, 6, 0, 4, 3); R(g, red[2], 7, 0, 2, 2);
-      for (let r = 0; r < 4; r++) for (let i = 0; i < 2 + ((r * 5) % 4); i++) R(g, '#f2ecd6', 3 + i * 2, 5 + r * 3, 1, 2);
-      for (let r = 0; r < 4; r++) R(g, '#3a3028', 12, 5 + r * 3, 2, 2);
-    } else {
-      R(g, red[2], 2, 4, 12, 11); R(g, red[3], 2, 4, 12, 1);
-      R(g, OUT, 4, 9, 8, 4); R(g, '#e6e2d6', 5, 9, 6, 3); R(g, '#c8b898', 5, 11, 6, 1); R(g, '#e8c870', 6, 9, 4, 1);
-      R(g, '#f4ecd6', 6, 6, 1, 2); R(g, '#f4ecd6', 9, 5, 1, 2); R(g, '#3a3028', 3, 14, 10, 0);
-    }
-  });
+  defObj(O.M2_BOARD, 16, 28, 2, 1, DDD.M2_BOARD);
   // 賽廚的灶：土磚壘的灶，上頭一口鐵鍋，左邊擱一塊砧板，灶口的火一閃一閃；1 你的那口，灶前貼一張紅紙
   defObj(O.M2_STOVE, 16, 24, 2, 4, DDD.M2_STOVE);
   // 評判的長桌：木桌鋪藍布，布垂到地；兩端多一截桌腳
-  defObj(O.M2_TABLE, 16, 18, 3, 1, (g, v) => {
-    shadow(g, 0, 16, 16);
-    R(g, OUT, 0, 4, 16, 12); R(g, wood[2], 0, 5, 16, 3); R(g, wood[3], 0, 5, 16, 1);
-    R(g, '#2e4a66', 0, 8, 16, 7); R(g, '#4a6a8a', 0, 8, 16, 1); R(g, '#e6e2d6', 0, 9, 16, 1);
-    for (let x = 1; x < 16; x += 4) R(g, '#243a52', x, 11, 1, 4);
-    if (v === 0) { R(g, OUT, 0, 4, 1, 12); R(g, wood[1], 1, 15, 2, 2); }
-    if (v === 2) { R(g, OUT, 15, 4, 1, 12); R(g, wood[1], 13, 15, 2, 2); }
-  });
+  defObj(O.M2_TABLE, 16, 18, 3, 1, DDD.M2_TABLE);
   if (SEASON === 3) for (const id of [O.M2_BUTT, O.M2_DRUM, O.M2_BOARD, O.M2_STOVE, O.M2_TABLE]) for (const fs of OBJSPR[id].v) for (const c of fs) snowCap(c, id);
 }
 { const br0 = buildRoadSprites; buildRoadSprites = function () { br0(); buildMeet2Sprites(); }; }

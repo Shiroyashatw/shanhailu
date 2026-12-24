@@ -102,24 +102,9 @@ function buildZhangzeSprites() {
   // 掛艾的架子：兩根竹竿一根橫竿，掛三串瘴艾（紅繩綁著）
   defObj(O.ZZ_AIRACK, 16, 26, 1, 1, DDD.ZZ_AIRACK);
   // 瘴艾：一叢鋸齒葉，灰綠、葉尖發黃；採過只剩幾根斷莖
-  defObj(O.GN_ZHANGAI, 16, 18, 2, 1, (g, v) => {
-    shadow(g, 2, 16, 12);
-    if (v) { for (const x of [5, 8, 11]) { R(g, OUT, x - 1, 12, 3, 5); R(g, AI[0], x, 13, 1, 4); } return; }
-    for (let i = 0; i < 7; i++) {
-      const x0 = 8, ang = -1.3 + i * .43, L = 9 + (i % 3) * 2;
-      for (let s = 0; s < L; s++) { const x = Math.round(x0 + Math.cos(ang - Math.PI / 2) * s * .9 + Math.sin(i) * 0), y = Math.round(16 + Math.sin(ang - Math.PI / 2) * s); R(g, OUT, x - 1, y, 3, 1); }
-      for (let s = 0; s < L; s++) { const x = Math.round(x0 + Math.cos(ang - Math.PI / 2) * s * .9), y = Math.round(16 + Math.sin(ang - Math.PI / 2) * s); R(g, s > L - 3 ? AI[3] : s % 3 === 1 ? AI[2] : AI[1], x, y, 1, 1); if (s % 3 === 2) R(g, AI[0], x + (i < 3 ? -1 : 1), y, 1, 1); }
-    }
-  });
+  defObj(O.GN_ZHANGAI, 16, 18, 2, 1, DDD.GN_ZHANGAI);
   // 蟾酥：泥上一隻翻肚的死蟾，背上的毒腺滲著白漿；刮過只剩乾癟的皮
-  defObj(O.GN_CHANSU, 16, 14, 2, 1, (g, v) => {
-    shadow(g, 1, 12, 14);
-    blob(g, 8, 8.5, 6.5, 4.5, 651, v ? ['#3a3a22', '#4a4a2a', '#5a5a32', '#6a6a3a'] : ['#4a5226', '#6f7a3a', '#8a9448', '#a8b05a']);
-    if (v) { R(g, '#2a2618', 5, 8, 6, 1); return; }
-    for (const [x, y] of [[4, 6], [11, 6]]) { R(g, OUT, x - 1, y - 1, 3, 4); R(g, '#c8c050', x, y, 1, 2); }
-    for (const [x, y] of [[6, 5], [9, 6], [7, 9], [10, 10], [5, 10]]) { R(g, '#f4f0dc', x, y, 2, 1); R(g, '#d8d4b8', x, y + 1, 1, 1); }
-    R(g, '#ffffff', 6, 5, 1, 1); R(g, '#3a4220', 2, 11, 2, 2); R(g, '#3a4220', 12, 11, 2, 2);
-  });
+  defObj(O.GN_CHANSU, 16, 14, 2, 1, DDD.GN_CHANSU);
   // 骨粉堆：碎骨碾成的灰白小丘，插著半截腿骨；挖過是個坑
   defObj(O.GN_ZZBONE, 16, 16, 4, 1, (g, v) => {
     if (v % 2) { blob(g, 8, 11, 6, 3, 652, ['#2a2620', '#3a342c', '#332e26', '#463f34']); R(g, '#c8c0aa', 5, 10, 2, 1); return; }
@@ -138,20 +123,9 @@ function buildZhangzeSprites() {
   defObj(O.ZZ_TOADBONE, 48, 30, 1, 1, CCD.ZZ_TOADBONE);
   OBJSPR[O.ZZ_TOADBONE].ox = 0;
   // 歪倒的墓碑：四種（往左歪、往右歪、斷成半截、一塊木牌）
-  defObj(O.ZZ_TOMB, 16, 22, 4, 1, (g, v) => {
-    shadow(g, 1, 20, 14);
-    if (v === 3) { R(g, OUT, 6, 4, 5, 17); R(g, '#7a6248', 7, 5, 3, 15); R(g, '#968060', 7, 5, 1, 15); R(g, '#3a2a1e', 8, 8, 1, 6); R(g, 'rgba(40,30,20,.6)', 3, 19, 10, 2); return; }
-    const lean = v === 0 ? -1 : v === 1 ? 1 : 0, top = v === 2 ? 11 : 3;
-    for (let y = top; y < 20; y++) { const sh = Math.round((20 - y) / 6) * lean; R(g, OUT, 3 + sh, y, 10, 1); R(g, '#8a8678', 4 + sh, y, 8, 1); R(g, '#a8a496', 4 + sh, y, 2, 1); R(g, '#6a665a', 11 + sh, y, 1, 1); }
-    if (v === 2) { R(g, OUT, 3, top - 1, 10, 1); for (const [x, y] of [[4, top], [7, top - 1], [10, top]]) R(g, '#6a665a', x, y, 2, 1); R(g, '#a8a496', 2, 19, 3, 1); }
-    else { R(g, OUT, 4 + (lean < 0 ? -3 : lean > 0 ? 3 : 0), top - 1, 8, 1); for (let y = top + 3; y < 16; y += 3) R(g, '#5a564c', 6 + Math.round((20 - y) / 6) * lean, y, 4, 1); }
-    R(g, '#4f6a3a', 3, 18, 3, 2); R(g, '#c8b45a', 10, 19, 2, 1);
-  });
+  defObj(O.ZZ_TOMB, 16, 22, 4, 1, DDD.ZZ_TOMB);
   // 紙錢：濕透的圓紙錢（黃的、白的），中間一個方孔
-  defObj(O.ZZ_PAPER, 16, 16, 3, 1, (g, v) => {
-    const at = [[[3, 4], [9, 9], [12, 3]], [[5, 10], [10, 5]], [[2, 7], [7, 3], [11, 11], [6, 12]]][v];
-    for (const [x, y] of at) { const c = (x + y) % 2 ? '#d8c868' : '#e4e0d0'; R(g, c, x, y, 3, 3); R(g, c, x - 1, y + 1, 5, 1); R(g, c, x + 1, y - 1, 1, 5); R(g, '#3a3020', x + 1, y + 1, 1, 1); R(g, 'rgba(30,24,16,.3)', x - 1, y + 3, 5, 1); }
-  });
+  defObj(O.ZZ_PAPER, 16, 16, 3, 1, DDD.ZZ_PAPER);
   // 殃宅大門：寬兩格；黑紅的兩扇門，鐵條、交叉釘死的木板、貼滿的符，褪色的門神；門楣上的匾字刮掉了
   defObj(O.ZZ_YGATE, 32, 40, 1, 1, (g) => {
     R(g, OUT, 0, 2, 32, 38); R(g, '#3a3a40', 1, 3, 30, 6); R(g, '#55555e', 1, 3, 30, 1);   // 門楣
@@ -190,23 +164,14 @@ function buildZhangzeSprites() {
   });
   OBJSPR[O.ZZ_BOAT].ox = 0;
   // 渡口木樁：一根黑木樁，纜繩繞了兩圈垂進水裡
-  defObj(O.ZZ_PILE, 16, 22, 1, 1, (g) => {
-    R(g, 'rgba(150,170,130,.35)', 3, 20, 10, 1);
-    R(g, OUT, 5, 2, 6, 19); R(g, '#3a3024', 6, 3, 4, 17); R(g, '#5a4a36', 6, 3, 1, 17); R(g, '#6a5a44', 6, 2, 4, 1);
-    for (const y of [7, 9]) { R(g, '#a89a6a', 5, y, 6, 1); }
-    for (let i = 0; i < 6; i++) R(g, '#8a7c54', 11 + (i >> 1), 9 + i * 2, 1, 2);
-  });
+  defObj(O.ZZ_PILE, 16, 22, 1, 1, DDD.ZZ_PILE);
   // 墳包：土堆，插著半截木板；有的長了草
   defObj(O.ZZ_MOUND, 16, 16, 3, 1, DDD.ZZ_MOUND);
   // 村口的攤子：寬兩格；一張矮桌，鋪著疊好的蒙面巾、一捆捆瘴艾，桌角掛一塊寫著「巾」「艾」的小木板
   defObj(O.ZZ_STALL, 32, 24, 1, 1, CCD.ZZ_STALL);
   OBJSPR[O.ZZ_STALL].ox = 0;
   // 白幡：竹竿上一條長白布，邊上燒焦；兩格擺動
-  defObj(O.ZZ_FLAG, 16, 34, 2, 2, (g, v, f) => {
-    shadow(g, 4, 32, 6); R(g, OUT, 5, 2, 3, 31); R(g, '#9a9a62', 6, 3, 1, 29);
-    for (let y = 4; y < 26; y++) { const sw = Math.round(Math.sin(y / 4 + f * 1.6 + v) * 1.2) + (y > 18 ? f : 0); R(g, OUT, 8 + sw, y, 5, 1); R(g, y > 22 ? '#6a6458' : '#e8e4d8', 9 + sw, y, 3, 1); R(g, '#c8c4b8', 11 + sw, y, 1, 1); }
-    R(g, OUT, 5, 2, 9, 2); R(g, '#9a9a62', 6, 2, 7, 1);
-  });
+  defObj(O.ZZ_FLAG, 16, 34, 2, 2, DDD.ZZ_FLAG);
   // 還沒通的路口：照每張戶外圖共用的路口畫，紅布換成一條叉起來的麻繩
   OBJSPR[O.ZZ_NOROAD] = OBJSPR[O.EXIT];
   for (const id of [O.ZZ_FENCE, O.ZZ_WARN, O.ZZ_AIRACK, O.ZZ_DEADTREE, O.ZZ_TOMB, O.ZZ_MOUND, O.ZZ_YGATE, O.ZZ_TEASHED, O.ZZ_TOADBONE]) if (SEASON === 3) for (const fs of OBJSPR[id].v) for (const c of fs) snowCap(c, id);
