@@ -57,6 +57,10 @@ const path = require('path');
     set(12, 10, 72); const a = stands().map(e => e.xam.i + e.def).sort().join(), list = []; S.ents = S.ents.filter(e => !e.xam); set(12, 12, 72); ok(stands().map(e => e.xam.i + e.def).sort().join() === a, '同一天換了攤主');
     let same = 0, all = 0; for (let d = 13; d < 19; d++) { set(d, 10, 72); for (const e of stands()) { all++; if (a.includes(e.xam.i + e.def.slice(0, -1))) same++; } } ok(same === all, '一旬裡貨種換了位子');
 
+    // 趕集日（V2-8V）：灰窯逢五，平常的市況也多開一級、客商一定來；市況本身不變
+    delete S.xam.lv.huiyao; set(25, 10, 45); ok(stands().length === 6 && xaTier('huiyao') === 2 && hawk().some(e => e.def.endsWith('_h3')), '趕集日沒多開一級或客商沒來 ' + stands().length);
+    set(26, 10, 45); ok(stands().length === 4, '隔天沒收回來');
+
     // 貨：六鎮十六種攤、行商、客商都建得起來；標價不低於行情，買進再賣不賺
     out.shops = 0;
     for (const tn of XAM_TOWNS) {
@@ -109,7 +113,7 @@ const path = require('path');
     // 存讀檔：臨時的人不進檔、讀回來重擺、買走的量記得
     const txt = serialize(); ok(!JSON.parse(txt).ents.some(q => q.def.startsWith('xam_')), '攤販進了存檔'); ok(Object.keys(JSON.parse(txt).shops).filter(k => k.startsWith('xam_')).length <= 12, '存檔裡留了別天的攤子'); ok(loadState(txt), '讀不回存檔'); npcSync();
     ok(S.ents.filter(q => q.def === def).length === 1 && left() === was, '讀檔後攤主或貨不對');
-    delete S.shops[sh]; S.xam.sd[sh] = 0; let back = false; for (let i = 0; i < 7 && !back; i++) { S.t += 1440; npcSync(); back = S.ents.some(q => q.def === def); } ok(back && S.xam.sd[sh] === day() && left() > 0, '攤主再來那天沒補貨 ' + JSON.stringify([back, S.xam.sd[sh], day(), xaTier(townHere().id), SHL_TIME.weatherHere(S.t), hour(), xamOut(def)]));
+    delete S.shops[sh]; S.xam.sd[sh] = 0; let back = false; for (let i = 0; i < 7 && !back; i++) { S.t += 1440; npcSync(); back = S.ents.some(q => q.def === def && !q.xam.bye); } ok(back && S.xam.sd[sh] === day() && left() > 0, '攤主再來那天沒補貨 ' + JSON.stringify([back, S.xam.sd[sh], day(), xaTier(townHere().id), SHL_TIME.weatherHere(S.t), hour(), xamOut(def)]));
     // 舊存檔：沒有 S.xam
     const o = JSON.parse(serialize()); delete o.xam; ok(loadState(JSON.stringify(o)), '舊存檔讀不進來'); npcSync(); ok(S.ents.some(q => q.xam) && S.xam, '舊存檔沒有市集');
     // 換圖再回來

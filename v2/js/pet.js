@@ -294,14 +294,17 @@ function pwHelp(f) {
 { const N0 = newGame; newGame = function () { const r = N0.apply(this, arguments); pwS(); PW_TR.length = 0; PW_LAST = null; pwSpawnMap(); pwVendSync(); return r; }; }
 { const M0 = mapTick; mapTick = function (o) { M0(o); pwVendSync(); }; }
 
-// 流浪的：每張有鎮的圖第一次來放 1–2 隻
+// 流浪的：每張有鎮的圖第一次來，舊城區放 1–2 隻、新市區放 1 隻（舊存檔補上新市區那隻；s.sg 1＝只放過舊城區）
 function pwSpawnMap() {
-  const s = pwS(), m = mapId(), T = MAPS[m] && MAPS[m].town; if (!T || s.sg[m]) return; s.sg[m] = 1;
-  const n = pwRi(1, 2), [x0, y0, x1, y1] = T.rect;
-  for (let i = 0, put = 0; i < 400 && put < n; i++) {
-    const x = pwRi(x0, x1), y = pwRi(y0, y1); if (!inTown(x, y) || BIN[K(x, y)] >= 0 || OB[K(x, y)] || !pwFree(x, y, null) || mdist({ x, y }, P) < 4) continue;
-    const e = pwNew(pwPick(['dog', 'cat'])); e.ps = 'stray'; e.m = m; e.x = x; e.y = y; s.list.push(pwFix(e)); put++;
-  }
+  const s = pwS(), m = mapId(), T = MAPS[m] && MAPS[m].town; if (!T) return;
+  const drop = (n, [x0, y0, x1, y1]) => {
+    for (let i = 0, put = 0; i < 400 && put < n; i++) {
+      const x = pwRi(x0, x1), y = pwRi(y0, y1); if (!inTown(x, y) || BIN[K(x, y)] >= 0 || OB[K(x, y)] || !pwFree(x, y, null) || mdist({ x, y }, P) < 4) continue;
+      const e = pwNew(pwPick(['dog', 'cat'])); e.ps = 'stray'; e.m = m; e.x = x; e.y = y; s.list.push(pwFix(e)); put++;
+    }
+  };
+  if (!s.sg[m]) { s.sg[m] = 1; drop(pwRi(1, 2), T.rect); }
+  if (T.market && s.sg[m] < 2) { s.sg[m] = 2; drop(1, T.market.rect); }
 }
 
 /* ---------- 畫 ---------- */

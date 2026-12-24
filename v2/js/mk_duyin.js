@@ -13,7 +13,7 @@ MAPS.guandao.town.market = {
   rect: XBK_PASS_YARD,
   slots: [[29, 12, 1, 'food'], [37, 12, 1, 'goods'], [31, 12, 2, 'any'], [39, 12, 2, 'fresh'], [27, 10, 2, 'goods'], [31, 16, 3, 'food'], [40, 10, 3, 'any'], [37, 16, 3, 'fresh'], [21, 10, 4, 'goods'], [43, 10, 4, 'any']],
   spots: [[34, 10], [35, 13], [24, 9], [30, 10], [33, 9], [37, 9], [36, 14], [25, 12], [42, 12], [30, 14], [39, 14], [34, 16], [42, 8], [23, 12]],
-  night: [0, 1, 5]
+  night: [0, 1, 2, 5, 6, 9]
 };
 // buildGuandao 推東牆那一段之後叫一次（map_guandao.js）；房子已經照 DY_BLD 蓋好
 function xbkDuyin() {

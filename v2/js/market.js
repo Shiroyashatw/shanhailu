@@ -144,7 +144,7 @@ function xamPlan(town, M) {
     const tag = M.slots[i][3]; let top = null, hi = -1;
     for (const j of [0, 1]) XAM_TYPES.forEach((t, n) => {
       const id = t + j; if (used.has(id) || (tag !== 'any' && XAM[t].tag !== tag)) return;
-      const b = best.indexOf(t), w = wr('xam-plan-' + town, per, i * 40 + n) + (b < 0 ? 0 : 2 - b * .1) + (j ? 0 : 5); if (w > hi) { hi = w; top = id; }
+      const b = best.indexOf(t), w = wr('xam-plan-' + town, per, i * 40 + n) + (b < 0 ? 0 : 2 - b * .1) + (j ? 0 : 5) + (tag === 'any' && (M.night || []).includes(i) && XAM[t].tag === 'food' ? 3 : 0); if (w > hi) { hi = w; top = id; }
     });
     if (top) { used.add(top); v[i] = top; }
   }
@@ -207,10 +207,10 @@ function xamHawkDef(town, i) {   // 0–2 挑擔的行商、3 外地客商
   return (DEF[id] = { id, n: rare ? '外地客商' : ['挑擔的老柴', '賣貨的阿廉', '貨擔三姐'][i], role: rare ? '遠道來的客商' : '走街的行商', job: 'trader', temper: 'frank', lvl: rare ? 4 : 2, per: 4, look, lookAsIs: 1, map: xamMap(town), shop: id, pos: [0, 0], sched: [[0, 0, 0, 0]],
     lines: rare ? ['這幾樣，別處你找不到。', '我只待今天，明早就走。'] : [['外地的貨，走過路過看一眼！', '肩膀都磨出繭了。'], ['挑了三天才挑到這裡。', '數量不多，賣完就走。'], ['針線、乾貨、小吃都有！', '這條街人多，好做生意。']][i], xam: 1, xamw: rare ? 0 : 40 + i * 7 });
 }
-// 今天的貨：當地的全上，平常的挑幾樣；一天只補一次
+// 今天的貨：當地的全上，平常的挑幾樣；一天只補一次。貨列第四格是 1 的只有趕集日才擺（market2.js）
 function xamStock(sh, slotted) {
   const X = xamS(); if (X.sd[sh] === day() && S.shops[sh]) return;
-  const all = SHOPS[sh].stock, r = (i) => wr('xam-st-' + sh, day(), i), n = slotted ? 5 : 4;
+  const all = SHOPS[sh].stock.filter(q => !q[3]), r = (i) => wr('xam-st-' + sh, day(), i), n = slotted ? 5 : 4;
   const keep = slotted ? Math.min(2, all.length) : 0, rest = all.slice(keep).map((q, i) => [r(i), q]).sort((a, b) => a[0] - b[0]).map(q => q[1]);
   S.shops[sh] = all.slice(0, keep).concat(rest.slice(0, n - keep)).map(([id, k], i) => ({ id, n: k > 1 ? k + Math.floor(r(20 + i) * 4) : 1 }));
   if (S.cash) S.cash[sh] = SHOP_CASH[sh];
@@ -256,6 +256,7 @@ function xamWant(town, M, tier) {   // 該在的人：[DEF, x, y, 哪一攤]
   }
   return out;
 }
+function xamDayTier(town, tier) { return tier; }   // 今天照幾級擺攤：趕集日多一級（market2.js 包）
 const xamRareDay = (town) => (day() + XAM_TOWNS.indexOf(town)) % 5 === 0;   // 五天來一回，各鎮錯開
 function xamSync() {
   if (!S || !S.ents) return;
@@ -263,7 +264,7 @@ function xamSync() {
   if (XAM_K.s === S && XAM_K.t === S.t && XAM_K.ob === OB && XAM_K.m === M && XAM_K.es === S.ents) return;
   const fresh = XAM_K.s !== S || XAM_K.ob !== OB;
   if (!M) { if (S.ents.some(xamIs)) S.ents = S.ents.filter(e => !xamIs(e)); XAM_K = { s: S, t: S.t, ob: OB, m: M, es: S.ents }; return; }
-  const town = T.id, tier = xaTier(town); xamTell(town, tier);
+  const town = T.id, lv0 = xaTier(town), tier = xamDayTier(town, lv0); xamTell(town, lv0);
   const want = xamWant(town, M, tier), by = new Map(want.map(w => [w[0].id, w])), on = new Set();
   // 攤子：開著的擺貨、沒人的留空架子；夜裡開著的有燈
   const pl = xamPlan(town, M), si = XAM_TOWNS.indexOf(town);

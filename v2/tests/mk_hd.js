@@ -47,7 +47,16 @@ const { chromium } = require('playwright'); const path = require('path');
   });
   // 鍵盤：從街上走進市集、進鋪子、撞掌櫃的櫃台、買一樣賣一樣
   const st = () => p.evaluate(() => [P.x, P.y]);
-  const go = async (keys) => { for (const [k, n] of keys) for (let i = 0; i < n; i++) { await p.keyboard.press(k); await p.waitForTimeout(260); } };
+  // 這一段每一步都該走得動。逛街的人（market.js 會一直補）剛好站在路上，撞到會開對話、吃掉一步；機器忙的時候 260 毫秒也可能還沒走完。
+  // 所以每一步等到位置真的變了才按下一步；三秒沒動就把不是鋪子的人請走、關掉對話再按一次
+  const go = async (keys) => { for (const [k, n] of keys) for (let i = 0; i < n; i++) {
+    for (let t = 0; t < 4; t++) {
+      const was = await st(); await p.keyboard.press(k);
+      const moved = await p.waitForFunction(([x, y]) => P.x !== x || P.y !== y, was, { timeout: 3000 }).then(() => 1, () => 0);
+      await p.waitForTimeout(120); if (moved) break;
+      await p.evaluate(() => { S.ents = S.ents.filter(e => XBK_FOLK.includes(e.def)); headClose(); closePanel(); });
+    }
+  } };
   const L = 'ArrowLeft', R = 'ArrowRight', U = 'ArrowUp', D = 'ArrowDown';
   for (const [m, x, y, keys, want, who, sell] of [
     ['wild', 65, 40, [[D, 7], [R, 2], [D, 3], [D, 1], [R, 1]], [68, 51], 'xbk_tao', 'wood'],
