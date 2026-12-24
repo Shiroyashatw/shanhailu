@@ -21,6 +21,7 @@
 | 8K | 系統盤點：哪些還是雛形（只寫報告） | — | `system_survey.md` |
 | 8L | 懸賞加深（照盤點第 1 名） | `xl` | `bounty.js`、新 `bounty2.js` |
 | 8M | 寵物加深（照盤點第 2 名） | `xm` | `pet.js`、新 `pet2.js`、`art_pet.js` |
+| 8N | 元素加深（照盤點第 5 名） | `xn` | `elem.js`、`elem_src.js`、新 `elem2.js`、`art_elem2.js` |
 
 ## 市集的介面（8A 讀、8B–8D 寫，兩邊各自照這個做，合併後才接上）
 
