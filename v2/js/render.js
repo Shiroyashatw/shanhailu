@@ -209,6 +209,7 @@ function drawEnt(e, p, now) {
   const wk = wklPose(e, ap, now, null, look), mv = ANIM.get(e.id), hum = !look.spr && !look.mist && !!(look.head || look.body);   // wk：呼吸、轉頭、獸的小動作、白氣（walk.js）
   const dir = hum ? caPose(e, ap, mv, now, wk) : ap ? ap.t.up : e.up;   // 哪個方向、走路的第幾格（walk.js）
   const spr = look.mist ? mistSprite(look.mist, now / 240 + (e._seed || 0)) : charSprite(bl, dir), top = hum ? charTop(bl, dir) : null;   // 紅霧妖會飄（art_mist.js）；top：斗笠、髮髻、槍尖這些高過一格的（art_char.js）
+  xjrGlow(look, now, sx, sy);
   if (!isP) seeRing(e, sx, sy, now);   // 腳下的敵意圈（see.js）
   R(vg, 'rgba(20,16,30,.28)', sx + 3, sy + 13, 10, 2); R(vg, 'rgba(20,16,30,.28)', sx + 4, sy + 15, 8, 1);
   const fl = FLASH.get(e.id); if (fl) { if (fl < now) FLASH.delete(e.id); else if (((now / 55) | 0) % 2) return; }
@@ -282,6 +283,7 @@ function lighting(now, pp) {
     const vis = [];
     for (const L of LIGHTS) { const s = OBJSPR[L.o], cx = L.x * 16 + (s && s.w > 16 && OB[L.y * MW + L.x] === L.o ? s.ox + s.w / 2 : 8) - camx, cy = L.y * 16 + (L.o === O.LAMP ? -8 : 4) - camy, r = L.r * 16 * (1 + Math.sin(now / 170 + L.x * 3) * .035); if (cx < -r || cy < -r || cx > VW + r || cy > VH + r) continue; hole(cx, cy, r); vis.push([cx, cy, r, L.c]); }   // 寬的物件從正中亮，不是從左邊那格；L.c：燈自己的光色 'r,g,b'（勢力的燈，facdress.js）
     BLD.forEach((b, bi) => { if (!LIT[bi]) return; for (const w of b.wins) { const cx = w[0] * 16 + 8 - camx, cy = w[1] * 16 + 10 - camy, r = 34; if (cx < -r || cy < -r || cx > VW + r || cy > VH + r) continue; hole(cx, cy, r); vis.push([cx, cy, r]); } });
+    if (XJR_GLOW.t === now) for (const [cx, cy] of XJR_GLOW.a) { hole(cx, cy, 20); vis.push([cx, cy, 26, '255,130,50']); }   // 厭火人的火苗髮（art_race.js）
     hole(pp[0] * 16 + 8 - camx, pp[1] * 16 + 6 - camy, (3.1 + lightVal()) * 16);   // 提燈、火把照得遠一點（dun.js）
     vg.drawImage(lightC, 0, 0);
     vg.globalCompositeOperation = 'lighter';

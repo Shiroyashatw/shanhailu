@@ -75,7 +75,7 @@ function wkDrawPat(e, p, now, syms) {
     const b = ((now - A.t0) / 380 | 0) % 2, dy = sy - 3;
     R(vg, 'rgba(20,16,30,.28)', sx + 3, sy + 13, 10, 2);
     vg.drawImage(spr, 0, 9, 16, 7, sx, dy + 9, 16, 7); vg.drawImage(spr, 0, 0, 16, 9, sx, dy + b * 2, 16, 9);
-    R(vg, OUT, sx + 5, dy + 10, 6, 4); R(vg, SKIN[eLook(e).skin || 0], sx + 6, dy + 11, 4, 2);
+    R(vg, OUT, sx + 5, dy + 10, 6, 4); R(vg, xjrSkin(eLook(e)), sx + 6, dy + 11, 4, 2);
     top = dy - 4;
   } else if (e.pose === 'lie') {   // 草蓆上躺著
     R(vg, 'rgba(20,16,30,.25)', sx, sy + 13, 16, 2); R(vg, '#6a5a30', sx, sy + 2, 16, 12); R(vg, '#b8a060', sx + 1, sy + 3, 14, 10);
@@ -90,7 +90,7 @@ function wkDrawPat(e, p, now, syms) {
     const tp = charTop(lk); if (tp) vg.drawImage(tp, sx, sy - 2 - tp.h);   // 斗笠、髮髻這些高過一格的
     R(vg, OUT, sx, sy + 12, 16, 1); R(vg, '#a87446', sx + 1, sy + 12, 14, 1); R(vg, W, sx + 1, sy + 13, 2, 2); R(vg, W, sx + 13, sy + 13, 2, 2);   // 凳子前緣、凳腳
     const look = eLook(e), s0 = syms && syms[0];
-    if (s0 === 'wound' || s0 === 'nong') { R(vg, OUT, sx + 9, sy + 7, 4, 3); R(vg, SKIN[look.skin || 0], sx + 10, sy + 8, 2, 1); R(vg, '#e8e0d0', sx + 3, sy + 7, 3, 2); }   // 捂著手臂，另一邊纏著布
+    if (s0 === 'wound' || s0 === 'nong') { R(vg, OUT, sx + 9, sy + 7, 4, 3); R(vg, xjrSkin(look), sx + 10, sy + 8, 2, 1); R(vg, '#e8e0d0', sx + 3, sy + 7, 3, 2); }   // 捂著手臂，另一邊纏著布
     if (s0 === 'fenghan' || s0 === 'zhang') { const t = (now / 900 + e.x) % 1; if (t < .5) { R(vg, 'rgba(240,240,236,.8)', sx + 11 + (t * 6 | 0), sy + 3 - (t * 4 | 0), 2, 1); } }   // 咳
     if (s0 === 're') R(vg, '#e0503a', sx + 4, sy + 4, 8, 1);   // 燒得臉紅
   }

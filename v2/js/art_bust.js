@@ -52,9 +52,9 @@ function bstLegacy(look) { const [c, g] = mkc(32, 32); g.imageSmoothingEnabled =
  * 直的分法（一般人）：髮頂 HT 4、臉 FT 7、眼 EY 13–16、嘴 MY 19、下巴 CH 22、肩 TY 23；臉半寬 W 9（孩子與胖的 10、瘦的 8），頭髮比臉寬 1。
  * 顏色三階照小人用的 caTone／caSkin（暗的往紫、亮的往黃；皮膚的暗階往紅）。 */
 function bstGeo(k) {
-  const kid = !!(k.kid || k.body === 'kid'), b = kid ? '' : k.build || (k.fd && k.fd.big === 2 ? 'stout' : '');
+  const kid = !!(k.kid || k.body === 'kid'), kf = k.race === 'kuafu', b = kid ? '' : kf ? (k.build === 'thin' ? '' : 'stout') : k.build || (k.fd && k.fd.big === 2 ? 'stout' : '');
   const fem = !!k.fem || /^(dress|skirt)$/.test(k.body) || /^(bun|braid|twin)$/.test(k.head);
-  const dy = kid ? 1 : b === 'stoop' ? 2 : b === 'tall' ? -1 : 0, FT = 7 + dy, W = kid || b === 'stout' ? 10 : b === 'thin' ? 8 : 9;
+  const dy = kid ? 1 : b === 'stoop' ? 2 : b === 'tall' || kf ? -1 : 0, FT = 7 + dy, W = kid || b === 'stout' ? 10 : b === 'thin' ? 8 : 9;
   const face = kid ? [8, 9, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 9, 8, 6] : b === 'stout' ? [8, 9, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 9, 7]
     : b === 'thin' ? [6, 7, 8, 8, 8, 8, 8, 8, 8, 8, 8, 7, 6, 5, 4, 3] : [7, 8, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 8, 8, 7, 5];
   const EY = FT + 6, TY = kid ? 25 : b === 'stoop' ? 23 : 23;
@@ -62,10 +62,10 @@ function bstGeo(k) {
     : b === 'stoop' ? [9, 11, 12, 12, 12, 12, 12, 12, 12] : b === 'tall' ? [7, 10, 11, 12, 12, 12, 12, 12, 12] : [7, 10, 11, 12, 12, 12, 12, 12, 12];
   if (fem && !kid) sh = sh.map(v => v - 1);
   if (k.fd && k.fd.big === 1) sh = sh.map(v => v + 1);
-  return { kid, b, fem, W, FT, HT: FT - 3, face, EY, BY: EY - 2, MY: EY + 6, CH: FT + face.length - 1, TY, sh, fw: (y) => face[y - FT] || 0 };
+  return (kf ? xjrBustGeo : (_, G) => G)(k, { kid, b, fem, W, FT, HT: FT - 3, face, EY, BY: EY - 2, MY: EY + 6, CH: FT + face.length - 1, TY, sh, fw: (y) => face[y - FT] || 0 });
 }
 function bstPal(k, mood) {
-  let sk = SKIN[k.skin || 0] || SKIN[0];
+  let sk = xjrOf(k) ? xjrSkin(k) : SKIN[k.skin || 0] || SKIN[0];
   if (k.pale) sk = bstMix(sk, '#d8d4cc', .45);
   if (mood === 'sick') sk = bstMix(sk, '#b8cc9c', .4);
   else if (mood === 'fear') sk = bstMix(sk, '#dfe4ee', .3);
@@ -77,7 +77,7 @@ function bstPal(k, mood) {
     cl, clD: C[0], clL: C[2], tr: T[1], trD: T[0], trL: T[2], trOn: !!tr, pn: bstHex(k.pants, '#4a4458'),
     ht: bstHex(k.hat, ''), m: '#c3c7d4', M: '#8e92a3', mL: '#eef0f4', lip: bstMix(shade(sk, .6), '#a83838', .5),
     bl: bstMix(sk, '#f0605a', .34), blD: bstMix(sk, '#e84848', .55) };
-  P.brow = bstLum(hr) > .72 ? shade(hr, .78) : P.hrD;
+  P.brow = k.race === 'baimin' ? '#ffffff' : bstLum(hr) > .72 ? shade(hr, .78) : P.hrD;
   return P;
 }
 const bstHat = (P, d) => { const t = caTone(P.ht || d); return [t[1], t[0], t[2]]; };
@@ -291,7 +291,7 @@ function deBrow(L, k, G, P, mood) {
   const B = G.BY, lx = 9 + (G.W < 10 ? 1 : 0) + (G.kid ? 1 : 0), th = k.brow === 'thick' || mood === 'angry' ? 2 : 1, tn = k.brow === 'thin';
   const lo = /^(short|long|bald|beard|bun|topknot|pony|braid|twin|tonsure|wild|crown|veil)$/.test(k.head) ? G.FT : G.FT + 4;
   const dl = { calm: [0, 0, 0], smile: [0, -1, -1], angry: [-2, -1, 0], surprise: [-2, -3, -2], fear: [0, -1, -2], sad: [1, 0, -1], sick: [1, 0, 0], drunk: [-1, -1, 0] }[mood];
-  for (let i = tn ? 1 : 0; i < 3; i++) for (let j = 0; j < th; j++) { const y = B + dl[i] - j; if (y >= lo) L.mir(P.brow, lx + i, y, 1, 1); }
+  for (let i = tn ? 1 : 0; i < 3; i++) for (let j = 0; j < th; j++) { const y = B + dl[i] - j; if (y >= lo) L.mir(k.race === 'baimin' && !j ? P.hrD : P.brow, lx + i, y, 1, 1); }
   if (mood === 'angry') { L.mir(P.brow, lx + 3, B, 1, 2); L.r(P.skD, 15, B + 1, 2, 1); }
 }
 // 鬍子：五種形（舊的 beard 頭＝滿臉）
@@ -441,18 +441,22 @@ function bustCanvas(look, mood) {
   mood = BST_MOODS.includes(mood) ? mood : 'calm';
   if (look && (look.kid || look.body === 'kid')) mood = BST_KIDM[mood] || mood;
   const key = mood + (shut ? '~' : '') + JSON.stringify(look); if (BST_C.has(key)) return BST_C.get(key);
-  const k = bstNorm(look || {});
-  let c;
+  let k = bstNorm(look || {}), c;
+  const rc = xjrOf(k); if (rc) k = xjrLook(k);
   if (!bstHuman(k) && (k.spr || k.mist || k.zz || !k.head || !k.body)) c = bstLegacy(look);
   else {
     const G = bstGeo(k), P = bstPal(k, mood); let g; [c, g] = mkc(32, 32);
     let L = bstLayer(); bstBack(L, k, G, P); bstFlat(g, L);
-    L = bstLayer(); bstHairBack(L, k, G, P); bstFlat(g, L);
+    if (rc) { L = bstLayer(); xjrBustUnder(L, k, G); bstFlat(g, L); }
+    L = bstLayer(); bstHairBack(L, k, G, P); if (rc) xjrBustFire(L, k, P, G); bstFlat(g, L);
     L = bstLayer(); bstBody(L, k, G, P); bstFlat(g, L);
+    if (rc) { L = bstLayer(); xjrBustMid(L, k, G); bstFlat(g, L); }
     L = bstLayer(); bstHand(L, k, G, P); bstFlat(g, L);
     L = bstLayer(); if (k.head !== 'skull') bstFace(L, k, G, P);
     if (k.head !== 'nuo' && k.head !== 'skull') { bstBeard(L, k, G, P); bstFeatures(L, k, G, P, mood, shut); }
-    bstHead(L, k, G, P); if (k.head !== 'nuo' && k.head !== 'skull') deBrow(L, k, G, P, mood); bstFront(L, k, G, P); bstFlat(g, L);
+    bstHead(L, k, G, P); if (k.head !== 'nuo' && k.head !== 'skull') deBrow(L, k, G, P, mood); bstFront(L, k, G, P);
+    if (rc) { xjrBustFire(L, k, P, G); xjrBustTop(L, k, G, P, mood, shut); }
+    bstFlat(g, L);
     bstState(g, k, G);
   }
   if (BST_C.size > 600) BST_C.clear();

@@ -16,7 +16,7 @@ const PL_WT = { dao: ['saber', 'back', 'sword'], qiang: ['spear', 'back', 'spear
 
 function plookOf(L, E, Q, armed) {
   const o = Object.assign({}, PLOOK), gc = (s) => E[s] && PL_GC[gradeOf({ id: E[s], q: Q[s] })];
-  if (L) { o.head = L.head; o.hair = L.hair; o.skin = L.skin; if (L.sex === 'f') o.body = 'dress'; o.cloth = L.cloth; if (L.build) o.build = L.build; }
+  if (L) { o.head = L.head; o.hair = L.hair; o.skin = L.skin; if (L.sex === 'f') o.body = 'dress'; o.cloth = L.cloth; if (L.race) o.race = L.race; if (L.build) o.build = L.build; }
   if (PL_HEAD[E.head]) o.head = PL_HEAD[E.head];
   if (E.head === 'mask') o.mask = 1;
   if (gc('head')) { if (o.head === 'helmet') o.plume = 1; else if (o.head === 'cap') o.hat = gc('head'); }
@@ -34,7 +34,7 @@ function plookOf(L, E, Q, armed) {
   return o;
 }
 // 輸入逐項比對（不建陣列、不拼字串），有一項變了才重算
-const PL_V = [], PL_KEYS = ['head', 'hair', 'skin', 'sex', 'build', 'cloth'], PL_SLOTS = ['head', 'chest', 'main', 'off'], PL_NO = {};
+const PL_V = [], PL_KEYS = ['head', 'hair', 'skin', 'sex', 'build', 'cloth', 'race'], PL_SLOTS = ['head', 'chest', 'main', 'off'], PL_NO = {};
 let PL_I = 0, PL_D = 0, PL_LK = PLOOK;
 function plv(v) { if (PL_V[PL_I] !== v) { PL_V[PL_I] = v; PL_D = 1; } PL_I++; }
 function plook() {
@@ -85,8 +85,8 @@ function plPanel(mirror, then) {
       const btn = (arg, on, inner, t) => `<button class="lkc${on ? ' on' : ''}" type="button" data-act="set" data-arg="${arg}" title="${t || ''}">${inner}</button>`;
       const sw = (col) => `<i style="background:${col}"></i>`;
       const rows = [['髮', PL_PICK.head.map(h => btn('head:' + h, c.head === h, `<img src="${bustURL(pv(alt('head', h)), 'calm', 1)}" alt="">`))],
-        ['色', PL_PICK.hair.map(h => btn('hair:' + h, c.hair === h, sw(h)))]];
-      if (!mirror) rows.push(['膚', PL_PICK.skin.map(s => btn('skin:' + s, c.skin === s, sw(SKIN[s])))],
+        ['色', xjrHairOf(c.race) ? [`<button class="lkc on" type="button" disabled title="生來就是這個髮色">${sw(xjrHairOf(c.race))}</button>`] : PL_PICK.hair.map(h => btn('hair:' + h, c.hair === h, sw(h)))]];
+      if (!mirror) rows.push(['膚', PL_PICK.skin.map(s => btn('skin:' + s, c.skin === s, sw(xjrSkin({ skin: s, race: c.race }))))],
         ['身', PL_PICK.body.map(([x, b]) => btn('body:' + x + ':' + b, (c.sex || 'm') === x && (c.build || '') === b, `<img class="tall" src="${plSprURL(pv(Object.assign({}, c, { sex: x, build: b })), 0, 2)}" alt="">`, (x === 'f' ? '女' : '男') + ({ thin: '・瘦', stout: '・壯' }[b] || '')))],
         ['衣', PL_PICK.cloth.map(h => btn('cloth:' + h, c.cloth === h, sw(h)))]);
       const lk = pv(c);
@@ -99,7 +99,7 @@ function plPanel(mirror, then) {
     on: {
       set(a) { const [k, v, b] = a.split(':'); if (k === 'body') { this.c.sex = v; if (b) this.c.build = b; else delete this.c.build; } else this.c[k] = k === 'skin' ? +v : v; },
       turn() { this.back = this.back ? 0 : 1; },
-      ok() { const c = this.c; P.look = { head: c.head, hair: c.hair, skin: c.skin, sex: c.sex || 'm', cloth: c.cloth }; if (c.build) P.look.build = c.build;
+      ok() { const c = this.c; P.look = { head: c.head, hair: c.hair, skin: c.skin, sex: c.sex || 'm', cloth: c.cloth }; if (c.build) P.look.build = c.build; if (c.race) P.look.race = c.race;
         if (mirror && (c.head !== L0.head || c.hair !== L0.hair)) log('你對著銅鏡把頭髮重新打理了一番。');
         save(); closePanel(); UI.refresh(); if (then) then(); }
     }

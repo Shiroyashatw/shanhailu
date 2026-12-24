@@ -147,8 +147,10 @@ function chMake(look, dir) {
   const key = 'FBS'[d] + fr + JSON.stringify(look);
   const hit = CH_SPR.get(key); if (hit) return hit;
   const noarm = fr === 6; if (noarm) fr = 0;
+  // 種族（art_race.js）：rc 空的就照人族畫；tl 夸父高幾格
+  const rc = xjrOf(look), tl = rc ? xjrTall(look) : 0; if (rc) look = xjrLook(look);
   const Y0 = 6, [cv, g] = mkc(16, 16 + Y0); g.translate(0, Y0);
-  let skin = SKIN[look.skin || 0]; if (look.pale) skin = chMix(skin, '#c6cfc0', .55);
+  let skin = rc ? xjrSkin(look) : SKIN[look.skin || 0]; if (look.pale) skin = chMix(skin, '#c6cfc0', .55);
   let hair = look.hair || '#3a2a22'; if (look.wet) hair = shade(hair, .68);
   const hd = CH_HEADS[look.head], hid = hd || HEADS[look.head] ? look.head : 'short', bid = kid ? 'kid' : CA_BSD[look.body] ? look.body : 'tunic', bd = CH_BODIES[bid];
   const T = (a, b, c, col) => { const t = caTone(col); pal[a] = t[1]; pal[b] = t[0]; pal[c] = t[2]; };
@@ -157,21 +159,24 @@ function chMake(look, dir) {
   T('y', 'Y', 'x', look.hat || (hd && hd.hat) || '#d9b45a'); T('a', 'A', 'A0', look.sash || (bid === 'bare' ? '#6a4a2a' : '#c2402e')); T('q', 'Q', '3', look.trim || '#b84a2e');
   const hy = kid ? 3 : 0;
   const build = kid ? '' : look.build || (look.fem ? 'thin' : '');   // fem：女身形換了甲（plook.js），肩照瘦的窄一格
-  const hdx = build === 'stoop' ? 1 : 0, hdy = hy + (build === 'stoop' ? 1 : build === 'tall' ? -1 : 0);
-  const bx = side ? 0 : build === 'stout' ? 1 : build === 'thin' ? -1 : 0;   // 右手往外（stout）或往內（thin）多少
+  const hdx = build === 'stoop' ? 1 : 0, hdy = hy + (build === 'stoop' ? 1 : build === 'tall' && !tl ? -1 : 0) - tl;
+  const bx = side ? 0 : tl ? (build === 'thin' || kid ? 0 : 1) : build === 'stout' ? 1 : build === 'thin' ? -1 : 0;   // 右手往外（stout）或往內（thin）多少
   const hand = !kid && look.hand && CH_HAND[look.hand], bk = look.back && CH_BACK[look.back], ky = kid ? 3 : 0, kx = kid ? -2 : 0;
   const hx = bx + (side ? CA_HDX[look.hand] || 0 : 0);
   const at = (dx, dy, f) => { g.save(); g.translate(dx, dy); f(); g.restore(); };
-  const drawHand = () => { hand(g, skin); chAcc(g, CH_GC.hand[look.hand], look.gc); };
+  const drawHand = () => { hand(g, rc === 'qigong' ? QG_CU[3] : skin); chAcc(g, CH_GC.hand[look.hand], look.gc); };
+
+  const bu = tl && !kid && look.back !== 'spear' ? 2 : 0, RC = rc && { g, look, d, fr, kid, bx, head: chHeadRows(hid, d) };
 
   // 1. 背後的東西（正面、側面）、拿著的東西（背面：被身體擋住）、側身時遠的那隻手上的盾
-  if (bk && !back) at(0, ky, () => {
+  if (bk && !back) at(0, ky - bu, () => {
     if (side && CA_BACKS[look.back]) { CA_BACKS[look.back](g); chAcc(g, CA_GCB[look.back], look.gc); }
     else if (bk.bk) { bk.bk(g); chAcc(g, (CH_GC.back[look.back] || {}).f, look.gc); }
   });
   if (bk && bk.all && !kid) bk.all(g);
   if (hand && back) at(bx, 0, drawHand);
   if (side && look.arm && CH_ARM[look.arm] && !kid) at(9, 0, () => CH_ARM[look.arm](g));
+  if (rc) xjrUnder(RC);
   // 2. 身體：先在一張小圖上畫好（腰帶、腳、擺手），再照身形拉寬、拉高
   const sd = CA_BSD[bid], wy = kid ? 0 : bd ? bd.w : CH_OLDW[bid] || 0, legs = bd ? bd.legs : CH_OLDLEG[bid];
   let rows = kid ? (side ? CA_KID[2][fr === 5 ? 0 : fr] : CA_KID[0][fr] || (back ? CA_BBK.kid : BODIES.kid)) : side ? sd.r : back ? CA_BBK[bid] : bd ? bd.f : BODIES[bid];
@@ -195,7 +200,11 @@ function chMake(look, dir) {
       }
     }
   }
-  if (build === 'stout') { g.drawImage(tc, 0, 9); g.drawImage(tc, 0, 0, 8, 7, -1, 9, 8, 7); g.drawImage(tc, 8, 0, 8, 7, 9, 9, 8, 7); }
+  if (tl) {   // 夸父：身長多三列（孩子兩列）、肩往兩邊各寬一格（瘦的不寬、孩子照寬）
+    const L = kid ? [0, 1, 1, 2, 2, 3] : build === 'stoop' ? [0, 1, 1, 2, 2, 3, 4, 5, 6] : [0, 1, 1, 2, 2, 3, 4, 5, 5, 6], w = build === 'thin' ? 0 : 1;
+    L.forEach((s, i) => { const y = 16 - L.length + i; g.drawImage(tc, 0, s, 16, 1, 0, y, 16, 1); if (w) { g.drawImage(tc, 0, s, 8, 1, -w, y, 8, 1); g.drawImage(tc, 8, s, 8, 1, 8 + w, y, 8, 1); } });
+  }
+  else if (build === 'stout') { g.drawImage(tc, 0, 9); g.drawImage(tc, 0, 0, 8, 7, -1, 9, 8, 7); g.drawImage(tc, 8, 0, 8, 7, 9, 9, 8, 7); }
   else if (build === 'thin') { g.drawImage(tc, 0, 0, 8, 7, 1, 9, 8, 7); g.drawImage(tc, 8, 0, 8, 7, 7, 9, 8, 7); }
   else if (build === 'tall') { g.drawImage(tc, 0, 0, 16, 3, 0, 8, 16, 3); g.drawImage(tc, 0, 2, 16, 5, 0, 11, 16, 5); }
   else if (build === 'stoop') { g.drawImage(tc, 0, 0, 16, 2, 0, 10, 16, 2); g.drawImage(tc, 0, 3, 16, 4, 0, 12, 16, 4); if (side) { R(g, OUT, 2, 9, 4, 5); R(g, pal.d, 3, 10, 2, 1); R(g, pal.c, 3, 11, 3, 2); } else { R(g, OUT, 2, 9, 3, 2); R(g, pal.C, 3, 10, 2, 1); } }   // 背上拱起一塊
@@ -205,16 +214,19 @@ function chMake(look, dir) {
   if (side && bk && CA_STRAP[look.back]) R(g, CA_STRAP[look.back], 6, 10 + ky, 1, kid ? 2 : 3);
   if (look.blood) { const x = side ? 8 : 9 + bx; R(g, '#7a1c22', x, 11, 2, 2); R(g, '#5a1218', x + 1, 12, 1, 2); R(g, '#7a1c22', x - 1, 12, 1, 1); }
   if (look.dirty) { R(g, '#6a625a', 5, 13, 2, 1); R(g, '#6a625a', 9, 11, 1, 1); }
-  if (side && !kid && sd.sl && !noarm) {   // 側身的手臂：拿東西就往前伸、不擺
+  if (rc) xjrMid(RC);
+  if (side && !kid && (sd.sl || rc === 'qigong') && !noarm) {   // 側身的手臂：拿東西就往前伸、不擺
     const ay = build === 'tall' ? -1 : build === 'stoop' ? 1 : 0;
-    if (!hand && CA_FAR[fr] && !look.arm) caArm(g, CA_FAR[fr], pal, sd, ay);
-    caArm(g, hand ? CA_ARM.hold : fr === 1 ? CA_ARM.back : fr === 3 ? CA_ARM.fwd : CA_ARM.hang, pal, sd, ay);
-    if (sd.pad) { R(g, OUT, 5, 9, 6, 3); R(g, bpal['2'], 6, 9, 3, 1); R(g, bpal.m, 6, 10, 4, 1); R(g, bpal.M, 9, 9, 1, 2); R(g, OUT, 6, 12, 4, 1); R(g, bpal.M, 6, 11, 4, 1); }   // 肩甲蓋在手臂上
+    if (!hand && CA_FAR[fr] && !look.arm && sd.sl) caArm(g, CA_FAR[fr], pal, sd, ay);
+    const A = hand ? CA_ARM.hold : fr === 1 ? CA_ARM.back : fr === 3 ? CA_ARM.fwd : CA_ARM.hang;
+    if (tl) caArm(g, A.filter((q) => q[1] < 12 && q[2] !== 's' && q[2] !== 'o'), pal, sd, -2);   // 手臂也長
+    if (rc === 'qigong') { caArm(g, A, Object.assign({}, pal, xjrCuPal()), { sl: 'c' }, ay); R(g, QG_PAT[2], 7, 11 + ay, 1, 1); } else caArm(g, A, pal, sd, ay);
+    if (sd.pad) at(0, -tl, () => { R(g, OUT, 5, 9, 6, 3); R(g, bpal['2'], 6, 9, 3, 1); R(g, bpal.m, 6, 10, 4, 1); R(g, bpal.M, 9, 9, 1, 2); R(g, OUT, 6, 12, 4, 1); R(g, bpal.M, 6, 11, 4, 1); });   // 肩甲蓋在手臂上
   }
   // 3. 頭
   const head = chHeadRows(hid, d);
   at(hdx, hdy, () => {
-    PX(g, head.rows, pal, 0, -head.top);
+    (rc === 'yanhuo' ? xjrFlamePX : PX)(g, head.rows, pal, 0, -head.top);
     const sway = side && fr === 5 && CA_SWAY[hid] ? -1 : 0;
     if (!kid && head.ov) { PX(g, sway ? head.ov.slice(0, 1) : head.ov, pal, 0, 9); if (sway) PX(g, head.ov.slice(1), pal, hid === 'pony' || hid === 'wild' ? 1 : sway, 10); }
     if (look.fem && !kid && /^(helmet|cap|douli|hat)$/.test(look.head)) {   // 帽盔底下露一束馬尾（正面垂在左肩）
@@ -226,22 +238,25 @@ function chMake(look, dir) {
       if (r7[3] === 's' && r7[12] === 's') { const q = rgb(skin), bl = `rgb(${q[0]},${q[1] * .8 | 0},${q[2] * .84 | 0})`; R(g, bl, 3, 7, 1, 1); R(g, bl, 12, 7, 1, 1); }
       chFace(g, look, head, pal);
     }
+    if (rc) xjrTop(RC);
     chHeadAdd(g, look, d);
   });
   // 4. 配件：盔纓、面罩、圍巾、眼罩、肩上的雪
   const oy = hdy - hy;
   if (look.plume) { R(g, '#d8433b', 7 + hdx, oy, 2, 2); R(g, '#f08a7a', 7 + hdx, oy, 1, 1); if (side) { R(g, '#d8433b', 5 + hdx, oy, 2, 1); R(g, '#a82c2a', 4 + hdx, oy + 1, 2, 1); } }
   if (look.mask && !back) { const M = '#8c2f32', m = '#6a2030'; if (side) at(hdx, oy, () => { R(g, M, 7, 7, 6, 2); R(g, m, 7, 8, 5, 1); R(g, OUT, 12, 8, 1, 1); R(g, m, 4, 7, 3, 1); }); else { R(g, M, 4 + hdx, 8 + oy, 8, 1); R(g, m, 9 + hdx, 8 + oy, 3, 1); R(g, M, 3 + hdx, 7 + oy, 1, 1); R(g, M, 12 + hdx, 7 + oy, 1, 1); } }
-  if (look.scarf) {
+  if (look.scarf) at(0, -tl, () => {
     if (side) { R(g, '#f0685a', 5, 9, 2, 1); R(g, '#d8433b', 7, 9, 4, 1); R(g, OUT, 2, 9, 3, fr & 1 ? 3 : 4); R(g, '#d8433b', 3, 9, 2, 1); if (fr & 1) { R(g, OUT, 0, 9, 3, 3); R(g, '#b3322c', 1, 10, 3, 1); } else R(g, '#b3322c', 3, 10, 1, 2); }   // 走起來尾巴往後飄
     else { R(g, '#d8433b', 4, 9, 8, 1); R(g, '#f0685a', 4, 9, 3, 1); R(g, '#b3322c', back ? 5 : 10, 10, 2, 3); R(g, '#d8433b', back ? 5 : 10, 10, 1, 2); }
-  }
+  });
   if (look.patch) at(hdx, oy, () => { if (side) { R(g, OUT, 9, 6, 3, 2); R(g, OUT, 3, 5, 9, 1); return; } if (!back) R(g, OUT, 4, 6, 3, 2); R(g, OUT, 3, 5, 10, 1); });
-  if (look.snowy) { for (const [x, y] of side ? [[5, 9], [6, 9], [4, 10], [9, 9]] : [[4, 9], [5, 9], [10, 9], [11, 9], [3, 10]]) R(g, '#f4f6fa', x, y, 1, 1); at(hdx, hdy, () => { R(g, '#f4f6fa', 6, 1 - head.top, 3, 1); }); }
+  if (look.snowy) { for (const [x, y] of side ? [[5, 9], [6, 9], [4, 10], [9, 9]] : [[4, 9], [5, 9], [10, 9], [11, 9], [3, 10]]) R(g, '#f4f6fa', x, y - tl, 1, 1); at(hdx, hdy, () => { R(g, '#f4f6fa', 6, 1 - head.top, 3, 1); }); }
   // 5. 前面的東西
-  if (bk && !back && !side && bk.fw) at(0, ky, () => bk.fw(g));
+  if (rc) xjrOver(RC, 0);
+  if (bk && !back && !side && bk.fw) at(0, ky - bu, () => bk.fw(g));
   if (hand && !back) at(hx + kx, ky, drawHand);
-  if (bk && back && bk.bb) at(0, ky, () => { bk.bb(g); chAcc(g, (CH_GC.back[look.back] || {}).b, look.gc); });
+  if (bk && back && bk.bb) at(0, ky - bu, () => { bk.bb(g); chAcc(g, (CH_GC.back[look.back] || {}).b, look.gc); });
+  if (rc) xjrOver(RC, 1);
   if (!side && look.arm && CH_ARM[look.arm] && !kid) at(-bx, 0, () => CH_ARM[look.arm](g));
   // 切成主體與上面多出的
   g.setTransform(1, 0, 0, 1, 0, 0);

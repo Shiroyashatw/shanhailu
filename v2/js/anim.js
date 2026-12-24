@@ -158,7 +158,7 @@ function taFlash(k, im, x, y) { if (TA_JOLT.flash && k === TA_JOLT.k && NOW - TA
 /* ---------- 畫：工具、手、身體位移（在 drawEnt 已經鏡射好的座標裡畫，臉朝右） ---------- */
 function taDraw(spr, pose, look) {
   const [r, gx, gy, bx, by, , , alt] = pose.fr, t = pose.t, tool = alt ? { id: alt, tint: 'fe' } : r === null ? null : t.tool;
-  const skin = SKIN[look.skin || 0], up = (t.up ? -2 : 0) + (t.lift || 0);
+  const skin = xjrFist(look), up = (t.up ? -2 : 0) + (t.lift || 0);
   const ts = tool && taSpr(tool.id, tool.tint, r);
   const back = r === 6;   // 收到身後的那一格（割的起手）：工具在身體後面
   if (ts && back) vg.drawImage(ts.c, gx - ts.gx, gy - ts.gy + up);

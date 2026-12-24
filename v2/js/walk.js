@@ -84,7 +84,7 @@ function wklCold() {   // 冬天，或北山、崑崙（四季都冷）的戶外
 }
 function wklPose(e, ap, now, spr, look) {
   const w = WKL, sd = e._seed || 0; w.b = w.hx = w.puff = w.ip = w.sw = 0; w.side = 0; w.mv = -1; w.idle = null;
-  w.beast = !!look.spr; w.kid = look.kid ? 3 : 0; w.hc = 8 + w.kid; w.cut = w.beast ? 12 : 11 + (w.kid ? 1 : 0);
+  w.beast = !!look.spr; w.kid = look.kid ? 3 : 0; w.hc = 8 + w.kid + xjrDy(look); w.cut = w.beast ? 12 : 11 + (w.kid ? 1 : 0);
   if (look.mist || window.WKL_STILL) return w;
   // 白氣：冷天戶外的人，每三四秒一小團，從嘴邊往上飄、淡掉
   if (!w.beast && wklCold() && BIN[K(e.x, e.y)] < 0) { const per = 3200 + (sd * 17 % 1400), r = (now + sd * 41) % per; if (r < 700) w.puff = 1 - r / 700, w.pr = r / 700; }
@@ -117,7 +117,7 @@ function caPose(e, ap, mv, now, wk) {
 // 側身做事：肩膀到握著的手畫一截袖子（工具、手是 anim.js taDraw 畫的）
 function caReach(ap, look) {
   const [, gx, gy, bx, by] = ap.fr;
-  const t = caTone(look.body === 'bare' ? SKIN[look.skin || 0] : look.cloth || '#888'), y1 = gy + (ap.t.lift || 0), x0 = 8 + bx, y0 = 10 + by, n = Math.max(Math.abs(gx - 2 - x0), Math.abs(y1 - y0), 1), pt = [];
+  const t = caTone(xjrSleeve(look)), y1 = gy + (ap.t.lift || 0), x0 = 8 + bx, y0 = 10 + by, n = Math.max(Math.abs(gx - 2 - x0), Math.abs(y1 - y0), 1), pt = [];
   for (let i = 0; i <= n; i++) pt.push([Math.round(x0 + (gx - 2 - x0) * i / n), Math.round(y0 + (y1 - y0) * i / n)]);
   while (pt.length > 1 && pt[pt.length - 1][1] < 9 + by) pt.pop();   // 舉過頭的只畫到肩，不蓋住臉
   for (const [x, y] of pt) if (x > 9) R(vg, OUT, x - 1, y - 1, 3, 4);

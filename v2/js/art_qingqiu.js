@@ -304,7 +304,7 @@ const QK_MASKC = new Map();
   if (!look || !look.qqfox) return CS0(look, back);
   const q = caDir(back), key = q + JSON.stringify(look); back = (q & 3) === 1; if (QK_MASKC.has(key)) return QK_MASKC.get(key);
   const base = CS0(Object.assign({}, look, { qqfox: 0 }), q), [c, g] = mkc(16, 16); g.drawImage(base, 0, 0); c.legs = base.legs;
-  const hy = look.kid ? 3 : 0;
+  const hy = (look.kid ? 3 : 0) + xjrDy(look);
   if (q & 2) {   // 側面：半張狐面、尖嘴往前
     R(g, OUT, 7, 3 + hy, 6, 6); R(g, OUT, 12, 5 + hy, 3, 3); R(g, OUT, 7, 1 + hy, 3, 3); R(g, '#f4f0e6', 8, 4 + hy, 4, 4); R(g, '#f4f0e6', 12, 6 + hy, 2, 1); R(g, '#f4f0e6', 8, 2 + hy, 1, 2); R(g, OUT, 9, 5 + hy, 2, 1); R(g, '#c83a2a', 8, 5 + hy, 1, 2); R(g, '#c83a2a', 3, 5 + hy, 4, 1);
   } else if (!back) {

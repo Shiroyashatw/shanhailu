@@ -255,6 +255,7 @@ const HWX_MKC = new WeakMap();
   const c = CS0(look, back); if (!look || !look.hwxMask || (caDir(back) & 3) === 1 || !c || c.width !== 16) return c;
   let m = HWX_MKC.get(c); if (m) return m;
   const [cv, g] = mkc(c.width, c.height); g.drawImage(c, 0, 0); for (const k in c) if (Object.prototype.hasOwnProperty.call(c, k)) cv[k] = c[k];
+  g.translate(0, xjrDy(look));
   if (caDir(back) & 2) { R(g, OUT, 8, 3, 6, 7); R(g, '#f8f8f4', 8, 3, 5, 6); R(g, '#e8e8e0', 8, 8, 5, 1); R(g, '#1a1a1a', 10, 5, 1, 1); HWX_MKC.set(c, cv); return cv; }
   R(g, OUT, 4, 3, 8, 7); R(g, '#f8f8f4', 5, 3, 6, 6); R(g, '#e8e8e0', 5, 8, 6, 1); R(g, '#1a1a1a', 6, 5, 1, 1); R(g, '#1a1a1a', 9, 5, 1, 1); R(g, '#d8d8d0', 7, 7, 2, 1);
   HWX_MKC.set(c, cv); return cv;
