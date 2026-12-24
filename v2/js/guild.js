@@ -4,9 +4,9 @@
  * 舊版 js/route_data.js 沒有載入：它只放了窯幫、懸壺社兩個（另外三個寫在規則檔裡），又往物品表加任務物品，差事與功績多半要第二版沒有的東西。
  * 存檔：P.guild = { 行會: { rank −1 未入／0 外圍／1 正式／2 核心, rep 聲望, since 入會日, n { 計數 }, jobs [手上的差事], took { d, ids } } }；
  *       P.made = { 物品: 份數 }（自己做出來的，訂製差事與功績只收這些）。舊存檔沒有就補（gd 第一次讀時建立）。畫面在 panel_guild.js。 */
-const GD_REP = [0, 12, 36], GD_DAYS = 30, GD_CAP = 2, GD_OFFERS = 2, GD_DUE = 3;   // 舊版 D.ROUTE：聲望門檻、核心的在會天數、同時 2 張、每天 2 張、期限 3 日
+const GD_REP = [0, 12, 36, 60], GD_DAYS = 30, GD_CAP = 2, GD_OFFERS = 2, GD_DUE = 3;   // 舊版 D.ROUTE：聲望門檻、核心的在會天數、同時 2 張、每天 2 張、期限 3 日
 // 第二版自訂：升正式、核心另看本行的熟練（舊版沒有熟練門檻）。皮匠行升皮匠前皮架不能用、只能硝皮，所以不設
-const GD_PROF = [0, 10, 25];
+const GD_PROF = [0, 10, 25, 25];
 const SELL = (m, o) => Object.assign({ key: 'sell', sell: m }, o), BUY = (m, at, t) => ({ key: 'buy', buy: m, at, t });
 const pctTxt = (m) => (m > 1 ? '+' : '−') + Math.round(Math.abs(m - 1) * 100) + '%';
 // 差事模板：[種類, 物品或敵人, 數量, 最低階, 權重]。種類：supply 供料、order 訂製（只收自己做的）、kill 獵殺、work 幫工（數量＝小時）
@@ -121,13 +121,15 @@ function jobTitle(j) {
   return `在鋪裡幫工 ${j.n} 小時`;
 }
 // 今天這個行會的人備的差事（每天 GD_OFFERS 張，照世界種子與日子抽，同一天看幾次都一樣）
-function guildOffers(f) {
-  const d = day(), pool = GUILD[f].jobs.slice(), out = [];
+function guildOffers(f) { return guildDraw(f, GUILD[f].jobs, GKEYS.indexOf(f) * 8); }
+// 從一疊模板裡抽今天的兩張（外區分會的也用它，guild2.js）；模板第六格 { title, pay, h, … } 蓋在差事上；open0：第一張一定抽最低階能接的
+function guildDraw(f, tpl, salt, open0) {
+  const d = day(), pool = tpl.slice(), out = [];
   for (let i = 0; i < GD_OFFERS && pool.length; i++) {
-    const tot = pool.reduce((a, t) => a + t[4], 0); let u = SHL_TIME.hashK(S.seed || 0, d, GKEYS.indexOf(f) * 8 + i) * tot, k = 0;
-    for (; k < pool.length - 1; k++) { u -= pool[k][4]; if (u < 0) break; }
-    const [kind, item, n, min] = pool.splice(k, 1)[0], j = { id: f + ':' + d + ':' + i, kind, item, n, min };
-    j.title = jobTitle(j); j.pay = jobPay(f, j); out.push(j);
+    const w = (t) => (open0 && !i && t[3] ? 0 : t[4]), tot = pool.reduce((a, t) => a + w(t), 0); let u = SHL_TIME.hashK(S.seed || 0, d, salt + i) * tot, k = 0;
+    for (; k < pool.length - 1; k++) { u -= w(pool[k]); if (u < 0) break; }
+    const [kind, item, n, min, , x] = pool.splice(k, 1)[0], j = Object.assign({ id: f + ':' + d + ':' + i, kind, item, n, min }, x);
+    j.title = j.title || jobTitle(j); j.pay = Object.assign({}, j.pay || jobPay(f, j)); out.push(j);
   }
   return out;
 }
@@ -157,7 +159,7 @@ function jobReadyWhy(j) {
   if (j.kind === 'order') return madeOf(j.item) >= j.n ? '' : `還差：自己做的${ITEMS[j.item].n} ${madeOf(j.item)}/${j.n}（店裡買的不收）`;
   return j.prog >= j.n ? '' : j.kind === 'work' ? '還沒幫工' : `還差：${FOE[j.item].name} ${j.prog}/${j.n}（接下之後獵到的才算）`;
 }
-const tally = (f, k, n) => { const g = gd(f); g.n[k] = (g.n[k] || 0) + n; };
+let tally = (f, k, n) => { const g = gd(f); g.n[k] = (g.n[k] || 0) + n; };
 const PELTS = ['hide', 'hide_fine', 'beast_hide', 'leather_t'];
 function useMade(id, n) { takeItems(id, n); P.made[id] -= n; }
 function guildTurnIn(f, id) {
@@ -176,7 +178,7 @@ function guildTurnIn(f, id) {
 function guildWork(f, id) {
   const j = gd(f).jobs.find(x => x.id === id); if (!j || j.kind !== 'work' || j.prog >= j.n) return '';
   if (!passTime(j.n * 60, { fat: gatherFat('ore') / 2 })) return S.over ? '' : '你被打斷了，這趟工沒做完。';
-  j.prog = j.n; tally(f, 'work', j.n); log(`在鋪裡幫了 ${j.n} 小時的工。`, 'good'); return '';
+  j.prog = j.n; tally(f, 'work', j.n); log(j.say || `在鋪裡幫了 ${j.n} 小時的工。`, 'good'); return '';
 }
 // 獵殺差事、山獵盟的「獵一頭山豬」：只算入會、接單之後親手殺的
 KILL_HOOKS.push((e) => {
@@ -220,7 +222,7 @@ function guildConds(f, n) {
 function rankWhy(f) {
   const g = gd(f), G = GUILD[f];
   if (g.rank < 0) return `你還不是${G.n}的人。`;
-  if (g.rank >= 2) return '已經是最高階。';
+  if (g.rank >= G.ranks.length - 1) return '已經是最高階。';
   const bad = guildConds(f, g.rank + 1).filter(c => !c[0]).map(c => c[1]);
   return bad.length ? '還差：' + bad.join('；') : '';
 }
@@ -233,7 +235,7 @@ function guildRankUp(f) {
   log(`升為${G.n}的${G.ranks[g.rank]}。`, 'good');
   const taught = [];
   for (const p of G.perks[g.rank]) for (const r of p.learn || []) if (!learned().includes(r)) { learned().push(r); taught.push(r); }
-  if (taught.length) log(`${DEF[G.who].n}傳你${f === 'pijiang' ? '版型' : '方子'}：${taught.map(r => { for (const sk in CK) { const R = CK[sk].recipes.find(x => x.id === r); if (R) return R.name; } return r; }).join('、')}。`, 'good');
+  if (taught.length) log(`${G.n}傳你${f === 'pijiang' ? '版型' : '方子'}：${taught.map(r => { for (const sk in CK) { const R = CK[sk].recipes.find(x => x.id === r); if (R) return R.name; } return r; }).join('、')}。`, 'good');
   UI.refresh(); return '';
 }
 // 退會：隨時、沒有代價；聲望與功績計數保留，手上的差事作廢；再入要重交入門的東西

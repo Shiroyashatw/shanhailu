@@ -23,7 +23,8 @@ const healLooks = [
   { head: 'hat', hair: '#3a3028', skin: 3, body: 'tunic', cloth: '#7a6a4a', pants: '#4a4038', hat: '#a8885a' }, { head: 'long', hair: '#1a1614', skin: 0, body: 'apron', cloth: '#5a6a7a' },
   { head: 'short', hair: '#4a3a2a', skin: 2, body: 'armor', cloth: '#5f5040', pants: '#3a3430' }, { head: 'hood', hair: '#222', skin: 3, body: 'robe', cloth: '#4a5a3a', trim: '#2a3a20' }
 ];
-for (const sp of HEAL_SPOTS) sp.who.forEach((n, i) => { const id = 'wk_pt_' + n; if (!DEF[id]) DEF[id] = { id, n, role: '病人', job: 'drifter', temper: 'quiet', lvl: 1, look: healLooks[(i + sp.n) % healLooks.length], pos: sp.at[0], sched: [[0, ...sp.at[0], 0]], lines: ['哎喲……'] }; });
+const healSpotDefs = (sp) => sp.who.forEach((n, i) => { const id = 'wk_pt_' + n; if (!DEF[id]) DEF[id] = { id, n, role: '病人', job: 'drifter', temper: 'quiet', lvl: 1, look: healLooks[(i + sp.n) % healLooks.length], pos: sp.at[0], sched: [[0, ...sp.at[0], 0]], lines: ['哎喲……'] }; });
+HEAL_SPOTS.forEach(healSpotDefs);
 
 const tideNear = (d) => { const w = S.tide; return !!(w && w.end && d >= w.start && d <= w.end + HEAL.tideDays); };
 // 今天這個地方的病人（決定性）：{ id, at, who, syms, severe }
@@ -32,6 +33,8 @@ function healPats(sp, d) {
   const n = Math.min(sp.at.length, HEAL.max, (sp.n + fame) * (sp.tide && tideNear(d) ? 2 : 1)), out = [];
   const winter = SHL_TIME.seasonOf(S.t) === 3, W = {};
   for (const s in HEAL.symW) W[s] = HEAL.symW[s] * (sp.w[s] || 1) * (s === 'fenghan' && winter ? HEAL.winterFenghan : 1) * (s === 'wound' && sp.tide && tideNear(d) ? HEAL.tideWound : 1);
+  // add：這個地方才有（或沒有，0）的病；hrs：不是店的地方幾點看診
+  Object.assign(W, sp.add);
   const drawSym = (u, skip) => { const ks = Object.keys(W).filter(k => k !== skip), tot = ks.reduce((a, k) => a + W[k], 0); let r = u * tot; for (const k of ks) { r -= W[k]; if (r < 0) return k; } return ks[ks.length - 1]; };
   for (let i = 0; i < n; i++) {
     const r = (j) => wr('heal:' + sp.shop, d, i * 8 + j), s0 = drawSym(r(0)), syms = [s0];
@@ -47,7 +50,7 @@ const healPatOf = (e) => { if (!e.pat) return null; const [sh, d] = e.pat.split(
 function healSync() {
   const X = wkX(), d = day(), now = performance.now(); if (X.heal.d !== d) { X.heal = { d, pt: {} }; S.ents = S.ents.filter(e => !e.pat); }   // 換日先清掉昨天的，不然佔著位子、今天的要晚一格才坐得上
   const want = new Set();
-  for (const sp of HEAL_SPOTS) if (sp.map === mapId() && isOpen(sp.shop)) for (const p of healPats(sp, d)) {
+  for (const sp of HEAL_SPOTS) if (sp.map === mapId() && isOpen(sp.shop) && (!sp.hrs || (hour() >= sp.hrs[0] && hour() < sp.hrs[1]))) for (const p of healPats(sp, d)) {
     const s = X.heal.pt[p.id]; if (s && (s.done || s.fail)) continue;
     const id = 'pt' + p.id; want.add(id); if (S.ents.some(e => e.id === id)) continue;
     if (entAt(p.at[0], p.at[1]) || (P.x === p.at[0] && P.y === p.at[1])) continue;   // 位子上有人：下一格再放

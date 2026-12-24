@@ -117,7 +117,7 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     const sg2 = npc('np_shigan'); P.x = sg2.x - 1; P.y = sg2.y; interactPanel(sg2); const btn = [...hmEl.querySelectorAll('.hb')].findIndex(b => b.textContent.includes('行會'));   // 頭上按鈕（act.js）
     ok(btn >= 0, '石師傅沒有行會選項');
     dispatchEvent(new KeyboardEvent('keydown', { code: 'Digit' + (btn + 1) })); out.panel = panelEl.textContent;
-    ok(out.panel.includes('洪爐會的三階') && out.panel.includes('爐丁') && out.panel.includes('入會'), '行會面板沒打開 ' + out.panel.slice(0, 80));
+    ok(out.panel.includes('洪爐會的四階') && out.panel.includes('爐丁') && out.panel.includes('入會'), '行會面板沒打開 ' + out.panel.slice(0, 80));
     addItem('ore_fe', 4); addItem('ore_cu', 2); renderPanel(); panelEl.querySelector('[data-act="join"]').click();
     ok(guildRank('honglu') === 0 && panelEl.textContent.includes('接：'), '面板入會後沒有差事可接 ' + guildRank('honglu') + PANEL + panelEl.textContent.slice(0, 200));
     closePanel(); charPanel(); [...panelEl.querySelectorAll('.tab')].find(t => t.textContent === '身分').click();
