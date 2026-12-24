@@ -46,6 +46,9 @@
 | 9J | 房子與地磚 | `yj` | `art.js`、`art_floor.js`、新 `art_house2.js` |
 | 9K | 櫃子、貨架、櫃台與店裡的貨；圖示 | `yk` | `art_prop2.js`、`icons_cute*.js`、新 `art_goods2.js`、`icons_cute3.js` |
 | 9L | 地城事件層的隨機缺口（修錯） | `yl` | `dun_ev2.js`、`tests/dun_ev2.js`、新 `tests/_dunev_sample.js` |
+| 9M | 六鎮以外的地磚、街道與院子 | `ym` | `art_house2.js`、`art.js`、`art_floor.js`、新 `art_house3.js`、`tests/house3.js` |
+| 9N | 店裡與家裡的大件：家具、罈缸籃與特殊店的陳設 | `yn` | `art_home2.js`、`art_small_*.js`、`art_goods2.js`、新 `art_furn2.js`、`tests/furn2.js` |
+| 9O | 修錯包：路人穿門、時過時不過的測試、`live` | `yo` | `road_folk.js`、`people.js`、`fac2.js`、`live.js`、幾支測試 |
 
 ## 市集的介面（8A 讀、8B–8D 寫，兩邊各自照這個做，合併後才接上）
 
