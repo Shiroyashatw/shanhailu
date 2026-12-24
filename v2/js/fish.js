@@ -10,7 +10,7 @@ const FISH = {
   WAIT: [10, 40],                                     // 等魚的分鐘（咬鉤率高就短）
   BITE: { spot: 0.8, bare: 0.3, noBait: 0.7, edge: 1.5, noon: 0.7, rain: 1.3, winter: 0.6, max: 0.95 },
   JUNK: 0.1, BARE_JUNK: 0.3,                          // 雜物：魚影一成、沒魚影的水邊三成
-  BIG: { rod: 0.1, meat: 0.25, spot: 0.15 },          // 好釣竿、肉屑、大魚的魚影：改成大魚的機率
+  BIG: { meat: 0.25, spot: 0.15 },          // 肉屑、大魚的魚影：改成大魚的機率（竿子的在 FISH_RODS）
   LINE: 3, DOUBLE: 0.3, BAIT_N: 4,                    // 線繃到 3 斷；熟練 50 小魚三成兩尾；生肉切 4 份
   CAP: 30,                                            // 每家店每天收玩家的魚最多幾兩（赤鱗不算）
   ORD: { every: 3, days: 3, mul: 1.6, add: 4 }        // 魚販的單：交了之後隔幾天掛新的、幾天內交、報酬 = 行情 × 1.6 + 4
@@ -18,6 +18,12 @@ const FISH = {
 // 各圖的水：河（灰窯原、官道）、沼（瘴澤、腐骨沼）、冷水（鎮西北郊、鎮西城）。不在表上的水邊（營地）沒有魚影，下竿只出小雜魚與雜物
 const FISH_WATER = { wild: 'river', guandao: 'river', zhangze: 'swamp', fuzhao: 'swamp', xibei: 'cold', zhenxi: 'cold' };
 // 上得來的：w 權重、ok(c) 條件、big 要拉竿 { d 起始離岸, r 回合, dash 猛衝的機率 }、xp 熟練
+// 釣竿（好的先用）：line 線多撐幾格、r 拉竿多幾回合、big 大魚多幾成、wait 等魚時間乘數、far 線甩得到面前幾格（3 才搆得到深水的魚影）
+const FISH_RODS = {
+  xt_rod: { line: 2, r: 1, big: 0.15, wait: 0.65, far: 3 },
+  rod_good: { line: 1, r: 0, big: 0.1, wait: 1, far: 2 },
+  rod_bamboo: { line: 0, r: 0, big: 0, wait: 1, far: 2 }
+};
 const FISH_KINDS = {
   fish_small: { w: 40, xp: 3 },
   river_fish: { w: 35, xp: 3, ok: c => c.kind === 'river' || c.kind === 'cold' },
@@ -33,6 +39,7 @@ const FISH_SELL = new Set(['fish_small', 'river_fish', 'fish_carp', 'fish_eel', 
 Object.assign(ITEMS, {
   rod_bamboo: { n: '竹釣竿', t: 'tool', v: 5, w: 2, ic: 'fi_rod', desc: '一根竹竿、一截線、一枚鉤。站在岸邊對著水撞上去或按 F 下竿。' },
   rod_good: { n: '好釣竿', t: 'tool', v: 20, w: 2, ic: 'fi_rod2', desc: '漆過的老竹竿配銅輪。拉竿時線多撐一格，大魚機率 +10%。' },
+  xt_rod: { n: '紫竹長竿', t: 'tool', v: 120, w: 3, ic: 'fi_rod2', desc: '三節紫竹接成的長竿，配大銅輪。等魚快三成半、線多撐兩格、拉竿多一回合，還甩得到離岸三格的深水魚影。' },
   worm: { n: '蚯蚓', t: 'material', v: 1, w: 0, ic: 'fi_worm', desc: '釣魚的餌。天星分號一兩三條；雨後翻土也挖得到。' },
   bait_meat: { n: '肉屑', t: 'material', v: 1, w: 0, ic: 'fi_bait', desc: '生肉切成的餌（一塊切四份）。腥味重，容易引來大魚。' },
   fish_small: { n: '小雜魚', t: 'material', v: 1, w: 0, ic: 'fish_small', desc: '巴掌大的雜魚，刺多。煮湯的料。' },
@@ -66,7 +73,10 @@ function fishWormChance() { return rainedYesterday() ? 0.5 : 0.25; }
 function fishS() { if (!S.fish) S.fish = { used: {} }; if (!S.fish.used) S.fish.used = {}; return S.fish; }
 const fishF = (k) => (window.FISH_FORCE && window.FISH_FORCE[k] !== undefined ? window.FISH_FORCE[k] : undefined);
 const fishWaterAt = (x, y) => inb(x, y) && (GR[K(x, y)] === G.WATER || GR[K(x, y)] === G.DEEP);
-const fishRod = () => (countItem('rod_good') ? 'rod_good' : countItem('rod_bamboo') ? 'rod_bamboo' : null);
+const fishRod = () => Object.keys(FISH_RODS).find(id => countItem(id)) || null;
+const fishRodD = () => FISH_RODS[fishRod()] || FISH_RODS.rod_bamboo;
+// 釣具（fishbook.js 集滿一區得的）：帶在身上就生效
+const fishGear = (id) => !!(ITEMS[id] && countItem(id));
 const FISH_BAITS = ['bait_meat', 'worm'], FISH_BIG_BAIT = new Set(['bait_meat']);   // 餌照這個順序先用（肉屑是特地切的）；腥餌容易引大魚。風乾（dry.js）往裡加霉的肉魚、魚乾
 const fishBaitId = () => FISH_BAITS.find(id => countItem(id)) || null;
 
@@ -74,7 +84,7 @@ const fishBaitId = () => FISH_BAITS.find(id => countItem(id)) || null;
 let FS_C = null;
 // 岸邊要從這張圖的入口走得到（NODE_REACH）：原本隔著水、走不到的岸邊也會出魚影，看得到釣不到
 function fishSpots() {
-  const id = mapId(), key = id + ':' + gday() + ':' + (S.seed || 0);
+  const id = mapId(), long = fishRodD().far > 2, key = id + ':' + gday() + ':' + (S.seed || 0) + (long ? ':x' : '');
   if (FS_C && FS_C.key === key && CUR_MAP === id) return FS_C.list;
   const list = [];
   if (FISH_WATER[id] && CUR_MAP === id) {
@@ -88,13 +98,26 @@ function fishSpots() {
       const k = K(x, y), i = list.length;
       list.push({ k, x, y, n: FISH.PER[0] + Math.floor(wr('fishc:' + id, gday(), i) * (FISH.PER[1] - FISH.PER[0] + 1)), big: wr('fishb:' + id, gday(), i) < 0.35 });
     }
+    if (long) fishDeep(id, list);
   }
   FS_C = { key, list }; return list;
 }
+// 深水的魚影：離岸三格，帶長竿才看得到；接在平常的幾處後面，一天最多兩處
+function fishDeep(id, list) {
+  const cand = [], shore = (x, y) => inb(x, y) && !fishWaterAt(x, y) && passable(x, y) && (!NODE_REACH || NODE_REACH[K(x, y)]);
+  for (let y = 1; y < MH - 1; y++) for (let x = 1; x < MW - 1; x++) if (fishWaterAt(x, y) && DIRS.some(([dx, dy]) => shore(x + dx * 3, y + dy * 3) && fishWaterAt(x + dx, y + dy) && fishWaterAt(x + dx * 2, y + dy * 2))) cand.push([x, y, wr('fishd:' + id, gday(), K(x, y))]);
+  cand.sort((a, b) => a[2] - b[2]);
+  let n = 0;
+  for (const [x, y] of cand) {
+    if (n >= 2) break;
+    if (list.some(s => Math.abs(s.x - x) + Math.abs(s.y - y) < 4)) continue;
+    list.push({ k: K(x, y), x, y, n: 2, big: true, deep: 1 }); n++;
+  }
+}
 const fishLeft = (s) => { const u = fishS().used[mapId() + ':' + s.k]; return s.n - (u && u[0] === gday() ? u[1] : 0); };
 const fishSpotsLive = () => fishSpots().filter(s => fishLeft(s) > 0);
-// 線落在面前一格或兩格：那裡的魚影
-const fishSpotAt = (x, y, dx, dy) => fishSpotsLive().find(s => (s.x === x && s.y === y) || (s.x === x + dx && s.y === y + dy)) || null;
+// 線落在面前一格或兩格（長竿三格）：那裡的魚影
+const fishSpotAt = (x, y, dx, dy) => { const L = fishSpotsLive(), f = fishRodD().far; for (let i = 0; i < f; i++) { const s = L.find(q => q.x === x + dx * i && q.y === y + dy * i); if (s) return s; } return null; };
 const fishNear = () => fishSpotsLive().find(s => Math.abs(s.x - P.x) <= 2 && Math.abs(s.y - P.y) <= 2) || null;
 
 /* ---------- 下竿 ---------- */
@@ -108,21 +131,21 @@ function fishNeed() {
 }
 function fishCtx(sp) {
   const h = hour(), wx = SHL_TIME.weatherHere(S.t), se = SHL_TIME.seasonOf(S.t);
-  return { kind: FISH_WATER[mapId()], spot: !!sp, edge: (h >= 5 && h < 8) || (h >= 17 && h < 20), noon: h >= 11 && h < 13, night: SHL_TIME.phaseOf(S.t) === 'night',
+  return { kind: FISH_WATER[mapId()], spot: !!sp, edge: !!(sp && sp.deep) || (h >= 5 && h < 8) || (h >= 17 && h < 20), noon: h >= 11 && h < 13, night: SHL_TIME.phaseOf(S.t) === 'night',
     rain: SHL_DATA.WX.RAIN_KINDS.includes(wx), se, sk: SHL_TIME.yearOf(S.t) * 4 + se,
     redDay: !!fishF('red') || SHL_TIME.wxSince('thunder', S.t) <= 1 || (typeof mistPhase === 'function' && mistPhase() === 'strike') };
 }
 // 咬鉤率：魚影八成、空水三成；沒餌 ×0.7；清晨黃昏 ×1.5、正午 ×0.7；雨 ×1.3；冬 ×0.6
 function fishBiteP(sp, bait) {
   const B = FISH.BITE, c = fishCtx(sp);
-  let p = (sp ? B.spot : B.bare) * (bait ? 1 : B.noBait) * (c.edge ? B.edge : c.noon ? B.noon : 1) * (c.rain ? B.rain : 1) * (c.se === 3 ? B.winter : 1);
+  let p = (sp ? B.spot : B.bare) * (bait ? 1 : fishGear('xt_qipiao') ? 0.85 : B.noBait) * (c.edge ? B.edge : c.noon ? B.noon : 1) * (c.rain ? B.rain : 1) * (c.se === 3 ? B.winter : 1);
   return Math.min(B.max, p);
 }
 const fishWait = (p) => Math.max(FISH.WAIT[0], Math.round((FISH.WAIT[1] - (FISH.WAIT[1] - FISH.WAIT[0]) * Math.min(1, p / FISH.BITE.max)) / 2) * 2);
 function fishCast(dx, dy, go) {
   const x = P.x + dx, y = P.y + dy, why = fishWhy();
   if (why) { if (why !== '-') { log(why, 'bad'); say([x, y], why); } return false; }
-  const sp = fishSpotAt(x, y, dx, dy), bait = fishBaitId(), p = fishBiteP(sp, bait), mins = fishWait(p);
+  const sp = fishSpotAt(x, y, dx, dy), bait = fishBaitId(), p = fishBiteP(sp, bait), mins = Math.max(4, Math.round(fishWait(p) * fishRodD().wait * (fishGear('xt_ling') ? 0.75 : 1) / 2) * 2);
   if (!go) return actRing(mins, '釣魚', () => fishCast(dx, dy, 1));
   if (!passTime(mins, { fat: 60 / mins })) { if (!S.over && !S.arrest) log('有動靜，你收了竿。', 'bad'); return false; }   // 一竿疲累 +1
   const f = fishF('bite'), bite = f !== undefined ? !!f : rnd() < p;
@@ -136,11 +159,11 @@ function fishCast(dx, dy, go) {
 function fishPick(sp, bait) {
   const fid = fishF('id'); if (fid) return fid;
   const c = fishCtx(sp), wpick = (rows) => { let u = rnd() * rows.reduce((s, r) => s + r[1], 0); for (const r of rows) if ((u -= r[1]) < 0) return r[0]; return rows[rows.length - 1][0]; };
-  if (rnd() < (sp ? FISH.JUNK : FISH.BARE_JUNK)) return wpick(FISH_JUNK);
+  if (rnd() < (sp ? FISH.JUNK : FISH.BARE_JUNK) * (fishGear('xt_beizhui') ? 0.5 : 1)) return wpick(FISH_JUNK);
   if (!sp) return 'fish_small';
   const rows = Object.entries(FISH_KINDS).filter(([, d]) => !d.ok || d.ok(c)).map(([id, d]) => [id, d.w]);
   let id = wpick(rows);
-  const big = rows.filter(([i]) => FISH_KINDS[i].big), B = FISH.BIG, pb = (fishRod() === 'rod_good' ? B.rod : 0) + (FISH_BIG_BAIT.has(bait) ? B.meat : 0) + (sp.big ? B.spot : 0);
+  const big = rows.filter(([i]) => FISH_KINDS[i].big), B = FISH.BIG, pb = (sp.deep ? 1 : 0) + fishRodD().big + (FISH_BIG_BAIT.has(bait) ? B.meat : 0) + (sp.big ? B.spot : 0);
   if (!FISH_KINDS[id].big && big.length && rnd() < pb) id = wpick(big);
   return id;
 }
@@ -178,7 +201,7 @@ function fishRollAct(big, i) {
   const u = rnd(), d = big.dash || 0.3; return u < d ? 'dash' : u < d + 0.4 ? 'fight' : 'rest';
 }
 function fishFight(id, sp) {
-  const B = FISH_KINDS[id].big, F = { id, sp, d: B.d, t: 0, lim: FISH.LINE + (fishRod() === 'rod_good' ? 1 : 0) + (perk('diao', 50) ? 1 : 0), r: 0, rMax: B.r, i: 0, end: '', note: '' };
+  const B = FISH_KINDS[id].big, F = { id, sp, d: B.d - (fishGear('xt_chaowang') ? 1 : 0), t: 0, lim: FISH.LINE + fishRodD().line + (fishGear('xt_sixian') ? 1 : 0) + (perk('diao', 50) ? 1 : 0), r: 0, rMax: B.r + fishRodD().r + (fishGear('xt_guogou') ? 1 : 0), i: 0, end: '', note: '' };
   F.act = fishRollAct(B, F.i++); F.next = fishRollAct(B, F.i++);
   log(`咬鉤了！線那頭沉得厲害——是條大魚。`, 'good');
   openPanel({ locked: 1, F, render() { return fishPanelR(this.F); },
@@ -362,7 +385,7 @@ HELP_GROUP[1].push('釣魚'); HELP_LEAD['釣魚'] = '水面上一圈圈的魚影
   const p = HP0();
   p.push(['釣魚', kv([
     ['哪裡釣', `下面「魚」列的各地，水面上每天天亮擺 ${FISH.SPOTS[0]}–${FISH.SPOTS[1]} 處魚影（水紋、靠近有黃框），一處 ${FISH.PER[0]}–${FISH.PER[1]} 尾。沒魚影的水邊也能下竿，咬鉤率三成、只出小雜魚和雜物`],
-    ['用具', '竹釣竿（天星分號 8 兩，或柴＋獸筋自己綁）；好釣竿（渡陰關天星關市 30 兩：線多撐一格、大魚多一成）。餌：蚯蚓（天星分號一兩三條，翻土也挖得到，見「種田」）、肉屑（打獵剝下的生肉在背包裡「切成餌」，一塊四份，容易引大魚；異獸肉不切）；沒餌咬鉤率 ×0.7'],
+    ['用具', '竹釣竿（天星分號 8 兩，或柴＋獸筋自己綁）；好釣竿（渡陰關天星關市 30 兩：線多撐一格、大魚多一成）；紫竹長竿（招搖鎮魚市 180 兩：線多兩格、等得短、釣得到深水大魚）。餌：蚯蚓（天星分號一兩三條，翻土也挖得到，見「種田」）、肉屑（打獵剝下的生肉在背包裡「切成餌」，一塊四份，容易引大魚；異獸肉不切）；沒餌咬鉤率 ×0.7'],
     ['等魚', `跑條 ${FISH.WAIT[0]}–${FISH.WAIT[1]} 分鐘（咬鉤率高就短），疲累 +1。清晨、黃昏 ×1.5，正午 ×0.7，雨天 ×1.3，冬天 ×0.6；大風、颶風釣不了`],
     ['拉竿', '肥鯉、銀梭、赤鱗要拉竿（1／2／3 選收線、穩住、放線）。猛衝時收線線繃 +2；掙扎時收線近一格但線繃 +1；歇力時收線近兩格。線繃滿就斷、回合用完魚脫鉤'],
     ['魚', '處處有小雜魚；赤鱗雷雨後一天或紅霧潮時、魚影裡、釣魚 75 才釣得起，一季一尾。各地（括號是什麼時候才有）：' + fishWhereRows().map(([m, t]) => `${m}——${t}`).join('；')],

@@ -202,11 +202,12 @@ const path = require('path');
     out.load = loadState(raw); const a2 = fmMine('nan')[0];
     out.back = !!a2 && a2.crop === 'scallion' && OB[K(w.x, w.y)] === O.FARM && OVAR[K(a.x, a.y)] === v0[0] && OVAR[K(w.x, w.y)] === v0[1];
     gotoMap('guandao', 50, 40); out.away = OB[K(40, 30)] !== O.FARM || mapId() !== 'guandao'; gotoMap('wild', 41, 31); out.home = OB[K(40, 30)] === O.FARM && OVAR[K(40, 30)] === v0[1];
+    out.xt = Object.keys(FM_SITES).length === 5 && fmDesc({ till: 1, xtc: 'mint', xtn: 2, m: 'wild' }).includes('再種收成少一成') && !fmHere({ m: 'wild' }, 'zd_cha');   // 8T：外區三處田、連作、當地作物
     out.helpPage = helpPages().some(p => p[0] === '種田') && HELP_GROUP[1].includes('種田');
     return out;
   });
   ok(r.prof, '熟練農事沒加上'); ok(r.empty, '田分頁沒有空狀態'); ok(r.tab, '田分頁內容不對'); ok(r.profRow, '角色面板看不到農事');
-  ok(r.cleared && r.load && r.back, '存讀檔後田不對：' + JSON.stringify(r)); ok(r.home, '換圖回來田不見了'); ok(r.helpPage, '說明沒有種田');
+  ok(r.cleared && r.load && r.back, '存讀檔後田不對：' + JSON.stringify(r)); ok(r.home, '換圖回來田不見了'); ok(r.helpPage, '說明沒有種田'); ok(r.xt, '外區田、連作或當地作物不對');
 
   await b.close();
   if (errs.length) fail.push('頁面錯誤：' + errs.slice(0, 5).join(' | '));

@@ -96,7 +96,7 @@ const fmCapLeft = (sh) => { const c = fmS().cap[sh]; return Math.max(0, FM_CAP -
 /* ---------- 兩處租田 ---------- */
 const FM_SITES = {
   yao: { m: 'wild', n: '青霧藥林的藥田', who: '老藥農', price: 15, cells: [[26, 55], [27, 55], [28, 55]], vat: [25, 55], hire: 1, c: [27, 55] },   // V2-QD 從 (27–29,64) 搬上來：原處其實在鎮南荒野，離山豬窩 (27,68) 四格，每次去都得先打豬
-  nan: { m: 'wild', n: '南門菜地', who: '里正', price: 12, cells: [[90, 54], [91, 54], [95, 54], [96, 54]], well: [93, 54], box: [89, 53, 97, 56], gate: [89, 55], sign: [88, 56], c: [93, 55] }
+  nan: { m: 'wild', n: '南門菜地', who: '里正', price: 12, cells: [[90, 54], [91, 54], [95, 54], [96, 54]], well: [93, 54], box: [89, 53, 97, 56], gate: [89, 55], sign: [88, 56], st: '「南門菜地」\n四畦，一畦一季 12 兩。\n要租的找鎮衙的里正。\n—— 灰窯鎮衙', c: [93, 55] }
 };
 const fmSiteAt = (m, x, y) => Object.keys(FM_SITES).find(s => FM_SITES[s].m === m && FM_SITES[s].cells.some(([a, b]) => a === x && b === y)) || null;
 // 擺上去：包 placeNodes（各圖 build 最後都會叫；sites.js 也這樣做），採集點就不會長在田上
@@ -112,7 +112,7 @@ function fmPlace(id) {
         OB[k] = O.GFENCE; OVAR[k] = (x === x0 || x === x1) && y !== y0 && y !== y1 ? 1 : 0;
       }
       OB[K(...T.well)] = O.WELL;
-      const sk = K(...T.sign); OB[sk] = O.SIGN; delete OVAR[sk]; SIGNS[sk] = '「南門菜地」\n四畦，一畦一季 12 兩。\n要租的找鎮衙的里正。\n—— 灰窯鎮衙';
+      const sk = K(...T.sign); OB[sk] = O.SIGN; delete OVAR[sk]; SIGNS[sk] = T.st;
     }
     if (T.vat) { OB[K(...T.vat)] = O.FARM_VAT; delete OVAR[K(...T.vat)]; }
     for (const [x, y] of T.cells) { OB[K(x, y)] = O.FARM; OVAR[K(x, y)] = 0; }
@@ -254,15 +254,20 @@ function fmBoarTrap(p, tr) {
 /* ---------- 撞田 ---------- */
 const fmPrice = (s) => (s === 'yao' && fmSpringHelped() ? Math.round(FM_SITES.yao.price * 0.8) : FM_SITES[s].price);
 const fmSpringHelped = () => { const J = S.stir && S.stir.x && S.stir.x.je, sp = J && J.spring; return !!(sp && sp.y === TM_F.yearOf(S.t) && sp.n > 0); };
+// 連作：同一畦連種同一種，第三次起收成少一成（p.xtc 上一輪種什麼、p.xtn 連種第幾次；舊存檔沒有就從這次算起）
+const fmTired = (n) => n >= 3;
+// 只在某張圖的土裡活得了的作物（farm2.js 的當地作物）
+const fmHere = (p, c) => !FM_CROP[c].map || FM_CROP[c].map === p.m;
 function fmDesc(p) {
   if (!p) return '';
   if (!p.till) return '荒地，要用鋤頭翻過';
-  if (!p.crop) return `空田・${fmWet(p) ? '潤' : '乾'}`;
+  if (!p.crop) return `空田・${fmWet(p) ? '潤' : '乾'}${p.xtn > 1 ? `・連種${FM_CROP[p.xtc].n} ${p.xtn} 次，${fmTired(p.xtn + 1) ? '再種收成少一成，' : ''}換一種` : ''}`;
   const C = FM_CROP[p.crop], day1 = gday() - p.d0 + 1, out = [C.n];
   if (p.st === 'dead') return C.n + '・枯死了';
   if (p.st === 'rot') return C.n + '・爛了';
   if (p.st === 'ripe') out.push(p.rd >= fmKeep(p) ? '熟過頭了（收成減半）' : `熟了（${fmKeep(p) - p.rd} 天內收）`);
   else out.push(fmWet(p) ? '潤' : (fmNeed(gday()) > 1 && p.wn ? '乾（熱旱，還要再澆一次）' : '乾') + (p.dry ? `（已 ${p.dry} 天沒澆，${(C.dryOk ? 5 : 3) - p.dry} 天不澆就枯）` : ''), `第 ${day1} 日`, `還要 ${Math.max(1, C.d - p.grow)} 日`);
+  if (fmTired(p.xtn)) out.push('連種太多次（收成少一成，換一種就回來）');
   if (p.bug) out.push('長蟲' + (p.bugH ? '（已啃壞）' : ''));
   if (p.picked) out.push('被摘過');
   if (p.flood) out.push('泡過水（收成減半）');
@@ -348,15 +353,17 @@ function fmPlant(p) {
   if (!have.length) return log('身上沒有種子。天星分號賣菜種，老藥農賣藥草種子；番薯、蔥直接拿收成當種。', 'bad');
   if (have.length === 1) return fmSow(p, have[0]);
   const s = TM_F.seasonOf(S.t);
-  UI.choice('下種', `這一畦要種什麼？現在是${FM_SEASON[s]}天。`, have.map(c => [`${FM_CROP[c].n}${FM_CROP[c].ss.includes(s) ? `（${FM_CROP[c].d} 天熟）` : '（這時節種不活）'}`, () => fmSow(p, c)]).concat([['算了']]));
+  UI.choice('下種', `這一畦要種什麼？現在是${FM_SEASON[s]}天。`, have.map(c => [`${FM_CROP[c].n}${!fmHere(p, c) ? `（只在${MAPS[FM_CROP[c].map].name}種得活）` : FM_CROP[c].ss.includes(s) ? `（${FM_CROP[c].d} 天熟）` : '（這時節種不活）'}`, () => fmSow(p, c)]).concat([['算了']]));
 }
 function fmSow(p, c) {
   const C = FM_CROP[c], s = TM_F.seasonOf(S.t);
   if (p.silt) return log('田裡還積著淤泥，先清掉才種得下去。', 'bad');
+  if (!fmHere(p, c)) return log(`${C.n}離了${MAPS[C.map].name}的土就種不活。`, 'bad');
   if (!C.ss.includes(s)) return log(`這時節種不活${C.n}：要${C.ss.map(i => FM_SEASON[i]).join('、')}天下種。`, 'bad');
   if (!countItem(fmSeed(c))) return;
   takeItems(fmSeed(c), 1);
   Object.assign(p, { crop: c, d0: gday(), grow: 0, dry: 0, wn: 0, st: 'grow', rd: 0, bug: 0, bugH: 0, picked: 0, re: 0 });
+  p.xtn = p.xtc === c ? (p.xtn || 0) + 1 : 1; p.xtc = c;
   gainProf('nong', 1); passTime(5, { fat: 3 });
   log(`你在${fmPlace2(p)}種下${C.n}，${C.d} 天熟。記得每天澆水。`, 'good'); farmSync();
 }
@@ -378,6 +385,7 @@ function fmHarvest(p) {
     if (p.fz === 'dregs') { n++; notes.push('藥渣'); }
     if (p.soy) { n++; notes.push('養地'); }
     if (perk('nong', 25) && fmRnd() < 0.3) { n++; notes.push('多收一份'); }
+    if (fmTired(p.xtn)) { notes.push('連種少一成'); if (fmRnd() < n * 0.1) n--; }
     const half = (why) => { n = Math.max(1, Math.round(n / 2)); notes.push(why); };
     if (p.rd >= fmKeep(p)) half('過熟減半'); if (p.bugH) half('蟲啃減半'); if (p.picked) half('被摘減半'); if (p.flood) half('泡水減半');
     let q = baseGrade(p.crop);
@@ -436,7 +444,7 @@ WK_SYNC.push(() => {
   if (spring) { if (i >= 0 && !S.ents[i].dead) S.ents.splice(i, 1); return; }   // 春耕缺人那幾天，事件裡的老藥農就是他
   if (i < 0) { const e = mkNpc(DEF.ks_laonong); S.ents.push(e); placeNear(e, 29, 55); }
 });
-const fmSiteOf = (e) => (e.def === 'ks_laonong' || e.def === 'je_farmer' ? 'yao' : e.def === 'np_zhou' ? 'nan' : null);
+const fmSiteOf = (e) => (e.def === 'ks_laonong' || e.def === 'je_farmer' ? 'yao' : e.def === 'np_zhou' ? 'nan' : Object.keys(FM_SITES).find(s => FM_SITES[s].def === e.def) || null);
 const fmMine = (s) => (S.farm ? S.farm.plots.filter(p => p.site === s) : []);
 const fmFree = (s) => FM_SITES[s].cells.filter(([x, y]) => !fmAt(FM_SITES[s].m, x, y));
 WK_TALK.push((e) => {
@@ -467,7 +475,7 @@ WK_ON.fm_hire = function (e) {
   const s = fmSiteOf(e), n = fmDaysLeft() * fmMine(s).length;
   if (P.gold < n) { this.line = '銀兩不夠。'; return; }
   P.gold -= n; fmS().hire[s] = fmSid(S.t);   // shortcut: 按現在租的畦數一次收到季末；之後再租的畦一起澆，不另收
-  this.line = `成，${n} 兩，到季末我每天順手替你澆。`; log(`你付了 ${n} 兩，請老藥農代澆到季末。`, 'good'); farmSync();
+  this.line = `成，${n} 兩，到季末我每天順手替你澆。`; log(`你付了 ${n} 兩，請${FM_SITES[s].who}代澆到季末。`, 'good'); farmSync();
 };
 
 /* ---------- 農事 50：地圖上標出缺水、長蟲的田；長蟲的田葉子上畫小蟲 ---------- */

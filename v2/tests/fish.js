@@ -140,7 +140,7 @@ const SHOTS = path.resolve(__dirname, '../../shots');
   out.trade = await ev(() => {
     newGame(); closePanel(); S.t = 10 * 1440 + 600; const r = {}, e = S.ents.find(x => x.def === 'np_qian'); P.gold = 200;
     const wi = S.shops.hy_market.findIndex(s => s.id === 'worm'); buy(e, wi, 1); r.worm = countItem('worm');
-    r.rod = S.shops.hy_market.some(s => s.id === 'rod_bamboo') && SHOPS.dy_market.stock.some(s => s[0] === 'rod_good');
+    r.rod = S.shops.hy_market.some(s => s.id === 'rod_bamboo') && SHOPS.dy_market.stock.some(s => s[0] === 'rod_good') && SHOPS.zy_fish.stock.some(s => s[0] === 'xt_rod');   // 8T：三級竿都買得到
     addItem('fish_small', 50); const g0 = P.gold; sell(e, P.inv.findIndex(i => i.id === 'fish_small'), 50); r.got = P.gold - g0; r.left = countItem('fish_small');
     r.again = sell(e, P.inv.findIndex(i => i.id === 'fish_small'), 5); S.t += 1440; const g1 = P.gold; sell(e, P.inv.findIndex(i => i.id === 'fish_small'), 1); r.nextDay = P.gold - g1;
     addItem('worm', 1); r.wormSell = sellPrice(e, P.inv.find(i => i.id === 'worm'));

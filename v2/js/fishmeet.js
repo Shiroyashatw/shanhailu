@@ -119,7 +119,7 @@ Object.assign(ITEMS, {
 // 頭名的竿子：好釣竿的一支，落了「灰窯魚會」的款，叫青篾竿；拉竿線多撐一格
 { const N0 = afName; afName = function (it) { return it && it.id === 'rod_good' && it.by === YU.ROD_BY ? '青篾竿' : N0(it); }; }
 const yuHasRod = () => P.inv.some(i => i.id === 'rod_good' && i.by === YU.ROD_BY);
-{ const F0 = fishFight; fishFight = function (id, sp) { F0(id, sp); if (yuHasRod() && PANEL && PANEL.F && PANEL.F.id === id) PANEL.F.lim++; }; }
+{ const F0 = fishFight; fishFight = function (id, sp) { F0(id, sp); if (yuHasRod() && fishRod() === 'rod_good' && PANEL && PANEL.F && PANEL.F.id === id) PANEL.F.lim++; }; }
 FL_GOODS.yu_bait = [['worm', 12, 1], ['bait_meat', 6, 2]];
 Object.defineProperty(FL_GOODS, 'yu_food', { get: () => (yuMeet() && yuMeet().ice && ITEMS.soup_qh ? [['se_skewer', 6, 3], ['soup_qh', 4, 4]] : [['se_skewer', 6, 3], ['se_douhua', 6, 2]]).filter(g => ITEMS[g[0]]) });
 FL_STALL_N.yu_bait = '餌攤'; FL_STALL_T.yu_bait = '賣蚯蚓、肉屑的小攤，魚會那天才擺。';
@@ -266,13 +266,13 @@ function yuAward(M, C) {
   if (!me) return null;
   const r = big.indexOf(me) + 1, rt = tot.indexOf(me) + 1, got = [], P0 = YU.PRIZE;
   const give = (id, n) => { if (id === 'gold') P.gold += n; else addItem(id, n); got.push([id, n]); };
-  if (r === 1) { if (!yuHasRod()) { addItem('rod_good', 1, 0, 0, 0, { by: YU.ROD_BY }); got.push(['rod_good', 1]); give('gold', P0.big[0]); } else give('gold', P0.big[0] + 25); }
+  if (r === 1) { if (!yuHasRod()) { addItem('rod_good', 1, 0, 0, 0, { by: YU.ROD_BY }); got.push(['rod_good', 1]); give('gold', P0.big[0]); } else if (!countItem('xt_rod')) { give('xt_rod', 1); give('gold', P0.big[0]); } else give('gold', P0.big[0] + 25); }
   else if (r <= 3) { give('worm', P0.worm[r - 1]); give('gold', P0.big[r - 1]); }
   if (rt === 1 && me.tot) { give('gold', P0.tot); give('bait_meat', P0.totBait); }
   const rare = me.c.find(f => yuRare(f[0], M.ice)); if (rare) give('gold', P0.rare);
   give('yu_soup', 1);
   const gold = got.filter(g => g[0] === 'gold').reduce((s, g) => s + g[1], 0);
-  log(r === 1 ? `你的${fn(me)}是全場最大的一尾！${got[0][0] === 'rod_good' ? '周秤頭把一支青篾竿遞到你手上，' : ''}連同 ${gold} 兩賞銀。旁邊的江老七捻著鬍子點了點頭。`
+  log(r === 1 ? `你的${fn(me)}是全場最大的一尾！${got[0][0] === 'rod_good' ? '周秤頭把一支青篾竿遞到你手上，' : got[0][0] === 'xt_rod' ? '周秤頭把一支紫竹長竿遞到你手上，' : ''}連同 ${gold} 兩賞銀。旁邊的江老七捻著鬍子點了點頭。`
     : r <= 3 ? `你拿了第 ${r} 名（${fn(me)}），得了蚯蚓和 ${gold} 兩。` : me.big ? `你排第 ${r} 名（${fn(me)}），沒進前三。` : '你的魚簍是空的，排在最後。', r <= 3 ? 'good' : '');
   if (rt === 1 && me.tot) log(`總斤兩也是你最多（${yuJin(me.tot)}），另賞 ${P0.tot} 兩和一包肉屑。`, 'good');
   if (rare) log(`你那尾${ITEMS[rare[0]].n}讓周秤頭多看了兩眼：「這魚少見，賞你 ${P0.rare} 兩。」`, 'good');
