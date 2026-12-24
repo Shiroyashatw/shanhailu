@@ -41,12 +41,12 @@ const bwStakeAt = (x, y) => { for (const q of fqAll()) { const L = bwSs(q); cons
 { const M0 = fqMarks; fqMarks = function () {
   for (const q of fqAll()) if (bwSs(q)) bwAim(q);
   const out = M0.apply(this, arguments);
-  for (const q of fqAll()) { const L = bwSs(q); if (!L || q.ok) continue; for (const a of L) if (!a.done && a !== q.t.at && a.m === CUR_MAP) { const p = fqSpot(a); if (p) out.push([p[0], p[1], O.FQ_MARK, FQ_MARK_V.stake || 0]); } }
+  for (const q of fqAll()) { const L = bwSs(q); if (!L || q.ok) continue; for (const a of L) if (!a.done && a !== q.t.at && a.m === CUR_MAP) { const p = fqSpot(a); if (p) out.push([p[0], p[1], O.FQ_MARK, FQ_MARK_V[q.t.mk || 'stake'] || 0]); } }
   return out;
 }; }
 { const D = ODEF[O.FQ_MARK], U0 = D.use, H0 = D.hint;
   D.use = function (x, y) { const h = bwStakeAt(x, y); if (h) bwAim(h[0], h[1]); return U0.apply(this, arguments); };
-  D.hint = function (k, x, y) { const h = bwStakeAt(x, y); if (h) bwAim(h[0], h[1]); const r = H0.apply(this, arguments); if (h && r) r.st += `・界樁 ${h[0].prog}／${bwSs(h[0]).length}`; return r; };
+  D.hint = function (k, x, y) { const h = bwStakeAt(x, y); if (h) bwAim(h[0], h[1]); const r = H0.apply(this, arguments); if (h && r) r.st += `・${FQ_T[h[0].fq].ptn || '界樁'} ${h[0].prog}／${bwSs(h[0]).length}`; return r; };
 }
 // 碰到的事：一兩句、一個小選擇；後果是多一點賞錢（q.t.bonus，交差時一起給）或白虎軍聲望
 const BW_EVS = {
