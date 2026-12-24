@@ -322,6 +322,7 @@ function postCap(g, p, x, y, w, h) {
 // 牆頂：h＝8 是有牆面的牆（壓頂一條），24 是只看得到牆頂的牆（直的一條，下半給下一格蓋掉）
 // 靠外一側 1px 深邊、靠室內一側 1px 亮邊
 function wallTop(g, p, sx, sy, tx, ty, h) {
+  if (typeof yjCap === 'function') return yjCap(g, yjMat(O.WALL_S, tx, ty, p), sx, sy, tx, ty, h);   // art_house2.js
   const k = K(tx, ty), W = (q) => isWallObj(OB[q]), inside = (q) => ZN[q] >= 0 && !W(q);
   const L = tx > 0 && W(k - 1), Rt = tx < MW - 1 && W(k + 1), U = ty > 0 && W(k - MW), y0 = sy - 8, hi = ramp(p.top)[3];
   const edge = (q, x, y, w, hh) => R(g, inside(q) ? hi : OUT, x, y, w, hh);
@@ -351,6 +352,7 @@ function wallTop(g, p, sx, sy, tx, ty, h) {
 function drawWall(g, type, sx, sy, tx, ty, southWall, win) {
   const base = type === O.WIN_H ? O.WALL_H : type === O.WIN_S ? O.WALL_S : type;
   const p = WALLPAL[base];
+  if (typeof yjWall === 'function' && yjWall(g, type, sx, sy, tx, ty, southWall, win, p)) return;   // art_house2.js
   if (base === O.WALL_R) {
     const hgt = 4 + (h2(tx, ty, 1) * 5 | 0);
     const T = ramp(p.top), F = stoneTones(p.face), P = GHEX[G.GRASS];   // 斷牆：崩了口的頂、三皮石頭、縫裡長草
@@ -398,6 +400,7 @@ function drawWall(g, type, sx, sy, tx, ty, southWall, win) {
 }
 const BSIGN = { hy_market: 'star', hy_smith: 'sword', hy_inn: 'ale', hy_apoth: 'potion', hy_board: 'halberd', hy_leather: 'hide', hy_shrine: 'flame' };
 function drawDoor(g, sx, sy, open, tx, ty, wall, locked, sign) {
+  if (typeof yjDoorPut === 'function') return yjDoorPut(g, sx, sy, open, tx, ty, wall, locked, sign);   // art_house2.js
   wallTop(g, WALLPAL[wall] || WALLPAL[O.WALL_H], sx, sy, tx, ty, 8);
   if (sign) { R(g, OUT, sx + 1, sy - 12, 14, 12); R(g, '#ecdfc0', sx + 2, sy - 11, 12, 10); R(g, '#cdbb93', sx + 2, sy - 2, 12, 1); PX(g, ICONS[sign][0], Object.assign({ o: OUT }, ICONS[sign][1]), sx + 4, sy - 10); }
   // 門：木框（楣、兩邊的框、石檻）、兩扇板門、門環；開著看得到裡頭是暗的、門板靠在左邊

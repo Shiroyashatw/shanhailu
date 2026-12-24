@@ -65,9 +65,10 @@ const { chromium } = require('playwright');
     for (const [x, y] of stops.slice(1)) {
       let n = 0, last = null;
       for (; n < 260; n++) {
-        const k = await p.evaluate(([x, y]) => { headClose(); P.fat = 0; P.thirst = 0; P.sat = 90; S.t = Math.floor(S.t / 1440) * 1440 + 540 + S.t % 60; if (P.x === x && P.y === y) return null; const r = findPath(P, P.x, P.y, x, y, 20000); if (!r || !r.length) return 'none:' + [P.x, P.y]; const s = r.at(-1), dx = s % MW - P.x, dy = (s / MW | 0) - P.y; const e = entAt(P.x + dx, P.y + dy); if (e) placeNear(e, P.x - dx * 2, P.y - dy * 2); return dx > 0 ? 'ArrowRight' : dx < 0 ? 'ArrowLeft' : dy > 0 ? 'ArrowDown' : 'ArrowUp'; }, [x, y]);
+        const k = await p.evaluate(([x, y]) => { headClose(); if (S.pw) S.pw.list = S.pw.list.filter(e => !(e.m === mapId() && e.ps === 'stray')); P.fat = 0; P.thirst = 0; P.sat = 90; S.t = Math.floor(S.t / 1440) * 1440 + 540 + S.t % 60; if (P.x === x && P.y === y) return null; const r = findPath(P, P.x, P.y, x, y, 20000); if (!r || !r.length) return 'none:' + [P.x, P.y]; const s = r.at(-1), dx = s % MW - P.x, dy = (s / MW | 0) - P.y; const e = entAt(P.x + dx, P.y + dy); if (e) placeNear(e, P.x - dx * 2, P.y - dy * 2); return dx > 0 ? 'ArrowRight' : dx < 0 ? 'ArrowLeft' : dy > 0 ? 'ArrowDown' : 'ArrowUp'; }, [x, y]);
         if (!k) break; if (k.startsWith('none')) { fail.push(`${m} 走不到 ${x},${y}：${k}`); break; }
-        // 等人真的動了才按下一步（機器忙的時候上一步還沒走完，鍵會被吃掉，260 步就白按了）
+        // 流浪的貓狗不在 S.ents 裡（pet.js 的 S.pw.list）：碰到是先開對話、對話開著再走一步才換位；這裡每步都關對話，所以先把牠們拿掉
+      // 等人真的動了才按下一步（機器忙的時候上一步還沒走完，鍵會被吃掉，260 步就白按了）
         const was = await p.evaluate(() => [P.x, P.y]);
         await p.keyboard.press(k); await p.waitForFunction(([x, y]) => P.x !== x || P.y !== y, was, { timeout: 1500 }).catch(() => {}); last = k;
       }

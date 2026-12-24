@@ -4,6 +4,7 @@
 const LOWOBJ = new Set([O.CHAIR, O.TABLE, O.BENCH]);   // 這些擺在地毯上沒關係
 const RUGS = { hy_inn: 'mat', dy_inn: 'mat', zx_inn: 'mat', hy_market: 'rug', dy_market: 'rug', zx_market: 'rug' };
 function floorPass(g) {
+  if (typeof yjFloor === 'function') return yjFloor(g);   // art_house2.js
   const W = (k) => isWallObj(OB[k]), floorAt = (x, y) => inb(x, y) && !W(K(x, y)) && GR[K(x, y)] !== G.WATER;
   // 夯土：素的、小石子、壓實的深色塊、裂縫、草屑
   for (let ty = 0; ty < MH; ty++) for (let tx = 0; tx < MW; tx++) {
