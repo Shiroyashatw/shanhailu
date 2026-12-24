@@ -212,7 +212,7 @@ function bsxLift() {
       const g = MGAME && MGAME.panel === this ? MGAME : null, done = bsxDyS().lift === day();
       const body = '<p class="note">三百斤的石鎖。起、翻、舉，三下都要對上勁。舉過頭頂的，玄武軍記一筆、賞錢。一天一次。</p>'
         + `<div class="mg" style="width:480px"><canvas class="mgc" width="${MGW}" height="${MGH}" style="width:480px;height:160px"></canvas><p class="mg-tip">${esc(g ? (g.res ? '' : MGAME_HINT.bsx_lift) : done ? '' : '按空白鍵開始')}</p>`
-        + (g && g.res ? `<b class="mg-res r${'好普差'.indexOf(g.res)}">${g.res}</b>` : '') + '</div>'
+        + (g && g.res ? `<b class="mg-res r${'好普差'.indexOf(g.res)}" style="left:14px;margin:0;top:66px">${{ 好: '舉過頭頂', 普: '起到胸口', 差: '紋風不動' }[g.res]}</b>` : '') + '</div>'
         + (BSX_LIFT.msg ? `<p class="say me">${esc(BSX_LIFT.msg)}</p>` : '')
         + `<div class="acts">${done ? '' : `<button class="btn" type="button" data-act="go"${g ? ' disabled' : ''}>抓住石鎖（空白鍵）</button>`}<button class="btn ghost" type="button" data-act="close">走開</button></div>`;
       requestAnimationFrame(() => { if (PANEL === this && !MGAME) mgameDraw({ k: 'bsx_lift', idle: 1, sc: [] }, 0); });

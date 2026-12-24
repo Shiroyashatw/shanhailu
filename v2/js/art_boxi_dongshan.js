@@ -49,7 +49,8 @@ const bxdSymURL = (k, lock) => bxURL(`bxds${k}${lock ? 'L' : ''}`, 32, 32, (g) =
 /* ---------- 投壺：側面看，左邊你（或對手）站著投，右邊一只銅壺；箭照力道畫拋物線 ---------- */
 function bxdDrawTouhu(g, W, H, now, A) {
   eeHall(g, W, H);
-  const L = A.live, O0 = L || (A.res && A.res.out), me = O0 ? O0.me : [], op = O0 ? O0.op.slice(0, L ? L.on : 5) : [], potX = 640, potY = 196;
+  const L = A.live, O0 = L || (A.res && A.res.out), air = L && now - L.fl < TH.fly ? L.ph : '',   // 還在飛的那一支先不算分、不插在壺上
+    me = O0 ? O0.me.slice(0, air === 'fly' ? -1 : undefined) : [], op = O0 ? O0.op.slice(0, L ? L.on - (air === 'opp' ? 1 : 0) : 5) : [], potX = 640, potY = 196;
   eePut(g, eePot(), potX - 56, potY - 124, 2);
   // 投的人（側面）：你、或對手；拿箭的手舉著
   const opTurn = L && L.ph === 'opp', px = 110, foe = L && (L.opp === 'cd' ? CDT.foe : DEF[L.opp === 'jun' ? 'zd_thjun' : 'zd_thshi']);
@@ -60,7 +61,7 @@ function bxdDrawTouhu(g, W, H, now, A) {
   me.concat(op).filter(s => s.sc > 0).forEach((s, i) => { const x = s.sc === 2 ? potX - 6 + (i % 4) * 4 : potX + (s.a < 0 ? -21 : 21), y = s.sc === 2 ? potY - 114 : potY - 106; eePut(g, eeDart(), x - 6, y - 46, 2); }); eePut(g, eeCv('thlip', 14, 4, (q) => { R(q, OUT, 0, 0, 14, 4); R(q, '#f0c070', 1, 1, 12, 1); R(q, '#c07c3c', 1, 2, 12, 1); }), potX - 14, potY - 113, 2);
   // 飛著的那一支
   if (L && (L.ph === 'fly' || L.ph === 'opp')) {
-    const s = L.ph === 'fly' ? me[me.length - 1] : L.op[L.on - 1], u = Math.min(1, (now - L.fl) / TH.fly), land = bxdLandX(s, potX), y1 = s.sc === 2 ? potY - 114 : s.sc ? potY - 106 : potY - 4;
+    const s = L.ph === 'fly' ? L.me[L.me.length - 1] : L.op[L.on - 1], u = Math.min(1, (now - L.fl) / TH.fly), land = bxdLandX(s, potX), y1 = s.sc === 2 ? potY - 114 : s.sc ? potY - 106 : potY - 4;
     const at = (v) => [150 + (land - 150) * v, 136 + (y1 - 136) * v - Math.sin(v * Math.PI) * 120], [x, y] = at(u), [x2, y2] = at(Math.min(1, u + 0.02)), ang = Math.atan2(y2 - y, x2 - x || 1);
     g.save(); g.translate(x, y); g.rotate(ang); g.rotate(-Math.PI / 2); eePut(g, eeDart(), -7, -30, 2); g.restore();
     if (u >= 1) ctext(g, TH_TXT[s.why], land, s.sc ? potY - 140 : potY - 20, { al: 'center', b: 1, sz: 18, c: s.sc ? '#f2d27a' : '#ee6a5c' });
@@ -69,17 +70,17 @@ function bxdDrawTouhu(g, W, H, now, A) {
   const row = (y, who, L5, cur) => { ctext(g, who, 180, y, { sz: 14, b: 1, al: 'right', c: cur ? '#f2d27a' : '#efe6cf' }); for (let i = 0; i < 5; i++) { const s = L5[i], x = 196 + i * 30; eeTile(g, x, y - 12, 24, 24, !s ? '#4a3a44' : s.sc === 2 ? '#d8942a' : s.sc === 1 ? '#8a7a40' : '#a03a34'); if (s) ctext(g, String(s.sc), x + 12, y, { al: 'center', b: 1, sz: 13 }); }
     ctext(g, `${L5.reduce((a, s) => a + s.sc, 0)} 分`, 360, y, { sz: 15, b: 1, c: '#f2d27a' }); };
   if (L || (A.res && A.res.out)) {
-    const o = L || A.res.out; row(30, '你', o.me, L && (L.ph === 'pow' || L.ph === 'aim')); row(58, THO[o.opp].n.slice(2), o.op.slice(0, L ? L.on : 5), L && L.ph === 'opp');
+    const o = L || A.res.out; row(30, '你', me, L && (L.ph === 'pow' || L.ph === 'aim')); row(58, THO[o.opp].n.slice(2), op, L && L.ph === 'opp');
   } else ctext(g, '押好就開：你跟對手輪流投，各五支', 30, 30, { sz: 15, b: 1, c: '#f2d27a' });
   // 力道條與準星
   if (L && (L.ph === 'pow' || L.ph === 'aim')) {
     const p = L.ph === 'pow' ? thBar(now - L.ts, TH.pp) : L.p, a = L.ph === 'aim' ? thBar(now - L.ts, TH.ap) * 2 - 1 : 0;
     const bx = 30, by = 236, bw = 360;
-    ctext(g, '力道', bx, by - 16, { sz: 13, b: 1 }); eeBar(g, bx, by, bw, 18);
+    ctext(g, '力道', bx, by - 24, { sz: 13, b: 1 }); eeBar(g, bx, by, bw, 18);
     { const zx = bx + 2 + (TH.pow - TH.pw) * (bw - 4), zw = TH.pw * 2 * (bw - 4); R(g, '#4ec24a', zx, by + 2, zw, 14); R(g, '#b4f08a', zx, by + 2, zw, 3); }
     eeCur(g, bx + 2 + p * (bw - 4), by, 18);
     const ax = 470, aw = 380;
-    ctext(g, '準頭', ax, by - 16, { sz: 13, b: 1 }); eeBar(g, ax, by, aw, 18);
+    ctext(g, '準頭', ax, by - 24, { sz: 13, b: 1 }); eeBar(g, ax, by, aw, 18);
     const zx = (v) => ax + 2 + (v + 1) / 2 * (aw - 4);
     R(g, '#4ec24a', zx(-TH.mouth), by + 2, zx(TH.mouth) - zx(-TH.mouth), 14); R(g, '#b4f08a', zx(-TH.mouth), by + 2, zx(TH.mouth) - zx(-TH.mouth), 3);
     g.fillStyle = '#e8a83a'; for (const s of [-1, 1]) g.fillRect(Math.min(zx(s * TH.ear[0]), zx(s * TH.ear[1])), by + 2, Math.abs(zx(TH.ear[1]) - zx(TH.ear[0])), 14);

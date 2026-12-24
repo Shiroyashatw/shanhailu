@@ -113,37 +113,49 @@ for (const o of [O.BX_SBT, O.SLOTM]) Object.assign(ODEF[o], { use: boxiUse, hint
 /* ---------- 共用面板 ---------- */
 const BXA = { res: null, t0: 0, pick: null, bet: 0, done: true, gid: '', sid: '' };   // 這一局的演出
 const bxBusy = () => !BXA.done;
+// 演出還沒完：結果先不寫進訊息列、標題與銀兩先照剛押下去的樣子（錢其實已經算好、存好了），演完一起露
+function bxHold(fn) { const L0 = log, held = []; log = (...a) => { held.push(a); }; try { return [fn(), held]; } finally { log = L0; } }
+// 別的面板（大賽）要一樣的收法：回傳「補寫」那一下，最晚 ms 毫秒後自己補（面板被叉掉也不會漏）
+function xfHold(ms, fn) { let L = bxHold(fn)[1]; const f = () => { const a = L; L = null; if (a) { for (const x of a) log(...x); UI.refresh(); } }; if (casAnimOn()) setTimeout(f, ms); else f(); return f; }
+function bxFlush() { const L = BXA.held || []; BXA.held = null; for (const a of L) log(...a); }
+function bxShow() { BXA.done = true; bxFlush(); UI.refresh(); }
 function boxiOpen(sid, gid, v) {
   const s = BX.S[sid], g = BX.G[gid], [lo, hi] = bxBets(s, g), [W, H] = g.cv || [880, 300];
   if (BXA.sid !== sid || BXA.gid !== gid) Object.assign(BXA, { res: null, pick: g.picks ? g.picks({ s })[0].id : null, bet: lo, sid, gid });
-  BXA.done = true; BXA.v = v || 0; BXA.bet = clamp(BXA.bet, lo, hi);
+  if (BXA.held) bxShow(); BXA.done = true; BXA.v = v || 0; BXA.bet = clamp(BXA.bet, lo, hi);
   casOpenPanel({
-    cas: 1, boxi: { s: sid, g: gid }, draw: (c, w, h, now) => { g.draw(c, w, h, now, BXA); if (!BXA.done && (now - BXA.t0 >= (g.ms || 1200) || !casAnimOn())) { BXA.done = true; renderPanel(); } },
+    cas: 1, boxi: { s: sid, g: gid }, draw: (c, w, h, now) => { g.draw(c, w, h, now, BXA); if (!BXA.done && (now - BXA.t0 >= (g.ms || 1200) || !casAnimOn())) { bxShow(); renderPanel(); } },
     render() {
-      const st = bxSt(sid), w = boxiWhy(sid, gid, BXA.bet), busy = bxBusy(), seen = bxS().seen[gid], P0 = g.picks ? g.picks({ s }) : null;
+      const st = bxSt(sid), w = boxiWhy(sid, gid, BXA.bet), busy = bxBusy(), seen = bxS().seen[gid], goL = g.verb ? `${BXA.res ? '再' : ''}${g.verb}一把` : BXA.res ? '再來一局' : '押下去', P0 = g.picks ? busy && BXA.res && BXA.P0 || g.picks({ s }) : null,
+        nx = P0 && !busy && BXA.res && BXA.P0 && P0.some((p, i) => p.tip !== (BXA.P0[i] || {}).tip || p.odds !== (BXA.P0[i] || {}).odds);   // 演著的時候格子照這一場；演完換成下一場的（鬥雞、賽腳力）就寫明
       const chips = BX_CHIPS.filter(n => n >= lo && n <= hi); if (!chips.includes(lo)) chips.unshift(lo); if (!chips.includes(hi)) chips.push(hi);
       const rule = `<p class="note">${g.rule.map(esc).join('<br>')}</p>`;
-      const res = BXA.res && BXA.done ? `<b style="color:${BXA.res.ret > BXA.bet ? 'var(--good)' : BXA.res.ret < BXA.bet ? 'var(--danger)' : 'var(--paper)'}">${esc(BXA.res.txt)}${BXA.res.ret > 0 ? `，拿回 ${BXA.res.ret} 兩` : `，輸了 ${BXA.bet} 兩`}。</b>` : '';
-      const msg = busy ? '……' : w || (res ? res : `押好按「${BXA.res ? '再來一局' : '押下去'}」。`);
-      return { title: `${esc(s.n)}・${g.n} <small>身上 ${bxR2(P.gold)} 兩・今天這裡 ${bxSign(st.net)} 兩・一局 ${g.mins} 分鐘${seen ? qHTML(g.rule.join('\n')) : ''}</small>`, cls: 'cas bxp',
+      const res = BXA.res && BXA.done ? `<b style="color:${BXA.res.ret > BXA.rb ? 'var(--good)' : BXA.res.ret < BXA.rb ? 'var(--danger)' : 'var(--paper)'}">${esc(BXA.res.txt)}${BXA.res.ret > 0 ? `，拿回 ${BXA.res.ret} 兩` : `，輸了 ${BXA.rb} 兩`}。</b>` : '';
+      const msg = busy ? '……' : (res ? res + (w ? ' ' + w : '') : w || `${g.verb ? '' : '押好'}按「${goL}」。`);
+      return { title: `${esc(s.n)}・${g.n} <small>身上 ${busy ? BXA.gold0 : bxR2(P.gold)} 兩・今天這裡 ${bxSign(busy ? BXA.net0 : st.net)} 兩・一局 ${g.mins} 分鐘${seen ? qHTML(g.rule.join('\n')) : ''}</small>`, cls: 'cas bxp',
         body: `${cvHTML(W, H)}${seen ? '' : rule}`
-          + (P0 ? `<div class="bxrow"><span>押什麼</span>${cellsHTML(P0.map(p => ({ ic: p.ic, n: p.n, tip: p.tip, act: 'pick', arg: p.id, sel: p.id === BXA.pick, br: p.odds })), 0)}</div>` : '')
+          + (P0 ? `<div class="bxrow"><span>${nx ? '下一場' : '押什麼'}</span>${cellsHTML(P0.map(p => ({ ic: p.ic, n: p.n, tip: p.tip, act: 'pick', arg: p.id, sel: p.id === BXA.pick, br: p.odds })), 0)}</div>` : '')
           + (chips.length > 1 ? `<div class="bxrow"><span>押多少</span>${cellsHTML(chips.map(n => ({ ic: bxChipURL(n), n: `押 ${n} 兩`, act: 'bet', arg: n, sel: n === BXA.bet, br: n, dim: P.gold < n })), 0)}</div>` : '')
-          + `<p class="note bxres">${msg}</p><div class="row">${optHTML({ act: 'go', label: `${BXA.res ? '再來一局' : (g.verb || '') + '押下去'}・${BXA.bet} 兩`, extra: 'Enter', cls: 'hot', dis: busy || !!w })}${optHTML({ act: 'leave', label: '離開', extra: 'Esc', dis: busy })}</div>` };
+          + `<p class="note bxres">${msg}</p><div class="row">${optHTML({ act: 'go', label: `${goL}・${BXA.bet} 兩`, extra: 'Enter', cls: 'hot', dis: busy || !!w })}${optHTML({ act: 'leave', label: '離開', extra: 'Esc', dis: busy })}</div>` };
     },
     on: {
-      pick(id) { if (!bxBusy()) BXA.pick = id; }, bet(n) { if (!bxBusy()) BXA.bet = clamp(+n, lo, hi); },
-      go() { if (bxBusy()) return; const r = boxiPlay(sid, gid, BXA.pick, BXA.bet); if (!r) return; Object.assign(BXA, { res: r, t0: performance.now(), done: !casAnimOn() }); UI.refresh(); },
+      pick(id) { if (!bxBusy()) set('pick', id); }, bet(n) { if (!bxBusy()) set('bet', clamp(+n, lo, hi)); },
+      go() { if (bxBusy()) return; BXA.P0 = g.picks ? g.picks({ s }) : null; const gold0 = bxR2(P.gold - BXA.bet), net0 = bxSt(sid).net, [r, held] = bxHold(() => boxiPlay(sid, gid, BXA.pick, BXA.bet));
+        Object.assign(BXA, { held, gold0, net0, rb: BXA.bet }); if (!r) return bxFlush();   // 沒押成，或手藝玩法自己記帳（bdStart）
+        Object.assign(BXA, { res: r, t0: performance.now(), done: false }); if (!casAnimOn()) return bxShow();
+        UI.refresh(); $('s-gold').textContent = gold0; setTimeout(() => { if (BXA.held === held) bxShow(); }, (g.ms || 1200) + 400); },   // 面板被叉掉也會補寫
       leave() { if (!bxBusy()) closePanel(); }
     },
     key(c) {
       if (bxBusy()) return true;
       if (c === 'Enter' || c === 'Space') { this.on.go(); renderPanel(); return true; }
-      if (c === 'ArrowLeft' || c === 'ArrowRight') { const i = chipsOf().indexOf(BXA.bet), L = chipsOf(); BXA.bet = L[clamp(i + (c === 'ArrowLeft' ? -1 : 1), 0, L.length - 1)]; renderPanel(); return true; }
-      if ((c === 'ArrowUp' || c === 'ArrowDown') && g.picks) { const L = g.picks({ s }).map(p => p.id), i = L.indexOf(BXA.pick); BXA.pick = L[(i + (c === 'ArrowUp' ? -1 : 1) + L.length) % L.length]; renderPanel(); return true; }
+      if (c === 'ArrowLeft' || c === 'ArrowRight') { const i = chipsOf().indexOf(BXA.bet), L = chipsOf(); set('bet', L[clamp(i + (c === 'ArrowLeft' ? -1 : 1), 0, L.length - 1)]); renderPanel(); return true; }
+      if ((c === 'ArrowUp' || c === 'ArrowDown') && g.picks) { const L = g.picks({ s }).map(p => p.id), i = L.indexOf(BXA.pick); set('pick', L[(i + (c === 'ArrowUp' ? -1 : 1) + L.length) % L.length]); renderPanel(); return true; }
       return false;
     }
   });
+  // 換押法、換注：上一局的結果收起來（不然會寫成「輸了」新押的那個數）；匣子留著，鎖輪要看上一把
+  function set(k, v) { if (BXA[k] !== v && !g.verb) BXA.res = null; BXA[k] = v; }
   function chipsOf() { const L = BX_CHIPS.filter(n => n >= lo && n <= hi); if (!L.includes(lo)) L.unshift(lo); if (!L.includes(hi)) L.push(hi); return L; }
 }
 const BX_CHIPS = [1, 2, 5, 10, 20, 50, 100];

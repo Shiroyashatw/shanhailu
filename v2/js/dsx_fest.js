@@ -228,11 +228,12 @@ function sjWorm() {
   openPanel({ dsxWorm: 1,
     render() {
       const g = SJ_G, done = g.pick.size >= 3 || g.miss >= 2;
-      const books = g.cols.map((c, i) => `<button class="opt" type="button" data-act="p" data-arg="${i}"${g.pick.has(i) || done ? ' disabled' : ''} style="width:44px;padding:2px"><canvas class="dsxbk" data-i="${i}" width="12" height="30" style="width:36px;height:90px;image-rendering:pixelated"></canvas></button>`).join('');
+      const books = g.cols.map((c, i) => `<button class="opt" type="button" data-act="p" data-arg="${i}"${g.pick.has(i) || done ? ' disabled' : ''} style="width:46px;padding:4px 2px;flex-direction:column;align-items:center;gap:4px">${i > 8 ? `<kbd>${'0-='[i - 9]}</kbd>` : ''}<canvas class="dsxbk" data-i="${i}" width="12" height="30" style="width:36px;height:90px;image-rendering:pixelated"></canvas></button>`).join('');
       requestAnimationFrame(() => { for (const cv of panelEl.querySelectorAll('canvas.dsxbk')) sjDrawBook(cv, +cv.dataset.i); });
       return { title: '挑蛀書<small>經閣前・曬經</small>', cls: 'wide', body: `<p class="note">十二本書脊攤在面前。被蟲蛀過的書脊上有細細的小黑洞。挑出三本（錯兩次書吏就自己來）。已挑對 ${g.pick.size}／3、錯 ${g.miss}。</p><div style="display:flex;flex-wrap:wrap;gap:4px">${books}</div>`
         + `<div class="acts"><button class="btn ghost" type="button" data-act="close">${done ? '好' : '不挑了'}</button></div>` };
     },
+    key(c) { const i = { Digit0: 9, Minus: 10, Equal: 11 }[c]; if (i === undefined) return false; const b = panelEl.querySelector(`[data-act="p"][data-arg="${i}"]`); if (b && !b.disabled) b.click(); return true; },   // 第 10–12 本：0、-、=
     on: {
       p(i) { const g = SJ_G; i = +i; if (g.bad.has(i)) g.pick.add(i); else g.miss++; if (g.pick.size >= 3 || g.miss >= 2) { const ok = g.pick.size >= 3; sjS().worm = ok ? 1 : -1; log(ok ? '你把三本被蛀的書都挑出來了。書吏點點頭：「眼力好。」' : '你挑錯了兩本，書吏搖搖頭自己挑了。', ok ? 'good' : 'bad'); } },
       close() { closePanel(); }
@@ -329,7 +330,7 @@ function teaPlay() {
       return { title: `鬥茶<small>東山驛茶棚・茶名：${teaRank()}</small>`, cls: 'wide', body };
     },
     key(code) {
-      if (MGAME && MGAME.panel === this) { if (code === 'Escape') { mgameStop(); return true; } return mgameKey(code); }
+      if (MGAME && MGAME.panel === this) { if (code === 'Escape') { mgameStop(); G0 = null; renderPanel(); return true; } return mgameKey(code); }   // 放掉這一局，茶還在盞裡，可以重來
       if ((code === 'Space' || code === 'Enter') && !G0) { this.on.go.call(this); renderPanel(); return true; }
       return false;
     },

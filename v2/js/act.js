@@ -107,7 +107,7 @@ function headRender() {
   if (HEAD.kind === 'obj') {
     hmEl.className = 'om'; hmEl.style.width = hmEl.style.height = '';
     hmEl.innerHTML = `<h3>${esc(HEAD.title)}</h3>${HEAD.text ? `<p>${hl(HEAD.text)}</p>` : ''}`
-      + HEAD.opts.map((o, i) => `<button class="opt${o.cls ? ' ' + o.cls : ''}" type="button" data-act="c" data-arg="${i}"${o.dis ? ' disabled' : ''}><kbd>${i + 1}</kbd><span>${esc(o.label)}</span></button>`).join('');
+      + HEAD.opts.map((o, i) => `<button class="opt${o.cls ? ' ' + o.cls : ''}" type="button" data-act="c" data-arg="${i}"${o.dis ? ' disabled' : ''}>${i < 10 ? `<kbd>${(i + 1) % 10}</kbd>` : ''}<span>${esc(o.label)}</span></button>`).join('');
     return;
   }
   // 輪盤：數字照 headActive；展開的那一圈（下手、人情…）的「返回」放正下方，一般那一圈正下方放危險的

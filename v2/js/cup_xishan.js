@@ -86,7 +86,7 @@ function cxRunDraw(g, W, H, now) {
     const y = 58 + i * lane, p = posAt(i), x = L + (X1 - L) * p / RC_D, run = p < RC_D + 3 && p > 0, f = run ? Math.floor(now / 110) % 2 : 0;
     eePut(g, h.me ? eeRider(MT_C.b, MT_C.mane, RC_CLOTH[5], f, plook().skin) : eeRider(h.coat, h.mane, RC_CLOTH[i], f, i % 3), Math.round(x) - 20, Math.round(y + lane / 2) - 36, 2);
     const pl = st.fin[i] <= tt ? ord.indexOf(i) + 1 : 0, nm = h.me ? `你・${h.n}` : `${h.who}・${h.n}`;
-    ctext(g, pl ? `第 ${pl}・${nm}` : nm, pl ? x - 34 : x + 36, y + lane / 2, { sz: 13, b: !!pl || !!h.me, c: h.me ? '#f2d27a' : '#efe6cf', al: pl ? 'right' : 'left' });
+    eeSay(g, pl ? `第 ${pl}・${nm}` : nm, pl ? x - 34 : x + 40, y + lane / 2, { sz: 13, b: 1, c: h.me ? '#f2d27a' : '#efe6cf', al: pl ? 'right' : 'left' });
   });
   eeSay(g, mud ? '雨後泥地：怕泥的馬慢、愛泥的快' : '乾地', W - 20, H - 9, { al: 'right', sz: 12, c: '#efe6cf' });
   if (CUPR.mi >= 0) { const e = Math.max(0, st.e[CUPR.mi]) / RC_E(Hs[CUPR.mi]); eePower(g, W - 230, 14, e); eeSay(g, '馬力', W - 274, 23, { sz: 13, b: 1 }); if (!CUPR.fin) eeSay(g, '按住空白鍵催馬，留力到最後', 20, 24, { sz: 14, b: 1, c: '#f2d27a' }); }
@@ -171,8 +171,10 @@ function cxCkGo() {
   const txt = won ? `${m.n}${f.how === '倒' ? `把${B.n}啄倒了` : f.how === '逃' ? `把${B.n}趕出了圈` : `傷得輕，贏了${B.n}`}，還剩 ${Math.round(left * 10)} 成力氣`
     : `${m.n}${f.how === '逃' ? '逃出了圈' : f.how === '倒' ? '被啄倒了' : '傷得重，判輸'}，要養 ${m.hurt - day()} 天傷`;
   CXK.res = { out: { A, B, f }, txt }; Object.assign(CXK, { t0: performance.now(), done: !casAnimOn(), fin: won ? 1 : -1 });
-  const cb = CXK.cb; CXK.cb = null; if (cb) cb(won);
-  if (won && ctx.r < 2) log(`${m.n}還剩 ${Math.round(left * 10)} 成力氣。下一輪 ${cupHM(ctx.D.rounds[ctx.r + 1])}，這中間可以找朱大嗓餵一口、讓牠歇一歇。`, 'sys');
+  const cb = CXK.cb; CXK.cb = null;
+  // 名次先記，訊息打完才寫
+  CXK.show = xfHold(8300, () => { if (cb) cb(won);
+  if (won && ctx.r < 2) log(`${m.n}還剩 ${Math.round(left * 10)} 成力氣。下一輪 ${cupHM(ctx.D.rounds[ctx.r + 1])}，這中間可以找朱大嗓餵一口、讓牠歇一歇。`, 'sys'); });
   save(); UI.refresh();
 }
 // 畫：竹圈裡兩隻雞（照 xsDrawCock 的樣子；血條照這一場起手的血）
@@ -181,7 +183,7 @@ function cxCkDraw(g, W, H, now) {
   const front = eeRing(g, W, H, now, 1);
   const r = CXK.res, f = r && r.out.f, ev = f ? f.ev : [], t = r ? now - CXK.t0 : 0, per = ev.length ? Math.min(420, 7400 / ev.length) : 400;
   const end = !!r && (!casAnimOn() || t >= ev.length * per), i = Math.max(0, Math.min(ev.length - 1, Math.floor(t / per))), ph = (t % per) / per, e = ev[i];
-  if (r && !CXK.done && t >= ev.length * per + 500) { CXK.done = true; renderPanel(); }
+  if (r && !CXK.done && t >= ev.length * per + 500) { CXK.done = true; if (CXK.show) CXK.show(); renderPanel(); }
   const hp = !r ? CXK.h0 : end ? f.hp : (i > 0 ? ev[i - 1].hp : CXK.h0), F = [CXK.A, CXK.B], cy = H / 2 + 30, X = [W / 2 - 150, W / 2 + 150], dx = [0, 0], dy = [0, 0], fr = [0, 0];
   if (r && !end) { const a = e.i, b = 1 - a, sg = a ? -1 : 1, s = Math.sin(ph * Math.PI); dx[a] = sg * s * (e.mv === 1 ? 150 : 110); dy[a] = e.mv === 1 ? -s * 40 : 0; fr[a] = e.mv; if (e.hit && ph > 0.5) dx[b] = sg * 18 * (1 - ph); }
   const loser = end ? 1 - f.win : -1;
@@ -255,5 +257,5 @@ const CX_RULE = {
   const c = cupS().cur[D.id], m = ckMine();
   const t = D.id === 'cxbh' ? (c && cupUntil(D) === 0 ? `場地：${cxMud(c.y) ? '雨後泥地' : '乾地'}` : '下過雨就跑泥地') + (S.mount && S.mount.own ? `・你的${S.mount.n}・騎術 ${rideLv()}` : '・要自己的馬')
     : m && ckHas() ? `你的${m.n}：力 ${m.pw}・性子 ${m.gt}${c && c.cxh !== undefined ? `・力氣 ${Math.round(c.cxh * 10)} 成` : ''}` : '要自己養的雞';
-  ctext(g, t, 300, 238, { al: 'center', sz: 13, c: '#efe6cf' });
+  ctext(g, t, 300, 198, { al: 'center', sz: 13, c: '#efe6cf' });
 }; }

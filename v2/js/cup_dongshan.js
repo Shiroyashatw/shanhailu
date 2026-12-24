@@ -75,8 +75,8 @@ BX.G.touhu.cupDuel = function (foe, done, ctx) {
     draw(g, W, H, now) {
       const L0 = CDT.L; if (!CDT.fin) cdThStep(L0, now);
       bxdDrawTouhu(g, W, H, now, { live: CDT.fin ? null : L0, res: CDT.fin ? { out: { me: L0.me, op: L0.op.slice(0, L0.me.length), opp: 'cd' } } : null, done: false, bet: 0 });
-      ctext(g, `${ctx.rn}・${R.far}`, W - 20, 18, { al: 'right', b: 1, sz: 14, c: '#f2d27a' });
-      if (CDT.bonus) ctext(g, '射覆加一分', 420, 30, { b: 1, sz: 13, c: '#8fd07f' });
+      eeSay(g, `${ctx.rn}・${R.far}`, W - 24, 24, { al: 'right', b: 1, sz: 14, c: '#f2d27a' });
+      if (CDT.bonus) eeSay(g, '射覆加一分', 420, 30, { b: 1, sz: 13, c: '#8fd07f' });
       if (CDT.fin) { const [a, b] = cdThTot(L0); g.fillStyle = 'rgba(10,6,4,.8)'; g.fillRect(W / 2 - 260, 236, 520, 44); ctext(g, `你 ${a} 分・${foe.n} ${b} 分・${CDT.won ? '你贏了' : '你輸了'}`, W / 2, 258, { al: 'center', b: 1, sz: 18, c: CDT.won ? '#8fd07f' : '#ee6a5c' }); }
     },
     render() {
@@ -202,7 +202,7 @@ function cdFcReplay(c, r) {
   const st = cdFcRun(c, r, F, rcRng(strH('cup:' + D.id) + c.y * 131 + r * 17)), want = c.O[r].map(e => Hs.indexOf(e));
   const tr = st.tr.map(row => row.slice()), fin = st.fin.slice(), cr = st.crash.slice();
   want.forEach((hi, p) => { const from = st.order[p]; st.tr.forEach((row, t) => { tr[t][hi] = row[from]; }); fin[hi] = st.fin[from]; cr[hi] = st.crash[from]; });   // 照實際名次重排（測試塞的名次、讀檔後也演得一樣）
-  Object.assign(CDW, { r, F, st: { tr, fin, crash: cr, order: want, wl: st.wl }, t0: performance.now(), mods: r === 2 ? cdFcMods(c) : {} });
+  Object.assign(CDW, { r, F, st: { tr, fin, crash: cr, order: want, wl: st.wl }, t0: performance.now(), end: 0, mods: r === 2 ? cdFcMods(c) : {} });
 }
 function cdFcWatch(r) {
   const D = CUP.cdfc, c = cupCur(D); if (!c || !c.O || !c.O.length) return cupBoard('cdfc');
@@ -213,7 +213,7 @@ function cdFcWatch(r) {
       const L = c.O.map((_, i) => optHTML({ act: 'rd', arg: i, label: CUP_RN.race[i], extra: i === CDW.r ? '正在看' : '重播', cls: i === CDW.r ? 'hot' : '' })).join('');
       const w = ['無風', '有風', '大風', '狂風'][CDW.st.wl] || '無風', F = CDW.F, top = F[CDW.st.order[0]];
       return { title: `${esc(D.n)}・${CUP_RN.race[CDW.r]} <small>${cupHM(D.rounds[CDW.r])}開飛・${w}${CDW.st.wl >= 2 ? '：怕風的車可能摔' : ''}</small>`, cls: 'cas bxp',
-        body: `${cvHTML(880, 300)}<p class="note bxres">${esc(`${top.n}的${top.cart}先過紅旗。${CDW.r < 2 ? '前兩名進決賽。' : ''}`)}</p><div class="row">${L}${optHTML({ act: 'board', label: '看大賽榜', extra: '押冠軍・名次' })}${optHTML({ act: 'leave', label: '離開', extra: 'Esc' })}</div>` };
+        body: `${cvHTML(880, 300)}<p class="note bxres">${esc(CDW.end ? `${top.n}的${top.cart}先過紅旗。${CDW.r < 2 ? '前兩名進決賽。' : ''}` : '……')}</p><div class="row">${L}${optHTML({ act: 'board', label: '看大賽榜', extra: '押冠軍・名次' })}${optHTML({ act: 'leave', label: '離開', extra: 'Esc' })}</div>` };
     },
     on: { rd(i) { cdFcReplay(c, +i); }, board() { closePanel(); cupBoard('cdfc'); }, leave() { closePanel(); } },
     key(k) { if (k === 'Enter') { closePanel(); return true; } return false; }
@@ -228,9 +228,10 @@ function cdFcDraw(g, W, H, now) {
     g.save(); g.translate(x, y + dy); if (dy) g.rotate(Math.min(1.2, dy / 60)); g.scale(2, 2); g.drawImage(bxdCart(f.col, Math.floor(now / 120) % 2), -14, -8); g.restore();
     const pl = st.fin[i] <= tt ? st.order.indexOf(i) + 1 : 0, m = CDW.mods[f.i];
     eeSay(g, `${f.cart}・${f.n}${m === 'new' ? '（新弦）' : m === 'hit' ? '（擦撞過）' : ''}`, 12, y - 20, { sz: 12, b: 1, c: f.col === '#2a2a30' || f.col === '#4a4a54' ? '#efe6cf' : shade(f.col, 1.3) });
-    if (down || pl) ctext(g, down ? '摔出場' : `第 ${pl}`, x - 34, y, { al: 'right', sz: 14, b: 1, c: down ? '#ee6a5c' : pl === 1 ? '#f2d27a' : '#efe6cf' });
+    if (down || pl) eeSay(g, down ? '摔出場' : `第 ${pl}`, x - 34, y, { al: 'right', sz: 14, b: 1, c: down ? '#ee6a5c' : pl === 1 ? '#f2d27a' : '#efe6cf' });
   });
   const end = st.fin.filter(Number.isFinite).reduce((a, v) => Math.max(a, v), 0) + 2;
+  if (tt >= end && !CDW.end) { CDW.end = 1; renderPanel(); }
   if (tt >= end) { const t = F[st.order[0]]; g.fillStyle = 'rgba(10,6,4,.8)'; g.fillRect(W / 2 - 220, H / 2 - 22, 440, 44); ctext(g, `頭名：${t.cart}・${t.n}`, W / 2, H / 2, { al: 'center', b: 1, sz: 18, c: '#f2d27a' }); }
 }
 

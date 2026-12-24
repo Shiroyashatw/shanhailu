@@ -129,7 +129,7 @@ cupDef('cb_cu', {
   off: () => (cbBliz(Math.floor(S.t / 1440)) ? '連著兩天大雪，冰道看不清' : ''),
   board: [19, 41], flags: [[22, 46, 1], [29, 46, 2], [36, 46, 0], [26, 40, 1]],
   wait: [[22, 45], [23, 45], [24, 45], [25, 45], [26, 45], [27, 45], [28, 45]],
-  crowd: [[30, 41, '冰部的孩子', '「冰眼爺爺從來沒輸過！」', { head: 'furcap', cloth: '#7a5a4a', build: 'short' }], [31, 41, '鑿燈的婦人', '「擲完了來幫我鑿冰燈。」', { head: 'braid', body: 'furcoat', cloth: '#6a5a4a' }],
+  crowd: [[30, 41, '冰部老獵人', '「冰眼老爹從來沒輸過！」', { head: 'furcap', hair: '#b8b0a4', cloth: '#7a5a4a' }], [31, 41, '鑿燈的婦人', '「擲完了來幫我鑿冰燈。」', { head: 'braid', body: 'furcoat', cloth: '#6a5a4a' }],
     [33, 41, '蔓聯村漁戶', '「這一顆要是進圈就好看了。」', { head: 'hood', body: 'furcoat', cloth: '#4a5a5a' }]]
 });
 // 大雪順延一天：日子跟著這一屆的 pp 走（cupDef 會把 getter 抄成值，所以登記後再掛）
@@ -249,7 +249,7 @@ cupDef('cb_cy', {
   need: (k) => (k === 'sign' && !klxCanEnter() ? (countItem('sw3_raven') ? `你的馴鴉餵過、放過才 ${klxRS().fed + klxRS().fly} 回，要 ${KLXF.raceNeed} 回才飛得動` : '沒有自己的馴鴉不能下場，可以押冠軍') : ''),
   board: [37, 58], flags: [[36, 57, 0], [45, 57, 2], [39, 61, 3], [44, 61, 1]],
   wait: [[33, 60], [34, 60], [35, 60], [46, 60], [47, 60], [48, 60], [49, 60]],
-  crowd: [[39, 63, '外地的客人', '「一年就這一場，八隻鴉一起飛。」', { head: 'hat', cloth: '#5a4a3a' }], [43, 63, '鴉衛的孩子', '「我家的鴉明年也要飛！」', { head: 'short', cloth: '#2a2630', build: 'short' }],
+  crowd: [[39, 63, '外地的客人', '「一年就這一場，八隻鴉一起飛。」', { head: 'hat', cloth: '#5a4a3a' }], [43, 63, '鴉衛的嬸子', '「我家的鴉明年也要飛！」', { head: 'kerchief', cloth: '#2a2630', fem: 1 }],
     [45, 63, '押注的行商', '「押冠軍押到了，還送一根羽毛。」', { head: 'cap', cloth: '#6a4a30' }]]
 });
 // 你的馴鴉：餵過放過越多回越快
@@ -261,14 +261,14 @@ const CBY = { H: null, st: null, t0: 0, n: [], mi: -1, msg: '' };
 BX.G.crow.cupRun = function (field, done, ctx) {
   passTime(20, { safe: 1 });
   const H = field.map(cbCyH), st = rcRun(H, crWindy(crDay()), rcRng(strH('cupcy') + ctx.c.y * 7 + ctx.r)), mi = field.findIndex(f => f.me);
-  Object.assign(CBY, { H, st, t0: performance.now(), n: field.map(f => (f.me ? '你的鴉' : f.n)), mi, msg: `你的鴉第 ${st.order.indexOf(mi) + 1} 個回到鴉架。` });
+  Object.assign(CBY, { H, st, t0: performance.now(), fin: 0, show: null, n: field.map(f => (f.me ? '你的鴉' : f.n)), mi, msg: `你的鴉第 ${st.order.indexOf(mi) + 1} 個回到鴉架。` });
   casOpenPanel({
     cas: 1, cupRun: 1, draw: cbCyDraw,
-    render() { return { title: `${esc(ctx.D.n)}・${ctx.rn} <small>四隻鴉繞三座針峰一圈・${crWindy(crDay()) ? '峰上風大' : '峰上風小'}</small>`, cls: 'cas bxp', body: `${cvHTML(880, 300)}<p class="note bxres">${esc(CBY.msg)}</p><div class="row">${optHTML({ act: 'leave', label: '回去', extra: 'Esc', cls: 'hot' })}</div>` }; },
+    render() { return { title: `${esc(ctx.D.n)}・${ctx.rn} <small>四隻鴉繞三座針峰一圈・${crWindy(crDay()) ? '峰上風大' : '峰上風小'}</small>`, cls: 'cas bxp', body: `${cvHTML(880, 300)}<p class="note bxres">${esc(CBY.fin ? CBY.msg : '……')}</p><div class="row">${optHTML({ act: 'leave', label: '回去', extra: 'Esc', cls: 'hot' })}</div>` }; },
     on: { leave() { closePanel(); } },
     key(c) { if (c === 'Enter' || c === 'Space') { closePanel(); return true; } return false; }
   });
-  done(st.order);
+  CBY.show = xfHold((st.tr.length + 6) * CR_TICK, () => done(st.order));   // 名次先記，訊息飛完才寫
 };
 function cbCyDraw(g, W, H, now) {
   eePeaks(g, W, H, now); eeTile(g, 10, 8, 200, 98, '#3a2c4a', '#c8a860');
@@ -282,6 +282,7 @@ function cbCyDraw(g, W, H, now) {
     const pl = st.fin[i] <= tt ? ord.indexOf(i) + 1 : 0;
     ctext(g, `${CR_BANDN[i]}・${CBY.n[i]}${pl ? `　第 ${pl}` : ''}`, 20, 22 + i * 22, { sz: 14, b: !!pl || i === CBY.mi, c: i === CBY.mi ? '#f2d27a' : '#efe6cf' });
   });
+  if (tt >= st.tr.length + 4 && !CBY.fin) { CBY.fin = 1; if (CBY.show) CBY.show(); renderPanel(); }
   if (tt >= st.tr.length + 4) { g.fillStyle = 'rgba(10,6,4,.8)'; g.fillRect(W / 2 - 220, H / 2 - 20, 440, 40); ctext(g, CBY.msg, W / 2, H / 2, { al: 'center', b: 1, sz: 16, c: '#f2d27a' }); }
 }
 cbHook(O.BEI_CROWB, 'cb_cy');

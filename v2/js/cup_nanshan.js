@@ -56,10 +56,10 @@ function cnFtStrip(g, W, H) {
   const top = 230, ch = c.ch, over = cupChipOver(c), pv = over ? null : cnFtPlan(D, c), w = W / c.E.length;
   eeSeats(g, W, H, top);
   c.E.forEach((e, i) => {
-    const x = i * w, f = e === 'me' ? null : D.foes[e], out = !ch.n[i], L = CUPA.done && CUPA.res && CUPA.res[i], p = pv && pv.b[i];
+    const x = i * w, f = e === 'me' ? null : D.foes[e], out = !cupChipN(c)[i], L = CUPA.done && CUPA.res && CUPA.res[i], p = pv && pv.b[i];
     g.globalAlpha = out ? 0.4 : 1; portrait(g, f ? f.look : plook(), x + 6, top + 8, 3, !f, 'calm'); g.globalAlpha = 1;
     ctext(g, f ? f.n : '你', x + 58, top + 18, { b: 1, sz: 13, c: f ? '#efe6cf' : '#f2d27a' });
-    ctext(g, out ? '出局' : `${ch.n[i]} 枚`, x + 58, top + 38, { b: 1, sz: 14, c: out ? '#ee6a5c' : '#f2d27a' });
+    ctext(g, out ? '出局' : `${cupChipN(c)[i]} 枚`, x + 58, top + 38, { b: 1, sz: 14, c: out ? '#ee6a5c' : '#f2d27a' });
     if (f) ctext(g, CN_FT_STY[f.style], x + 58, top + 56, { sz: 12, c: '#c8b898' });
     const now = !CUPA.done && CUPA.res && CUPA.res[i];   // 正在開的這一手：照押下去的寫
     if (now) ctext(g, `這手押${bxnFtName(now.pk)} ${now.b}`, x + w / 2, top + 80, { al: 'center', b: 1, sz: 13, c: '#ffd890' });
@@ -156,14 +156,15 @@ const CNQ = { foe: null, my: -1, sc: [0, 0], res: null, t0: 0, done: true, fin: 
 // 咬一口：照牙、力、膽擲；先咬贏兩口的贏。打完：贏的膽 −1（累了）、輸的膽 −2
 function cnQxBite() {
   const c = cnCric()[CNQ.my], f = CNQ.foe.cr, x = bxFix(), w = x === null ? (rnd() < crP(c, f) ? 0 : 1) : x;
-  CNQ.sc[w]++; CNQ.res = { ret: 0, out: { b: { a: c, b: f }, mine: Object.assign({ mine: 1 }, c), w } }; CNQ.t0 = performance.now(); CNQ.done = !casAnimOn();
+  CNQ.sc0 = CNQ.sc.slice(); CNQ.sc[w]++; CNQ.res = { ret: 0, out: { b: { a: c, b: f }, mine: Object.assign({ mine: 1 }, c), w } }; CNQ.t0 = performance.now(); CNQ.done = !casAnimOn();
   passTime(5, { safe: 1 });
   CNQ.msg = `第 ${CNQ.sc[0] + CNQ.sc[1]} 口：${w ? `${CNQ.foe.n}的${f.n}` : `你的${c.n}`}咬贏了（${CNQ.sc[0]}：${CNQ.sc[1]}）`;
   if (Math.max(...CNQ.sc) < 2) { CNQ.msg += '。'; return; }
   const won = CNQ.sc[0] === 2; c.dan = Math.max(0, c.dan - (won ? 1 : 2)); CNQ.fin = won ? 1 : -1;
   CNQ.msg += won ? `。你的${c.n}贏了這一場，累了，膽掉到 ${c.dan}。` : `。你的${c.n}掉頭跑了，膽掉到 ${c.dan}。`;
-  const cb = CNQ.cb; CNQ.cb = null; if (cb) cb(won);
+  const cb = CNQ.cb; CNQ.cb = null; CNQ.show = xfHold(CR_MS + 400, () => { if (cb) cb(won); });
 }
+const cnQxSc = () => (CNQ.done ? CNQ.sc : CNQ.sc0);   // 還在咬的時候照上一口寫
 function cnQxFeed() {
   if (CNQ.fed || CNQ.sc[0] + CNQ.sc[1] || CNQ.fin) return;
   const c = cnCric()[CNQ.my], own = CN_FEED.find(id => countItem(id));
@@ -175,9 +176,9 @@ function cnQxDraw(g, W, H, now) {
   const c = cnCric()[CNQ.my], f = CNQ.foe && CNQ.foe.cr; if (!c || !f) return;
   const pre = !CNQ.res, res = pre ? { ret: 0, out: { b: { a: c, b: f }, mine: Object.assign({ mine: 1 }, c), w: 0 } } : CNQ.res;
   bxnDrawCric(g, W, H, now, { res, t0: pre ? now : CNQ.t0, done: pre ? false : CNQ.done, bet: 0, sid: 'zy_cric' });
-  if (!CNQ.done && now - CNQ.t0 >= CR_MS) { CNQ.done = true; renderPanel(); }
-  eeTile(g, W / 2 - 220, H - 28, 440, 28, '#3a2c3a', '#c8a860');
-  ctext(g, `口數　你 ${CNQ.sc[0]}：${CNQ.sc[1]} ${CNQ.foe.n}　先咬贏兩口的贏`, W / 2, H - 14, { al: 'center', b: 1, sz: 15, c: '#f2d27a' });
+  if (!CNQ.done && now - CNQ.t0 >= CR_MS) { CNQ.done = true; if (CNQ.show) CNQ.show(); renderPanel(); }
+  eeTile(g, W / 2 - 220, H - 24, 440, 24, '#3a2c3a', '#c8a860');
+  ctext(g, `口數　你 ${cnQxSc()[0]}：${cnQxSc()[1]} ${CNQ.foe.n}　先咬贏兩口的贏`, W / 2, H - 12, { al: 'center', b: 1, sz: 14, c: '#f2d27a' });
 }
 BX.G.cric.cupDuel = function (foe, done, ctx) {
   Object.assign(CNQ, { foe, my: cnCrBest(), sc: [0, 0], res: null, done: true, fin: 0, cb: done, fed: 0, msg: '' });
@@ -187,11 +188,11 @@ BX.G.cric.cupDuel = function (foe, done, ctx) {
     render() {
       const L = cnCric(), c = L[CNQ.my], f = foe.cr, busy = !CNQ.done, started = CNQ.sc[0] + CNQ.sc[1] > 0, own = CN_FEED.find(id => countItem(id));
       const msg = busy ? '……' : CNQ.msg || `${foe.n}的${f.n}：${crTxt(f)}。挑你的蟲，按 Enter 放蟲。`;
-      return { title: `${esc(ctx.D.n)}・${ctx.rn}：對${esc(foe.n)}的${esc(f.n)} <small>口數 ${CNQ.sc[0]}：${CNQ.sc[1]}・先咬贏兩口的贏${qHTML(rule)}</small>`, cls: 'cas bxp',
+      return { title: `${esc(ctx.D.n)}・${ctx.rn}：對${esc(foe.n)}的${esc(f.n)} <small>口數 ${cnQxSc()[0]}：${cnQxSc()[1]}・先咬贏兩口的贏${qHTML(rule)}</small>`, cls: 'cas bxp',
         body: cvHTML(880, 320)
           + (!started && !CNQ.fin ? `<div class="bxrow"><span>你的蟲</span>${cellsHTML(L.map((x, i) => ({ ic: bxnCricIcon(`m${x.n}`, x.col, x.hd, '你'), n: x.n, tip: `${crTxt(x)}${x.dan ? '' : '\n膽掉光了，不肯上盆'}`, act: 'pick', arg: i, sel: i === CNQ.my, dim: !x.dan, br: x.dan })), 0)}</div>` : '')
           + `<p class="note bxres">${esc(msg)}</p><div class="row">`
-          + (CNQ.fin ? optHTML({ act: 'leave', label: '回去', extra: 'Enter', cls: 'hot', dis: busy })
+          + (CNQ.fin && !busy ? optHTML({ act: 'leave', label: '回去', extra: 'Enter', cls: 'hot', dis: busy })
             : optHTML({ act: 'go', label: started ? '再咬一口' : '放蟲', extra: 'Enter', cls: 'hot', dis: busy || !c || !c.dan })
               + optHTML({ act: 'feed', label: '餵一口', extra: CNQ.fed ? '這一場餵過了' : started ? '開咬了，不能餵' : `膽 +2・${own ? '用你的' + ITEMS[own].n : CN_FEED_FEE + ' 兩'}`, dis: busy || CNQ.fed || started || !c || c.dan >= 9 })
               + optHTML({ act: 'quit', label: '認輸', extra: '這一場算輸', dis: busy })) + '</div>' };

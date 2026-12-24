@@ -376,7 +376,7 @@ function crResult(d) {
 }
 const BCRA = { mode: 'card', d: -1, t0: 0, sel: 0, type: 'win', bet: 5, msg: '', done: true, hold: -1, held: [], pay: 0 };
 const crLog = (s, d) => { if (BCRA.hold === d) BCRA.held.push(s); else log(s, 'sys'); };
-function crFlush() { if (BCRA.pay) { P.gold = bxR2(P.gold + BCRA.pay); BCRA.pay = 0; UI.refresh(); } if (BCRA.hold < 0) return; const L = BCRA.held; BCRA.hold = -1; BCRA.held = []; for (const s of L) log(s, 'sys'); }
+function crFlush() { if (BCRA.pay) { if (BCRA.P === P) P.gold = bxR2(P.gold + BCRA.pay); BCRA.pay = 0; UI.refresh(); } if (BCRA.hold < 0) return; const L = BCRA.held; BCRA.hold = -1; BCRA.held = []; for (const s of L) log(s, 'sys'); }
 function crResolve(d, quiet) {
   const R = beiS().crow, mine = R.bets.filter(b => b.d === d); R.bets = R.bets.filter(b => b.d !== d);
   const F = crField(d), o = crResult(d).order;
@@ -404,11 +404,12 @@ function crBet(j, t, bet) {
 }
 function crWatch() {
   const d = crDay(), wait = crStart(d) - S.t; if (wait < 0 || wait > BCR.watch) return false;
-  crFlush(); BCRA.hold = d; BCRA.held = []; const g0 = P.gold; crResult(d);   // 先算好（測試塞的名次表在走時間時會被賽馬那邊拿走）
+  crFlush(); BCRA.hold = d; BCRA.held = []; const g0 = P.gold; BCRA.net0 = bxSt('sw_crow').net; crResult(d);   // 先算好（測試塞的名次表在走時間時會被賽馬那邊拿走）
   if (wait > 0) passTime(wait, { safe: 1 }); cwSync(); if (S.over) { crFlush(); return false; }
-  BCRA.pay = bxR2(P.gold - g0); P.gold = g0;
+  BCRA.P = P; BCRA.pay = bxR2(P.gold - g0); P.gold = g0;
   const st = crResult(d), F = crField(d);
   Object.assign(BCRA, { mode: 'race', d, t0: performance.now(), done: !casAnimOn(), msg: `今天這一場：${st.order.slice(0, 3).map((j, i) => `${['頭一個', '二', '三'][i]}${CR_B[F[j]].n}`).join('、')}。` });
+  BCRA.betMsg = BCRA.held.map(x => x.replace(/^.*?。/, '')).join('');   // 押中沒有：底下也寫一句（跟賽馬一樣）
   if (BCRA.done) crFlush();
   UI.refresh(); return true;
 }
@@ -420,13 +421,13 @@ function crPanel() {
     render() {
       const d = crDay(), busy = BCRA.mode === 'race' && !BCRA.done, dd = busy ? BCRA.d : d, F = crField(dd), od = cwOdds(dd), R = beiS().crow, h = CR_B[F[BCRA.sel]];
       const w = boxiWhy('sw_crow', 'crow', BCRA.bet), shut = S.t >= crStart(d), wait = crStart(d) - S.t, first = !bxS().seen.crow;
-      const form = (i) => (R.form[i] || []).join(' ') || '沒飛過';
+      const form = (i) => (R.form[i] || []).slice(0, busy ? -1 : undefined).join(' ') || '沒飛過';   // 還在飛：這一場的名次先不寫進近五場
       const crows = cellsHTML(F.map((hi, j) => ({ ic: crIconURL(j), n: `${CR_BANDN[j]}帶・${CR_B[hi].n}`, tip: `近五場：${form(hi)}\n${crWindTxt(CR_B[hi])}`, act: 'sel', arg: j, sel: j === BCRA.sel, br: od[BCRA.type][j] })), 0);
       const types = cellsHTML([['win', '獨贏', '押的鴉頭一個回來才中'], ['place', '位置', '押的鴉前兩個回來就中，賠得少']].map(([id, n, tip]) => ({ ic: bxTokURL(n[0]), n, tip, act: 'type', arg: id, sel: BCRA.type === id })), 0);
       const mine = R.bets.filter(b => b.d === d).map(b => `${CR_B[F[b.h]].n}${b.t === 'win' ? '獨贏' : '位置'} ${b.bet} 兩（×${b.o}）`).join('、');
       const info = `${h.n}（${CR_BANDN[BCRA.sel]}帶）・近五場 ${form(h.i)}・${crWindTxt(h)}・老嘎：「${crSay(h)}」`;
-      const note = (BCRA.done && BCRA.msg ? BCRA.msg + ' ' : '') + (w || crStatus() + (mine ? ` 你押了：${mine}。` : ''));
-      return { title: `三危石屋坪・放鴉賽 <small>身上 ${bxR2(P.gold)} 兩・今天這裡 ${bxSign(bxSt('sw_crow').net)} 兩</small>`, cls: 'cas bxp',
+      const note = (BCRA.done && BCRA.msg ? BCRA.msg + (BCRA.betMsg || '') + ' ' : '') + (w || crStatus() + (mine ? ` 你押了：${mine}。` : ''));
+      return { title: `三危石屋坪・放鴉賽 <small>身上 ${bxR2(P.gold)} 兩・今天這裡 ${bxSign(busy ? BCRA.net0 : bxSt('sw_crow').net)} 兩</small>`, cls: 'cas bxp',
         body: `${cvHTML(880, 300)}${first ? '<p class="note">六隻鴉繞三座針峰一圈飛回來。押獨贏（頭一個回來）或位置（前兩個）；賠率寫在右下角，押 1 兩中了拿回那麼多。<br>看近五場、老嘎的話、今天峰上的風：風大時逆風拿手的鴉佔便宜。每天 17 點一場，押了人不在也照付。<br>純看運氣：贏的部分抽一成多。</p>' : ''}`
           + `<div class="bxrow"><span>押哪隻</span>${crows}</div><p class="note">${esc(info)}</p><div class="bxrow"><span>押法</span>${types}<span style="flex:0 0 12px"></span>${beiChips(1, 30, BCRA.bet)}</div>`
           + `<p class="note bxres">${busy ? '……' : esc(note)}</p><div class="row">`
@@ -465,7 +466,7 @@ function crDraw(g, W, H, now) {
     const pl = st && st.fin[i] <= tt ? rcOrder(st).indexOf(i) + 1 : 0;
     ctext(g, `${CR_BANDN[i]}・${CR_B[hi].n}${pl ? `　第 ${pl}` : ''}`, 20, 22 + i * 20, { sz: 13, b: !!pl, c: pl === 1 ? '#f2d27a' : CR_BAND[i] === '#2a5a9a' || CR_BAND[i] === '#8a4ab8' ? '#c8c8f0' : i === 0 ? '#ff7a68' : i === 4 ? '#7ad88a' : CR_BAND[i] });
   });
-  if (BCRA.done && BCRA.msg) { g.fillStyle = 'rgba(10,6,4,.8)'; g.fillRect(W / 2 - 280, 14, 560, 40); ctext(g, BCRA.msg, W / 2, 34, { al: 'center', b: 1, sz: 15, c: '#f2d27a' }); }
+  if (BCRA.done && BCRA.msg) { g.fillStyle = 'rgba(10,6,4,.8)'; g.fillRect(200, 14, W - 220, 40); ctext(g, BCRA.msg, W / 2 + 90, 34, { al: 'center', b: 1, sz: 15, c: '#f2d27a' }); }
   else if (!race) eeSay(g, crStatus(), W - 20, 24, { al: 'right', b: 1, sz: 14, c: '#f2d27a' });
 }
 boxiGame('crow', { n: '放鴉賽', luck: 1, mins: 0, bet: [1, 30], rule: [] });

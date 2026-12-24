@@ -109,7 +109,8 @@ function xsDrawHq(g, W, H, now, A) {
   portrait(g, look, 40, 14, 8, false, st.dr >= 2 ? 'drunk' : 'calm'); portrait(g, plook(), W - 168, 14, 8, true, M.v >= 2 ? 'drunk' : 'calm');
   eeSay(g, hqWho(s), 104, 150 - 14, { al: 'center', b: 1, sz: 15 }); eeSay(g, '你', W - 104, 136, { al: 'center', b: 1, sz: 15, c: '#f2d27a' });
   const bowls = (x, n, lbl) => { ctext(g, lbl, x, 172, { sz: 13, c: '#c8b898' }); for (let k = 0; k < 5; k++) { eePut(g, eeBowlS(k < n ? 1 : 0), x + 42 + k * 22, 162, 2); } };
-  bowls(24, st.dr, '喝了'); bowls(W - 180, Math.min(5, M.v), '酒意');
+  // 手還在晃：喝了幾碗照這一把之前的，伸出手才加
+  const pre = shake && out ? out.tag : ''; bowls(24, st.dr - (pre === 'win' ? 1 : 0), '喝了'); bowls(W - 180, Math.min(5, M.v - (pre === 'lose' ? 1 : 0)), '酒意');
   const yo = shake ? Math.abs(Math.sin(t / 90)) * -24 : 0;
   xsHand(g, W / 2 - 170, 40 + yo, out && !shake ? out.o : 0, 6, false); xsHand(g, W / 2 + 74, 40 + yo, out && !shake ? out.me : 0, 6, true);
   if (out && !shake) {
@@ -134,7 +135,8 @@ function xsDrawFoot(g, W, H, now, A) {
     const x = 78 + (W - 170) * p, f = out && !A.done && Math.floor(now / 140) % 2;
     g.save(); g.translate(x + (back ? 33 : 0), y + 8); if (back) g.scale(-1, 1); g.drawImage(xsPorterCv(h.c, f, h.load), 0, 0, 66, 60); g.restore();
     const pl = out && (A.done || t / D * mx >= out.run.T[i]) ? out.run.order.indexOf(i) + 1 : 0;
-    ctext(g, pl ? `第 ${pl}${out.j === i ? '・你押的' : ''}` : `${h.n}・${FT_LOAD[h.load]}${out && out.j === i ? '（你押的）' : ''}`, 160, y + lane / 2 + 6, { b: 1, sz: 14, c: pl === 1 ? '#f2d27a' : '#efe6cf' });
+    // 名字跟著人走：在左半邊寫右邊、在右半邊寫左邊，不壓在人身上
+    const L = x < W / 2; eeSay(g, pl ? `第 ${pl}・${h.n}${out.j === i ? '・你押的' : ''}` : `${h.n}・${FT_LOAD[h.load]}${out && out.j === i ? '（你押的）' : ''}`, L ? x + 82 : x - 18, y + lane / 2 + 6, { al: L ? 'left' : 'right', b: 1, sz: 14, c: pl === 1 ? '#f2d27a' : '#efe6cf' });
   });
   if (r && A.done) { g.fillStyle = 'rgba(10,6,4,.8)'; g.fillRect(W / 2 - 200, H - 36, 400, 30); ctext(g, `${out.H[out.run.order[0]].n}先回來　${r.ret ? `+${bxR2(r.ret - A.bet)}` : `−${A.bet}`} 兩`, W / 2, H - 21, { al: 'center', b: 1, sz: 16, c: r.ret ? '#8fd07f' : '#ee6a5c' }); }
   else if (!r) eeSay(g, '押好就起跑', W / 2, H - 21, { al: 'center', b: 1, sz: 16 });

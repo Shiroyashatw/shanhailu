@@ -55,7 +55,7 @@ const nsbFlook = (o) => flL(o);
 Object.assign(FL_NPC, {
   nsb_dgzs: ['nsb_dengh', '燈會主事', '朱雀燈會', 'trader', 'mild', [54, 45], nsbFlook({ head: 'futou', hair: '#3a3028', skin: 1, body: 'robe', cloth: '#c8402e', trim: '#f2d040' }), ['「猜中一題，一盞花燈。」', '「花燈攢多了來換好東西。」']],
   nsb_kyold: ['nsb_kaiy', '老舵公', '開洋祭主祭', 'drifter', 'frank', [85, 46], nsbFlook({ head: 'beard', hair: '#d8d4cc', skin: 3, body: 'robe', cloth: '#f2eee2', trim: '#c8402e' }), ['「祭海嘍——！」', '「頭香在望海石下，先到先燒。」']],
-  nsb_kyrow: ['nsb_kaiy', '龍舟的鼓手', '開洋祭', 'drifter', 'hot', [98, 51], nsbFlook({ head: 'band', hat: '#c8402e', skin: 3, body: 'bare', cloth: '#c8402e' }), ['「上船！跟著鼓點划！」']]
+  nsb_kyrow: ['nsb_kaiy', '龍舟的鼓手', '開洋祭', 'drifter', 'hot', [96, 51], nsbFlook({ head: 'band', hat: '#c8402e', skin: 3, body: 'bare', cloth: '#c8402e' }), ['「上船！跟著鼓點划！」']]
 });
 for (const id of ['nsb_dgzs', 'nsb_kyold', 'nsb_kyrow']) flDefNpc(id);
 // 說明：「各地的節」那一頁已經滿到要捲（hint 測試），兩個節寫在鎮南城、招搖鎮兩頁（nsb_evt.js 的 helpPages）

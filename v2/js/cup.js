@@ -256,34 +256,36 @@ function cupChipHand(D, c, pick, bet) {
   return res;
 }
 const CUPA = { res: null, t0: 0, done: true, pick: null, bet: 10, id: '' };
+// 桌上每家的籌碼：搖盅、數錢的時候還寫開之前的，開完才換
+const cupChipN = (c) => (!CUPA.done && CUPA.n0) || c.ch.n;
 function cupChipPanel(D) {
   const G = cupG(D), s = BX.S[D.site], P0 = G.picks ? G.picks({ s }) : null;
   if (CUPA.id !== D.id) Object.assign(CUPA, { id: D.id, res: null, pick: P0 ? P0[0].id : null, bet: 10 }); CUPA.done = true;
-  const mine = () => { const c = cupS().cur[D.id]; return c && c.ch ? c.ch.n[c.E.indexOf('me')] : 0; };
+  const mine = () => { const c = cupS().cur[D.id]; return c && c.ch ? cupChipN(c)[c.E.indexOf('me')] : 0; };
   casOpenPanel({
     cas: 1, cupChip: D.id,
     draw(g, W, H, now) {
       const c = cupS().cur[D.id]; if (!c || !c.ch) return;
       const top = 230, me = c.E.indexOf('me'), r = CUPA.res && CUPA.res[me];
       G.draw(g, W, top, now, { res: r ? { ret: r.ret, out: r.out, txt: r.txt } : CUPA.res ? { ret: 0, out: (CUPA.res.find(x => x) || {}).out, txt: '' } : null, t0: CUPA.t0, done: CUPA.done, pick: CUPA.pick, bet: r ? r.b : CUPA.bet, sid: D.site, gid: D.game, unit: '枚' });
-      if (!CUPA.done && now - CUPA.t0 >= (G.ms || 1200)) { CUPA.done = true; renderPanel(); }
+      if (!CUPA.done && now - CUPA.t0 >= (G.ms || 1200)) { CUPA.done = true; if (CUPA.show) CUPA.show(); renderPanel(); }
       eeSeats(g, W, H, top);
       const w = W / c.E.length;
       c.E.forEach((e, i) => {
-        const x = i * w, f = e === 'me' ? null : D.foes[e], out = !c.ch.n[i], L = CUPA.done && CUPA.res && CUPA.res[i];
+        const x = i * w, f = e === 'me' ? null : D.foes[e], out = !cupChipN(c)[i], L = CUPA.done && CUPA.res && CUPA.res[i];
         g.globalAlpha = out ? 0.4 : 1; portrait(g, f ? f.look : plook(), x + w / 2 - 24, top + 8, 3, !f, 'calm'); g.globalAlpha = 1;
         ctext(g, f ? f.n : '你', x + w / 2, top + 66, { al: 'center', b: 1, sz: 13, c: f ? '#efe6cf' : '#f2d27a' });
-        ctext(g, out ? '出局' : `籌碼 ${c.ch.n[i]}`, x + w / 2, top + 84, { al: 'center', b: 1, sz: 14, c: out ? '#ee6a5c' : '#f2d27a' });
+        ctext(g, out ? '出局' : `籌碼 ${cupChipN(c)[i]}`, x + w / 2, top + 84, { al: 'center', b: 1, sz: 14, c: out ? '#ee6a5c' : '#f2d27a' });
         if (L) ctext(g, `押${typeof sbName === 'function' && L.pk ? sbName(L.pk) : ''} ${L.b}・${L.ret > L.b ? '+' + Math.round(L.ret - L.b) : '−' + Math.round(L.b - L.ret)}`, x + w / 2, top + 102, { al: 'center', sz: 12, c: L.ret > L.b ? '#8fd07f' : '#c8b898' });
         else if (f) ctext(g, { steady: '穩', wild: '猛', follow: '跟風' }[f.style] || '', x + w / 2, top + 102, { al: 'center', sz: 12, c: '#c8b898' });
       });
     },
     render() {
-      const c = cupS().cur[D.id], ch = c && c.ch, n = mine(), busy = !CUPA.done, over = !ch || cupChipOver(c) || !n;
+      const c = cupS().cur[D.id], ch = c && c.ch, n = mine(), busy = !CUPA.done, over = !busy && (!ch || cupChipOver(c) || !n);
       const chips = [5, 10, 20, 50].filter(v => v < n).concat(n ? [n] : []); if (!chips.includes(CUPA.bet)) CUPA.bet = chips[Math.min(1, chips.length - 1)] || 0;
       const me = c ? c.E.indexOf('me') : -1, r = CUPA.res && CUPA.res[me];
       const msg = busy ? '……' : over ? (c && c.done ? `打完了：你第 ${c.place} 名。` : '你輸光了，出局。') : r ? `${r.txt}；${r.ret > r.b ? `贏 ${Math.round(r.ret - r.b)} 枚` : `輸 ${r.b - Math.round(r.ret)} 枚`}。` : `選押什麼、押多少枚，按 Enter。籌碼不是銀兩，打完就收回去。`;
-      return { title: `${esc(D.n)}・${G.n}籌碼賽 <small>第 ${ch ? Math.min(ch.h + 1, CUP_N.hands) : 1}／${CUP_N.hands} 手・你的籌碼 ${n}・打完籌碼最多的贏${qHTML(`報名費換 ${CUP_N.chips} 枚籌碼，不是銀兩、帶不走。\n同桌五家各有打法：穩的、猛的、跟風的。\n${CUP_N.hands} 手打完籌碼最多的奪冠；中途輸光出局。\n${G.rule.join('\n')}`)}</small>`, cls: 'cas bxp',
+      return { title: `${esc(D.n)}・${G.n}籌碼賽 <small>第 ${ch ? Math.min(ch.h + (busy ? 0 : 1), CUP_N.hands) : 1}／${CUP_N.hands} 手・你的籌碼 ${n}・打完籌碼最多的贏${qHTML(`報名費換 ${CUP_N.chips} 枚籌碼，不是銀兩、帶不走。\n同桌五家各有打法：穩的、猛的、跟風的。\n${CUP_N.hands} 手打完籌碼最多的奪冠；中途輸光出局。\n${G.rule.join('\n')}`)}</small>`, cls: 'cas bxp',
         body: `${cvHTML(880, 340)}`
           + (P0 && !over ? `<div class="bxrow"><span>押什麼</span>${cellsHTML(P0.map(p => ({ ic: p.ic, n: p.n, tip: p.tip, act: 'pick', arg: p.id, sel: p.id === CUPA.pick, br: p.odds })), 0)}</div>` : '')
           + (!over ? `<div class="bxrow"><span>押幾枚</span>${cellsHTML(chips.map(v => ({ ic: bxChipURL(Math.min(v, 100)), n: v === n ? `全押 ${v} 枚` : `押 ${v} 枚`, act: 'bet', arg: v, sel: v === CUPA.bet, br: v })), 0)}</div>` : '')
@@ -293,11 +295,11 @@ function cupChipPanel(D) {
       pick(id) { if (CUPA.done) CUPA.pick = id; }, bet(v) { if (CUPA.done) CUPA.bet = +v; },
       go() {
         const c = cupS().cur[D.id]; if (!CUPA.done || !c || !c.ch || cupChipOver(c) || !mine()) return;
-        c.pl = 1; CUPA.res = cupChipHand(D, c, CUPA.pick, CUPA.bet); Object.assign(CUPA, { t0: performance.now(), done: !casAnimOn() });
-        passTime(G.mins || 10, { safe: 1 });
+        c.pl = 1; const n0 = c.ch.n.slice(), g0 = bxR2(P.gold); CUPA.res = cupChipHand(D, c, CUPA.pick, CUPA.bet); Object.assign(CUPA, { n0, t0: performance.now(), done: !casAnimOn() });
+        CUPA.show = xfHold((G.ms || 1200) + 400, () => { passTime(G.mins || 10, { safe: 1 });
         const me = c.E.indexOf('me');
-        if (!c.ch.n[me] || cupChipOver(c)) { if (!c.ch.n[me]) log(`${D.n}：你輸光了籌碼，出局。`, 'bad'); cupStep(D, c, Math.max(cupMin(), D.rounds[0] + CUP_N.win + (D.stay ?? CUP_N.stay))); }
-        save(); UI.refresh();
+        if (!c.ch.n[me] || cupChipOver(c)) { if (!c.ch.n[me]) log(`${D.n}：你輸光了籌碼，出局。`, 'bad'); cupStep(D, c, Math.max(cupMin(), D.rounds[0] + CUP_N.win + (D.stay ?? CUP_N.stay))); } });
+        save(); UI.refresh(); if (!CUPA.done) $('s-gold').textContent = g0;
       },
       leave() { if (CUPA.done) closePanel(); }
     },
@@ -493,8 +495,8 @@ function cupBoardDraw(g, W, H, D) {
   if (!c || !c.E) { ctext(g, '對手', X + 16, 44, { b: 1, sz: 14, c: '#f2d27a' }); (c ? c.F : []).forEach((f, i) => ctext(g, `${D.foes[f].n}　${cupStars(D.foes[f].s)}`, X + 16 + (i % 2) * 190, 74 + Math.floor(i / 2) * 26, { sz: 13 })); return; }
   if (D.fmt === 'ko') {
     const y0 = 40, colX = [X + 12, X + 140, X + 262, X + 360];
-    c.A.forEach((A, r) => A.forEach((e, i) => { const gap = (H - 80) / A.length, y = y0 + gap * (i + 0.5); const won = c.A[r + 1] && c.A[r + 1].includes(e); ctext(g, nm(e), colX[r], y, { sz: r === 3 ? 16 : 13, b: won || r === 3, c: r === 3 ? '#f2d27a' : col(e, won || !c.A[r + 1]) }); }));
-    for (let r = 0; r < 3; r++) ctext(g, CUP_RN.ko[r], colX[r], H - 30, { sz: 12, c: '#c8b898' });
+    c.A.forEach((A, r) => A.forEach((e, i) => { const gap = (H - 80) / A.length, y = y0 + gap * (i + 0.5); const won = c.A[r + 1] && c.A[r + 1].includes(e); ctext(g, nm(e), r === 3 ? W - 36 : colX[r], y, { al: r === 3 ? 'right' : 'left', sz: r === 3 ? 16 : 13, b: won || r === 3, c: r === 3 ? '#f2d27a' : col(e, won || !c.A[r + 1]) }); }));
+    for (let r = 0; r < 3; r++) ctext(g, CUP_RN.ko[r], colX[r], 36, { sz: 12, c: '#c8b898' });
   } else if (D.fmt === 'race') {
     [0, 1, 2].forEach(r => { const H4 = c.O[r] || (r < 2 || (c.O[0] && c.O[1]) ? cupRaceField(c, r) : []), x = X + 12 + r * 130; ctext(g, CUP_RN.race[r] + (c.O[r] ? '' : `・${cupHM(D.rounds[r])}`), x, 44, { b: 1, sz: 13, c: '#f2d27a' }); H4.forEach((e, i) => ctext(g, `${c.O[r] ? i + 1 + '. ' : ''}${nm(e)}`, x, 72 + i * 26, { sz: 13, b: !!c.O[r] && i < (r < 2 ? 2 : 1), c: col(e, !c.O[r] || i < 2) })); });
   } else {

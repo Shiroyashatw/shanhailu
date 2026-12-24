@@ -39,7 +39,7 @@ function cupHqThrow() {
   const txt = `他出 ${h.o} 喊${HQ_CALL[h.o + h.g]}，你出 ${me} 喊${HQ_CALL[me + gs]}` + { win: `，你喊中，${w.n}喝一碗`, lose: '，他喊中，你喝一碗', both: '，都喊中，不算', none: '，都沒喊中，不算' }[tag];
   A.res = { ret: 0, txt, out: { me, gs, o: h.o, g: h.g, tag, dr: st.dr, mv: M.v, line: won ? `${w.n}趴到桌上：「……你、你是酒王。」` : lost ? '你眼前一花，杯子拿不穩了。' : '' } };
   Object.assign(A, { t0: performance.now(), done: !casAnimOn() });
-  if (won || lost) { A.fin = won ? 1 : -1; const cb = A.cb; A.cb = null; if (cb) cb(won); }
+  if (won || lost) { A.fin = won ? 1 : -1; const cb = A.cb; A.cb = null; A.show = xfHold(1900, () => { if (cb) cb(won); }); }
 }
 BX.G.hq.cupDuel = function (foe, done, ctx) {
   const w = CUPH.w = { n: foe.n, look: foe.look, f: foe.f, q: foe.q, cap: cupHqCap(foe.s), hab: 0.62 - foe.s * 0.04 };
@@ -47,11 +47,11 @@ BX.G.hq.cupDuel = function (foe, done, ctx) {
   Object.assign(CUPH, { res: null, done: true, fin: 0, cb: done, mine: Math.min(CUPH.mine, hqMax()) });
   const rule = `一對一划拳，不押錢。他喝到 ${w.cap} 碗倒下，你贏；你酒意到五碗，你輸。\n兩人同時伸手指（0 到 5）、喊合計；只有一邊喊中，另一邊喝一碗。\n看他前幾把愛出幾、愛喊幾。你喝多了伸不出那麼多手指；兩場之間一小時退一碗。`;
   casOpenPanel({
-    cas: 1, cupDuel: 1, draw: (g, W, H, now) => { xsDrawHq(g, W, H, now, { res: CUPH.res, t0: CUPH.t0, done: CUPH.done, sid: 'cup_hq' }); if (!CUPH.done && now - CUPH.t0 >= 1500) { CUPH.done = true; renderPanel(); } },
+    cas: 1, cupDuel: 1, draw: (g, W, H, now) => { xsDrawHq(g, W, H, now, { res: CUPH.res, t0: CUPH.t0, done: CUPH.done, sid: 'cup_hq' }); if (!CUPH.done && now - CUPH.t0 >= 1500) { CUPH.done = true; if (CUPH.show) CUPH.show(); renderPanel(); } },
     render() {
       const mx = hqMax(), busy = !CUPH.done, st = hqSt(bxSt('cup_hq')); CUPH.mine = Math.min(CUPH.mine, mx);
       const msg = busy ? '……' : CUPH.fin ? (CUPH.fin > 0 ? `${w.n}倒了，你贏了這一場。` : `你撐不住了，輸給${w.n}。`) : CUPH.res ? CUPH.res.txt + '。' : `選你出幾（數字鍵 0–5）、喊幾，按 Enter。`;
-      return { title: `${esc(ctx.D.n)}・${ctx.rn}：對${esc(w.n)} <small>他喝了 ${st.dr}／${w.cap} 碗・你的酒意 ${Math.min(5, hqMe().v)}／5${qHTML(rule)}</small>`, cls: 'cas bxp',
+      return { title: `${esc(ctx.D.n)}・${ctx.rn}：對${esc(w.n)} <small>他喝了 ${st.dr - (busy && CUPH.res.out.tag === 'win' ? 1 : 0)}／${w.cap} 碗・你的酒意 ${Math.min(5, hqMe().v - (busy && CUPH.res.out.tag === 'lose' ? 1 : 0))}／5${qHTML(rule)}</small>`, cls: 'cas bxp',
         body: `${cvHTML(880, 280)}`
           + (CUPH.fin ? '' : `<div class="bxrow"><span>我出</span>${cellsHTML([0, 1, 2, 3, 4, 5].map(n => ({ ic: bxURL('xh' + n, 32, 32, (g) => xsHand(g, 0, 0, n, 2)), n: `出 ${n}`, tip: n > mx ? '喝多了，手指頭伸不出那麼多' : `按 ${n} 也行`, act: 'mine', arg: n, sel: n === CUPH.mine, dim: n > mx })), 0)}</div>`
           + `<div class="bxrow"><span>喊幾</span>${cellsHTML([0, 1, 2, 3, 4, 5].map(n => ({ ic: bxTokURL(String(CUPH.mine + n)), n: `喊${HQ_CALL[CUPH.mine + n]}`, tip: `你出 ${CUPH.mine}、猜他出 ${n}：合計 ${CUPH.mine + n}`, act: 'gs', arg: n, sel: n === CUPH.gs })), 0)}</div>`)
@@ -163,7 +163,7 @@ function cupRunDraw(g, W, H, now) {
     g.fillStyle = 'rgba(255,255,255,.12)'; g.fillRect(0, y + lane - 2, W, 1);
     eePut(g, charSprite({ head: 'band', hair: '#2a2420', skin: i % 3, body: 'tunic', cloth: h.c || '#c8302a', pants: '#4a4048' }, p > 0 && p < RC_D ? 2 + 4 * (1 + f * 2) : 2), Math.round(x) - 4, Math.round(y) - 4, 3);
     const pl = st.fin[i] <= tt ? ord.indexOf(i) + 1 : 0;
-    ctext(g, pl ? `第 ${pl}・${h.n}` : h.n, x + 52, y + lane / 2, { b: !!pl || i === CUPR.mi, sz: 13, c: i === CUPR.mi ? '#f2d27a' : '#efe6cf' });
+    eeSay(g, pl ? `第 ${pl}・${h.n}` : h.n, pl ? x - 16 : x + 60, y + lane / 2, { al: pl ? 'right' : 'left', b: 1, sz: 13, c: i === CUPR.mi ? '#f2d27a' : '#efe6cf' });
   });
   if (CUPR.mi >= 0) { const e = Math.max(0, st.e[CUPR.mi]) / RC_E(Hs[CUPR.mi]); eePower(g, W - 250, H - 22, e, 16); eeSay(g, '力氣', W - 294, H - 14, { sz: 13, b: 1 }); if (!CUPR.fin) eeSay(g, '按住空白鍵衝刺，留力到最後', 20, H - 14, { sz: 14, b: 1, c: '#f2d27a' }); }
   if (CUPR.fin && CUPR.msg) { g.fillStyle = 'rgba(10,6,4,.8)'; g.fillRect(W / 2 - 200, H / 2 - 20, 400, 40); ctext(g, CUPR.msg, W / 2, H / 2, { al: 'center', b: 1, sz: 16, c: '#f2d27a' }); }

@@ -100,7 +100,8 @@ function rcResult(k) {
 function rcS() { const B = bxS(), r = B.race || (B.race = {}); if (r.last === undefined) r.last = -1; if (!r.form) r.form = {}; if (!r.bets) r.bets = []; if (r.rode === undefined) r.rode = -1; if (r.in === undefined) r.in = null; return r; }
 // 看著跑的那一場：結果先不寫進訊息列，跑完才寫（RCA.hold／held，rcFlush）
 const RC_LOG = (s, k) => { s = s.length > 70 ? s.slice(0, 69) + '…' : s; if (RCA.hold === k) RCA.held.push(s); else log(s, 'sys'); };
-function rcFlush() { if (RCA.pay) { P.gold = bxR2(P.gold + RCA.pay); RCA.pay = 0; RCA.net0 = undefined; UI.refresh(); } if (RCA.hold === undefined || RCA.hold < 0) return; const L = RCA.held; RCA.hold = -1; RCA.held = []; for (const s of L) log(s, 'sys'); }
+function rcFlush() { if (RCA.pay) { if (RCA.P === P) P.gold = bxR2(P.gold + RCA.pay);   // 中途讀了檔就不補（存檔裡已經算進去）
+  RCA.pay = 0; RCA.net0 = undefined; UI.refresh(); } if (RCA.hold === undefined || RCA.hold < 0) return; const L = RCA.held; RCA.hold = -1; RCA.held = []; for (const s of L) log(s, 'sys'); }
 function rcResolve(k, quiet) {
   const R = rcS(), mine = R.bets.filter(b => b.k === k); R.bets = R.bets.filter(b => b.k !== k);
   const no = `${RC_T[k % 4]} 點那一場`, me = rcMine(k);
@@ -201,19 +202,19 @@ function racePanel() {
       const busy = RCA.mode !== 'card' && !RCA.done, riding = busy && RCA.mode === 'ride', kk = busy && RCA.mode === 'race' ? RCA.k : k;   // 還在跑：格子照正在跑的那一場，不先換成下一場
       const F = rcField(kk), H6 = rcHs(kk), od = rcOdds(kk), R = rcS(), h = H6[RCA.sel], pend = !busy && rcPend();
       const w = boxiWhy('zx_race', 'race', RCA.bet), shut = rcSnow(k) || Math.floor(rcStart(k) / 1440) > Math.floor(S.t / 1440), wait = rcStart(k) - S.t;
-      const form = (i) => (R.form[i] || []).join(' ') || '沒跑過';
+      const form = (i) => (R.form[i] || []).slice(0, busy && RCA.mode === 'race' ? -1 : undefined).join(' ') || '沒跑過';   // 還在跑：這一場的名次先不寫進近五場
       const horses = cellsHTML(H6.map((x, j) => ({ ic: x.i < 0 ? rcIconURL(-1, j) : rcIconURL(F[j], j), n: `${j + 1} 號・${x.n}${x.i < 0 ? '（你）' : ''}`, tip: x.i < 0 ? `你自己騎・騎術 ${rideLv()}` : `近五場：${form(x.i)}\n${rcMudTxt(x)}`, act: 'sel', arg: j, sel: j === RCA.sel, br: od[RCA.type][j] })), 0);
       const types = cellsHTML([['win', '獨贏', '押的馬跑第一才中'], ['place', '位置', '押的馬跑進前二就中，賠得少']].map(([id, n, tip]) => ({ ic: bxTokURL(n[0]), n, tip, act: 'type', arg: id, sel: RCA.type === id })), 0);
       const chips = cellsHTML([1, 2, 5, 10, 20, 50].map(n => ({ ic: bxChipURL(n), n: `押 ${n} 兩`, act: 'bet', arg: n, sel: n === RCA.bet, br: n, dim: P.gold < n })), 0);
       const mine = R.bets.filter(b => b.k === k).map(b => `${H6[b.h].n}${b.t === 'win' ? '獨贏' : '位置'} ${b.bet} 兩（×${b.o}）`).join('、');
       const rw = rcRideWhy(), first = !bxS().seen.race, waitT = `等${wait >= 60 ? ` ${Math.floor(wait / 60)} 小時` : ''}${wait % 60 ? ` ${wait % 60} 分` : ''}・`;
       const info = h.i < 0 ? `${h.n}（${RC_CLOTHN[RCA.sel]}鞍布）・你自己騎・騎術 ${rideLv()}・這一場你不能押` : `${h.n}（${RC_CLOTHN[RCA.sel]}鞍布）・近五場 ${form(h.i)}・${rcMudTxt(h)}・馬夫：「${rcSay(h)}」`;
-      const note = (RCA.done && RCA.msg ? RCA.msg + (RCA.betMsg || '') + ' ' : '') + (w || rcStatus(k) + (pend ? ' 佔 6 號道，開跑前按「上場」，人不在算棄權。' : '') + (mine ? ` 你押了：${mine}。` : ''));
+      const note = (RCA.done && RCA.msg ? RCA.msg + (RCA.betMsg || '') + ' ' : '') + (w || (rcMine(k) && !pend ? '這一場你剛跑完，過一會兒再押下一場。' : rcStatus(k)) + (pend ? ' 佔 6 號道，開跑前按「上場」，人不在算棄權。' : '') + (mine ? ` 你押了：${mine}。` : ''));
       return { title: `鎮西跑馬場 <small>身上 ${bxR2(P.gold)} 兩・今天這裡 ${bxSign(busy && RCA.net0 !== undefined ? RCA.net0 : bxSt('zx_race').net)} 兩</small>`, cls: 'cas bxp',
         body: `${cvHTML(880, 300)}${first ? '<p class="note">六匹跑一圈。押獨贏（頭馬）或位置（前二）；賠率寫在馬的右下角，押 1 兩中了拿回那麼多。<br>看近五場、馬夫的話、下雨合不合泥地。開跑前都能押，跑完當下結算。<br>純看運氣：贏的部分莊家抽一成五。自己有馬，一天能報名一次：排進下一場，佔 6 號道。</p>' : ''}`
           + (riding ? '' : `<div class="bxrow"><span>押哪匹</span>${horses}</div><p class="note">${esc(info)}</p><div class="bxrow"><span>押法</span>${types}<span style="flex:0 0 12px"></span>${chips}</div>`)   // 自己下場時押注那幾排收起來
           + `<p class="note bxres">${busy ? '……' : esc(note)}</p><div class="row">`
-          + optHTML({ act: 'go', label: `押下去・${RCA.bet} 兩`, extra: pend ? '這場有你' : 'Enter', cls: pend ? '' : 'hot', dis: busy || !!w || shut || !!pend })
+          + optHTML({ act: 'go', label: `押下去・${RCA.bet} 兩`, extra: pend ? '這場有你' : 'Enter', cls: pend ? '' : 'hot', dis: busy || !!w || shut || !!rcMine(k) })
           + (pend ? optHTML({ act: 'ride', label: `上場・${pend.n}`, extra: `${waitT}R`, cls: 'hot', dis: busy || wait > 240 })
             : optHTML({ act: 'watch', label: '看這場', extra: shut ? '' : `${waitT}W`, dis: busy || shut || wait > 240 || !!boxiWhy('zx_race', 'race') })
             + optHTML({ act: 'ride', label: `報名下場・${RC_FEE} 兩`, extra: rw ? rw.replace(/。$/, '') : `排進 ${RC_T[k % 4]} 點那場・R`, dis: busy || !!rw }))
@@ -257,7 +258,7 @@ function raceWatch() {
   if (d > 0) passTime(d, { safe: 1 });
   raceSync(); if (S.over) { rcFlush(); return false; }
   Object.assign(RCA, { mode: 'race', k, t0: performance.now(), done: !casAnimOn() });
-  RCA.pay = bxR2(P.gold - g0); P.gold = g0;   // 彩金跑完才進口袋（存檔裡已經算進去）
+  RCA.P = P; RCA.pay = bxR2(P.gold - g0); P.gold = g0;   // 彩金跑完才進口袋（存檔裡已經算進去）
   const st = rcResult(k), H = rcHs(k);
   RCA.msg = `${RC_T[k % 4]} 點那一場：${st.order.slice(0, 3).map((j, i) => `${['頭馬', '二', '三'][i]}${H[j].n}`).join('、')}。`;
   RCA.betMsg = RCA.held.map(x => x.replace(/^.*?。/, '')).join('');
@@ -279,7 +280,7 @@ function rcGo(k, me) {
   const H = rcHs(k), mud = rcMud(k), rng = rcRng(rcSeed(k, 3));
   const auto = window.BOXI_RIDE || (!casAnimOn() ? 'idle' : null);
   RCA.ride = { H, mud, rng, st: rcNew(H, rng), press: -1e9, auto, last: performance.now(), k };
-  Object.assign(RCA, { mode: 'ride', t0: performance.now(), done: false, msg: '' });
+  Object.assign(RCA, { mode: 'ride', t0: performance.now(), done: false, msg: '', betMsg: '' });
   if (auto) { while (!rcDone(RCA.ride.st)) rcStep(RCA.ride.st, H, mud, rng, rcUrge); rcRideEnd(); }
   UI.refresh(); return true;
 }
@@ -315,7 +316,7 @@ function rcDraw(g, W, H, now) {
     eePut(g, h.i < 0 ? eeRider(MT_C.b, MT_C.mane, RC_CLOTH[5], f, plook().skin) : eeRider(h.coat, h.mane, RC_CLOTH[i], f, h.i % 3), Math.round(x) - 9, Math.round(y) - 6, 1.5);
     eeTile(g, 4, y + lane / 2 - 11, 22, 22, RC_CLOTH[i]); ctext(g, `${i + 1}`, 15, y + lane / 2, { al: 'center', b: 1, sz: 13, c: i === 1 || i === 3 ? '#2a2233' : '#fffbe8', sh: false });
     const pl = st && st.fin[i] <= tt ? rcOrder(st).indexOf(i) + 1 : 0;
-    ctext(g, pl ? `第 ${pl}` : names[i], pl ? x - 30 : x + 36, y + lane / 2, { sz: pl ? 14 : 12, b: !!pl, c: pl === 1 ? '#f2d27a' : h.i < 0 ? '#f2b441' : '#efe6cf', al: pl ? 'right' : 'left' });
+    eeSay(g, pl ? `第 ${pl}・${names[i]}` : names[i], pl ? x - 34 : x + 40, y + lane / 2, { sz: 13, b: 1, c: pl === 1 ? '#f2d27a' : h.i < 0 ? '#f2b441' : '#efe6cf', al: pl ? 'right' : 'left' });
   });
   if (RCA.mode === 'ride' && RCA.ride) { const e = Math.max(0, RCA.ride.st.e[5]) / RC_E(RC_ME); eePower(g, W - 230, 14, e); eeSay(g, '馬力', W - 274, 23, { sz: 13, b: 1 }); if (!RCA.done) eeSay(g, '按住空白鍵催馬，留力到最後', 20, 24, { sz: 14, b: 1, c: '#f2d27a' }); }
   if (RCA.done && RCA.msg) { g.fillStyle = 'rgba(10,6,4,.8)'; g.fillRect(W / 2 - 260, H / 2 - 22, 520, 44); ctext(g, RCA.msg, W / 2, H / 2, { al: 'center', b: 1, sz: 16, c: '#f2d27a' }); }
