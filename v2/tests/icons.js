@@ -22,6 +22,8 @@ const { chromium } = require('playwright');
     // 藥草：舊版分類 herb 加上第二版的幾樣野生藥草，彼此不能同圖
     const herbs = Object.keys(ITEMS).filter(id => SHL_DATA.ITEM_CLASS[id] === 'herb' || ['che_qian', 'shuang_ling', 'gu_rong', 'wu_yin', 'snow_herb', 'mist_orchid', 'ghost_mush', 'mafei', 'mint', 'ginger', 'red_zhi', 'ye_vine'].includes(id)), seen = {};
     for (const id of herbs) { if (seen[U[id]]) fail.push(`藥草同圖：${id} 跟 ${seen[U[id]]}`); seen[U[id]] = id; }
+    // 第 48 批（9K）重畫的：十二尊神像、三籠獸各是各的，不能同圖
+    const k9 = Object.keys(YK_ICON), u9 = new Set(k9.map(id => U[id])); if (k9.length < 25 || u9.size !== k9.length) fail.push(`icons_cute4.js 有同圖的：${u9.size}／${k9.length}`);
     // 地上的 8×8 小圖從新圖縮（先記下，拿掉新圖後比）
     const fix = Object.keys(ICON_FIX), small = {}; for (const id of fix) small[id] = url(itemIcon(id));
     if (fix.length < 40) fail.push('重畫的太少：' + fix.length);

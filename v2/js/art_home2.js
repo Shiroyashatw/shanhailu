@@ -69,10 +69,11 @@ Object.defineProperty(OBJSPR, O.HM_POT, { configurable: true, get: () => {
   const L = typeof hmShowItems === 'function' && hmShowItems(o, k); if (!L) return;
   const [D, items, r] = L, sx = x * 16 - camx, sy = y * 16 - camy, [w] = r ? [D.size[1], D.size[0]] : D.size, W = w * 16;
   if (D.showKind === 'book') {   // 書脊：兩層，一層排一半
-    const per = Math.ceil(D.show / 2), col = ['#8a2f2a', '#2f4f8f', '#3a6a3a', '#b0903e', '#5a3a6a', '#7a5a3a'];
-    items.forEach((it, i) => { const row = i < per ? 0 : 1, j = row ? i - per : i, bx = sx + 3 + j * Math.floor((W - 6) / per), by = sy - 10 + row * 12;
-      R(vg, OUT, bx, by, 4, 9); R(vg, col[strH(it.id) % col.length], bx + 1, by + 1, 2, 8); R(vg, '#e8d8a8', bx + 1, by + 3, 2, 1); });
+    const per = Math.ceil(D.show / 2);
+    items.forEach((it, i) => { const row = i < per ? 0 : 1, j = row ? i - per : i, c = strH(it.id), T = [YKT.red, YKT.blu, YKT.grn, YKT.yel, YKT.pur, YKT.teal][c % 6], h = 8 + c % 2, bx = sx + 4 + j * Math.floor((W - 6) / per), by = sy + 2 + row * 12 - h;
+      R(vg, OUT, bx - 1, by - 1, 7, h + 1); R(vg, T[2], bx, by, 5, h); R(vg, T[4], bx, by, 1, h); R(vg, T[1], bx + 4, by, 1, h); R(vg, '#fff0b0', bx, by + 2, 5, 1); R(vg, '#fff8ec', bx + 1, by + 4, 3, 2); });
     return;
   }
-  const n = D.show; items.forEach((it, i) => { const ic = itemIcon(it.id); if (!ic) return; vg.drawImage(ic, sx + Math.round(W / (n + 1) * (i + 1)) - 4, sy - (D.showKind === 'armor' ? 6 : 8) - (n > 1 ? 0 : 0)); });
+  const n = D.show; items.forEach((it, i) => { const big = n === 1 && (D.showKind === 'armor' || D.showKind === 'weapon'), ic = big ? itemIcon16(it.id) : itemIcon(it.id); if (!ic) return;   // 一架一件的擺原大
+    if (big) vg.drawImage(ic, sx, sy - 7, 16, 16); else vg.drawImage(ic, sx + Math.round(W / (n + 1) * (i + 1)) - 4, sy - (D.showKind === 'armor' ? 6 : 8)); });
 }; }

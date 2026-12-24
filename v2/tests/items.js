@@ -28,7 +28,8 @@ const { chromium } = require('playwright');
     // 圖示：舊版圖示畫得出來（16×16），地圖版 8×8 有像素
     const filled = (c) => { const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i]) n++; return n; };
     for (const id in ITEMS) { ok(filled(itemIcon16(id)) > 0, '圖空 ' + id); ok(itemIcon(id).width === 8 && filled(itemIcon(id)) > 0, '地圖圖空 ' + id); ok(itemIconURL(id).startsWith('data:image/png'), '面板圖 ' + id); }
-    ok(itemIcon16('saber').width === 16 && itemIcon16('se_doll').width === 8, '圖示來源不對');
+    // 泥偶原來只有 8×8 的替代圖，第 48 批（icons_cute4.js）補畫成 16×16
+    ok(itemIcon16('saber').width === 16 && itemIcon16('se_doll').width === 16, '圖示來源不對');
     // 買一件、賣一件，銀兩有變
     newGame(); closePanel();
     const e = S.ents.find(x => x.k === 'npc' && DEF[x.def].shop && !DEF[x.def].fence);
