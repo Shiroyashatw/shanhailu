@@ -39,14 +39,15 @@ const SHOT = process.env.SHOT || '/tmp/mount2'; fs.mkdirSync(SHOT, { recursive: 
     { const a = S.mount.xr, c = zqS().herd[0].xr; go('wild', 86, 46); at(9); zqSwap(0, 'hy'); ok(S.mount.xr === c && zqS().herd.some(h => h.xr === a), '換一匹時能力沒跟著'); }
 
     // 二、能力
-    const L = lane(14); ok(L, '找不到空地'); const run = (n) => { go('wild', L[0], L[1]); S.mount.acc = 0; const t = S.t; for (let i = 0; i < n; i++) tryMove(1, 0); return [P.x - L[0], S.t - t]; };
+    // 路人、野獸會走到這條空地上擋住第一步：每次起跑前把這一排清空
+    const L = lane(14); ok(L, '找不到空地'); const clr = () => { S.ents = S.ents.filter(e => !(e.y === L[1] && e.x > L[0] && e.x <= L[0] + 14)); }; const run = (n) => { go('wild', L[0], L[1]); clr(); S.mount.acc = 0; const t = S.t; for (let i = 0; i < n; i++) tryMove(1, 0); return [P.x - L[0], S.t - t]; };
     go('wild', L[0], L[1]); ride('horse'); ok(mtStat('time') === MOUNT.time && mtStat('spd') === MOUNT.spd && mtStat('fall') === MOUNT.fall, '3 不是平常');
     const T = [1, 5].map(a => { ride('horse', { a: [a, 3, 3] }); return [mtStat('time'), mtStat('spd'), stepGap()]; }); out.foot = T; ok(T[1][0] < T[0][0] && T[1][1] > T[0][1] && T[1][2] < T[0][2], '腳力沒影響');
     ride('horse', { a: [5, 5, 3] }); const h5 = rdHorse('試'); ride('horse', { a: [1, 1, 3] }); const h1 = rdHorse('試'); ok(h5.spd - h1.spd === 4 && h5.sta - h1.sta === 4, '跑馬場沒算腳力耐力');
     ride('horse', { a: [3, 1, 3] }); S.mount.xr.r = 88; S.mount.xr.rt = S.t; run(4); ok(S.mount.xr.w === 1 && mtStat('time') === 1 && mtStat('spd') === 1 && has(/跑喘了/), '跑不喘'); UI.refresh(); ok($('tags').innerHTML.includes('騎馬・喘'), 'HUD 沒寫喘');
     S.t += 31; xrRest(S.mount.xr); ok(!S.mount.xr.w && mtStat('time') === MOUNT.time, '歇半小時還在喘'); S.t += 31; xrRest(S.mount.xr); ok(S.mount.xr.r < 2, '歇一小時沒回滿');
     // 膽子：給 XR_BALK 1 就一定鬧（有東西讓牠怕才會）
-    window.XR_BALK = 1; window.XR_THROW = 0; const go1 = () => { XR_LAST = 0; go('wild', L[0], L[1]); if (!mountRiding()) ride('horse', S.mount.xr); return tryMove(1, 0); };
+    window.XR_BALK = 1; window.XR_THROW = 0; const go1 = () => { XR_LAST = 0; go('wild', L[0], L[1]); clr(); if (!mountRiding()) ride('horse', S.mount.xr); return tryMove(1, 0); };
     ride('horse', { a: [3, 3, 1] }); go1(); ok(P.x === L[0] + 1, '沒事也鬧脾氣');
     WX = 'downpour'; go1(); ok(P.x === L[0] && mountRiding() && has(/雷聲/), '打雷下大雨沒反應'); ride('horse', { a: [3, 3, 5] }); go1(); ok(P.x === L[0] + 1, '膽子 5 還怕打雷'); WX = 'clear';
     { const X0 = xeDens; xeDens = () => 0.8; ride('horse', { a: [3, 3, 1] }); go1(); ok(P.x === L[0] && has(/霧裡看不清/), '濃霧沒反應'); xeDens = X0; }

@@ -8,13 +8,13 @@ const ixOf = (it) => (it && (it.af || it.u || it.by) ? Object.assign({}, it.af &
 const afText = ([k, v]) => AFX[k].t.replace('{v}', v);
 const afList = (it) => (it.af || []).map(afText).join('、');
 // 傳奇的獨有（舊版 LEGENDS：主手、胸甲、護符各一件具名的，其他部位叫「遺物・」，效果同護符）
-const uniqOf = (it) => { const I = ITEMS[it.id]; return I && I.slot && I.slot !== 'bag' && gradeOf(it) === 'legend' ? (SHL_DATA.LEGENDS[I.slot] || {}).unique || 'sure_retreat' : null; };
+const uniqOf = (it) => { const I = ITEMS[it.id]; return I && I.slot && I.slot !== 'bag' && gradeOf(it) === 'legend' ? I.uniq || (SHL_DATA.LEGENDS[I.slot] || {}).unique || 'sure_retreat' : null; };   // I.uniq：自己有效果的傳奇（gear2.js）
 const uniqueOn = (u) => !!P && EQ_SLOTS.some(s => P.eq[s] && uniqOf(slotIt(s)) === u);
 function afName(it) {
   const I = ITEMS[it.id]; if (!I.slot || I.slot === 'bag') return I.n;
   if (it.u) return '未鑑定的' + I.n;
   const q = gradeOf(it);
-  if (q === 'legend') { const L = SHL_DATA.LEGENDS[I.slot]; return L ? L.name : '遺物・' + I.n; }
+  if (q === 'legend') { if (I.uniq) return I.n; const L = SHL_DATA.LEGENDS[I.slot]; return L ? L.name : '遺物・' + I.n; }
   if (q === 'rare' && it.af) return AF_PRE[it.af.reduce((h, [k, v]) => h + k.length * 7 + v, 0) % AF_PRE.length] + I.n;
   return I.n;
 }
@@ -152,7 +152,7 @@ function afTip(it) {
   const u = uniqOf(it);
   return (it.af || []).map(a => `\n<span class="afl">${afText(a)}</span>`).join('') + (u ? `\n<span class="afx">${SHL_DATA.UNIQUES[u]}</span>` : '');
 }
-const afBrief = (it) => (it.u ? '・未鑑定' : it.af ? '・' + afList(it) : '');
+const afBrief = (it) => (it.u ? '・未鑑定' : [ITEMS[it.id].tr, uniqOf(it) && SHL_DATA.UNIQUES[uniqOf(it)], it.af && afList(it)].filter(Boolean).map(t => '・' + t).join(''));   // tr：物品自己的特性（gear2.js）
 document.head.insertAdjacentHTML('beforeend', `<style>
 .gc .afm { position: absolute; right: 3px; top: 3px; width: 6px; height: 6px; transform: rotate(45deg); background: var(--q, #8ac8ff); box-shadow: 0 0 0 1px #000; pointer-events: none; }
 .gc .afu { position: absolute; right: 2px; top: 0; font: 700 13px/1.1 var(--f-ui); font-style: normal; color: #f2d04a; text-shadow: 1px 0 0 #000, -1px 0 0 #000, 0 1px 0 #000, 0 -1px 0 #000; pointer-events: none; }
