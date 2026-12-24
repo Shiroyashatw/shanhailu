@@ -7,9 +7,9 @@
 
 /* ---------- 數字（全部在這張表） ---------- */
 const HOME_N = {
-  LV: [['簡陋', 0], ['像樣', 8], ['舒服', 18], ['講究', 30]],   // 舒適分加總到多少算哪一級；各等宅子的上限在 HOME_TIER.cap（級別的序號）
+  LV: [['簡陋', 0], ['像樣', 8], ['舒服', 18], ['講究', 30], ['雅緻', 45], ['福宅', 62]],   // 舒適分加總到多少算哪一級；各等宅子的上限在 HOME_TIER.cap（級別的序號）
   // 在家睡醒的「睡得好」：之後 h 小時疲累累積少 fat%。對照九尾樓上房（×0.8＝少 20%、12 小時、30 兩一夜）：講究略好，不碰戰鬥數值
-  REST: [{ fat: 5, h: 8 }, { fat: 10, h: 10 }, { fat: 15, h: 12 }, { fat: 25, h: 12 }],
+  REST: [{ fat: 5, h: 8 }, { fat: 10, h: 10 }, { fat: 15, h: 12 }, { fat: 25, h: 12 }, { fat: 28, h: 13 }, { fat: 30, h: 14 }],
   PRICE: { small: 300, mid: 900, big: 2400 },   // 宅地沒寫 price 時的房價（兩，總設計）
   DISC_MIN: 0.8,   // 房價最多打八折
   FAC_REP: 10, FAC_DISC: 0.9,   // 宅地寫了 fac：那個勢力的聲望到 10 打九折（再乘好感的折扣，合起來不低於八折）
@@ -25,8 +25,8 @@ const HOME_N = {
 // 大宅：house 是屋子佔外框的前幾排，其餘是院子（外圍柵欄、gate 院門）；田由宅地的 fields 給（8B 接種田）
 const HOME_TIER = {
   small: { n: '小屋', w: 7, h: 6, rooms: 1, cap: 2, door: [3, 5], wins: [[1, 5], [5, 5]], iw: [], gap: [], start: [['bed_old', 1, 1, 0], ['box_old', 2, 1, 0]] },
-  mid: { n: '中宅', w: 10, h: 8, rooms: 2, cap: 3, door: [7, 7], wins: [[2, 7], [5, 7]], iw: [[4, 1, 4, 6]], gap: [[4, 3]], start: [['bed_old', 1, 1, 0], ['box_old', 2, 1, 0]] },
-  big: { n: '大宅', w: 15, h: 12, rooms: 3, cap: 3, house: 8, door: [7, 7], gate: [7, 11], wins: [[2, 7], [12, 7]], iw: [[5, 1, 5, 6], [9, 1, 9, 6]], gap: [[5, 3], [9, 3]], start: [['bed_old', 1, 1, 0], ['box_old', 2, 1, 0]] }
+  mid: { n: '中宅', w: 10, h: 8, rooms: 2, cap: 4, door: [7, 7], wins: [[2, 7], [5, 7]], iw: [[4, 1, 4, 6]], gap: [[4, 3]], start: [['bed_old', 1, 1, 0], ['box_old', 2, 1, 0]] },
+  big: { n: '大宅', w: 15, h: 12, rooms: 3, cap: 5, house: 8, door: [7, 7], gate: [7, 11], wins: [[2, 7], [12, 7]], iw: [[5, 1, 5, 6], [9, 1, 9, 6]], gap: [[5, 3], [9, 3]], start: [['bed_old', 1, 1, 0], ['box_old', 2, 1, 0]] }
 };
 // 牆與地：wall 是牆的五色（art.js WALLPAL 的格式；宅子的牆一律放 O.WALL_S、畫的時候換色，art_home.js），floor 屋裡地板，yard 院子的地
 const HOME_STYLE = {
@@ -99,7 +99,7 @@ function homeBuildSite(s) {
   for (let i = LIGHTS.length - 1; i >= 0; i--) if (LIGHTS[i].hm === s.id) LIGHTS.splice(i, 1);
   for (let y = 0; y < T.h; y++) for (let x = 0; x < T.w; x++) {
     const k = K(s.x + x, s.y + y), house = y < hh, edge = x === 0 || x === T.w - 1 || y === 0 || y === hh - 1 || y === T.h - 1;
-    ZN[k] = bi; BIN[k] = house ? bi : -1; gset(s.x + x, s.y + y, house ? st.floor : st.yard); delete OVAR[k];
+    ZN[k] = bi; BIN[k] = house ? bi : -1; gset(s.x + x, s.y + y, house ? xuFloor(s, st.floor) : st.yard); delete OVAR[k];
     OB[k] = !edge ? 0 : house ? O.WALL_S : O.FENCE;
   }
   for (const [a, b, c, d] of T.iw) for (let y = b; y <= d; y++) for (let x = a; x <= c; x++) if (!T.gap.some(([gx, gy]) => gx === x && gy === y)) OB[K(s.x + x, s.y + y)] = O.WALL_S;
@@ -127,7 +127,7 @@ function homeSync() {
   if (S && typeof GSEASON !== 'undefined' && GSEASON >= 0) { if (g) renderGround(); buildMini(); }
 }
 // 地面快取（render.js renderGround）的鍵加上地毯的位置
-function homeGKey(m) { const R = S && S.home && S.home.s; if (!R) return ''; let t = ''; for (const s of HOME_SITES) if (s.map === m && R[s.id]) for (const f of R[s.id].f) if (HOME_FURN[f[0]] && HOME_FURN[f[0]].floor) t += f.join(','); return t ? ':hm' + strH(t) : ''; }
+function homeGKey(m) { const R = S && S.home && S.home.s; if (!R) return ''; let t = ''; for (const s of HOME_SITES) if (s.map === m && R[s.id]) { t += xuFloor(s, ''); for (const f of R[s.id].f) if (HOME_FURN[f[0]] && HOME_FURN[f[0]].floor) t += f.join(','); } return t ? ':hm' + strH(t) : ''; }
 const HM_GK = new Set();
 function homeGKeyHook(m) { const M = MAPS[m]; if (!M || HM_GK.has(m)) return; HM_GK.add(m); const g0 = M.gkey; M.gkey = function () { return (g0 ? g0.apply(this, arguments) : '') + homeGKey(m); }; }
 // 蓋圖：開局直接叫 buildWorld；換圖叫 MAPS[id].build（maps.js mapArrays）。兩條都接，宅子在畫地面之前就蓋好
@@ -143,7 +143,7 @@ function homeGKeyHook(m) { const M = MAPS[m]; if (!M || HM_GK.has(m)) return; HM
 
 /* ---------- 地界：鎮民不進你家（同伴、追捕你的差役照進） ---------- */
 { const p0 = passable; passable = function (x, y, e) {
-  if (e && e.k === 'npc' && !e.follow && inb(x, y) && HM_DOOR.has(K(x, y)) && OB[K(x, y)] === O.DOOR && !(DEF[e.def].guard && P && P.wanted > 0)) return false;
+  if (e && e.k === 'npc' && !e.follow && !xuPass(e) && inb(x, y) && HM_DOOR.has(K(x, y)) && OB[K(x, y)] === O.DOOR && !(DEF[e.def].guard && P && P.wanted > 0)) return false;
   return p0(x, y, e);
 }; }
 
@@ -153,9 +153,9 @@ Object.assign(ODEF[O.HM_SHUT], {
   hint() { return { how: '撞上去', act: '門鎖著', t: '', st: '待售', off: true, need: '', tag: '待售：撞門口的木牌看價錢' }; }
 });
 Object.assign(ODEF[O.HM_SIGN], {
-  use(x, y) { const s = HOME_SITES.find(q => q.map === mapId() && q.sign[0] === x && q.sign[1] === y); if (!s) return; if (homeMine(s.id)) return log(`門牌上刻著：「${P.name}宅」。這是你的家。`); homeCard(s, [x, y]); },
+  use(x, y) { const s = HOME_SITES.find(q => q.map === mapId() && q.sign[0] === x && q.sign[1] === y); if (!s) return; if (homeMine(s.id)) return xuSellCard(s, [x, y]); homeCard(s, [x, y]); },
   hint(k, x, y) { const s = HOME_SITES.find(q => q.map === mapId() && q.sign[0] === x && q.sign[1] === y); if (!s) return null;
-    return homeMine(s.id) ? { how: '撞上去', act: '看門牌', t: '', st: '', off: false } : { how: '撞上去', act: `看價錢（${homeTier(s).n}・${homePrice(s).p} 兩）`, t: '', st: '', off: false }; }
+    return homeMine(s.id) ? { how: '撞上去', act: '看門牌（賣房）', t: '', st: '', off: false } : { how: '撞上去', act: `看價錢（${homeTier(s).n}・${homePrice(s).p} 兩）`, t: '', st: '', off: false }; }
 });
 
 /* ---------- 買 ---------- */
@@ -248,11 +248,11 @@ HELP_GROUP[1].push('自己的家'); HELP_LEAD['自己的家'] = '在鎮上買一
   p.push(['自己的家', kv([
     ['哪裡買', '待售的宅子門口有一塊貼著紅紙「售」的木牌，撞木牌看等級、幾間、屋裡幾格與房價，按「買下」。那個地方的人對你越好，房價越低（自己人九五折、恩人九折）；該地勢力的聲望高也打折，最多八折。小地圖上的「售」就是待售的宅子，買了變成「家」（天下圖也標）'],
     ['地界', '屋裡只有你進得去：鎮民不進來，你在裡面不算擅闖，箱子裡的東西是你的，放進拿出都不算偷。沒買之前門是鎖著的'],
-    ['睡', `撞自己家的床睡到天亮，不收錢。醒來「睡得好」：接下來一段時間疲累累積變少，家裡越舒服越好（簡陋 −5%、像樣 −10%、舒服 −15%、講究 −25%）；床越好睡得好越久（木床多 ${HOME_N.BED_H.bed_wood} 小時、雕花大床多 ${HOME_N.BED_H.bed_carve} 小時）`],
+    ['睡', `撞自己家的床睡到天亮，不收錢。醒來「睡得好」：接下來一段時間疲累累積變少，家裡越舒服越好（簡陋 −5%、像樣 −10%、舒服 −15%、講究 −25%、雅緻 −28%、福宅 −30%）；床越好睡得好越久（木床多 ${HOME_N.BED_H.bed_wood} 小時、雕花大床多 ${HOME_N.BED_H.bed_carve} 小時）`],
     ['佈置', '在自己家裡按 P（或右下的「佈置」鈕）。時間不走。下面一排是家具：「有的」是庫房裡的，「買新的」是這裡買得到的，Tab 換頁，數字鍵或 Q、E 挑一樣。方向鍵或滑鼠移框，Enter 或點一下放下（買新的在放下時才收錢）、R 轉向。框指著擺好的家具時：X 收回庫房（箱櫃要先清空）、R 轉向。Esc 放下手上那樣；再按一次離開'],
     ['放不下', '紅框就是放不下，提示列寫原因：擋門、疊到別的、超出屋子、會封死屋裡的路（屋裡每一格空地都要從門走得到）、只能放屋裡或院子、這一等的宅子放不下'],
-    ['舒適', '每樣家具有舒適分，加起來分四級：簡陋、像樣（8）、舒服（18）、講究（30）。同一樣家具第二件只算一半，第三件起不算。小屋最多到舒服。級別寫在佈置那一排的最左邊，每一格右上角是那樣家具的舒適分'],
-    ['家具', '舊床、舊箱是買宅子附的。「買新的」分五類（床櫃、製作、桌椅、燈、擺設），Tab 換類；各地還有只在當地買得到的兩樣，例如灰窯鎮的窯變瓷瓶、小窯爐暖爐（身邊三格更暖和）'],
+    ['舒適', '每樣家具有舒適分，加起來分六級：簡陋、像樣（8）、舒服（18）、講究（30）、雅緻（45）、福宅（62）。同一樣家具第二件只算一半，第三件起不算。小屋最多到舒服、中宅到雅緻、大宅到福宅。級別與離下一級還差幾分寫在佈置那一排的最左邊，每一格右上角是那樣家具的舒適分'],
+    ['家具', '舊床、舊箱是買宅子附的。「買新的」分六類（床櫃、製作、桌椅、燈、牆地、擺設），Tab 換類；各地還有只在當地買得到的兩樣，例如灰窯鎮的窯變瓷瓶、小窯爐暖爐（身邊三格更暖和）'],
     ['在家做東西', '灶（烹食）、藥爐（煉藥）、鍛爐與鐵砧（打造，中宅、大宅才放得下）、鞣皮架（製皮）、工作桌（畫符）：撞上去就是鎮上那些檯子，不收借用費。曬架照野外的曬架掛肉魚，放在家裡沒有野獸來叼'],
     ['收', '木箱、大櫃（格子多）、藥櫃（只收藥材與藥）：撞上去放東西。收起來前要清空'],
     ['坐', '椅、長凳、矮榻：撞上去坐下歇一小時（照鎮上的歇腳），疲累 −10'],

@@ -118,7 +118,7 @@ const path = require('path');
   await key('ArrowDown'); await key('ArrowDown'); await key('KeyX');   // (50,38) 的油燈收回庫房
   r = await ev(() => ({ ob: OB[K(50, 38)], st: homeRec('hy').st.lamp, msg: HM_ED.msg }));
   ok(r.ob === 0 && r.st === 1, 'X 沒把油燈收回庫房：' + JSON.stringify(r));
-  await key('Tab', 2); await key('Digit1'); await key('Enter');   // 「燈」→「擺設」→「有的」：第一樣（油燈）擺回去，不扣錢
+  await key('Tab', 3); await key('Digit1'); await key('Enter');   // 「燈」→「牆地」→「擺設」→「有的」：第一樣（油燈）擺回去，不扣錢
   r = await ev(() => ({ ob: OB[K(50, 38)] === O.HM_LAMP, g: P.gold, st: homeRec('hy').st.lamp || 0 }));
   ok(r.ob && r.g === 470 && r.st === 0, '從庫房擺回去扣了錢或沒擺上：' + JSON.stringify(r));
   await key('Escape');
@@ -339,7 +339,7 @@ const path = require('path');
   await ev(() => { newGame(); closePanel(); headClose(); S.t = 600; P.gold = 900; P.x = 54; P.y = 44; homeBuy('hy'); P.x = 52; P.y = 40; UI.refresh(); });
   await key('KeyP'); await p.click('#hmbar [data-hm="p3"]'); await p.click('#hmbar [data-hm="c0"]');
   r = await ev(() => ({ page: HM_ED.page, sel: hmSelDef() && hmSelDef().id, cf: !!$('hmbar').querySelector('.cf'), tabs: $('hmbar').querySelectorAll('.hm-tab').length }));
-  ok(r.page === 3 && r.sel && HOME_FURN_CAT_OK(r.sel) && r.cf && r.tabs === 6, '點分頁、點圖示不對：' + JSON.stringify(r));
+  ok(r.page === 3 && r.sel && HOME_FURN_CAT_OK(r.sel) && r.cf && r.tabs === 7, '點分頁、點圖示不對：' + JSON.stringify(r));
   const vr = await ev(() => { const b = cv.getBoundingClientRect(); return { x: b.left + ((55 * 16 + 8 - camx) * zoom) / dpr, y: b.top + ((38 * 16 + 8 - camy) * zoom) / dpr }; });
   await p.mouse.move(vr.x, vr.y); await p.mouse.click(vr.x, vr.y, { button: 'right' });
   r = await ev(() => ({ sel: HM_ED && HM_ED.sel, at: HM_ED && [HM_ED.cx, HM_ED.cy].join() })); await key('Escape');

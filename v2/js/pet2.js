@@ -51,7 +51,7 @@ function xmDaily(n) {
   for (const e of pwAll()) {
     const home = e.ps === 'home', a = xmYears(e), act = pwActive(e);
     if (home && xmHomeHas(e, 'xm_pen')) pwXp(e, XM_N.BOWL * n);
-    if (pwHearts(e) >= 3) e.yd = Math.min(XM_N.YD * XM_N.YMAX, (e.yd || 0) + n * (1 + (home && xmHomeHas(e, 'xm_wo') ? XM_N.NEST : 0)));
+    if (pwHearts(e) >= 3) e.yd = Math.min(XM_N.YD * XM_N.YMAX, (e.yd || 0) + n * (1 + (home && xmHomeHas(e, 'xm_wo') ? XM_N.NEST : 0) + (home ? xuPetYd(e.hm) : 0)));
     if (xmYears(e) > a) log(`${e.n}跟你有 ${xmYears(e)} 段年資了，可以升一個本事（頭上的「升本事」）。`, 'good');
     if (e.ps === 'follow' && !e.wait && act.includes('xm_dan') && pwRnd() < pwAmt('xm_dan', XM_N.DAN)) { addItem('egg', 1); log(`${e.n}腳邊有一顆還溫著的蛋。`, 'good'); }
     // 捕鼠、囤食沒有數字可加：級數換成偶爾多留一塊

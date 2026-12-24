@@ -123,7 +123,7 @@ function homeTurn(sid, i) {
   f[3] = r; homeSync(); return '';
 }
 // 這裡買得到的：通用的＋這處宅地 local 寫的
-const homeShop = (s) => Object.values(HOME_FURN).filter(D => D.price > 0 && (!D.local || s.local.includes(D.id)) && (!D.tiers || D.tiers.includes(s.tier)) && (!D.need || D.need()));
+let homeShop = (s) => Object.values(HOME_FURN).filter(D => D.price > 0 && (!D.local || s.local.includes(D.id)) && (!D.tiers || D.tiers.includes(s.tier)) && (!D.need || D.need()));
 
 /* ---------- 佈置模式 ---------- */
 let HM_ED = null;   // { sid, page 0 有的／1 起是「買新的」的第幾類（HM_TABS）, sel 選中第幾格（null 沒選）, cx, cy 框的位置, r 影子的轉向, msg 上一個動作的結果 }
@@ -197,7 +197,7 @@ const hmBar = (() => { const el = document.createElement('nav'); el.id = 'hmbar'
   el.addEventListener('click', (ev) => { const b = ev.target.closest('[data-hm]'); if (!b || !HM_ED) return; const a = b.dataset.hm; b.blur();
     if (a[0] === 'p') hmTab(+a.slice(1)); else hmPick(+a.slice(1)); });
   return el; })();
-const HM_VIS = 8;   // 一次露幾格（跟技能列一樣寬）；多的用 Q、E 捲
+const HM_VIS = 7;   // 一次露幾格（八格會壓到右下的背包鈕）；多的用 Q、E 捲
 function hmBarRender() {
   $('skills').style.display = HM_ED ? 'none' : ''; hmBar.hidden = !HM_ED; if (!HM_ED) return;
   const E = HM_ED, s = hmSite(), R = homeRec(s.id), lv = homeLevel(s.id), pg = E.page, L = hmList();
@@ -205,13 +205,13 @@ function hmBarRender() {
   const cells = L.slice(E.off, E.off + HM_VIS).map((id, j) => { const i = E.off + j, D = HOME_FURN[id], dim = pg && P.gold < D.price;
     return `<button type="button" class="gc${E.sel === i ? ' sel' : ''}${dim ? ' dim' : ''}" data-hm="c${i}"${tipAt('home:f-' + id)} aria-label="${D.n}"><img src="${hmIconURL(D.o)}" alt=""><i class="tr">${j + 1}</i>${D.comfort ? `<i class="cf">+${D.comfort}</i>` : ''}<i class="br${dim ? ' no' : ''}">${pg ? D.price : '×' + R.st[id]}</i></button>`; }).join('');
   const more = L.length > HM_VIS ? `<i class="hm-more">${E.off ? '‹' : ''}${E.off + HM_VIS < L.length ? '›' : ''}</i>` : '';
-  hmBar.innerHTML = `<div class="hm-lv"${tipAt('home:lv')}><small>舒適</small><b>${homeLvName(lv)}</b><i>${homeComfort(s.id)} 分</i></div>`
+  hmBar.innerHTML = `<div class="hm-lv"${tipAt('home:lv')}><small>舒適 ${homeComfort(s.id)}</small><b>${homeLvName(lv)}</b><i>${xuNext(s.id) ? `差 ${xuNext(s.id)} 分` : '到頂了'}</i></div>`
     + `<div class="hm-tabs">${HM_TABS.map(([n], i) => `<button type="button" class="hm-tab${pg === i ? ' on' : ''}" data-hm="p${i}"${i ? ` title="買新的：${n}"` : ''}>${n}</button>`).join('')}</div>`
     + `<span class="cellrow">${cells || `<span class="hm-none">${pg ? '這一類這裡沒得買' : '庫房是空的：Tab 換到「買新的」那幾類'}</span>`}</span>${more}`;
 }
 { const T0 = TIPS.home; TIPS.home = (w) => {
   if (w === 'lv' && HM_ED) { const s = hmSite(), cap = homeTier(s).cap;
-    return { t: `舒適：${homeLvName(homeLevel(s.id))}`, what: `擺著的家具舒適分加起來 ${homeComfort(s.id)} 分。`, now: HOME_N.LV.map(([n, lo]) => `${n} ${lo}`).join('・') + `。${homeTier(s).n}最多到${homeLvName(cap)}。`, fix: '在家睡醒的「睡得好」照這個級別。' }; }
+    return { t: `舒適：${homeLvName(homeLevel(s.id))}`, what: `擺著的家具舒適分加起來 ${homeComfort(s.id)} 分。`, now: HOME_N.LV.map(([n, lo]) => `${n} ${lo}`).join('・') + `。${homeTier(s).n}最多到${homeLvName(cap)}。`, fix: [xuNext(s.id) ? `再 ${xuNext(s.id)} 分到${homeLvName(homeLevel(s.id) + 1)}。` : '', xuDayText(homeLevel(s.id)) || '到舒服以上，在家做東西、歇著也有好處', '。睡醒的「睡得好」也照這個級別。'].join('') }; }
   const m = /^f-(.+)$/.exec(w || ''), D = m && HOME_FURN[m[1]];
   if (D) return { t: D.n, what: D.t + '。', now: `舒適 +${D.comfort}・佔 ${D.size[0]}×${D.size[1]} 格${D.rot ? '（可以轉）' : ''}・${D.where === 'in' ? '放屋裡' : D.where === 'yard' ? '放院子' : '屋裡院子都可以'}${homeFurnFx(D) ? '・' + homeFurnFx(D) : ''}`, fix: D.price ? `買新的 ${D.price} 兩，放下那一刻才收錢${P.gold < D.price ? `（銀兩不夠，差 ${D.price - P.gold} 兩）` : ''}` : '' };
   return T0(w);
