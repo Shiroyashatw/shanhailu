@@ -53,9 +53,9 @@ const SHOT = process.env.SHOT || '/tmp/beast_walk'; fs.mkdirSync(SHOT, { recursi
     { const e = zqSpawn(ZQ_CATCH.ying, [P.x + 2, P.y]); addItem('zq_lasso', 1); const n0 = countItem('zq_lasso'); useItem(P.inv.findIndex(i => i.id === 'zq_lasso'));
       ok(!PANEL && countItem('zq_lasso') === n0 && /只能養一隻/.test(last()), '養不下還套 ' + last()); e.dead = e.hid = 1; }
     window.ZQ_HIT = undefined; window.ZQ_SEQ = undefined;
-    // 貓狗攤：最下面一排「野外的」三張（沒見過是剪影，抓過的寫「抓過」）
+    // 貓狗攤：最下面「野外的」七張（8M 多四種）（沒見過是剪影，抓過的寫「抓過」）
     { gotoMap('wild', 95, 21); P.x = 95; P.y = 21; at(10); mapTick({}); pwShop('wild');
-      const cs = panelEl.querySelectorAll('.sywcard'); ok(cs.length === 3 && /抓過/.test(cs[0].textContent) && /黃昏、夜裡/.test(cs[0].textContent) && /河魚/.test(cs[0].textContent) && /崑崙丘/.test(cs[2].textContent), '貓狗攤沒有「野外的」那一排 ' + cs.length);
+      const cs = panelEl.querySelectorAll('.sywcard'); ok(cs.length === 7 && /抓過/.test(cs[0].textContent) && /黃昏、夜裡/.test(cs[0].textContent) && /河魚/.test(cs[0].textContent) && /崑崙丘/.test(cs[2].textContent), '貓狗攤沒有「野外的」那一排 ' + cs.length);
       ok(panelEl.querySelectorAll('.pwcard').length === 3, '貓狗攤原本的三張不見了'); closePanel(); }
 
     // 詞綴逐條（12 條）：有作用；悶悶不樂時沒有

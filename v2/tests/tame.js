@@ -101,6 +101,7 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
         S.ents.filter(e => e.zq).forEach(e => { e.dead = e.hid = 1; });
         const dd = Math.floor(S.t / 1440) + 1; const d0 = moon ? dd + ((15 - SHL_TIME.dayOfSeason(dd * 1440)) + 30) % 30 : dd; at(h, d0); SHL_TIME.weatherHere = () => wx;
         ok(zqWhen(c), id + ' 條件湊不起來');
+        for (const k in ZQ_CATCH) if (k !== id) S.zq.cd[k] = S.t + 9e5;   // 同時段的別種先冷卻（8M 起一天輪一種）
         zqHour(); const e = zqHere();
         ok(e && e.zq === id && FOE[e.mon].prey, `${id} 在 ${m} 沒出現`);
         if (e) { const T = MAPS[m].town; ok(!safeAt(e.x, e.y) && !inTown(e.x, e.y) && ZN[K(e.x, e.y)] < 0 && (!T || T.gates.every(([x, y]) => Math.abs(x - e.x) + Math.abs(y - e.y) >= 25)), `${id} 在 ${m} 出現在鎮邊 ${e.x},${e.y}`); spawned[id + '@' + m] = [e.x, e.y]; }

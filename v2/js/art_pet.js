@@ -14,6 +14,8 @@ const PW_FUR = {
     { n: '黑', a: '#2e2a30', A: '#1c1a20', b: '#48444c', w: '#48444c', e: '#e8c840' },
     { n: '三花', a: '#f0e8da', A: '#c8bca8', b: '#fffaf0', w: '#fffaf0', s: '#d8873a', st: 'spot', e: '#3a6a8a' }]
 };
+// 戴了銅鈴項圈（pwSpr 的 col 給 2）
+const XM_GOLD = '#f4c22e';
 const PW_RED = '#c83a2a', PW_PINK = '#e89aa8';
 
 const pwShadow = (g, x, w) => { R(g, 'rgba(20,16,30,.22)', x + 1, 14, w - 2, 1); R(g, 'rgba(20,16,30,.28)', x, 15, w, 1); };
@@ -97,12 +99,100 @@ function pwFace(G, F, pose, kind) {
   if (kind === 'dog') pwCoat(G, F, [[9, 2, 4, 4], [3, 9, 2, 2]]); else if (kind === 'cat') pwCoat(G, F, [[2, 4, 4, 4], [10, 9, 3, 2]], [[6, 4, 1, 2], [8, 4, 1, 2], [10, 4, 1, 1], [2, 7, 1, 1], [13, 7, 1, 1], [3, 10, 1, 1], [12, 10, 1, 1]]);
 }
 
+/* ---------- 第 48 批 8M：各區本地的寵物四種（xm）。鴨：扁嘴圓身；兔：長耳短尾；九節貍：白臉、一圈一圈的大尾巴；龜：圓殼。側身朝右畫 ---------- */
+Object.assign(PW_FUR, {
+  xmya: [{ n: '綠頭', a: '#c8b498', A: '#947c60', b: '#e4d4bc', w: '#f6efe2', h: '#2f9a68', s: '#4a76b8', e: '#1a1210' },
+    { n: '白', a: '#f0ebe0', A: '#c6beb0', b: '#fffdf6', w: '#fffdf6', s: '#dcd4c6', e: '#1a1210' },
+    { n: '麻', a: '#b4854e', A: '#7e5830', b: '#d2a670', w: '#e8d0a4', h: '#8a6038', s: '#7e5830', e: '#1a1210' }],
+  xmtu: [{ n: '白', a: '#ece8ee', A: '#bcb4c6', b: '#fffdff', w: '#fffdff', e: '#4a1a2c' },
+    { n: '灰', a: '#9a9aa8', A: '#6c6c7c', b: '#bcbcc8', w: '#eeeef2', e: '#1a1210' },
+    { n: '褐', a: '#b88a5c', A: '#855e3a', b: '#d4ac80', w: '#f4e6d0', e: '#1a1210' }],
+  xmli: [{ n: '紅', a: '#cc6a34', A: '#94441c', b: '#e88f54', w: '#fbf0de', s: '#6a3018', e: '#1a1210' },
+    { n: '棕', a: '#9a6240', A: '#6a3e26', b: '#ba8260', w: '#f4e4d0', s: '#4a2c1e', e: '#1a1210' },
+    { n: '金', a: '#e0a040', A: '#a87020', b: '#f4c470', w: '#fff4dc', s: '#94581e', e: '#1a1210' }],
+  xmgui: [{ n: '綠', a: '#8cb85a', A: '#5e8638', b: '#b0d680', w: '#e4e4a8', h: '#4e8a5a', e: '#1a1210' },
+    { n: '褐', a: '#c0a468', A: '#8c7440', b: '#dcc48c', w: '#f0e2b4', h: '#94623a', e: '#1a1210' },
+    { n: '青', a: '#7ab0a8', A: '#4e8078', b: '#a4d2ca', w: '#dcece0', h: '#3e6e9a', e: '#1a1210' }]
+});
+// 走路：抬腳那兩格身子高一格
+const xmBob = (p) => (p === 'w1' || p === 'w3' ? 1 : 0);
+// 側身的腳：第 1、3 格輪流抬
+function xmFeet(G, xs, y, pose, c, d) { xs.forEach((x, i) => { const up = (pose === 'w1' && i % 2 === 0) || (pose === 'w3' && i % 2 === 1) ? 1 : 0; for (let j = y; j < 14 - up; j++) { cbSet(G, x, j, c); cbSet(G, x + 1, j, d); } }); }
+/* ----- 鴨 ----- */
+const XM_YAH = ['.IIHH.', 'IIHHHH', 'IeHHeJ', 'IyyyyJ', '.yYYy.'];
+const XM_YA = { sh: [3, 10],
+  side(G, F, pose) {
+    const u = xmBob(pose); xmFeet(G, [6, 9], 12, pose, 'y', 'Y');
+    cbPut(G, ['3.........', '33.aaaaaa.', '.aaaaaaaaa', '.aaaaaaaaa', '..aaaaawww', '...awwww..'], 2, 7 - u);
+    cbPut(G, ['11111', 'ssss.', '.11..'], 5, 9 - u); cbPut(G, ['.IIH..', 'IIHHH.', 'IHeHyy', 'HHHJyY', '.CCC..'], 9, 3 - u);
+  },
+  down(G, F, pose) { const u = xmBob(pose); pwLegs(G, 5, 9, 12, pose, 'y'); for (const x of [5, 6, 9, 10]) if (G.c[12 * 16 + x]) cbSet(G, x, 12, 'y');
+    cbPut(G, ['..CCCC..', '.3wwww1.', '32wwww11', '32wwww11', '.2wwww1.'], 4, 8 - u); cbPut(G, XM_YAH, 5, 3 - u); },
+  up(G, F, pose) { const u = xmBob(pose); for (const [i, x] of [6, 9].entries()) if (!(PW_STEP[pose] || [0, 0])[i]) cbSet(G, x, 13, 'y');
+    cbPut(G, ['..CCCC..', '.332221.', '3s2222s1', '3ss22ss1', '.223321.', '...33...'], 4, 7 - u); cbPut(G, ['.IIHH.', 'IIHHHH', 'IHHHHJ', 'IHHHJJ', '.HHJJ.'], 5, 2 - u); },
+  sit(G, F, pose) { const f = pose === 's1', W = f ? 1 : 0; cbPut(G, ['..CCCC..', '.3wwww1.', '32wwww11', '32wwww11', '32wwww11', '.2wwww1.'], 4, 8); if (W) { cbPut(G, ['33', '33', '.2'], 3, 8); cbPut(G, ['11', '11', '1.'], 11, 8); }
+    cbPut(G, ['yy', 'yy'], 5, 13); cbPut(G, ['yy'], 9, 13); cbPut(G, XM_YAH.map((r, i) => i === 2 && pose === 'pat' ? 'I0HH0J' : r), 5, 3); },
+  sleep(G, F, pose) { const u = pose === 's1' ? 1 : 0; cbPut(G, ['3..........', '33.aaaaaa..', '.aaaaaaaaa.', 'aaaaaaaaaaa', '.aaaaawwwa.'].concat(u ? ['..awwwwaa..'] : []), 2, 9 - u); cbPut(G, ['1111', 'sss.'], 5, 11 - u); cbPut(G, ['.IIH.', 'IIHHH', 'I00HJ', '.yyHJ'], 8, 7 - u); }
+};
+PW_FACE.xmya = ['....IIIHHH....', '...IIIHHHHH...', '..IIIHHHHHHJ..', '..IIHHHHHHHJ..', '..IheHHHheHJ..', '..IeeHHHeeHJ..', '..IHyyyyyyHJ..', '..HyyyyyyyyJ..', '...YyyYYyyY...', '...HHYYYYJJ...', '....HHHHJJ....', '....CCCCCC....'];
+/* ----- 兔 ----- */
+const XM_TUE = ['33.22', '3p.p2', '3p.p2', '3p.p2', '3p.p2'], XM_TUH = ['.333222.', '33322222', '3e2222e2', '22wkkw21', '.wwwwww.'];
+const XM_TU = { sh: [3, 10],
+  side(G, F, pose) {
+    // 一跳一跳：中間那格四腳離地
+    const u = { w1: 1, w2: 2, w3: 1 }[pose] || 0, air = pose === 'w2';
+    cbPut(G, air ? ['22', '11'] : ['221', 'ww1'], 3, 12); cbPut(G, air ? ['.22', '..2'] : ['22', 'ww'], 10, 12 - (air ? 1 : 0));
+    cbPut(G, ['..aaaaa..', '.aaaaaaaa', 'aaaaaaaaa', 'aaaaaaaaa', '.aaaawww.'], 3, 8 - u); cbPut(G, ['.w', 'ww', 'ww'], 1, 9 - u);
+    cbPut(G, pose === 's0' ? ['3..2.', '33.22', '3p.22', '.3p22', '.3322'] : ['.....', '333..', '3pp3.', '.3p32', '..322'], 7, 1 - Math.min(u, 1)); cbPut(G, ['.3322.', '333222', '332e2k', '222www', '.CCC..'], 9, 5 - Math.min(u, 1));
+  },
+  down(G, F, pose) { const u = xmBob(pose); pwLegs(G, 5, 9, 12, pose, 'w'); cbPut(G, ['..CCCC..', '.3wwww1.', '32wwww21', '.2wwww1.'], 4, 9 - u); cbPut(G, XM_TUE.slice(u), 5, 1); cbPut(G, XM_TUH, 4, 5 - u); },
+  up(G, F, pose) { const u = xmBob(pose); pwLegs(G, 5, 9, 12, pose, 'w'); cbPut(G, ['..CCCC..', '.332221.', '33222211', '.222221.'], 4, 9 - u); cbPut(G, ['33.22', '33.21', '33.21', '32.21', '32.21'].slice(u), 5, 1); cbPut(G, ['.333222.', '33322222', '33222221', '32222221', '.222221.'], 4, 5 - u); cbPut(G, ['www', 'www', '.w.'], 6, 10 - u); },
+  sit(G, F, pose) { const f = pose === 's1'; cbPut(G, ['..CCCC..', '.3wwww1.', '32wwww21', '32wwww21'], 4, 9); cbPut(G, ['ww1..ww1'], 4, 13);
+    // 第二格折一隻耳朵
+    cbPut(G, f ? ['33...', '3p...', '3p.22', '3p.pp', '3p.p2'] : XM_TUE, 5, 1); if (f) cbPut(G, ['2', '2'], 10, 3); cbPut(G, XM_TUH.map((r, i) => i === 2 && pose === 'pat' ? '30222202' : r), 4, 5); },
+  // 耳朵往後貼
+  sleep(G, F, pose) { const u = pose === 's1' ? 1 : 0; cbPut(G, ['..aaaaa..', '.aaaaaaaa', 'aaaaaaaaa', 'aaaaaaaaa', 'aaaaaaaaa', '.aaaawwww'].slice(u ? 0 : 1), 1, u ? 8 : 9); cbPut(G, ['ww', 'ww'], 0, 11); const H = ['33333...', '3ppp3322', '.3333222', '...30022', '...22wwk', '...wwww.'], o = H.map(r => r.replace(/[^.]/g, 'o')); cbPut(G, o, 6, 7); cbPut(G, o, 5, 8); cbPut(G, H, 6, 8); }
+};
+PW_FACE.xmtu = ['..333...222...', '..3p3...2p2...', '..3p3...2p2...', '..3pp3.22p2...', '...333332222..', '..3333322222..', '..3ee332ee21..', '..3ee222ee21..', '..pp2wkkw2pp..', '..22wwkkww21..', '...2wwwwww1...', '....CCCCCC....'];
+/* ----- 九節貍 ----- */
+const XM_LIH = ['w3....2w', 'w333222w', '33w22w22', '3we22ew2', '.swkkws.', '..wwww..'];
+const XM_LIT = [['.333..', '33332.', 'sssss.', '.33322', '..ssss', '...322'], ['......', '3333..', '33sss.', '3s3322', '.s33ss', '...322']];
+const XM_LI = { sh: [2, 12],
+  side(G, F, pose) {
+    const u = xmBob(pose); xmFeet(G, [6, 12], 11, pose === 'w1' ? 'w3' : pose === 'w3' ? 'w1' : pose, '0', '0'); xmFeet(G, [4, 10], 11, pose, 's', 's');
+    cbPut(G, XM_LIT[pose === 'w1' || pose === 'w2' ? 1 : 0], 0, 4 - u); cbPut(G, ['.aaaaaaaa', 'aaaaaaaaa', 'aaaaaaaaa', 's.ssss.ss'], 4, 7 - u);
+    cbPut(G, ['.w3.2w.', '.33322.', '333222w', '33w2e2w', '33wwwwk', '.CCww..'], 9, 3 - u);
+  },
+  down(G, F, pose) { const u = xmBob(pose), f = pose === 'w1' || pose === 'w2'; cbPut(G, f ? ['.333', '.sss', '.333', 'sss.', '33..'] : ['333.', 'sss.', '.333', '.sss', '33..'], 11, 6); xmFeet(G, [5, 9], 12, pose, 's', '0'); cbPut(G, ['..CCCC..', '.2ssss1.', '.2ssss1.', '.2ssss1.'], 4, 9 - u); cbPut(G, XM_LIH, 4, 3 - u); },
+  up(G, F, pose) { const u = xmBob(pose), f = pose === 'w1' || pose === 'w2'; xmFeet(G, [5, 9], 12, pose, 's', '0'); cbPut(G, ['..CCCC..', '.332221.', '33222211', '.222221.'], 4, 8 - u); cbPut(G, ['w3....2w', 'w333222w', '33332222', '33222221', '.222221.'], 4, 3 - u); cbPut(G, ['3332', 'ssss', '3322', 'ssss', '.32.'], f ? 7 : 6, 9); },
+  sit(G, F, pose) { const f = pose === 's1'; cbPut(G, f ? ['.33.', '3333', 'ssss', '3322', 'sss.', '32..'] : ['....', '.333', 'ssss', '3322', 'ssss', '32..'], 11, 8); cbPut(G, ['..CCCC..', '.2ssss1.', '32ssss21', '32ssss21', 'ss2ss2ss'], 4, 9); cbPut(G, XM_LIH.map((r, i) => i === 3 && pose === 'pat' ? '3w0220w2' : r), 4, 3); },
+  // 抱著尾巴睡
+  sleep(G, F, pose) { const u = pose === 's1' ? 1 : 0; cbPut(G, ['...aaaaaa..', '..aaaaaaaa.', '.aaaaaaaaaa', 'aaaaaaaaaaa'].slice(u ? 0 : 1), 1, u ? 7 : 8); const H = ['w3..2w', '333222', '3w22w2', '300220', '.swkks'], o = H.map(r => r.replace(/[^.]/g, 'o')); cbPut(G, o, 8, 7); cbPut(G, o, 9, 6); cbPut(G, H, 9, 7); cbPut(G, ['33ss33ss33sw', '32ss22ss21s.'], 1, 12); }
+};
+PW_FACE.xmli = ['.ww3......2ww.', '.www333322www.', '.wp333332222w.', '..3333332222..', '..3ww3322ww2..', '..whew22whew..', '.3wee2222eew2.', '.wwssww3wssww.', '..wsswkkwssw..', '...wwwkkwww...', '....wwwwww....', '....CCCCCC....'];
+/* ----- 龜 ----- */
+const XM_GUIH = ['.3333.', '333222', '3e22e2', '322222', '.wwww.'];
+const XM_KE = ['...IIHH...', '.IIJJJJHH.', 'IIJIIHHJHH', 'IJIIHHHHJH', 'IJIHHHHHJJ', 'HHJHHHHJJJ', 'wwwwwwwwww'];
+const XM_GUI = { sh: [2, 12],
+  side(G, F, pose) {
+    const u = xmBob(pose), h = pose === 'w2' ? 1 : 0; xmFeet(G, [3, 9], 12, pose, '2', '1'); cbPut(G, ['32'], 0, 11); cbPut(G, ['.332', '3322', '32e2', '22ww', 'C1..'], 11, 7 - h); cbSet(G, 11, 11, 'C'); cbSet(G, 11, 12, 'C');
+    cbPut(G, ['...IIIH...', '.IIIIJHHH.', '.IIJJIJHHH', 'IIJIIHJJHH', 'IJHHHHJHJJ', 'JHHHHJHHHJ', 'wwwwwwwwww'], 1, 6 - u);
+  },
+  down(G, F, pose) { const u = xmBob(pose); xmFeet(G, [3, 11], 11, pose, '2', '1'); cbPut(G, XM_KE, 3, 4 - u); cbPut(G, XM_GUIH, 5, 9 - u); cbPut(G, ['CCCC'], 6, 13 - u); },
+  up(G, F, pose) { const u = xmBob(pose); cbPut(G, ['.32.', '3322', '3222'], 6, 2 - u); cbPut(G, ['CCCC'], 6, 5 - u); xmFeet(G, [3, 11], 11, pose, '2', '1'); cbPut(G, ['..IIIIHH..', '.IIJJJJHH.', 'IIJIIHHJHH', 'IJIIHHHHJH', 'IJIHHHHHJJ', 'HHJHHHHJJJ', '.HHJJJJJJ.'], 3, 6 - u); cbPut(G, ['32', '.2'], 7, 13 - u); },
+  // 第二格伸長脖子
+  sit(G, F, pose) { const f = pose === 's1' ? 1 : 0; cbPut(G, XM_KE, 3, 5); cbPut(G, ['32', '22'], 3, 12); cbPut(G, ['22', '21'], 11, 12); cbPut(G, XM_GUIH.map((r, i) => i === 2 && pose === 'pat' ? '002200' : r), 5, 9 + f); },
+  // 頭縮進殼裡，只露一點
+  sleep(G, F, pose) { const u = pose === 's1' ? 1 : 0; cbPut(G, ['....IIIIH....', '..IIIIIJHHH..', '.IIIJJJIJHHH.', 'IIIJIIIHJJHHH', 'IJJHIIHHHJHJJ', 'JHHJHHHHJHHHJ'].concat(u ? ['JHHHJHHJHHHJJ'] : []), 1, 7 - u); cbPut(G, ['wwwwwwwwwwwww'], 1, 13); cbPut(G, ['oooo', 'oooo', 'oooo'], 10, 10); cbPut(G, ['.33.', '3002', '2222', 'wwww'], 11, 10); }
+};
+PW_FACE.xmgui = ['...IIIIIHHH...', '..IIJJJJJHHH..', '.IIJ333322JHH.', '.IJ33333222JH.', '.J3333322222J.', '.J3he2222he1J.', '..3ee2222ee1..', '..2p222222p1..', '..22w0ww0w21..', '...2ww00ww1...', '....2wwww1....', '....CCCCCC....'];
+
 // 圖：PW_SPR[種類][毛色][有沒有項圈] = { side、down、up: [站, 走四步], sit: [兩格], sleep: [兩格], pat: [被摸瞇眼], face }；畫過就留著
 const PW_SPR = {}, PW_DIRF = ['s0', 'w0', 'w1', 'w2', 'w3'];
-const PW_DRAW = { dog: { side: pwDogSide, down: pwDogDown, up: pwDogUp, sit: pwDogSit }, cat: { side: pwCatSide, down: pwCatDown, up: pwCatUp, sit: pwCatSit } };
+const PW_DRAW = { dog: { side: pwDogSide, down: pwDogDown, up: pwDogUp, sit: pwDogSit }, cat: { side: pwCatSide, down: pwCatDown, up: pwCatUp, sit: pwCatSit }, xmya: XM_YA, xmtu: XM_TU, xmli: XM_LI, xmgui: XM_GUI };
 function pwSpr(kind, c, col) {
-  const key = kind + c + (col ? 1 : 0); if (PW_SPR[key]) return PW_SPR[key];
-  const k = PW_DRAW[kind] ? kind : 'dog', F = (PW_FUR[kind] || PW_FUR.dog)[c] || (PW_FUR[kind] || PW_FUR.dog)[0], D = PW_DRAW[k], pal = pwLetters(F, col ? PW_RED : null), out = {};
+  const key = kind + c + (+col || 0); if (PW_SPR[key]) return PW_SPR[key];
+  const k = PW_DRAW[kind] ? kind : 'dog', F = (PW_FUR[kind] || PW_FUR.dog)[c] || (PW_FUR[kind] || PW_FUR.dog)[0], D = PW_DRAW[k], pal = pwLetters(F, col ? (col === 2 ? XM_GOLD : PW_RED) : null), out = {};
   const one = (fn, pose, flip, sh) => {   // 側身與睡相朝右畫，翻成朝左；影子墊在底下
     const G = cbNew(16, 16); fn(G, F, pose, k); const im = cbPaint(G, pal, OUT), [cv, g] = mkc(16, 16);
     if (sh) pwShadow(g, sh[0], sh[1]); if (flip) { g.translate(16, 0); g.scale(-1, 1); } g.drawImage(im, 0, 0); return cv;
@@ -116,7 +206,7 @@ function pwSpr(kind, c, col) {
 }
 const PW_FACEU = {};
 function pwFaceURL(kind, c, col, sc) {
-  sc = sc || 4; const key = kind + c + (col ? 1 : 0) + 'x' + sc; if (PW_FACEU[key]) return PW_FACEU[key];
+  sc = sc || 4; const key = kind + c + (+col || 0) + 'x' + sc; if (PW_FACEU[key]) return PW_FACEU[key];
   const [cv, g] = mkc(16 * sc, 16 * sc); g.imageSmoothingEnabled = false; g.drawImage(pwSpr(kind, c, col).face, 0, 0, 16 * sc, 16 * sc);
   return (PW_FACEU[key] = cv.toDataURL());
 }

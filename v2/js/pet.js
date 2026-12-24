@@ -38,7 +38,7 @@ const pwIc = (code) => (PW_AF[code] && PW_AF[code].ic) || 'pwa_' + code;
 // 人看到的東西：DEF 一個毛色一筆（eLook、portraitURL 要），流浪的沒有項圈另一筆
 function pwDefs(kind) {
   const K = PW_KINDS[kind], F = (typeof PW_FUR !== 'undefined' && PW_FUR[kind]) || PW_FUR.dog;
-  for (let c = 0; c < F.length; c++) for (const s of ['', 's']) DEF['pw_' + kind + c + s] = { id: 'pw_' + kind + c + s, n: F[c].n + K.n, spr: 'pw_' + kind + c + s, pwPet: 1 };
+  for (let c = 0; c < F.length; c++) for (const s of ['', 's', 'q']) DEF['pw_' + kind + c + s] = { id: 'pw_' + kind + c + s, n: F[c].n + K.n, spr: 'pw_' + kind + c + s, pwPet: 1 };
 }
 for (const k in PW_KINDS) pwDefs(k);
 // 新種類（4E 的野生貂、猴、鷹）：pool 自己的詞綴（先用 pwAfAdd 登記），fur 三種毛色，draw/sleep/face 自己的畫法（沒給用狗的）
@@ -64,7 +64,10 @@ const pwHouse = () => typeof HOME_SITES !== 'undefined' && HOME_SITES.some(s => 
 const pwHearts = (e) => PW_N.HEART.filter(v => (e.xp || 0) >= v).length;
 const pwSulky = (e) => pwMine(e) && (S.t > (e.full || 0) || (e.bad === 'nian' && e.ps === 'home'));
 const pwKindName = (e) => DEF[pwDefId(e)].n;
-const pwDefId = (e) => 'pw_' + e.kind + e.c + (e.ps === 'stray' ? 's' : '');
+const pwDefId = (e) => 'pw_' + e.kind + e.c + (e.ps === 'stray' ? 's' : e.q ? 'q' : '');
+const pwColOf = (t) => (t === 's' ? 0 : t === 'q' ? 2 : 1);
+// 項圈：0 沒有、1 紅的、2 銅鈴的（pet2.js）
+const pwCol = (e) => (e.ps === 'stray' ? 0 : e.q ? 2 : 1);
 // 這隻現在管用的詞綴：好詞綴照心數一個一個開（三顆心全開）；悶悶不樂全關；膽小的打起來全關；小毛病一直都在
 function pwActive(e) {
   if (!pwMine(e)) return [];
@@ -74,8 +77,18 @@ function pwActive(e) {
 // 這個詞綴現在有沒有在幫你（誰算數照 PW_AF.w）
 function pwHas(code) {
   if (!S || !S.pw) return false; const w = (PW_AF[code] && PW_AF[code].w) || 'f';
-  return S.pw.list.some(e => ((w === 'f' && e.ps === 'follow') || (w === 'h' && e.ps === 'home') || (w === 'b' && pwMine(e))) && pwActive(e).includes(code));
+  return S.pw.list.some(e => ((w === 'f' && e.ps === 'follow' && !e.wait) || (w === 'h' && e.ps === 'home') || (w === 'b' && pwMine(e))) && pwActive(e).includes(code));
 }
+
+// 本事的級數（年資升的，pet2.js；存在 e.lv = { 詞綴: 級 }）：管用的那幾隻裡最高的。每一級效果多兩成：pwAmt 給加的數字、pwMul 給倍率（0 級跟原本一樣）
+const PW_LV = 0.2;
+function pwLv(code) {
+  if (!pwHas(code)) return 0; const w = (PW_AF[code] && PW_AF[code].w) || 'f'; let n = 0;
+  for (const e of S.pw.list) if (e.lv && e.lv[code] > n && (w === 'f' ? e.ps === 'follow' : w === 'h' ? e.ps === 'home' : pwMine(e)) && pwActive(e).includes(code)) n = e.lv[code];
+  return n;
+}
+const pwAmt = (code, v) => v * (1 + PW_LV * pwLv(code));
+const pwMul = (code, v) => Math.max(0.1, 1 + (v - 1) * (1 + PW_LV * pwLv(code)));
 
 /* ---------- 擲詞綴、做一隻 ---------- */
 // 寵物自己的亂數（不吃 Math.random：別的系統、測試的種子序列不會因為多了貓狗而整串錯開）；測試可以換掉 pwRnd
@@ -119,10 +132,12 @@ function pwSendHome(e, site) {
 
 /* ---------- 吃 ---------- */
 const PW_NOEAT = /茶|酒|燒刀|釀|丸|霉|水囊|窮奇燒|關後燒|不認得|祭/;
+const PW_VEG = /菜|蘿蔔|水草|筍|果/;
 const PW_MEAT = /肉|魚|鱔|鯉|梭|鱗|蝦|鱬|鱧|乾貝|海膽|鯨/;
 function pwEats(kind, id) {
   const I = ITEMS[id]; if (!I || PW_NOEAT.test(I.n) || /^mold_/.test(id)) return false;
   const meat = PW_MEAT.test(I.n) && (I.t === 'food' || I.t === 'material');
+  if ((PW_KINDS[kind] || {}).eat === 'veg') return !meat && !/種子/.test(I.n) && (I.t === 'food' || (I.t === 'material' && PW_VEG.test(I.n)));
   return (PW_KINDS[kind] || PW_KINDS.dog).eat === 'meat' ? meat : meat || I.t === 'food';
 }
 // 背包裡最便宜、牠肯吃的
@@ -131,7 +146,7 @@ const pwFeedCap = (e) => (e.bad === 'tan' ? 2 : 1);
 function pwFeed(e) {
   if (e.ps !== 'stray' && e.fedD === day() && e.fedN >= pwFeedCap(e)) return log(`${e.n}今天吃過了。`);
   if (e.ps === 'stray' && e.fd.includes(day())) return log('牠今天吃過了，明天再來。');
-  const it = pwFood(e); if (!it) return log(e.kind === 'cat' || (PW_KINDS[e.kind] || {}).eat === 'meat' ? '背包裡沒有肉或魚，牠不吃別的。' : '背包裡沒有吃的。', 'bad');
+  const it = pwFood(e); if (!it) return log(e.kind === 'cat' || (PW_KINDS[e.kind] || {}).eat === 'meat' ? '背包裡沒有肉或魚，牠不吃別的。' : (PW_KINDS[e.kind] || {}).eat === 'veg' ? '背包裡沒有菜、果或乾糧，牠不吃葷的。' : '背包裡沒有吃的。', 'bad');
   const nm = ITEMS[it.id].n; takeItems(it.id, 1);
   if (e.ps === 'stray') { e.fd.push(day()); if (e.fd.length > PW_N.TAME) e.fd.shift(); log(`你餵牠吃了${nm}。牠吃得狼吞虎嚥（餵過 ${e.fd.length}／${PW_N.TAME} 天）。`); UI.emote(e, '♥'); if (e.fd.length >= PW_N.TAME) pwTame(e); return; }
   const was = pwSulky(e); if (e.fedD !== day()) { e.fedD = day(); e.fedN = 0; pwXp(e, 1); } e.fedN++;
@@ -159,7 +174,7 @@ function pwPat(e) {
   if (e.ps === 'stray') { UI.emote(e, '♥'); return log('牠讓你摸了一下，又縮回去。'); }
   pwHeart(e);
   if (e.patD === day()) return log(`${e.n}瞇起眼睛。`);
-  e.patD = day(); pwXp(e, 2); log(pwSulky(e) ? `${e.n}讓你摸了，還是悶悶的。` : e.kind === 'cat' ? `${e.n}呼嚕呼嚕地蹭你的手。` : `${e.n}搖著尾巴，舔了舔你的手。`);
+  e.patD = day(); pwXp(e, e.q ? 3 : 2); log(pwSulky(e) ? `${e.n}讓你摸了，還是悶悶的。` : e.kind === 'cat' ? `${e.n}呼嚕呼嚕地蹭你的手。` : `${e.n}${(PW_KINDS[e.kind] || {}).pat || '搖著尾巴，舔了舔你的手'}。`);
 }
 const pwHeart = (e) => { e._ht = performance.now(); };
 
@@ -181,19 +196,19 @@ function pwMove(e, x, y) {
   e.dir = Math.abs(dx) >= Math.abs(dy) ? 'side' : dy > 0 ? 'down' : 'up'; if (dx) e.fx = dx > 0 ? 1 : -1;
   e.x = x; e.y = y; e._mvT = performance.now(); e._slT = 0;
 }
-function pwPlace(e) { e.m = mapId(); const p = pwNear(P.x, P.y, e); e.x = p[0]; e.y = p[1]; e._mvT = performance.now(); e._slT = 0; ANIM.delete(e.id); PW_TR.length = 0; }
+function pwPlace(e) { e.wait = 0; e.m = mapId(); const p = pwNear(P.x, P.y, e); e.x = p[0]; e.y = p[1]; e._mvT = performance.now(); e._slT = 0; ANIM.delete(e.id); PW_TR.length = 0; }
 
 /* ---------- 每一步 ---------- */
 let PW_TR = [], PW_LAST = null, PW_TURN = 0;   // 玩家走過的格子（跟著的照這條路走）、上一步玩家在哪
 function pwStep() {
   if (!S || !P || S.over) return; const s = pwS(); PW_TURN++;
-  if (s.d !== day()) { const d0 = s.d; s.d = day(); if (day() > d0) pwDaily(); }
+  if (s.d !== day()) { const d0 = s.d; s.d = day(); if (day() > d0) pwDaily(day() - d0); }
   const here = mapId(), moved = !PW_LAST || PW_LAST[0] !== P.x || PW_LAST[1] !== P.y || PW_LAST[2] !== here;
   if (moved && PW_LAST && PW_LAST[2] === here) { PW_TR.push([PW_LAST[0], PW_LAST[1]]); if (PW_TR.length > 6) PW_TR.shift(); }
   if (PW_LAST && PW_LAST[2] !== here) PW_TR.length = 0;
   PW_LAST = [P.x, P.y, here];
   const f = pwCur();
-  if (f) {
+  if (f && !(f.wait && f.m === here && xmWaitStep(f))) {
     if (f.m !== here || Math.max(Math.abs(f.x - P.x), Math.abs(f.y - P.y)) > 4) pwPlace(f);
     else if (moved) {
       const t = PW_TR[PW_TR.length - 1], on = f.x === P.x && f.y === P.y;
@@ -227,12 +242,13 @@ function pwKids(f) {
   }
 }
 // 換日：一起走滿一天 +2；撿寶
-function pwDaily() {
+function pwDaily(n) {
   for (const e of pwAll()) {
     if (e.ps === 'follow' && (e.walk || 0) >= PW_N.WALK_DAY) pwXp(e, 2);
     e.walk = 0;
-    if (e.ps === 'follow' && pwActive(e).includes('jian') && pwRnd() < PW_N.JIAN_P) pwJian(e);
+    if (e.ps === 'follow' && pwActive(e).includes('jian') && pwRnd() < pwAmt('jian', PW_N.JIAN_P)) pwJian(e);
   }
+  xmDaily(n || 1);
   for (const k in S.pw.shop) if (S.pw.shop[k].d !== day()) delete S.pw.shop[k];   // 過期的貨收掉（不一直長）
 }
 function pwJian(e) {
@@ -247,10 +263,10 @@ function pwHelp(f) {
   const s = pwS(); if (!s.seen || s.seen.d !== day()) s.seen = { d: day(), k: [] };
   if (act.includes('hu') && PW_TURN % PW_N.HU_EVERY === 0) {
     const t = S.ents.find(e => !e.dead && e.k === 'mon' && isHostile(e) && mdist(e, P) <= 1 && mdist(e, f) <= 2);
-    if (t) { const d = pwRi(PW_N.HU_DMG[0], PW_N.HU_DMG[1]); t.hp -= d; UI.float(t.x, t.y, '-' + d, '#ffb0a0'); log(`${f.n}撲上去咬了${eName(t)}一口（${d}）。`); if (t.hp <= 0) killEnt(t, P); }
+    if (t) { const d = Math.round(pwAmt('hu', pwRi(PW_N.HU_DMG[0], PW_N.HU_DMG[1]))); t.hp -= d; UI.float(t.x, t.y, '-' + d, '#ffb0a0'); log(`${f.n}撲上去咬了${eName(t)}一口（${d}）。`); if (t.hp <= 0) killEnt(t, P); }
   }
   if (act.includes('xiu') && PW_TURN % 2 === 0) {
-    const R = PW_N.XIU_R; let hit = null;
+    const R = Math.round(pwAmt('xiu', PW_N.XIU_R)); let hit = null;
     for (const g of S.gitems) if (!(g.z >= 0) && Math.abs(g.x - f.x) <= R && Math.abs(g.y - f.y) <= R && !s.seen.k.includes('g' + g.x + ',' + g.y)) { hit = ['g' + g.x + ',' + g.y, g.x, g.y, '地上有東西']; break; }
     if (!hit && typeof NODE_AT !== 'undefined' && outdoors()) {
       for (let y = f.y - R; y <= f.y + R && !hit; y++) for (let x = f.x - R; x <= f.x + R; x++) {
@@ -261,7 +277,7 @@ function pwHelp(f) {
     if (hit) { s.seen.k.push(hit[0]); if (s.seen.k.length > 40) s.seen.k.shift(); UI.float(hit[1], hit[2], '！', '#ffe27a'); say(f, f.kind === 'cat' ? '喵！' : '汪汪！'); log(`${f.n}朝${COMPASS[(Math.round(Math.atan2(hit[2] - P.y, hit[1] - P.x) / (Math.PI / 4)) + 8) % 8]}邊叫：${hit[3]}。`); }
   }
   if (act.includes('ling')) {
-    const t = S.ents.find(e => !e.dead && e.k === 'mon' && FOE[e.mon] && !FOE[e.mon].beast && !WD_HUMAN(e) && mdist(e, P) <= PW_N.LING_R && !s.seen.k.includes('l' + e.id));
+    const t = S.ents.find(e => !e.dead && e.k === 'mon' && FOE[e.mon] && !FOE[e.mon].beast && !WD_HUMAN(e) && mdist(e, P) <= pwAmt('ling', PW_N.LING_R) && !s.seen.k.includes('l' + e.id));
     if (t) { s.seen.k.push('l' + t.id); if (s.seen.k.length > 40) s.seen.k.shift(); say(f, '（毛全豎了起來）'); log(`${f.n}弓起背，朝${eName(t)}那邊低吼：有邪物靠近。`, 'bad'); }
   }
 }
@@ -300,12 +316,12 @@ function pwPose(e, now) {
   if (a && a.type === 'move') return [e.dir || 'side', ((now - a.t0) / a.dur < 0.5 ? 0 : 1)];
   const night = isNight() && outdoors();
   if (e._slT || ((e.ps === 'home' || e.ps === 'stray') && night && idle > 1200) || (e.ps === 'follow' && idle > (night ? 6000 : 25000))) return ['sleep', ((now / 900) | 0) % 2];
-  if (idle > 1200) return ['sit', ((now / (e.kind === 'cat' ? 700 : 260)) | 0) % 2 && !pwSulky(e) ? 1 : 0];
+  if (idle > 1200) return ['sit', ((now / (e.kind === 'cat' || /^xm/.test(e.kind) ? 700 : 260)) | 0) % 2 && !pwSulky(e) ? 1 : 0];
   return [e.dir || 'side', 0];
 }
 function pwDraw(e, p, now) {
   const sx = Math.round(p[0] * 16 - camx), sy = Math.round(p[1] * 16 - camy) - Math.round(p[2] || 0), [pose, fr] = pwPose(e, now);
-  const spr = pwSpr(e.kind, e.c, e.ps !== 'stray'), im = spr[pose][fr];
+  const spr = pwSpr(e.kind, e.c, pwCol(e)), im = spr[pose][fr];
   if (pose === 'side' && (e.fx || -1) > 0) { vg.save(); vg.translate(sx + 16, sy); vg.scale(-1, 1); vg.drawImage(im, 0, 0); vg.restore(); } else vg.drawImage(im, sx, sy);
   if (pose === 'sleep' && ((now / 1200) | 0) % 3 === 0) { vg.fillStyle = '#e8eef4'; vg.font = '6px monospace'; vg.fillText('z', sx + 12, sy + 6 - ((now / 200) % 6)); }
   if (pwSulky(e)) pwCloudPx(vg, sx + 3, sy - 8 + (pose === 'sleep' ? 6 : pose === 'sit' ? 0 : 2), ((now / 300) | 0) % 2);
@@ -314,11 +330,11 @@ function pwDraw(e, p, now) {
 }
 // 頭像：bustURL 遇到 pw_ 開頭的 spr 改用寵物的臉
 { const B0 = bustURL; bustURL = function (look) {
-  if (look && typeof look.spr === 'string' && look.spr.startsWith('pw_')) { const m = /^pw_([a-z]+)(\d)(s?)$/.exec(look.spr); if (m) return pwFaceURL(m[1], +m[2], !m[3]); }
+  if (look && typeof look.spr === 'string' && look.spr.startsWith('pw_')) { const m = /^pw_([a-z]+)(\d)([sq]?)$/.exec(look.spr); if (m) return pwFaceURL(m[1], +m[2], pwColOf(m[3])); }
   return B0.apply(this, arguments);
 }; }
 const PW_LOOK0 = charSprite;
-charSprite = function (look) { if (look && typeof look.spr === 'string' && look.spr.startsWith('pw_')) { const m = /^pw_([a-z]+)(\d)(s?)$/.exec(look.spr); if (m) return pwSpr(m[1], +m[2], !m[3]).down[0]; } return PW_LOOK0.apply(this, arguments); };
+charSprite = function (look) { if (look && typeof look.spr === 'string' && look.spr.startsWith('pw_')) { const m = /^pw_([a-z]+)(\d)([sq]?)$/.exec(look.spr); if (m) return pwSpr(m[1], +m[2], pwColOf(m[3])).down[0]; } return PW_LOOK0.apply(this, arguments); };
 
 /* ---------- 碰到牠：走上去、按 F、滑鼠 ---------- */
 const pwAt = (x, y) => (S && S.pw ? S.pw.list.find(e => e.m === mapId() && e.x === x && e.y === y) || null : null);
@@ -367,27 +383,29 @@ Object.assign(HB, { pw_pet: ['pwi_heart', '摸摸'], pw_feed: ['meat', '餵'], p
 function pwLine(e) {
   if (e.ps === 'stray') return e.fd.length ? `（牠認得你，湊過來聞你的背包。）` : `（一隻瘦瘦的${pwKindName(e)}，遠遠盯著你的背包。）`;
   if (pwSulky(e)) return `（${e.n}背對著你，不理人。）`;
-  return e.kind === 'cat' ? `（${e.n}瞇著眼，尾巴繞著你的腳。）` : `（${e.n}搖著尾巴看你。）`;
+  return e.kind === 'cat' ? `（${e.n}瞇著眼，尾巴繞著你的腳。）` : `（${e.n}${(PW_KINDS[e.kind] || {}).line || '搖著尾巴看你'}。）`;
 }
 function pwRing(e) {
   if (typeof childCare === 'function' && !pwRing.cc) { childCare('pw_pet', 'pw_feed'); pwRing.cc = 1; }
   headOpen({ kind: 'ent', e, line: pwLine(e),
     rows() {
-      const food = pwFood(e), feed = { act: 'pw_feed', label: '餵', extra: food ? `餵${ITEMS[food.id].n}` : PW_KINDS[e.kind].eat === 'meat' ? '要肉或魚' : '要吃的', dis: !food };
+      const food = pwFood(e), feed = { act: 'pw_feed', label: '餵', extra: food ? `餵${ITEMS[food.id].n}` : PW_KINDS[e.kind].eat === 'meat' ? '要肉或魚' : PW_KINDS[e.kind].eat === 'veg' ? '要菜或果' : '要吃的', dis: !food };
       if (e.ps === 'stray') return [[feed, { act: 'walk', label: '走開' }]];
-      const r = [{ act: 'pw_pet', label: '摸摸', extra: e.patD === day() ? '今天摸過了' : '親密 +2' }, feed, { act: 'pw_name', label: '取名' }];
+      const r = [{ act: 'pw_pet', label: '摸摸', extra: e.patD === day() ? '今天摸過了' : `親密 +${e.q ? 3 : 2}` }, feed, { act: 'pw_name', label: '取名' }];
+      if (HEAD && HEAD.sub && e.ps === 'follow') return [[], xmCmdRow(e)];
+      r.push(...xmRow(e));
       if (e.ps === 'follow') { const h = homeHere(); if (h) r.push({ act: 'pw_stay', label: '留下', extra: pwHomeList().length >= PW_N.HOME_MAX ? '家裡住滿了' : '留在家裡', dis: pwHomeList().length >= PW_N.HOME_MAX }); }
       else r.push({ act: 'pw_go', label: '跟上', extra: pwCur() ? `${pwCur().n}留在家` : '跟你出門' });
       return [r.concat({ act: 'walk', label: '走開' })];
     },
-    on: {
+    on: Object.assign(xmOn(e), {
       pw_pet() { pwPat(e); this.line = pwLine(e); },
       pw_feed() { pwFeed(e); this.line = pwLine(e); if (e.ps !== 'stray' && !S.pw.list.includes(e)) headClose(); },
       pw_name() { headClose(); pwName(e); },
-      pw_stay() { const h = homeHere(); if (!h) return; e.ps = 'home'; e.hm = h.id; e.m = mapId(); log(`${e.n}留在家裡了。`); headClose(); },
-      pw_go() { const f = pwCur(); if (f) { f.ps = 'home'; f.hm = e.hm; f.m = e.m; } e.ps = 'follow'; e.hm = undefined; log(f ? `${e.n}跟你出門，${f.n}留下看家。` : `${e.n}跟上來了。`); pwHeart(e); headClose(); },
+      pw_stay() { const h = homeHere(); if (!h) return; e.ps = 'home'; e.wait = 0; e.hm = h.id; e.m = mapId(); log(`${e.n}留在家裡了。`); headClose(); },
+      pw_go() { if (e.ps === 'follow') { e.wait = 0; log(`${e.n}站起來，跟上來了。`); pwHeart(e); return headClose(); } const f = pwCur(); if (f) { f.ps = 'home'; f.wait = 0; f.hm = e.hm; f.m = e.m; } e.ps = 'follow'; e.hm = undefined; log(f ? `${e.n}跟你出門，${f.n}留下看家。` : `${e.n}跟上來了。`); pwHeart(e); headClose(); },
       walk() { headClose(); }
-    } });
+    }) });
 }
 function pwName(e) {
   const K = PW_KINDS[e.kind], ns = K.names.filter(n => n !== e.n).sort(() => pwRnd() - 0.5).slice(0, 4);
@@ -458,10 +476,11 @@ function pwShop(m) {
       }).join('') || '<div class="empty">今天的都賣掉了。</div>';
       const p = ps[this.sel], why = p ? pwBuyWhy(p) : '賣完了。';
       return { title: '貓狗攤', cls: 'pwshop', body: `<p class="note">買的時候只看得出第一個本事，其餘要處熟了才知道。</p><div class="pwcards">${cards}</div>`
-        + `<div class="acts">${optHTML({ act: 'buy', label: '帶走', extra: why || (p ? `${pwPrice(p)} 兩` : ''), dis: !!why, cls: 'main' })}</div>` };
+        + `<div class="acts">${optHTML({ act: 'buy', label: '帶走', extra: why || (p ? `${pwPrice(p)} 兩` : ''), dis: !!why, cls: 'main' })}${xmBuyHTML()}</div>` };
     },
     on: {
       pick(i) { this.sel = +i; },
+      xm_buy() { xmBuy(); },
       buy() {
         const ps = pwOffers(this.m), p = ps[this.sel]; if (!p || pwBuyWhy(p)) return;
         const price = pwPrice(p); P.gold -= price; ps.splice(this.sel, 1); p.ps = 'stray'; p.xp = 0; p.full = S.t + PW_N.FULL;
@@ -474,36 +493,36 @@ function pwShop(m) {
 
 /* ---------- 詞綴接到各系統（都是包一層，不改別人的算式） ---------- */
 // 警醒：露宿被偷襲少一半（camp.js campRisk）；安神：露宿睡得更好（sleepInfo().rec）
-{ const C0 = campRisk; campRisk = function () { const v = C0.apply(this, arguments); return pwHas('jing') ? v * PW_N.JING : v; }; }
-{ const SI0 = sleepInfo; sleepInfo = function () { const r = SI0.apply(this, arguments); if (r && pwHas('an')) r.rec *= PW_N.AN; return r; }; }
+{ const C0 = campRisk; campRisk = function () { const v = C0.apply(this, arguments); return pwHas('jing') ? v * pwMul('jing', PW_N.JING) : v; }; }
+{ const SI0 = sleepInfo; sleepInfo = function () { const r = SI0.apply(this, arguments); if (r && pwHas('an')) r.rec *= pwMul('an', PW_N.AN); return r; }; }
 // 趕獸：小獸（等級 20 以下的野獸）貼到身邊才發現你（beast.js notices）
-{ const N0 = notices; notices = function (e) { if (pwHas('gan') && e && e.k === 'mon' && FOE[e.mon] && FOE[e.mon].beast && (FOE[e.mon].lv || 0) <= PW_N.GAN_LV && mdist(e, P) > 1) return false; return N0.apply(this, arguments); }; }
+{ const N0 = notices; notices = function (e) { if (pwHas('gan') && e && e.k === 'mon' && FOE[e.mon] && FOE[e.mon].beast && (FOE[e.mon].lv || 0) <= pwAmt('gan', PW_N.GAN_LV) && mdist(e, P) > 1) return false; return N0.apply(this, arguments); }; }
 // 尋蹤：沒學辨痕也看得到獸跡往哪走；懸賞的線索偏得少一半（bounty.js TRK_LEAD 那一條）
 { const TR0 = trackRead; trackRead = function () { if (!pwHas('zong') || hasSk('zong_trace')) return TR0.apply(this, arguments); const h0 = hasSk; hasSk = (id) => id === 'zong_trace' || h0(id); try { return TR0.apply(this, arguments); } finally { hasSk = h0; } }; }
 if (typeof TRK_LEAD !== 'undefined') for (let i = 0; i < TRK_LEAD.length; i++) if (String(TRK_LEAD[i]).includes("'lbt'")) {
   const L0 = TRK_LEAD[i]; TRK_LEAD[i] = function () {
     const r = L0.apply(this, arguments); if (!pwHas('zong')) return r;
-    for (const l of r) { const b = (S.bt || []).find(x => 'lbt' + x.id === l.k); if (b && l.go) { l.go.x = clamp(b.x + Math.round(b.ox / 2), 2, MW - 3); l.go.y = clamp(b.y + Math.round(b.oy / 2), 2, MH - 3); } }
+    for (const l of r) { const b = (S.bt || []).find(x => 'lbt' + x.id === l.k); if (b && l.go) { const q = pwMul('zong', 0.5); l.go.x = clamp(b.x + Math.round(b.ox * q), 2, MW - 3); l.go.y = clamp(b.y + Math.round(b.oy * q), 2, MH - 3); } }
     return r;
   };
 }
 // 叼箭：射出去的翎羽箭打完架常被叼回來（跟 skx_we.js 的省箭同一條路：P.weArw）
-{ const PS0 = playerShoot; playerShoot = function () { const n0 = countItem('s3_arrow'), r = PS0.apply(this, arguments); if (countItem('s3_arrow') < n0 && pwHas('diao') && pwRnd() < PW_N.DIAO_P) P.weArw = (P.weArw || 0) + 1; return r; }; }
+{ const PS0 = playerShoot; playerShoot = function () { const n0 = countItem('s3_arrow'), r = PS0.apply(this, arguments); if (countItem('s3_arrow') < n0 && pwHas('diao') && pwRnd() < pwAmt('diao', PW_N.DIAO_P)) P.weArw = (P.weArw || 0) + 1; return r; }; }
 // 獵伴：剝獸多一塊肉（beast.js beastLoot 的 o.mt）
-{ const BL0 = beastLoot; beastLoot = function (E, add, o) { if (!pwHas('lie')) return BL0.apply(this, arguments); o = Object.assign({}, o); const mt0 = o.mt; o.mt = (mt) => { mt = mt0 ? mt0(mt) : mt; return mt > 0 ? mt + 1 : mt; }; return BL0.call(this, E, add, o); }; }
+{ const BL0 = beastLoot; beastLoot = function (E, add, o) { if (!pwHas('lie')) return BL0.apply(this, arguments); o = Object.assign({}, o); const mt0 = o.mt; o.mt = (mt) => { mt = mt0 ? mt0(mt) : mt; return mt > 0 ? mt + 1 + (pwRnd() < PW_LV * pwLv('lie') ? 1 : 0) : mt; }; return BL0.call(this, E, add, o); }; }
 // 看家：在家的那隻有這個，在家睡的「睡得好」多 4 小時（home.js homeSleep）
-{ const HS0 = homeSleep; homeSleep = function () { const r = HS0.apply(this, arguments); const R = S.home && S.home.rest; if (R && R.until > S.t && pwHas('kan') && !R.pw) { R.until += PW_N.KAN_H * 60; R.pw = 1; log('家裡有貓狗守著，睡得更沉。', 'good'); } return r; }; }
+{ const HS0 = homeSleep; homeSleep = function () { const r = HS0.apply(this, arguments); const R = S.home && S.home.rest; if (R && R.until > S.t && pwHas('kan') && !R.pw) { R.until += Math.round(pwAmt('kan', PW_N.KAN_H) * 60); R.pw = 1; log('家裡有貓狗守著，睡得更沉。', 'good'); } return r; }; }
 // 捕鼠：曬架上的不發霉、不生蛆（dry.js dryDawn；跟抹了鹽一樣跳過）
 { const DD0 = dryDawn; dryDawn = function (r) { if (!pwHas('shu') || !r || !r.slots) return DD0.apply(this, arguments); const tmp = r.slots.filter(s => !s.salt); tmp.forEach(s => { s.salt = 1; }); try { return DD0.apply(this, arguments); } finally { tmp.forEach(s => { delete s.salt; }); } }; }
 // 夜眼：夜裡、地城裡多看 2 格（dun.js lightVal）
-{ const LV0 = lightVal; lightVal = function () { const v = LV0.apply(this, arguments); return pwHas('ye') && (!outdoors() || isNight()) ? Math.min(DLT.max, v + PW_N.YE) : v; }; }
+{ const LV0 = lightVal; lightVal = function () { const v = LV0.apply(this, arguments); return pwHas('ye') && (!outdoors() || isNight()) ? Math.min(DLT.max, v + Math.round(pwAmt('ye', PW_N.YE))) : v; }; }
 // 招財：買便宜、賣貴一點（trade.js 的倍率表）
-PRICE_MULTS.push(() => (pwHas('cai') ? PW_N.CAI[0] : 1));
-SELL_MULTS.push(() => (pwHas('cai') ? PW_N.CAI[1] : 1));
+PRICE_MULTS.push(() => (pwHas('cai') ? pwMul('cai', PW_N.CAI[0]) : 1));
+SELL_MULTS.push(() => (pwHas('cai') ? pwMul('cai', PW_N.CAI[1]) : 1));
 // 躡足／愛叫：被察覺的距離（SHL_TIME.stealthMult，野獸、敵人的視野都吃這個）
-{ const SM0 = SHL_TIME.stealthMult; SHL_TIME.stealthMult = function () { const v = SM0.apply(this, arguments); if (!S || !S.pw) return v; return v * (pwHas('nie') ? PW_N.NIE : 1) * (pwHas('jiao') ? PW_N.JIAO : 1); }; }
+{ const SM0 = SHL_TIME.stealthMult; SHL_TIME.stealthMult = function () { const v = SM0.apply(this, arguments); if (!S || !S.pw) return v; return v * (pwHas('nie') ? pwMul('nie', PW_N.NIE) : 1) * (pwHas('jiao') ? PW_N.JIAO : 1); }; }
 // 暖懷：寒意長得慢（clime.js coldRate，只縮正的）
-{ const CR0 = coldRate; coldRate = function () { const v = CR0.apply(this, arguments); return v > 0 && pwHas('nuan') ? v * PW_N.NUAN : v; }; }
+{ const CR0 = coldRate; coldRate = function () { const v = CR0.apply(this, arguments); return v > 0 && pwHas('nuan') ? v * pwMul('nuan', PW_N.NUAN) : v; }; }
 
 /* ---------- 人物面板「夥伴」頁 ---------- */
 const PW_TABS = [];   // 別的系統往這一頁加一段：pwTabAdd(() => html 或 '')
@@ -511,12 +530,12 @@ const pwTabAdd = (fn) => { PW_TABS.push(fn); };
 NPC_TABS.push({ id: 'pw', name: '夥伴' });
 function pwCardHTML(e) {
   const h = pwHearts(e), act = pwActive(e), sul = pwSulky(e);
-  const afs = e.af.map((c, i) => { const open = i < (h >= 3 ? e.af.length : h); return open ? `<img class="pwaf${act.includes(c) ? '' : ' off'}" src="${icoURL(pwIc(c))}" alt="${PW_AF[c].n}" data-g="${GTIP.push([null, `<b>${PW_AF[c].n}</b>\n${PW_AF[c].d}${act.includes(c) ? '' : '\n（現在不管用）'}`]) - 1}">` : `<i class="pwq" data-g="${GTIP.push([null, `<b>還不知道</b>\n${i + 1 >= 3 ? 3 : i + 1} 顆心就知道了`]) - 1}">？</i>`; }).join('')
+  const afs = e.af.map((c, i) => { const open = i < (h >= 3 ? e.af.length : h); return open ? `<img class="pwaf${act.includes(c) ? '' : ' off'}" src="${icoURL(pwIc(c))}" alt="${PW_AF[c].n}" data-g="${GTIP.push([null, `<b>${PW_AF[c].n}</b>\n${PW_AF[c].d}${xmLvTip(e, c)}${act.includes(c) ? '' : '\n（現在不管用）'}`]) - 1}">` : `<i class="pwq" data-g="${GTIP.push([null, `<b>還不知道</b>\n${i + 1 >= 3 ? 3 : i + 1} 顆心就知道了`]) - 1}">？</i>`; }).join('')
     + (e.bad ? `<img class="pwaf bad" src="${icoURL(pwIc(e.bad))}" alt="${PW_AF[e.bad].n}" data-g="${GTIP.push([null, `<b>${PW_AF[e.bad].n}</b>（小毛病）\n${PW_AF[e.bad].d}`]) - 1}">` : '');
   const mood = `<img class="pwmood" src="${icoURL(sul ? 'pwi_cloud' : 'pwi_heart')}" alt="" data-g="${GTIP.push([null, sul ? `<b>悶悶不樂</b>\n${e.bad === 'nian' && e.ps === 'home' ? '留在家裡不高興' : '兩天沒吃東西'}，本事都不管用` : '<b>開心</b>'])- 1}">`;
-  const where = e.ps === 'follow' ? '跟著你' : `在家・${HOME_BY[e.hm] ? HOME_BY[e.hm].place : ''}`;
-  return `<div class="pwc"><img class="pwface" src="${pwFaceURL(e.kind, e.c, 1)}" alt=""><div class="pwci"><div class="pwch"><b>${esc(e.n)}</b><small>${esc(pwKindName(e))}・${esc(where)}</small>${mood}</div>`
-    + `<div class="pwch"><span class="hearts" aria-label="親密 ${h}">${'♥'.repeat(h)}<i>${'♥'.repeat(3 - h)}</i></span><button class="pwnm" type="button" data-act="pwName" data-arg="${e.id}">取名</button></div><div class="pwafs">${afs}</div></div></div>`;
+  const where = e.ps === 'follow' ? (e.wait ? '在原地守著' : '跟著你') : `在家・${HOME_BY[e.hm] ? HOME_BY[e.hm].place : ''}`;
+  return `<div class="pwc"><img class="pwface" src="${pwFaceURL(e.kind, e.c, pwCol(e))}" alt=""><div class="pwci"><div class="pwch"><b>${esc(e.n)}</b><small>${esc(pwKindName(e))}・${esc(where)}</small>${mood}</div>`
+    + `<div class="pwch"><span class="hearts" aria-label="親密 ${h}">${'♥'.repeat(h)}<i>${'♥'.repeat(3 - h)}</i></span><button class="pwnm" type="button" data-act="pwName" data-arg="${e.id}">取名</button></div><div class="pwafs">${afs}</div>${xmYearHTML(e)}</div></div>`;
 }
 function pwTabHTML() {
   const ps = pwAll(), extra = PW_TABS.map(f => { try { return f() || ''; } catch (er) { console.error(er); return ''; } }).join('');

@@ -29,9 +29,10 @@ function syPetWhy() {
   if (mine.length >= PW_N.ALL_MAX || (pwCur() && (!pwHomeSite() || pwHomeList().length >= PW_N.HOME_MAX))) return '家裡住滿了';
   return '';
 }
-for (const id in SY_KIND) {
+// 登記一種野外的寵物（第 48 批 8M 的本地四種也走這裡）
+function syKindAdd(id) {
   const K = SY_KIND[id];
-  pwKindAdd(id, { n: K.n, eat: K.eat, pool: K.pool, names: K.names, fur: SY_FUR[id], draw: SY_DRAW[id] });
+  pwKindAdd(id, { n: K.n, eat: K.eat, pool: K.pool, names: K.names, fur: SY_FUR[id] || PW_FUR[id], draw: SY_DRAW[id] || PW_DRAW[id], pat: K.pat, line: K.line });
   ZQ_NAMES[id] = K.names;
   zqCatchAdd(Object.assign({ id, n: K.n, card: 0, foe: { hp: 10, lv: 3 },
     done(k, e, name) {
@@ -41,6 +42,7 @@ for (const id in SY_KIND) {
     } }, K.c));
   syWildSpr(id);
 }
+for (const id in SY_KIND) syKindAdd(id);
 // 到了那張圖說一句往哪：寵物不是蹄印（tame.js 那一句寫的是蹄印）
 { const T0 = zqTurn; zqTurn = function (e) {
   if (SY_KIND[e.zq] && !e.told && !e.fl && playerOut()) { e.told = 1; log(`地上有${e.zq === 'ying' ? '幾根鷹的羽毛' : `${ZQ_CATCH[e.zq].n}的爪印`}，往${zqDirTo(e)}邊去了（約 ${mdist(e, P)} 步）。`, 'good'); }
@@ -66,31 +68,31 @@ function syWildRow() {
 }; }
 
 /* ---------- 詞綴接上去（都是包一層） ---------- */
-{ const C0 = coldRate; coldRate = function () { const v = C0.apply(this, arguments); return v > 0 && pwHas('sy_nj') ? v * SY_N.NJ : v; }; }
-{ const W0 = wxPace; wxPace = function () { const v = W0.apply(this, arguments); return v < SY_N.XX && pwHas('sy_xx') && /snow|blizzard/.test(SHL_TIME.weatherHere(S.t)) ? SY_N.XX : v; }; }
+{ const C0 = coldRate; coldRate = function () { const v = C0.apply(this, arguments); return v > 0 && pwHas('sy_nj') ? v * pwMul('sy_nj', SY_N.NJ) : v; }; }
+{ const W0 = wxPace; wxPace = function () { const v = W0.apply(this, arguments); return v < SY_N.XX && pwHas('sy_xx') && /snow|blizzard/.test(SHL_TIME.weatherHere(S.t)) ? SY_N.XX + 0.04 * pwLv('sy_xx') : v; }; }
 { const D0 = dryNight; dryNight = function () { if (!pwHas('sy_tun')) return D0.apply(this, arguments); const s0 = DRYC.steal; DRYC.steal = { wild: 0, farm: 0 }; try { return D0.apply(this, arguments); } finally { DRYC.steal = s0; } }; }
 { const G0 = gatherYield; gatherYield = function (d) {
   const n = G0.apply(this, arguments), herb = d.kind === 'herb', code = herb ? 'sy_zg' : 'sy_zd', f = pwCur();
-  if (pwHas(code) && rnd() < (herb ? SY_N.ZG : SY_N.ZD)) { addItem(d.item, 1); log(`${f ? f.n : '牠'}${herb ? '又摘來一份' : '從石縫裡扒出一塊'}${ITEMS[d.item].n}。`, 'good'); return n + 1; }
+  if (pwHas(code) && rnd() < pwAmt(code, herb ? SY_N.ZG : SY_N.ZD)) { addItem(d.item, 1); log(`${f ? f.n : '牠'}${herb ? '又摘來一份' : '從石縫裡扒出一塊'}${ITEMS[d.item].n}。`, 'good'); return n + 1; }
   return n;
 }; }
-{ const P0 = gainProf; gainProf = function (id, base, dl) { return P0.call(this, id, pwHas('sy_xy') ? base * SY_N.XY : base, dl); }; }
-{ const C0 = campRisk; campRisk = function () { const v = C0.apply(this, arguments); return pwHas('sy_wf') ? v * SY_N.WF : v; }; }
+{ const P0 = gainProf; gainProf = function (id, base, dl) { return P0.call(this, id, pwHas('sy_xy') ? base * pwMul('sy_xy', SY_N.XY) : base, dl); }; }
+{ const C0 = campRisk; campRisk = function () { const v = C0.apply(this, arguments); return pwHas('sy_wf') ? v * pwMul('sy_wf', SY_N.WF) : v; }; }
 { const K0 = killEnt; killEnt = function (e, by) {
   const f = by === P && e && e.k === 'mon' && WD_HUMAN(e) && pwHas('sy_fb') && pwCur(), x = e && e.x, y = e && e.y, r = K0.apply(this, arguments);
-  if (f) { const n = ri(SY_N.FB[0], SY_N.FB[1]); S.gitems.push({ x, y, id: 'gold', n, z: -1 }); log(`${f.n}在倒下的人身上翻出 ${n} 兩。`, 'good'); }
+  if (f) { const n = Math.round(pwAmt('sy_fb', ri(SY_N.FB[0], SY_N.FB[1]))); S.gitems.push({ x, y, id: 'gold', n, z: -1 }); log(`${f.n}在倒下的人身上翻出 ${n} 兩。`, 'good'); }
   return r;
 }; }
-{ const M0 = miniMon; miniMon = function (e) { const r = M0.apply(this, arguments); return !r && pwHas('sy_yy') && mdist(e, P) <= SY_N.YY ? ['#ff5a4a', 1] : r; }; }
+{ const M0 = miniMon; miniMon = function (e) { const r = M0.apply(this, arguments); return !r && pwHas('sy_yy') && mdist(e, P) <= pwAmt('sy_yy', SY_N.YY) ? ['#ff5a4a', 1] : r; }; }
 { const S0 = playerShoot; playerShoot = function (e) {
   if (!pwHas('sy_fc') || !e || e.hp < e.mhp) return S0.apply(this, arguments);
-  const H0 = hitOn; hitOn = function (t, o) { return H0.call(this, t, Object.assign({}, o, { mult: ((o && o.mult) || 1) * SY_N.FC })); };
+  const H0 = hitOn; hitOn = function (t, o) { return H0.call(this, t, Object.assign({}, o, { mult: ((o && o.mult) || 1) * pwMul('sy_fc', SY_N.FC) })); };
   try { return S0.apply(this, arguments); } finally { hitOn = H0; }
 }; }
 if (typeof TRK_LEAD !== 'undefined') for (let i = 0; i < TRK_LEAD.length; i++) if (String(TRK_LEAD[i]).includes("'lbt'")) {   // 報信：跟狗的「尋蹤」同一條（pet.js），懸賞的線索偏得少一半
   const L0 = TRK_LEAD[i]; TRK_LEAD[i] = function () {
     const r = L0.apply(this, arguments); if (!pwHas('sy_bx') || pwHas('zong')) return r;
-    for (const l of r) { const b = (S.bt || []).find(x => 'lbt' + x.id === l.k); if (b && l.go) { l.go.x = clamp(b.x + Math.round(b.ox / 2), 2, MW - 3); l.go.y = clamp(b.y + Math.round(b.oy / 2), 2, MH - 3); } }
+    for (const l of r) { const b = (S.bt || []).find(x => 'lbt' + x.id === l.k); if (b && l.go) { const q = pwMul('sy_bx', 0.5); l.go.x = clamp(b.x + Math.round(b.ox * q), 2, MW - 3); l.go.y = clamp(b.y + Math.round(b.oy * q), 2, MH - 3); } }
     return r;
   };
 }
@@ -121,7 +123,7 @@ PW_AVOID.push((x, y) => syFire(x, y));
 PW_AVOID.push((x, y, e) => !!e && e.kind === 'cat' && syWater(x, y));
 // 貓：你涉水時牠在岸上等（找不到岸邊的空格就留在原地），你上岸了再跟上；狗：你身上著火時叫一聲（一天一次）；膽小的雷雨天貼在腳邊
 { const S0 = pwStep; pwStep = function () {
-  const f = S && S.pw && pwCur(), o = f && [f.m, f.x, f.y]; S0.apply(this, arguments); if (!f || S.over || f.ps !== 'follow') return;
+  const f = S && S.pw && pwCur(), o = f && [f.m, f.x, f.y]; S0.apply(this, arguments); if (!f || S.over || f.ps !== 'follow' || f.wait) return;
   if (f.m === mapId() && pwAvoid(f.x, f.y, f)) { const q = pwNear(P.x, P.y, f); pwMove(f, q[0], q[1]); }   // 你走了一步、牠就在一格內不動的時候（pet.js 不讓開）：腳下著火也讓開
   if (f.kind === 'cat' && f.m === mapId() && (syWater(f.x, f.y) || (f.x === P.x && f.y === P.y)) && o[0] === mapId() && !syWater(o[1], o[2])) { f.x = o[1]; f.y = o[2]; ANIM.delete(f.id); }
   if (f.kind === 'dog' && elHas(P, 'fire') && S.pw.syBark !== day()) { S.pw.syBark = day(); say(f, '汪汪汪！'); log(`${f.n}衝著你身上的火汪汪直叫。`, 'bad'); }
@@ -189,10 +191,10 @@ const syRow = (ics, t) => `<div class="syhr"><span class="syhi">${ics.map(u => u
 function syHelpPet() {
   return `<div class="syhp">${[
     [[pwFaceURL('dog', 0, 1), pwFaceURL('cat', 0, 1)], '五座鎮的貓狗攤買，或餵街上流浪的三天。'],
-    [[icoURL('pwa_xiu'), icoURL('pwa_cai')], '每隻 1–3 個本事；一顆心開一個。'],
-    [[icoURL('pwi_heart')], '帶著走、每天摸、每天餵，心就會長。'],
+    [[icoURL('pwa_xiu'), icoURL('pwa_cai')], '每隻 1–3 個本事；一顆心開一個，處久了能升級。'],
+    [[icoURL('pwi_heart')], '帶著走、每天摸、每天餵，心就會長；也能吩咐牠做事。'],
     [[icoURL('pwi_cloud')], '兩天沒餵就悶悶不樂，本事都不管用。'],
-    [[syFaceURL('diao'), syFaceURL('hou'), syFaceURL('ying')], '貂、猴、鷹在荒地：用餌引來、套索套住。'],
+    [[syFaceURL('diao'), syFaceURL('xmtu'), syFaceURL('xmli')], '野外的在荒地：用餌引來、套索套住。攤子上寫著去處。'],
     [[zqHeadURL('horse'), zqHeadURL('maoniu')], '馬驢騾在驛站買；稀有的坐騎要進荒地抓。'],
     [[zqIcoURL('shake'), zqIcoURL('grip')], '馴服：甩→抓緊、衝→順著、停→安撫。'],
     [[elIcoURL('fire'), elIcoURL('wet')], '牠們都怕火；貓不下水；冰面騎上去會滑。']].map(([a, t]) => syRow(a, t)).join('')}</div>`;

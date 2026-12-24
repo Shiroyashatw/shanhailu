@@ -106,7 +106,7 @@ const url = 'file://' + path.resolve(__dirname, '../index.html');
     { const e = mk('dan'); sulk(e, 0); const a0 = pwActive(e).length; const w = mkMon('wolf', P.x + 2, P.y, 'pwT' + S.uid++); S.ents.push(w); const a1 = pwActive(e).length; w.dead = 1; ok(a0 === 2 && a1 === 1, '膽小不對 ' + [a0, a1]); }
     { const e = mk('nian'); sulk(e, 0); const s0 = pwSulky(e); e.ps = 'home'; e.hm = 'hy'; ok(!s0 && pwSulky(e) && !pwActive(e).includes(e.af[0]), '黏人不對'); }
     { const e = mk('jiao'); const a = SHL_TIME.stealthMult(S.t); clear(); const c = SHL_TIME.stealthMult(S.t); ok(Math.abs(a / c - PW_N.JIAO) < 0.01, '愛叫不對 ' + [a, c]); void e; }
-    ok(Object.keys(PW_AF).filter(k => !/^sy_/.test(k)).length === 20 && Object.values(PW_AF).every(a => a.n.length <= 4 && a.d.length <= 14 && SHL_ICONS.has('pwa_' + Object.keys(PW_AF).find(k => PW_AF[k] === a))), '詞綴名、說明長度或圖示不對');
+    ok(Object.keys(PW_AF).filter(k => !/^(sy|xm)_/.test(k)).length === 20 && Object.values(PW_AF).every(a => a.n.length <= 4 && a.d.length <= 14 && SHL_ICONS.has('pwa_' + Object.keys(PW_AF).find(k => PW_AF[k] === a))), '詞綴名、說明長度或圖示不對');
 
     // 6. 三顆心：一起走、摸、餵；約一週；開新詞綴有一行字、頭上跳心
     clear(); field(); at(8);

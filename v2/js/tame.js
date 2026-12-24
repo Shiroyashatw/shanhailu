@@ -101,7 +101,8 @@ function zqHour() {
   const m = mapId(), z = zqS(), cur = zqHere();
   if (cur && !cur.fl && !cur.held && !zqWhen(ZQ_CATCH[cur.zq]) && !zqSees(cur)) { cur.dead = cur.hid = 1; return; }
   if (cur) return;
-  const c = Object.values(ZQ_CATCH).find(c => c.maps.includes(m) && (z.cd[c.id] || 0) <= S.t && zqWhen(c));
+  // 同一時段有幾種：一天輪一種（8M；原本永遠是先登記的那種）
+  const cs = Object.values(ZQ_CATCH).filter(c => c.maps.includes(m) && (z.cd[c.id] || 0) <= S.t && zqWhen(c)), c = cs[day() % cs.length];
   if (c) zqSpawn(c);
 }
 { const BH0 = beastHour; beastHour = function () { BH0(); zqHour(); }; }
