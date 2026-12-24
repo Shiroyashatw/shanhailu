@@ -65,6 +65,8 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     go('wild', 86, 46); coachSync(); at(9);
     let g0 = P.gold; ok(mountBuy('hy') && M().own && g0 - P.gold === MOUNT.price && M().map === 'wild' && M().tie && OB[K(M().x, M().y)] === O.MT_HORSE, '買馬不對');
     mountBuy('hy'); ok(g0 - P.gold === MOUNT.price, '買了第二匹');
+    // 8R：每匹能力、脾氣不一樣，這支量的是底，擺成平常的一匹（個體的數字在 mount2.js 量）
+    M().xr = { a: [3, 3, 3], t: '', q: 0, g: {} };
     ok(ODEF[O.MT_HORSE].hint().act === '上馬', '馬的提示不對');
 
     // 4. 上馬：走到旁邊、跑條、花時間，人站到馬的格子上

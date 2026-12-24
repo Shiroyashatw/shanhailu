@@ -24,6 +24,7 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     // 0. 舊存檔：S.mount 沒有 k＝馬；沒有 S.zq 補上；馬的數字一個都沒變
     const o0 = JSON.parse(serialize()); o0.mount = { own: 1, n: '棗兒', map: 'wild', x: P.x + 1, y: P.y, d: 3, ride: 0, tie: 0, since: S.t, lost: null, acc: 0 }; delete o0.zq;
     ok(loadState(JSON.stringify(o0)) && zqCur() === 'horse' && zqKi(S.mount.k) === 0 && zqAll().length === 1 && zqS().herd.length === 0, '舊存檔沒當成馬');
+    S.mount.xr = { a: [3, 3, 3], t: '', q: 0, g: {} };   // 8R：讀檔會補擲能力與脾氣，這裡量種類的底，擺成平常的一匹
     for (const n of ['time', 'spd', 'cap', 'fall', 'whistle', 'anim', 'gap', 'haul', 'feed']) ok(zqStat(n) === MOUNT[n], '馬的數字變了：' + n);
     ok(mtFall() === rideFx().fall && mtWhistle() === rideFx().whistle, '馬的摔馬、口哨跟騎術對不上');
     ok(!zqStat('wm') && !zqStat('wade') && !zqStat('cold') && !zqStat('scare'), '馬多了特性');

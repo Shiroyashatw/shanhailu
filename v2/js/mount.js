@@ -32,7 +32,7 @@ const STN = {
 // 這座驛站佔的格子（測試與走得通檢查用）
 const stnCells = (s) => { const L = STN[s], a = [L.stable, [L.stable[0] + 1, L.stable[1]], [L.stable[0] + 2, L.stable[1]], L.flag].concat(L.hay || [], L.trough || [], L.hitch, L.fence || []); if (L.lamp) a.push(L.lamp); return a; };
 function stationPlace(id) {
-  for (const s of COACH_ORDER) {
+  for (const s in STN) {
     const c = COACH_STOPS[s], L = STN[s]; if (c.map !== id || !L) continue;
     const keep = new Set([O.SIGN, O.EXIT, O.COACH, O.WIDE, O.CSIGN, O.FENCE, O.HITCH, O.TROUGH, O.HAY]);
     if (L.rect) for (let y = L.rect[1]; y <= L.rect[3]; y++) for (let x = L.rect[0]; x <= L.rect[2]; x++) {
@@ -42,8 +42,8 @@ function stationPlace(id) {
     }
     for (const [x, y] of L.clear || []) { OB[K(x, y)] = 0; delete OVAR[K(x, y)]; }
     const put = (p, o, v) => { const k = K(p[0], p[1]); OB[k] = o; if (v !== undefined) OVAR[k] = v; else delete OVAR[k]; };
-    for (const p of L.fence || []) put(p, O.FENCE);
-    put(L.stable, O.MT_STABLE); put([L.stable[0] + 1, L.stable[1]], O.WIDE); put([L.stable[0] + 2, L.stable[1]], O.WIDE);
+    for (const p of L.fence || []) put(p, L.fo || O.FENCE);
+    put(L.stable, L.so || O.MT_STABLE); put([L.stable[0] + 1, L.stable[1]], O.WIDE); put([L.stable[0] + 2, L.stable[1]], O.WIDE);
     for (const p of L.hay || []) put(p, O.HAY, 0); for (const p of L.trough || []) put(p, O.TROUGH);
     for (const p of L.hitch) put(p, O.HITCH, 0); for (const p of L.park) put(p, 0);
     put(L.flag, O.MT_FLAG); if (L.lamp) put(L.lamp, O.LAMP);
@@ -61,8 +61,8 @@ const mountRiding = () => !!(S && S.mount && S.mount.own && S.mount.ride);
 const mountHere = () => { const M = S && S.mount; return M && M.own && !M.ride && M.map === mapId() ? M : null; };
 const mountSack = () => !!(S && S.sack && S.sack.on && S.sack.on.horse);
 const mtDist = (M) => Math.abs(M.x - P.x) + Math.abs(M.y - P.y);
-const stnNear = (r) => COACH_ORDER.find(s => COACH_STOPS[s].map === mapId() && Math.abs(COACH_STOPS[s].cart[0] - P.x) + Math.abs(COACH_STOPS[s].cart[1] - P.y) <= (r || MOUNT.near));
-const mtHome = (map, x) => ({ wild: 'hy', fuzhao: 'hy', nanhuang: 'hy', zhenxi: 'zx', xibei: 'zx', zhangze: 'zx', guandao: x < 60 ? 'dy' : 'yz' })[map] || 'hy';
+const stnNear = (r) => Object.keys(STN).find(s => COACH_STOPS[s].map === mapId() && Math.abs(COACH_STOPS[s].cart[0] - P.x) + Math.abs(COACH_STOPS[s].cart[1] - P.y) <= (r || MOUNT.near));
+let mtHome = (map, x) => ({ wild: 'hy', fuzhao: 'hy', nanhuang: 'hy', zhenxi: 'zx', xibei: 'zx', zhangze: 'zx', guandao: x < 60 ? 'dy' : 'yz' })[map] || 'hy';
 const mtWhere = (M) => M.lost ? COACH_STOPS[M.lost].n + '的馬廄' : (MAPS[M.map] ? MAPS[M.map].name : '') + (M.map === mapId() ? `（${regionName(M.x, M.y)}）` : '');
 // 騎不進去的格子：回原因，騎得進去回 ''
 function rideBlock(x, y) {
@@ -182,7 +182,7 @@ const stepGap = () => (mountRiding() ? mtStat('gap') : 118);   // input.js 按�
   return TM0(dx, dy, atk);
 }; }
 // 騎著不能做的：跑條的事（採集、撿柴、撬鎖、偷…）、出手、射箭、技能、休息露宿 → 先下馬
-{ const AR0 = actRing; actRing = function (mins, label, done, o) { if (mountRiding() && label !== '上馬' && !mountOff(1)) { log('馬上做不了這件事，先找個地方下馬。'); return false; } return AR0(mins, label, done, o); }; }
+{ const AR0 = actRing; actRing = function (mins, label, done, o) { if (mountRiding() && label !== '上馬' && !xrStay(label) && !mountOff(1)) { log('馬上做不了這件事，先找個地方下馬。'); return false; } return AR0(mins, label, done, o); }; }
 for (const n of ['playerAttack', 'playerShoot', 'rest']) { const f0 = window[n]; window[n] = function () { if (mountRiding()) mountOff(1); return f0.apply(this, arguments); }; }
 { const SP0 = skillPress; skillPress = function (i) { const s = typeof i === 'number' && barSlots()[i]; if (mountRiding() && canAct() && (i === 'z' || (s && s.k !== 'item'))) mountOff(1); return SP0(i); }; }
 addEventListener('load', () => { const T0 = toggleStance; toggleStance = function () { if (!P.stance && mountRiding()) mountOff(1); return T0(); }; });   // input.js 最後才載入
@@ -236,7 +236,7 @@ function mountBuy(s) {
   const M = mountS(); if (M.own) return log(`你已經有${M.n}了，驛站一人只賣一匹。`);
   if (P.gold < MOUNT.price) return log('銀兩不夠。', 'bad');
   P.gold -= MOUNT.price; const p = stnPark(s);
-  S.mount = { own: 1, n: pick(MT_NAMES), map: COACH_STOPS[s].map, x: p[0], y: p[1], d: 3, ride: 0, tie: 1, since: S.t, lost: null, acc: 0 };
+  S.mount = { own: 1, n: pick(MT_NAMES), map: COACH_STOPS[s].map, x: p[0], y: p[1], d: 3, ride: 0, tie: 1, since: S.t, lost: null, acc: 0 }; S.mount.xr = xrNew('horse', S.mount.n);
   mountSync(); log(`你買下一匹棗紅馬，取名「${S.mount.n}」。牠拴在${COACH_STOPS[s].n}的拴馬樁上。走到牠旁邊按 F 或 V 上馬。`, 'good');
   UI.refresh(); return true;
 }
@@ -280,7 +280,7 @@ TIPS.mount = () => mountRiding() ? { t: `騎馬・${S.mount.n}`, what: '騎在�
 const mtBtn = (() => { const b = document.createElement('button'); b.type = 'button'; b.dataset.a = 'mount'; b.id = 'a-mount'; b.hidden = true;
   $('bar').insertBefore(b, $('bar').querySelector('[data-a="stance"]')); b.addEventListener('click', () => { mountKey(); b.blur(); }); return b; })();
 function mtBtnSync() {
-  const M = S && S.mount, here = M && mountHere(), t = !M || !M.own ? '' : M.ride ? '下馬' : here && !M.lost ? (mtDist(here) === 1 ? '上馬' : '口哨') : '';
+  const M = S && S.mount, here = M && mountHere(), t = !M || !M.own ? '' : M.ride ? '下馬' : here && !M.lost ? (mtDist(here) === 1 ? '上馬' : '口哨') : xrFar() ? '口哨' : '';
   mtBtn.hidden = !t; const h = `${t}<small>V</small>`; if (t && mtBtn.innerHTML !== h) mtBtn.innerHTML = h;
 }
 { const r0 = UI.refresh; UI.refresh = function () { mountSync(); r0.apply(this, arguments); mtBtnSync(); }; }

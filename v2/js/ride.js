@@ -19,8 +19,8 @@ function rideFx(lv) {
   return { t, fall: Math.round((MOUNT.fall - 0.02 * t) * 100) / 100, on: t >= 2 ? MOUNT.onMins / 2 : MOUNT.onMins, off: t >= 5 ? 0 : MOUNT.offMins, whistle: MOUNT.whistle + 3 * t, spd: Math.floor(t / 2), tmp: Math.max(0, 2 - Math.floor(t / 4)) };
 }
 const rdNow = (f) => `被打到摔馬 ${Math.round(f.fall * 100)}%・上馬 ${f.on} 分、下馬${f.off ? ` ${f.off} 分` : '不花時間'}・口哨 ${f.whistle} 格・自己下場馬快 +${f.spd}${f.tmp < 2 ? `、起伏 −${2 - f.tmp}` : ''}`;
-// 自己下場的那一匹：底跟原本的 RC_ME 一樣，騎術加快、減性子
-const rdHorse = (n) => { const f = rideFx(); return Object.assign({}, RC_ME, { n: n || RC_ME.n, spd: RC_ME.spd + f.spd, tmp: f.tmp }); };
+// 自己下場的那一匹：底跟原本的 RC_ME 一樣，騎術加快、減性子；那一匹的腳力、耐力、膽子照算（3 是平常，mount2.js）
+const rdHorse = (n) => { const f = rideFx(), X = xrCur(), a = X ? X.a : [3, 3, 3]; return Object.assign({}, RC_ME, { n: n || RC_ME.n, spd: RC_ME.spd + f.spd + a[0] - 3, sta: RC_ME.sta + a[1] - 3, tmp: f.tmp + (a[2] < 3 ? 1 : 0) }); };
 
 /* ---------- 騎著趕路長騎術 ---------- */
 function rdStep() {

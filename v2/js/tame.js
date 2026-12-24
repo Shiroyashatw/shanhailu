@@ -33,7 +33,7 @@ function zqKindAdd(k, def) { ZQ_KIND[k] = def; if (!ZQ_ORDER.includes(k)) ZQ_ORD
 /* ---------- 狀態 ---------- */
 const zqS = () => { const z = S.zq || (S.zq = {}); for (const [k, v] of [['herd', []], ['cd', {}], ['seen', {}], ['got', {}]]) if (!z[k]) z[k] = v; return z; };
 const zqCur = () => (S && S.mount && S.mount.own ? S.mount.k || 'horse' : null);
-const zqAll = () => (zqCur() ? [{ k: zqCur(), n: S.mount.n, cur: 1 }] : []).concat(zqS().herd.map(h => ({ k: h.k, n: h.n, at: h.at })));
+const zqAll = () => (zqCur() ? [{ k: zqCur(), n: S.mount.n, cur: 1, xr: S.mount.xr }] : []).concat(zqS().herd.map(h => ({ k: h.k, n: h.n, at: h.at, xr: h.xr })));
 const zqKi = (k) => { const i = ZQ_ORDER.indexOf(k || 'horse'); return i > 0 && typeof MT_SPRK !== 'undefined' && MT_SPRK[k] ? i : 0; };
 function zqStat(n) {
   const K = ZQ_KIND[zqCur() || 'horse'] || {};
@@ -260,14 +260,14 @@ function zqTameEnd(T, ok, quit) {
 /* ---------- 成了：牠成為現在這一匹，原本那一匹自己回最近的驛站寄著 ---------- */
 function zqGain(k, n, e) {
   const z = zqS(), M = S.mount;
-  if (M && M.own) { const at = M.lost || mtHome(M.ride ? mapId() : M.map, M.ride ? P.x : M.x); z.herd.push({ k: M.k || 'horse', n: M.n, at, d: day() }); log(`原本的${M.n}自己走回${COACH_STOPS[at].n}寄著。`, 'sys'); }
-  S.mount = { own: 1, k, n, map: mapId(), x: e.x, y: e.y, d: 3, ride: 0, tie: 0, since: S.t, lost: null, acc: 0 };
+  if (M && M.own) { const at = M.lost || mtHome(M.ride ? mapId() : M.map, M.ride ? P.x : M.x); z.herd.push({ k: M.k || 'horse', n: M.n, at, d: day(), xr: M.xr }); log(`原本的${M.n}自己走回${COACH_STOPS[at].n}寄著。`, 'sys'); }
+  S.mount = { own: 1, k, n, map: mapId(), x: e.x, y: e.y, d: 3, ride: 0, tie: 0, since: S.t, lost: null, acc: 0, xr: xrNew(k, n) };
   e.dead = e.hid = 1; mountSync();
   log(`「${n}」是你的了。走到牠旁邊按 V 上去。`, 'good'); UI.refresh(); return S.mount;
 }
 
 /* ---------- 驛站：我的坐騎（換一匹、買）、野外的坐騎（打聽卡） ---------- */
-const zqFee = (h) => MOUNT.feed * Math.max(1, day() - h.d);   // 寄著的每天草料錢（現成的 MOUNT.feed）
+const zqFee = (h) => Math.round(MOUNT.feed * Math.max(1, day() - h.d) * (h.xr && xrT(h.xr).fee || 1));   // 寄著的每天草料錢（現成的 MOUNT.feed）
 const zqAtStn = (s) => { const M = S.mount; if (!M || !M.own) return true; if (M.lost === s || mountRiding() && stnNear() === s) return true; const c = COACH_STOPS[s]; return M.map === c.map && Math.abs(M.x - c.cart[0]) + Math.abs(M.y - c.cart[1]) <= MOUNT.near; };
 function zqSwap(i, s) {
   const z = zqS(), h = z.herd[i], M = S.mount; if (!h || h.at !== s) return '';
@@ -275,8 +275,8 @@ function zqSwap(i, s) {
   const fee = zqFee(h); if (P.gold < fee) return '銀兩不夠。';
   if (mountRiding()) mountOff(1, 1);
   P.gold -= fee; z.herd.splice(i, 1);
-  if (M && M.own) z.herd.push({ k: M.k || 'horse', n: M.n, at: s, d: day() });
-  const p = stnPark(s); S.mount = { own: 1, k: h.k, n: h.n, map: COACH_STOPS[s].map, x: p[0], y: p[1], d: 3, ride: 0, tie: 1, since: S.t, lost: null, acc: 0 };
+  if (M && M.own) z.herd.push({ k: M.k || 'horse', n: M.n, at: s, d: day(), xr: M.xr });
+  const p = stnPark(s); S.mount = { own: 1, k: h.k, n: h.n, map: COACH_STOPS[s].map, x: p[0], y: p[1], d: 3, ride: 0, tie: 1, since: S.t, lost: null, acc: 0, xr: h.xr };
   mountSync(); UI.refresh(); return `付了 ${fee} 兩草料錢，牽出${h.n}。${M && M.own ? `${M.n}留在這裡寄著。` : ''}`;
 }
 const zqPrice = (k) => (k === 'horse' ? MOUNT.price : Math.round(MOUNT.price * ZQ_KIND[k].pf));
@@ -284,28 +284,29 @@ function zqBuy(k, s) {
   const K = ZQ_KIND[k], price = zqPrice(k);
   if (zqAll().length >= ZQ.max) return `你的坐騎已經 ${ZQ.max} 匹了。`;
   if (P.gold < price) return '銀兩不夠。';
-  if (!S.mount || !S.mount.own) { if (k === 'horse') { mountBuy(s); return lastLog(); } P.gold -= price; const p = stnPark(s); S.mount = { own: 1, k, n: pick(ZQ_NAMES[k]), map: COACH_STOPS[s].map, x: p[0], y: p[1], d: 3, ride: 0, tie: 1, since: S.t, lost: null, acc: 0 }; mountSync(); UI.refresh(); return `你買下一匹${K.n}，取名「${S.mount.n}」，拴在拴馬樁上。`; }
-  P.gold -= price; const n = pick(ZQ_NAMES[k] || MT_NAMES); zqS().herd.push({ k, n, at: s, d: day() }); UI.refresh(); return `你買下一匹${K.n}「${n}」，先寄在這一站。`;
+  if (!S.mount || !S.mount.own) { if (k === 'horse') { mountBuy(s); return lastLog(); } P.gold -= price; const p = stnPark(s); S.mount = { own: 1, k, n: pick(ZQ_NAMES[k]), map: COACH_STOPS[s].map, x: p[0], y: p[1], d: 3, ride: 0, tie: 1, since: S.t, lost: null, acc: 0 }; S.mount.xr = xrNew(k, S.mount.n); mountSync(); UI.refresh(); return `你買下一匹${K.n}，取名「${S.mount.n}」，拴在拴馬樁上。`; }
+  P.gold -= price; const n = pick(ZQ_NAMES[k] || MT_NAMES); zqS().herd.push({ k, n, at: s, d: day(), xr: xrNew(k, n) }); UI.refresh(); return `你買下一匹${K.n}「${n}」，先寄在這一站。`;
 }
 const ZQ_TR_IC = { fast: 'charge', pack: 'pack', warm: 'day', wade: 'wade', awe: 'awe', road: 'follow' };
 function zqCard(o) {   // 一張卡：頭像、名字、種類、特性；act 有給就點得下去
   const K = ZQ_KIND[o.k] || ZQ_KIND.horse, ic = ZQ_TR_IC[K.ic];
-  return `<button class="cg zqcg${o.on ? ' on' : ''}" type="button"${o.act ? ` data-act="${o.act}" data-arg="${o.arg}"` : ' disabled'} title="${esc(K.n + '：' + K.tr)}">`
-    + `<img src="${zqHeadURL(o.k)}" alt=""><b>${esc(o.n)}</b><small>${K.n}${K.r >= 0 ? '・' + ZQ_RARE[K.r] : ''}</small><span class="zqtr">${ic ? `<img src="${zqIcoURL(ic)}" alt="">` : ''}${esc(K.tr)}</span><em>${o.em || ''}</em></button>`;
+  return `<button class="cg zqcg${o.on ? ' on' : ''}" type="button"${o.act ? ` data-act="${o.act}" data-arg="${o.arg}"` : ' disabled'} title="${esc(K.n + '：' + K.tr + (o.xr ? '\n' + xrTip(o.xr) : ''))}">`
+    + `<img src="${zqHeadURL(o.k)}" alt=""><b>${esc(o.n)}</b><small>${K.n}${K.r >= 0 ? '・' + ZQ_RARE[K.r] : ''}</small><span class="zqtr">${ic ? `<img src="${zqIcoURL(ic)}" alt="">` : ''}${esc(K.tr)}</span>${xrMini(o.xr)}<em>${o.em || ''}</em></button>`;
 }
 function zqStable(e, s) {
   openPanel({ e, msg: '',
     render() {
       const z = zqS(), M = S.mount;
-      const mine = (M && M.own ? [zqCard({ k: M.k || 'horse', n: M.n, em: M.ride ? '騎著' : zqAtStn(s) ? '在這一站' : mtWhere(M), on: 1 })] : [])
-        .concat(z.herd.map((h, i) => zqCard({ k: h.k, n: h.n, act: h.at === s ? 'swap' : '', arg: i, em: h.at === s ? `換這一匹・${zqFee(h)} 兩` : `寄在${COACH_STOPS[h.at].n}` })));
+      const mine = (M && M.own ? [zqCard({ k: M.k || 'horse', n: M.n, xr: M.xr, act: zqAtStn(s) ? 'park' : M.ride ? '' : 'call', arg: s, em: zqAtStn(s) ? `${M.ride ? '騎著' : '在這一站'}・點了寄放` : `在${mtWhere(M)}<br>運來・${xrCallFee(s)} 兩`, on: 1 })] : [])
+        .concat(z.herd.map((h, i) => zqCard({ k: h.k, n: h.n, xr: h.xr, act: h.at === s ? 'swap' : 'haul', arg: i, em: h.at === s ? `換這一匹・${zqFee(h)} 兩` : `寄在${COACH_STOPS[h.at].n}<br>運來換・${xrHaulFee(h.at, s) + zqFee(h)} 兩` })));
       const buy = ['horse', 'donkey', 'mule'].map(k => zqCard({ k, n: `買一匹${ZQ_KIND[k].n}`, act: 'buy', arg: k, em: `${zqPrice(k)} 兩` }));
       const gear = [['zq_lasso', 1, ZQ.lasso], ['soybean', ZQ.bean[0], ZQ.bean[1]]].map(([id, n, p]) => `<button class="cg" type="button" data-act="gear" data-arg="${id}"><img src="${itemIconURL(id)}" alt=""><b>${ITEMS[id].n}${n > 1 ? ' ×' + n : ''}</b><small>身上 ${countItem(id)}</small><em>${p} 兩</em></button>`);
       return { title: whoHTML(e), cls: 'wide zqp',
         body: `<p class="say">${hl(this.msg || '「寄在驛站的，每天草料錢照算。」')}</p><h3 class="sec">我的坐騎 ${zqAll().length}／${ZQ.max}<small style="float:right">銀兩 ${P.gold}</small></h3><div class="cgrid">${mine.join('') || emptyHTML('還沒有坐騎。')}</div>`
-          + `<h3 class="sec">驛站買得到</h3><div class="cgrid">${buy.join('')}${gear.join('')}</div><div class="acts">${optHTML({ act: 'wild', label: '野外的坐騎' })}${optHTML({ act: 'back', label: '回去', cls: 'ghost' })}</div>` };
+          + `<h3 class="sec">驛站買得到</h3><div class="cgrid">${buy.join('')}${gear.join('')}${xrGearCards()}</div><div class="acts">${optHTML({ act: 'wild', label: '野外的坐騎' })}${optHTML({ act: 'back', label: '回去', cls: 'ghost' })}</div>` };
     },
     on: {
+      haul(i) { this.msg = xrHaul(+i, s); }, park() { this.msg = xrPark(s); }, call() { this.msg = xrCall(s); }, xrg(k) { this.msg = xrBuyGear(k); },
       swap(i) { this.msg = zqSwap(+i, s); }, buy(k) { this.msg = zqBuy(k, s); },
       gear(id) { const [n, p] = id === 'zq_lasso' ? [1, ZQ.lasso] : ZQ.bean; if (P.gold < p) { this.msg = '銀兩不夠。'; return; } P.gold -= p; addItem(id, n); this.msg = `你買了${ITEMS[id].n}${n > 1 ? ' ×' + n : ''}。`; UI.refresh(); },
       wild() { zqWild(e, s); }, back() { interactPanel(e); }

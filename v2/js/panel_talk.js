@@ -106,7 +106,7 @@ function talkOpts(e, sub, atk) {
       if (d.lodge) add('lodge', '借宿一晚', lodgeCost(d.lodge) + ' 兩・通鋪');   // 水寨竹樓（map_fuzhao.js）
       if (d.tea) { add('tea', '喝碗粗茶', `${YZ.tea} 兩・疲累 −10、飽食 +10`); add('nap', '長凳上小睡', `${YZ.nap} 兩・2 小時・疲累 −20`); }   // 驛站茶攤（map_guandao.js）
       if (d.tower) add('tide', '問獸潮', '還有幾天');   // 渡陰關關樓
-      if (d.coach) { add('coach', '乘車', coachNote()); add('horse', '馬', mountNote()); }   // 驛丞：乘黃車、買馬牽馬（mount.js）
+      if (d.coach) { if (COACH_ORDER.includes(d.coach)) add('coach', '乘車', coachNote()); add('horse', '馬', mountNote()); }   // 驛丞：乘黃車、買馬牽馬（mount.js）
       if (adj) add('gift', '送禮');
     }
     if (adj && !e.follow && !isKid(e)) add('crime', '下手…', witnesses({}).some((x) => x !== e) ? '有人看著' : '四下無人', 'crime');

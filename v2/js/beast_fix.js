@@ -105,11 +105,11 @@ if (typeof TRK_LEAD !== 'undefined') for (let i = 0; i < TRK_LEAD.length; i++) i
 /* ---------- 二、「夥伴」頁列坐騎 ---------- */
 function syMountCard(o) {
   const K = ZQ_KIND[o.k] || ZQ_KIND.horse, ic = ZQ_TR_IC[K.ic], M = S.mount;
-  const stn = o.cur && !M.ride && !M.lost && COACH_ORDER.find(s => COACH_STOPS[s].map === M.map && Math.abs(M.x - COACH_STOPS[s].cart[0]) + Math.abs(M.y - COACH_STOPS[s].cart[1]) <= MOUNT.near);
+  const stn = o.cur && !M.ride && !M.lost && Object.keys(STN).find(s => COACH_STOPS[s].map === M.map && Math.abs(M.x - COACH_STOPS[s].cart[0]) + Math.abs(M.y - COACH_STOPS[s].cart[1]) <= MOUNT.near);
   const where = o.cur ? (M.ride ? '騎著' : M.lost ? `在${COACH_STOPS[M.lost].n}` : stn ? `拴在${COACH_STOPS[stn].n}` : mtWhere(M)) : `寄在${COACH_STOPS[o.at].n}`;
-  const tip = GTIP.push([null, `<b>${esc(K.n)}</b>${K.r >= 0 ? `（${ZQ_RARE[K.r]}）` : ''}\n${esc(K.tr)}`]) - 1;
+  const tip = GTIP.push([null, `<b>${esc(K.n)}</b>${K.r >= 0 ? `（${ZQ_RARE[K.r]}）` : ''}\n${esc(K.tr)}${o.xr ? '\n' + esc(xrTip(o.xr)) : ''}`]) - 1;
   return `<div class="symc"><img class="pwface syzq" src="${zqHeadURL(o.k)}" alt=""><div class="pwci"><div class="pwch"><b>${esc(o.n)}</b><small>${esc(K.n)}・${esc(where)}</small></div>`
-    + `<div class="pwafs syzqt" data-g="${tip}">${ic ? `<img src="${zqIcoURL(ic)}" alt="">` : ''}<span>${esc(K.tr)}</span></div></div></div>`;
+    + `<div class="pwafs syzqt" data-g="${tip}">${ic ? `<img src="${zqIcoURL(ic)}" alt="">` : ''}<span>${esc(K.tr)}</span></div>${xrMini(o.xr)}</div></div>`;
 }
 pwTabAdd(() => { const L = zqAll(); return L.length ? `<div class="sec">坐騎</div><div class="pwcs">${L.map(syMountCard).join('')}</div>` : ''; });
 
