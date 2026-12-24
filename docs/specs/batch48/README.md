@@ -27,6 +27,8 @@
 | 8Q | 委託榜加深（照盤點第 9 名） | `xq` | `quest.js`、`qboard.js`、`qregion.js`、`yuanxing.js`、新 `quest3.js` |
 | 8R | 坐騎加深與外區驛站（照盤點第 4 名） | `xr` | `mount.js`、`ride.js`、`tame.js`、三張鎮圖、新 `mount2.js` |
 | 8S | 地城共用事件層（照盤點第 6 名） | `xs` | `dun_events.js`、六支 `*_dun.js`、`trip.js`、`deep.js`、新 `dun_ev2.js` |
+| 8T | 魚譜與外區田（照盤點第 7 名） | `xt` | `fish.js`、`farm.js`、三張鎮圖、新 `fishbook.js`、`farm2.js` |
+| 8U | 家宅第二輪（照盤點第 8 名） | `xu` | `home.js`、`home_furn*.js`、新 `home3.js`、`art_home3.js` |
 
 ## 市集的介面（8A 讀、8B–8D 寫，兩邊各自照這個做，合併後才接上）
 
