@@ -91,6 +91,11 @@ const shift = (k, n) => { if (typeof townShift === 'function') townShift(k, n); 
 const repAdd = (f, n) => { if (typeof facRep === 'function' && SHL_DATA.FACTIONS[f]) return facRep(f, n, '鎮上的事');   // 破曉、天星、鴉衛（fac.js）
   if (typeof GUILD === 'undefined' || !GUILD[f]) return; const g = gd(f); g.rep = Math.round((g.rep + n) * 100) / 100; log(`${GUILD[f].n}聲望 +${n}（${Math.floor(g.rep)}）。`, 'good'); };
 const GATE_OUT = [GATE_X, TOWN[3] + 3];
+// 哪些鎮有鎮上動靜，一鎮一份：map 哪張圖、out 散場的人往哪走（城門）、cap 一天合計的機率上限、mCap 中事件的上限、perTown 同時幾件。
+// 事件用 at 寫自己是哪個鎮的（沒寫＝灰窯鎮這一套，含 stir2.js 渡陰關與驛站的那幾件）；節流（同時幾件、一天新生幾件）各鎮分開算。其他五鎮在 stir3.js 登記
+const STIR_TOWN = { huiyao: { map: 'wild', out: GATE_OUT, cap: SC.townDayCap, mCap: SC.mDayCap, perTown: SC.perTown } };
+const stTown = (id) => STIR[id].at || 'huiyao';
+const stOut = () => (Object.values(STIR_TOWN).find(T => T.map === mapId()) || STIR_TOWN.huiyao).out;
 const STIR_END = [];   // 事件結束時通知：f(ev, res)（V2-CB 的廢墟可以掛在這裡）
 const nightKey = () => hour() < 6 ? day() - 1 : day();
 const wxNowEv = () => SHL_TIME.wxEventAt(S.t);
@@ -419,22 +424,35 @@ function stirEnd(ev, res, keep) {
   stirSync(); UI.refresh();
 }
 const stEnd = stirEnd;
-const busyOf = () => stS().ev.filter(v => STIR[v.id].src !== 'wx');
+const busyOf = (town) => stS().ev.filter(v => STIR[v.id].src !== 'wx' && stTown(v.id) === (town || 'huiyao'));
 function canStart(id) {
-  const D = STIR[id], x = stS(), B = busyOf();
+  const D = STIR[id], x = stS(), B = busyOf(stTown(id));
   if ((x.cd[id] || 0) > day() || stOn(id)) return false;
   if (x.ev.some(v => STIR[v.id].bld === D.bld)) return false;
   if (D.tier === 'm' && B.filter(v => STIR[v.id].tier === 'm').length >= SC.mMax) return false;
-  if (D.src === 'town' && B.filter(v => STIR[v.id].src === 'town').length >= SC.perTown) return false;
+  if (D.src === 'town' && B.filter(v => STIR[v.id].src === 'town').length >= STIR_TOWN[stTown(id)].perTown) return false;
   if (D.src === 'fac' && B.some(v => STIR[v.id].src === 'fac')) return false;
   return true;
+}
+// 一個鎮擲一次（同一天生過了沒有由叫的人記）：有必發的先發，否則合計封頂後擲一次。生了就回事件代號
+function stirRoll(at) {
+  const T = STIR_TOWN[at], town = Object.keys(STIR).filter(id => STIR[id].src === 'town' && stTown(id) === at);
+  const f = town.find(id => STIR[id].p() >= 1 && canStart(id));
+  if (f) { stirStart(f); return f; }
+  const cand = town.map(id => [id, canStart(id) ? STIR[id].p() : 0]).filter(c => c[1] > 0);
+  const mSum = cand.reduce((a, c) => a + (STIR[c[0]].tier === 'm' ? c[1] : 0), 0);
+  if (mSum > T.mCap) cand.forEach(c => { if (STIR[c[0]].tier === 'm') c[1] *= T.mCap / mSum; });
+  let sum = cand.reduce((a, c) => a + c[1], 0); const sc = sum > T.cap ? T.cap / sum : 1; sum = Math.min(sum, T.cap);
+  const u = window.STIR_ROLL ?? rnd(); let acc = 0;
+  if (u < sum) for (const [id, p] of cand) { acc += p * sc; if (u < acc) { stirStart(id); return id; } }
+  return '';
 }
 // 每天清晨（game.js dawn）：到期的跑結局 → 天象 → 強制 → 擲一次（合計封頂 0.30，中事件封頂 0.15） → 勢力
 function stirDawn() {
   const x = stS(), d = day();
   if (x.x.ruin && x.x.ruin.until <= d) { log(`${BLD[BIDX[x.x.ruin.b]].n}重新蓋好了，照常開門。`, "sys"); x.x.ruin = null; stirSync(); }
   for (const ev of x.ev.slice()) {
-    const D = STIR[ev.id];
+    const D = STIR[ev.id]; if (D.at) continue;
     if (D.wx && !D.wx(wxNowEv()) && ev.id !== 'frost' && ev.id !== 'road') { stirEnd(ev, ev.d.ok ? 'ok' : 'neglect'); continue; }
     if (ev.until < d) stirEnd(ev, 'neglect');
     else if (D.dawn) D.dawn(ev);
@@ -443,17 +461,7 @@ function stirDawn() {
   const w = wxNowEv();
   for (const id in STIR) if (STIR[id].wx && STIR[id].wx(w) && canStart(id)) stirStart(id, { until: STIR[id].until && STIR[id].until(w) });
   if (x.day === d) return;
-  const town = Object.keys(STIR).filter(id => STIR[id].src === 'town');
-  const f = town.find(id => STIR[id].p() >= 1 && canStart(id));
-  if (f) { x.day = d; stirStart(f); }
-  else {
-    const cand = town.map(id => [id, canStart(id) ? STIR[id].p() : 0]).filter(c => c[1] > 0);
-    const mSum = cand.reduce((a, c) => a + (STIR[c[0]].tier === 'm' ? c[1] : 0), 0);
-    if (mSum > SC.mDayCap) cand.forEach(c => { if (STIR[c[0]].tier === 'm') c[1] *= SC.mDayCap / mSum; });
-    let sum = cand.reduce((a, c) => a + c[1], 0); const sc = sum > SC.townDayCap ? SC.townDayCap / sum : 1; sum = Math.min(sum, SC.townDayCap);
-    const u = window.STIR_ROLL ?? rnd(); let acc = 0;
-    if (u < sum) for (const [id, p] of cand) { acc += p * sc; if (u < acc) { x.day = d; stirStart(id); break; } }
-  }
+  if (stirRoll('huiyao')) x.day = d;
   for (const id in STIR) if (STIR[id].src === 'fac' && canStart(id) && roll(STIR[id].p())) stirStart(id);
 }
 // 每一步（game.js passTime）
@@ -473,7 +481,7 @@ function stirTurn(e) {
   const ev = stEv(e.sev); if (!ev && e.sr !== 'leave') { e.sr = 'leave'; e.down = null; }
   switch (e.sr) {
     case 'leave': {   // 走到 to（沒給就出南門）就散；三小時還走不到也散
-      const g = e.to || GATE_OUT; e.lt = e.lt || S.t;
+      const g = e.to || stOut(); e.lt = e.lt || S.t;
       if ((e.x === g[0] && e.y === g[1]) || mdist(e, { x: g[0], y: g[1] }) <= 1 || S.t - e.lt > 180) { e.gone = e.dead = 1; return true; }
       if (!stepTo(e, g[0], g[1]) && ++e._lw > 30) e.gone = e.dead = 1; return true;
     }
@@ -518,7 +526,7 @@ function stirAnchor(d) {
 }
 // 被事件留住、而且已經走到位（兩格內）的鎮民：走到之前不出事件的按鈕與記號
 const stPinned = (e, v) => { const p = STIR[v.id].pin; return !!(p && p[e.def] && v.id !== 'brawl' && mdist(e, { x: p[e.def][0], y: p[e.def][1] }) <= 2); };
-const stInvolved = (e) => { if (e.sev) return !e.hid && e.sr !== 'leave' && e.sr !== 'crowd' && e.sr !== 'bucket'; if (!S.stir) return false; return S.stir.ev.some(v => stPinned(e, v)); };
+const stInvolved = (e) => { if (e.sev) return !e.hid && !e.mute && e.sr !== 'leave' && e.sr !== 'crowd' && e.sr !== 'bucket'; if (!S.stir) return false; return S.stir.ev.some(v => stPinned(e, v)); };
 
 /* ---------- 撞人：頭上的按鈕 ---------- */
 function stBtns(e, h) {
