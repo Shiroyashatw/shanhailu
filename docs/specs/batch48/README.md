@@ -29,6 +29,9 @@
 | 8S | 地城共用事件層（照盤點第 6 名） | `xs` | `dun_events.js`、六支 `*_dun.js`、`trip.js`、`deep.js`、新 `dun_ev2.js` |
 | 8T | 魚譜與外區田（照盤點第 7 名） | `xt` | `fish.js`、`farm.js`、三張鎮圖、新 `fishbook.js`、`farm2.js` |
 | 8U | 家宅第二輪（照盤點第 8 名） | `xu` | `home.js`、`home_furn*.js`、新 `home3.js`、`art_home3.js` |
+| 8V | 市集第二輪：趕集日、夜市、自己擺攤、出錢修市集 | `xv` | `market.js`、`mk_*.js`、`pet.js`、新 `market2.js`、`art_market2.js` |
+| 8W | 光影與夜景、勢力門額 | `xw` | `render.js`、`art_facdress.js`、新 `light.js`、`art_light.js` |
+| 8X | 後期裝備（照盤點第 10 名） | `xx` | `affix.js`、`craft.js`、新 `gear2.js`、`art_gear2.js` |
 
 ## 市集的介面（8A 讀、8B–8D 寫，兩邊各自照這個做，合併後才接上）
 
