@@ -38,6 +38,7 @@
 | 9B | 外區野外的動態地點與路上的人 | `yb` | `dyn.js`、`road_folk.js`、`wildx.js`、新 `dyn2.js`、`road_folk2.js`、`art_dyn2.js` |
 | 9C | 法術加深 | `yc` | `magic.js`、`elem.js`、`craft.js`、新 `magic2.js`、`art_magic2.js` |
 | 9D | 效能巡檢 | `yd` | `render.js`、`art_small_g.js`、`art_small_h.js`、新 `tests/_perf.js`、`tests/pixsame.js` |
+| 9E | 勢力加深 | `ye` | `fac.js`、`fach*.js`、新 `fac2.js`、`art_fac2.js` |
 
 ## 市集的介面（8A 讀、8B–8D 寫，兩邊各自照這個做，合併後才接上）
 
