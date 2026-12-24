@@ -72,8 +72,8 @@ function bsxdLayout(f) {
   const t1 = DLOOT[DLOOT.size.m[f - 1]], t2 = DLOOT[DLOOT.cap.m];
   const F = SHL_DUNGEN.gen({ w: BSXD_SZ.grid[0], h: BSXD_SZ.grid[1], open: BSXD_SZ.open, loop: BSXD_SZ.loop, minMain: BSXD_SZ.minMain, pool: BSXD.pool[f], nMon: BSXD_CNT.mon, minFromUp: DMON.minFromUp,
     boss: f === 3 ? BSXD.boss.foes : null, next: false, modeOf,
-    content: { chest: 2, elite: 0, event: 0, gather: 0, trap: 0, rest: 0, lockP: DCH.lockP, upP: DCH.upP, eqP: DCH.eqP, loot: t1.eq, lootUp: t2.eq,
-      silver: t1.silver, mats: t1.mats.filter(([id]) => ITEMS[id]), rare: t1.rare, rareUp: t2.rare, events: [], traps: [], gatherList: [], fixed: [] } },
+    content: { chest: 2, elite: 0, event: 1, gather: 0, trap: 1, rest: 0, lockP: DCH.lockP, upP: DCH.upP, eqP: DCH.eqP, loot: t1.eq, lootUp: t2.eq,
+      silver: t1.silver, mats: t1.mats.filter(([id]) => ITEMS[id]), rare: t1.rare, rareUp: t2.rare, events: xsEvs('bei', f, d.s + d.c), traps: [XS_TRAP.bei], gatherList: [], fixed: [] } },
   (i) => h2(i, f * 7919 + d.c, d.s + 61));
   F.key = key; F.t1 = t1; F.t2 = t2; return (BSXDF[f] = F);
 }
@@ -187,7 +187,7 @@ function bsxdOut() { gotoMap('danhu', BSXD_AT[0], BSXD_AT[1] + 1); log('你從�
 Object.assign(ODEF[O.BSX_CRACK], {
   use() {
     UI.choice('冰牆裂隙', '牆腳裂開一道縫，縫裡吹出一股比外頭還冷的風，隱約有鐵片碰撞的聲音。\n縫邊有人用炭寫了一行字：「下去的人，沒幾個上來。」\n\n凍兵道：中型三層，七天換一輪。亮的冰面一踩就滑到底。',
-      [['擠進去', () => bsxdEnter(1)], ['不下去']]);
+      [...xsIn('擠進去', () => bsxdEnter(1)), ['不下去']]);
   },
   hint() { return { how: '撞上去', act: '進凍兵道', t: '', st: '冰牆裡的舊兵道・很危險', off: false }; }
 });
@@ -389,7 +389,7 @@ Object.assign(ODEF[O.BSX_BONES], { use() { UI.info('啃過的骨頭', ODEF[O.BSX
 { const U0 = ODEF[O.HYN_RIFT].use, H0 = ODEF[O.HYN_RIFT].hint; Object.assign(ODEF[O.HYN_RIFT], {
   use(x, y, k) {
     if (!bsxS().rift.open) return U0.call(this, x, y, k);
-    UI.choice('子神裂口', '封樁的草繩解開了，冰部垂了一道繩梯下去。底下黑得照不見，只聽得到爪子刮冰的聲音。\n寒衣說過：「帶夠燈，少帶糧。」', [['順著繩梯下去', bsxzEnter], ['不下去']]);
+    UI.choice('子神裂口', '封樁的草繩解開了，冰部垂了一道繩梯下去。底下黑得照不見，只聽得到爪子刮冰的聲音。\n寒衣說過：「帶夠燈，少帶糧。」', [...xsIn('順著繩梯下去', bsxzEnter), ['不下去']]);
   },
   hint(k, x, y) { return bsxS && S && bsxS().rift.open ? { how: '撞上去', act: '下子神裂口', t: '', st: '很黑・帶冰燈', off: false } : H0.call(this, k, x, y); }
 }); }

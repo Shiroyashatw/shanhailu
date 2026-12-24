@@ -40,8 +40,10 @@ const EVS = {
 };
 const EV_ALL = Object.keys(EVS);   // 前六件是窯的，順序對 art_dun.js 的 O.EV_BONES…；後四件對 art_abyss.js 的 O.EV_MARKS…
 const EV_IDS = EV_ALL.slice(0, 6);
-const evObjOf = (id, th) => (id === 'seep' && th === 'abyss' ? O.JK_SEEP : EV_ALL.indexOf(id) < 6 ? O.EV_BONES + EV_ALL.indexOf(id) : O.EV_MARKS + EV_ALL.indexOf(id) - 6);
-const isEvObj = (o) => o === O.DEVENT || (o >= O.EV_BONES && o <= O.EV_PACK) || (o >= O.EV_MARKS && o <= O.JK_SEEP);
+const EV_OBJ = {}, EV_OBJS = new Set();   // 外區的事件：代號 → 物件（dun_ev2.js 填）
+const evGone = (id) => id === 'picker' || id === 'pack' || !!EVS[id].gone;   // 做完就不在原地的（人走了、東西拿走了）
+const evObjOf = (id, th) => EV_OBJ[id] || (id === 'seep' && th === 'abyss' ? O.JK_SEEP : EV_ALL.indexOf(id) < 6 ? O.EV_BONES + EV_ALL.indexOf(id) : O.EV_MARKS + EV_ALL.indexOf(id) - 6);
+const isEvObj = (o) => o === O.DEVENT || EV_OBJS.has(o) || (o >= O.EV_BONES && o <= O.EV_PACK) || (o >= O.EV_MARKS && o <= O.JK_SEEP);
 const evRooms = (F) => F.rooms.filter(r => r.k === 'event');
 const PICKER_PAY = [8, 15];   // 撿骨人帶出地城的謝禮（銀兩）；舊版是撿骨師好感 +2，這幾張地圖沒有撿骨師的棚子
 const CODEX_ORDER = ['c_tomb', 'c_sacrifice', 'c_rift', 'c_kiln'];   // 刻痕給的見聞（舊版順序），字讀 SHL_LORE.CODEX
@@ -56,7 +58,7 @@ function devCtx() {
     const F = tombLayout(f), a = t.ev[f] || (t.ev[f] = []);
     return { f, F, th: SHL_DATA.DUN_THEMES.tomb, thId: 'tomb', deep: false, seed: t.s, c: t.c, rs: (rm) => { const i = evRooms(F).indexOf(rm); return a[i] || (a[i] = {}); } };
   }
-  return null;
+  return typeof xsCtx === 'function' ? xsCtx() : null;   // 外區的地城（dun_ev2.js）
 }
 // 世界擲骰：同一輪、同一層、同一間、同一件事固定
 const devRoll = (x, rm, tag, i) => { let h = 0; for (const ch of tag) h = (h * 31 + ch.charCodeAt(0)) | 0; return h2(h + (i || 0) * 977, x.f * 131 + rm.y * 17 + rm.x, (x.seed | 0) + x.c * 7919); };
@@ -65,8 +67,8 @@ const devKnown = (rs) => rs.met || perk('tanyou', TR.eventLv);   // 探幽到了
 function devPlace(x) {
   if (!x) return;
   for (const rm of evRooms(x.F)) {
-    const rs = x.rs(rm), id = rm.d.id; if (rs.ev && (id === 'picker' || id === 'pack')) continue;
-    const k = roomK(rm); OB[k] = devKnown(rs) ? evObjOf(id, x.thId) : O.DEVENT; if (rs.ev) OVAR[k] = rs.v || 1;
+    const rs = x.rs(rm), id = rm.d.id; if (rs.ev && evGone(id)) continue;
+    const k = roomK(rm); if (k < 0) continue; OB[k] = devKnown(rs) ? evObjOf(id, x.thId) : O.DEVENT; OVAR[k] = rs.ev ? rs.v || 1 : 0;   // 沒寫樣子的話 render.js 會照格子亂挑一種（把沒做的畫成做完的）
   }
 }
 
@@ -146,9 +148,7 @@ const EV = {
   echo: { opts: ['follow', 'leave'], do(o) {
     if (o === 'leave') return { t: EVS.echo.left, keep: 1 };
     if (!dunChannel(3)) return null;
-    for (let k = 0; k < MW * MH; k++) if (GR[k] !== G.DROCK || DIRS.some(([dx, dy]) => GR[k + dx + dy * MW] !== undefined && GR[k + dx + dy * MW] !== G.DROCK)) SEEN[k] = 1;
-    S.seen = seenPack(); if (typeof buildMini === 'function') buildMini();
-    devChase(); return { t: EVS.echo.done, c: 'bad' };
+    devMap(); devChase(); return { t: EVS.echo.done, c: 'bad' };
   } },
   // 斷橋：跳過去（身法 0.5＋(身法−10)×0.05，5%–95%）跑條；過了落在對面，沒過生命 −10% 上限、退回一格，可以再跳
   bridge: { opts: ['jump', 'back'], do(o, x, rm, rs) {
@@ -168,11 +168,17 @@ const EV = {
     return 'ring';
   } }
 };
+// 這一層全部見過（小地圖亮起來）；外區的牆底下不一定是 DROCK，改看走不走得過去
+function devMap() {
+  const open = outdoors() || GR[0] === G.DROCK ? (k) => GR[k] !== undefined && GR[k] !== G.DROCK : (k) => OB[k] !== undefined && OB[k] !== OB[0];
+  for (let k = 0; k < MW * MH; k++) if (open(k) || DIRS.some(([dx, dy]) => open(k + dx + dy * MW))) SEEN[k] = 1;
+  S.seen = seenPack(); if (typeof buildMini === 'function') buildMini();
+}
 // 退一格（背對著那一格）
 function devBack(k) { const dx = Math.sign(P.x - k % MW), dy = Math.sign(P.y - ((k / MW) | 0)); if (passable(P.x + dx, P.y + dy) && !entAt(P.x + dx, P.y + dy)) moveEnt(P, P.x + dx, P.y + dy); dunSee(); }
 // 整層驚動：這一層（王以外）的怪都盯上你、頭上「！」，追很久才放棄
-function devChase() {
-  for (const e of S.ents) if (!e.dead && e.dun && !e.boss) { e.aw = 1; e.ret = 0; e.lost = -30; e._path = null; UI.emote(e, '!'); }
+function devChase(r) {   // r：只驚動這麼近的（格），沒給＝整層
+  for (const e of S.ents) if (!e.dead && e.dun && !e.boss && (!r || mdist(e, P) <= r)) { e.aw = 1; e.ret = 0; e.lost = r ? -6 : -30; e._path = null; UI.emote(e, '!'); }
   UI.stopAuto();
 }
 // 地城裡事件放出來的怪：守在原地的一群（同 dun.js dunInit 的欄位）
@@ -183,10 +189,10 @@ function evPanel(k) {
   const x = devCtx(); if (!x) return; const rm = evRooms(x.F).find(r => roomK(r) === k); if (!rm) return;
   const id = rm.d.id, T = EVS[id], E = EV[id], rs = x.rs(rm);
   if (rs.ev) return log(DS.desc.eventDone);
-  if (!rs.met) { rs.met = 1; mapSet(k, evObjOf(id, x.thId)); }
+  if (!rs.met) { rs.met = 1; mapSet(k, evObjOf(id, x.thId), 0); }
   openPanel({ msg: '', cls: '',
     render() {
-      const opts = this.msg ? optHTML({ act: 'close', label: '離開' }) : E.opts.map(o => optHTML({ act: 'c', arg: o, label: esc(T.opts[o][0]), extra: esc(T.opts[o][1] + (E.off && E.off(o) ? '（沒有線香）' : '')), dis: E.off && E.off(o) })).join('');
+      const opts = this.msg ? optHTML({ act: 'close', label: '離開' }) : E.opts.map(o => optHTML({ act: 'c', arg: o, label: esc(T.opts[o][0]), extra: esc(T.opts[o][1] + (E.off && E.off(o) ? `（${E.lack ? E.lack(o) : '沒有線香'}）` : '')), dis: E.off && E.off(o) })).join('');
       return { title: T.title, body: `<p class="say me">${esc(this.msg || (T.textBy && T.textBy[x.thId]) || T.text).replace(/\n/g, '<br>')}</p><div class="opts">${opts}</div>` };
     },
     on: { c(o) {
@@ -198,12 +204,13 @@ function evPanel(k) {
       this.msg = r.t; log(r.t.split('\n')[0], r.c || '');
       if (r.keep) return;
       rs.ev = 1; if (r.v) rs.v = r.v; const kk = roomK(rm);
-      if (id === 'picker' || id === 'pack') mapSet(kk, 0); else if (OB[kk]) mapSet(kk, OB[kk], r.v || 1);
+      if (evGone(id)) mapSet(kk, 0); else if (OB[kk]) mapSet(kk, OB[kk], r.v || 1);
     } } });
 }
 { const DO0 = dunObj; dunObj = function (k, o) { if (!outdoors() && isEvObj(o) && devCtx()) { evPanel(k); return true; } return DO0(k, o); }; }
+const evHint = (k) => { const x = devCtx(), rm = x && evRooms(x.F).find(r => roomK(r) === k), done = !rm || x.rs(rm).ev; return { how: '撞上去', act: '察看', t: '', st: done ? '已經處理過了' : '', off: !!done }; };
 for (const o of [O.DEVENT, O.EV_BONES, O.EV_PICKER, O.EV_SEEP, O.EV_OLDFIRE, O.EV_WALL, O.EV_PACK, O.EV_MARKS, O.EV_ALTAR, O.EV_ECHO, O.EV_BRIDGE, O.JK_SEEP])
-  ODEF[o].hint = (k) => { const x = devCtx(), rm = x && evRooms(x.F).find(r => roomK(r) === k), done = !rm || x.rs(rm).ev; return { how: '撞上去', act: '察看', t: '', st: done ? '已經處理過了' : '', off: !!done }; };
+  ODEF[o].hint = evHint;
 
 /* ---------- 供桌的香：下一群發現你的怪開場站不穩 ---------- */
 { const DA0 = dunAlert; dunAlert = function (e) {

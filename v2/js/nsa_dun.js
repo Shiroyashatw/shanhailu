@@ -91,8 +91,8 @@ function nsaTzLayout(f) {
   const t1 = DLOOT[DLOOT.size.m[f - 1]], t2 = DLOOT[DLOOT.cap.m];
   const F = SHL_DUNGEN.gen({ w: NSA_TZ_SZ.grid[0], h: NSA_TZ_SZ.grid[1], open: NSA_TZ_SZ.open, loop: NSA_TZ_SZ.loop, minMain: NSA_TZ_SZ.minMain, pool: NSA_TZ_POOL[f], nMon: 4, minFromUp: DMON.minFromUp,
     boss: f === 3 ? ['nsa_tzlord'] : null, next: false, modeOf,
-    content: { chest: 3, elite: 0, event: 0, gather: 0, trap: 0, rest: 0, lockP: 0, upP: DCH.upP, eqP: DCH.eqP, loot: t1.eq, lootUp: t2.eq,
-      silver: t1.silver, mats: [['qq2_jade_raw', 1], ['qq2_leaf', 3], ['qq2_feather', 1]], rare: [], rareUp: [], events: [], traps: [], gatherList: [], fixed: [] } },
+    content: { chest: 3, elite: 0, event: 1, gather: 0, trap: 1, rest: 0, lockP: 0, upP: DCH.upP, eqP: DCH.eqP, loot: t1.eq, lootUp: t2.eq,
+      silver: t1.silver, mats: [['qq2_jade_raw', 1], ['qq2_leaf', 3], ['qq2_feather', 1]], rare: [], rareUp: [], events: xsEvs('nan', f, t.s + t.c), traps: [XS_TRAP.nan], gatherList: [], fixed: [] } },
   (i) => h2(i, f * 7919 + t.c, t.s + 61));
   F.key = key; F.t1 = t1; F.t2 = t2;
   // 幻箱：每個箱子照雜湊四成是幻的；紙門：真的擺在通道上，幻的擺在往實心格的死路口（推開是假走廊）
@@ -205,7 +205,7 @@ Object.assign(ODEF[O.NSA_FCHEST], {
 Object.assign(ODEF[O.NSA_TZMOUTH], {
   use() {
     UI.choice('塗山狐塚', '一座朱紅的塚門半埋在紅葉裡，兩盞白紙燈一左一右。門楣上一行小字：\n「入者勿信其目。」\n\n（裡頭的寶箱、門、甚至敵人都有幻的。帶著灌灌羽、或先在門邊的石狐前上供，幻的東西邊上會發顫。）',
-      [['下去', () => nsaTzEnter(1)], ['不下去']]);
+      [...xsIn('下去', () => nsaTzEnter(1)), ['不下去']]);
   },
   hint() { return nsaTzHint('進狐塚', nsaSee() ? '看得出幻' : '真假難分'); }
 });
@@ -392,7 +392,7 @@ Object.assign(ODEF[O.NSA_LDEXIT], { use() { UI.choice('礦道口', '往上爬就
   ODEF[O.YZU_ADIT].use = function (x, y, k) {
     if (mapId() !== 'yanzhou') return U0.call(this, x, y, k);
     UI.choice('礦道口', '木框撐著的黑洞，熱氣一陣一陣往外噴。往下走是熔道——祝融山腹裡的舊礦道。\n礦工頭在旁邊喊：「裡頭岩漿一陣一陣地漲，聽見轟一聲就往高處跑！熱上頭了喝水、找風口。」',
-      [['下熔道', nsaLdEnter], ['不下去']]);
+      [...xsIn('下熔道', nsaLdEnter), ['不下去']]);
   };
   ODEF[O.YZU_ADIT].hint = function (k, x, y) { return mapId() === 'yanzhou' ? { how: '撞上去', act: '下熔道', t: '', st: '岩漿會漲', off: false } : H0.call(this, k, x, y); };
 }

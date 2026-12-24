@@ -74,8 +74,8 @@ function klxdLayout(f) {
   const t1 = DLOOT[DLOOT.size.l[f - 1]], t2 = DLOOT[DLOOT.size.l[f]];
   const F = SHL_DUNGEN.gen({ w: KLXD_SZ.grid[0], h: KLXD_SZ.grid[1], open: KLXD_SZ.open, loop: KLXD_SZ.loop, minMain: KLXD_SZ.minMain, pool: KLXD_POOL[f], nMon: 6, minFromUp: DMON.minFromUp,
     boss: f === 3 ? ['klx_kaiming'] : f === 5 ? ['klx_luwu'] : null, next: f === 3, modeOf,
-    content: { chest: 2, elite: f >= 2 ? 1 : 0, event: 0, gather: 0, trap: 0, rest: 1, lockP: DCH.lockP, upP: DCH.upP, eqP: DCH.eqP, loot: t1.eq, lootUp: t2.eq,
-      silver: t1.silver, mats: t1.mats.filter(([id]) => ITEMS[id]), rare: t1.rare, rareUp: t2.rare, events: [], traps: [], gatherList: [], fixed: [] } },
+    content: { chest: 2, elite: f >= 2 ? 1 : 0, event: 1, gather: 0, trap: 1, rest: 1, lockP: DCH.lockP, upP: DCH.upP, eqP: DCH.eqP, loot: t1.eq, lootUp: t2.eq,
+      silver: t1.silver, mats: t1.mats.filter(([id]) => ITEMS[id]), rare: t1.rare, rareUp: t2.rare, events: xsEvs('kun', f, t.s + t.c), traps: [XS_TRAP.kun], gatherList: [], fixed: [] } },
   (i) => h2(i, f * 7919 + t.c, t.s + 64));
   // 上一隊的木牌：一層一塊，擺在離入口最遠的一間房（不是王房、清明台）
   const cells = []; for (let c = 0; c < F.w * F.h; c++) { if (F.cell[c] !== '2') continue; const xy = [c % F.w, (c / F.w) | 0];
@@ -162,7 +162,7 @@ function klxdGo(g) {
 Object.assign(ODEF[O.KLX_DOOR], {
   use() {
     if (!klxGateOk()) return UI.info('下都青銅門', '兩扇青銅門，門縫裡滲著紅霧。門上掛一面木牌：「破曉軍團守。無令不入。」\n\n（要守丘口的校尉點頭——破曉聲望 ' + KLX.gateRep + '——或鴉衛的腰牌。）');
-    UI.choice('下都青銅門', '門上的木牌：「五層，帶夠東西。」\n底下用刀刻了一行小字：「香、面罩、乾糧、霧引。上一隊沒回來。」\n\n往下一層霧重一級；每層有一處清明台可以歇。十天換一輪。', [['推門進去', klxdEnter], ['離開']]);
+    UI.choice('下都青銅門', '門上的木牌：「五層，帶夠東西。」\n底下用刀刻了一行小字：「香、面罩、乾糧、霧引。上一隊沒回來。」\n\n往下一層霧重一級；每層有一處清明台可以歇。十天換一輪。', [...xsIn('推門進去', klxdEnter), ['離開']]);
   },
   hint() { return { how: '撞上去', act: '進帝之下都', t: '', st: klxGateOk() ? '五層，帶夠東西' : '要破曉聲望 ' + KLX.gateRep + ' 或鴉衛腰牌', off: !klxGateOk() }; }
 });
@@ -350,7 +350,7 @@ function klxnTick(o) {
   if ((F && F.dive) || n.n % KLX.diveEvery === 0) { n.dive = S.t; log('頭頂一聲尖嘯——地上一團黑影越來越大！（躲進岩凹）', 'bad'); UI.stopAuto(); }
 }
 Object.assign(ODEF[O.KLX_NEST], {
-  use() { UI.choice('鴟巢穴', '東峰腳下一道黑洞，洞口掛著羽毛，一地白糞。往裡看是直上直下的一口井，風從裡頭往外吹。\n\n（洞裡有繩梯：逆風爬不動、順風一步兩格。鴟會從上面撲下來，躲進岩凹。七天換一輪。）', [['鑽進去', klxnEnter], ['離開']]); },
+  use() { UI.choice('鴟巢穴', '東峰腳下一道黑洞，洞口掛著羽毛，一地白糞。往裡看是直上直下的一口井，風從裡頭往外吹。\n\n（洞裡有繩梯：逆風爬不動、順風一步兩格。鴟會從上面撲下來，躲進岩凹。七天換一輪。）', [...xsIn('鑽進去', klxnEnter), ['離開']]); },
   hint() { return { how: '撞上去', act: '進鴟巢穴', t: '', st: '風大、鴟多', off: false }; }
 });
 Object.assign(ODEF[O.KLX_LADDER], { hint() { return { how: '走上去', act: '爬繩梯', t: '', st: klxWind() === 'up' ? '風往上：上快、下不去' : '風往下：下快、上不去', off: false }; } });

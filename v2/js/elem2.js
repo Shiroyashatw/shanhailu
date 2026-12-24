@@ -97,6 +97,7 @@ function xnScatter() {
   bad.push([P.x, P.y]); const lord = [];
   for (const e of S.ents) if (!e.dead) { keep.add(K(e.x, e.y)); if (e.k === 'mon' && (e.boss || FOE[e.mon].boss)) lord.push([e.hx === undefined ? e.x : e.hx, e.hy === undefined ? e.y : e.hy]); for (const [a, b] of Array.isArray(e.route) ? e.route : []) keep.add(K(a, b)); }
   if (/^guyao/.test(mapId())) for (const t of dunLayout(curF()).traps) keep.add(trapK(t));   // 沒察覺的陷阱上面不擺
+  if (typeof xsKeep === 'function') for (const k of xsKeep()) keep.add(k);   // 外區地城的陷阱與事件（dun_ev2.js）
   for (const g of S.gitems) keep.add(K(g.x, g.y));
   const busy = [], C = [], D = [];
   for (let k = 0; k < MW * MH; k++) { const o = OB[k]; if (!o) continue; const at = [k % MW, (k / MW) | 0]; if (XN_STAIR.has(o)) bad.push(at); else if (ODEF[o] && (ODEF[o].use || S.cont[k])) busy.push(at); }   // 整張只掃這一次（這一層第一次進來）

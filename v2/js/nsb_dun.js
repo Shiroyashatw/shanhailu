@@ -69,8 +69,8 @@ function nsbLayout(kd, f) {
   if (NSB_LAY[kd + f] && NSB_LAY[kd + f].key === key) return NSB_LAY[kd + f];
   const t1 = DLOOT[f === 1 ? 't2' : 't3'], t2 = DLOOT.t4, R = (i) => h2(i, f * 7919 + st.c, st.s + D.seed);
   const F = SHL_DUNGEN.gen({ w: 7, h: 4, open: 0.6, loop: D.loop, minMain: 6, pool: D.pool[f], nMon: 3, minFromUp: DMON.minFromUp, boss: f === 2 ? [D.boss] : null, next: false, modeOf,
-    content: { chest: 2, elite: 0, event: 0, gather: 0, trap: 0, rest: 0, lockP: 0.3, upP: DCH.upP, eqP: 0.35, loot: t1.eq, lootUp: t2.eq,
-      silver: t1.silver, mats: t1.mats.filter(([id]) => ITEMS[id]), rare: t1.rare, rareUp: t2.rare, events: [], traps: [], gatherList: [], fixed: [] } }, R);
+    content: { chest: 2, elite: 0, event: 1, gather: 0, trap: 1, rest: 0, lockP: 0.3, upP: DCH.upP, eqP: 0.35, loot: t1.eq, lootUp: t2.eq,
+      silver: t1.silver, mats: t1.mats.filter(([id]) => ITEMS[id]), rare: t1.rare, rareUp: t2.rare, events: xsEvs('nan2', f, st.s + st.c), traps: [XS_TRAP.nan2], gatherList: [], fixed: [] } }, R);
   F.key = key; F.t1 = t1; F.t2 = t2;
   // 每格離入口幾步（照接通走）
   const N = F.w * F.h, dist = new Array(N).fill(-1), at = F.up[1] * F.w + F.up[0]; dist[at] = 0; const q = [at];
@@ -351,13 +351,13 @@ Object.assign(ODEF[O.NSB_WELL], { use() { nsbCuSide(0); }, hint() { return { how
 Object.assign(ODEF[O.NSB_GRATE], { use() { nsbCuSide(1); }, hint() { return { how: '撞上去', act: '看鐵格', t: '', st: S.nsb && S.nsb.cu && S.nsb.cu.cleared ? '通私銅地道' : '', off: false }; } });
 // 入口：攤後的木板、擱淺的沉船
 Object.assign(ODEF[O.NSB_HATCH], {
-  use() { UI.choice('攤後的木板', '雜貨攤後面一塊油布蓋著的木板，縫裡透上一股涼氣和硝的味道。\n夜裡有人從這裡進進出出，抱著沉甸甸的箱子。\n——下面是私銅販子的地道。裡頭有絆線和火藥桶，打鬥時小心火星。', [['掀開木板下去', () => nsbEnter('cu')], ['算了']]); },
+  use() { UI.choice('攤後的木板', '雜貨攤後面一塊油布蓋著的木板，縫裡透上一股涼氣和硝的味道。\n夜裡有人從這裡進進出出，抱著沉甸甸的箱子。\n——下面是私銅販子的地道。裡頭有絆線和火藥桶，打鬥時小心火星。', [...xsIn('掀開木板下去', () => nsbEnter('cu')), ['算了']]); },
   hint() { return { how: '撞上去', act: '掀木板', t: '', st: '私銅地道', off: false }; }
 });
 Object.assign(ODEF[O.NSB_WRECK], {
   use() {
     if (!nsbWbOpen()) return UI.info('擱淺的沉船', '潮水漫著，破口泡在水裡，進不去。\n退潮（每天 00–06、12–18 點）才走得進去。');
-    UI.choice('沉船灣', '兩三條沉船疊在一起擱在灘外，船肚破了個大口。\n退潮才進得去；潮一回來（06、18 點起），離出口遠的艙先淹。來不及出來會被沖回灘上，撿的東西丟一半。', [['鑽進破口', () => nsbEnter('wb')], ['算了']]);
+    UI.choice('沉船灣', '兩三條沉船疊在一起擱在灘外，船肚破了個大口。\n退潮才進得去；潮一回來（06、18 點起），離出口遠的艙先淹。來不及出來會被沖回灘上，撿的東西丟一半。', [...xsIn('鑽進破口', () => nsbEnter('wb')), ['算了']]);
   },
   hint() { return { how: '撞上去', act: '進沉船', t: '', st: nsbWbOpen() ? '退潮，進得去' : '潮漫著', off: !nsbWbOpen() }; }
 });

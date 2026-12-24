@@ -12,8 +12,8 @@ const dtx = (s, v) => String(s).replace(/\{(\w+)\}/g, (m, k) => (v[k] !== undefi
 /* ---------- 狀態與位置 ---------- */
 const curF = () => +mapId().slice(5);   // guyao1 → 1
 function dst(f) { const st = S.dun.st || (S.dun.st = {}); return st[f] || (st[f] = { tr: [], ev: 0, met: 0, g: null, wall: 0 }); }
-const roomK = (rm) => K(DOX + rm.x * DCW + 2, DOY + rm.y * DCH_ + 2);   // 房裡放東西的那一格（同箱子；不在通道十字、不在靠牆的擺設上）
-const trapK = (t) => K(...cellXY([t.x, t.y]));
+const roomK = (rm) => rm.at || K(DOX + rm.x * DCW + 2, DOY + rm.y * DCH_ + 2);   // 房裡放東西的那一格（同箱子；不在通道十字、不在靠牆的擺設上）
+const trapK = (t) => t.at || K(...cellXY([t.x, t.y]));   // at：外區地城自己挑的格子（dun_ev2.js）
 const evRoom = (F) => F.rooms.find(r => r.k === 'event');
 const gRoom = (F) => F.rooms.find(r => r.k === 'gather');
 function dunInRest() {

@@ -1,7 +1,7 @@
 'use strict';
 /* 第 48 批 8R 的畫：三座新驛站的馬廄（鎮北擋雪的木棚、鎮東白牆竹架、鎮南架高的葉棚）、草料簍、馬具三樣的圖示、名冊上的小圖。
- * 都用現成的畫筆（art_land2.js 的 cc／db、art_prop2.js 的 dd、icons_cute1.js 的 eaPen）；規則在 mount2.js。物件編號 8500–8503。 */
-Object.assign(O, { XR_STB_B: 8500, XR_STB_D: 8501, XR_STB_N: 8502, XR_BASKET: 8503 });
+ * 都用現成的畫筆（art_land2.js 的 cc／db、art_prop2.js 的 dd、icons_cute1.js 的 eaPen）；規則在 mount2.js。物件編號 8540–8543（8500–8504 是 art_elem2.js 的）。 */
+Object.assign(O, { XR_STB_B: 8540, XR_STB_D: 8541, XR_STB_N: 8542, XR_BASKET: 8543 });
 { const M = ODEF[O.MT_STABLE], d = (id, t) => { ODEF[id] = Object.assign({}, M, { t }); };
   d(O.XR_STB_B, '厚木板釘的馬廄，簷上壓著雪，掛著一條棉簾擋風。馬在裡頭呼著白氣。');
   d(O.XR_STB_D, '白牆竹架的馬廄，壓著一道青瓦簷。梳子、刷子照大小掛成一排。');

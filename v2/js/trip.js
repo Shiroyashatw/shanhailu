@@ -205,6 +205,7 @@ function tpEnd() {
   const top = []; for (const h of H) { const f = top.find(x => x[0] === h.it.id); if (f) f[1] += h.n; else top.push([h.it.id, h.n]); }
   T.val = H.reduce((s, h) => s + tpPrice(h.it) * h.n, 0); T.t1 = S.t; T.to = tpTownName();
   const rec = { t0: T.t0, t1: T.t1, from: T.from, to: T.to, maps: T.maps.slice(0, 8), dun: T.dun, kills: T.kills, boss: T.boss, val: T.val, top: top.sort((a, b) => b[1] - a[1]).slice(0, TP_N.TOP), wn: tpWn(), low: Math.round(T.low * 100) / 100, fell: T.fell };
+  if (T.xs) rec.xs = T.xs;   // 這一輪不一樣、加難（dun_ev2.js）
   const L = S.trips || (S.trips = []); L.unshift(rec); if (L.length > TP_N.KEEP) L.length = TP_N.KEEP;
   const bits = [tpWhere(T)]; if (T.kills) bits.push(`打倒 ${T.kills} 個`);
   const bag = T.fell && S.dxbag && S.dxbag.t >= T.t0 ? S.dxbag : null;   // 倒下那一趟：收穫留在遺落的行囊裡（daoxia.js）
@@ -262,7 +263,7 @@ function tpTabHTML(pn) {
     tip: esc(tpWhere(x) + (x.fell ? '，倒下了' : '')) }));
   const dun = Object.keys(r.dun || {}).filter(id => TP_DUN[id]).map(id => `${TP_DUN[id].n}第 ${r.dun[id]} 層`).join('、');
   const rows = [['出門', `${tpDay(r.t0)}・從${r.from || '鎮上'}`], [r.fell ? '倒下' : '回到', `${tpDay(r.t1)}・${r.fell ? '昏過去被人救回' : r.to || '鎮上'}（共 ${tpDur(r.t1 - r.t0)}）`],
-    ['走過', r.maps.map(tpMapName).join('、')], ['地城', dun || '沒下'], ['打倒', `${r.kills} 個${r.boss.length ? '（首領：' + r.boss.map(b => FOE[b] ? FOE[b].name : b).join('、') + '）' : ''}`],
+    ['走過', r.maps.map(tpMapName).join('、')], ['地城', dun || '沒下'], ...(typeof xsTripRows === 'function' ? xsTripRows(r) : []), ['打倒', `${r.kills} 個${r.boss.length ? '（首領：' + r.boss.map(b => FOE[b] ? FOE[b].name : b).join('、') + '）' : ''}`],
     ['帶回', r.val ? `值 ${r.val} 兩：${r.top.map(([id, n]) => `${ITEMS[id] ? ITEMS[id].n : id}×${n}`).join('、')}` : r.left ? `收穫（值 ${r.left[1]} 兩）留在${r.left[0]}` : '空手'],
     ['傷', r.wn ? `${r.wn} 處` : '沒有'], ['最低生命', `${Math.round(r.low * 100)}%`]];
   return now + cellsHTML(cells, Math.ceil(TP_N.KEEP / GRID_COLS)) + `<div class="stats qst">${rows.map(([a, b]) => `<div><span>${a}</span><b>${esc(b)}</b></div>`).join('')}</div>`;

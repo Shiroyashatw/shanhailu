@@ -398,8 +398,8 @@ function hwwLayout(f) {
   const t1 = DLOOT[DLOOT.size.m[f - 1]], t2 = DLOOT[DLOOT.cap.m];
   const F = SHL_DUNGEN.gen({ w: HWW_SZ.grid[0], h: HWW_SZ.grid[1], open: HWW_SZ.open, loop: HWW_SZ.loop, minMain: HWW_SZ.minMain, pool: HWW_POOL[f], nMon: HWW_CNT.mon, minFromUp: DMON.minFromUp,
     boss: f === 3 ? ['hwx_first'] : null, next: false, modeOf,
-    content: { chest: 2, elite: 0, event: 0, gather: 0, trap: 0, rest: 0, lockP: 0, upP: DCH.upP, eqP: DCH.eqP, loot: t1.eq, lootUp: t2.eq,
-      silver: t1.silver, mats: [], rare: t1.rare, rareUp: t2.rare, events: [], traps: [], gatherList: [], fixed: [] } },
+    content: { chest: 2, elite: 0, event: 1, gather: 0, trap: 1, rest: 0, lockP: 0, upP: DCH.upP, eqP: DCH.eqP, loot: t1.eq, lootUp: t2.eq,
+      silver: t1.silver, mats: [], rare: t1.rare, rareUp: t2.rare, events: xsEvs('hai', f, t.s + t.c), traps: [XS_TRAP.hai], gatherList: [], fixed: [] } },
   (i) => h2(i, f * 6521 + t.c, t.s));
   // 還會說話的：一、二層各一個，放在離入口最遠、沒箱子的房
   const rooms = []; for (let c = 0; c < F.w * F.h; c++) if (F.cell[c] === '2') rooms.push(c);
@@ -579,7 +579,7 @@ function hwwEnter() {
 function hwwGo(f, end) { passTime(5, { safe: 1 }); const F = hwwLayout(f); gotoMap('hwx_w' + f, ...cellXY(end === 'down' ? F.down : F.up)); log(`你到了${HWW_FN[f - 1]}。`, 'sys'); }
 function hwwOut() { passTime(6, { safe: 1 }); hwwSt().n = 0; gotoMap('sanshen', HWW_AT[0], HWW_AT[1] + 1); log('你爬出井口。廢料場的白布在風裡一鼓一鼓。', 'sys'); save(); UI.refresh(); }
 Object.assign(ODEF[O.HWX_WELL], {
-  use() { UI.choice('廢料井', '工坊廢料場角落的一口井，蓋板掀開一半，一條繩梯垂下去。換骨樓換下來的東西，幾十年都倒在下面。\n\n下面很靜——跑、打、開箱都有聲音，聲音大了，整層的東西會一起醒。', [['下井', hwwEnter], ['離開']]); },
+  use() { UI.choice('廢料井', '工坊廢料場角落的一口井，蓋板掀開一半，一條繩梯垂下去。換骨樓換下來的東西，幾十年都倒在下面。\n\n下面很靜——跑、打、開箱都有聲音，聲音大了，整層的東西會一起醒。', [...xsIn('下井', hwwEnter), ['離開']]); },
   hint() { return hwxHint('下井'); }
 });
 { const DR0 = dunRecall; dunRecall = function () { if (hwxInW()) { hwwOut(); return true; } if (hwxInT()) { hwxTOut(); return true; } return DR0(); }; }

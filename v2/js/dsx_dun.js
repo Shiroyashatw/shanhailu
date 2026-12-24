@@ -82,8 +82,8 @@ function sdLayout(f) {
   const Z = SHL_DATA.DUN_SIZE.m, t1 = DLOOT[DLOOT.size.m[f - 1]], t2 = DLOOT[DLOOT.cap.m];
   const F = SHL_DUNGEN.gen({ w: Z.grid[0], h: Z.grid[1], open: Z.open, loop: Z.loop, minMain: Z.minMain, pool: DSX_SD.pool[f], nMon: 5, minFromUp: DMON.minFromUp,
     boss: f === 3 ? ['dsx_wuming'] : null, next: false, modeOf,
-    content: { chest: 1, elite: 0, event: 0, gather: 0, trap: 0, rest: 0, lockP: 0, upP: DCH.upP, eqP: DCH.eqP, loot: t1.eq, lootUp: t2.eq,
-      silver: t1.silver, mats: t1.mats.filter(([id]) => ITEMS[id]), rare: t1.rare, rareUp: t2.rare, events: [], traps: [], gatherList: [], fixed: [{ floor: f, kind: 'slot', slot: 'frag' }] } },
+    content: { chest: 1, elite: 0, event: 1, gather: 0, trap: 1, rest: 0, lockP: 0, upP: DCH.upP, eqP: DCH.eqP, loot: t1.eq, lootUp: t2.eq,
+      silver: t1.silver, mats: t1.mats.filter(([id]) => ITEMS[id]), rare: t1.rare, rareUp: t2.rare, events: xsEvs('dong', f, t.s + t.c), traps: [XS_TRAP.dong], gatherList: [], fixed: [{ floor: f, kind: 'slot', slot: 'frag' }] } },
   (i) => h2(i, f * 7919 + t.c, t.s));
   F.key = key; F.t1 = t1; F.t2 = t2; return (SDF[f] = F);
 }
@@ -232,7 +232,7 @@ function sdNameStele() {
 { const MS0 = mapStepped; mapStepped = function () {
   if (!S || S.over || S.arrest || PANEL) return MS0();
   const m = mapId(), o = OB[K(P.x, P.y)];
-  if (m === 'miaoqun' && o === O.DSX_SDGATE) return UI.choice('十二神道', '供桌旁的石板被人掀開了，一道石階往下，底下飄上來一股香灰味。\n社正說過：「下面的神像，供錯了東西是會起身的。」', [['下去', sdEnter], ['不下去']]);
+  if (m === 'miaoqun' && o === O.DSX_SDGATE) return UI.choice('十二神道', '供桌旁的石板被人掀開了，一道石階往下，底下飄上來一股香灰味。\n社正說過：「下面的神像，供錯了東西是會起身的。」', [...xsIn('下去', sdEnter), ['不下去']]);
   if (m.startsWith('dsxsd')) {
     const f = sdF(), go = (g, at) => () => { passTime(6, { safe: 1 }); gotoMap('dsxsd' + g, ...cellXY(at)); log(`你到了${DSX_SD.fn[g - 1]}。`, 'sys'); };
     if (o === O.DYUP) return UI.choice(f === 1 ? '出口' : '上樓梯', f === 1 ? '石階通回空桑古廟。' : '往上一層。', [[f === 1 ? '回地面' : '上到' + DSX_SD.fn[f - 2], f === 1 ? () => { passTime(6, { safe: 1 }); sdOut(); } : go(f - 1, sdLayout(f - 1).down)]]);
@@ -240,7 +240,7 @@ function sdNameStele() {
     return;
   }
   if (m === 'dsxsf1') return sfStepped();
-  if (m === 'zhendong' && o === O.DSX_SFMOUTH) return UI.choice('水府洞口', `海邊岩縫底下黑黑的，海水一下一下往裡灌。\n村裡的老漁夫說：「雨天下去，水會漲到脖子；晴天下去，水退了，路就不一樣。」\n今天${zdRain() ? '下著雨，裡頭水高' : '沒下雨，裡頭水低'}。`, [['下去', sfEnter], ['不下去']]);
+  if (m === 'zhendong' && o === O.DSX_SFMOUTH) return UI.choice('水府洞口', `海邊岩縫底下黑黑的，海水一下一下往裡灌。\n村裡的老漁夫說：「雨天下去，水會漲到脖子；晴天下去，水退了，路就不一樣。」\n今天${zdRain() ? '下著雨，裡頭水高' : '沒下雨，裡頭水低'}。`, [...xsIn('下去', sfEnter), ['不下去']]);
   return MS0();
 }; }
 { const DR0 = dunRecall; dunRecall = function () { if (S && mapId().startsWith('dsxsd')) { sdOut(); return true; } if (S && mapId() === 'dsxsf1') { sfOut(); return true; } return DR0(); }; }
