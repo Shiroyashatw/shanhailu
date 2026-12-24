@@ -4,7 +4,7 @@
  * raceOf(x)：玩家、NPC、look 都能丟，沒寫就是 'human'。NPC 讀實體自己的 race、DEF 的 race、DEF 的 look.race。
  * raceMod(x, 鍵)：那一族這一項的數字（XI_ONE 沒列的是加法，沒有就 0）。孩子一律回中性的值：種族對孩子只是樣子。
  * 效果只接在玩家身上，一律包一層。kou 是選族時直接加在 P.attr.kou 上，不在這裡乘。 */
-const XI_ONE = { xp: 1, hp: 1, buy: 1, sell: 1, carry: 1, melee: 1, food: 1, cold: 1, heat: 1, fat: 1, fire: 1, ice: 1, pace: 1, wet: 1, mtime: 1, mspd: 1, ruin: 1 };
+const XI_ONE = { xp: 1, hp: 1, buy: 1, sell: 1, carry: 1, melee: 1, food: 1, cold: 1, heat: 1, fat: 1, fire: 1, ice: 1, pace: 1, wet: 1, mtime: 1, mspd: 1, ruin: 1, burn: 1 };
 // home：主要住的地方；at：算本族地方的圖；pro／con：卡上各一行；tip：角色面板的詳細；m：數字；on：受影響時說的一句
 const RACES = {
   human: { n: '人族', home: '海內：灰窯原、渡陰關、四座鎮城', at: [], say: '海內到處都是人。沒有天生的本事，什麼都從頭學，也什麼都學得快。',
@@ -18,7 +18,7 @@ const RACES = {
     pro: '懂獸：好馴服、騎得快', con: '不會殺價，買東西貴', tip: ['馴服時多容錯 1 次', '坐騎快一成，被打到少摔 8%', '買價 +6%'], m: { tame: 1, mtime: 0.9, mspd: 1.1, mfall: -0.08, buy: 1.06 } },
   yanhuo: { n: '厭火人', home: '南山・火山一帶', at: ['yanzhou'], say: '膚色像赤銅，頭髮像火苗。住在火山腳下，灰裡走慣了。',
     pro: '不怕火，身上點不著', con: '怕冷怕濕；冰傷重', tip: ['不會著火，火傷只剩四成；炎州的熱也只長四成', '雨雪天、冬天累得快三成，寒意長得快四成', '挨冰的傷害 +25%，發冷、凍住更久'],
-    m: { fire: 0.4, heat: 0.4, fat: 1.3, cold: 1.4, ice: 1.25 }, on: '又冷又濕，身上的火氣壓不住，精神掉得快。' },
+    m: { fire: 0.4, burn: 0, heat: 0.4, fat: 1.3, cold: 1.4, ice: 1.25 }, on: '又冷又濕，身上的火氣壓不住，精神掉得快。' },
   yumin: { n: '羽民', home: '海內東南・羽民國（客商常在黑水渡）', at: ['heishui'], say: '背上一對小翅膀，飛不起來，可是落地從來沒有聲音。',
     pro: '走得快、閃得開；摔不傷', con: '力小；翅膀濕了走不快', tip: ['走路快一成，閃避 +6%', '陷阱、墜橋、摔馬都不傷', '負重 −25%；身上濕的時候慢兩成五'],
     m: { pace: 1.1, dodge: 0.06, light: 1, carry: 0.75, wet: 0.75 }, on: '翅膀濕了，走不快。' },

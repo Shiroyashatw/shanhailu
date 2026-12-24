@@ -115,9 +115,9 @@ const exGroundFire = (k) => { const c = elCell(k); return (c && c.f === 'fire') 
 // 這一格對這個元素起不起反應（有人、或地面會變）
 function exReact(kind, k) {
   const c = elCell(k);
-  if (kind === 'fire') return (!c && elBurnable(k)) || (c && (c.f === 'ice' || c.f === 'oil')) || exGasAt(k);
-  if (kind === 'ice') return (elWater(k) && !(c && c.f === 'ice')) || exGroundFire(k) || exLava(k);
-  if (kind === 'water') return exGroundFire(k) || exLava(k);
+  if (kind === 'fire') return (!c && elBurnable(k)) || (c && (c.f === 'ice' || c.f === 'oil')) || exGasAt(k) || !!xnAt(k);
+  if (kind === 'ice') return (elWater(k) && !(c && c.f === 'ice')) || exGroundFire(k) || exLava(k) || xnHot(k);
+  if (kind === 'water') return exGroundFire(k) || exLava(k) || xnHot(k);
   if (kind === 'thunder') return elWater(k) && !(c && c.f === 'ice');
   return false;
 }
@@ -127,6 +127,7 @@ function exRay(d, n) {
   for (let i = 1; i <= n; i++) {
     const x = P.x + d[0] * i, y = P.y + d[1] * i; if (!inb(x, y)) break; const k = K(x, y), e = entAt(x, y);
     if (e) { out.push({ x, y, k, e }); break; }
+    if (xnAt(k) && !passable(x, y)) { out.push({ x, y, k, e: null }); break; }   // 桶、火盆、冰門：打得到、擋住後面
     if (!passable(x, y) && !elWater(k) && !exLava(k) && !(typeof dhBroken === 'function' && dhBroken(k))) { const o = OB[k]; wall = o && ODEF[o] && ODEF[o].n || '牆'; break; }
     out.push({ x, y, k, e: null });
   }
@@ -160,7 +161,7 @@ function exUse(id, tgt) {
   exPick(I.n, I.verb || '丟', id === 'waterskin' ? EX.SKIN : EX.RNG, (d) => exThrow(id, d));
 }
 // 火：碰到人、冰、油、沼氣就落；不然落在最遠那格能燒的草（別點著自己腳邊）
-const exFireLand = (cells) => cells.find(c => c.e || (exReact('fire', c.k) && elCell(c.k))) || cells.find(c => c.e || exGasAt(c.k)) || cells.filter(c => exReact('fire', c.k)).pop();
+const exFireLand = (cells) => cells.find(c => c.e || (exReact('fire', c.k) && (elCell(c.k) || xnAt(c.k)))) || cells.find(c => c.e || exGasAt(c.k)) || cells.filter(c => exReact('fire', c.k)).pop();
 // 戰鬥外：往 d 丟。落在第一個起反應的格子（冰符一路凍過去，搭一道冰橋）；油罐落在最遠那一格
 function exThrow(id, d) {
   const I = ITEMS[id], kind = I.ex, n = id === 'waterskin' ? EX.SKIN : EX.RNG;

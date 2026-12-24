@@ -441,7 +441,7 @@ skDef({ id: 'yzu_zhuhuo', prof: 'quan', lv: 15, kind: 'act', way: 'teach', n: '�
   d: '掌心先在祝火上過一過再拍出去：90% 傷害、不看護甲，對方灼燒三息（每息 −3）。技能列上按。冷卻 4 手、疲累 4。',
   teach: [{ who: 'yzu_dazhu', fee: 40, hrs: 4, why: () => (yzuS().joined ? '' : '要先掛火入部') || (repOf('yanzhu') >= YZU.teach ? '' : `要炎祝部聲望 ${YZU.teach}（現在 ${Math.floor(repOf('yanzhu'))}）`) }],
   cd: 4, fat: 4, hv: 100,
-  run(ctx) { const t = weTgt(ctx); if (!t) return; const d = ctx.hit(t, 0.9, { noArmor: true, label: '祝火掌' }); if (d > 0 && weAlive(t)) { t.poison = Math.max(t.poison || 0, 3); log(`${FOE[t.mon] ? FOE[t.mon].name : '對方'}身上燒了起來。`, 'good'); } } });   // shortcut: 灼燒借用中毒的每息扣血（−3），圖示也是中毒的；要分開時在 combat.js 的每息結算加一種
+  run(ctx) { const t = weTgt(ctx); if (!t) return; const d = ctx.hit(t, 0.9, { noArmor: true, label: '祝火掌' }); if (d > 0 && weAlive(t)) { elOn(t, 'burn', P, { n: 3 }); log(`${FOE[t.mon] ? FOE[t.mon].name : '對方'}身上燒了起來。`, 'good'); } } });
 WC_SAY.yzu_dazhu = ['「火不是拿來打人的。可有人要滅火，你得讓他知道燙。」', '（大祝握著你的手腕，在祝火上一過、一拍，一遍一遍，4 小時。你的掌心紅了，沒起泡。）'];
 
 /* ---------- 物件 ---------- */

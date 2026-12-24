@@ -28,11 +28,12 @@ function affixSum(k) {
 // bias：偏向的詞綴權重 ×3（打造、皮件，舊版 craft_forge.js affixes 的 biasW）
 function afRoll(id, q, bias) {
   const I = ITEMS[id], [lo, hi] = SHL_DATA.RARITY[q].affix, n = ri(lo, hi), out = [];
-  const pool = Object.keys(AFX).filter(k => !(k === 'dmg' && !I.dmg && !['ring', 'amulet', 'gloves'].includes(I.slot)));   // 沒有傷害的兵甲不出「+傷害」（戒指、護符、手套除外）
+  const pool = Object.keys(AFX).filter(k => !(k === 'dmg' && !I.dmg && !['ring', 'amulet', 'gloves'].includes(I.slot)) && !(AFX[k].ok && !AFX[k].ok(I, q)));   // 沒有傷害的兵甲不出「+傷害」（戒指、護符、手套除外）
   for (let i = 0; i < n && pool.length; i++) {
     const w = pool.map(k => (bias && bias[k] ? 3 : 1)); let u = rnd() * w.reduce((a, b) => a + b, 0), j = 0;
     for (; j < pool.length - 1; j++) { u -= w[j]; if (u < 0) break; }
     const k = pool.splice(j, 1)[0], r = AFX[k].r; out.push([k, ri(r[0], r[1])]);
+    if (AFX[k].cl) for (let m = pool.length - 1; m >= 0; m--) if (AFX[pool[m]].cl === AFX[k].cl) pool.splice(m, 1);   // 同一類的抗性一件只出一條（elem2.js）
   }
   return out;
 }

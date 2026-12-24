@@ -500,7 +500,7 @@ skDef({ id: 'zn_quexiang', prof: 'quan', lv: 10, kind: 'act', way: 'teach', n: '
   d: '朱雀軍的攻勢：身子一擰、兩臂一展，掃過身邊每一個敵人（80% 傷害），被掃到的燒起來兩息（每息 −3）。技能列上按。冷卻 5 手、疲累 5。',
   teach: [{ who: 'zn_general', fee: 40, hrs: 4, why: () => (repOf('zhuque') >= ZNC.teach ? '' : `要朱雀軍聲望 ${ZNC.teach}（現在 ${Math.floor(repOf('zhuque'))}）`) }],
   cd: 5, fat: 5, hv: 110,
-  run(ctx) { for (const t of ctx.foes.slice()) { if (!t || t.dead) continue; const d = ctx.hit(t, 0.8, { label: '朱雀翔' }); if (d > 0 && !t.dead && t.hp > 0) t.poison = Math.max(t.poison || 0, 2); } UI.float(P.x, P.y, '朱雀翔', '#ff8a3a'); } });   // shortcut: 灼燒借中毒的每息扣血，同炎州〈祝火掌〉
+  run(ctx) { for (const t of ctx.foes.slice()) { if (!t || t.dead) continue; const d = ctx.hit(t, 0.8, { label: '朱雀翔' }); if (d > 0 && !t.dead && t.hp > 0) elOn(t, 'burn', P, { n: 2 }); } UI.float(P.x, P.y, '朱雀翔', '#ff8a3a'); } });
 WC_SAY.zn_general = ['「別光用手。用腰，用腳底下。朱雀展翅，是整個身子在轉。」', '（將軍在校場上一遍一遍掃過木人樁，你跟著轉。4 小時後，木人樁焦了一圈。）'];
 
 /* ---------- 對話：頭上的按鈕 ---------- */

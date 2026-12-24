@@ -1,6 +1,6 @@
 'use strict';
 /* V2-4A 元素的底：火、冰、水、雷（docs/specs/batch44/README.md「一、元素」；介面寫在 docs/specs/batch44/api_4A.md）。
- * 身上的狀態：e.el（玩家 P.el）= { fire 著火剩幾拍, wet 濕（剩幾分，晴天戶外一拍乾 2 分）, chill 發冷, frz 凍住, shock 感電, oil 沾油（剩幾拍）,
+ * 身上的狀態：e.el（玩家 P.el）= { fire 著火剩幾拍, wet 濕（剩幾分，晴天戶外一拍乾 2 分）, chill 發冷, frz 凍住, shock 感電, oil 沾油, burn 灼燒（剩幾拍；不蔓延、不亂跑）,
  *   by 誰點的火（名字）, bp 是玩家點的, hp 玩家的火已經走過一次 hitOn（惹到人、記罪只算一次） }；沒有狀態就沒有 el。
  *   一拍＝combat.js 的一拍（每 10 刻；平常走一步、等一下都是一拍，2 分鐘）。倒數接在 combatBeat 後面（包一層）。
  * 地面的效果：S.elg = [{ k 格, f 'fire'|'ash'|'ice'|'oil', u 到幾時, by, bp, t 鎮上的火, o 油火, r 雨要澆熄的時刻 }]，每張圖一份（maps.js MAP_KEYS）。
@@ -8,6 +8,7 @@
  * 入口：elHit(x, y, 元素, { by, pow, r })、elOn(實體, 狀態, by, o)、elOff、elHas、elTile、elFoeAdd、elTerrainAdd。 */
 const EL = {
   FIRE: { beats: 4, dmg: 3, oilBeats: 8, oilDmg: 4, catch: 0.15 },   // 著火：4 拍每拍 3；沾油 8 拍每拍 4；旁邊沒濕的一成五被引燃
+  SEAR: { beats: 3, dmg: 3 },   // 灼燒：一拍 3，不引燃旁邊、不亂跑，水澆雨淋就滅
   WET: { full: 60, out: 2, in: 4, fire: 12 },   // 濕 60 分：晴天戶外一拍乾 2 分（60 分乾）、屋裡 4（30 分）、火邊 12（10 分）
   CHILL: 3, FRZ: 2, SHOCK: 1, OIL: 720,         // 發冷 3 拍、凍住 2 拍、感電 1 拍；身上的油沒燒沒濕，一天（720 拍）自己乾
   SLOW: 0.7, BLUNT: 1.5, WEAK: 1.5, WET_ZAP: 1.5, ROLL: 0.5, NPC_ROLL: 0.5,
@@ -18,10 +19,10 @@ const EL = {
   // 平衡（audit_4E.md）：灰窯原草地一把火平均燒 47 格、最多 276 格、對三隻狼 42 點，比祝火（一次 9 點）划算太多；SPREAD 0.05 → 0.035（平均 22 格、最多 93 格、36 點）
   SPREAD: 0.035, DRY: 1.6, SNOW: 0.3, UPWIND: 0.3, OILCATCH: 0.5, NEAR: 12
 };
-const EL_ST = ['fire', 'wet', 'chill', 'frz', 'shock', 'oil'];
-const EL_NAME = { fire: '著火', wet: '濕', chill: '發冷', frz: '凍住', shock: '感電', oil: '沾油' };
+const EL_ST = ['fire', 'burn', 'wet', 'chill', 'frz', 'shock', 'oil'];
+const EL_NAME = { fire: '著火', burn: '灼燒', wet: '濕', chill: '發冷', frz: '凍住', shock: '感電', oil: '沾油' };
 const EL_KEY = { 火: 'fire', 冰: 'ice', 水: 'water', 雷: 'thunder', 油: 'oil' };   // elHit 的元素：中文英文都收
-const EL_GND = { fire: '火', ash: '焦土', ice: '冰', oil: '油' };
+const EL_GND = { fire: '火', ash: '焦土', ice: '冰', oil: '油', wet: '濕地' };
 const EL_FOE = {};   // 怪代號 → { weak: [元素], immune: [元素], atk: 元素 }（elFoeAdd）
 const EL_TERR = {};  // 圖 → [{ k, f }]：天生就有的效果（elTerrainAdd）
 const EL_AT = new Map(), EL_NAT = new Map();
@@ -29,7 +30,8 @@ let EL_NF = 0, EL_DIRTY = 0, EL_SWAP = null, EL_CROP = 0, EL_ARSON = 0;
 const EL_FX = [];    // 一下子的特效（不存檔）：{ x, y, k, t0 }
 const EL_BURN_G = new Set(['WOOD'].map(n => G[n]));   // 能燒的地：草（amb.js 分成 GRASS 的）、田（FIELD 的）、木板地；4D 可以再加
 const elG = (k) => (EL_SWAP && EL_SWAP.k === k ? EL_SWAP.g : GR[k]);   // 走上冰面時腳下暫時當成實地，問真正的地用這支
-const elWater = (k) => AM_GCAT[elG(k)] === AM_C.WATER;
+const EL_PUD = new Set();   // 地城的積水（elem2.js）：地面不換，照樣算水
+const elWater = (k) => AM_GCAT[elG(k)] === AM_C.WATER || EL_PUD.has(k);
 const elDeep = (k) => { const g = elG(k); return g === G.WATER || g === G.DEEP; };
 const elBurnable = (k) => { const c = AM_GCAT[GR[k]], o = OB[k]; return (c === AM_C.GRASS || c === AM_C.FIELD || EL_BURN_G.has(GR[k])) && (!o || o === O.CROP || o === O.FARM) && !NODE_AT[k]; };
 const elCell = (k) => EL_AT.get(k) || EL_NAT.get(k) || null;
@@ -55,8 +57,8 @@ function elSay(kind, x, y) {
 /* ---------- 給別項登記 ---------- */
 // 怪的強弱與出手帶的元素：elFoeAdd('窯屍', { weak: ['火'], immune: ['冰'], atk: '冰' })（第一個參數是 FOE 的代號）
 function elFoeAdd(mon, o) { EL_FOE[mon] = { weak: (o.weak || []).map(elKind), immune: (o.immune || []).map(elKind), atk: o.atk ? elKind(o.atk) : '' }; }
-// 地形天生的效果：elTerrainAdd(圖, [[x, y], …], '火'|'冰')：永遠在、不蔓延、不化、不進存檔
-function elTerrainAdd(map, cells, f) { const L = EL_TERR[map] || (EL_TERR[map] = []); f = { 火: 'fire', 冰: 'ice' }[f] || f; for (const [x, y] of cells) L.push({ k: K(x, y), f, n: 1 }); if (S && mapId() === map) elIndex(); }
+// 地形天生的效果：elTerrainAdd(圖, [[x, y], …], '火'|'冰'|'濕')：永遠在、不蔓延、不化、不進存檔
+function elTerrainAdd(map, cells, f) { const L = EL_TERR[map] || (EL_TERR[map] = []); f = { 火: 'fire', 冰: 'ice', 濕: 'wet' }[f] || f; for (const [x, y] of cells) L.push({ k: K(x, y), f, n: 1 }); if (S && mapId() === map) elIndex(); }
 const EL_STOF = { fire: 'fire', ice: 'ice', water: 'wet', thunder: 'shock', oil: 'oil' };
 const elFoe = (e) => (e && e.k === 'mon' && EL_FOE[e.mon]) || null;
 const elImm = (e, kind) => { const F = elFoe(e); return !!F && F.immune.includes(kind); };
@@ -65,7 +67,7 @@ const elBeast = (e) => e.k === 'ani' || (e.k === 'mon' && !!foeLook(e.mon).spr);
 
 /* ---------- 身上的狀態 ---------- */
 function elHas(e, st) { return !!(e && e.el && e.el[st] > 0); }
-function elClean(e) { const s = e.el; if (!s) return; for (const k of EL_ST) if (!(s[k] > 0)) delete s[k]; if (!s.fire) { delete s.by; delete s.bp; delete s.hp; } if (!s.wet) delete s.rw; if (!EL_ST.some(k => s[k])) delete e.el; }
+function elClean(e) { const s = e.el; if (!s) return; for (const k of EL_ST) if (!(s[k] > 0)) delete s[k]; if (!s.fire && !s.burn) { delete s.by; delete s.bp; delete s.hp; } if (!s.wet) delete s.rw; if (!EL_ST.some(k => s[k])) delete e.el; }
 function elOff(e, st) { if (!e || !e.el) return; if (st) delete e.el[st]; else delete e.el; if (e.el) elClean(e); if (e === P) UI.refresh(); }
 const elSoaked = (e) => elHas(e, 'wet') && !e.el.rw;   // 泡水、被潑濕的（不是只淋了雨）
 const elFloat = (e, t, c) => { if (!P._away) UI.float(e.x, e.y, t, c); };
@@ -73,19 +75,20 @@ const elFloat = (e, t, c) => { if (!P._away) UI.float(e.x, e.y, t, c); };
 function elOn(e, st, by, o) {
   o = o || {}; if (!e || e.dead || S.over && e === P) return '';
   if (e !== P && typeof childOk === 'function' && !childOk(e)) return '';   // 孩子：元素的狀態與傷害一律不落在身上
-  const kind = { wet: 'water', shock: 'thunder', chill: 'ice', frz: 'ice' }[st] || st;
+  const kind = { wet: 'water', shock: 'thunder', chill: 'ice', frz: 'ice', burn: 'fire' }[st] || st;
   if (elImm(e, kind)) { if (!o.quiet) elFloat(e, '不怕', '#cfd8dc'); return ''; }
   const s = e.el || {}, q = o.quiet, set = () => { e.el = s; elClean(e); };
   let r = '';
-  if (st === 'fire') {
+  if (st === 'fire' || st === 'burn') {
     if (s.wet || s.frz || s.chill) { r = s.frz || s.chill ? 'thaw' : 'dry'; delete s.wet; delete s.frz; delete s.chill; if (!q) elFloat(e, r === 'thaw' ? '解凍' : '烘乾', '#ffd8a0'); }   // 濕的烘乾、凍的解凍，這一下點不著
+    else if (st === 'burn') { r = s.burn ? 'burn' : 'sear'; if (!s.fire && !s.burn) { s.by = elByName(by); if (by === P) s.bp = 1; else delete s.bp; delete s.hp; } s.burn = Math.max(s.burn || 0, o.n || EL.SEAR.beats); if (r === 'sear' && !q) { elFloat(e, '灼燒', '#ffb03a'); elFx(e.x, e.y, 'ignite'); } }
     else { const n = s.oil ? EL.FIRE.oilBeats : EL.FIRE.beats; r = s.fire ? 'burn' : 'ignite'; if (!s.fire) { s.by = elByName(by); if (by === P) s.bp = 1; else delete s.bp; delete s.hp; } s.fire = Math.max(s.fire || 0, n); if (r === 'ignite' && !q) { elFloat(e, '著火', '#ff8a3a'); elFx(e.x, e.y, 'ignite'); elSay('fire', e.x, e.y); } }
   } else if (st === 'wet') {
-    if (s.fire) { delete s.fire; delete s.oil; r = 'douse'; if (!q) { elFloat(e, '滅了', '#9fc3e8'); elFx(e.x, e.y, 'steam'); } } else r = s.wet ? '' : 'wet';
+    if (s.fire || s.burn) { delete s.fire; delete s.burn; delete s.oil; r = 'douse'; if (!q) { elFloat(e, '滅了', '#9fc3e8'); elFx(e.x, e.y, 'steam'); } } else r = s.wet ? '' : 'wet';
     delete s.oil; s.wet = EL.WET.full; if (o.rain) { if (r) s.rw = 1; } else delete s.rw;   // rw：只淋了雨（風寒、寒意那份 sick.js、clime.js 本來就算了）
     if (r && !q && !o.rain) elSay('water', e.x, e.y);
   } else if (st === 'ice') {
-    if (s.fire) { delete s.fire; r = 'douse'; if (!q) elFx(e.x, e.y, 'steam'); }
+    if (s.fire || s.burn) { delete s.fire; delete s.burn; r = 'douse'; if (!q) elFx(e.x, e.y, 'steam'); }
     else if (s.wet || s.chill) { delete s.chill; s.frz = EL.FRZ; r = 'freeze'; if (!q) { elFloat(e, '凍住', '#bfe6f4'); elFx(e.x, e.y, 'frost'); } }
     else { s.chill = EL.CHILL; r = 'chill'; if (!q) elFloat(e, '發冷', '#bfe6ff'); }
   } else if (st === 'chill' || st === 'frz') { s[st] = st === 'frz' ? EL.FRZ : EL.CHILL; r = st; }
@@ -156,7 +159,7 @@ function elMelt(c) {
   elDel(c); const x = c.k % MW, y = (c.k / MW) | 0;
   elFx(x, y, 'splash');
   const e = P.x === x && P.y === y ? P : entAt(x, y); if (!e) return;
-  elOn(e, 'wet', null, { quiet: 1 }); elFloat(e, '落水', '#9fc3e8');
+  elOn(e, 'wet', null, { quiet: 1 }); if (EL_PUD.has(c.k)) return; elFloat(e, '落水', '#9fc3e8');
   if (e === P) log('腳下的冰化了，你掉進水裡。', 'bad');
   if (!elDeep(c.k)) return;
   const seen = new Set([c.k]); let q = [c.k];
@@ -278,6 +281,7 @@ function elEntBeat(e, wetNow) {
   else if (elWater(k) && !(c && c.f === 'ice') && passable(e.x, e.y, e === P ? undefined : e)) elOn(e, 'wet', null, { quiet: 1 });   // 泡在淺水裡
   if (c && c.f === 'fire') elOn(e, 'fire', c.bp ? P : c.by);
   else if (c && c.f === 'oil') elOn(e, 'oil', null, { quiet: 1 });
+  else if (c && c.f === 'wet') elOn(e, 'wet', null, { quiet: 1, rain: 1 });   // 濕地只濕腳：跟淋雨同一檔
   const s = e.el; if (!s) return;
   if (s.fire > 0) {
     const d = s.oil ? EL.FIRE.oilDmg : EL.FIRE.dmg, byN = s.by, bp = s.bp;
@@ -288,6 +292,10 @@ function elEntBeat(e, wetNow) {
       const nx = e.x + dx, ny = e.y + dy, n = P.x === nx && P.y === ny ? P : entAt(nx, ny);
       if (n && !n.dead && !elHas(n, 'wet') && !elHas(n, 'fire') && rnd() < EL.FIRE.catch) elOn(n, 'fire', bp ? P : byN);
     }
+  }
+  if (e.el && e.el.burn > 0) {
+    elDmg(e, EL.SEAR.dmg, 'fire', e.el.by, e.el.bp); if (e.dead || S.over) return;
+    if (e.el && e.el.burn) { e.el.burn--; elClean(e); }
   }
   const t = e.el; if (!t) return;
   if (t.wet > 0 && !wetNow) t.wet -= elDryRate(e);
@@ -375,23 +383,23 @@ function elRoll(e) { if (rnd() < EL.NPC_ROLL) { delete e.el.fire; delete e.el.oi
 /* ---------- 你這邊的來源：點火（拿著點著的火把）、打滾（著火時） ---------- */
 const elTorch = () => !!(P.lights && P.lights.torch && P.lights.torch.until > S.t);
 const elFace = () => { const f = P.face || [P.fx || 1, 0]; return [P.x + f[0], P.y + f[1]]; };
-function elBarKind() { if (!S || !P) return ''; if (elHas(P, 'fire')) return 'roll'; if (elTorch()) return 'torch'; return ''; }
+function elBarKind() { if (!S || !P) return ''; if (elHas(P, 'fire') || elHas(P, 'burn')) return 'roll'; if (elTorch()) return 'torch'; return ''; }
 function elTorchUse() {
   if (!elTorch()) return log('手上沒有點著的火把。', 'bad');
   const [x, y] = elFace(); if (!inb(x, y)) return;
   UI.bump(P, x - P.x, y - P.y);
-  const e = entAt(x, y), k = K(x, y), c = elCell(k), can = e || elBurnable(k) || (c && (c.f === 'ice' || c.f === 'oil'));
+  const e = entAt(x, y), k = K(x, y), c = elCell(k), can = e || xnAt(k) || elBurnable(k) || (c && (c.f === 'ice' || c.f === 'oil'));
   if (!can) { log(c && c.f === 'fire' ? '那一格已經在燒了。' : c && c.f === 'ash' ? '那一格燒過了，點不著。' : '面前沒有點得著的東西（草、田、木板地，或人）。'); return; }
   if (!e && elRainOn(k) && !(c && c.f === 'ice')) { log('雨裡點不著。', 'bad'); elFx(x, y, 'steam'); return passTime(2, { w: actW('item') }); }
   if (e && typeof childOk === 'function' && !childOk(e)) { log(childSay()); return; }
   const r = elHit(x, y, 'fire', { by: P, skipP: 1 });
-  if (!r.lit && !r.melt && !r.ents.length && e) log(`${eName(e)}身上沒點著。`);
+  if (!r.lit && !r.melt && !r.ents.length && e && !e.dead) log(`${eName(e)}身上沒點著。`);
   passTime(2, { w: actW('item') });
 }
 function elRollUse() {
-  if (!elHas(P, 'fire')) return;
+  if (!elHas(P, 'fire') && !elHas(P, 'burn')) return;
   UI.float(P.x, P.y, '打滾', '#9fc3e8');
-  if (rnd() < EL.ROLL) { delete P.el.fire; delete P.el.oil; elClean(P); elFx(P.x, P.y, 'steam'); log('你在地上打滾，把火壓熄了。', 'good'); }
+  if (rnd() < EL.ROLL) { delete P.el.fire; delete P.el.burn; delete P.el.oil; elClean(P); elFx(P.x, P.y, 'steam'); log('你在地上打滾，把火壓熄了。', 'good'); }
   else log('你在地上打滾，火還沒熄。', 'bad');
   passTime(2, { w: actW('item') });
 }
@@ -413,7 +421,7 @@ $('skills').addEventListener('click', (ev) => { const b = ev.target.closest('.sk
 addEventListener('keydown', (ev) => { if (ev.code !== 'KeyY' || ev.repeat || PANEL || HEAD || AIM || /INPUT|TEXTAREA/.test((ev.target || {}).tagName || '')) return; if (elBarKind()) { ev.preventDefault(); elBarPress(); } });
 
 /* ---------- 狀態牌、說明卡、世界鐘 ---------- */
-const EL_COL = { fire: '#ff8a3a', wet: '#7ab8f0', chill: '#bfe6ff', frz: '#9fd8f0', shock: '#ffe23a', oil: '#c8a870' };
+const EL_COL = { fire: '#ff8a3a', burn: '#ffb03a', wet: '#7ab8f0', chill: '#bfe6ff', frz: '#9fd8f0', shock: '#ffe23a', oil: '#c8a870' };
 function elLeft(st) { const s = P.el; if (!s) return 0; return st === 'wet' ? Math.ceil(s.wet / (elRainy() && exposure() !== 'indoor' && !sheltered() ? EL.WET.out : elDryRate(P))) : s[st]; }
 { const CT0 = combatTags; combatTags = function () {
   let t = CT0(); if (!P.el) return t;
@@ -422,6 +430,7 @@ function elLeft(st) { const s = P.el; if (!s) return 0; return st === 'wet' ? Ma
 }; }
 const EL_TIP = {
   fire: ['身上著火了。', () => `每拍掉 ${P.el.oil ? EL.FIRE.oilDmg : EL.FIRE.dmg} 點生命；旁邊的人可能被引燃。`, '按 Y 打滾（一拍五成滅）、跳進水裡、淋雨都會滅。'],
+  burn: ['皮肉燙著了，火星還沒散。', () => `每拍掉 ${EL.SEAR.dmg} 點生命；不會燒到旁邊的人。`, '按 Y 打滾（一拍五成滅）、碰水、淋雨都會滅。'],
   wet: ['渾身濕透。', () => '點不著火；挨冰會凍住、挨雷多五成還傳給旁邊濕的；野外寒意長得快。', '晴天在外 1 小時、屋裡半小時、火邊 10 分鐘就乾。'],
   chill: ['凍得發僵。', () => `動作慢三成。`, '火烤一下就好；時間到自己好。'],
   frz: ['整個人凍住了。', () => '動不了；這時挨斧錘、拳腳多五成。', '火烤一下就化；時間到自己好。'],

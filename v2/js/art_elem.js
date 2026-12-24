@@ -5,6 +5,7 @@
  * V2-5D 重畫：小圖都是第一次用到才畫、存在 CD_T（鍵裡有四鄰接不接、哪一格動畫），每幀只貼圖。火、焦土、冰、油的邊看四鄰，連成一片。 */
 const EL_ICO_ROWS = {
   fire: [['...r....', '...rr.r.', '.r.rorr.', '.rroorr.', 'rrooyorr', 'rooywyor', 'royywyor', '.ryyyyr.'], { r: '#e8481f', o: '#ff962e', y: '#ffdc52', w: '#fff8d8' }],
+  burn: [['r....y..', '...r...r', '..rr....', '..rrr..y', 'y.rorr..', '.royyr..', '.rywyr..', '..rrr...'], { r: '#ff7a1e', o: '#ffa22e', y: '#ffde5c', w: '#ffffff' }],
   wet: [['...a....', '...aa...', '..abb...', '..abbb..', '.awbbbd.', '.awbbbd.', '.abbbdd.', '..dddd..'], { a: '#a8dcff', b: '#4aa0f0', d: '#2a68c0', w: '#ffffff' }],
   chill: [['...w....', '.w.w.w..', '..bwb...', 'wwwcwww.', '..bwb...', '.w.w.w..', '...w....', '........'], { w: '#f4fcff', b: '#9fd4f4', c: '#5fb0e0' }],
   frz: [['..wwwwww', '.wwwwwwd', 'aaaaaadd', 'awwaaadd', 'awaaaadd', 'aaaaawdd', 'aaaawad.', 'bbbbbb..'], { w: '#f8feff', a: '#8fd0ee', d: '#3f86b4', b: '#5fa8d0' }],
@@ -180,6 +181,10 @@ function elDrawBody(g, s, sx, dy, now, seed) {
     const f = ((now / 130 + seed * 5) | 0) % 4;
     g.drawImage(cdSpr('bf' + f, 22, 26, (h) => cdFlames(h, [[4, 17, 9, 4, 0], [18, 17, 10, 4, 2.2], [6, 24, 6, 5, 3.6], [11, 25, 5, 5, 1], [16, 24, 6, 5, 5]], f / 4)), sx - 3, dy - 7);
     const p = (now / 700 + seed) % 1; R(g, p < .5 ? '#ffe27a' : '#ff8a3a', sx + 3 + Math.round(Math.sin(p * 6 + seed) * 2) + (((now / 700 + seed) | 0) % 2) * 9, dy + 2 - Math.round(p * 10), 1, 1);
+  }
+  if (s.burn && !s.fire) for (let i = 0; i < 3; i++) {   // 灼燒：衣角幾點火星往上飄，不是一身火
+    const t = (now / 800 + seed + i / 3) % 1, x = sx + [4, 11, 8][i] + Math.round(Math.sin(t * 6 + i) * 1.5), y = dy + 13 - Math.round(t * 11);
+    R(g, t < .5 ? '#ffb42e' : '#ff7a3a', x, y, t < .4 ? 2 : 1, t < .4 ? 2 : 1); if (t < .4) R(g, '#fff0b0', x, y, 1, 1);
   }
   if (s.shock) {   // 兩道小電光在身上跳
     const f = ((now / 70 + seed * 11) | 0) % 6;
