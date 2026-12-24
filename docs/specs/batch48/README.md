@@ -19,6 +19,8 @@
 | 8I | 種族：核心（七族的特性、開新局選族、存檔、各地的人怎麼看你） | `xi` | 新 `race.js`、`tests/race.js`；`plook.js`、角色面板少量 |
 | 8J | 種族：畫（地圖小人、頭像、孩子，六個非人種族的特徵） | `xj` | 新 `art_race.js`；`art_char.js`、`art_bust.js`、`plook.js` 少量 |
 | 8K | 系統盤點：哪些還是雛形（只寫報告） | — | `system_survey.md` |
+| 8L | 懸賞加深（照盤點第 1 名） | `xl` | `bounty.js`、新 `bounty2.js` |
+| 8M | 寵物加深（照盤點第 2 名） | `xm` | `pet.js`、新 `pet2.js`、`art_pet.js` |
 
 ## 市集的介面（8A 讀、8B–8D 寫，兩邊各自照這個做，合併後才接上）
 
