@@ -36,7 +36,8 @@ const YX_B = {
   yx_qq: { m: 'qingqiu', x: 51, y: 21, n: '青丘鎮北口的委託榜', duns: YX_R.ns, fac: 'huli' },
   yx_kl: { m: 'kunlun', x: 76, y: 27, n: '破曉最前線的委託榜', duns: YX_R.kl.concat(YX_R.xs), fac: 'dawn' },
   yx_hs: { m: 'heishui', x: 38, y: 35, n: '黑水渡西口的委託榜', duns: YX_R.hw.concat(YX_R.xs), fac: 'hst' },
-  yx_qg: { m: 'qigong', x: 95, y: 38, n: '奇肱碼頭的委託榜', duns: YX_R.hw, fac: 'qianji' }
+  yx_qg: { m: 'qigong', x: 95, y: 38, n: '奇肱碼頭的委託榜', duns: YX_R.hw, fac: 'qianji' },
+  yx_ss: { m: 'sanshen', x: 63, y: 19, n: '三身城北口的委託榜', duns: YX_R.hw, fac: 'huangu' }
 };
 const YX_QB = { huiyao: 'yx_hy', duyin: 'yx_dy' };   // 現成的兩塊委託榜
 // 地上的榜：蓋圖時擺上去（不改地圖檔）
@@ -53,21 +54,21 @@ const yxGateOk = (id) => { const g = YX_GATE[id]; if (!g) return true; try { ret
 /* ---------- 由來（每座兩種說法）與「尋」的東西 ---------- */
 const YX_TALE = {
   guyao: { by: ['灰窯的窯工頭託的：老窯底下的東西又多起來，窯工不敢靠近取土。', '窯神廟的廟祝託的：每年祭窯以前，總要有人下去看一眼。'], it: ['tag', '窯工的記路牌', '窯工下窯取土時插的木牌，刻著哪條道走過。上一班人退出來時落下的。'] },
-  tomb: { by: ['發丘門的老把頭託的：他腿腳不行了，想知道古塚裡現在是什麼樣子。', '腐骨沼的採藥人託的：瘴氣一年比一年重，想找人下去看看。'], it: ['pack', '探墓隊的行囊', '上一隊探墓的人退出來時丟下的行囊，裡頭是他們用炭筆畫的墓道圖。'] },
+  tomb: { by: ['發丘門的老把頭託的：腿腳不行了，想知道古塚裡現在是什麼樣子。', '腐骨沼的採藥人託的：瘴氣一年比一年重，想找人下去看看。'], it: ['pack', '探墓隊的行囊', '上一隊探墓的人退出來時丟下的行囊，裡頭是他們用炭筆畫的墓道圖。'] },
   jiku: { by: ['破曉的哨官託的：祭窟裡的香火沒斷過，營裡要知道底下的情形。', '沼邊的漁戶託的：夜裡聽得到窟裡在打鼓，想找人下去弄個明白。'], it: ['token', '哨官的銅哨', '上一隊哨兵退回來時落下的銅哨，哨身刻著營號。'] },
-  rift: { by: ['渡陰關的守將託的：紅霧潮一次比一次近，關上要知道裂口底下怎麼了。', '南荒拾骨的老人託的：他要知道裂口底下的路還通不通。'], it: ['tag', '記霧的木牌', '上一隊一路插下的木牌，寫著哪裡霧淡、哪裡走不得。退上來時忘了拔。'] },
-  bsxd: { by: ['鎮北城的鐵匠託的：凍兵道裡的舊甲片是好鐵，他想知道還剩多少。', '冰牆上的玄武哨兵託的：牆腳的裂隙夜裡往外吹冷風，要人下去看看。'], it: ['pack', '巡牆隊的行囊', '上一隊巡牆的人退出來得急，把行囊留在冰裡，裡頭有他們畫的道圖。'] },
-  bsxz: { by: ['寒淵冰部的祀者託的：她不贊成人下去，可是大母要知道裂口底下的動靜。', '鎮北的糧商託的：子鼠一出來就啃糧倉，他寧可花錢請人下去。'], it: ['token', '冰部的骨鈴', '冰部人下裂口時繫在腰上的骨鈴，退回來時繩子斷了。'] },
-  dsxsd: { by: ['十二祀社的老社友託的：神道裡的神像坐得穩不穩，要有人下去看。', '廢廟群的掃廟人託的：石板底下的香灰味越來越重，他想知道底下怎麼了。'], it: ['tag', '祀社的供籤', '祀社上一回下去記供品的竹籤，落在半路。'] },
+  rift: { by: ['渡陰關的守將託的：紅霧潮一次比一次近，關上要知道裂口底下怎麼了。', '南荒拾骨的老人託的：要知道裂口底下的路還通不通。'], it: ['tag', '記霧的木牌', '上一隊一路插下的木牌，寫著哪裡霧淡、哪裡走不得。退上來時忘了拔。'] },
+  bsxd: { by: ['鎮北城的鐵匠託的：凍兵道裡的舊甲片是好鐵，想知道還剩多少。', '冰牆上的玄武哨兵託的：牆腳的裂隙夜裡往外吹冷風，要人下去看看。'], it: ['pack', '巡牆隊的行囊', '上一隊巡牆的人退出來得急，把行囊留在冰裡，裡頭有他們畫的道圖。'] },
+  bsxz: { by: ['寒淵冰部的祀者託的：大母要知道裂口底下的動靜。', '鎮北的糧商託的：子鼠一出來就啃糧倉，寧可花錢請人下去。'], it: ['token', '冰部的骨鈴', '冰部人下裂口時繫在腰上的骨鈴，退回來時繩子斷了。'] },
+  dsxsd: { by: ['十二祀社的老社友託的：神道裡的神像坐得穩不穩，要有人下去看。', '廢廟群的掃廟人託的：石板底下的香灰味越來越重，想知道底下怎麼了。'], it: ['tag', '祀社的供籤', '祀社上一回下去記供品的竹籤，落在半路。'] },
   dsxsf: { by: ['無皋村的漁婦託的：水府漲水那幾天，村裡的網一張張被拖走。', '鎮東的屯田兵託的：海邊的岩縫通著屯田的水渠，水裡有東西。'], it: ['pack', '屯田兵的油布包', '上一隊屯田兵涉水進去，退出來時漂走了一個油布包。'] },
-  nsatz: { by: ['青丘守石的老嫗託的：塚裡的狐火亮了好幾夜，她想知道塚主醒了沒有。', '狐市的掌櫃託的：狐塚裡的東西在市上很搶手，他想知道裡頭還剩多少。'], it: ['token', '狐市的木狐牌', '狐市的人進塚認路用的木狐牌，被幻門繞昏了頭，落在房裡。'] },
-  nsald: { by: ['炎州赤銅礦場的礦工頭託的：礦道往下那段，岩漿一次漲得比一次高。', '炎州的司火託的：她要知道地火還旺不旺。'], it: ['pack', '礦工的工具袋', '上一班礦工撤出來時，來不及背的工具袋。'] },
+  nsatz: { by: ['青丘守石的老嫗託的：塚裡的狐火亮了好幾夜，想知道塚主醒了沒有。', '狐市的掌櫃託的：狐塚裡的東西在市上很搶手，想知道裡頭還剩多少。'], it: ['token', '狐市的木狐牌', '狐市的人進塚認路用的木狐牌，被幻門繞昏了頭，落在房裡。'] },
+  nsald: { by: ['炎州赤銅礦場的礦工頭託的：礦道往下那段，岩漿一次漲得比一次高。', '炎州的司火託的：要知道地火還旺不旺。'], it: ['pack', '礦工的工具袋', '上一班礦工撤出來時，來不及背的工具袋。'] },
   nsbwb: { by: ['招搖船行的何老大託的：沉船裡還有船主的東西，要人趁退潮下去。', '招搖港的漁人託的：旋龜一鬧，近海的魚都跑了。'], it: ['tag', '船行的舊船牌', '船行上一隊下去，潮水回來得急，把記艙位的船牌留在艙裡。'] },
   nsbcu: { by: ['鎮南城的市令託的：私銅一直流出城外，地道到底挖到哪裡了。', '火器監的小吏託的：地道裡的火藥桶，要有人去點個數。'], it: ['token', '巡城兵的腰牌', '巡城的上一隊摸進地道，撤出來時腰牌掉在裡頭。'] },
-  klxd: { by: ['破曉最前線的軍需官託的：營裡要知道下都的紅霧推到第幾層了。', '霧客營的老霧客託的：他走不動了，想知道下都裡的清明台還在不在。'], it: ['token', '霧客的銅鈴', '上一隊霧客進下都，霧太重退了出來，掛在杖頭的銅鈴丟在裡面。'] },
+  klxd: { by: ['破曉最前線的軍需官託的：營裡要知道下都的紅霧推到第幾層了。', '霧客營的老霧客託的：老霧客走不動了，想知道下都裡的清明台還在不在。'], it: ['token', '霧客的銅鈴', '上一隊霧客進下都，霧太重退了出來，掛在杖頭的銅鈴丟在裡面。'] },
   klxnest: { by: ['三危的牧羊人託的：鴟一俯衝，坡上的羊就散了。', '崑崙的翎羽商託的：鴟王的翎在海外換得到好價錢。'], it: ['pack', '牧人的皮囊', '上一回爬上去的牧人被風颳下繩梯，皮囊留在平台上。'] },
   hwxt: { by: ['千機總閣的匠人託的：塔裡的機關這一旬換過，要人上去試一試。', '奇肱的零件商託的：試過塔的人說的話，比什麼招牌都好使。'] },
-  hwxw: { by: ['三身國工坊的老鍾託的：井底的動靜又大了，他想知道下面怎麼了。', '三身國的拾荒人託的：井裡的舊部件拿上來還能用。'], it: ['tag', '工坊的舊號牌', '上一隊下井撿料的工人退上來時，掛在腰上的號牌掉在井裡。'] }
+  hwxw: { by: ['三身國工坊的老鍾託的：井底的動靜又大了，想知道下面怎麼了。', '三身國的拾荒人託的：井裡的舊部件拿上來還能用。'], it: ['tag', '工坊的舊號牌', '上一隊下井撿料的工人退上來時，掛在腰上的號牌掉在井裡。'] }
 };
 const YX_IC = { tag: ITEMS.dogtag ? ITEMS.dogtag.ic : 'a_bone', pack: 'bag', token: 'a_bone' };
 for (const id in YX_TALE) { const t = YX_TALE[id].it; if (t) ITEMS['yx_x_' + id] = { n: t[1], t: 'quest', v: 0, w: 0, ic: YX_IC[t[0]], desc: t[2] + '交到委託榜。' }; }
@@ -111,7 +112,7 @@ function yxOffers(bid) {
     if (kind === 'tan' || kind === 'xun') o.N = kind === 'tan' ? 2 + Math.floor(rnd() * (D.bossAt - 1)) : 1 + Math.floor(rnd() * D.bossAt);
     if (kind === 'qu') { o.it = pick(yxQuIds(id)); o.need = (ITEMS[o.it].v || 0) >= YX.quBig ? 1 : 2; }
     if (kind === 'xun') o.it = 'yx_x_' + id;
-    o.pay = yxPay(risk, hrs, kind, o.N, o.it, o.need);
+    o.pay = Math.round(yxPay(risk, hrs, kind, o.N, o.it, o.need) * xqbPayM(bid));
     out.push(o);
   }
   return (X.of[bid] = out);
@@ -152,7 +153,7 @@ function yxTake(bid, k) {
   const o = yxOpen(bid).find(x => x.k === k); if (!o) return '';
   const why = yxWhyNot(bid, o); if (why) { log(why + '。', 'bad'); return why; }
   const q = { id: 'yx' + (++S.uid), town: 'yx', kind: 'yx', yx: o.kind, dun: o.dun, N: o.N, it: o.it, need: o.need, prog: 0, status: 'active', taken: day(), due: day() + o.days,
-    reward: o.pay, fm: 1, bd: bid, hrs: o.hrs, why: o.why, title: yxTitle(o), where: `${yxMapN(o.dun)}・${yxDN(o.dun)}` };
+    reward: o.pay, fm: 1, bd: bid, hrs: o.hrs, why: o.why, who: o.who, title: yxTitle(o), where: `${yxMapN(o.dun)}・${yxDN(o.dun)}` };
   S.quests.push(q); (yxS().took[bid] = yxS().took[bid] || []).push(k);
   trkX()['q' + q.id] = 1; TRK_V++;   // 接了就勾著追蹤：指路指到洞口
   log(`接下委託：${q.title}（第 ${q.due} 日前，來回約 ${o.hrs} 小時）。行囊單照這張算。`, 'good');
@@ -178,10 +179,10 @@ function yxClaim(q, bid) {
 function yxDrop(q) {
   if (!q || q.status !== 'active') return;
   yxGive(q); S.quests.splice(S.quests.indexOf(q), 1);
-  log(`你撕下了委託「${q.title}」。`, 'bad'); UI.refresh();
+  log(`你撕下了委託「${q.title}」。`, 'bad'); xqbLose(q, XQB.drop); UI.refresh();
 }
 // 每天：過了期限照委託的規矩撕掉（不另罰）
-function yxDaily() { if (!S || !S.quests) return; yxS(); for (const q of yxAll()) if (day() > q.due) { yxGive(q); S.quests.splice(S.quests.indexOf(q), 1); log(`委託「${q.title}」逾期，已被撕榜。`, 'bad'); } }
+function yxDaily() { if (!S || !S.quests) return; yxS(); for (const q of yxAll()) if (day() > q.due) { yxGive(q); S.quests.splice(S.quests.indexOf(q), 1); log(`委託「${q.title}」逾期，已被撕榜。`, 'bad'); xqbLose(q, XQB.late); } }
 { const D0 = dawn; dawn = function () { D0(); if (S && !S.over) yxDaily(); }; }
 // 辦成了沒：全讀 TP_DUN（f()、boss()）與背包
 function yxTick() {
@@ -274,7 +275,8 @@ const YX_SHOP = [
   ['qq2_inn', [['wood', 20], ['tinder', 8], ['pot_hp', 6], ['antidote', 3], ['wn_strip', 6]]],
   ['kl_quarter', [['wood', 20], ['tinder', 8], ['antidote', 3], ['qiu', 2]]],
   ['hs2_gear', [['wood', 20], ['tinder', 8]]],
-  ['qg_parts', [['wood', 20], ['tinder', 8]]], ['qg_food', [['pot_hp', 6], ['wn_strip', 6]]]
+  ['qg_parts', [['wood', 20], ['tinder', 8]]], ['qg_food', [['pot_hp', 6], ['wn_strip', 6]]],
+  ['ss3_inn', [['wood', 20], ['tinder', 8], ['wn_strip', 6]]], ['ss3_herb', [['pot_hp', 6], ['antidote', 3]]]
 ];
 const yxPrice = (id) => { for (const s in SHOPS) { const r = SHOPS[s].stock.find(x => x[0] === id); if (r) return r[2]; } return ITEMS[id] ? ITEMS[id].v || 1 : 1; };
 // 已經在賣的，每天的份數不夠就補到這個數（2J：天星分號的火折子一天 4 個，過兩夜又要紮火把的狀買不齊；每層算 2 小時後，渡陰關、鎮南去裂口、崑崙墟的火把也買不齊）

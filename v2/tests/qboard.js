@@ -1,4 +1,4 @@
-// 第 43 批 3A 委託榜整合：十塊榜同一個面板；每種現成的委託歸到對的類型；一個上限；任何一塊榜交付（送貨照舊）；先貼近的；改名（畫面上沒有「遠行」）；
+// 第 43 批 3A 委託榜整合：十一塊榜同一個面板；每種現成的委託歸到對的類型；一個上限；任何一塊榜交付（送貨照舊）；先貼近的；改名（畫面上沒有「遠行」）；
 // 規矩在提示框、內容卡沒有成段的字；鍵盤；存讀檔（舊存檔手上的地城委託照樣交得了）；給第二波的介面（假的委託、假的懸賞列、置頂列各接一次）；
 // 最後實走（真的按鍵、點滑鼠）：灰窯鎮衙的榜看、換類型、接、走開再回來交，鎮西城、青丘的榜各拍一張。
 // 用法：node v2/tests/qboard.js [截圖資料夾]
@@ -31,7 +31,7 @@ const nextStep = ([x, y]) => {   // 避開人的 BFS（照 yuanxing.js 測試）
     window.qbAtB = (bid) => { const B = QB_BOARD[bid]; gotoMap(B.m, B.x, B.y + 1); if (!passable(P.x, P.y) || entAt(P.x, P.y)) for (const [dx, dy] of DIRS) if (passable(B.x + dx, B.y + dy) && !entAt(B.x + dx, B.y + dy)) { P.x = B.x + dx; P.y = B.y + dy; break; } UI.refresh(); }; });
 
   try {
-  // 一、十塊榜：撞上去都開同一個面板（抬頭「委託榜・鎮名」＋手上幾張、一排類型）；畫面上沒有「遠行」；內容卡每一格 12 字內、名稱 8 字內、由來 24 字內
+  // 一、十一塊榜：撞上去都開同一個面板（抬頭「委託榜・鎮名」＋手上幾張、一排類型）；畫面上沒有「遠行」；內容卡每一格 12 字內、名稱 8 字內、由來 24 字內
   await fresh();
   const all = await ev(() => {
     const out = [];
@@ -55,7 +55,7 @@ const nextStep = ([x, y]) => {   // 避開人的 BFS（照 yuanxing.js 測試）
     return out;
   });
   for (const o of all) ok(o.open && o.n > 0 && !o.bad.length && (o.hint === '' || o.hint === '看委託'), `榜 ${o.bid} 不對 ` + JSON.stringify(o));
-  ok(all.length === 11, '不是十塊榜：' + all.length);
+  ok(all.length === 12, '不是十一塊榜：' + all.length);
   const words = await ev(() => {
     helpPanel(); gdHelpTo('出門'); const h = panelEl.textContent; closePanel();
     const items = Object.keys(ITEMS).filter(k => /^yx_x_/.test(k)).map(k => ITEMS[k].desc).join('');
@@ -128,7 +128,7 @@ const nextStep = ([x, y]) => {   // 避開人的 BFS（照 yuanxing.js 測試）
         qbAtB(bid); const own = YX_R[QB_BOARD[bid].region] || [], L = yxOffers(bid), nb = L.filter(o => !own.includes(o.dun)).length;
         const ownPool = yxPool(bid).filter(id => own.includes(id)).length;
         if (nb > 1 || (ownPool >= L.length && nb > 0 && ownPool >= YX.per)) bad.push(bid + ' 鄰區 ' + nb);
-        if (qbOpenQ(bid).length + L.length > QB_BOARD[bid].cap) bad.push(bid + ' 超過上限');
+        if (qbOpenQ(bid).length + L.length > qbCap(bid)) bad.push(bid + ' 超過上限');
         if (bid === 'yx_hy' && L.some(o => tpRisk(o.dun) >= 2)) hy++;
       }
     }

@@ -49,7 +49,7 @@ const nextStep = ([x, y, on]) => {
     return out;
   });
   for (const r of pos) ok(r.on && r.near && r.lost === 0 && r.door >= 3 && r.gate >= 3 && r.h === '看委託', `榜 ${r.bid} 擺得不對 ` + JSON.stringify(r));
-  ok(pos.length === 8, '地上新擺的榜不是 8 塊：' + pos.length);
+  ok(pos.length === 9, '地上新擺的榜不是 9 塊：' + pos.length);
 
   // 二、每塊榜的狀：最多 3 張、同一座不重複、只發這塊榜的地城、進不去的不發；榜上沒狀時說為什麼
   const gen = await ev(() => {

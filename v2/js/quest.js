@@ -27,10 +27,12 @@ function fixedQuest(b) { return Object.assign({ id: b.id, g: b.g, town: b.town, 
 function pickWt(ws) { let r = rnd() * ws.reduce((s, [, w]) => s + w, 0); for (const [k, w] of ws) if ((r -= w) < 0) return k; return ws[0][0]; }
 // 舊版 favor.js questMax：熟面以上每天多 1 張（上限 4），仇視只給 1 張
 function questMax(town) { return favorTier(town) === 'hate' ? FV.QUEST_HATE : Math.min(FV.QUEST_MAX, QG.perTown + (favorAt(FV.QUEST_ADD, town) || 0)); }
+// 每天自己生成幾張：市況冷清時少（quest3.js xqbAdj）；渡陰關只留一張，其餘照 qregion.js 的表
+const questDaily = (town) => (town === 'duyin' ? 1 : Math.max(1, questMax(town) + Math.min(0, xqbAdj(town))));
 function genQuests(town) {
   town = town || hereTown(); if (!Q_BOARD[town]) return;
   const d = day(), kinds = Object.entries(QG.kinds[town]); let n = S.quests.filter(q => qTown(q) === town && !q.fixed && !q.site && q.status === 'open').length, guard = 0;
-  while (n < questMax(town) && guard++ < 16) {
+  while (n < questDaily(town) && guard++ < 16) {
     const kind = pickWt(kinds), q = { id: 'q' + (++S.uid), town, kind, fixed: false, prog: 0, status: 'open' };
     if (kind === 'collect') {
       const [item, cnt] = pick(qPool().collect);
@@ -118,7 +120,7 @@ function questClaim(q, giver) {
 // 舊版沒有放棄：當作撕榜。固定懸賞放回榜上從頭算
 function questDrop(q) {
   if (q.status !== 'active') return;
-  log('你撕下了委託「' + q.title + '」。', 'bad');
+  log('你撕下了委託「' + q.title + '」。', 'bad'); xqbLose(q, XQB.drop);
   if (q.fixed) Object.assign(q, { status: 'open', prog: 0, taken: null }); else S.quests.splice(S.quests.indexOf(q), 1);
   UI.refresh();
 }
@@ -129,10 +131,10 @@ function questTick(town) {
   const d = day(); town = town || hereTown();
   S.quests = S.quests.filter(q => {
     if (qTown(q) !== town) return true;
-    if (q.status === 'active' && longDays(q) && d >= q.taken + longDays(q)) { log('長期委託「' + q.title + '」逾期，已被撕榜。', 'bad'); return false; }   // 舊版另扣破曉聲望 1，第二版沒有
+    if (q.status === 'active' && longDays(q) && d >= q.taken + longDays(q)) { log('長期委託「' + q.title + '」逾期，已被撕榜。', 'bad'); xqbLose(q, XQB.late); return false; }   // 舊版另扣破曉聲望 1，第二版沒有
     if (q.status === 'claimed' && !q.fixed) return false;
     if (q.due && d > q.due && (q.status === 'open' || q.status === 'active')) {
-      if (q.status === 'active') { log('委託「' + q.title + '」逾期' + (q.kind === 'deliver' ? '，押金沒收。' : '，已被撕榜。'), 'bad'); if (q.kind === 'deliver') takeItems('parcel', 1); }
+      if (q.status === 'active') { log('委託「' + q.title + '」逾期' + (q.kind === 'deliver' ? '，押金沒收。' : '，已被撕榜。'), 'bad'); if (q.kind === 'deliver') takeItems('parcel', 1); xqbLose(q, XQB.late); }
       return false;
     }
     return true;

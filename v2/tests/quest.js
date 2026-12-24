@@ -12,7 +12,7 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
   const r = await p.evaluate(() => {
     closePanel(); const fail = [], out = {}, ok = (c, m) => { if (!c) fail.push(m); };
     const D = SHL_DATA, G = D.QUEST_GEN, noon = () => { S.t = (day() - 1) * 1440 + 720; };
-    const open = () => S.quests.filter(q => q.status === 'open' && !q.fixed);
+    const open = () => S.quests.filter(q => q.status === 'open' && !q.fixed && q.town !== 'qb');   // qb：連環與照表貼的（第 48 批 8Q），tests/quest3.js 查
     const legal = (q) => q.fixed || (q.kind === 'collect' ? Q_ITEMS.has(q.item) && G.collect.pool.some(([i, n]) => i === q.item && n === q.need) && q.reward === Math.round(D.PRICES.huiyao[q.item] * q.need * 1.8) + 6 && q.due === day() + G.collect.days
       : q.kind === 'deliver' ? q.to === 'duyin' && q.reward === G.deliver.reward && q.deposit === G.deliver.deposit && q.due === day() + G.deliver.days   // V2-DA：送貨到渡陰關
       : q.kind === 'kill' && Q_FOES.has(q.enemy) && G.kill.pool.some(([e, n, w]) => e === q.enemy && n === q.need && w === q.reward) && q.due === day() + G.kill.days);
@@ -38,7 +38,7 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     interactObj(81, 19);
     out.markAfter = OVAR[bk];
     ok(out.markBefore === 1 && out.markAfter === 0, '新委託的標記不對 ' + out.markBefore + '→' + out.markAfter);
-    ok([...panelEl.querySelectorAll('.qbr')].filter(r => !/^(yx_|bt:)/.test(r.dataset.arg)).length === 5 && panelEl.textContent.includes('灰髯狼 ×3') && panelEl.textContent.includes('古窯清理'), '榜的面板應列出 5 張（兩張懸賞＋三張每日）');
+    ok([...panelEl.querySelectorAll('.qbr')].filter(r => !/^(yx_|bt:)/.test(r.dataset.arg) && !S.quests.some(q => q.town === 'qb' && String(q.id) === r.dataset.arg)).length === 5 && panelEl.textContent.includes('灰髯狼 ×3') && panelEl.textContent.includes('古窯清理'), '榜的面板應列出 5 張（兩張懸賞＋三張每日）');
 
     // 3. 接灰髯狼（從面板點），接之前殺的不算，接之後殺的算；打完回榜交付，議價 25 ×1.1
     const w0 = spawnFoe('wolf', P.x + 30, P.y); killEnt(w0, P);

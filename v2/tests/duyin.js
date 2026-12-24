@@ -23,7 +23,8 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
 
     // 1. 募兵處的委託榜：三張；看得到、撞得到；送貨押金十兩、包裹，帶回灰窯的榜交差退押金
     const mine = () => S.quests.filter(q => q.town === 'duyin' && !q.fixed && q.status === 'open');
-    ok(mine().length === 3, '渡陰關的榜不是三張：' + mine().length);
+    ok(mine().length === 1, '渡陰關自己生成的不是一張：' + mine().length);   // 第 48 批 8Q：自己生成一張，其餘照 qregion.js 的表貼（qbRows 時貼上）
+    { const n = qbRows('yx_dy').filter(r => !r.ch && r.type !== 'bounty').length; ok(n >= 3, '渡陰關的榜不到三張：' + n); }
     for (let i = 0; i < 80 && !mine().some(q => q.kind === 'deliver'); i++) { S.quests = S.quests.filter(q => !(q.town === 'duyin' && !q.fixed)); genQuests('duyin'); }
     const dq = mine().find(q => q.kind === 'deliver');
     ok(dq && dq.to === 'huiyao' && dq.deposit === 10 && dq.reward === 24 && dq.due === day() + 2, '送貨委託不對 ' + JSON.stringify(dq));

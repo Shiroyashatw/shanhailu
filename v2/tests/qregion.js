@@ -32,12 +32,11 @@ const nextStep = ([x, y]) => {   // 避開人的 BFS；走到旁邊一格就停�
     window.qbAtB = (bid) => { const B = QB_BOARD[bid]; gotoMap(B.m, B.x, B.y + 1); if (!passable(P.x, P.y) || entAt(P.x, P.y)) for (const [dx, dy] of DIRS) if (passable(B.x + dx, B.y + dy) && !entAt(B.x + dx, B.y + dy)) { P.x = B.x + dx; P.y = B.y + dy; break; } UI.refresh(); }; });
 
   try {
-  // 一、表本身：每塊外區的榜都有表；名稱、由來、去哪的字數；由來同一塊榜不重複；討伐的是獸（不是人）；灰窯、渡陰沒有表
+  // 一、表本身：每塊外區的榜都有表；名稱、由來、去哪的字數；由來同一塊榜不重複；討伐的是獸（不是人）；每塊榜都有表（第 48 批 8Q 起灰窯、渡陰也有）
   await fresh();
   const tab = await ev(() => {
     const bad = [], HUMAN = /賊|匪|兵|民|客|販|盜|人$|嘍囉/;
-    if (QR.yx_hy || QR.yx_dy) bad.push('灰窯、渡陰不該有表');
-    for (const bid in QB_BOARD) if (!['yx_hy', 'yx_dy'].includes(bid) && !QR[bid]) bad.push(bid + ' 沒有表');
+    for (const bid in QB_BOARD) if (!QR[bid]) bad.push(bid + ' 沒有表');
     for (const bid in QR) {
       const T = QR[bid], why = T.k.concat(T.c).map(e => e[3]).concat(T.d);
       if (new Set(why).size !== why.length) bad.push(bid + ' 由來重複');
@@ -52,19 +51,21 @@ const nextStep = ([x, y]) => {   // 避開人的 BFS；走到旁邊一格就停�
   });
   ok(!tab.length, '表不對：' + tab.join('；'));
 
-  // 二、十塊榜各生成 30 天：張數與比例、不重複、每天至少一張穩的、總數不超過上限；記下出現過的每一筆（下一段逐筆驗）
+  // 二、每塊榜各生成 30 天：張數與比例、不重複、每天至少一張穩的、總數不超過上限；記下出現過的每一筆（下一段逐筆驗）
   await fresh();
   const gen = await ev(() => {
     const bad = [], seen = {}, n = {};
+    // 每張表的每一筆都驗，不靠抽到
+    for (const bid in QR) { for (const e of QR[bid].k) seen[`${bid}|kill|${e[0]}|${e[2]}`] = 5 * 1440 + 600; for (const e of QR[bid].c) { let t = 5 * 1440 + 600; for (let i = 0; i < 4; i++, t += SHL_DATA.TIME.SEASON_DAYS * 1440) { S.t = t; if (qrSeasonOk(e[0])) break; } seen[`${bid}|collect|${e[0]}|${e[2]}`] = t; } }
     for (let d = 0; d < 30; d++) {
       S.t = (5 + d) * 1440 + 600;
       for (const bid in QB_BOARD) {
         S.quests = S.quests.filter(q => q.town !== 'qb');   // 每天從空的榜看（手上沒有接的）
-        const rows = qbRows(bid), mine = S.quests.filter(q => q.town === 'qb' && q.bd === bid && q.status === 'open');
-        if (rows.filter(r => !r.held && r.type !== 'bounty').length > QB_BOARD[bid].cap) bad.push(`${bid} 第 ${d} 天超過上限`);
-        if (bid === 'yx_hy' || bid === 'yx_dy') { if (mine.length) bad.push(bid + ' 貼了第二波的'); continue; }
+        const rows = qbRows(bid), mine = S.quests.filter(q => q.town === 'qb' && q.bd === bid && q.status === 'open' && !q.x);   // x：連環、高階另外加，不算張數（tests/quest3.js 查）
+        const nx = S.quests.filter(q => q.bd === bid && q.x && q.status === 'open').length;
+        if (rows.filter(r => !r.held && r.type !== 'bounty').length - nx > Math.max(qbCap(bid), S.quests.filter(q => q.status === 'open' && q.town !== 'qb' && !q.giver && qbBoardOfQ(q) === bid).length)) bad.push(`${bid} 第 ${d} 天超過上限`);
         const c = (k) => mine.filter(q => q.kind === k).length;
-        if (!mine.length || c('kill') > 2 || c('collect') > 2 || c('deliver') > 1) bad.push(`${bid} 第 ${d} 天比例 ${c('kill')}/${c('collect')}/${c('deliver')}`);
+        if ((!mine.length && bid !== 'yx_hy' && bid !== 'yx_dy') || c('kill') > 2 || c('collect') > 3 || c('deliver') > 1) bad.push(`${bid} 第 ${d} 天比例 ${c('kill')}/${c('collect')}/${c('deliver')}`);
         const keys = mine.map(q => q.kind + (q.enemy || q.item || q.to)); if (new Set(keys).size !== keys.length) bad.push(`${bid} 第 ${d} 天重複`);
         if (!rows.some(r => r.risk === 0)) bad.push(`${bid} 第 ${d} 天沒有穩的`);
         if (mine.some(q => q.fm !== 1) && !QB_BOARD[bid].town) bad.push(bid + ' 沒人緣的鎮乘了倍率');
