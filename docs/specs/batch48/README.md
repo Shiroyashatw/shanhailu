@@ -34,6 +34,7 @@
 | 8X | 後期裝備（照盤點第 10 名） | `xx` | `affix.js`、`craft.js`、新 `gear2.js`、`art_gear2.js` |
 | 8Y | 大賽生涯（照盤點第 3 名） | `xy` | `cup.js`、`cup_base.js`、四支 `cup_*.js`、`live_cup.js`、新 `cup2.js` |
 | 8Z | 行會外區分會（照盤點第 12 名，先做懸壺社、山獵盟） | `xz` | `guild.js`、`guild_heal.js`、`guild_work.js`、`panel_guild.js`、新 `guild2.js`、`art_guild2.js` |
+| 9A | 人物動作第二輪 | `ya` | `anim.js`、`walk.js`、`render.js`、新 `anim2.js`、`art_anim2.js` |
 
 ## 市集的介面（8A 讀、8B–8D 寫，兩邊各自照這個做，合併後才接上）
 
