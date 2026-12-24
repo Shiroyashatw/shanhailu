@@ -180,16 +180,24 @@ function xvTick() {   // 每兩分鐘：隔一陣有個逛街的人往你攤上�
 
 /* ---------- 攤前那兩格不佔 ---------- */
 const XV_FR = new WeakMap();
-const xvFronts = (M) => { let f = XV_FR.get(M); if (!f) XV_FR.set(M, f = new Set(M.slots.flatMap(([x, y]) => [K(x, y + 1), K(x + 1, y + 1)]))); return f; };
-const xvStroll = (e) => e.k === 'npc' && !e.dead && e.st === 'n' && !e.down && !e.follow && !isHostile(e) && !!(DEF[e.def].twd || DEF[e.def].xamw);
+// 鋪子門口那一圈也算（逛街的人站在門前，撞他只會開對話，玩家進出那間鋪子就被堵住）。第一次用到時照當下這張圖的門算一次
+const xvFronts = (M) => {
+  let f = XV_FR.get(M); if (f) return f;
+  XV_FR.set(M, f = new Set(M.slots.flatMap(([x, y]) => [K(x, y + 1), K(x + 1, y + 1)])));
+  for (let y = M.rect[1] - 2; y <= M.rect[3] + 2; y++) for (let x = M.rect[0] - 2; x <= M.rect[2] + 2; x++) if (inb(x, y) && OB[K(x, y)] === O.DOOR) for (const [dx, dy] of DIRS) if (inb(x + dx, y + dy)) f.add(K(x + dx, y + dy));
+  return f;
+};
+const xvStroll = (e) => e.k === 'npc' && !e.dead && e.st === 'n' && !e.down && !e.follow && !isHostile(e) && !!(DEF[e.def].twd || DEF[e.def].xamw || (e.xam && e.xam.i === undefined));
+// 讓開以後就站在新位置（不然下一步又走回原本那一格，在門口來回）
+function xvPut(e, x, y) { moveEnt(e, x, y); e._path = null; if (e.xam && e.xam.i === undefined) DEF[e.def].sched = [[0, x, y, 1]]; }
 function xvAside(e, F) {   // 讓到最近一格不是攤前的空位（四步內，人縫裡也鑽得過）；都沒有才讓到隔壁那格攤前
   const seen = new Set([K(e.x, e.y)]), Q = [[e.x, e.y, 0]]; let alt = null;
   for (let i = 0; i < Q.length; i++) for (const [dx, dy] of DIRS) {
     const x = Q[i][0] + dx, y = Q[i][1] + dy, k = K(x, y); if (!inb(x, y) || seen.has(k) || !passable(x, y) || OB[k] === O.DOOR || Q[i][2] > 3) continue; seen.add(k); Q.push([x, y, Q[i][2] + 1]);
     if (entAt(x, y) || (P.x === x && P.y === y)) continue; if (F.has(k)) { alt = alt || [x, y]; continue; }
-    moveEnt(e, x, y); e._path = null; return true;
+    xvPut(e, x, y); return true;
   }
-  if (alt) { moveEnt(e, alt[0], alt[1]); e._path = null; } return !!alt;
+  if (alt) xvPut(e, alt[0], alt[1]); return !!alt;
 }
 // 每兩分鐘看一次（那一輪人都走完了才看，不會剛讓開又被擠回來）：跟上次站在同一格攤前的，讓開
 function xvClear() {

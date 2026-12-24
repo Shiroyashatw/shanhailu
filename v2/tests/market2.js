@@ -72,6 +72,11 @@ const path = require('path');
       const M = go(t, 12, 9, V[4]), F = xvFronts(M), last = new Map(); let worst = 0; P.x = MAPS[mapId()].town.gates[0][0]; P.y = MAPS[mapId()].town.gates[0][1];
       for (let i = 0; i < 200; i++) { S.t += 2; for (const e of S.ents.slice()) if (!e.dead) npcTurn(e); npcSync(); mapTick({}); for (const e of S.ents) { if (!e.xam || !xvStroll(e)) continue; const k = K(e.x, e.y), q = last.get(e); last.set(e, F.has(k) && q && q[0] === k ? [k, q[1] + 1] : [k, 0]); worst = Math.max(worst, last.get(e)[1]); } }
       out.stuck[t] = worst; ok(worst <= 1, `${t} 有人在攤前停了 ${worst} 下`);
+      // 鋪子門口：逛街的人站在門前那一格，玩家從門裡走出來他會讓（不是開對話把人堵在屋裡）
+      { const R = M.rect; let d = null; for (let y = R[1]; y <= R[3] && !d; y++) for (let x = R[0]; x <= R[2] && !d; x++) if (OB[K(x, y)] === O.DOOR) for (const [dx, dy] of DIRS) if (!d && passable(x + dx, y + dy) && passable(x - dx, y - dy) && !entAt(x + dx, y + dy)) d = [x, y, dx, dy];
+        const w = S.ents.find(e => e.xam && e.xam.i === undefined && !e.xvB);
+        if (d && w) { ok(F.has(K(d[0] + d[2], d[1] + d[3])), `${t} 門口那一格沒算進去`); moveEnt(w, d[0] + d[2], d[1] + d[3]); P.x = d[0]; P.y = d[1]; headClose(); tryMove(d[2], d[3]); ok(P.x === d[0] + d[2] && P.y === d[1] + d[3] && !HEAD, `${t} 逛街的人堵在門口不讓（${[P.x, P.y]}）`); headClose(); }
+        else if (t === 'zhenxi') ok(0, 'zhenxi 找不到門或逛街的人來測門口'); }
       const s = M.slots.find(([x, y]) => passable(x, y + 2) && !entAt(x, y + 2) && !F.has(K(x, y + 2))), e = act(/_w\d+$/).find(q => xvStroll(q)); const o = entAt(s[0], s[1] + 1); if (o && o !== e) placeNear(o, ...M.spots[3]); e.x = s[0]; e.y = s[1] + 1; P.x = s[0]; P.y = s[1] + 2; S.ents.filter(q => q.x === P.x && q.y === P.y).forEach(q => placeNear(q, ...M.spots[4])); headClose();
       tryMove(0, -1); ok(P.x === s[0] && P.y === s[1] + 1, t + ' 玩家走過去他沒讓');
     }

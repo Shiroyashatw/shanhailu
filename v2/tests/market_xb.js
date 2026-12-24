@@ -58,15 +58,18 @@ const { chromium } = require('playwright');
     }
     return fail;
   });
+  // 擋在下一步的人挪到身後，不是拿掉：拿掉的話攤主、閒逛的鎮民會馬上在原位補一個回來，鍵還沒按到人又在了
   // 真鍵盤：從舊街走進去、繞一圈、進三間鋪子、再走出城門（路線由 findPath 給，一步一鍵）
   for (const [m, stops] of [['zhenxi', [[40, 40], [9, 40], [5, 25], [11, 25], [5, 39], [4, 49], [10, 49], [86, 40], [92, 40]]], ['zhenbei', [[70, 35], [85, 17], [91, 17], [92, 29], [82, 31], [80, 21], [84, 51], [90, 51], [57, 40], [84, 35]]]]) {
     await p.evaluate(([m, s]) => { headClose(); S.t = Math.floor(S.t / 1440) * 1440 + 540; gotoMap(m, ...s); if (m === 'zhenxi') zxS().paid = day(); P.fat = 0; P.sat = 90; S.ents = S.ents.filter(e => e.k === 'npc'); }, [m, stops[0]]);
     for (const [x, y] of stops.slice(1)) {
       let n = 0, last = null;
       for (; n < 260; n++) {
-        const k = await p.evaluate(([x, y]) => { headClose(); P.fat = 0; P.thirst = 0; P.sat = 90; S.t = Math.floor(S.t / 1440) * 1440 + 540 + S.t % 60; if (P.x === x && P.y === y) return null; const r = findPath(P, P.x, P.y, x, y, 20000); if (!r || !r.length) return 'none:' + [P.x, P.y]; const s = r.at(-1), dx = s % MW - P.x, dy = (s / MW | 0) - P.y; const e = entAt(P.x + dx, P.y + dy); if (e) S.ents = S.ents.filter(o => o !== e); return dx > 0 ? 'ArrowRight' : dx < 0 ? 'ArrowLeft' : dy > 0 ? 'ArrowDown' : 'ArrowUp'; }, [x, y]);
+        const k = await p.evaluate(([x, y]) => { headClose(); P.fat = 0; P.thirst = 0; P.sat = 90; S.t = Math.floor(S.t / 1440) * 1440 + 540 + S.t % 60; if (P.x === x && P.y === y) return null; const r = findPath(P, P.x, P.y, x, y, 20000); if (!r || !r.length) return 'none:' + [P.x, P.y]; const s = r.at(-1), dx = s % MW - P.x, dy = (s / MW | 0) - P.y; const e = entAt(P.x + dx, P.y + dy); if (e) placeNear(e, P.x - dx * 2, P.y - dy * 2); return dx > 0 ? 'ArrowRight' : dx < 0 ? 'ArrowLeft' : dy > 0 ? 'ArrowDown' : 'ArrowUp'; }, [x, y]);
         if (!k) break; if (k.startsWith('none')) { fail.push(`${m} 走不到 ${x},${y}：${k}`); break; }
-        await p.keyboard.press(k); await p.waitForTimeout(30); last = k;
+        // 等人真的動了才按下一步（機器忙的時候上一步還沒走完，鍵會被吃掉，260 步就白按了）
+        const was = await p.evaluate(() => [P.x, P.y]);
+        await p.keyboard.press(k); await p.waitForFunction(([x, y]) => P.x !== x || P.y !== y, was, { timeout: 1500 }).catch(() => {}); last = k;
       }
       if (n >= 260) fail.push(`${m} 走了 260 步還沒到 ${x},${y}（${last}）` + await p.evaluate(() => [P.x, P.y]));
     }
