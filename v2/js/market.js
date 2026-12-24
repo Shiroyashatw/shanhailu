@@ -136,6 +136,8 @@ const XAM_HOURS = [7, 19], XAM_NIGHT = 23;
 
 /* ---------- 今天誰擺哪一攤、哪一攤開著 ---------- */
 let XAM_PL = null;
+// 相鄰的兩攤：同一排七格內，或上下緊挨著
+const xamNear = (a, b) => (Math.abs(a[1] - b[1]) <= 2 && Math.abs(a[0] - b[0]) <= 7) || (Math.abs(a[0] - b[0]) <= 3 && Math.abs(a[1] - b[1]) <= 6);
 function xamPlan(town, M) {
   const d = day(), per = Math.floor(d / 10), key = [town, d, M.slots.length].join(); if (XAM_PL && XAM_PL.key === key && XAM_PL.m === M) return XAM_PL.v;
   const best = XAM_TOWN[town].best, used = new Set(), v = [];
@@ -144,7 +146,7 @@ function xamPlan(town, M) {
     const tag = M.slots[i][3]; let top = null, hi = -1;
     for (const j of [0, 1]) XAM_TYPES.forEach((t, n) => {
       const id = t + j; if (used.has(id) || (tag !== 'any' && XAM[t].tag !== tag)) return;
-      const b = best.indexOf(t), w = wr('xam-plan-' + town, per, i * 40 + n) + (b < 0 ? 0 : 2 - b * .1) + (j ? 0 : 5) + (tag === 'any' && (M.night || []).includes(i) && XAM[t].tag === 'food' ? 3 : 0); if (w > hi) { hi = w; top = id; }
+      const b = best.indexOf(t), w = wr('xam-plan-' + town, per, i * 40 + n) + (b < 0 ? 0 : 2 - b * .1) + (j ? 0 : 5) + (tag === 'any' && (M.night || []).includes(i) && XAM[t].tag === 'food' ? 3 : 0) - (v.some((q, z) => q && q.slice(0, -1) === t && xamNear(M.slots[z], M.slots[i])) ? 20 : 0); if (w > hi) { hi = w; top = id; }
     });
     if (top) { used.add(top); v[i] = top; }
   }

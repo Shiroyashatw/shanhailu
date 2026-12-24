@@ -40,7 +40,10 @@ const FEW = ['wild', 'fuzhao', 'guandao', 'xibei', 'miaoqun', 'zhennan'];
     if (want('obj')) Object.assign(now, await p.evaluate((se) => {
       const o = {}; let i = 0;
       // 一半用「一拍畫一張」的路
-      for (const n in O) { const s = OBJSPR[O[n]]; if (!s) continue; if (i++ % 2 && s.warm) while (s.warm()); if (s.v) o[`obj ${n} ${se}`] = mix(s.v.flatMap(fs => fs.map(hash))); }
+      for (const n in O) { const s = OBJSPR[O[n]]; if (!s) continue; if (i++ % 2 && s.warm) while (s.warm()); if (!s.v) continue;
+        // 攤子（art_stall2.js）的樣子是用到才畫的表，不是陣列：取前 64 種比
+        const vs = Array.isArray(s.v) ? s.v : Array.from({ length: 64 }, (_, j) => s.v[j]).filter(Array.isArray);
+        o[`obj ${n} ${se}`] = mix(vs.flatMap(fs => fs.map(hash))); }
       return o;
     }, se));
     if (want('ground')) {

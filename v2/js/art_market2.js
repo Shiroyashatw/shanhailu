@@ -73,9 +73,10 @@ function xvString(r, now, vis) {
   r.lan.forEach(([x, y], i) => vg.drawImage(xvLan((i + 1) % 4, ((now / 500 + i * 1.7) | 0) & 1), x - 3 - camx, y - camy));
 }
 // 攤子棚簷下一排小燈
-function xvBulbs(x, y, now) {
-  const G0 = xvGlow(); vg.globalCompositeOperation = 'lighter'; vg.drawImage(G0, x + 2, y - 2); vg.globalCompositeOperation = 'source-over';
-  for (let i = 0; i < 5; i++) { const X = x + 3 + i * 6, Y = y + (i === 0 || i === 4 ? 0 : 1); R(vg, OUT, X - 1, Y - 1, 4, 4); R(vg, ((now / 420 | 0) + i) % 5 ? XV_LC[i % 4] : '#fff0b8', X, Y, 2, 2); R(vg, '#fff6d8', X, Y, 1, 1); }
+function xvBulbs(x, y, now, w = 32, sl = 0) {   // w 掛多寬、sl 右邊比左邊低多少（art_stall2.js 的 YI_AT）
+  const n = Math.round(w / 6);
+  const G0 = xvGlow(); vg.globalCompositeOperation = 'lighter'; vg.drawImage(G0, x + (w >> 1) - 14, y - 2 + sl / 2); vg.globalCompositeOperation = 'source-over';
+  for (let i = 0; i < n; i++) { const X = x + 3 + i * 6, Y = y + (i === 0 || i === n - 1 ? 0 : 1) + Math.round(sl * i / n); R(vg, OUT, X - 1, Y - 1, 4, 4); R(vg, ((now / 420 | 0) + i) % 5 ? XV_LC[i % 4] : '#fff0b8', X, Y, 2, 2); R(vg, '#fff6d8', X, Y, 1, 1); }
 }
 const XV_PUFF = [2, 3, 4, 5].map(r => { const [c, g] = mkc(r * 2, r * 2); for (let y = 0; y < r * 2; y++) for (let x = 0; x < r * 2; x++) if ((x + .5 - r) ** 2 + (y + .5 - r) ** 2 <= r * r) R(g, y < r ? '#fff4e2' : '#f4dcc4', x, y, 1, 1); return c; });
 function xvSteam(x, y, now, s) {

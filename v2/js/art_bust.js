@@ -88,7 +88,7 @@ function deDome(L, [c, cD, cL], y0, hws, dk = 2) {
 
 /* ---------- 背上的東西（頭兩邊、肩後露出來的）、手上的長傢伙 ---------- */
 function bstBack(L, k, G, P) {
-  const back = k.back || (k.fd && k.fd.f !== undefined ? 'flag' : ''), T = G.TY;
+  const back = (/^yi_/.test(k.back) ? 'pole' : k.back) || (k.fd && k.fd.f !== undefined ? 'flag' : ''), T = G.TY;
   if (back === 'basket') {   // 背簍：竹編，簍口在耳邊
     const y0 = G.FT + 4, [b, bD, bL] = ['#d6b866', '#a08640', '#f0d68c'];
     L.r(b, 2, y0, 28, T + 5 - y0); for (let y = y0 + 3; y < T + 5; y++) for (let x = 2; x < 30; x++) if (((x >> 1) + ((y - y0) / 2 | 0)) % 2) L.r(bD, x, y);

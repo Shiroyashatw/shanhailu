@@ -271,20 +271,20 @@ function xvPaveOf(T) {
   if (!lv && !s) return;
   for (const [x, y] of T.market.slots) {
     if (x < x0 - 2 || x > x1 + 1 || y < y0 - 1 || y > y1 + 3) continue; const o = OB[K(x, y)], sx = x * 16 - camx, sy = y * 16 - 30 - camy;
-    if (lv && (o === O.XV_MY || (xamMine(o) && o !== O.XAM_RACK))) vg.drawImage(xvTrim(t, lv), sx - 1, sy - 2);
-    if (o === O.XV_MY && s) xvGoods(s).slice(0, 3).forEach((it, i) => { const c = itemIcon(it.id); vg.drawImage(c, sx + 3 + i * 9, sy + 23, 8, 8); });
+    if (lv && (o === O.XV_MY || (xamMine(o) && o !== O.XAM_RACK))) vg.drawImage(yiTrim(t, lv, K(x, y)), sx - 1, sy - 12);
+    if (o === O.XV_MY && s) xvGoods(s).slice(0, 3).forEach((it, i) => { vg.drawImage(yiIcon(it.id, 10), sx + 1 + i * 10, sy + 21); });
   }
 }; }
-const XV_FOODV = new Set(['bing', 'mian', 'tang', 'kao'].map(k => XAM_TYPES.indexOf(k)));
+const XV_FOODV = new Set(['bing', 'mian', 'kao'].map(k => XAM_TYPES.indexOf(k)));
 let XV_ST = {};
 function xvLinks(T, on) {   // 夜攤之間拉燈串：每一攤接最近的一攤，太遠的不接
-  const key = T.id + on; if (XV_ST.key === key) return XV_ST.v; const L = on.map(i => T.market.slots[i]), v = [], d = (a, b) => Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) * 1.5;
-  for (let i = 1; i < L.length; i++) { const p = L.slice(0, i).sort((a, b) => d(a, L[i]) - d(b, L[i]))[0]; if (d(p, L[i]) > 15) continue; const [a, b] = p[0] <= L[i][0] ? [p, L[i]] : [L[i], p]; v.push(xvRope([a[0] * 16 + (b[0] - a[0] > 1 ? 30 : 16), a[1] * 16 - 28], [b[0] * 16 + (b[0] - a[0] > 1 ? 2 : 16), b[1] * 16 - 28])); }
+  const key = T.id + on + day(); if (XV_ST.key === key) return XV_ST.v; const L = on.map(i => T.market.slots[i]), v = [], d = (a, b) => Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) * 1.5;
+  for (let i = 1; i < L.length; i++) { const p = L.slice(0, i).sort((a, b) => d(a, L[i]) - d(b, L[i]))[0]; if (d(p, L[i]) > 15) continue; const [a, b] = p[0] <= L[i][0] ? [p, L[i]] : [L[i], p]; v.push(xvRope(yiRope(a, 1), yiRope(b, 0))); }
   XV_ST = { key, v }; return v;
 }
 { const N0 = nightLife; nightLife = function (now) {
   N0.apply(this, arguments); const T = xvHere(); if (!T || hour() < XAM_HOURS[1]) return; const on = xvNightOn(T); if (!on.length) return;
   const vis = ([x, y]) => x > camx - 40 && x < camx + VW + 40 && y > camy - 40 && y < camy + VH + 40;
-  for (const i of on) { const [x, y] = T.market.slots[i], v = OVAR[K(x, y)]; if (!vis([x * 16, y * 16])) continue; const sx = x * 16 - camx, sy = y * 16 - 30 - camy; xvBulbs(sx, sy + 13, now); if (XV_FOODV.has(v)) xvSteam(sx + 22, sy + 16, now, i * .37); }
+  for (const i of on) { const [x, y] = T.market.slots[i], v = OVAR[K(x, y)]; if (!vis([x * 16, y * 16])) continue; const sx = x * 16 - camx, sy = y * 16 - 30 - camy; const A = yiAt(K(x, y)); xvBulbs(sx + A.rim[0], sy - 8 + A.rim[2], now, A.rim[1], A.sl); if (XV_FOODV.has(v)) xvSteam(sx + 22, sy + 16, now, i * .37); }
   for (const r of xvLinks(T, on)) xvString(r, now, vis);
 }; }
