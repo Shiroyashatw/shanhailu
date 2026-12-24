@@ -23,6 +23,8 @@
 | 8M | 寵物加深（照盤點第 2 名） | `xm` | `pet.js`、新 `pet2.js`、`art_pet.js` |
 | 8N | 元素加深（照盤點第 5 名） | `xn` | `elem.js`、`elem_src.js`、新 `elem2.js`、`art_elem2.js` |
 | 8O | 種族第二輪：毛民、鎮民分派、各族的話 | `xo` | `race.js`、`art_race.js`、新 `race_folk.js` |
+| 8P | 外區鎮上的動靜（照盤點第 11 名） | `xp` | `stir.js`、`stir2.js`、新 `stir3.js`、`art_stir3.js` |
+| 8Q | 委託榜加深（照盤點第 9 名） | `xq` | `quest.js`、`qboard.js`、`qregion.js`、`yuanxing.js`、新 `quest3.js` |
 
 ## 市集的介面（8A 讀、8B–8D 寫，兩邊各自照這個做，合併後才接上）
 
