@@ -15,7 +15,7 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     const F = (o) => { window.WX_FORCE = Object.assign({ wind: 0, dir: 'W', kind: 'clear', event: null }, o); };
     const at = (h, d) => { S.t = ((d === undefined ? 40 : d) - 1) * 1440 + Math.round(h * 60); };
     const peace = () => { S.ents = S.ents.filter(e => e.k !== 'mon'); };
-    const field = () => { peace(); P.x = 60; P.y = 57; };   // 鎮南荒野的草地（不在遮蔽處、不在路上）
+    const field = () => { peace(); P.x = 74; P.y = 53; };   // 鎮南荒野的草地（不在遮蔽處、不在路上）
     const lastLogs = (n) => S.log.slice(-n).map(l => l.t).join('｜');
     P.sat = 100; P.fat = 0; P.hp = maxHp();
 
@@ -55,7 +55,7 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     F({ kind: 'heavyfog' }); wxS().lost = -1e9; ok(!wxRoll(0.3), '沒開 roll 時迷路不該擲');
 
     // 3. 雨天毒油：擲不中就沒毒進去
-    F({ kind: 'rain', u: 0.9 }); field(); const foe = spawnFoe('wolf', 62, 57); addItem('blade_short', 1); equip('blade_short'); P.oil = { n: 2, w: P.eq.main }; oilHit(foe);
+    F({ kind: 'rain', u: 0.9 }); field(); const foe = spawnFoe('wolf', 76, 53); addItem('blade_short', 1); equip('blade_short'); P.oil = { n: 2, w: P.eq.main }; oilHit(foe);
     ok(!foe.poison && P.oil && P.oil.n === 1, '雨天毒油應該一半沒毒進去'); F({ kind: 'clear' }); oilHit(foe); ok(foe.poison > 0, '晴天毒油沒毒進去'); foe.dead = 1; peace(); P.oil = null; unequip('main');
 
     // 4. 積雪：昨天大雪，今天走起來慢

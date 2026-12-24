@@ -118,7 +118,7 @@ const XAM_WALK = [
   ['提籃大嬸', { head: 'bun', body: 'skirt', cloth: '#a86a5a', pants: '#5a4a6a', hand: 'basket' }, ['這把菜昨天才賣一兩。', '家裡等著下鍋呢，快些。']],
   ['逛街書生', { head: 'topknot', skin: 0, body: 'gown', cloth: '#7a9ab8', hand: 'fan' }, ['書攤在哪邊來著？', '錢帶少了，先看看。']],
   ['辦貨的', { head: 'cap', body: 'gown', cloth: '#6a5a8a', hand: 'abacus' }, ['這個價，我得再算算。', '一次要十個，便宜點？']],
-  ['挑水漢子', { head: 'band', skin: 2, body: 'vest', cloth: '#8a7a5a', back: 'pole' }, ['讓一讓，水要灑了。', '歇口氣，聞聞餅香。']],
+  ['挑水漢子', { head: 'bald', skin: 2, body: 'vest', cloth: '#8a7a5a', back: 'pole' }, ['讓一讓，水要灑了。', '歇口氣，聞聞餅香。']],
   ['愛俏姑娘', { head: 'braid', skin: 0, body: 'dress', cloth: '#e08aa0' }, ['這花色襯不襯我？', '荷包要那個繡花的。']],
   ['拄杖老伯', { head: 'beard', hair: '#d8d4cc', body: 'robe', cloth: '#7a7a6a', trim: '#5a5a4a', hand: 'cane' }, ['我年輕時，這裡只有兩攤。', '走不動了，坐坐看看。']],
   ['下工的', { head: 'kerchief', hat: '#8a6a4a', skin: 2, body: 'short', cloth: '#6a5a4a', dirty: 1 }, ['領了工錢，先吃碗麵。', '今天肉怎麼賣？']],

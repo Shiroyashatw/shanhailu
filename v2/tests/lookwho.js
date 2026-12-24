@@ -14,7 +14,7 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
   const r = await p.evaluate(() => {
     closePanel(); const fail = [], out = {}, ok = (c, m) => { if (!c) fail.push(m); };
     const human = (lk) => lk && !lk.spr && !lk.mist && !lk.zz;
-    const raw0 = JSON.stringify(Object.keys(DEF).map(id => DEF[id].look));
+    const ids0 = Object.keys(DEF), raw0 = JSON.stringify(ids0.map(id => DEF[id].look));
     // 1. 每個人、每個招牌、每個人形敵人都畫得出來
     let n = 0;
     for (const id of Object.keys(DEF)) {
@@ -77,7 +77,7 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     const mons = S.ents.filter(x => x.k === 'mon'); ok(mons.every(m => eLook(m) === eLook(m)), '敵人的樣子每次新建');
     S.t = T0; SHL_TIME._force({});
     // 5. 推導不改基本樣子、不寫進存檔
-    ok(JSON.stringify(Object.keys(DEF).map(id => DEF[id].look)) === raw0, '推導改到了 DEF 的基本樣子');
+    ok(JSON.stringify(ids0.map(id => DEF[id].look)) === raw0, '推導改到了 DEF 的基本樣子');
     const sv = serialize(); ok(!/"beardStyle"|"wrinkle"|"hand":"lantern"/.test(sv), '推出來的細節寫進了存檔');
     // 6. 接班的人不套招牌、換了樣子
     const st = S.npc.seats.np_qian, keep = st.p; st.p = newPerson('np_qian'); seatApply();
@@ -93,7 +93,7 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
   await p.reload(); await p.waitForFunction(() => typeof S !== 'undefined' && S && P);
   const again = await p.evaluate(() => Object.keys(DEF).filter(id => DEF[id].look).map(id => id + JSON.stringify(lookOf({ k: 'npc', def: id }))).join('\n'));
   const fail = r.fail.slice();
-  { const c = new Set(again.split('\n')), d = r.out.snap.split('\n').filter(x => !c.has(x)); if (d.length) fail.push(`重載後樣子變了 ${d.length} 個：` + d.slice(0, 2).join(' | ')); }   // 重載後才加進 DEF 的人（讀檔時才建的）不算
+  { const c = new Set(again.split('\n')), has = new Set(again.split('\n').map(x => x.slice(0, x.indexOf('{')))), d = r.out.snap.split('\n').filter(x => !c.has(x) && has.has(x.slice(0, x.indexOf('{')))); if (d.length) fail.push(`重載後樣子變了 ${d.length} 個：` + d.slice(0, 2).join(' | ')); }   // 重載後才加進 DEF 的人（讀檔時才建的）不算
   // 舊存檔：沒有這一版任何東西的存檔照樣讀得進來、畫得出來
   const old = await p.evaluate(() => { const o = JSON.parse(serialize()); for (const k in o.npc.seats) { const p = o.npc.seats[k].p; if (p) delete p.sex; } const okk = loadState(JSON.stringify(o)); let bad = ''; try { for (const e of S.ents) if (e.k === 'npc') charSprite(eLook(e)); draw(performance.now()); } catch (x) { bad = x.message; } return { okk, bad }; });
   if (!old.okk) fail.push('舊存檔讀不進來'); if (old.bad) fail.push('舊存檔讀進來畫不出來：' + old.bad);

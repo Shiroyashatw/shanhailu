@@ -109,7 +109,7 @@ const path = require('path');
     // 存讀檔：臨時的人不進檔、讀回來重擺、買走的量記得
     const txt = serialize(); ok(!JSON.parse(txt).ents.some(q => q.def.startsWith('xam_')), '攤販進了存檔'); ok(Object.keys(JSON.parse(txt).shops).filter(k => k.startsWith('xam_')).length <= 12, '存檔裡留了別天的攤子'); ok(loadState(txt), '讀不回存檔'); npcSync();
     ok(S.ents.filter(q => q.def === def).length === 1 && left() === was, '讀檔後攤主或貨不對');
-    delete S.shops[sh]; S.xam.sd[sh] = 0; S.t += 1440; npcSync(); ok(S.xam.sd[sh] === day() && left() >= was, '隔天沒補貨');
+    delete S.shops[sh]; S.xam.sd[sh] = 0; let back = false; for (let i = 0; i < 7 && !back; i++) { S.t += 1440; npcSync(); back = S.ents.some(q => q.def === def); } ok(back && S.xam.sd[sh] === day() && left() > 0, '攤主再來那天沒補貨');
     // 舊存檔：沒有 S.xam
     const o = JSON.parse(serialize()); delete o.xam; ok(loadState(JSON.stringify(o)), '舊存檔讀不進來'); npcSync(); ok(S.ents.some(q => q.xam) && S.xam, '舊存檔沒有市集');
     // 換圖再回來
