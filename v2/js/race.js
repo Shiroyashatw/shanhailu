@@ -1,10 +1,10 @@
 'use strict';
-/* V2-8I 種族：核心（docs/specs/batch48/b48_8I.md）。七族的長短處、開新局選族、本族的地方買賣優待、初見外族多一句。畫在 8J。
+/* V2-8I 種族：核心（docs/specs/batch48/b48_8I.md）。七族的長短處、開新局選族、本族的地方買賣優待、初見外族多一句。畫在 8J。第八族毛民與鎮民分族（race_folk.js）是 8O。
  * P.race（沒有＝人族，舊存檔照讀）；P.look.race 同步（plook.js 帶進 look）。換族一律走 xiSet(代號)。
  * raceOf(x)：玩家、NPC、look 都能丟，沒寫就是 'human'。NPC 讀實體自己的 race、DEF 的 race、DEF 的 look.race。
  * raceMod(x, 鍵)：那一族這一項的數字（XI_ONE 沒列的是加法，沒有就 0）。孩子一律回中性的值：種族對孩子只是樣子。
  * 效果只接在玩家身上，一律包一層。kou 是選族時直接加在 P.attr.kou 上，不在這裡乘。 */
-const XI_ONE = { xp: 1, hp: 1, buy: 1, sell: 1, carry: 1, melee: 1, food: 1, cold: 1, heat: 1, fat: 1, fire: 1, ice: 1, pace: 1, wet: 1, mtime: 1, mspd: 1, ruin: 1, burn: 1 };
+const XI_ONE = { xp: 1, hp: 1, buy: 1, sell: 1, carry: 1, melee: 1, food: 1, cold: 1, heat: 1, fat: 1, fire: 1, ice: 1, pace: 1, wet: 1, dry: 1, burn: 1, camp: 1, chillp: 1, mtime: 1, mspd: 1, ruin: 1 };
 // home：主要住的地方；at：算本族地方的圖；pro／con：卡上各一行；tip：角色面板的詳細；m：數字；on：受影響時說的一句
 const RACES = {
   human: { n: '人族', home: '海內：灰窯原、渡陰關、四座鎮城', at: [], say: '海內到處都是人。沒有天生的本事，什麼都從頭學，也什麼都學得快。',
@@ -23,7 +23,9 @@ const RACES = {
     pro: '走得快、閃得開；摔不傷', con: '力小；翅膀濕了走不快', tip: ['走路快一成，閃避 +6%', '陷阱、墜橋、摔馬都不傷', '負重 −25%；身上濕的時候慢兩成五'],
     m: { pace: 1.1, dodge: 0.06, light: 1, carry: 0.75, wet: 0.75 }, on: '翅膀濕了，走不快。' },
   qigong: { n: '奇肱人', home: '海外・奇肱國', at: ['qigong'], say: '一臂三目，另一隻手是自己做的。看東西先看縫，再看榫。',
-    pro: '手巧；看得出陷阱與暗門', con: '雙手兵器與弓不順手', tip: ['製作失手少一半，多一成五機會高一級', '察覺陷阱 +25%，認得暗門的記號', '雙手兵器與弓：命中 −15%'], m: { ruin: 0.5, grade: 0.15, trap: 0.25, two: -0.15 } }
+    pro: '手巧；看得出陷阱與暗門', con: '雙手兵器與弓不順手', tip: ['製作失手少一半，多一成五機會高一級', '察覺陷阱 +25%，認得暗門的記號', '雙手兵器與弓：命中 −15%'], m: { ruin: 0.5, grade: 0.15, trap: 0.25, two: -0.15 } },
+  maomin: { n: '毛民', home: '東山・山林', at: ['miaoqun', 'fusang'], say: '臉邊一圈軟毛，手背上也有。山裡哪棵樹先結果、哪塊石頭底下乾，閉著眼都知道。',
+    pro: '採得多；睡野外也睡得好', con: '濕了難乾；著火難滅', tip: ['採藥、挖礦的收成多一成五', '露宿的疲累恢復多兩成；風寒的機會少一半', '身上濕了多五成時間才乾，著火多燒五成時間'], m: { gather: 0.15, camp: 1.2, chillp: 0.5, dry: 1.5, burn: 1.5 }, on: '毛都濕透了，好一會兒才乾得了。' }
 };
 const XI_IDS = Object.keys(RACES), XI_HOME = [0.95, 1.05];
 function raceOf(x) {
@@ -47,7 +49,7 @@ function xiSet(id) {
 
 /* ---------- 此刻受不受天候的苦：夸父的熱、厭火的冷濕、羽民的濕翅膀 ---------- */
 function xiCond() {
-  const r = P.race; if (r === 'yumin') return elHas(P, 'wet');
+  const r = P.race; if (r === 'yumin' || r === 'maomin') return elHas(P, 'wet');
   if ((r !== 'kuafu' && r !== 'yanhuo') || exposure() === 'indoor') return false;
   if (r === 'kuafu') return mapCold() <= -3 || (SHL_TIME.seasonOf(S.t) === 1 && !isNight() && mapCold() <= 0 && !COLD_HIGH.includes(MAPS[mapId()].region));
   return (SHL_TIME.seasonOf(S.t) === 3 || elRainy()) && campCold() === null;
@@ -110,6 +112,25 @@ function xiLight(t) { if (!raceMod(P, 'light')) return false; log(t, 'good'); UI
   S.mount.tie = 0; xiLight('你被打下了坐騎，翅膀一張，穩穩落了地。'); gainProf('qima', 2); return true;
 }; }
 
+/* ---------- 毛民：採集、露宿、風寒、濕與火的時間 ---------- */
+{ const F0 = gatherYield; gatherYield = function (d) {
+  const n = F0.apply(this, arguments), r = raceMod(P, 'gather'); if (!r || !d.item || !(n > 0)) return n;
+  const m = Math.floor(n * r + rnd()); if (!m) return n;   // 平均多一成五：不滿一份的照機率給
+  addItem(d.item, m, 0, gatherGrade(d.item, d.kind === 'herb' ? 'cai' : 'kuang')); log(`山裡長大的手熟，多採到${ITEMS[d.item].n} ×${m}。`, 'good'); return n + m;
+}; }
+{ const F0 = sleepInfo; sleepInfo = function () { const r = F0.apply(this, arguments); r.rec *= raceMod(P, 'camp'); return r; }; }
+{ const F0 = sickCatch; sickCatch = function (id, p, how) { return F0(id, id === 'fenghan' ? p * raceMod(P, 'chillp') : p, how); }; }
+{ const F0 = elDryRate; elDryRate = function (e) { return F0(e) / (e === P ? raceMod(P, 'dry') : 1); }; }
+{ const F0 = elOn; elOn = function (e, st) {
+  const was = e === P && P.el && P.el.fire || 0, wb = e === P && P.el && P.el.burn || 0, r = F0.apply(this, arguments), b = e === P ? raceMod(P, 'burn') : 1;
+  // 灼燒（elem2.js）重上一次也回 'burn'：照上的是哪一種分開算，灼燒不可以變成著火
+  if (b !== 1 && b > 0 && P.el) {
+    if (st === 'burn') { if (r === 'sear' || r === 'burn') P.el.burn = Math.max(wb, Math.round(EL.SEAR.beats * b)); }
+    else if (r === 'ignite' || r === 'burn') P.el.fire = Math.max(was, Math.round((P.el.oil ? EL.FIRE.oilBeats : EL.FIRE.beats) * b));
+  }
+  return r;
+}; }
+
 /* ---------- 白民：馴服、坐騎 ---------- */
 { const F0 = zqTame; zqTame = function () { const r = F0.apply(this, arguments); if (raceMod(P, 'tame') && ZQ_T) { ZQ_T.lim += raceMod(P, 'tame'); renderPanel(); } return r; }; }
 { const F0 = mtStat; mtStat = function (n) {
@@ -131,7 +152,7 @@ function xiLight(t) { if (!raceMod(P, 'light')) return false; log(t, 'good'); UI
   return r;
 }; }
 
-/* ---------- 初次見面：不同族的人多說一句（那個人只說一次；孩子不說）。{n} 是你的族名 ---------- */
+/* ---------- 初次見面：不同族的人多說一句、同族的打自己人的招呼（那個人只說一次；孩子不說）。{n} 是你的族名 ---------- */
 const XI_MEET = {
   human: ['{n}？這一帶少見。坐，別客氣。', '你是{n}吧？我爺爺說他年輕時見過一位。', '遠地來的？{n}在這裡不多，有不懂的就問。', '多看了你兩眼，別見怪。頭一回跟{n}說話。'],
   fox: ['{n}身上的味道，跟這裡的林子不一樣。', '你不是狐民，話倒是肯好好說。', '{n}呀。別盯著尾巴看，看眼睛。', '外頭來的{n}？茶是熱的，先喝一口。'],
@@ -139,14 +160,25 @@ const XI_MEET = {
   baimin: ['{n}。牲口沒躲你，那就好說。', '你不是白民。沒事，獸看人不看頭髮。', '{n}來西山做什麼？先說清楚，我慢慢聽。', '少跟{n}說話，說錯了別怪。'],
   yanhuo: ['{n}？離火遠一點，你們會疼。', '你是{n}吧，臉上都是汗。陰涼在那邊。', '{n}走得到這裡，膽子不小。', '灰大，{n}記得把口鼻蒙上。'],
   yumin: ['{n}。你走路，好響。', '不是羽民。坐吧，別碰翅膀。', '{n}，遠來。風大，慢走。', '你們{n}，都這麼重嗎？'],
-  qigong: ['{n}？兩隻手都是生來的？稀奇。', '你是{n}。別亂碰，差一釐就卡住。', '{n}的眼睛只有兩隻，夠用嗎？', '外地的{n}啊，尺寸說清楚，我就好辦事。']
+  qigong: ['{n}？兩隻手都是生來的？稀奇。', '你是{n}。別亂碰，差一釐就卡住。', '{n}的眼睛只有兩隻，夠用嗎？', '外地的{n}啊，尺寸說清楚，我就好辦事。'],
+  maomin: ['{n}？臉上光光的，冬天不冷嗎？', '你是{n}。山裡路滑，跟著樹根走。', '{n}呀，來得巧，筍剛冒頭。', '頭一回見{n}。手給我看看……真的沒毛。']
+};
+// 同族：自己人的招呼（也是一個人只說一次；人族到處都是，不另外招呼）
+const XI_KIN = {
+  fox: ['耳朵一動我就知道，自己人。', '你也是青丘出來的？尾巴別讓人踩著。', '自家人，不繞彎子了，坐。'],
+  kuafu: ['自己人！不用低頭說話，舒服。', '你也是寒原下來的？先吃，吃飽再說。', '老遠看見你的肩膀，就知道是自家人。'],
+  baimin: ['白頭髮的，自己人。牲口都好？', '西山來的？不用多說，我懂。', '自家人。水在那邊，先讓坐騎喝。'],
+  yanhuo: ['火苗髮！自己人，靠過來暖暖。', '你也怕這潮氣吧？來，坐裡面。', '自家人不說冷話。火剛添過。'],
+  yumin: ['羽。自己人。', '你走路，沒聲。家裡來的？', '翅膀，乾的？那就好。坐。'],
+  qigong: ['三隻眼的，自己人！關節上油了沒？', '你那隻手誰做的？榫頭漂亮。', '自家人，尺寸不用我講兩遍。'],
+  maomin: ['這一圈毛！東山出來的，自己人。', '自家人。背上沾了草籽，我幫你撿。', '山裡今年的果子你吃到沒？坐下說。']
 };
 let XI_HI = '';
 { const G0 = greetLine; greetLine = function (e) {
   const g = G0.apply(this, arguments), a = raceOf(e), b = raceOf(P);
   // 只有動作沒有話的（啞伯、啞姑）不替他開口
-  if (!e || e.k !== 'npc' || e.xiM || a === b || P.wanted || childIs(e) || /^（/.test(g)) return g;
-  return (XI_HI = pick(XI_MEET[a]).replace('{n}', RACES[b].n)) + g;
+  if (!e || e.k !== 'npc' || e.xiM || (a === b && !XI_KIN[a]) || P.wanted || childIs(e) || /^（/.test(g)) return g;
+  return (XI_HI = pick(a === b ? XI_KIN[a] : XI_MEET[a]).replace('{n}', RACES[b].n)) + g;
 }; }
 // 真的說出口了才算（教買賣、了心事的話會蓋掉招呼，那就留到下次）；人族好相處：外族的人好感 +5
 { const F0 = interactPanel; interactPanel = function (e, line) {
@@ -190,7 +222,7 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 .xi-c img { width: 48px; height: 66px; image-rendering: pixelated; }
 .xi-c b { font-size: 15px; } .xi-c small { color: var(--muted); }
 .xi-c .up, .xi-me .up { color: var(--good); } .xi-c .dn, .xi-me .dn { color: #f0a04b; }
-.xi-d { padding: 8px 10px; font: 14px var(--f-ui); } .xi-d b { font-size: 16px; } .xi-d p { margin: 8px 0 0; line-height: 1.6; } .xi-d .warn { color: #f2d45c; }
+.xi-d { grid-column: 1 / -1; padding: 4px 10px 0; font: 14px var(--f-ui); } .xi-d b { font-size: 16px; } .xi-d p { margin: 4px 0 0; line-height: 1.5; } .xi-d .warn { color: #f2d45c; }
 .xi-me { margin-bottom: 8px; display: grid; grid-template-columns: 32px auto 1fr; gap: 0 8px; align-items: center; font-size: 12.5px; }
 .xi-me img { width: 32px; height: 32px; grid-row: 1 / 3; image-rendering: pixelated; } .xi-me b { grid-row: 1 / 3; }
 </style>`);

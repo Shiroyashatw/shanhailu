@@ -220,7 +220,7 @@ function chMake(look, dir) {
     if (!hand && CA_FAR[fr] && !look.arm && sd.sl) caArm(g, CA_FAR[fr], pal, sd, ay);
     const A = hand ? CA_ARM.hold : fr === 1 ? CA_ARM.back : fr === 3 ? CA_ARM.fwd : CA_ARM.hang;
     if (tl) caArm(g, A.filter((q) => q[1] < 12 && q[2] !== 's' && q[2] !== 'o'), pal, sd, -2);   // 手臂也長
-    if (rc === 'qigong') { caArm(g, A, Object.assign({}, pal, xjrCuPal()), { sl: 'c' }, ay); R(g, QG_PAT[2], 7, 11 + ay, 1, 1); } else caArm(g, A, pal, sd, ay);
+    if (rc === 'qigong') { caArm(g, A, Object.assign({}, pal, xjrCuPal()), { sl: 'c' }, ay); R(g, QG_PAT[2], 7, 11 + ay, 1, 1); } else caArm(g, A, rc === 'maomin' ? Object.assign({}, pal, { s: xjrMane(look.hair).m }) : pal, sd, ay);
     if (sd.pad) at(0, -tl, () => { R(g, OUT, 5, 9, 6, 3); R(g, bpal['2'], 6, 9, 3, 1); R(g, bpal.m, 6, 10, 4, 1); R(g, bpal.M, 9, 9, 1, 2); R(g, OUT, 6, 12, 4, 1); R(g, bpal.M, 6, 11, 4, 1); });   // 肩甲蓋在手臂上
   }
   // 3. 頭

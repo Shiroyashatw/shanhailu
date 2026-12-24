@@ -85,7 +85,7 @@ function plPanel(mirror, then) {
       const btn = (arg, on, inner, t) => `<button class="lkc${on ? ' on' : ''}" type="button" data-act="set" data-arg="${arg}" title="${t || ''}">${inner}</button>`;
       const sw = (col) => `<i style="background:${col}"></i>`;
       const rows = [['髮', PL_PICK.head.map(h => btn('head:' + h, c.head === h, `<img src="${bustURL(pv(alt('head', h)), 'calm', 1)}" alt="">`))],
-        ['色', xjrHairOf(c.race) ? [`<button class="lkc on" type="button" disabled title="生來就是這個髮色">${sw(xjrHairOf(c.race))}</button>`] : PL_PICK.hair.map(h => btn('hair:' + h, c.hair === h, sw(h)))]];
+        ['色', xjrHairOf(c.race) ? [`<button class="lkc on" type="button" disabled title="生來就是這個髮色">${sw(xjrHairOf(c.race))}</button>`] : c.race === 'maomin' ? XJR_MAO.map(h => btn('hair:' + h, xjrMao(c.hair) === h, sw(h))) : PL_PICK.hair.map(h => btn('hair:' + h, c.hair === h, sw(h)))]];
       if (!mirror) rows.push(['膚', PL_PICK.skin.map(s => btn('skin:' + s, c.skin === s, sw(xjrSkin({ skin: s, race: c.race }))))],
         ['身', PL_PICK.body.map(([x, b]) => btn('body:' + x + ':' + b, (c.sex || 'm') === x && (c.build || '') === b, `<img class="tall" src="${plSprURL(pv(Object.assign({}, c, { sex: x, build: b })), 0, 2)}" alt="">`, (x === 'f' ? '女' : '男') + ({ thin: '・瘦', stout: '・壯' }[b] || '')))],
         ['衣', PL_PICK.cloth.map(h => btn('cloth:' + h, c.cloth === h, sw(h)))]);

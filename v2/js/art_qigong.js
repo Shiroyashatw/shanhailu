@@ -2,7 +2,7 @@
 /* V2-SE 海外・奇肱國的畫：地（亮的藍綠海、細白沙、青黑礁石、淺色石板街、銅色齒輪紋的同心圓地面、碼頭木板、飛車場跑道、機關林的鏽土）、
  * 物件（門口的小風車、牆上的大齒輪、吊貨的機關臂、驗貨木人、海船、飛車、風袋、刀樁、機關踏板、倒下的大木人、廢機關、棕櫚、灌木、礁石、
  * 陳列台、圖紙庫的齒輪門、議事廳的三把椅子、工作台、發條路燈、千機旗、圖紙架、鋪子的攤、文玉、廢零件堆、總閣中央的大齒輪柱）、
- * 敵人（巡的木人、轉刀木人、冒煙木人、試機木人、機關鳥群、鮨魚、並封）、物品圖示、本地人的機關臂與護目鏡、畫面特效（海面的亮光、天上飛過的飛車影子）。
+ * 敵人（巡的木人、轉刀木人、冒煙木人、試機木人、機關鳥群、鮨魚、並封）、物品圖示、畫面特效（海面的亮光、天上飛過的飛車影子）。
  * 畫法照 art.js（俯視、16×16、左上受光、不畫屋頂）。物件號段 3600–3649，地表 200–207（第 33 批分配）。 */
 Object.assign(G, { QG_SAND: 200, QG_SLATE: 201, QG_COPPER: 202, QG_REEF: 203, QG_GRASS: 204, QG_PLANK: 205, QG_RUNWAY: 206, QG_FOREST: 207 });
 Object.assign(GC, { [G.QG_SAND]: '#e6dcc0', [G.QG_SLATE]: '#bdb8aa', [G.QG_COPPER]: '#b87a44', [G.QG_REEF]: '#34444a', [G.QG_GRASS]: '#7f9e4c', [G.QG_PLANK]: '#b4946a', [G.QG_RUNWAY]: '#cfc8b2', [G.QG_FOREST]: '#57543a' });
@@ -269,17 +269,11 @@ function qgSprite(id) {
 }
 Object.assign(FOE_SPR, { qg_patrol: { qg: 'patrol' }, qg_blade: { qg: 'blade' }, qg_boom: { qg: 'boom' }, qg_spar: { qg: 'spar' }, qg_birds: { qg: 'birds' }, qg_yi: { qg: 'yi' }, qg_bing: { qg: 'bing' } });
 { const CS0 = charSprite; charSprite = function (look, back) { return look && look.qg ? qgSprite(look.qg) : CS0(look, back); }; }
-// 機關鳥群：幾隻銅鳥繞著飛；本地人：一邊是銅色的機關臂、另一邊袖子打結，戴護目鏡（閣主兩隻都是機關臂）；轉刀木人的刀光
+// 轉刀木人的刀光（本地人的機關臂與第三隻眼是種族畫的：art_race.js 的 qigong）
 { const DE0 = drawEnt; drawEnt = function (e, p, now) {
   DE0(e, p, now);
   const sx = Math.round(p[0] * 16 - camx), sy = Math.round(p[1] * 16 - camy - (p[2] || 0));
-  if (e.k === 'mon' && e.mon === 'qg_blade' && !e.dead && e.aw) { const a = now / 90; for (let i = 0; i < 6; i++) { const b = a + i * Math.PI / 3; R(vg, 'rgba(232,236,244,.35)', sx + 8 + Math.round(Math.cos(b) * 8), sy + 8 + Math.round(Math.sin(b) * 5), 2, 1); } return; }
-  const d = e.k === 'npc' && !e.down && e.st !== 's' && DEF[e.def]; if (!d || !d.qgx) return;
-  const fl = e.fx < 0, X = (x) => sx + (fl ? 15 - x : x);
-  const arm = (x) => { R(vg, OUT, X(x) - (fl ? 1 : 0), sy + 9, 2, 6); R(vg, QG_CU[2], X(x) - (fl ? 1 : 0), sy + 10, 1, 4); R(vg, QG_CU[3], X(x) - (fl ? 1 : 0), sy + 11, 1, 1); R(vg, '#e8ecf4', X(x) - (fl ? 1 : 0), sy + 14, 1, 1); };
-  const sd = caSide(e); arm(sd ? 8 : 13); if (sd); else if (d.qgx === 'arm2') arm(2); else { R(vg, OUT, X(2) - (fl ? 1 : 0), sy + 11, 2, 2); R(vg, '#d8cfb8', X(2) - (fl ? 1 : 0), sy + 11, 1, 1); }   // 另一邊：空袖子打個結
-  if (d.qgGog !== 0) { const lk = typeof lookOf === 'function' ? lookOf(e) : d.look, H = lk && CH_HEADS[lk.head], ey = H ? H.f.findIndex(r => r.includes('e')) - (H.top || 0) : 7;
-    if (ey > 0) { R(vg, '#5a3418', sx + 3, sy + ey, 10, 1); for (const x of sd ? [10] : [5, 10]) { R(vg, OUT, X(x) - 1, sy + ey - 1, 3, 3); R(vg, '#9ad8e0', X(x), sy + ey, 1, 1); } } }
+  if (e.k === 'mon' && e.mon === 'qg_blade' && !e.dead && e.aw) { const a = now / 90; for (let i = 0; i < 6; i++) { const b = a + i * Math.PI / 3; R(vg, 'rgba(232,236,244,.35)', sx + 8 + Math.round(Math.cos(b) * 8), sy + 8 + Math.round(Math.sin(b) * 5), 2, 1); } }
 }; }
 
 /* ---------- 物品圖示（16×16） ---------- */

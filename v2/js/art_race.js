@@ -1,5 +1,5 @@
 'use strict';
-/* V2-8J 六個非人種族的畫（look.race；沒有、human、認不得的代號＝人族，照原本畫）。
+/* V2-8J 七個非人種族的畫（毛民是 8O 加的）（look.race；沒有、human、認不得的代號＝人族，照原本畫）。
  * 地圖小人：art_char.js 的 chMake 在四個地方叫 xjrUnder（身體後面）、xjrMid（身體與頭之間）、xjrTop（頭畫完）、xjrOver（背面，最上層）；
  *   夸父的高與寬在 chMake 裡（xjrTall）。頭像：art_bust.js 的 bustCanvas 叫 xjrBustUnder／xjrBustMid／xjrBustTop。
  * 給別人用：
@@ -7,10 +7,18 @@
  *   xjrSample(race) → 那一族的預設 look（頭像：bustURL(xjrSample(race), 'smile', 3)）
  *   xjrSkin(look) → 膚色；xjrHairOf(race) → 固定的髮色，沒有就 null；xjrDy(look) → 頭比一般人高幾格 */
 
-const XJR = { fox: 1, kuafu: 1, baimin: 1, yanhuo: 1, yumin: 1, qigong: 1 };
+const XJR = { fox: 1, kuafu: 1, baimin: 1, yanhuo: 1, yumin: 1, qigong: 1, maomin: 1 };
 const xjrOf = (look) => look && XJR[look.race] ? look.race : '';
 const XJR_HAIR = { baimin: '#f0f4fc', yanhuo: '#e0482a' }, XJR_ASH = '#f0b890';   // XJR_ASH：厭火的老人（或禁術白了頭）火燒淡了
 const xjrHairOf = (race) => XJR_HAIR[race] || null;
+// 毛民的髮色只有褐、栗、灰白：別的顏色照最接近的一種（淺的灰的歸灰白）
+const XJR_MAO = ['#7e5636', '#a8562e', '#c4bcb0'];
+function xjrMao(hair) {
+  const c = rgb(bstHex(hair, XJR_MAO[0])), d = (h) => rgb(h).reduce((s, v, i) => s + (v - c[i]) ** 2, 0), gray = Math.max(...c) - Math.min(...c) < 40 && Math.max(...c) > 110;
+  return gray ? XJR_MAO[2] : d(XJR_MAO[0]) <= d(XJR_MAO[1]) ? XJR_MAO[0] : XJR_MAO[1];
+}
+const XJR_MANE = new Map();
+function xjrMane(hair) { let m = XJR_MANE.get(hair); if (!m) { const [d, c, l] = caTone(chMix(hair, hair === XJR_MAO[2] ? '#fff2dc' : '#f0a030', .3)); XJR_MANE.set(hair, m = { o: OUT, l: chMix(l, '#ffe8a8', .35), m: c, d }); } return m; }
 // 固定髮色的三階照種族定，不走 caTone 的公式（白髮的影要淡藍、火苗的亮要黃）
 CA_TONE.set(XJR_HAIR.baimin, ['#b2c8e6', XJR_HAIR.baimin, '#ffffff']);
 CA_TONE.set(XJR_HAIR.yanhuo, ['#a82a22', XJR_HAIR.yanhuo, '#ff7a34']);
@@ -30,6 +38,7 @@ const xjrDy = (look) => -xjrTall(look);
 function xjrLook(look) {
   const r = look.race;
   if (r === 'baimin') return Object.assign({}, look, { hair: XJR_HAIR.baimin, brow: 'thick' });
+  if (r === 'maomin') return Object.assign({}, look, { hair: xjrMao(look.hair) });
   if (r === 'yanhuo') { const h = bstHex(look.hair, ''); return Object.assign({}, look, { hair: h && bstLum(h) > .5 && Math.max(...rgb(h)) - Math.min(...rgb(h)) < 40 ? XJR_ASH : XJR_HAIR.yanhuo }); }
   return look;
 }
@@ -57,6 +66,13 @@ const XJR_G = {
   crest: ['.oo..oo..oo.', 'occoorroocco', 'obbborrobbbo', '.obbbRRbbbo.', '..oBbRRbBo..', '...oBRRBo...'], crestK: ['.oo.oo.oo.', 'ocborrobco', '.obbrrbbo.', '..oBRRBo..'],
   crestS: ['oo.......', 'occoo....', '.obbboo..', 'oroobbbo.', '.orrooBBo', '..oRRrRBo'], crestKS: ['oo.....', 'ocbo...', '.obbbo.', 'orrRBo.'],
   armF: ['.ooo.', 'oChCo', 'oCPCo', '.oCco', 'oMMMo', 'oChco', '.ooo.'], armK: ['oooo', 'oCho', 'oPCo', 'oMMo', '.oo.'],
+  // 毛民的毛圈（l/m/d 亮中暗）：臉頰兩邊與下巴一圈，像小獅子
+  mane: ['.oo..........oo.', 'olmo........olmo', 'ollm........mmdo', '.omd........dmo.', 'olmmd......dmmdo', 'ollmmlmddmlmmmdo', '.oolmmmllmmmdoo.', '...oommoommoo...'],
+  maneB: ['.oo..........oo.', 'olmo........omdo', 'ollm........mmdo', '.olmd......dmdo.', 'olmmmlmmlmmmmmdo', 'ollmmmlmmmlmmddo', '.oolmmmdmmmmdoo.', '...oommoommoo...'],
+  maneS: ['..ooo...........', '.olmmo..........', 'ollmmd..........', '.olmmmd.........', 'ollmmmmdoo......', 'olmmlmmmlmmo....', '.oommmdmmmdo....', '...ooo.oooo.....'],
+  maneK: ['.oo..........oo.', 'olmo........omdo', 'ollm........mmdo', '.olmd......dmdo.', 'olmmmlmddmlmmmdo', '.ooommdmmdmmooo.'],
+  maneKB: ['.oo..........oo.', 'olmo........omdo', 'ollmd......dmmdo', '.olmmlmmlmmmmdo.', 'olmmmmlmmmlmmmdo', '.ooommdmmdmmooo.'],
+  maneKS: ['..oo............', '.olmo...........', 'ollmmd..........', '.olmmmdoo.......', 'olmmlmmlmmo.....', '.ooommdmmoo.....'],
   // 火苗：每種兩格（走路、站著衣襬動的那格換一下）
   fire: [['.......o........', '...o..oYo..o....', '..oYo.oYyooYo...', '..oyyoyyyoyyo.o.', '.ooynyynyynyooYo', 'oYonnnnnnnnnnoyo', '.oynnnnnnnnnnno.'],
     ['........o.......', '....o..oYo..o...', '...oYooyYo.oYo..', '.o.oyyoyyyoyyo..', 'oYooynyynyynyoo.', 'oyonnnnnnnnnnoYo', '.onnnnnnnnnnnyo.']],
@@ -86,10 +102,18 @@ function xjrUnder({ g, look, d, fr, kid }) {
   }
 }
 function xjrMid({ g, look, d, fr, kid, bx }) {
+  if (look.race === 'maomin') xjrPaw(g, look, d);
   if (look.race !== 'qigong') return;
   if (d === 2) { if (kid) { R(g, QG_CU[2], 6, 13, 3, 2); R(g, QG_CU[3], 6, 13, 1, 1); R(g, QG_PAT[1], 7, 13, 1, 1); R(g, STEEL[1], 7, 14, 2, 1); } return; }   // 大人側身的機關臂走 caArm（chMake）
   const dy = fr === 1 ? -1 : fr === 3 ? 1 : 0;
   if (kid) PX(g, XJR_G.armK, xjrCuPal(), 9, 11); else PX(g, XJR_G.armF, xjrCuPal(), 11 + bx, 9 + dy);
+  // arm2：兩隻都是機關臂（千機閣主）
+  if (look.arm2 && !kid) PX(g, xjrFlip(XJR_G.armF), xjrCuPal(), -bx, 9 - dy);
+}
+// 手背的毛：身體畫好之後，兩邊最外面那幾欄膚色的最上一格換成毛色（側身的手走 caArm，chMake 裡另換）
+function xjrPaw(g, look, d) {
+  if (d === 2) return; const im = g.getImageData(0, 0, 16, 22), T = caSkin(xjrSkin(look)).map(rgb), m = xjrMane(look.hair);
+  for (const xs of [[0, 1, 2, 3], [12, 13, 14, 15]]) for (const x of xs) for (let y = look.kid ? 17 : 18; y < 22; y++) { const i = (y * 16 + x) * 4; if (im.data[i + 3] && T.some(c => c.every((v, j) => v === im.data[i + j]))) { R(g, xs[0] ? m.d : m.m, x, y - 6, 1, 1); break; } }
 }
 function xjrTop({ g, look, d, fr, kid, head }) {
   const r = look.race, back = d === 1, side = d === 2, id = look.head, q = fr & 1;
@@ -111,6 +135,8 @@ function xjrTop({ g, look, d, fr, kid, head }) {
     const shut = look.eye === 'closed', x = side ? 10 : 7, w = side ? 1 : 2;
     if (shut) { R(g, OUT, x, 3, w, 2); return; }
     R(g, OUT, x - 1, 2, w + 2, 3); R(g, OUT, x, 1, w, 5); R(g, '#ffffff', x, 2, w, 3); R(g, QG_PAT[1], x, 3, w, 1); R(g, QG_PAT[2], x, 4, w, 1); R(g, OUT, x + w - 1, 3, 1, 1);
+  } else if (r === 'maomin') {
+    PX(g, XJR_G['mane' + (kid ? 'K' : '') + (back ? 'B' : side ? 'S' : '')], xjrMane(look.hair), 0, kid ? 5 : 4);
   } else if (r === 'baimin' && !back && !side && XJR_HATS.test(id)) {   // 帽盔底下：兩束白鬢垂下來
     for (const x of [3, 12]) { R(g, OUT, x, 10, 1, 1); R(g, XJR_HAIR.baimin, x, 6, 1, 3); R(g, '#b2c8e6', x, 9, 1, 1); }
   }
@@ -148,15 +174,27 @@ function xjrBustUnder(L, k, G) {
 }
 function xjrBustMid(L, k, G) {   // 奇肱：右肩一整顆銅肩、青綠的軸、底下一節銅臂
   if (k.race !== 'qigong') return;
+  if (k.arm2 && !G.kid) xjrBustMid({ r: (c, x, y, w = 1, h = 1) => L.r(c, 32 - x - w, y, w, h) }, { race: 'qigong' }, G);
   const [, cD, c, cL] = QG_CU, T = G.TY, x = G.kid ? 20 : 21, w = G.kid ? 7 : 9;
   for (let y = T + 5; y < 32; y++) { L.r(c, x + 2, y, w - 3, 1); L.r(cD, x + w - 3, y, 2, 1); } L.r(STEEL[1], x + 2, T + 6, w - 3, 1);
   [w - 4, w - 2, w, w, w, w - 2].forEach((n, i) => { const a = x + (w - n >> 1); L.r(c, a, T + i, n, 1); L.r(cD, a + n - 2, T + i, 2, 1); }); L.r(cD, x + 1, T + 5, w - 2, 1);
   L.r(cL, x + 2, T + 1, 3, 1); L.r(cL, x + 1, T + 2, 1, 2); const m = x + (w >> 1); L.r(OUT, m - 1, T + 1, 3, 3); L.r(QG_PAT[1], m - 1, T + 1, 3, 3); L.r(QG_PAT[2], m - 1, T + 1, 1, 1); L.r(QG_PAT[0], m, T + 2, 1, 1);
 }
+// 毛民的毛圈：臉的兩邊到下巴排一圈毛球，臉裡面那塊不蓋；每一球左上亮、右下暗
+function xjrBustMane(L, k, G) {
+  const m = xjrMane(k.hair), kid = G.kid, cy = G.EY + 2, rx = G.W + (kid ? 1 : 1.5), ry = G.CH - cy + 2, R0 = kid ? 2.6 : 3.3, balls = [];
+  for (let a = -30; a <= 210; a += kid ? 24 : 20) { const t = a * Math.PI / 180; balls.push([15.5 + Math.cos(t) * rx, cy + Math.sin(t) * ry]); }
+  for (let y = 0; y < 32; y++) for (let x = 0; x < 32; x++) {
+    if (y <= G.CH - 1 && Math.abs(x - 15.5) < G.fw(y) - (y > G.EY + 3 ? 1 : 0)) continue;
+    let b = null, bd = R0; for (const q of balls) { const d = Math.hypot(x - q[0], y - q[1]); if (d < bd) { bd = d; b = q; } }
+    if (!b) continue; const v = (x - b[0]) + (y - b[1]) * 1.2; L.r(v < -1.6 ? m.l : v > 2.1 ? m.d : m.m, x, y, 1, 1);
+  }
+}
 function xjrBustTop(L, k, G, P, mood, shut) {
   const r = k.race, h = k.head, F = G.FT, kid = G.kid; if (h === 'skull') return;
   const d = L.g.getImageData(0, 0, 32, 32).data, sil = (x) => { for (let y = 0; y < 32; y++) if (d[(y * 32 + x) * 4 + 3]) return y; return 0; };
   if (r === 'baimin' && mood === 'surprise' && !shut) L.mir(BST_PUP, G.W < 10 ? 10 : 9, G.EY - 2, kid ? 4 : 3, 1);   // 睜大的上眼皮：白瀏海會蓋掉一半，補齊
+  if (r === 'maomin') xjrBustMane(L, k, G);
   if (r === 'fox') {   // 大耳朵：外緣直、內緣斜，裡面粉的
     const f = xjrFur(k), n = kid ? 8 : 10, b = Math.max(n - 1, sil(8) + 4), W = [1, 2, 3, 4, 5, 6, 6, 7, 7, 7];
     for (let i = 0; i < n; i++) { const y = b - n + 1 + i, w = W[i]; L.mir(f.a, 4 + (i < 2 ? 1 : 0), y, w, 1); L.r(f.i, 4 + (i < 2 ? 1 : 0), y, 1, 1); L.r(f.A, 27 - (i < 2 ? 1 : 0), y, 1, 1); if (i > 2) { L.mir(f.p, 6, y, w - 3, 1); if (i > 5) L.mir('#d87a80', 6, y, 1, 1); } }
@@ -200,7 +238,8 @@ const XJR_SAMPLE = {
   baimin: { race: 'baimin', head: 'long', skin: 0, body: 'gown', cloth: '#5a7aa8' },
   yanhuo: { race: 'yanhuo', head: 'short', skin: 1, body: 'vest', cloth: '#4a3a44', trim: '#d8a040', pants: '#3a3040' },
   yumin: { race: 'yumin', head: 'short', hair: '#4a3a4a', skin: 0, body: 'dress', cloth: '#6a9a8a', trim: '#f4ecd8' },
-  qigong: { race: 'qigong', head: 'topknot', hair: '#3a3028', skin: 1, body: 'apron', cloth: '#2e6a5e', trim: '#a87a4a', pants: '#3a3430' }
+  qigong: { race: 'qigong', head: 'topknot', hair: '#3a3028', skin: 1, body: 'apron', cloth: '#2e6a5e', trim: '#a87a4a', pants: '#3a3430' },
+  maomin: { race: 'maomin', head: 'short', hair: '#a8562e', skin: 0, body: 'short', cloth: '#5d8a4a', trim: '#f4e6c8', pants: '#4a3a34' }
 };
 const xjrSample = (race) => XJR_SAMPLE[race] || XJR_SAMPLE.human;
 const XJR_PV = new Map();
