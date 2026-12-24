@@ -392,15 +392,7 @@ function bzTick(o) {
 function bzSprites() {
   const sn = (g, x, y, w, h) => { R(g, '#a8b8cc', x, y + h - 1, w, 1); R(g, '#e8eef6', x, y, w, h - 1); R(g, '#ffffff', x + 1, y, Math.max(1, w - 3), 1); };
   // 雪堆：0 左端、1 中間、2 右端、3 單獨一堆；一團團起伏的白，南緣藍影
-  defObj(O.BZ_PILE, 16, 18, 4, 1, (g, v) => {
-    R(g, 'rgba(60,80,120,.25)', 0, 15, 16, 3);
-    const L = v === 0 || v === 3 ? 3 : 0, Rr = v === 2 || v === 3 ? 3 : 0;
-    for (let x = L; x < 16 - Rr; x++) {   // 起伏的雪：兩端圓下去、中間一高一低（拼起來的地方高度一樣）
-      const e = Math.min(L ? x - L : 9, Rr ? 15 - Rr - x : 9), top = 9 + Math.round(1.6 * Math.sin(Math.PI * x / 15 * (v === 1 ? 2 : 1))), h = Math.min(3 + e * 2, top);
-      R(g, OUT, x, 15 - h, 1, h + 1); R(g, '#b8c8da', x, 16 - h, 1, h); R(g, '#e4ecf6', x, 16 - h, 1, Math.max(1, h - 4)); R(g, '#ffffff', x, 16 - h, 1, 1);
-    }
-    if (v === 1) { R(g, '#5a4a3a', 7, 4, 1, 4); R(g, '#eef3fa', 6, 4, 3, 1); }   // 埋在雪裡的路標樁
-  });
+  defObj(O.BZ_PILE, 16, 18, 4, 1, XGD.BZ_PILE);
   // 凍死的旅人：雪下面一個人形，露出斗笠邊與一隻手
   defObj(O.BZ_FROZEN, 16, 14, 2, 1, (g, v) => {
     R(g, 'rgba(60,80,120,.25)', 1, 11, 14, 3);
@@ -410,14 +402,7 @@ function bzSprites() {
     R(g, '#d8c0b0', v ? 2 : 12, 10, 2, 1); R(g, '#a8b8d0', v ? 2 : 12, 11, 2, 1);   // 發青的手
   });
   // 壓塌的屋頂：斷樑、茅草、一堆雪
-  defObj(O.BZ_ROOF, 16, 18, 2, 1, (g, v) => {
-    R(g, 'rgba(20,16,30,.3)', 0, 14, 16, 4);
-    R(g, '#8a7048', 1, 9, 14, 6); R(g, '#b8a070', 2, 9, 12, 4); for (let x = 2; x < 14; x += 2) R(g, '#9a8050', x, 10 + (x % 4 ? 1 : 0), 1, 3);   // 塌下來的茅草一大片
-    const beam = (x0, y0, x1, y1) => { const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)); for (let i = 0; i <= n; i++) { const x = Math.round(x0 + (x1 - x0) * i / n), y = Math.round(y0 + (y1 - y0) * i / n); R(g, OUT, x - 1, y - 1, 3, 4); } for (let i = 0; i <= n; i++) { const x = Math.round(x0 + (x1 - x0) * i / n), y = Math.round(y0 + (y1 - y0) * i / n); R(g, '#7a4e2a', x, y, 1, 2); R(g, '#a06a3a', x, y, 1, 1); } };
-    if (v) { beam(1, 3, 14, 12); beam(2, 13, 13, 6); } else { beam(0, 10, 15, 4); beam(3, 2, 11, 14); }   // 兩根斷樑交叉
-    sn(g, 1, 12, 7, 3); sn(g, 9, 11, 6, 4); sn(g, v ? 9 : 4, v ? 4 : 3, 4, 2);   // 連雪一起塌下來
-    R(g, '#d8c090', v ? 4 : 11, 7, 2, 1); R(g, '#d8c090', v ? 12 : 3, 14, 2, 1);   // 碎木屑
-  });
+  defObj(O.BZ_ROOF, 16, 18, 2, 1, XGD.BZ_ROOF);
 }
 { const br0 = buildRoadSprites; buildRoadSprites = function () { br0(); bzSprites(); }; }
 

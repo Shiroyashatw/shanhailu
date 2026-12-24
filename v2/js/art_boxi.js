@@ -23,11 +23,7 @@ function buildBoxiSprites() {
   defObj(O.BX_BOOTH, 32, 20, 1, 4, CCD.BX_BOOTH);
   OBJSPR[O.BX_BOOTH].ox = 0;
   // 終點旗門：一根高竿、頂上紅白兩面旗（兩格飄）
-  defObj(O.BX_GATE, 16, 32, 1, 2, (g, v, f) => {
-    shadow(g, 4, 29, 8); R(g, OUT, 4, 27, 8, 4); R(g, '#8a8a84', 5, 28, 6, 2);
-    R(g, OUT, 7, 2, 3, 27); R(g, white[2], 8, 2, 1, 26);
-    R(g, OUT, 9, 2 + f, 7, 6); R(g, '#c8302a', 10, 3 + f, 5, 4); R(g, OUT, 0, 9 - f, 8, 5); R(g, '#efe6cf', 1, 10 - f, 6, 3); R(g, OUT, 7, 0, 3, 3); R(g, '#f2c050', 8, 1, 1, 1);
-  });
+  defObj(O.BX_GATE, 16, 32, 1, 2, XGD.BX_GATE);
 }
 { const br0 = buildRoadSprites; buildRoadSprites = function () { br0(); buildBoxiSprites(); }; }
 (function () {

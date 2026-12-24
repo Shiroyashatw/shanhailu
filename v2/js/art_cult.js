@@ -13,15 +13,7 @@ const CULT_LOOK = {
 
 function buildCultSprites() {
   // 砸爛的供桌：桌面斷成兩截斜在地上、香爐翻倒、灰撒了一地、碗碎了
-  defObj(O.CULT_WRECK, 16, 20, 1, 1, (g) => {
-    R(g, 'rgba(20,16,30,.24)', 0, 17, 16, 2);
-    R(g, 'rgba(150,150,150,.55)', 5, 13, 7, 3); R(g, 'rgba(120,120,120,.5)', 7, 15, 6, 2);   // 撒出來的香灰
-    R(g, OUT, 0, 10, 8, 4); R(g, '#a8844e', 1, 11, 6, 1); R(g, '#8a6a3e', 1, 12, 6, 1); R(g, '#e8d8b0', 7, 11, 1, 2);   // 左半截
-    R(g, OUT, 9, 12, 7, 4); R(g, '#a8844e', 10, 13, 5, 1); R(g, '#8a6a3e', 10, 14, 5, 1); R(g, '#e8d8b0', 9, 13, 1, 2);   // 右半截
-    R(g, OUT, 1, 14, 2, 5); R(g, '#9a7444', 1, 15, 1, 3); R(g, OUT, 13, 8, 2, 5); R(g, '#9a7444', 13, 9, 1, 3);   // 斷了的桌腳
-    R(g, OUT, 4, 4, 6, 4); R(g, '#6a6a72', 5, 5, 4, 2); R(g, '#8a8a92', 5, 5, 4, 1); R(g, '#3a3a40', 9, 5, 1, 2);   // 翻倒的香爐
-    R(g, '#d8d0bc', 11, 6, 2, 1); R(g, '#d8d0bc', 13, 5, 1, 1); R(g, '#d8d0bc', 2, 8, 1, 1);   // 碗的碎片
-  });
+  defObj(O.CULT_WRECK, 16, 20, 1, 1, XGD.CULT_WRECK);
 }
 { const BT0 = buildTownSprites; buildTownSprites = function () { BT0(); buildCultSprites(); }; }
 

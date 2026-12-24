@@ -37,92 +37,40 @@ function buildEvilSprites() {
   defObj(O.QQ_SLOPE, 16, 16, 3, 1, DDD.QQ_SLOPE);
   defObj(O.QQ_THICK, 16, 18, 3, 1, DDD.QQ_THICK);
   // 藏著的灌木口：跟刺叢一樣，只有中間枝子被壓斷過、底下一條磨亮的土（知道的人才看得出）
-  defObj(O.QQ_HBUSH, 16, 18, 1, 1, (g) => { g.translate(0, 2); thorn(g, 1, 0); R(g, '#6a5034', 6, 12, 4, 2); R(g, '#8a6a44', 7, 12, 2, 1); R(g, '#3e2a1a', 7, 7, 1, 3); R(g, '#3e2a1a', 9, 6, 1, 2); });
+  defObj(O.QQ_HBUSH, 16, 18, 1, 1, XGD.QQ_HBUSH);
   // 拒馬：兩副交叉的木架夾一根橫木，橫木上一排鐵蒺藜
   const bar = (g, y) => {
     for (const x of [2, 12]) { R(g, OUT, x - 1, y - 6, 3, 10); R(g, WOOD[2], x, y - 5, 1, 8); R(g, OUT, x + 1, y - 6, 1, 1); R(g, OUT, x - 2, y + 3, 1, 1); R(g, WOOD[1], x - 1, y + 2, 1, 1); R(g, WOOD[1], x + 1, y + 2, 1, 1); }
     R(g, OUT, 0, y - 2, 16, 4); R(g, WOOD[2], 0, y - 1, 16, 2); R(g, WOOD[3], 0, y - 1, 16, 1);
     for (let x = 1; x < 16; x += 3) { R(g, '#3a3a44', x, y - 4, 1, 2); R(g, '#8e92a3', x - 1, y - 3, 3, 1); R(g, '#c3c7d4', x, y - 4, 1, 1); R(g, '#3a3a44', x + 1, y + 1, 1, 2); }
   };
-  defObj(O.QQ_BAR, 16, 16, 1, 1, (g) => { shadow(g, 1, 13, 14); bar(g, 9); });
+  defObj(O.QQ_BAR, 16, 16, 1, 1, XGD.QQ_BAR);
   // 掀開的拒馬：斜靠在坡上（一頭著地、一頭翹起）
-  defObj(O.QQ_BARUP, 16, 22, 1, 1, (g) => {
-    thorn(g, 2, 1); g.save(); g.translate(8, 12); g.rotate(-0.9); g.translate(-8, -9); bar(g, 9); g.restore();
-  });
+  defObj(O.QQ_BARUP, 16, 22, 1, 1, XGD.QQ_BARUP);
   // 翻倒的拒馬：四腳朝天躺在溝裡，蒺藜散一地
-  defObj(O.QQ_BARDOWN, 16, 16, 1, 1, (g) => {
-    R(g, '#5a4430', 0, 9, 16, 6); R(g, '#3e3024', 1, 11, 14, 3);
-    R(g, OUT, 1, 8, 14, 4); R(g, WOOD[1], 2, 9, 12, 2); R(g, WOOD[2], 2, 9, 12, 1);
-    for (const x of [3, 11]) { R(g, OUT, x, 2, 2, 7); R(g, WOOD[2], x, 3, 1, 5); }
-    for (const [x, y] of [[1, 14], [6, 13], [13, 14], [9, 6]]) { R(g, '#8e92a3', x, y, 2, 1); R(g, '#c3c7d4', x, y, 1, 1); }
-  });
+  defObj(O.QQ_BARDOWN, 16, 16, 1, 1, XGD.QQ_BARDOWN);
   // 守卡棚：四根木柱撐一片茅草頂（寬兩格），棚下一只酒罈、一捆刀
   defObj(O.QQ_SHED, 32, 30, 1, 1, CCD.QQ_SHED);
   OBJSPR[O.QQ_SHED].ox = 0;
   // 獨眼旗：竹竿、髒紅布上一隻白眼（風吹兩格）；v1 撕爛了、眼睛只剩半隻
-  defObj(O.QQ_FLAG, 16, 30, 2, 2, (g, v, f) => {
-    shadow(g, 3, 27, 8);
-    R(g, OUT, 4, 1, 3, 28); R(g, '#8a7a4a', 5, 2, 1, 26); R(g, '#b0a068', 5, 2, 1, 9); R(g, OUT, 3, 27, 5, 2);
-    for (let x = 0; x < 9; x++) {
-      const wav = Math.round(Math.sin((x + f * 2) * .8)), h = v ? 7 - (x > 4 ? (x * 3 % 5) : 0) : 9;
-      R(g, OUT, 7 + x, 3 + wav, 1, h + 2);
-      for (let y = 0; y < h; y++) R(g, y === 0 ? RED[3] : (x + y) % 7 === 0 ? RED[0] : RED[2 - (x > 6 ? 1 : 0)], 7 + x, 4 + wav + y, 1, 1);
-    }
-    const ex = 9, ey = 6 + Math.round(Math.sin((3 + f * 2) * .8));   // 白色獨眼
-    R(g, '#f4ecd8', ex, ey + 1, 5, 2); R(g, '#f4ecd8', ex + 1, ey, 3, 4); R(g, '#1a1218', ex + 2, ey + 1, 1, 2);
-    if (v) { R(g, OUT, ex + 3, ey - 1, 3, 6); R(g, '#7a3a2a', 13, 9, 3, 1); }
-  });
+  defObj(O.QQ_FLAG, 16, 30, 2, 2, XGD.QQ_FLAG);
   // 篝火：v0 燒著（三格）、v1 白天剩一堆灰和幾根焦木
-  defObj(O.QQ_FIRE, 16, 18, 2, 3, (g, v, f) => {
-    R(g, 'rgba(20,16,30,.25)', 1, 14, 14, 3);
-    for (const [x, y] of [[1, 12], [4, 14], [9, 14], [13, 12], [3, 10], [12, 10]]) { R(g, OUT, x, y, 3, 3); R(g, '#8a8490', x, y, 2, 2); }   // 圍火的石頭
-    R(g, OUT, 3, 11, 10, 3); R(g, WOOD[0], 4, 12, 8, 1); R(g, '#3a2a22', 6, 11, 4, 2);
-    if (v) { R(g, '#7a7480', 5, 11, 6, 2); R(g, '#a8a2ae', 6, 11, 3, 1); R(g, '#e8672e', 8, 12, 1, 1); return; }
-    flame(g, 4, 12, f % 2, 1); flame(g, 8, 11, (f + 1) % 2, 1); R(g, '#fff1b0', 7, 9, 2, 3);
-    for (let i = 0; i < 3; i++) R(g, '#f6b23c', 4 + ((f * 5 + i * 4) % 9), 2 + ((f * 3 + i * 2) % 4), 1, 1);   // 火星
-  });
+  defObj(O.QQ_FIRE, 16, 18, 2, 3, XGD.QQ_FIRE);
   // 當家的棚屋：三格寬、兩格深；木板牆、茅草頂、門口掛一張獸皮、門邊一盞風燈
   defObj(O.QQ_HUT, 48, 40, 1, 4, CCD.QQ_HUT);
   OBJSPR[O.QQ_HUT].ox = -16;
   // 贓物堆：貨箱、麻袋、一只銅鍋、一卷布
-  defObj(O.QQ_LOOT, 16, 20, 1, 1, (g) => {
-    shadow(g, 0, 17, 16);
-    R(g, OUT, 0, 9, 9, 9); R(g, '#a87446', 1, 10, 7, 7); R(g, '#c18d5e', 1, 10, 7, 1); R(g, WOOD[1], 4, 10, 1, 7);   // 貨箱
-    R(g, OUT, 8, 8, 8, 10); R(g, '#b8a070', 9, 9, 6, 8); R(g, '#d0b888', 9, 9, 3, 7); R(g, OUT, 10, 6, 3, 3);   // 麻袋
-    R(g, OUT, 2, 3, 8, 7); R(g, '#c8823a', 3, 4, 6, 5); R(g, '#e8a85a', 3, 4, 2, 4);   // 銅鍋
-    R(g, OUT, 9, 2, 6, 5); R(g, '#5a6a8a', 10, 3, 4, 3); R(g, '#7a8aa8', 10, 3, 4, 1);   // 一卷布
-  });
+  defObj(O.QQ_LOOT, 16, 20, 1, 1, XGD.QQ_LOOT);
   // 吊鍋：三根木頭交叉吊一口黑鍋；v0 底下燒著火（三格）、v1 熄了
-  defObj(O.QQ_POT, 16, 24, 2, 3, (g, v, f) => {
-    R(g, 'rgba(20,16,30,.25)', 1, 21, 14, 3);
-    R(g, OUT, 1, 2, 2, 21); R(g, WOOD[2], 2, 3, 1, 19); R(g, OUT, 13, 2, 2, 21); R(g, WOOD[2], 13, 3, 1, 19); R(g, OUT, 2, 2, 12, 2); R(g, WOOD[3], 3, 2, 10, 1);
-    R(g, OUT, 7, 3, 1, 6);
-    if (!v) { flame(g, 5, 22, f % 2, 1); R(g, '#e8672e', 9, 20, 2, 2); }
-    else R(g, '#7a7480', 5, 20, 6, 2);
-    R(g, OUT, 3, 9, 10, 9); R(g, '#2a2630', 4, 10, 8, 7); R(g, '#4a4650', 4, 10, 2, 6); R(g, '#6a4a2a', 4, 10, 8, 1);   // 黑鍋、鍋裡的湯
-    if (!v) for (let i = 0; i < 2; i++) R(g, 'rgba(230,226,210,.7)', 6 + i * 3, 6 - ((f + i) % 3), 2, 2);   // 冒煙
-  });
+  defObj(O.QQ_POT, 16, 24, 2, 3, XGD.QQ_POT);
   // 草蓆：攤平的一張，捲起一角
   defObj(O.QQ_MAT, 16, 12, 1, 1, DDD.QQ_MAT);
   // 埋伏的草窩：一片壓倒的長草
-  defObj(O.QQ_AMB, 16, 16, 1, 1, (g) => {
-    for (let i = 0; i < 14; i++) { const x = 1 + ((h2(i, 2, 394) * 14) | 0), hh = 4 + ((h2(i, 3, 394) * 6) | 0); R(g, aut ? '#a89040' : '#5a7a3a', x, 15 - hh, 1, hh); R(g, aut ? '#c8b060' : '#7a9a4a', x, 15 - hh, 1, 1); }
-    R(g, '#6a8a44', 4, 11, 8, 2); R(g, '#4a6a2e', 5, 12, 6, 1);   // 中間壓倒的一片
-  });
+  defObj(O.QQ_AMB, 16, 16, 1, 1, XGD.QQ_AMB);
   // 盯梢的大石頭：半人高、長著苔
-  defObj(O.QQ_WATCH, 16, 16, 1, 1, (g) => {
-    shadow(g, 1, 14, 14); R(g, OUT, 2, 4, 12, 11); R(g, '#8a8490', 3, 5, 10, 9); R(g, '#a8a2ae', 3, 5, 6, 3); R(g, '#6a6470', 9, 10, 4, 4); R(g, '#5a7a3a', 3, 5, 4, 1);
-    if (snow) R(g, '#eef3f6', 3, 4, 9, 2);
-  });
+  defObj(O.QQ_WATCH, 16, 16, 1, 1, XGD.QQ_WATCH);
   // 兵器架：兩根柱子一根橫木，插著缺口的刀、生鏽的叉、竹槍
-  defObj(O.QQ_RACK, 16, 26, 1, 1, (g) => {
-    shadow(g, 1, 23, 14);
-    for (const x of [1, 13]) { R(g, OUT, x, 6, 3, 19); R(g, WOOD[1], x + 1, 7, 1, 17); }
-    R(g, OUT, 0, 9, 16, 3); R(g, WOOD[2], 1, 10, 14, 1);
-    R(g, '#8e92a3', 5, 1, 1, 12); R(g, '#c3c7d4', 5, 1, 1, 4); R(g, WOOD[1], 5, 13, 1, 6);   // 刀
-    R(g, '#7a6a5a', 8, 2, 3, 1); R(g, '#7a6a5a', 8, 0, 1, 3); R(g, '#7a6a5a', 10, 0, 1, 3); R(g, WOOD[2], 9, 3, 1, 18);   // 叉
-    R(g, '#a8a060', 11, 2, 1, 20); R(g, '#d0c888', 11, 2, 1, 2);   // 竹槍
-  });
+  defObj(O.QQ_RACK, 16, 26, 1, 1, XGD.QQ_RACK);
 }
 { const BT0 = buildTownSprites; buildTownSprites = function () { BT0(); buildEvilSprites(); }; }
 

@@ -24,14 +24,7 @@ function buildBhSprites() {
   const shadow = (g, x, y, w) => { R(g, 'rgba(20,16,30,.2)', x + 1, y, w - 2, 1); R(g, 'rgba(20,16,30,.26)', x, y + 1, w, 1); };
   const iron = ['#2a2830', '#4a4854', '#6a6878', '#9a9ca6'], wood = ['#4a3322', '#6e4a33', '#8a6145', '#a87a54'];
   // 稅箱：包鐵皮的木箱，蓋上一道投錢縫，正面貼白虎軍的封條
-  defObj(O.TAXBOX, 16, 16, 1, 1, (g) => {
-    shadow(g, 1, 14, 14);
-    R(g, OUT, 1, 3, 14, 12); R(g, wood[1], 2, 4, 12, 10); R(g, wood[2], 2, 4, 12, 3); R(g, wood[3], 2, 4, 12, 1);
-    R(g, iron[1], 2, 7, 12, 1); R(g, iron[1], 2, 12, 12, 1); R(g, iron[2], 3, 4, 1, 9); R(g, iron[2], 12, 4, 1, 9);
-    R(g, OUT, 5, 5, 6, 1); R(g, '#1a1410', 6, 5, 4, 1);   // 投錢縫
-    R(g, '#e8e4dc', 6, 8, 4, 4); R(g, '#b5382c', 7, 9, 2, 2); R(g, '#c8c4bc', 6, 11, 4, 1);   // 封條
-    R(g, '#d9b45a', 7, 13, 2, 1);
-  });
+  defObj(O.TAXBOX, 16, 16, 1, 1, XGD.TAXBOX);
   // 白虎旗：石墩上的旗杆，黑旗上一隻白虎（兩格擺動）
   defObj(O.BHFLAG, 16, 40, 1, 4, CCD.BHFLAG);
   if (SEASON === 3) for (const id of [O.TAXBOX]) for (const fs of OBJSPR[id].v) for (const c of fs) snowCap(c, id);

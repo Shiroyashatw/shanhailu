@@ -144,49 +144,27 @@ function buildHanyuanSprites() {
   // 北海神像：半身的冰雕，臉是一團磨不平的霧
   defObj(O.HYN_STATUE, 24, 44, 1, 1, CCD.HYN_STATUE);
   // 淵邊的冰石：一塊比人矮的冰，上頭被人站出兩個腳窩
-  defObj(O.HYN_VIGIL, 16, 18, 1, 1, (g) => {
-    sh(g, 1, 15, 14); blob(g, 8, 11, 7, 5.6, 3994, [OUT, '#8cc4dc', '#bfe2f0', '#e6f4fa']); R(g, '#6aa0bc', 5, 9, 2, 1); R(g, '#6aa0bc', 9, 9, 2, 1); R(g, '#ffffff', 4, 7, 5, 1);
-  });
+  defObj(O.HYN_VIGIL, 16, 18, 1, 1, XGD.HYN_VIGIL);
   // 子神裂口：冰面上一道黑口，邊上釘著三根封樁、拉著草繩
   defObj(O.HYN_RIFT, 48, 24, 1, 4, CCD.HYN_RIFT);
   OBJSPR[O.HYN_RIFT].ox = 0;
   // 冰下獵的冰洞：鑿開的圓洞，旁邊插一根骨樁、拴著繩；v1 有人用過（線下著）
-  defObj(O.HYN_HOLE, 16, 20, 2, 2, (g, v, f) => {
-    blob(g, 8, 14, 7, 4.6, 3995, ['#cfe4ee', '#e6f4fa', '#d8ecf4', '#ffffff']); blob(g, 8, 14, 4.8, 3, 3996, ['#02060a', '#061018', '#0a1822', '#0e2030']);
-    R(g, '#3a6a86', 6 + f, 14, 3, 1); R(g, OUT, 13, 2, 2, 14); R(g, '#e8e0cc', 13, 3, 1, 12);
-    for (let i = 0; i < 6; i++) R(g, '#a89870', 12 - i, 6 + i, 1, 1);
-    if (v) R(g, '#c8c0b0', 8, 8, 1, 6);
-  });
+  defObj(O.HYN_HOLE, 16, 20, 2, 2, XGD.HYN_HOLE);
   // 雪窩：雪堆裡挖出的一個洞口，背風
   defObj(O.HYN_DEN, 32, 20, 1, 1, CCD.HYN_DEN);
   OBJSPR[O.HYN_DEN].ox = 0;
   // 供冰台：冰上一圈小石，v1 擺著一碗供品
   defObj(O.HYN_OFFER, 16, 16, 2, 1, DDD.HYN_OFFER);
   // 冰部旗：白底，銜尾的魚，旗桿是一根骨
-  defObj(O.HYN_BANNER, 16, 34, 1, 2, (g, v, f) => {
-    sh(g, 2, 32, 8); R(g, OUT, 2, 2, 3, 31); R(g, '#e8e0cc', 3, 3, 1, 29); R(g, '#e8e0cc', 1, 1, 5, 2);
-    for (let x = 0; x < 12; x++) { const dy = Math.round(Math.sin(x * .5 + f * 1.6) * 1.2); R(g, OUT, 4 + x, 3 + dy, 1, 14); R(g, '#eef4f8', 4 + x, 4 + dy, 1, 12); if (x % 2 === 0) for (let r = 0; r < 16; r += 2) { const ch = HYN_EMB[r][x + 2]; if (ch && ch !== '.' && ch !== 'w' && ch !== 'b') R(g, HYN_EMB_PAL[ch], 4 + x, 4 + dy + r * 12 / 16, 2, 1); } }
-  });
+  defObj(O.HYN_BANNER, 16, 34, 1, 2, XGD.HYN_BANNER);
   // 鯨骨門柱：0 左、1 右（彎向門外）
-  defObj(O.HYN_RIB, 16, 36, 2, 1, (g, v) => {
-    sh(g, 2, 33, 12);
-    for (let y = 2; y < 34; y++) { const x = (v ? 4 : 9) + Math.round((v ? 1 : -1) * Math.sin((y - 2) / 32 * Math.PI) * 4); R(g, OUT, x - 1, y, 4, 1); R(g, '#e8e0cc', x, y, 2, 1); R(g, '#c8bca4', x + (v ? 1 : 0), y, 1, 1); }
-    R(g, '#f6f8fa', v ? 3 : 8, 1, 4, 2);
-  });
+  defObj(O.HYN_RIB, 16, 36, 2, 1, XGD.HYN_RIB);
   // 熬脂鍋：石灶上一口大鐵鍋，鍋裡黃油翻滾
   defObj(O.HYN_FATPOT, 16, 22, 1, 4, DDD.HYN_FATPOT);
   // 曬皮架
-  defObj(O.HYN_RACKS, 16, 28, 2, 1, (g, v) => {
-    sh(g, 1, 25, 14); for (const x of [1, 13]) { R(g, OUT, x, 4, 2, 22); R(g, '#6a5440', x, 5, 1, 20); }
-    R(g, OUT, 1, 4, 14, 2); R(g, '#7a6248', 2, 4, 12, 1);
-    R(g, OUT, 3, 6, 10, v ? 15 : 12); R(g, v ? '#4a4a44' : '#5a5448', 4, 7, 8, v ? 13 : 10); R(g, '#6a6458', 5, 8, 2, 4); R(g, '#3a3a34', 9, 12, 2, 3); R(g, '#eef3f6', 3, 6, 10, 1);
-  });
+  defObj(O.HYN_RACKS, 16, 28, 2, 1, XGD.HYN_RACKS);
   // 東關的木欄：一根抬起來的橫木（走得過，玄武兵會攔）
-  defObj(O.HYN_BAR, 16, 28, 1, 1, (g) => {
-    sh(g, 5, 25, 6); R(g, OUT, 6, 8, 4, 18); R(g, '#3a3a40', 7, 9, 2, 16);
-    for (let i = 0; i < 12; i++) { R(g, OUT, 6 + i, 8 - i, 3, 3); R(g, i % 4 < 2 ? '#c8442a' : '#e8eef2', 7 + i, 8 - i, 1, 1); }
-    R(g, '#eef3f6', 6, 7, 4, 1);
-  });
+  defObj(O.HYN_BAR, 16, 28, 1, 1, XGD.HYN_BAR);
   // 扣下的鯨脂橇：雪橇上綁著三個木桶，桶上烙著銜尾魚
   defObj(O.HYN_SLED, 32, 22, 1, 1, CCD.HYN_SLED);
   OBJSPR[O.HYN_SLED].ox = 0;
@@ -207,8 +185,8 @@ function buildHanyuanSprites() {
   defObj(O.HYN_BENCH, 32, 22, 1, 1, CCD.HYN_BENCH);
   OBJSPR[O.HYN_BENCH].ox = 0;
   // 冰階：往下（黑）、往上（亮）
-  defObj(O.HYN_STAIR, 16, 16, 1, 1, (g) => { for (let i = 0; i < 5; i++) { R(g, ['#8ac4dc', '#5a9cbc', '#3a7a9c', '#1a4a6a', '#0a1c2c'][i], 1 + i, 2 + i * 3, 14 - i * 2, 3); R(g, 'rgba(255,255,255,.4)', 1 + i, 2 + i * 3, 14 - i * 2, 1); } });
-  defObj(O.HYN_STAIRUP, 16, 16, 1, 1, (g) => { for (let i = 0; i < 5; i++) { R(g, ['#0a1c2c', '#1a4a6a', '#3a7a9c', '#5a9cbc', '#bfe2f0'][i], 5 - i, 2 + i * 3, 6 + i * 2, 3); R(g, 'rgba(255,255,255,.45)', 5 - i, 2 + i * 3, 6 + i * 2, 1); } });
+  defObj(O.HYN_STAIR, 16, 16, 1, 1, XGD.HYN_STAIR);
+  defObj(O.HYN_STAIRUP, 16, 16, 1, 1, XGD.HYN_STAIRUP);
   // 冰裡的影子：一塊大冰，裡頭凍著一個看不清的東西（v 三種）
   defObj(O.HYN_FROZEN, 16, 30, 3, 1, (g, v) => {
     sh(g, 1, 27, 14); R(g, OUT, 1, 2, 14, 26); for (let y = 3; y < 27; y++) R(g, ice(.35 + (y % 11) / 30), 2, y, 12, 1);
@@ -217,9 +195,7 @@ function buildHanyuanSprites() {
     R(g, 'rgba(255,255,255,.6)', 3, 4, 1, 20);
   });
   // 寒淵黑石（採集點）：冰上露出一塊黑得發亮的石頭
-  defObj(O.GN_HYN_STONE, 16, 16, 1, 2, (g, v, f) => {
-    blob(g, 8, 11, 6, 4.4, 3980, ['#0a0e12', '#2a3644', '#14181e', '#0e1216']); R(g, '#5a7a90', 5, 9, 2, 1); if (f) R(g, '#c8e8ff', 10, 8, 1, 1);
-  });
+  defObj(O.GN_HYN_STONE, 16, 16, 1, 2, XGD.GN_HYN_STONE);
 }
 { const BR0 = buildRoadSprites; buildRoadSprites = function () { BR0(); buildHanyuanSprites(); }; }
 

@@ -125,39 +125,16 @@ function buildDanhuSprites() {
   // 掛凍魚的橫桿：兩根木樁，一根橫桿，一排硬邦邦的凍魚
   defObj(O.DH_RACK, 16, 28, 2, 1, DDD.DH_RACK);
   // 冰洞：0 凍上了（一圈鑿痕、一層白冰）、1 鑿開了（黑水，冰沿一圈白，水面晃）
-  defObj(O.DH_HOLE, 16, 16, 2, 2, (g, v, f) => {
-    if (!v) { blob(g, 8, 9, 6.5, 4.8, 979, ['#3e6478', '#4f7a8e', '#5a889c', '#6a97aa']); blob(g, 8, 9, 5, 3.6, 976, ['#9cc4d4', '#c4e0ea', '#d8ecf2', '#eef7fa']); for (const [x, y] of [[4, 8], [11, 7], [7, 12], [10, 11]]) R(g, '#6f98ab', x, y, 2, 1); return; }
-    blob(g, 8, 9, 6, 4.4, 977, ['#e8f3f7', '#f6fbfd', '#dbeaf0', '#ffffff']);
-    blob(g, 8, 9, 4.2, 3, 978, ['#0e1e2a', '#14283a', '#1a3448', '#20405a']);
-    R(g, '#5a88a6', 5 + f, 8, 3, 1); R(g, '#3a6a88', 8 - f, 10, 3, 1);
-  });
+  defObj(O.DH_HOLE, 16, 16, 2, 2, XGD.DH_HOLE);
   // 旗：0 玄武軍（黑底，龜背纏一條蛇）、1 北海冰部（白底，一根藍色的魚骨）；兩格交替飄
-  defObj(O.DH_FLAG, 16, 34, 2, 2, (g, v, f) => {
-    sh(g, 2, 32, 8); R(g, OUT, 2, 2, 3, 31); R(g, v ? '#c8c0b0' : '#5a4a3a', 3, 3, 1, 29);
-    const c = v ? ['#e8eef2', '#c4d0da'] : ['#24242c', '#14141a'], fw = 12;
-    for (let x = 0; x < fw; x++) { const dy = Math.round(Math.sin(x * .5 + f * 1.6) * 1.2); R(g, OUT, 4 + x, 3 + dy, 1, 12); R(g, x % 4 === 3 ? c[1] : c[0], 4 + x, 4 + dy, 1, 10); }
-    if (v) { R(g, '#3a6a9a', 7, 8, 7, 1); for (const x of [8, 10, 12]) { R(g, '#3a6a9a', x, 6, 1, 2); R(g, '#3a6a9a', x, 9, 1, 2); } R(g, '#3a6a9a', 14, 7, 1, 3); }
-    else { blob(g, 10, 9, 3.2, 2.4, 979, ['#2a4a2a', '#3e6a3a', '#5a8a46', '#7aa85a']); R(g, '#c8a840', 6, 7, 1, 1); for (let i = 0; i < 7; i++) R(g, '#c8a840', 7 + i, 7 + Math.round(Math.sin(i * .9) * 2) + 2, 1, 1); }
-  });
+  defObj(O.DH_FLAG, 16, 34, 2, 2, XGD.DH_FLAG);
   // 獸皮圓帳：兩格寬，獸皮一張壓一張，煙孔、門簾、拉繩
   defObj(O.DH_YURT, 32, 30, 2, 4, CCD.DH_YURT);
   OBJSPR[O.DH_YURT].ox = 0;
   // 冰雕：0 一尾立起來的魚、1 一頭熊、2 一根刻滿人臉的冰柱
-  defObj(O.DH_CARVE, 16, 28, 3, 1, (g, v) => {
-    sh(g, 2, 26, 12); R(g, OUT, 2, 22, 12, 5); R(g, '#c8dce6', 3, 23, 10, 3);
-    const I = ['#8fc0d4', '#b8dcea', '#dff0f7', '#ffffff'];
-    if (v === 0) { blob(g, 8, 13, 4, 8.5, 980, [OUT, I[0], I[1], I[2]]); R(g, OUT, 4, 3, 8, 3); R(g, I[1], 5, 3, 2, 2); R(g, I[1], 9, 3, 2, 2); R(g, '#3a6a88', 9, 10, 1, 1); R(g, I[3], 6, 9, 1, 6); }
-    else if (v === 1) { blob(g, 8, 15, 5.5, 7, 981, [OUT, I[0], I[1], I[2]]); blob(g, 8, 7, 4, 3.6, 982, [OUT, I[0], I[1], I[2]]); R(g, I[2], 4, 3, 2, 2); R(g, I[2], 10, 3, 2, 2); R(g, '#3a6a88', 6, 7, 1, 1); R(g, '#3a6a88', 9, 7, 1, 1); }
-    else { R(g, OUT, 4, 1, 8, 22); R(g, I[1], 5, 2, 6, 20); R(g, I[3], 5, 2, 1, 20); for (const y of [4, 11, 18]) { R(g, '#3a6a88', 6, y, 1, 1); R(g, '#3a6a88', 9, y, 1, 1); R(g, '#5a8aa6', 7, y + 2, 2, 1); } }
-  });
+  defObj(O.DH_CARVE, 16, 28, 3, 1, XGD.DH_CARVE);
   // 火炕：兩格寬的磚炕，炕面鋪著毛氈，炕口紅紅的火
-  defObj(O.DH_KANG, 32, 18, 1, 2, (g, v, f) => {
-    R(g, OUT, 0, 2, 32, 16); R(g, '#8a4a32', 1, 3, 30, 14);
-    for (let y = 6; y < 17; y += 3) { R(g, '#6a3424', 1, y, 30, 1); for (let x = (y % 2) * 4 + 1; x < 31; x += 8) R(g, '#6a3424', x, y - 2, 1, 2); }
-    R(g, '#a86a4a', 1, 3, 30, 1);
-    R(g, OUT, 2, 1, 28, 6); R(g, '#7a5a7a', 3, 2, 26, 4); R(g, '#9a7a9a', 3, 2, 26, 1); for (let x = 5; x < 28; x += 5) R(g, '#c8a840', x, 4, 2, 1);
-    R(g, OUT, 12, 10, 8, 7); R(g, '#1a0e0a', 13, 11, 6, 6); flame(g, 14, 16, f, 0); R(g, '#f6b23c', 15, 13 + f, 2, 3);
-  });
+  defObj(O.DH_KANG, 32, 18, 1, 2, XGD.DH_KANG);
   OBJSPR[O.DH_KANG].ox = 0;
   // 火塘：一圈黑石，中間燒著松柴
   defObj(O.DH_HEARTH, 16, 18, 1, 4, DDD.DH_HEARTH);
@@ -171,27 +148,12 @@ function buildDanhuSprites() {
   // 鹽水池：木框的一格水池
   defObj(O.DH_BRINE, 16, 16, 1, 2, DDD.DH_BRINE);
   // 難民棚：獸皮繃在棍上的牆、冰磚牆
-  defObj(O.DH_HIDEW, 16, 22, 2, 1, (g, v) => {
-    sh(g, 0, 20, 16); for (const x of [0, 14]) { R(g, OUT, x, 2, 2, 19); R(g, '#5a4a38', x, 3, 1, 17); }
-    R(g, OUT, 1, 5, 14, 15); R(g, v ? '#8a7458' : '#7a6650', 2, 6, 12, 13); R(g, '#a08a6a', 2, 6, 12, 2); for (let y = 9; y < 18; y += 4) R(g, '#5e4c3a', 3, y, 10, 1);
-    R(g, '#f2f6f9', 1, 4, 14, 2);
-  });
+  defObj(O.DH_HIDEW, 16, 22, 2, 1, XGD.DH_HIDEW);
   defObj(O.DH_ICEB, 16, 20, 2, 1, DDD.DH_ICEB);
   // 雪蓮：雪裡一朵白裡透青的花，外圈幾片肥厚的葉；採過只剩葉
-  defObj(O.GN_DH_LIAN, 16, 16, 2, 1, (g, v) => {
-    sh(g, 2, 13, 12);
-    for (const [x, y, w] of [[2, 10, 4], [10, 10, 4], [5, 12, 6]]) { R(g, OUT, x - 1, y - 1, w + 2, 3); R(g, '#5a7a5a', x, y, w, 1); R(g, '#7a9a6a', x, y, w - 1, 1); }
-    if (v) return;
-    blob(g, 8, 7, 4.2, 4, 991, [OUT, '#b8c8e0', '#e0e8f4', '#ffffff']);
-    R(g, '#d8c050', 7, 6, 2, 2); R(g, '#a8b8d8', 5, 4, 1, 3); R(g, '#a8b8d8', 10, 4, 1, 3);
-  });
+  defObj(O.GN_DH_LIAN, 16, 16, 2, 1, XGD.GN_DH_LIAN);
   // 扣押棚：油布蓋著一堆漁網、竿子，掛著一塊木牌；0 滿的、1 搬空了
-  defObj(O.DH_SEIZE, 16, 22, 2, 1, (g, v) => {
-    sh(g, 0, 20, 16); for (const x of [0, 14]) { R(g, OUT, x, 3, 2, 18); R(g, '#5a4a38', x, 4, 1, 16); }
-    R(g, OUT, 0, 2, 16, 4); R(g, '#4a5a4a', 1, 3, 14, 2); R(g, '#f2f6f9', 1, 2, 14, 1);
-    if (!v) { blob(g, 8, 16, 6, 3.5, 992, [OUT, '#5a5048', '#7a6e60', '#9a8e7a']); for (let x = 4; x < 13; x += 2) R(g, '#3a3028', x, 14, 1, 4); R(g, OUT, 10, 7, 2, 10); R(g, '#c8b48a', 10, 8, 1, 8); }
-    R(g, OUT, 3, 7, 5, 4); R(g, '#c8b48a', 4, 8, 3, 2);
-  });
+  defObj(O.DH_SEIZE, 16, 22, 2, 1, XGD.DH_SEIZE);
   // 偷釣的人：縮著身子坐在冰洞邊，一根短竿
   defObj(O.DH_POACHER, 16, 24, 1, 2, (g, v, f) => {
     const c = charSprite({ head: 'furcap', hat: '#e8e4d8', hair: '#2a2420', skin: 2, body: 'furcoat', cloth: '#8a7a62', pants: '#4a4034' });
@@ -202,13 +164,7 @@ function buildDanhuSprites() {
   defObj(O.DH_STALL, 32, 26, 1, 1, CCD.DH_STALL);
   OBJSPR[O.DH_STALL].ox = 0;
   // 拴著的矮馬：毛又長又亂，噴白氣
-  defObj(O.DH_PONY, 16, 18, 1, 2, (g, v, f) => {
-    sh(g, 1, 16, 14);
-    R(g, OUT, 1, 2, 2, 15); R(g, '#5a4a38', 1, 3, 1, 13);
-    PX(g, ['.....oo.........', '....oMMo........', '...oMmmmoooooo..', '..oemmmmmmmmmmo.', '..ommmmmmmmmmmmo', '...oommmMMMMmmmo', '....ommmmmmmmmo.', '....omMoomMoomMo', '....oMo..oMo.oMo', '....oo...oo..oo.'],
-      { o: OUT, m: '#7a5a42', M: '#4a3628', e: '#1a1a1a' }, 0, 6);
-    if (f) { R(g, 'rgba(240,246,250,.8)', 0, 7, 2, 1); R(g, 'rgba(240,246,250,.5)', 0, 6, 1, 1); }
-  });
+  defObj(O.DH_PONY, 16, 18, 1, 2, XGD.DH_PONY);
 }
 { const BR0 = buildRoadSprites; buildRoadSprites = function () { BR0(); buildDanhuSprites(); }; }
 

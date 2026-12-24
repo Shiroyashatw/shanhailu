@@ -108,13 +108,7 @@ const cellObj = (k) => inCell() && ZN[k] === BIDX[jailOf().b];
 O.JL_PAIL = 1777; ODEF[O.JL_PAIL] = { n: '便桶', b: true, s: false, l: 0, t: '', use() { UI.info('便桶', '蓋著一塊木板，味道還是鑽出來。'); }, hint() { return { how: '撞上去', act: '看', t: '', st: '', off: false }; } };
 { const bo0 = buildObjSprites; buildObjSprites = function () {
   bo0();
-  defObj(O.JL_PAIL, 16, 16, 1, 1, (g) => {
-    R(g, 'rgba(20,16,30,.25)', 3, 14, 11, 2);
-    R(g, OUT, 3, 4, 10, 11); R(g, '#6e4a33', 4, 6, 8, 8); R(g, '#8a6145', 4, 6, 2, 8); R(g, '#4a3322', 10, 6, 2, 8);
-    R(g, '#3a3a42', 4, 8, 8, 1); R(g, '#3a3a42', 4, 12, 8, 1);   // 兩道鐵箍
-    R(g, OUT, 2, 3, 12, 3); R(g, '#a87a54', 3, 4, 10, 1);   // 木蓋
-    R(g, '#5a5e4a', 6, 2, 4, 1);
-  });
+  defObj(O.JL_PAIL, 16, 16, 1, 1, XGD.JL_PAIL);
 }; }
 // 關著的時候牢門畫成鐵柵
 { const dd0 = drawDoor; drawDoor = function (g, sx, sy, open, tx, ty, wall, locked, sign) {

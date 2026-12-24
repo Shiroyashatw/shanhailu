@@ -61,62 +61,28 @@ const FDM_DESK_V = { exam: 0, tax: 1 }, FDM_CLUE_V = { step: 0, scrap: 1 };
     R(g, OUT, hx - 2, hy - 2, 5, 5); R(g, '#e8a050', hx - 1, hy - 1, 3, 3);
   });
   // 銅地上的齒輪（不擋路）：四格轉
-  defObj(O.FDM_GEAR, 16, 16, 1, 4, (g, v, f) => {
-    R(g, 'rgba(30,20,10,.35)', 2, 3, 12, 12); R(g, '#a87030', 3, 3, 10, 10); R(g, '#d8a050', 3, 3, 10, 1); R(g, '#6a4420', 6, 6, 4, 4); R(g, '#e8c070', 7, 7, 2, 2);
-    for (let i = 0; i < 6; i++) { const a = (i / 6 + f / 24) * Math.PI * 2; dot(g, '#c89040', 8 + Math.cos(a) * 6, 8 + Math.sin(a) * 6); dot(g, '#5a3a18', 8 + Math.cos(a) * 7, 8 + Math.sin(a) * 7); }
-  });
+  defObj(O.FDM_GEAR, 16, 16, 1, 4, XGD.FDM_GEAR);
   // 巨像腳下的冷燈：白石三足燈台，青白的火
-  defObj(O.FDM_SSLAMP, 16, 30, 1, 2, (g, v, f) => {
-    sh(g, 3, 28, 10); R(g, OUT, 3, 20, 2, 9); R(g, OUT, 11, 20, 2, 9); R(g, OUT, 7, 21, 2, 8);
-    R(g, OUT, 1, 14, 14, 7); R(g, '#e8ecec', 2, 15, 12, 5); R(g, '#ffffff', 2, 15, 12, 1); R(g, '#b8c0c4', 2, 19, 12, 1);
-    R(g, '#a8d8f0', 4 + f, 8, 8 - f, 7); R(g, '#e8f8ff', 6, 10 - f, 4, 5); R(g, '#ffffff', 7, 12, 2, 3); R(g, '#a8d8f0', 7 - f, 5 + f, 1, 3);
-  });
+  defObj(O.FDM_SSLAMP, 16, 30, 1, 2, XGD.FDM_SSLAMP);
   // 黑篷船：黑殼、黑篷（拱）、船頭一盞燈（v1 點亮）；兩格上下浮
   defObj(O.FDM_BOAT, 48, 26, 2, 4, CCD.FDM_BOAT);
   // 水紋燈：黑木柱、青玻璃燈罩描三道水紋
-  defObj(O.FDM_WLAMP, 16, 36, 1, 2, (g, v, f) => {
-    sh(g, 5, 34, 6); R(g, OUT, 7, 12, 3, 23); R(g, '#2a2622', 8, 13, 1, 21); R(g, OUT, 4, 30, 9, 3); R(g, '#3a3026', 5, 31, 7, 1);
-    R(g, OUT, 3, 2, 11, 12); R(g, '#3a8a90', 4, 3, 9, 10); R(g, f ? '#7ae0e6' : '#9af0f0', 5, 4, 7, 8);
-    for (const yy of [5, 8, 11]) { R(g, '#1c2a34', 5, yy, 2, 1); R(g, '#1c2a34', 7, yy - 1, 2, 1); R(g, '#1c2a34', 9, yy, 2, 1); }
-    R(g, OUT, 2, 1, 13, 2); R(g, '#12181e', 3, 1, 11, 1);
-  });
+  defObj(O.FDM_WLAMP, 16, 36, 1, 2, XGD.FDM_WLAMP);
   // 淹水：混濁的水漫過一格，兩格漣漪
-  defObj(O.FDM_FLOOD, 16, 16, 1, 2, (g, v, f) => {
-    R(g, 'rgba(70,90,80,.85)', 0, 0, 16, 16); R(g, 'rgba(120,140,110,.5)', 0, 0, 16, 2);
-    for (let i = 0; i < 3; i++) { const x = (i * 6 + f * 3) % 14, y = 4 + i * 4; R(g, 'rgba(220,230,210,.55)', x, y, 3, 1); R(g, 'rgba(40,50,44,.5)', x + 1, y + 1, 3, 1); }
-    R(g, '#6a5a3a', (f * 7 + 3) % 13, 12, 2, 1);   // 漂著的草屑
-  });
+  defObj(O.FDM_FLOOD, 16, 16, 1, 2, XGD.FDM_FLOOD);
   // 神轎：兩根竹槓、小龕、五色布條
   defObj(O.FDM_PALAN, 32, 30, 1, 4, CCD.FDM_PALAN);
   // 矮桌：v0 考桌（紙、筆、硯）、v1 稅桌（賬本、小秤）
-  defObj(O.FDM_DESK, 16, 18, 2, 1, (g, v) => {
-    sh(g, 1, 16, 14); R(g, OUT, 1, 7, 14, 8); R(g, '#7a5232', 2, 8, 12, 6); R(g, '#a87446', 2, 8, 12, 1); R(g, OUT, 2, 14, 2, 3); R(g, OUT, 12, 14, 2, 3);
-    if (!v) { R(g, '#efe6cf', 3, 9, 6, 4); for (const y of [10, 12]) R(g, '#5a5040', 4, y, 4, 1); R(g, OUT, 10, 9, 3, 3); R(g, '#3a3a40', 11, 10, 1, 1); R(g, '#c84a3a', 12, 6, 1, 4); }
-    else { R(g, '#3a5a5a', 3, 9, 5, 4); R(g, '#e8e4da', 4, 10, 3, 2); R(g, OUT, 9, 6, 5, 1); R(g, OUT, 11, 6, 1, 5); R(g, '#c89040', 9, 8, 2, 1); R(g, '#c89040', 13, 8, 1, 1); }
-  });
+  defObj(O.FDM_DESK, 16, 18, 2, 1, XGD.FDM_DESK);
   // 沙包：疊起來的三包
-  defObj(O.FDM_SANDBAG, 16, 16, 1, 1, (g) => {
-    sh(g, 0, 14, 16); for (const [x, y] of [[0, 8], [8, 8], [4, 3]]) { R(g, OUT, x, y, 8, 7); R(g, '#a8925a', x + 1, y + 1, 6, 5); R(g, '#c4ae74', x + 1, y + 1, 6, 1); R(g, '#7a6a3a', x + 3, y + 3, 2, 1); }
-  });
+  defObj(O.FDM_SANDBAG, 16, 16, 1, 1, XGD.FDM_SANDBAG);
   // 賬箱：黑漆木箱、水紋封條
-  defObj(O.FDM_CHEST, 16, 18, 1, 1, (g) => {
-    sh(g, 1, 16, 14); R(g, OUT, 1, 5, 14, 11); R(g, '#1c1a1e', 2, 6, 12, 9); R(g, '#3a3434', 2, 6, 12, 1); R(g, OUT, 1, 9, 14, 1);
-    R(g, '#e8e4da', 6, 5, 4, 10); for (const y of [7, 10, 13]) R(g, '#5ec8d0', 7, y, 2, 1); R(g, '#c89040', 7, 9, 2, 2);
-  });
+  defObj(O.FDM_CHEST, 16, 18, 1, 1, XGD.FDM_CHEST);
   // 線索：v0 牆根一串白粉腳印、v1 撕下的一角圖紙
-  defObj(O.FDM_CLUE, 16, 16, 2, 1, (g, v) => {
-    if (!v) { for (let i = 0; i < 4; i++) { const x = 2 + i * 3, y = 12 - i * 3 + (i % 2) * 2; R(g, 'rgba(240,240,236,.85)', x, y, 2, 3); R(g, 'rgba(240,240,236,.6)', x, y - 1, 1, 1); } }
-    else { R(g, OUT, 3, 6, 10, 8); R(g, '#d8e4f0', 4, 7, 8, 6); R(g, '#3a5a8a', 5, 8, 6, 1); R(g, '#3a5a8a', 5, 10, 3, 1); R(g, '#3a5a8a', 8, 9, 1, 3); R(g, '#e8ecec', 11, 12, 2, 2); R(g, '#a8b0b8', 4, 12, 3, 1); }
-  });
+  defObj(O.FDM_CLUE, 16, 16, 2, 1, XGD.FDM_CLUE);
   // 十三號的門縫：白石板裂一道縫，透出青白光
-  defObj(O.FDM_DOOR13, 16, 30, 1, 2, (g, v, f) => {
-    sh(g, 1, 28, 14); R(g, OUT, 1, 2, 14, 27); R(g, '#e8ecec', 2, 3, 12, 25); R(g, '#ffffff', 2, 3, 12, 1); R(g, '#b8c0c4', 2, 27, 12, 1);
-    R(g, '#202a30', 7, 4, 2, 23); R(g, f ? '#c8f0ff' : '#a8d8f0', 7, 5 + f, 2, 21); R(g, '#ffffff', 7, 10, 1, 8 + f * 2);
-    R(g, 'rgba(168,216,240,.4)', 5, 6, 6, 19);
-  });
+  defObj(O.FDM_DOOR13, 16, 30, 1, 2, XGD.FDM_DOOR13);
   // 空水桶：倒扣的三個
-  defObj(O.FDM_BUCKET, 16, 16, 1, 1, (g) => {
-    sh(g, 0, 14, 16); for (const [x, y] of [[0, 8], [9, 8], [5, 3]]) { R(g, OUT, x, y, 7, 7); R(g, '#8a6038', x + 1, y + 1, 5, 5); R(g, '#a87446', x + 1, y + 1, 5, 1); R(g, '#5a5a60', x + 1, y + 3, 5, 1); }
-  });
+  defObj(O.FDM_BUCKET, 16, 16, 1, 1, XGD.FDM_BUCKET);
 })();
 FQ_BOARD_V.hst = FQ_BOARD_V.hs;   // 差事牌的樣子主線做成各家通用了（art_facq.js）；這裡只留總壇那塊的別名

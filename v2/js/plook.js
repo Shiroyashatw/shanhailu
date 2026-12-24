@@ -124,15 +124,7 @@ const PL_MIRROR_XK = [51, 43];
   const W0 = MAPS.wild.build; MAPS.wild.build = function () { const r = W0.apply(this, arguments); put(); return r; }; }
 { const b0 = buildObjSprites; buildObjSprites = function () { b0();
   // 木架上一面圓銅鏡（俯視、左上受光）：圓鏡面亮黃銅，左上一道反光
-  defObj(O.MIRROR, 16, 22, 1, 1, (g) => {
-    R(g, 'rgba(20,16,30,.25)', 3, 19, 11, 3);
-    R(g, OUT, 3, 17, 10, 4); R(g, '#5e3e28', 4, 18, 8, 2); R(g, '#7e5638', 4, 18, 8, 1);   // 底座
-    R(g, OUT, 7, 12, 2, 6); R(g, '#7e5638', 7, 13, 1, 4);   // 柱
-    R(g, OUT, 4, 1, 8, 12); R(g, OUT, 3, 2, 10, 10); R(g, OUT, 2, 4, 12, 6);
-    R(g, '#8a5a24', 4, 2, 8, 10); R(g, '#8a5a24', 3, 4, 10, 6);   // 銅框
-    R(g, '#d8b060', 5, 3, 6, 8); R(g, '#d8b060', 4, 5, 8, 4); R(g, '#b88a3a', 9, 8, 2, 2); R(g, '#b88a3a', 6, 9, 4, 1);   // 鏡面
-    R(g, '#fff2c0', 5, 4, 2, 1); R(g, '#fff2c0', 5, 5, 1, 2); R(g, '#f6dc8a', 7, 4, 1, 1);   // 反光
-  });
+  defObj(O.MIRROR, 16, 22, 1, 1, XGD.MIRROR);
 }; }
 
 document.head.insertAdjacentHTML('beforeend', `<style>

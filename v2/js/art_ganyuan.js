@@ -133,7 +133,7 @@ function buildGanyuanSprites() {
   // 欄杆：兩根柱、兩道橫木（只有東西向的）
   defObj(O.GY2_RAIL, 16, 16, 1, 1, DDD.GY2_RAIL);
   // 落石：兩種
-  defObj(O.GY2_FALLEN, 16, 14, 2, 1, (g, v) => { shadow(g, 1, 11, 14); blob(g, 8, 8, v ? 6.5 : 5.5, v ? 4.5 : 5, 3345 + v, ['#7a6e58', '#a89a80', '#c8bca0', '#e0d6bc']); if (!v) blob(g, 12, 10, 3, 2.5, 3347, ['#7a6e58', '#a89a80', '#c8bca0', '#e0d6bc']); });
+  defObj(O.GY2_FALLEN, 16, 14, 2, 1, XGD.GY2_FALLEN);
   // 山壁：一塊一塊往上疊的米白岩，三種
   defObj(O.GY2_CLIFF, 16, 26, 3, 1, DDD.GY2_CLIFF);
   // 九日石柱：高三格的石柱，上下九個日輪，八個被箭穿過
@@ -142,13 +142,9 @@ function buildGanyuanSprites() {
   // 靶：草捆圓靶，紅心；近靶小架、中靶高架、遠靶立在崖上（大一點、架子長）
   defObj(O.GY2_TARGET, 16, 26, 3, 1, DDD.GY2_TARGET);
   // 風旗：細竿上一面長條旗（兩格擺動）；旗往哪邊飄由特效另外畫
-  defObj(O.GY2_FLAG, 16, 32, 1, 2, (g, v, f) => {
-    shadow(g, 5, 30, 5); R(g, OUT, 6, 2, 2, 29); R(g, '#c8b898', 6, 3, 1, 27);
-  });
+  defObj(O.GY2_FLAG, 16, 32, 1, 2, XGD.GY2_FLAG);
   // 射位樁：一根短樁，頂上漆金，地上一道白線
-  defObj(O.GY2_LANE, 16, 18, 1, 1, (g) => {
-    R(g, '#f4f0e4', 0, 15, 16, 2); R(g, OUT, 5, 4, 6, 12); R(g, wood[2], 6, 5, 4, 10); R(g, wood[3], 6, 5, 1, 10); R(g, gold, 6, 5, 4, 2); R(g, '#f8e080', 6, 5, 1, 1);
-  });
+  defObj(O.GY2_LANE, 16, 18, 1, 1, XGD.GY2_LANE);
   // 晾弓架：兩根柱一根橫桿，掛三張彎弓胎
   defObj(O.GY2_RACK, 16, 22, 2, 1, DDD.GY2_RACK);
   // 熬膠鍋：三腳架下一團火，鍋裡黃濁（兩格：冒泡、冒氣）
@@ -156,48 +152,28 @@ function buildGanyuanSprites() {
   // 箭台：木桌上一捆箭桿、一盤鵝羽、一排箭鏃
   defObj(O.GY2_FLETCH, 16, 18, 1, 1, DDD.GY2_FLETCH);
   // 白鵝：兩種站姿，兩格（低頭、抬頭）
-  defObj(O.GY2_GOOSE, 16, 16, 2, 2, (g, v, f) => {
-    R(g, 'rgba(40,30,10,.2)', 3, 14, 10, 2);
-    const hx = v ? 3 : 10, up = f ? 0 : 3;
-    blob(g, 8, 10, 5, 3.5, 3360 + v, ['#b8b4a8', '#d8d4c8', '#f0ece2', '#ffffff']);
-    R(g, OUT, hx, 3 + up, 3, 7 - up); R(g, '#f4f0e6', hx + 1, 4 + up, 1, 6 - up); R(g, OUT, hx - (v ? 1 : -1), 3 + up, 3, 3); R(g, '#f4f0e6', hx + (v ? 0 : 1), 4 + up, 1, 1);
-    R(g, '#e8902a', v ? hx - 2 : hx + 3, 4 + up, 2, 1); R(g, OUT, hx + 1, 4 + up, 1, 1);
-    R(g, '#e8902a', 6, 13, 1, 2); R(g, '#e8902a', 9, 13, 1, 2);
-  });
+  defObj(O.GY2_GOOSE, 16, 16, 2, 2, XGD.GY2_GOOSE);
   // 鵝欄：竹片
   defObj(O.GY2_PEN, 16, 16, 1, 1, DDD.GY2_PEN);
   // 巨弓：寬三格，供在木架上的一張大弓（弓背金漆）
   defObj(O.GY2_BIGBOW, 48, 34, 1, 1, CCD.GY2_BIGBOW);
   OBJSPR[O.GY2_BIGBOW].ox = -16;
   // 日晷：石座上一片圓盤，一根斜針
-  defObj(O.GY2_SUNDIAL, 16, 20, 1, 1, (g) => {
-    shadow(g, 2, 17, 12); R(g, OUT, 4, 10, 8, 8); R(g, '#c8bca0', 5, 11, 6, 6);
-    blob(g, 8, 8, 7, 4, 3365, ['#a89a7c', '#cfc4a8', '#e8dfc4', '#f8f0dc']); for (let i = 0; i < 6; i++) R(g, '#6a5a40', 2 + i * 2.4 | 0, 8 - Math.round(Math.sin(i / 5 * Math.PI) * 2.5), 1, 1);
-    R(g, OUT, 7, 2, 2, 7); R(g, gold, 8, 3, 1, 5);
-  });
+  defObj(O.GY2_SUNDIAL, 16, 20, 1, 1, XGD.GY2_SUNDIAL);
   // 羲和像：駕車的女神，手捧日輪（泥塑上彩）
-  defObj(O.GY2_STATUE, 16, 32, 1, 1, (g) => {
-    R(g, 'rgba(40,30,10,.3)', 1, 29, 14, 3); R(g, OUT, 1, 24, 14, 7); R(g, '#a89a7c', 2, 25, 12, 5);
-    R(g, OUT, 4, 10, 8, 15); R(g, '#e8dcc0', 5, 11, 6, 13); R(g, '#c85a3a', 5, 16, 6, 2);
-    R(g, OUT, 5, 4, 6, 7); R(g, '#f0c8a0', 6, 5, 4, 5); R(g, '#2a2228', 6, 4, 4, 2);
-    R(g, OUT, 9, 0, 7, 7); R(g, '#e86a2a', 10, 1, 5, 5); R(g, '#f8d060', 11, 2, 3, 3);
-  });
+  defObj(O.GY2_STATUE, 16, 32, 1, 1, XGD.GY2_STATUE);
   // 射日旗：旗面畫徽記（兩格擺動）
-  defObj(O.GY2_BANNER, 16, 36, 1, 2, (g, v, f) => {
-    shadow(g, 3, 34, 6); R(g, OUT, 3, 0, 3, 35); R(g, '#8a6a44', 4, 1, 1, 33); R(g, gold, 3, 0, 3, 2);
-    const [c, gg] = mkc(10, 14); R(gg, gold, 0, 0, 10, 14); gy2Emblem(gg, 0, 0, 0.625);
-    for (let y = 0; y < 14; y++) { const sw = Math.round(Math.sin(y / 3 + f * 1.4) * .8); g.drawImage(c, 0, y, 10, 1, 6 + sw, 3 + y, 10, 1); }
-  });
+  defObj(O.GY2_BANNER, 16, 36, 1, 2, XGD.GY2_BANNER);
   // 浴日石階：入水的三級石階，水面泛金
-  defObj(O.GY2_BATH, 16, 16, 1, 1, (g) => { for (let i = 0; i < 3; i++) { R(g, '#8a7e64', 0, 4 + i * 4, 16, 1); R(g, GY2C.rock[3 - i], 0, 1 + i * 4, 16, 3); } R(g, 'rgba(232,200,112,.5)', 0, 12, 16, 4); });
+  defObj(O.GY2_BATH, 16, 16, 1, 1, XGD.GY2_BATH);
   // 鵰巢：崖縫裡一團枯枝，兩顆白蛋
   defObj(O.GY2_NEST, 16, 12, 1, 1, DDD.GY2_NEST);
   // 茶爐：紅泥爐、銅壺（三格：火光快閃）
   defObj(O.GY2_KETTLE, 16, 20, 1, 4, DDD.GY2_KETTLE);
   // 採集點：箭竹（細直的一叢）、日晷石（帶金紋的扁石）、野牛骨（一副牛角半埋在土裡）
-  defObj(O.GN_GY2_BAMBOO, 16, 24, 2, 1, (g, v) => { shadow(g, 2, 21, 12); for (let i = 0; i < (v % 2 ? 2 : 5); i++) { const x = 3 + i * 2 + (i % 2); R(g, OUT, x - 1, 4 + i % 3, 3, 19 - i % 3); R(g, '#6a9a4a', x, 5 + i % 3, 1, 17 - i % 3); R(g, '#3e6a2a', x, 10 + i, 1, 1); } if (!(v % 2)) { R(g, '#5a8a3a', 1, 6, 4, 1); R(g, '#5a8a3a', 11, 9, 4, 1); } });
-  defObj(O.GN_GY2_SUN, 16, 14, 2, 1, (g, v) => { blob(g, 8, 9, 6.5, 3.5, 3370, ['#8a7a5a', '#b4a482', '#d2c4a0', '#e8dec4']); if (v % 2) return; R(g, OUT, 4, 6, 8, 5); R(g, '#e8dcc0', 5, 7, 6, 3); R(g, gold, 6, 8, 4, 1); R(g, '#f8e080', 7, 7, 1, 1); });
-  defObj(O.GN_GY2_HORN, 16, 14, 2, 1, (g, v) => { blob(g, 8, 10, 6, 3, 3372, ['#6a5a40', '#8a7a5a', '#a89a7c', '#c8bca0']); if (v % 2) return; for (const s of [-1, 1]) for (let i = 0; i < 6; i++) { R(g, OUT, 7 + s * (2 + i) - 1, 7 - Math.round(i * i / 6) - 1, 3, 3); R(g, '#e8dcc0', 7 + s * (2 + i), 7 - Math.round(i * i / 6), 1, 1); } R(g, '#d8ccb0', 6, 7, 4, 3); });
+  defObj(O.GN_GY2_BAMBOO, 16, 24, 2, 1, XGD.GN_GY2_BAMBOO);
+  defObj(O.GN_GY2_SUN, 16, 14, 2, 1, XGD.GN_GY2_SUN);
+  defObj(O.GN_GY2_HORN, 16, 14, 2, 1, XGD.GN_GY2_HORN);
 }
 { const BR0 = buildRoadSprites; buildRoadSprites = function () { BR0(); buildGanyuanSprites(); }; }
 

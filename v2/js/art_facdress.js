@@ -257,10 +257,10 @@ const FDS_MARK = {
 function buildFacDressSprites() {
   for (const f of FDS_ORDER) {
     const id = FDS_ID[f], mk = FDS_MARK[f];
-    defObj(id.flag, 16, 32, 2, 2, (g, v, fr) => fdsFlag(g, f, v, fr));   // v0 平常、v1 起風（facdress.js 照風換）
-    defObj(id.lamp, 16, 32, 1, 2, (g, v, fr) => fdsLamp(g, f, fr));
-    defObj(id.post, 16, 32, 1, 1, (g) => fdsPost(g, f));
-    defObj(id.mark, mk[0], mk[1], 2, 2, (g, v, fr) => mk[3](g, v, fr, FDS_SET[f]));
+    defObj(id.flag, 16, 32, 2, 2, (g, v, fr) => XGD.FDS_FLAG(g, f, v, fr));   // v0 平常、v1 起風（facdress.js 照風換）
+    defObj(id.lamp, 16, 32, 1, 2, (g, v, fr) => XGD.FDS_LAMP(g, f, fr));
+    defObj(id.post, 16, 32, 1, 1, (g) => XGD.FDS_POST(g, f));
+    defObj(id.mark, mk[0], mk[1], 2, 2, (g, v, fr) => { if (!XGD.FDS_MARK(g, v, fr, f)) mk[3](g, v, fr, FDS_SET[f]); });
     ODEF[id.lamp].mini = FDS_SET[f].glow; ODEF[id.mark].mini = FDS_SET[f].trim;
   }
 }

@@ -109,34 +109,17 @@ function buildFrontSprites() {
     Q(1, 1, 2, 2, peg); Q(3, 3, 1, 1, rope); Q(4, 4, 1, 1, rope);
     Q(10, 10, 5, 5, OUT); Q(11, 11, 3, 3, wood[2]); Q(11, 11, 1, 1, wood[3]); Q(12, 12, 1, 1, '#c8b48a');   // 角杆的頭
   };
-  defObj(O.FR_CANVAS, 16, 16, 8, 1, canvasWall);
+  defObj(O.FR_CANVAS, 16, 16, 8, 1, XGD.FR_CANVAS);
   // 傷兵帳的帳壁：帆布裙上掛一塊白布畫紅十字（0 北、1 西）
-  defObj(O.FR_REDCROSS, 16, 16, 2, 1, (g, v) => {
-    canvasWall(g, v);
-    const [x, y, w, h] = v ? [3, 3, 8, 10] : [3, 3, 10, 8]; R(g, OUT, x, y, w, h); R(g, '#e8e4d8', x + 1, y + 1, w - 2, h - 2); R(g, '#c8c4b8', x + 1, y + h - 2, w - 2, 1);
-    const cx = x + (w >> 1), cy = y + (h >> 1); R(g, '#c8322a', cx - 1, cy - 3, 2, 6); R(g, '#c8322a', cx - 3, cy - 1, 6, 2);
-  });
+  defObj(O.FR_REDCROSS, 16, 16, 2, 1, XGD.FR_REDCROSS);
   // 營火：石頭圍一圈，濕柴，火兩格閃
   defObj(O.FR_FIRE, 16, 18, 1, 4, DDD.FR_FIRE);
   // 墳：v0 舊（長了枯草的土包、歪掉的木牌）、v1 半新、v2 新（濕黑的土、白木牌）
-  defObj(O.FR_GRAVE, 16, 20, 3, 1, (g, v) => {
-    shadow(g, 0, 18, 16);
-    const soil = [['#7a6a50', '#8a7a5c', '#5e5040'], ['#6a5a42', '#7a6a4e', '#4e4232'], ['#3e342a', '#4a3e32', '#2a241e']][v];
-    for (let y = 8; y < 19; y++) { const w = Math.round(Math.sqrt(Math.max(0, 1 - ((y - 13.5) / 5.5) ** 2)) * 7.5); R(g, OUT, 8 - w - 1, y, w * 2 + 2, 1); R(g, y < 11 ? soil[1] : soil[0], 8 - w, y, w * 2, 1); R(g, soil[2], 8 + w - 2, y, 2, 1); }   // 長條的土包
-    if (v === 0) for (let i = 0; i < 8; i++) R(g, i % 2 ? '#8a8a5a' : '#6e7048', 2 + (h2(i, 0, 803) * 12 | 0), 9 + (h2(i, 1, 803) * 8 | 0), 1, 2);   // 舊墳長滿了枯草
-    if (v === 2) for (let i = 0; i < 5; i++) R(g, '#5a4c3c', 3 + (h2(i, 4, 803) * 10 | 0), 10 + (h2(i, 5, 803) * 7 | 0), 2, 1);   // 新翻的土塊
-    const pc = v === 2 ? ['#e0d4b8', '#c4b694'] : v === 1 ? ['#a08a62', '#84704e'] : ['#7a6a52', '#62543e'], lean = v === 0 ? 1 : 0;
-    R(g, OUT, 5 + lean, 1, 6, 10); R(g, pc[0], 6 + lean, 2, 4, 8); R(g, pc[1], 9 + lean, 2, 1, 8); R(g, OUT, 5 + lean, 1, 6, 1);   // 木牌
-    if (v) for (let y = 3; y < 9; y += 2) R(g, '#3a2e22', 7 + lean, y, 2, 1);   // 炭寫的名字
-    if (v === 2) { R(g, '#e8e4d8', 2, 16, 2, 1); R(g, '#e8e4d8', 12, 15, 2, 1); R(g, '#b83a2a', 11, 9, 2, 3); }   // 紙錢、繫在牌上的一截紅布
-  });
+  defObj(O.FR_GRAVE, 16, 20, 3, 1, XGD.FR_GRAVE);
   // 草蓆（走得過去）
   defObj(O.FR_MAT, 16, 16, 2, 1, DDD.FR_MAT);
   // 飯碗：糙米、鹹菜
-  defObj(O.FR_BOWL, 16, 16, 1, 1, (g) => {
-    R(g, 'rgba(20,16,30,.25)', 4, 13, 9, 2);
-    R(g, OUT, 4, 7, 9, 7); R(g, '#8a6a4a', 5, 10, 7, 3); R(g, '#a07a54', 5, 10, 7, 1); R(g, '#e8e0c8', 5, 8, 7, 2); R(g, '#f4eed8', 6, 7, 4, 1); R(g, '#5a7a3a', 8, 8, 2, 1);
-  });
+  defObj(O.FR_BOWL, 16, 16, 1, 1, XGD.FR_BOWL);
   // 槍架
   defObj(O.FR_RACK, 16, 28, 1, 1, DDD.FR_RACK);
   // 破曉軍旗：紅底、白「曉」的一角；兩格動畫

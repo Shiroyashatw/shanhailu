@@ -23,48 +23,15 @@ const HU_PROP_V = { rope: 0, lease: 1 };
 (function buildHuSprites() {
   const sh = (g, x, y, w) => { R(g, 'rgba(20,16,30,.2)', x + 1, y - 1, w - 2, 1); R(g, 'rgba(20,16,30,.24)', x, y, w, 2); };
   const paint = () => {
-    defObj(O.HU_FLAG, 16, 32, 2, 2, (g, v, fr) => fdsFlag(g, 'huli', v, fr));   // v0 平常、v1 起風（FDS_FLAGS 照風換）
-    defObj(O.HU_LAMP, 16, 32, 1, 2, (g, v, fr) => fdsLamp(g, 'huli', fr));
-    defObj(O.HU_POST, 16, 32, 1, 1, (g) => fdsPost(g, 'huli'));
+    defObj(O.HU_FLAG, 16, 32, 2, 2, (g, v, fr) => XGD.FDS_FLAG(g, 'huli', v, fr));   // v0 平常、v1 起風（FDS_FLAGS 照風換）
+    defObj(O.HU_LAMP, 16, 32, 1, 2, (g, v, fr) => XGD.FDS_LAMP(g, 'huli', fr));
+    defObj(O.HU_POST, 16, 32, 1, 1, (g) => XGD.FDS_POST(g, 'huli'));
     // 石狐（蹲坐、紅繩）／狐面架（竹架掛三張狐面）
-    defObj(O.HU_MARK, 16, 22, 2, 2, (g, v, f) => {
-      sh(g, 1, 20, 14);
-      if (!v) {
-        R(g, OUT, 3, 15, 10, 6); R(g, '#8a8894', 4, 16, 8, 4); R(g, '#a8a6b0', 4, 16, 8, 1);   // 石座
-        R(g, OUT, 4, 6, 7, 10); R(g, '#b8b4aa', 5, 7, 5, 8); R(g, '#d0ccc2', 5, 7, 2, 7);        // 身子
-        R(g, OUT, 3, 1, 9, 7); R(g, '#c8c4ba', 4, 2, 7, 5); R(g, '#e0dcd2', 4, 2, 3, 2);         // 頭
-        R(g, OUT, 3, 0, 2, 2); R(g, OUT, 10, 0, 2, 2); R(g, '#2a2620', 5, 4, 1, 1); R(g, '#2a2620', 9, 4, 1, 1); R(g, '#5a5650', 7, 6, 1, 1);
-        R(g, OUT, 10, 10, 5, 3); R(g, '#c8c4ba', 11, 11, 3, 1); R(g, '#f4f0e6', 13, 10 - f, 2, 2);   // 尾巴
-        R(g, '#c8302a', 4, 8, 7, 1); R(g, '#c8302a', 7, 9, 1, 2 + f);                            // 脖子上的紅繩
-        return;
-      }
-      R(g, OUT, 1, 2, 2, 19); R(g, OUT, 13, 2, 2, 19); R(g, '#8a9a5a', 2, 3, 1, 17); R(g, '#8a9a5a', 13, 3, 1, 17); R(g, OUT, 0, 2, 16, 2); R(g, '#a8b870', 1, 2, 14, 1);
-      for (const [x, y] of [[3, 5], [8, 6], [5, 12]]) {
-        R(g, OUT, x, y + f * (x === 8 ? 1 : 0), 6, 6); R(g, '#f4eee2', x + 1, y + 1 + f * (x === 8 ? 1 : 0), 4, 4);
-        const yy = y + f * (x === 8 ? 1 : 0); R(g, '#c8302a', x + 1, yy + 2, 1, 1); R(g, '#c8302a', x + 4, yy + 2, 1, 1); R(g, '#1a1418', x + 2, yy + 2, 1, 1); R(g, '#1a1418', x + 3, yy + 2, 1, 1); R(g, '#c8302a', x + 2, yy + 4, 2, 1);
-      }
-    });
+    defObj(O.HU_MARK, 16, 22, 2, 2, XGD.HU_MARK);
     // 還沒點的燈籠柱：照原燈籠柱的形，燈紙暗、沒有火
-    defObj(O.HU_LANOFF, 16, 34, 1, 1, (g) => {
-      sh(g, 4, 32, 8); R(g, OUT, 6, 4, 3, 29); R(g, '#7a5232', 7, 5, 1, 27); R(g, OUT, 5, 4, 9, 2); R(g, '#9a6a42', 6, 4, 7, 1);
-      R(g, '#2a2018', 11, 6, 1, 2);
-      R(g, OUT, 8, 8, 7, 9); R(g, '#7a3428', 9, 9, 5, 7); R(g, '#8a4434', 9, 10, 2, 5);
-      R(g, '#2a2018', 9, 8, 5, 1); R(g, '#2a2018', 9, 16, 5, 1); R(g, '#a88030', 11, 17, 1, 2);
-    });
+    defObj(O.HU_LANOFF, 16, 34, 1, 1, XGD.HU_LANOFF);
     // 事件擺設：0 斷了的紅繩（地上一圈鬆掉的繩、斷頭散開）；1 攤租告示（木架上釘一張白紙，紙上一個大紅戳）
-    defObj(O.HU_PROP, 16, 22, 2, 2, (g, v, f) => {
-      if (!v) {
-        sh(g, 2, 20, 12);
-        for (let i = 0; i < 22; i++) { const t = i / 22 * Math.PI * 2, x = Math.round(8 + Math.cos(t) * 5), y = Math.round(16 + Math.sin(t) * 2.5); R(g, OUT, x, y, 2, 2); }
-        for (let i = 0; i < 22; i++) { const t = i / 22 * Math.PI * 2, x = Math.round(8 + Math.cos(t) * 5), y = Math.round(16 + Math.sin(t) * 2.5); R(g, i % 4 ? '#c8302a' : '#e85a40', x, y, 1, 1); }
-        R(g, '#c8302a', 13, 12 - f, 1, 4); R(g, '#e85a40', 14, 11 - f, 1, 2); R(g, '#c8302a', 2, 13, 1, 3); R(g, '#f0c060', 7, 15, 2, 1);
-        return;
-      }
-      sh(g, 1, 20, 14); R(g, OUT, 2, 6, 2, 15); R(g, OUT, 12, 6, 2, 15); R(g, '#7a5232', 3, 7, 1, 13); R(g, '#7a5232', 12, 7, 1, 13);
-      R(g, OUT, 1, 2, 14, 12); R(g, '#efe6cf', 2, 3, 12, 10); for (const y of [5, 7, 9]) R(g, '#5a5040', 3, y, 7, 1);
-      R(g, '#2a4a8a', 2, 3, 12, 1); R(g, OUT, 9, 8, 5, 5); R(g, '#c8302a', 10, 9, 3, 3); R(g, '#f2d040', 11, 10, 1, 1);
-      if (f) R(g, '#efe6cf', 13, 12, 2, 2);
-    });
+    defObj(O.HU_PROP, 16, 22, 2, 2, XGD.HU_PROP);
     ODEF[O.HU_LAMP].mini = FDS_SET.huli.glow;
   };
   { const b0 = buildObjSprites; buildObjSprites = function () { b0.apply(this, arguments); paint(); }; }

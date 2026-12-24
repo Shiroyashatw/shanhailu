@@ -13,33 +13,16 @@ function buildDarkSprites() {
   const shadow = (g, x, y, w) => { R(g, 'rgba(20,16,30,.2)', x + 1, y, w - 2, 1); R(g, 'rgba(20,16,30,.26)', x, y + 1, w, 1); };
   const wood = ['#3a2618', '#5a3c26', '#7a5434', '#9a7048'], iron = ['#2a2a30', '#4a4a54', '#6e6e7a', '#a0a0aa'], brass = ['#6a4a1a', '#a87a2a', '#d8aa4a', '#f2d27a'];
   // 後巷開著的門：崖上一扇半掩的門，裡頭透出暖光（兩格閃）
-  defObj(O.EBDOOR, 16, 28, 1, 2, (g, v, f) => {
-    if (OBJSPR[O.CLIFF]) g.drawImage(OBJSPR[O.CLIFF].v[0][0], 0, 0);
-    R(g, OUT, 2, 9, 12, 19); R(g, f ? '#e89a50' : '#d08440', 3, 10, 10, 18); R(g, f ? '#ffd08a' : '#f0b870', 5, 12, 6, 16); R(g, 'rgba(255,210,140,.35)', 1, 24, 14, 4);
-    R(g, wood[1], 3, 10, 3, 18); R(g, wood[2], 3, 10, 1, 18); R(g, '#2a2a30', 3, 14, 3, 1); R(g, '#2a2a30', 3, 23, 3, 1);   // 推開的門扇靠在左邊
-  });
+  defObj(O.EBDOOR, 16, 28, 1, 2, XGD.EBDOOR);
   // 屋裡的門簾：一根橫木掛幾條破布
-  defObj(O.CURTAIN, 16, 22, 1, 1, (g) => {
-    R(g, '#1a1410', 1, 2, 14, 20); R(g, OUT, 0, 0, 16, 3); R(g, wood[2], 1, 1, 14, 1);
-    [[1, '#5a2a24', 17], [4, '#6a3a2a', 19], [7, '#4a2420', 16], [10, '#6a3a2a', 18], [13, '#5a2a24', 17]].forEach(([x, c, h]) => { R(g, OUT, x - 1, 3, 4, h); R(g, c, x, 3, 2, h - 1); R(g, shade(c, 1.3), x, 3, 1, h - 3); });
-  });
+  defObj(O.CURTAIN, 16, 22, 1, 1, XGD.CURTAIN);
   // 牌桌：寬兩格，暗紅氈面、桌沿磨亮，上面散著幾張牌和一疊籌碼
   defObj(O.CTABLE, 32, 22, 1, 1, CCD.CTABLE);
   OBJSPR[O.CTABLE].ox = 0;
   // 凳子：矮圓凳
   defObj(O.STOOL, 16, 16, 4, 1, DDD.STOOL);
   // 搖錢匣：千機閣造的木櫃，銅邊、三個輪窗、右邊一根拉桿；頂上兩盞小燈輪流亮
-  defObj(O.SLOTM, 16, 30, 3, 2, (g, v, f) => {
-    shadow(g, 1, 27, 14); const body = [['#4a2a1a', '#6a3a22', '#8a5030'], ['#2a3a3a', '#3a5050', '#507070'], ['#3a2a40', '#503a58', '#6a5076']][v];
-    R(g, OUT, 1, 3, 13, 25); R(g, body[1], 2, 4, 11, 23); R(g, body[2], 2, 4, 1, 23); R(g, body[0], 12, 4, 1, 23);
-    R(g, brass[1], 2, 4, 11, 1); R(g, brass[1], 2, 17, 11, 1); R(g, brass[0], 2, 26, 11, 1);
-    R(g, OUT, 3, 8, 9, 6); R(g, '#efe6cf', 4, 9, 7, 4); for (const x of [6, 8]) R(g, OUT, x, 9, 1, 4);
-    R(g, '#b8302a', 4, 10, 2, 2); R(g, '#d8aa4a', 7, 10, 1, 2); R(g, '#3a7a5a', 9, 10, 2, 2);
-    R(g, brass[2], 4, 19, 7, 2); R(g, OUT, 6, 21, 3, 2); R(g, '#1a1410', 7, 21, 1, 1);   // 出銀口
-    R(g, OUT, 6, 0, 3, 4); R(g, brass[2], 7, 1, 1, 2);   // 頂上的千機閣銅飾
-    R(g, f ? '#ffe27a' : '#7a5a2a', 3, 5, 2, 2); R(g, f ? '#7a5a2a' : '#ffe27a', 10, 5, 2, 2);
-    R(g, iron[1], 13, 10, 2, 8); R(g, OUT, 13, 5, 3, 1); R(g, iron[2], 14, 5, 1, 6); R(g, OUT, 13, 3, 3, 3); R(g, '#b8302a', 14, 4, 1, 1);   // 拉桿
-  });
+  defObj(O.SLOTM, 16, 30, 3, 2, XGD.SLOTM);
   OBJSPR[O.SLOTM].ox = 0;
   // 油燈：木架上一盞豆油燈（兩格閃）；1 是吊在樑上的
   defObj(O.OLAMP, 16, 24, 2, 4, DDD.OLAMP);
@@ -54,29 +37,13 @@ function buildDarkSprites() {
   // 木柵：0 橫的、1 直的、2 柵角
   defObj(O.PFENCE, 16, 22, 3, 1, DDD.PFENCE);
   // 閘門：鐵條釘在木框上；0 關著、1 拉開
-  defObj(O.PGATE, 16, 24, 2, 1, (g, v) => {
-    R(g, OUT, 6, 0, 4, 24); R(g, wood[1], 7, 0, 2, 24);
-    if (!v) { R(g, OUT, 2, 2, 12, 20); R(g, wood[0], 3, 3, 10, 18); for (let x = 4; x < 13; x += 3) { R(g, iron[2], x, 3, 1, 18); R(g, iron[3], x, 3, 1, 1); } R(g, iron[1], 3, 8, 10, 1); R(g, iron[1], 3, 16, 10, 1); }
-    else { R(g, OUT, 6, 1, 9, 6); R(g, wood[0], 7, 2, 7, 4); for (let x = 8; x < 14; x += 2) R(g, iron[2], x, 2, 1, 4); }   // 拉開：閘門吊到上面
-  });
+  defObj(O.PGATE, 16, 24, 2, 1, XGD.PGATE);
   // 火把：柵角的長柄火把（三格火苗）
-  defObj(O.PTORCH, 16, 30, 1, 3, (g, v, f) => {
-    shadow(g, 4, 27, 8); R(g, OUT, 6, 8, 4, 21); R(g, wood[2], 7, 9, 2, 19); R(g, wood[3], 7, 9, 1, 19);
-    R(g, OUT, 5, 6, 6, 4); R(g, iron[1], 6, 7, 4, 2);
-    const h = [7, 9, 8][f]; R(g, '#c8401e', 5, 7 - h, 6, h); R(g, '#f08a2e', 6, 8 - h, 4, h - 2); R(g, '#ffd870', 7, 9 - h + 2, 2, h - 4); R(g, '#e8672e', 5 + f, 6 - h, 1, 2);
-  });
+  defObj(O.PTORCH, 16, 30, 1, 3, XGD.PTORCH);
   // 名冊牌：一塊黑木板上掛十塊紅木牌
-  defObj(O.ROSTERB, 16, 30, 1, 1, (g) => {
-    shadow(g, 1, 27, 14); for (const x of [1, 13]) { R(g, OUT, x, 10, 2, 18); R(g, wood[1], x, 10, 1, 17); }
-    R(g, OUT, 0, 0, 16, 22); R(g, '#1e1814', 1, 1, 14, 20); R(g, '#8a2a20', 1, 1, 14, 2);
-    for (let i = 0; i < 10; i++) { const x = 2 + (i % 2) * 7, y = 4 + (i >> 1) * 3.4 | 0; R(g, i === 0 ? '#c8a050' : '#7a2a1e', x, y, 5, 2); R(g, '#efe6cf', x + 1, y, (i * 3) % 3 + 1, 1); }
-  });
+  defObj(O.ROSTERB, 16, 30, 1, 1, XGD.ROSTERB);
   // 高台：坑主坐的木台（一格一格拼起來，不畫外框）；1 是鋪紅氈的那一列
-  defObj(O.PIT_DAIS, 16, 16, 2, 1, (g, v) => {
-    R(g, wood[2], 0, 0, 16, 16); for (let y = 3; y < 16; y += 4) R(g, wood[1], 0, y, 16, 1); R(g, wood[3], 0, 0, 16, 1); R(g, 'rgba(20,16,30,.3)', 0, 15, 16, 1);
-    for (const [x, y] of [[4, 1], [11, 5], [6, 9], [13, 13]]) R(g, wood[0], x, y, 1, 1);
-    if (v) { R(g, '#6a1e1e', 2, 0, 12, 16); R(g, '#8a2a26', 3, 0, 1, 16); R(g, '#c8a050', 2, 0, 1, 16); R(g, '#c8a050', 13, 0, 1, 16); }
-  });
+  defObj(O.PIT_DAIS, 16, 16, 2, 1, XGD.PIT_DAIS);
   // 獸籠：鐵條籠子；1 裡面有東西（一對發光的眼睛）
   defObj(O.PIT_CAGE, 16, 20, 2, 2, (g, v, f) => {
     shadow(g, 1, 17, 14); R(g, OUT, 1, 2, 14, 16); R(g, '#141010', 2, 3, 12, 14);
@@ -84,12 +51,7 @@ function buildDarkSprites() {
     for (let x = 2; x < 15; x += 3) { R(g, iron[2], x, 3, 1, 14); R(g, iron[3], x, 3, 1, 1); } R(g, iron[1], 1, 2, 14, 2); R(g, iron[1], 1, 16, 14, 2);
   });
   // 收注的桌子：一把算盤、一碟銅錢、一本帳
-  defObj(O.BETDESK, 16, 20, 1, 1, (g) => {
-    shadow(g, 1, 17, 14); R(g, OUT, 0, 5, 16, 12); R(g, wood[2], 1, 6, 14, 9); R(g, wood[3], 1, 6, 14, 1); R(g, OUT, 2, 16, 2, 3); R(g, OUT, 12, 16, 2, 3);
-    R(g, OUT, 2, 7, 7, 5); R(g, wood[0], 3, 8, 5, 3); for (let x = 3; x < 8; x++) R(g, '#c8a050', x, 8 + (x % 2), 1, 1);   // 算盤
-    R(g, OUT, 10, 8, 5, 4); R(g, '#efe6cf', 11, 9, 3, 2); R(g, '#a89a80', 11, 10, 3, 1);
-    for (const [x, y] of [[9, 12], [11, 13], [13, 12]]) R(g, brass[2], x, y, 2, 1);
-  });
+  defObj(O.BETDESK, 16, 20, 1, 1, XGD.BETDESK);
 }
 { const br0 = buildRoadSprites; buildRoadSprites = function () { br0(); buildDarkSprites(); }; }
 

@@ -57,14 +57,7 @@ Object.assign(BEAST, {
 function buildBeastSprites() {
   const shadow = (g, x, y, w) => { R(g, 'rgba(20,16,30,.2)', x + 1, y - 1, w - 2, 1); R(g, 'rgba(20,16,30,.24)', x, y, w, 2); R(g, 'rgba(20,16,30,.2)', x + 1, y + 2, w - 2, 1); };
   // 獸跡：被踩爛的一叢枯草，枝上掛著一撮毛，前面一串爪印
-  defObj(O.TRACK, 16, 16, 2, 1, (g, v) => {
-    const fur = v ? '#7a5a44' : '#8e8c9a', grass = SEASON === 3 ? ['#6c6a5c', '#8a8676'] : SEASON === 2 ? ['#7a6a3a', '#9a8a4a'] : ['#4a6a34', '#5f8240'];
-    shadow(g, 2, 9, 12);
-    for (let i = 0; i < 7; i++) { const x = 3 + i * 1.6 | 0, h = 3 + (h2(i, v, 88) * 4 | 0), lean = i < 3 ? -1 : i > 4 ? 1 : 0; for (let y = 0; y < h; y++) R(g, y > h - 2 ? grass[1] : grass[0], x + (y > 1 ? lean : 0), 9 - y, 1, 1); }
-    R(g, '#5a4434', 2, 9, 12, 1); R(g, '#6e5440', 4, 8, 7, 1);   // 刨開的土
-    R(g, OUT, 9, 4, 3, 2); R(g, fur, 9, 4, 3, 1); R(g, shade(fur, 1.2), 10, 4, 1, 1);   // 掛在枝上的毛
-    for (const [x, y] of [[2, 12], [6, 14], [10, 12], [13, 14]]) { R(g, '#3e3028', x, y, 2, 1); R(g, '#3e3028', x, y - 1, 1, 1); R(g, '#3e3028', x + 1, y - 1, 1, 1); }
-  });
+  defObj(O.TRACK, 16, 16, 2, 1, XGD.TRACK);
   // 破棚：兩根歪柱子撐一片破草蓆，底下草墊、酒罐；寬兩格（右邊那格放 O.WIDE）
   defObj(O.SHED, 32, 28, 1, 1, CCD.SHED);
   OBJSPR[O.SHED].ox = 0;

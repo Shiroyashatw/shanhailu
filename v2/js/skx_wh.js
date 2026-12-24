@@ -681,17 +681,6 @@ function whSiltTick() {
 }; }
 // 草棚：兩根叉木撐著一片斜斜的草頂，底下鋪著乾草
 function whBuildArt() {
-  defObj(O.WH_SHED, 24, 24, 1, 1, (g) => {
-    R(g, 'rgba(20,16,30,.25)', 2, 21, 20, 2);
-    R(g, '#c8b070', 4, 19, 16, 2); R(g, '#e0cc8a', 5, 19, 6, 1); R(g, '#a89050', 13, 20, 6, 1);   // 地上的乾草
-    for (const x of [3, 20]) { R(g, OUT, x - 1, 7, 3, 15); R(g, '#7a5430', x, 7, 1, 14); R(g, '#a07040', x, 7, 1, 4); }   // 兩根柱
-    R(g, OUT, 2, 6, 2, 2); R(g, OUT, 20, 6, 2, 2);
-    for (let i = 0; i < 9; i++) {   // 斜的草頂：左高右低，一層層的草
-      const y = 2 + i, x0 = 1 + i * 0, w = 22;
-      R(g, OUT, x0, y + 1, w, 1); R(g, i % 3 === 0 ? '#b89a52' : i % 3 === 1 ? '#a88a48' : '#c8aa60', x0, y, w, 1);
-    }
-    for (let x = 1; x < 23; x += 3) { R(g, '#8a7038', x, 10, 1, 2); R(g, '#d8c078', x + 1, 3, 1, 1); }   // 草梢垂下來
-    R(g, OUT, 0, 2, 24, 1); R(g, '#6a5028', 1, 2, 22, 1);   // 頂上壓的橫木
-  });
+  defObj(O.WH_SHED, 24, 24, 1, 1, XGD.WH_SHED);
 }
 { const br0 = buildRoadSprites; buildRoadSprites = function () { br0(); whBuildArt(); }; }

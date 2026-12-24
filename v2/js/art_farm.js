@@ -94,12 +94,7 @@ function buildFarmSprites() {
     else if (s >= FM_STAGES) FM_RIPE[FM_ORDER[s - FM_STAGES]](g);
   });
   // 大水缸：褐釉陶缸，缸口一圈水
-  defObj(O.FARM_VAT, 16, 16, 1, 1, (g) => {
-    R(g, 'rgba(20,16,30,.24)', 2, 14, 13, 2);
-    fmSt(g, ['..oooooooo..', '.oWWWWWWWWo.', 'oWwwbbbbwwWo', 'obbbbbbbbbbo', 'oBbbbbbbbbbo', 'oBBbbbbbbbBo', 'oBBbbbbbbbBo', 'oBBBbbbbbBBo', '.oBBBBBBBBo.', '..oooooooo..'],
-      { W: '#5a3a24', w: '#7ab0d0', b: '#8a5a36', B: '#6a4228' }, 2, 4);
-    R(g, '#a8d0e8', 5, 6, 3, 1); R(g, '#b07a4a', 4, 8, 1, 3);
-  });
+  defObj(O.FARM_VAT, 16, 16, 1, 1, XGD.FARM_VAT);
 }
 { const BR0 = buildRoadSprites; buildRoadSprites = function () { BR0(); buildFarmSprites(); }; }
 

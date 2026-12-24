@@ -10,73 +10,27 @@ function buildFestlocSprites() {
   // 開窯的火：窯口前一盆旺火，火盆前披一條紅布
   defObj(O.FL_FIRE, 16, 22, 1, 4, DDD.FL_FIRE);
   // 煤筐：三隻竹筐裝滿煤，一根扁擔靠在旁邊
-  defObj(O.FL_COAL, 16, 16, 1, 1, (g) => {
-    shadow(g, 0, 14, 16);
-    for (const [x, y] of [[1, 6], [8, 7], [4, 1]]) { R(g, OUT, x, y, 7, 7); R(g, '#a8843a', x + 1, y + 2, 5, 4); R(g, '#c8a450', x + 1, y + 2, 5, 1); R(g, '#1a1820', x + 1, y + 1, 5, 2); R(g, '#3a3844', x + 2, y + 1, 2, 1); }
-    R(g, wood[2], 13, 1, 2, 13); R(g, wood[3], 13, 1, 1, 13);
-  });
+  defObj(O.FL_COAL, 16, 16, 1, 1, XGD.FL_COAL);
   // 旗：0 合獸門（灰旗上一隻縫過的獸頭）、1 紅幡（寫著字）、2 祈雨的黃紙幡（綁柳枝）、3 破曉的旭日大旗，兩格會飄
-  defObj(O.FL_FLAG, 16, 36, 4, 2, (g, v, f) => {
-    shadow(g, 4, 34, 8); R(g, OUT, 6, 2, 3, 33); R(g, wood[2], 7, 3, 1, 31); R(g, wood[3], 7, 3, 1, 4); R(g, wood[0], 5, 33, 5, 2);
-    const c = [['#4a4a48', '#6a6a64', '#8a8a80'], [red[1], red[2], red[3]], ['#a8843a', '#d9c070', '#f0e0a0'], ['#5a2418', '#7a3a2a', '#a8482a']][v];
-    for (let y = 4; y < (v === 3 ? 18 : 20); y++) { const dx = f && y > 12 ? 1 : 0, w = v === 3 ? 7 : v ? 6 : 7 - (y > 15 ? y - 15 : 0); R(g, OUT, 9 + dx, y, w + 1, 1); R(g, y < 6 ? c[2] : c[1], 9 + dx, y, w, 1); }
-    if (v === 1) for (let y = 7; y < 17; y += 3) R(g, '#e8c870', 11 + (f && y > 12 ? 1 : 0), y, 2, 2);
-    else if (v === 2) { for (let y = 7; y < 18; y += 4) R(g, '#3a3028', 11 + (f && y > 12 ? 1 : 0), y, 3, 1); R(g, grn[2], 4, 3, 2, 1); R(g, grn[3], 3, 4, 1, 4); R(g, grn[2], 5, 5, 1, 4); }   // 符字、柳枝
-    else if (v === 3) { R(g, '#e8b040', 11 + f, 10, 4, 3); R(g, '#f6d070', 12 + f, 9, 2, 1); R(g, '#e8b040', 10 + f, 13, 6, 1); }   // 半個金色的日頭
-    else { R(g, '#d8d0b8', 10 + f, 8, 5, 4); R(g, '#1a1820', 11 + f, 9, 1, 1); R(g, '#1a1820', 13 + f, 9, 1, 1); R(g, red[2], 12 + f, 8, 1, 4); }   // 獸頭與縫線
-  });
+  defObj(O.FL_FLAG, 16, 36, 4, 2, XGD.FL_FLAG);
   // 秤架：三根木頭搭成架子，吊一桿大秤，秤鉤上掛著一隻野兔
-  defObj(O.FL_SCALE, 16, 32, 1, 1, (g) => {
-    shadow(g, 1, 29, 14);
-    R(g, OUT, 1, 3, 3, 28); R(g, wood[2], 2, 4, 1, 26); R(g, OUT, 12, 3, 3, 28); R(g, wood[1], 13, 4, 1, 26); R(g, OUT, 1, 2, 14, 3); R(g, wood[3], 2, 3, 12, 1);
-    R(g, '#8a8a90', 8, 5, 1, 4); R(g, OUT, 3, 8, 11, 2); R(g, '#c9a45a', 4, 8, 9, 1); R(g, '#3a3a44', 11, 9, 2, 3);   // 秤桿、秤砣
-    R(g, '#8a8a90', 5, 10, 1, 3); R(g, OUT, 3, 13, 5, 9); R(g, '#9a7a5a', 4, 13, 3, 8); R(g, '#c8a882', 4, 14, 1, 6); R(g, '#e6dfcf', 5, 20, 1, 1);   // 野兔
-  });
+  defObj(O.FL_SCALE, 16, 32, 1, 1, XGD.FL_SCALE);
   // 獵物架：橫桿上吊著三塊肉與一張皮，各貼一張名牌
-  defObj(O.FL_GAME, 16, 28, 1, 1, (g) => {
-    shadow(g, 0, 25, 16);
-    R(g, OUT, 0, 2, 3, 24); R(g, wood[2], 1, 3, 1, 22); R(g, OUT, 13, 2, 3, 24); R(g, wood[1], 14, 3, 1, 22); R(g, OUT, 0, 2, 16, 2); R(g, wood[3], 1, 2, 14, 1);
-    for (const [x, c, h] of [[3, '#a8443a', 9], [7, '#c99562', 11], [10, '#8a3a2a', 8]]) { R(g, '#8a8a90', x + 1, 4, 1, 2); R(g, OUT, x, 6, 3, h); R(g, c, x, 7, 2, h - 2); R(g, '#f0e8d0', x, 7 + h - 4, 2, 1); }
-  });
+  defObj(O.FL_GAME, 16, 28, 1, 1, XGD.FL_GAME);
   // 藥堆：一堆草與艾燒著，冒綠煙（兩格飄）
-  defObj(O.FL_SMOKE, 16, 34, 1, 2, (g, v, f) => {
-    shadow(g, 0, 31, 16);
-    R(g, OUT, 1, 24, 14, 8); R(g, grn[1], 2, 25, 12, 6); R(g, grn[2], 3, 25, 8, 2); R(g, '#5a4a2a', 2, 29, 12, 2);
-    R(g, '#e8672e', 5, 24, 2, 2); R(g, '#f6b23c', 9, 25, 2, 1);
-    for (let i = 0; i < 6; i++) { const y = 20 - i * 3, x = 6 + ((i + f) % 2 ? 1 : -1) * (i > 2 ? 2 : 1); R(g, i < 3 ? 'rgba(140,190,90,.75)' : 'rgba(160,200,110,.5)', x, y, 4 + (i >> 1), 3); }
-  });
+  defObj(O.FL_SMOKE, 16, 34, 1, 2, XGD.FL_SMOKE);
   // 門口的蠱草：一根短竿上倒吊一把曬乾的草，綁紅繩
-  defObj(O.FL_GUCAO, 16, 24, 1, 1, (g) => {
-    shadow(g, 5, 21, 6); R(g, OUT, 6, 2, 3, 21); R(g, wood[2], 7, 3, 1, 19); R(g, OUT, 7, 3, 7, 2); R(g, wood[3], 8, 3, 5, 1);
-    R(g, red[2], 11, 5, 2, 1); R(g, OUT, 9, 6, 6, 10); R(g, grn[2], 10, 6, 4, 9); R(g, grn[3], 10, 6, 1, 8); R(g, grn[1], 13, 8, 1, 7); R(g, '#c8c86a', 11, 14, 1, 1);
-  });
+  defObj(O.FL_GUCAO, 16, 24, 1, 1, XGD.FL_GUCAO);
   // 蠱草叢：一叢細長的葉子，頂上幾點黃白的小花
-  defObj(O.FL_GUBUSH, 16, 16, 1, 1, (g) => {
-    shadow(g, 2, 14, 12);
-    for (const [x, h] of [[3, 8], [5, 11], [7, 13], [9, 10], [11, 12], [13, 7]]) { R(g, OUT, x - 1, 15 - h, 3, h); R(g, grn[2], x, 15 - h, 1, h); }
-    R(g, grn[3], 5, 5, 1, 3); R(g, grn[3], 7, 3, 1, 4);
-    for (const [x, y] of [[5, 3], [7, 1], [11, 2]]) R(g, '#e6e0a0', x, y, 2, 1);
-  });
+  defObj(O.FL_GUBUSH, 16, 16, 1, 1, XGD.FL_GUBUSH);
   // 觀禮的木欄：兩根樁、兩道橫木
   defObj(O.FL_RAIL, 16, 18, 1, 1, DDD.FL_RAIL);
   // 秤台：兩格寬的木板台，三腳架吊一桿大秤，秤盤上一堆白鹽，台上疊著鹽袋、一本帳
   defObj(O.FL_SSCALE, 32, 34, 1, 4, CCD.FL_SSCALE);
   // 鹽擔：兩只竹筐裝滿粗鹽，扁擔橫在上面
-  defObj(O.FL_SALTLOAD, 16, 16, 1, 1, (g) => {
-    shadow(g, 0, 14, 16);
-    for (const x of [0, 9]) { R(g, OUT, x, 6, 7, 8); R(g, '#a8843a', x + 1, 9, 5, 4); R(g, '#c8a450', x + 1, 9, 5, 1); R(g, '#e6e2d6', x + 1, 6, 5, 3); R(g, '#fff', x + 2, 6, 2, 1); }
-    R(g, OUT, 0, 3, 16, 2); R(g, wood[3], 1, 3, 14, 1); for (const x of [3, 12]) R(g, '#6a5a40', x, 5, 1, 1);
-  });
+  defObj(O.FL_SALTLOAD, 16, 16, 1, 1, XGD.FL_SALTLOAD);
   // 祈雨壇：夯土台、供桌上一碗清水、柳枝插在瓶裡、三炷香
-  defObj(O.FL_RALTAR, 16, 26, 1, 2, (g, v, f) => {
-    shadow(g, 0, 23, 16);
-    R(g, OUT, 0, 16, 16, 8); R(g, '#a8884a', 1, 17, 14, 5); R(g, '#c8a86a', 1, 17, 14, 1); R(g, '#7a6034', 1, 21, 14, 1);
-    R(g, OUT, 2, 11, 12, 6); R(g, wood[2], 3, 12, 10, 3); R(g, wood[3], 3, 12, 10, 1);
-    R(g, OUT, 3, 9, 5, 3); R(g, '#e6e2d6', 4, 10, 3, 1); R(g, '#8ab0d0', 4, 9, 3, 1);   // 水碗
-    R(g, OUT, 10, 7, 3, 5); R(g, '#5a7a8a', 11, 8, 1, 3); R(g, grn[3], 11, 2, 1, 6); R(g, grn[2], 10, 3, 1, 3); R(g, grn[2], 12, 4, 1, 4);   // 柳枝
-    for (const x of [7, 8, 9]) { R(g, red[1], x, 7, 1, 4); R(g, '#f6b23c', x, 6, 1, 1); }
-    R(g, 'rgba(220,220,220,.5)', 8 + f, 2, 1, 3); R(g, 'rgba(220,220,220,.35)', 7 + f, 0, 1, 2);
-  });
+  defObj(O.FL_RALTAR, 16, 26, 1, 2, XGD.FL_RALTAR);
   // 骨塔：兩格寬，枯枝與白骨一層層交疊成塔，塔頂一顆頭骨，底下燒著（三幀火）
   defObj(O.FL_BTOWER, 28, 44, 1, 3, (g, v, f) => {
     shadow(g, 0, 41, 28);
@@ -88,13 +42,7 @@ function buildFestlocSprites() {
     flame(g, 3, 35, f === 1, 1); flame(g, 11, 34, f !== 1, 1); flame(g, 19, 35, f === 2, 1); flame(g, 7, 30, f === 0, 0); flame(g, 17, 29, f === 2, 0);
   });
   // 祭桌：長桌、兩罈酒、一個豬頭、一碗血
-  defObj(O.FL_QTABLE, 16, 20, 1, 1, (g) => {
-    shadow(g, 0, 17, 16);
-    R(g, OUT, 0, 9, 16, 9); R(g, wood[1], 1, 10, 14, 4); R(g, wood[2], 1, 10, 14, 1); R(g, wood[0], 2, 14, 2, 3); R(g, wood[0], 12, 14, 2, 3);
-    R(g, red[2], 1, 13, 14, 1);   // 桌圍
-    for (const x of [1, 12]) { R(g, OUT, x, 3, 4, 7); R(g, '#6a4a2e', x + 1, 4, 2, 5); R(g, red[2], x + 1, 3, 2, 2); }
-    R(g, OUT, 5, 5, 6, 5); R(g, '#d9a090', 6, 6, 4, 3); R(g, '#f0c0b0', 6, 6, 2, 1); R(g, '#3a2a22', 7, 7, 1, 1); R(g, '#8a4a40', 9, 8, 1, 1);   // 豬頭
-  });
+  defObj(O.FL_QTABLE, 16, 20, 1, 1, XGD.FL_QTABLE);
   if (SEASON === 3) for (const id of [O.FL_SSCALE, O.FL_QTABLE, O.FL_STALL, O.FL_FLAG, O.FL_SCALE, O.FL_GAME, O.FL_RAIL]) for (const fs of OBJSPR[id].v) for (const c of fs) snowCap(c, id);
 }
 { const br0 = buildRoadSprites; buildRoadSprites = function () { br0(); buildFestlocSprites(); }; }

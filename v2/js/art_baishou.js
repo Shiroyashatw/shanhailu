@@ -125,10 +125,7 @@ function buildBs3Sprites() {
     bars(g, 1, 14, 5, 24); R(g, '#8a8a92', 7, 13, 2, 3); R(g, '#3a3a40', 7, 15, 2, 1);   // 一把大鎖
   });
   // 拴獸樁：木樁，三條鐵鍊往地上垂
-  defObj(O.BS3_CHAIN, 16, 30, 1, 1, (g) => {
-    sh(g, 2, 28, 12); R(g, OUT, 6, 2, 5, 27); R(g, WD, 7, 3, 3, 25); R(g, '#6a4a30', 7, 3, 1, 25); R(g, OUT, 5, 1, 7, 3); R(g, '#5a3a24', 6, 2, 5, 1);
-    for (const [dx, dy] of [[-5, 1], [5, 2], [-2, 4]]) for (let i = 0; i < 8; i++) R(g, i % 2 ? IR2 : IR, 8 + Math.round(dx * i / 8), 8 + i * 2 + dy, 2, 2);
-  });
+  defObj(O.BS3_CHAIN, 16, 30, 1, 1, XGD.BS3_CHAIN);
   // 食槽：寬兩格，石槽裡黑血與骨頭
   defObj(O.BS3_TROUGH, 32, 16, 1, 1, DDD.BS3_TROUGH);
   OBJSPR[O.BS3_TROUGH].ox = 0;
@@ -148,10 +145,7 @@ function buildBs3Sprites() {
   defObj(O.BS3_EXIT, 32, 32, 1, 1, CCD.BS3_EXIT);
   OBJSPR[O.BS3_EXIT].ox = 0;
   // 鐵柵門：粗鐵條，門閂上纏著鐵鍊；0 左扇、1 右扇
-  defObj(O.BS3_INNER, 16, 30, 2, 1, (g, v) => {
-    R(g, '#1a1210', 0, 0, 16, 30); bars(g, 1, 14, 2, 28);
-    for (let i = 0; i < 6; i++) R(g, i % 2 ? IR2 : IR, v ? 0 + i : 10 + i, 12 + (i % 2), 2, 2); R(g, '#8a8a92', v ? 0 : 13, 11, 3, 4);
-  });
+  defObj(O.BS3_INNER, 16, 30, 2, 1, XGD.BS3_INNER);
   // 洞外的洞口：寬兩格、高；岩縫裡黑洞洞的，洞頂一排獸頭骨，兩邊骨堆，掛著合獸門的旗
   defObj(O.BS3_MOUTH, 32, 40, 1, 1, CCD.BS3_MOUTH);
   OBJSPR[O.BS3_MOUTH].ox = 0;
@@ -160,17 +154,9 @@ function buildBs3Sprites() {
   // 欄裡的獸：三種合起來的樣子，兩格：低頭、抬頭
   defObj(O.BS3_PENBEAST, 16, 18, 3, 2, (g, v, f) => { sh(g, 1, 16, 14); beast(g, ['bs3_hound', 'bs3_maw', 'bs3_p_snake'][v], f, 0, f ? 1 : 2); });
   // 欄門：0 關著（橫閂、掛鎖）、1 開著（門往外擺）
-  defObj(O.BS3_PENGATE, 16, 26, 2, 1, (g, v) => {
-    sh(g, 0, 24, 16);
-    if (!v) { R(g, OUT, 0, 6, 16, 19); R(g, '#2a1a12', 1, 7, 14, 17); for (const x of [2, 6, 10]) { R(g, IR2, x, 7, 2, 17); } R(g, OUT, 0, 13, 16, 3); R(g, RU2, 1, 14, 14, 1); R(g, '#c8c8d0', 7, 15, 3, 4); }
-    else { R(g, OUT, 0, 6, 3, 19); R(g, IR2, 1, 7, 1, 17); for (let i = 0; i < 4; i++) R(g, IR, 3 + i * 3, 8 + i, 1, 15); }
-  });
+  defObj(O.BS3_PENGATE, 16, 26, 2, 1, XGD.BS3_PENGATE);
   // 旗：鐵鏽紅的旗，畫徽記；兩格飄
-  defObj(O.BS3_FLAG, 16, 34, 1, 2, (g, v, f) => {
-    sh(g, 0, 32, 8); R(g, OUT, 1, 0, 3, 33); R(g, '#5a3a24', 2, 1, 1, 31);
-    R(g, OUT, 3, 2, 13, 15 - f); R(g, RU, 4, 3, 11, 13 - f); R(g, RU2, 4, 3, 11, 1);
-    PX(g, BS3_EMB[0].slice(2, 13).map(r => r.slice(3, 13)), BS3_EMB[1], 4, 4 - f);
-  });
+  defObj(O.BS3_FLAG, 16, 34, 1, 2, XGD.BS3_FLAG);
 }
 { const BR0 = buildRoadSprites; buildRoadSprites = function () { BR0(); buildBs3Sprites(); }; }
 

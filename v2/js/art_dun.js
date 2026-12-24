@@ -191,28 +191,19 @@ function buildDunSprites() {
   // 土坡：一道黃褐的土壁，頂上幾叢枯草
   defObj(O.SLOPE, 16, 26, 4, 1, DDD.SLOPE);
   // 木牌：插在土裡的一塊窄木板，歪的
-  defObj(O.GRAVEPOST, 16, 18, 3, 1, (g, v) => {
-    shadow(g, 4, 15, 8); const lean = v - 1;
-    for (let y = 2; y < 16; y++) { const x = 6 + Math.round(lean * (16 - y) / 7); R(g, OUT, x - 1, y, 6, 1); R(g, y < 4 ? '#9a7a56' : '#7d6044', x, y, 4, 1); if (y > 4 && y < 11 && y % 2) R(g, '#4a3a2c', x + 1, y, 2, 1); }
-    R(g, '#5a4430', 5, 15, 6, 1);
-  });
+  defObj(O.GRAVEPOST, 16, 18, 3, 1, XGD.GRAVEPOST);
   // 墳堆：一坨土，上面壓碎磚；冬天積雪（下面 snowCap）
-  defObj(O.MOUND, 16, 12, 2, 1, (g, v) => {
-    shadow(g, 1, 9, 14); blob(g, 8, 6.5, 7 - v * .6, 4.2, 159 + v, ['#3e3026', '#5a4636', '#6e5642', '#836a50']);
-    R(g, OUT, 5 + v * 2, 2, 4, 3); R(g, '#a8644f', 6 + v * 2, 3, 2, 1); R(g, '#8a4e3e', 6 + v * 2, 2, 3, 1);
-  });
-  defObj(O.SHARDS, 16, 16, 3, 1, (g, v) => {
-    for (let i = 0; i < 4 + v; i++) { const x = 1 + (h2(i, v, 161) * 12 | 0), y = 4 + (h2(v, i, 162) * 10 | 0); R(g, '#3e2420', x, y + 1, 3, 1); R(g, i % 2 ? '#a8644f' : '#8a4e3e', x, y, 3, 1); }
-  });
+  defObj(O.MOUND, 16, 12, 2, 1, XGD.MOUND);
+  defObj(O.SHARDS, 16, 16, 3, 1, XGD.SHARDS);
   // 樓梯：出口那一座頂上透一點天光；下樓梯是往下的黑洞
   const steps = (g, down, sky) => {
     R(g, OUT, 1, 1, 14, 15); R(g, '#0c080b', 2, 2, 12, 13);
     for (let i = 0; i < 5; i++) { const y = down ? 3 + i * 2 : 13 - i * 2, w = down ? 12 - i * 2 : 12, x = down ? 2 + i : 2, c = down ? shade('#7a5a4a', 1 - i * .16) : shade('#8a6a56', .55 + i * .12); R(g, c, x, y, w, 2); R(g, shade(c, 1.25), x, y, w, 1); }
     if (sky) { R(g, 'rgba(232,214,160,.55)', 3, 2, 10, 2); R(g, 'rgba(232,214,160,.25)', 3, 4, 10, 3); }
   };
-  defObj(O.DSTAIR_OUT, 16, 16, 1, 1, (g) => steps(g, false, true));
-  defObj(O.DSTAIR_UP, 16, 16, 1, 1, (g) => steps(g, false, false));
-  defObj(O.DSTAIR_DN, 16, 16, 1, 1, (g) => steps(g, true, false));
+  defObj(O.DSTAIR_OUT, 16, 16, 1, 1, XGD.DSTAIR_OUT);
+  defObj(O.DSTAIR_UP, 16, 16, 1, 1, XGD.DSTAIR_UP);
+  defObj(O.DSTAIR_DN, 16, 16, 1, 1, XGD.DSTAIR_DN);
   // 匣缽堆：一摞圓筒，裂口
   defObj(O.SAGGAR, 16, 20, 2, 1, DDD.SAGGAR);
   defObj(O.JARS, 16, 14, 2, 1, DDD.JARS);
@@ -222,38 +213,15 @@ function buildDunSprites() {
     for (let i = 0; i < 6; i++) { const x = 2 + (h2(i, v, 163) * 9 | 0), y = 4 + (h2(v, i, 164) * 5 | 0); R(g, B, x, y, 4, 1); R(g, S2, x, y + 1, 4, 1); R(g, B, x - 1, y - 1, 1, 1); R(g, B, x + 4, y + 1, 1, 1); }
     R(g, OUT, 6 + v * 2, 2, 5, 5); R(g, B, 7 + v * 2, 3, 3, 3); R(g, OUT, 7 + v * 2, 4, 1, 1); R(g, OUT, 9 + v * 2, 4, 1, 1);   // 頭骨
   });
-  defObj(O.SEALB, 16, 14, 2, 1, (g, v) => {
-    shadow(g, 1, 11, 14);
-    for (let r = 0; r < 3; r++) for (let i = 0; i < 3 - (r === 2 ? 1 : 0); i++) { const x = 1 + i * 5 + (r % 2) * 2 + v, y = 9 - r * 3; R(g, OUT, x, y, 5, 4); R(g, (i + r + v) % 2 ? '#a88a70' : '#b89a7e', x, y, 4, 3); R(g, '#7a5e4c', x, y + 2, 4, 1); }
-  });
-  defObj(O.STUB, 16, 8, 2, 1, (g, v) => {
-    R(g, OUT, 4, 4, 8, 4); R(g, '#6a3a2e', 5, 5, 6, 2);
-    R(g, '#d8cfb4', 7 + v, 1, 2, 4); R(g, '#efe6cf', 7 + v, 1, 1, 3); R(g, '#3a2a20', 7 + v, 0, 1, 1); R(g, '#d8cfb4', 6 + v * 3, 4, 2, 1);
-  });
+  defObj(O.SEALB, 16, 14, 2, 1, XGD.SEALB);
+  defObj(O.STUB, 16, 8, 2, 1, XGD.STUB);
   /* ---------- V2-T：陷阱（察覺了才畫）、事件物件、舊火塘、採集點 ---------- */
   const chalk = (g) => { for (const [x, y] of [[0, 3], [13, 3], [0, 14], [13, 14]]) { R(g, '#d8d0b8', x, y, 3, 1); R(g, '#d8d0b8', x + (x ? 2 : 0), y + (y > 8 ? -2 : 0), 1, 3); } };   // 你用白灰在四角做的記號
-  defObj(O.TRAP_ROCK, 16, 16, 1, 1, (g) => {
-    chalk(g); R(g, 'rgba(20,16,30,.25)', 3, 12, 10, 2);
-    for (const [x, y, w] of [[4, 8, 4], [8, 7, 4], [6, 5, 4], [3, 10, 3], [9, 10, 4]]) { R(g, OUT, x - 1, y - 1, w + 2, 4); R(g, '#8a6a56', x, y, w, 2); R(g, '#a88a70', x, y, w - 1, 1); R(g, '#5a4038', x, y + 2, w, 1); }
-    R(g, '#c8381f', 7, 1, 2, 3); R(g, '#c8381f', 7, 5, 2, 1);   // 頂上一道裂縫往下掉灰
-  });
-  defObj(O.TRAP_SPIKE, 16, 16, 1, 1, (g) => {
-    chalk(g); R(g, '#2a201b', 3, 11, 10, 2); R(g, 'rgba(90,120,60,.35)', 3, 12, 10, 2);
-    for (let i = 0; i < 4; i++) { const x = 4 + i * 2 + (i > 1 ? 1 : 0), h = 4 + (i % 2) * 2; R(g, OUT, x - 1, 12 - h, 3, h); R(g, '#c8c0a8', x, 12 - h, 1, h - 1); R(g, '#6a7a4a', x, 11, 1, 1); }
-  });
-  defObj(O.TRAP_TRIP, 16, 16, 1, 1, (g) => {
-    chalk(g);
-    for (let x = 1; x < 15; x++) R(g, '#d8c48a', x, 9 + (x > 7 ? 0 : 0), 1, 1);
-    R(g, '#3a2a20', 1, 8, 1, 3); R(g, '#3a2a20', 14, 8, 1, 3);   // 兩頭的木樁
-    R(g, OUT, 10, 2, 5, 5); R(g, '#7a5a42', 11, 3, 3, 3); R(g, '#9a7656', 11, 3, 1, 2); R(g, '#d8c48a', 12, 7, 1, 2);   // 連著頭頂的破罐
-  });
+  defObj(O.TRAP_ROCK, 16, 16, 1, 1, XGD.TRAP_ROCK);
+  defObj(O.TRAP_SPIKE, 16, 16, 1, 1, XGD.TRAP_SPIKE);
+  defObj(O.TRAP_TRIP, 16, 16, 1, 1, XGD.TRAP_TRIP);
   // 異樣：一堆被翻動過的灰，露出一角東西，旁邊兩點微光（探幽不夠時看到的樣子）
-  defObj(O.DEVENT, 16, 14, 1, 2, (g, v, f) => {
-    shadow(g, 2, 11, 12); blob(g, 8, 9, 6, 3.6, 190, ['#4a4542', '#6d645b', '#8a8078', '#a89c90']);
-    R(g, OUT, 9, 3, 5, 5); R(g, '#c9b48a', 10, 4, 3, 3); R(g, '#e8d8a8', 10, 4, 2, 1);   // 灰裡露出一角東西
-    R(g, OUT, 3, 4, 3, 4); R(g, '#d6cfbf', 4, 4, 1, 3);
-    for (const [x, y] of [[2, 1], [13, 0], [7, 2]]) R(g, (x + f) % 2 ? '#fff4c8' : '#a89878', x, y + ((x + f) % 2), 1, 1);   // 幾點微光
-  });
+  defObj(O.DEVENT, 16, 14, 1, 2, XGD.DEVENT);
   defObj(O.EV_BONES, 16, 12, 2, 1, (g, v) => {
     const B = '#d6cfbf', S2 = '#a8a090'; R(g, 'rgba(20,16,30,.25)', 1, 9, 14, 2);
     R(g, OUT, 1, 3, 5, 5); R(g, B, 2, 4, 3, 3); R(g, OUT, 2, 5, 1, 1); R(g, OUT, 4, 5, 1, 1);   // 頭骨
@@ -269,29 +237,10 @@ function buildDunSprites() {
     R(g, '#e8e0cc', 10, 11, 4, 2); R(g, '#c8381f', 11, 11, 2, 1);   // 腿上纏著帶血的破布
     R(g, '#8a7a5a', 2, 6, 1, 8);   // 撿骨的長夾
   });
-  defObj(O.EV_SEEP, 16, 16, 2, 3, (g, v, f) => {
-    R(g, OUT, 4, 0, 8, 9); R(g, '#6a3326', 5, 0, 6, 8); R(g, '#552820', 5, 3, 6, 1); R(g, '#552820', 5, 6, 6, 1);   // 一截殘磚柱
-    R(g, '#3a5a5e', 7, 1, 2, 7); R(g, '#5a8a8e', 7, 1, 1, 6);   // 滲水的痕
-    R(g, 'rgba(60,100,110,.7)', 3, 11, 10, 3); R(g, 'rgba(110,160,170,.7)', 4, 11, 5, 1);
-    if (!v) R(g, '#9ac8d0', 8, 8 + f, 1, 1);
-  });
-  defObj(O.EV_OLDFIRE, 16, 12, 2, 2, (g, v, f) => {
-    for (const [x, y] of [[2, 6], [5, 4], [10, 4], [13, 6], [11, 9], [4, 9], [7, 10]]) { R(g, OUT, x - 1, y - 1, 3, 3); R(g, '#3a3030', x - 1, y - 1, 2, 2); }
-    R(g, '#6d645b', 4, 6, 8, 3); R(g, '#877c71', 5, 6, 4, 1); R(g, '#2a2022', 6, 7, 3, 1);
-    if (!v) { R(g, f ? '#e8672e' : '#8a2a1a', 7, 7, 1, 1); R(g, f ? '#8a2a1a' : '#e8672e', 9, 8, 1, 1); }
-  });
-  defObj(O.EV_WALL, 16, 20, 2, 1, (g, v) => {
-    shadow(g, 1, 17, 14);
-    for (let r = 0; r < 4; r++) for (let i = 0; i < 3; i++) { const x = 1 + i * 5 - (r % 2) * 2, y = 3 + r * 4; if (x < 1) continue; R(g, OUT, x, y, 5, 4); R(g, (i + r) % 2 ? '#6a3326' : '#552820', x, y, 4, 3); }
-    if (!v) { R(g, '#0c080b', 7, 6, 1, 7); R(g, '#0c080b', 8, 9, 1, 5); R(g, '#a8a196', 9, 16, 2, 1); }   // 一道黑縫，底下落著灰
-    else { R(g, '#0c080b', 5, 5, 6, 11); }   // 敲開的洞
-  });
-  defObj(O.EV_PACK, 16, 12, 2, 1, (g) => {
-    shadow(g, 2, 9, 12);
-    R(g, OUT, 3, 2, 10, 8); R(g, '#8a6a42', 4, 3, 8, 6); R(g, '#a8844e', 4, 3, 8, 1); R(g, '#6a4e30', 4, 6, 8, 1);
-    R(g, '#5a4430', 6, 0, 1, 3); R(g, '#5a4430', 12, 8, 3, 1);   // 斷掉的帶子
-    R(g, '#d8d0b8', 9, 4, 2, 1);
-  });
+  defObj(O.EV_SEEP, 16, 16, 2, 3, XGD.EV_SEEP);
+  defObj(O.EV_OLDFIRE, 16, 12, 2, 2, XGD.EV_OLDFIRE);
+  defObj(O.EV_WALL, 16, 20, 2, 1, XGD.EV_WALL);
+  defObj(O.EV_PACK, 16, 12, 2, 1, XGD.EV_PACK);
   // 舊火塘：窯磚圍成的方火塘，塘心燻黑
   defObj(O.HEARTH, 16, 14, 1, 1, DDD.HEARTH);
   // 粗鐵礦脈：一塊突出的暗岩，帶鏽紅的鐵紋；挖空了只剩碎石

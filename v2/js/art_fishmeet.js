@@ -13,77 +13,25 @@ function buildFishmeetSprites() {
   const digit = (g, n, x, y, c) => { const s = DIG[n]; for (let i = 0; i < 15; i++) if (s[i] === '#') R(g, c, x + (i % 3), y + ((i / 3) | 0), 1, 1); };
 
   // 大秤：兩根柱子一根橫梁，吊一桿大秤，秤鉤掛著一尾鯉魚，秤砣在右
-  defObj(O.YU_SCALE, 16, 32, 1, 1, (g) => {
-    shadow(g, 1, 29, 14);
-    R(g, OUT, 1, 3, 3, 28); R(g, wood[2], 2, 4, 1, 26); R(g, OUT, 12, 3, 3, 28); R(g, wood[1], 13, 4, 1, 26); R(g, OUT, 0, 1, 16, 3); R(g, wood[3], 1, 2, 14, 1);
-    R(g, '#8a8a90', 7, 4, 1, 4); R(g, OUT, 2, 7, 12, 2); R(g, '#c9a45a', 3, 7, 10, 1); for (let x = 5; x < 12; x += 2) R(g, '#5a4a2a', x, 7, 1, 1);   // 秤桿、星
-    R(g, '#8a8a90', 11, 9, 1, 2); R(g, OUT, 10, 11, 3, 3); R(g, '#3a3a44', 11, 12, 1, 1);   // 秤砣
-    R(g, '#8a8a90', 4, 9, 1, 2); hang(g, 4, 11, '#c8a04a', 12);   // 鯉魚
-  });
+  defObj(O.YU_SCALE, 16, 32, 1, 1, XGD.YU_SCALE);
   // 報名檯：一張小桌，攤著帳簿、一枝筆、一疊竹號牌；右邊架著一面小銅鑼
-  defObj(O.YU_TABLE, 16, 22, 1, 1, (g) => {
-    shadow(g, 0, 20, 16);
-    R(g, OUT, 0, 9, 13, 8); R(g, wood[2], 1, 10, 11, 3); R(g, wood[3], 1, 10, 11, 1); R(g, wood[1], 1, 13, 11, 3); R(g, wood[0], 1, 16, 2, 4); R(g, wood[0], 10, 16, 2, 4);
-    R(g, OUT, 2, 8, 6, 4); R(g, paper[2], 3, 8, 4, 3); R(g, '#5a4a3a', 4, 9, 2, 1); R(g, '#1a1820', 7, 7, 1, 4);   // 帳簿、筆
-    for (let i = 0; i < 3; i++) { R(g, OUT, 8, 8 - i, 3, 2); R(g, '#d8c078', 8, 8 - i, 2, 1); }   // 號牌
-    R(g, OUT, 12, 2, 1, 18); R(g, OUT, 15, 2, 1, 18); R(g, wood[1], 12, 2, 4, 1);   // 鑼架
-    R(g, OUT, 12, 4, 4, 6); R(g, '#c8963a', 13, 5, 2, 4); R(g, '#f0c860', 13, 5, 1, 1); R(g, '#8a5a2a', 14, 7, 1, 1);   // 鑼
-  });
+  defObj(O.YU_TABLE, 16, 22, 1, 1, XGD.YU_TABLE);
   // 名次牌：兩根柱子撐一塊木板，三排「魚＋紅記」；冬天頂上積雪
-  defObj(O.YU_BOARD, 16, 28, 2, 1, (g, v) => {
-    shadow(g, 1, 26, 14);
-    for (const x of [2, 12]) { R(g, OUT, x - 1, 10, 4, 17); R(g, wood[1], x, 11, 2, 15); R(g, wood[2], x, 11, 1, 15); }
-    R(g, OUT, 0, 2, 16, 17); R(g, wood[2], 1, 3, 14, 15); R(g, wood[3], 1, 3, 14, 1); R(g, wood[0], 1, 17, 14, 1);
-    R(g, OUT, 0, 0, 16, 3); R(g, blue[1], 1, 1, 14, 1); R(g, blue[2], 1, 0, 14, 1);
-    [[5, 11, '#d8a040'], [9, 9, '#a8b8c0'], [13, 7, '#c08060']].forEach(([y, l, c], i) => { R(g, '#b8392f', 2, y - 1, 2, 3); R(g, '#f0d080', 2, y - 1, 1, 1); fish(g, 5, y, c, l - i); });
-    if (v) { R(g, '#eef3f6', 0, 0, 16, 2); R(g, '#c4d0da', 1, 2, 5, 1); R(g, '#c4d0da', 10, 2, 4, 1); }
-  });
+  defObj(O.YU_BOARD, 16, 28, 2, 1, XGD.YU_BOARD);
   // 號樁：木樁上一塊白牌寫號、樁腳一隻竹魚簍、旁邊一張小板凳
-  defObj(O.YU_STAKE, 16, 24, 6, 1, (g, v) => {
-    shadow(g, 1, 22, 14);
-    R(g, OUT, 3, 4, 4, 19); R(g, wood[1], 4, 5, 2, 17); R(g, wood[2], 4, 5, 1, 17); R(g, wood[0], 4, 4, 2, 1);
-    R(g, OUT, 1, 6, 8, 8); R(g, paper[2], 2, 7, 6, 6); R(g, paper[1], 2, 12, 6, 1); digit(g, v, 3, 7, '#8f2a26');
-    R(g, OUT, 9, 14, 6, 9); R(g, '#a8843a', 10, 15, 4, 7); R(g, '#c8a450', 10, 15, 1, 7); for (let y = 16; y < 22; y += 2) R(g, '#7a5a2a', 10, y, 4, 1); R(g, '#5a4020', 10, 14, 4, 1);   // 魚簍
-    R(g, OUT, 0, 18, 4, 3); R(g, wood[3], 1, 18, 2, 1); R(g, wood[1], 0, 20, 1, 3); R(g, wood[1], 3, 20, 1, 3);   // 小板凳
-  });
+  defObj(O.YU_STAKE, 16, 24, 6, 1, XGD.YU_STAKE);
   // 冰洞：一片泛白的冰面，中間一個黑沉沉的圓洞，洞邊一圈碎冰；旁邊插一根寫號的竹籤
-  defObj(O.YU_HOLE, 16, 16, 6, 1, (g, v) => {
-    R(g, '#c8dce6', 0, 0, 16, 16); R(g, '#e4eef3', 0, 0, 16, 2); R(g, '#e4eef3', 0, 0, 2, 16); R(g, '#a8c0cc', 1, 14, 15, 2);
-    R(g, '#9ab4c2', 3, 12, 5, 1); R(g, '#9ab4c2', 11, 3, 3, 1);
-    R(g, '#eef6fa', 3, 5, 10, 8); R(g, '#eef6fa', 4, 4, 8, 10); R(g, OUT, 4, 6, 8, 6); R(g, OUT, 5, 5, 6, 8); R(g, '#0e2230', 5, 6, 6, 6); R(g, '#16364a', 6, 7, 3, 2); R(g, '#3a6a84', 6, 7, 1, 1);
-    R(g, OUT, 12, 0, 1, 10); R(g, OUT, 12, 1, 4, 5); R(g, paper[2], 13, 1, 3, 5); digit(g, v, 13, 1, '#8f2a26');
-  });
+  defObj(O.YU_HOLE, 16, 16, 6, 1, XGD.YU_HOLE);
   // 節攤：照節攤的樣子（兩根柱撐一張條紋棚），0 餌攤（藍白棚、蚯蚓罐與肉屑碗）、1 吃食攤（黃白棚、烤魚串與一口冒氣的鍋）
   defObj(O.YU_STALL, 16, 28, 2, 4, DDD.YU_STALL);
   // 魚旗：竹竿上一面藍旗，白魚頭朝上；兩格會飄
-  defObj(O.YU_FLAG, 16, 36, 1, 2, (g, v, f) => {
-    shadow(g, 4, 34, 8); R(g, OUT, 6, 2, 3, 33); R(g, wood[2], 7, 3, 1, 31); R(g, wood[3], 7, 3, 1, 4); R(g, wood[0], 5, 33, 5, 2);
-    for (let y = 4; y < 20; y++) { const dx = f && y > 11 ? 1 : 0; R(g, OUT, 9 + dx, y, 7, 1); R(g, y < 6 ? blue[3] : blue[2], 9 + dx, y, 6, 1); }
-    R(g, OUT, 9 + f, 19, 7, 1);
-    hang(g, 11 + f, 7, '#eef3f6', 9);
-  });
+  defObj(O.YU_FLAG, 16, 36, 1, 2, XGD.YU_FLAG);
   // 告示：一塊板上貼一張紙，畫著一尾魚；1 冰釣會多一朵雪花；2 停辦：紙上斜一道紅槓
-  defObj(O.YU_NOTICE, 16, 24, 3, 1, (g, v) => {
-    shadow(g, 1, 22, 14);
-    for (const x of [2, 12]) { R(g, OUT, x - 1, 10, 3, 13); R(g, wood[1], x, 11, 1, 11); }
-    R(g, OUT, 0, 2, 16, 11); R(g, wood[2], 1, 3, 14, 9); R(g, wood[3], 1, 3, 14, 1);
-    R(g, paper[1], 3, 4, 10, 7); R(g, paper[2], 3, 4, 10, 1); fish(g, 4, 7, v === 1 ? '#7fa8c0' : '#d8a040', 8);
-    if (v === 1) { R(g, '#ffffff', 11, 4, 1, 3); R(g, '#ffffff', 10, 5, 3, 1); }
-    if (v === 2) for (let i = 0; i < 8; i++) R(g, '#c8302a', 4 + i, 10 - i, 2, 1);
-  });
+  defObj(O.YU_NOTICE, 16, 24, 3, 1, XGD.YU_NOTICE);
   // 掛魚的橫木：兩根木叉撐一根橫木，吊著三尾魚
-  defObj(O.YU_RACK, 16, 26, 1, 1, (g) => {
-    shadow(g, 0, 24, 16);
-    R(g, OUT, 0, 2, 3, 23); R(g, wood[2], 1, 3, 1, 21); R(g, OUT, 13, 2, 3, 23); R(g, wood[1], 14, 3, 1, 21); R(g, OUT, 0, 2, 16, 2); R(g, wood[3], 1, 2, 14, 1);
-    [[4, '#c8a04a', 11], [8, '#a8b8c0', 8], [11, '#c08060', 6]].forEach(([x, c, h]) => { R(g, '#d8d0b8', x, 4, 1, 1); hang(g, x, 5, c, h); });
-  });
+  defObj(O.YU_RACK, 16, 26, 1, 1, XGD.YU_RACK);
   // 火盆：三隻腳撐一口鐵盆，盆裡的炭燒著
-  defObj(O.YU_FIRE, 16, 18, 1, 2, (g, v, f) => {
-    shadow(g, 2, 16, 12);
-    R(g, OUT, 3, 12, 2, 5); R(g, OUT, 11, 12, 2, 5); R(g, OUT, 7, 13, 2, 4);
-    R(g, OUT, 2, 8, 12, 6); R(g, '#3a3a44', 3, 9, 10, 4); R(g, '#5a5a66', 3, 9, 10, 1); R(g, '#c8502a', 4, 9, 8, 1);
-    flame(g, 4, 9, f, 1); flame(g, 8, 9, 1 - f, 0);
-  });
+  defObj(O.YU_FIRE, 16, 18, 1, 2, XGD.YU_FIRE);
 }
 { const br0 = buildRoadSprites; buildRoadSprites = function () { br0(); buildFishmeetSprites(); }; }
 

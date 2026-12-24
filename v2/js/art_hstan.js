@@ -70,19 +70,11 @@ function buildHstSprites() {
   defObj(O.HST_EXIT, 32, 36, 1, 1, CCD.HST_EXIT);
   OBJSPR[O.HST_EXIT].ox = 0;
   // 前廳的屏門：黑木屏風，兩扇；0 左、1 右
-  defObj(O.HST_DOOR, 16, 32, 2, 1, (g, v) => {
-    R(g, OUT, 0, 0, 16, 32); R(g, WD, 1, 1, 14, 30); R(g, '#24201c', 2, 3, 12, 26); for (let y = 7; y < 28; y += 6) R(g, WD2, 2, y, 12, 1); R(g, GD2, v ? 2 : 13, 14, 1, 4);
-  });
+  defObj(O.HST_DOOR, 16, 32, 2, 1, XGD.HST_DOOR);
   // 貨倉的鐵門：鐵皮包的門，一把大鎖
-  defObj(O.HST_STOREDOOR, 16, 32, 1, 1, (g) => {
-    R(g, OUT, 0, 0, 16, 32); R(g, IR, 1, 1, 14, 30); R(g, '#5a5a5e', 1, 1, 14, 1); for (let y = 6; y < 30; y += 8) R(g, '#3a3a3e', 1, y, 14, 1);
-    for (const [x, y] of [[3, 3], [12, 3], [3, 27], [12, 27]]) R(g, '#7a7a7e', x, y, 1, 1); R(g, OUT, 6, 14, 5, 6); R(g, GD2, 7, 15, 3, 4); R(g, OUT, 8, 17, 1, 2);
-  });
+  defObj(O.HST_STOREDOOR, 16, 32, 1, 1, XGD.HST_STOREDOOR);
   // 跳板的柵欄：一道矮木柵，掛著一塊水紋牌
-  defObj(O.HST_PLANKG, 16, 22, 1, 1, (g) => {
-    sh(g, 1, 20, 14); for (const x of [1, 13]) { R(g, OUT, x, 2, 3, 19); R(g, WD2, x + 1, 3, 1, 17); }
-    for (const y of [6, 13]) { R(g, OUT, 1, y, 15, 3); R(g, '#5a4a36', 2, y + 1, 13, 1); } R(g, OUT, 5, 8, 6, 6); R(g, '#18201e', 6, 9, 4, 4); R(g, '#3a6a5a', 7, 10, 2, 2);
-  });
+  defObj(O.HST_PLANKG, 16, 22, 1, 1, XGD.HST_PLANKG);
   // 算盤牆：寬兩格、高；一整面牆釘滿算盤，珠子在燈下發亮
   defObj(O.HST_ABACUS, 32, 40, 1, 4, CCD.HST_ABACUS);
   OBJSPR[O.HST_ABACUS].ox = 0;
@@ -99,7 +91,7 @@ function buildHstSprites() {
   // 水燈：銅柱上一盞金燈；兩格閃
   defObj(O.HST_LAMP, 16, 34, 1, 4, DDD.HST_LAMP);
   // 水榭欄杆
-  defObj(O.HST_RAIL, 16, 20, 1, 1, (g) => { sh(g, 0, 18, 16); for (const x of [0, 14]) { R(g, OUT, x, 4, 2, 15); R(g, '#3a3026', x, 5, 1, 13); } R(g, OUT, 0, 5, 16, 3); R(g, '#3a3026', 0, 6, 16, 1); R(g, OUT, 0, 12, 16, 2); });
+  defObj(O.HST_RAIL, 16, 20, 1, 1, XGD.HST_RAIL);
   // 黑水旗：一根竿，黑旗，旗心水紋
   defObj(O.HST_FLAG, 16, 40, 1, 4, CCD.HST_FLAG);
   // 茶桌
@@ -107,7 +99,7 @@ function buildHstSprites() {
   // 賬架：一格一格的賬本
   defObj(O.HST_SHELF, 16, 32, 1, 1, DDD.HST_SHELF);
   // 拴船樁
-  defObj(O.HST_POST, 16, 20, 1, 1, (g) => { sh(g, 4, 18, 8); R(g, OUT, 5, 4, 6, 15); R(g, WD2, 6, 5, 4, 13); R(g, GD2, 5, 4, 6, 2); for (let y = 9; y < 15; y += 2) R(g, '#8a7a5a', 5, y, 6, 1); });
+  defObj(O.HST_POST, 16, 20, 1, 1, XGD.HST_POST);
 }
 { const BR0 = buildRoadSprites; buildRoadSprites = function () { BR0(); buildHstSprites(); }; }
 

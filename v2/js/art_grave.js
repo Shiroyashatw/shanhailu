@@ -110,43 +110,21 @@ function buildGraveSprites() {
   const heap = (g, cx, cy, rx, ry, seed, cols) => { shadow(g, cx - rx, cy + ry - 2, rx * 2); blob(g, cx, cy, rx, ry, seed, cols || SOIL); };
   const tuft = (g, x, y) => { R(g, '#5a6a3a', x, y, 1, 2); R(g, '#6e7e44', x + 1, y - 1, 1, 3); R(g, '#5a6a3a', x + 2, y, 1, 2); };
   // 無名木牌：0 直、1 往左歪、2 往右歪、3 倒在墳上
-  defObj(O.GWOOD, 16, 22, 4, 1, (g, v) => {
-    heap(g, 8, 17, 7, 3.6, 600 + v);
-    if (v === 3) { R(g, OUT, 2, 13, 13, 5); R(g, '#7d6044', 3, 14, 11, 3); R(g, '#9a7a56', 3, 14, 11, 1); R(g, '#4a3a2c', 6, 15, 5, 1); return; }
-    const lean = v === 1 ? -1 : v === 2 ? 1 : 0;
-    for (let y = 2; y < 17; y++) { const x = 6 + Math.round(lean * (16 - y) / 6); R(g, OUT, x - 1, y, 6, 1); R(g, y < 4 ? '#9a7a56' : '#7d6044', x, y, 4, 1); if (y > 5 && y < 13 && y % 3 === 0) R(g, '#5a4430', x + 1, y, 2, 1); }
-    R(g, OUT, 5, 1, 6, 1); tuft(g, 2, 17); tuft(g, 12, 18);
-  });
+  defObj(O.GWOOD, 16, 22, 4, 1, XGD.GWOOD);
   // 手寫石碑：0 沒人照看、1 有遺屬（碑前一碗供品、三炷香）
-  defObj(O.GSTONE, 16, 24, 2, 1, (g, v) => {
-    heap(g, 8, 20, 7, 3.4, 610 + v);
-    R(g, OUT, 3, 3, 10, 16); R(g, OUT, 4, 2, 8, 1); R(g, '#8a8794', 4, 3, 8, 15); R(g, '#a8a6b2', 4, 3, 2, 15); R(g, '#6a6878', 11, 3, 1, 15);
-    for (let i = 0; i < 4; i++) R(g, '#4e4c5c', 7, 6 + i * 3, 2, 2);   // 手刻的字
-    R(g, '#5f7a4e', 4, 16, 3, 2); R(g, '#5f7a4e', 10, 15, 2, 3);
-    if (v) { R(g, OUT, 5, 20, 6, 3); R(g, '#c8c0a8', 6, 20, 4, 2); R(g, '#e0c060', 7, 20, 2, 1); for (const x of [6, 8, 10]) { R(g, '#b03a2a', x, 16, 1, 4); R(g, '#f0a060', x, 15, 1, 1); } }
-  });
+  defObj(O.GSTONE, 16, 24, 2, 1, XGD.GSTONE);
   // 孩童的小土堆：插著一支紙風車
-  defObj(O.GKID, 16, 18, 1, 1, (g) => {
-    heap(g, 8, 13, 5.5, 3, 620);
-    R(g, '#8a6a4a', 10, 4, 1, 9); R(g, '#d8604a', 8, 2, 3, 2); R(g, '#e8c45a', 11, 3, 2, 2); R(g, '#d8604a', 10, 5, 2, 2); R(g, '#6aa0c0', 8, 4, 2, 2);
-    R(g, '#a8a6b2', 5, 11, 2, 2); R(g, '#c8c6cc', 5, 11, 1, 1);
-  });
+  defObj(O.GKID, 16, 18, 1, 1, XGD.GKID);
   // 挖開的墳：0 坑底是棺蓋、1 棺蓋撬開掀到一邊、2 撬壞了；右邊一大堆土（畫到隔壁格）
   defObj(O.GPIT, 22, 30, 3, 1, CCD.GPIT);
   OBJSPR[O.GPIT].oy = -14;
-  defObj(O.GFILL, 16, 14, 1, 1, (g) => { heap(g, 8, 9, 7, 4, 640, FRESH); R(g, '#6e5440', 5, 7, 3, 1); R(g, '#6e5440', 9, 9, 2, 1); R(g, '#7a5e48', 4, 9, 1, 1); });
+  defObj(O.GFILL, 16, 14, 1, 1, XGD.GFILL);
   // 窯邊廬的土牆：0 橫、1 直、2 橫且靠著一把鏟子；牆頭一排壓瓦
-  defObj(O.GHUT, 16, 24, 3, 1, (g, v) => {
-    const top = '#8a6e50', face = '#a08060', dark = '#6e5640';
-    if (v === 1) { R(g, OUT, 4, 0, 8, 24); R(g, top, 5, 0, 6, 23); R(g, shade(top, 1.15), 5, 0, 2, 23); for (let y = 2; y < 22; y += 5) R(g, dark, 6, y, 4, 1); return; }
-    R(g, OUT, 0, 8, 16, 16); R(g, top, 0, 8, 16, 6); R(g, '#5e4a38', 0, 8, 16, 2); R(g, face, 0, 14, 16, 9); R(g, dark, 0, 22, 16, 1);
-    for (let x = 1; x < 16; x += 5) R(g, dark, x, 17, 3, 1);
-    if (v === 2) { R(g, '#8a5c34', 6, 3, 2, 16); R(g, '#8a5c34', 5, 3, 4, 1); R(g, OUT, 4, 18, 6, 5); R(g, '#b8bcc8', 5, 18, 4, 4); R(g, '#8e92a3', 5, 21, 4, 1); }
-  });
+  defObj(O.GHUT, 16, 24, 3, 1, XGD.GHUT);
   // 矮籬：0 橫、1 直
   defObj(O.GFENCE, 16, 16, 2, 1, DDD.GFENCE);
   // 豆油燈：矮几上一盞
-  defObj(O.GLAMP, 16, 16, 1, 2, (g, v, f) => { shadow(g, 3, 13, 10); R(g, OUT, 3, 9, 10, 5); R(g, '#6a4a30', 4, 10, 8, 3); R(g, '#c8a060', 6, 7, 4, 2); flame(g, 7, 7, f, false); });
+  defObj(O.GLAMP, 16, 16, 1, 2, XGD.GLAMP);
   // 古塚：80×60，錨在正南那一格（門）；0 整座、1 空（土丘其他格子只是擋路）。丘頂的盜洞插竹梯、吊一盞油燈，旁邊鏟子與一捆繩
   defObj(O.TBARROW, 80, 60, 2, 2, (g, v, f) => {
     if (v) return;
@@ -171,42 +149,18 @@ function buildGraveSprites() {
   });
   OBJSPR[O.TBARROW].ox = -32; OBJSPR[O.TBARROW].oy = -44;
   // 無字碑：碑面的名字被鑿掉，只剩一片鑿痕
-  defObj(O.TSTELE, 16, 26, 1, 1, (g) => {
-    shadow(g, 2, 23, 12); R(g, OUT, 2, 1, 12, 24); R(g, '#6e7480', 3, 2, 10, 22); R(g, '#868c98', 3, 2, 2, 22); R(g, '#565c66', 12, 2, 1, 22);
-    for (let i = 0; i < 18; i++) R(g, h2(i, 3, 670) > .5 ? '#9aa0aa' : '#4a5058', 6 + (h2(i, 1, 670) * 4 | 0), 5 + (h2(i, 2, 670) * 14 | 0), 1, 1);
-    R(g, '#5f7060', 3, 20, 4, 3); R(g, '#5f7060', 10, 18, 3, 5);
-  });
+  defObj(O.TSTELE, 16, 26, 1, 1, XGD.TSTELE);
   // 石翁仲：0 缺頭、1 倒了、2 缺頭缺手；3 陶俑（墓裡的擺設）
   defObj(O.TWENG, 16, 26, 4, 1, DDD.TWENG);
   // 平底船（32 寬，船頭朝左）
-  defObj(O.FBOAT, 32, 16, 1, 2, (g, v, f) => {
-    R(g, 'rgba(10,20,18,.35)', 2, 12 + f, 28, 3);
-    R(g, OUT, 1, 4 + f, 30, 10); R(g, '#7a5e40', 2, 5 + f, 28, 8); R(g, '#a8865a', 2, 5 + f, 28, 2); R(g, '#4a3826', 4, 8 + f, 24, 4); R(g, '#5a4430', 2, 12 + f, 28, 1);
-    for (let x = 8; x < 28; x += 7) R(g, '#8a6a46', x, 8 + f, 2, 4);
-    R(g, '#6a5a40', 22, 9 + f, 4, 2); R(g, '#c8b070', 23, 9 + f, 2, 1);   // 船艙裡一捆草蓆
-    R(g, '#a89060', 6, 0, 1, 12); R(g, OUT, 5, 0, 3, 1);
-  });
+  defObj(O.FBOAT, 32, 16, 1, 2, XGD.FBOAT);
   OBJSPR[O.FBOAT].ox = -8;
   // 掛燈的竹竿
-  defObj(O.FPOLE, 16, 34, 1, 2, (g, v, f) => {
-    shadow(g, 5, 31, 6); R(g, '#a89060', 7, 2, 2, 31); R(g, '#c8b070', 7, 2, 1, 31); for (let y = 6; y < 32; y += 6) R(g, '#7a6640', 7, y, 2, 1);
-    R(g, '#a89060', 8, 2, 6, 1); R(g, '#3a3020', 12, 3, 1, 2); R(g, OUT, 10, 5, 5, 7); R(g, f ? '#f6d070' : '#e8b050', 11, 6, 3, 5); R(g, '#fff4c0', 12, 8, 1, 2);
-  });
+  defObj(O.FPOLE, 16, 34, 1, 2, XGD.FPOLE);
   // 機關：0 機關弩（牆根的弩匣）、1 瘴氣（裂縫冒綠氣）、2 屍毒刺
-  defObj(O.TTRAP, 16, 16, 3, 1, (g, v) => {
-    if (v === 0) { R(g, OUT, 2, 5, 12, 7); R(g, '#5a4a38', 3, 6, 10, 5); R(g, '#8a8e98', 3, 8, 10, 1); R(g, '#c8ccd4', 12, 8, 3, 1); R(g, '#3a2c20', 6, 6, 1, 5); return; }
-    if (v === 1) { R(g, '#1a1e1c', 3, 9, 10, 2); R(g, '#1a1e1c', 6, 7, 2, 6); R(g, 'rgba(140,190,90,.55)', 4, 4, 8, 5); R(g, 'rgba(170,220,110,.7)', 6, 2, 4, 3); return; }
-    for (let i = 0; i < 5; i++) { const x = 2 + i * 3; R(g, '#2a2a2a', x, 12, 2, 2); R(g, '#c8c2b0', x, 6 + (i % 2) * 2, 1, 6); R(g, '#5a7a3a', x, 6 + (i % 2) * 2, 1, 2); }
-  });
+  defObj(O.TTRAP, 16, 16, 3, 1, XGD.TTRAP);
   // 陪葬：0 壁龕（滿）、1 壁龕（空）、2 陪葬坑（滿）、3 空、4 主室的槨（蓋著）、5 掀開
-  defObj(O.TSLOT, 16, 22, 6, 1, (g, v) => {
-    const empty = v % 2, kind = v >> 1;
-    if (kind === 0) { R(g, OUT, 1, 1, 14, 18); R(g, '#565e68', 2, 2, 12, 16); R(g, '#16181c', 4, 5, 8, 9); R(g, '#3a3e46', 4, 13, 8, 1); if (!empty) { R(g, '#b08a3a', 5, 10, 3, 3); R(g, '#c8a050', 9, 8, 2, 5); R(g, '#e8d080', 9, 8, 1, 1); } return; }
-    if (kind === 1) { R(g, OUT, 0, 6, 16, 14); R(g, '#1c1612', 1, 7, 14, 12); R(g, '#3a2e24', 1, 7, 14, 2); if (!empty) { R(g, '#8a5a3a', 2, 11, 4, 5); R(g, '#a06a48', 2, 11, 4, 1); R(g, '#b08a3a', 7, 13, 3, 2); R(g, '#c8c2b0', 11, 12, 3, 2); R(g, '#8a5a3a', 11, 14, 3, 3); } return; }
-    shadow(g, 0, 19, 16); R(g, OUT, 0, 4, 16, 16); R(g, '#4a2c1c', 1, 5, 14, 14); R(g, '#6a4028', 1, 5, 14, 2); R(g, '#b08a3a', 1, 9, 14, 1);
-    if (empty) { R(g, '#0c0808', 3, 7, 10, 10); R(g, '#6a4028', 9, 2, 7, 4); R(g, OUT, 9, 2, 7, 1); R(g, '#c8c2b0', 5, 9, 5, 2); }
-    else { R(g, '#5a3420', 3, 8, 10, 9); R(g, '#c8a050', 7, 10, 2, 4); R(g, '#c8a050', 5, 11, 6, 1); }
-  });
+  defObj(O.TSLOT, 16, 22, 6, 1, XGD.TSLOT);
   if (SEASON === 3) for (const id of [O.GWOOD, O.GSTONE, O.GKID, O.GFILL, O.GHUT, O.GFENCE, O.TBARROW, O.TSTELE, O.TWENG]) for (const fs of OBJSPR[id].v) for (const c of fs) snowCap(c, id);
 }
 // render.js 換季時照一串 build…Sprites 重畫；接在最後那支（官道）後面

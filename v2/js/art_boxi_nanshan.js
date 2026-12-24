@@ -8,18 +8,7 @@ function buildBoxiNsSprites() {
   const shadow = (g, x, y, w) => { R(g, 'rgba(20,16,30,.2)', x + 1, y, w - 2, 1); R(g, 'rgba(20,16,30,.26)', x, y + 1, w, 1); };
   const cu = ['#5a2414', '#8a3a1e', '#b85a2a', '#e08a4a'], brass = ['#7a5a20', '#b8902a', '#e8c860'], wood = ['#3a2618', '#5a3c26', '#7a5434', '#9a7048'];
   // 火輪匣：赤銅的櫃子，頂上一圈銅火焰（兩格閃），三個輪的窗、拉桿
-  defObj(O.BXN_SLOT, 16, 30, 2, 2, (g, v, f) => {
-    shadow(g, 1, 27, 14);
-    R(g, OUT, 1, 6, 13, 22); R(g, cu[1], 2, 7, 11, 20); R(g, cu[3], 2, 7, 1, 20); R(g, cu[0], 12, 7, 1, 20);
-    R(g, brass[1], 2, 7, 11, 1); R(g, brass[1], 2, 18, 11, 1); R(g, brass[0], 2, 26, 11, 1);
-    R(g, OUT, 3, 10, 9, 6); R(g, '#f4e8c8', 4, 11, 7, 4); for (const x of [6, 8]) R(g, OUT, x, 11, 1, 4);
-    R(g, '#d8302a', 4, 12, 2, 2); R(g, '#f2a030', 7, 12, 1, 2); R(g, v ? '#d8302a' : '#f2c050', 9, 12, 2, 2);
-    R(g, brass[2], 4, 20, 7, 2); R(g, OUT, 6, 22, 3, 2); R(g, '#1a1410', 7, 22, 1, 1);
-    // 頂上的銅火：三瓣，閃的那一格亮
-    R(g, OUT, 3, 1 + f, 9, 6 - f); R(g, cu[2], 4, 3, 7, 3); R(g, OUT, 6, 0, 3, 3);
-    R(g, f ? '#ffd27a' : '#f2a030', 5, 2 + f, 1, 3 - f); R(g, f ? '#f2a030' : '#ffd27a', 7, 1, 1, 4); R(g, f ? '#ffd27a' : '#f2a030', 9, 2 + f, 1, 3 - f);
-    R(g, '#4a4a54', 13, 11, 2, 8); R(g, OUT, 13, 6, 3, 1); R(g, '#8a8a94', 14, 6, 1, 6); R(g, OUT, 13, 4, 3, 3); R(g, '#d8302a', 14, 5, 1, 1);
-  });
+  defObj(O.BXN_SLOT, 16, 30, 2, 2, XGD.BXN_SLOT);
   OBJSPR[O.BXN_SLOT].ox = 0;
   // 番攤桌：寬兩格，黑漆桌面、正中一塊白線分四門的方墊（一二三四順時針）、一只銅碗、一堆銅錢、一根竹籤
   defObj(O.BXN_FT, 32, 22, 1, 1, (g) => {
@@ -34,44 +23,17 @@ function buildBoxiNsSprites() {
   });
   OBJSPR[O.BXN_FT].ox = 0;
   // 紅燈籠：一根短竿吊一盞，夜裡亮（兩格晃）
-  defObj(O.BXN_LAMP, 16, 28, 1, 2, (g, v, f) => {
-    shadow(g, 5, 25, 6); R(g, OUT, 7, 2, 2, 24); R(g, wood[2], 7, 2, 1, 24); R(g, OUT, 4, 2, 9, 2);
-    const x = 3 + f; R(g, OUT, x, 6, 9, 11); R(g, '#c8302a', x + 1, 7, 7, 9); R(g, '#e8503a', x + 1, 8, 2, 6); R(g, '#f2c050', x + 1, 7, 7, 1); R(g, '#f2c050', x + 1, 15, 7, 1);
-    R(g, '#ffd27a', x + 4, 10, 1, 3); R(g, OUT, x + 4, 17, 1, 3); R(g, '#f2c050', x + 4, 20, 1, 1);
-  });
+  defObj(O.BXN_LAMP, 16, 28, 1, 2, XGD.BXN_LAMP);
   // 鬥盆：矮凳上一只青灰瓦盆，盆底鋪沙，盆沿兩道細紋
-  defObj(O.BXN_POT, 16, 16, 1, 1, (g) => {
-    shadow(g, 1, 13, 14); R(g, OUT, 2, 9, 12, 5); R(g, wood[1], 3, 10, 10, 3); R(g, wood[3], 3, 10, 10, 1);
-    R(g, OUT, 2, 2, 12, 9); R(g, OUT, 1, 3, 14, 7); R(g, '#5a6a6a', 2, 3, 12, 7); R(g, '#7a8a88', 2, 3, 12, 1); R(g, '#c8b48a', 4, 4, 8, 5); R(g, '#a8946a', 4, 8, 8, 1);
-    R(g, '#3a2a1a', 6, 6, 2, 1); R(g, '#6a2a1a', 9, 5, 2, 1);   // 盆裡兩隻蟲的影子
-  });
+  defObj(O.BXN_POT, 16, 16, 1, 1, XGD.BXN_POT);
   // 草裡叫的蟋蟀：一叢草在抖、上頭一個小音符（兩格）
-  defObj(O.BXN_CRI, 16, 16, 1, 2, (g, v, f) => {
-    const gr = ['#2e5a2a', '#4a7a3a', '#6a9a4a'];
-    for (const [x, h, c] of [[4, 7, 0], [6, 9, 1], [8, 6, 2], [10, 8, 1], [12, 6, 0]]) { const dx = f && (x === 6 || x === 10) ? 1 : 0; R(g, gr[c], x + dx, 15 - h, 1, h); R(g, gr[2], x + dx, 15 - h, 1, 1); }
-    R(g, '#2a1a10', 7, 13, 3, 1); R(g, '#5a3a1a', 8, 12, 1, 1);
-    const ny = f ? 1 : 3; R(g, OUT, 10, ny, 4, 6); R(g, '#f2e8c0', 11, ny + 1, 1, 4); R(g, '#f2e8c0', 12, ny + 1, 1, 1); R(g, '#f2e8c0', 10, ny + 4, 2, 1);
-  });
+  defObj(O.BXN_CRI, 16, 16, 1, 2, XGD.BXN_CRI);
   // 賭箭的彩頭桌：矮桌上一塊記分的木牌（三格）、一碟碎銀、三支白羽箭
-  defObj(O.BXN_ARCH, 16, 18, 1, 1, (g) => {
-    shadow(g, 1, 15, 14); R(g, OUT, 1, 6, 14, 9); R(g, wood[2], 2, 7, 12, 6); R(g, wood[3], 2, 7, 12, 1); R(g, OUT, 2, 14, 2, 3); R(g, OUT, 12, 14, 2, 3);
-    R(g, OUT, 3, 0, 7, 7); R(g, '#e8dcc0', 4, 1, 5, 5); for (let i = 0; i < 3; i++) R(g, '#d84a3a', 5, 2 + i * 1.4 | 0, 3, 1);
-    R(g, OUT, 10, 8, 4, 3); R(g, '#d8d8de', 11, 8, 2, 2);
-    for (const y of [10, 12]) { R(g, '#f8f6f0', 3, y, 7, 1); R(g, '#9aa0aa', 10, y, 1, 1); }
-  });
+  defObj(O.BXN_ARCH, 16, 18, 1, 1, XGD.BXN_ARCH);
   // 賭坊的招牌：一根木竿掛一塊紅底金字「賭」的布幌（兩格飄）
-  defObj(O.BXN_BAN, 16, 30, 1, 2, (g, v, f) => {
-    shadow(g, 5, 27, 6); R(g, OUT, 7, 0, 3, 29); R(g, wood[2], 8, 0, 1, 28); R(g, OUT, 1, 1, 14, 2);
-    R(g, OUT, 1 + f, 3, 13, 18); R(g, '#b8302a', 2 + f, 4, 11, 16); R(g, '#d8483a', 2 + f, 4, 2, 16); R(g, '#f2c050', 2 + f, 4, 11, 1); R(g, '#f2c050', 2 + f, 19, 11, 1);
-    for (let i = 0; i < 4; i++) R(g, '#b8302a', 3 + f + i * 3, 21, 2, 2 + (i + f) % 2);
-    bxText(g, '賭', 8 + f, 12, 10, '#ffd860');
-  });
+  defObj(O.BXN_BAN, 16, 30, 1, 2, XGD.BXN_BAN);
   // 火盆：三足銅盆裡炭火（兩格閃）
-  defObj(O.BXN_FIRE, 16, 18, 1, 2, (g, v, f) => {
-    shadow(g, 1, 15, 14); for (const x of [2, 7, 12]) R(g, OUT, x, 12, 2, 5);
-    R(g, OUT, 1, 8, 14, 6); R(g, cu[1], 2, 9, 12, 4); R(g, cu[3], 2, 9, 12, 1); R(g, '#2a1a14', 3, 8, 10, 1);
-    flame(g, 5, 9, f, 1); R(g, f ? '#6ac8f0' : '#e8672e', 10, 5 + f, 1, 3);
-  });
+  defObj(O.BXN_FIRE, 16, 18, 1, 2, XGD.BXN_FIRE);
 }
 { const br0 = buildRoadSprites; buildRoadSprites = function () { br0(); buildBoxiNsSprites(); }; }
 (function () {

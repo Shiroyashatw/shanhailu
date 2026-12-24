@@ -121,95 +121,37 @@ function buildDsxSprites() {
   const shadow = (g, x, y, w) => { R(g, 'rgba(12,18,14,.22)', x + 1, y, w - 2, 1); R(g, 'rgba(12,18,14,.28)', x, y + 1, w, 1); };
   const STONE = ['#4a5058', '#6a7078', '#8a9098', '#aab0b8'], BRONZE = ['#3a4a3a', '#5a7a5a', '#7a9a6a', '#a8c08a'], WOOD = ['#4a3424', '#6a4a30', '#86603e', '#a07a52'], PAPER = ['#a89a7a', '#c8bc98', '#e0d6b8', '#f0e8d0'];
   // 神道口：供桌旁一塊掀開的石板，底下一道往下的石階
-  defObj(O.DSX_SDGATE, 16, 16, 1, 1, (g) => {
-    R(g, OUT, 1, 3, 14, 12); R(g, '#141a20', 2, 4, 12, 10); for (let i = 0; i < 4; i++) { R(g, STONE[1], 3 + i, 5 + i * 2, 10 - i * 2, 1); R(g, STONE[0], 3 + i, 6 + i * 2, 10 - i * 2, 1); }
-    R(g, OUT, 10, 0, 6, 6); R(g, STONE[2], 11, 1, 4, 4); R(g, STONE[3], 11, 1, 4, 1);   // 掀起靠在旁邊的石板
-  });
+  defObj(O.DSX_SDGATE, 16, 16, 1, 1, XGD.DSX_SDGATE);
   // 石門：兩扇青石門，門上浮雕一尊神像的臉；一道銅栓
-  defObj(O.DSX_SDDOOR, 16, 28, 1, 1, (g) => {
-    shadow(g, 0, 26, 16);
-    R(g, OUT, 0, 1, 16, 26); R(g, STONE[1], 1, 2, 7, 24); R(g, STONE[2], 8, 2, 7, 24); R(g, STONE[3], 1, 2, 14, 1); R(g, OUT, 7, 2, 2, 24);
-    R(g, STONE[0], 3, 6, 10, 9); R(g, STONE[2], 4, 7, 8, 7); R(g, OUT, 5, 9, 2, 1); R(g, OUT, 9, 9, 2, 1); R(g, STONE[0], 6, 12, 4, 1);
-    R(g, OUT, 2, 17, 12, 3); R(g, BRONZE[2], 3, 18, 10, 1); R(g, BRONZE[3], 3, 18, 3, 1);
-  });
+  defObj(O.DSX_SDDOOR, 16, 28, 1, 1, XGD.DSX_SDDOOR);
   // 守關的神像：坐在高石座上，頭照十二神；12＝座上空了（下座打過了）
-  defObj(O.DSX_GOD, 18, 32, 13, 1, (g, v) => {
-    shadow(g, 1, 30, 16);
-    R(g, OUT, 1, 22, 16, 9); R(g, STONE[1], 2, 23, 14, 7); R(g, STONE[2], 2, 23, 14, 1); R(g, STONE[0], 2, 29, 14, 1); R(g, '#b89a5a', 4, 25, 10, 2);
-    if (v === 12) { R(g, '#2a2e34', 4, 21, 10, 2); R(g, STONE[1], 3, 19, 3, 2); R(g, STONE[0], 12, 18, 2, 3); return; }
-    const robe = ['#5a6a7a', '#7a8a9a', '#9aa8b8'];
-    R(g, OUT, 3, 11, 12, 12); R(g, robe[1], 4, 12, 10, 10); R(g, robe[2], 4, 12, 3, 10); R(g, robe[0], 12, 13, 2, 9);
-    R(g, OUT, 7, 14, 4, 5); R(g, DSX_GODLOOK[v][1], 8, 15, 2, 3);   // 胸前一塊牌，顏色照神
-    dsxGodHead(g, v, 4, 2, false);
-  });
+  defObj(O.DSX_GOD, 18, 32, 13, 1, XGD.DSX_GOD);
   // 供台：青銅鼎與兩只豆；1＝擺了供品，2＝供錯了、翻倒
   defObj(O.DSX_OFFER, 16, 20, 3, 1, DDD.DSX_OFFER);
   // 壁畫：一面褪色的畫，畫著那位神管的事（頭的顏色照神）
-  defObj(O.DSX_MURAL, 16, 26, 12, 1, (g, v) => {
-    R(g, OUT, 0, 0, 16, 25); R(g, '#6a5a4a', 1, 1, 14, 23); R(g, '#8a7a62', 2, 2, 12, 21);
-    const [face, crown] = DSX_GODLOOK[v];
-    R(g, shade(crown, 1.2), 5, 4, 6, 2); R(g, face, 5, 6, 6, 5); R(g, OUT, 6, 8, 1, 1); R(g, OUT, 9, 8, 1, 1);
-    R(g, '#5a6a8a', 4, 11, 8, 7); R(g, face, 3, 13, 2, 2); R(g, face, 11, 13, 2, 2);
-    for (let i = 0; i < 7; i++) R(g, '#6a5a4a', 2 + (h2(i, v, 6350) * 12 | 0), 3 + (h2(i, v, 6351) * 19 | 0), 2, 2);   // 剝落
-    R(g, '#c8b890', 3, 20, 10, 1);
-  });
+  defObj(O.DSX_MURAL, 16, 26, 12, 1, XGD.DSX_MURAL);
   // 神碑：刻字的青石碑，頂上雲頭
-  defObj(O.DSX_SDSTELE, 16, 26, 1, 1, (g) => {
-    shadow(g, 2, 24, 12);
-    R(g, OUT, 3, 1, 10, 23); R(g, STONE[2], 4, 2, 8, 21); R(g, STONE[3], 4, 2, 3, 20); R(g, STONE[1], 11, 3, 1, 20); R(g, OUT, 2, 0, 12, 3); R(g, STONE[1], 3, 1, 10, 1);
-    for (let y = 6; y < 20; y += 2) R(g, STONE[0], 6, y, 4, 1); R(g, OUT, 2, 21, 12, 4); R(g, STONE[0], 3, 22, 10, 2);
-  });
+  defObj(O.DSX_SDSTELE, 16, 26, 1, 1, XGD.DSX_SDSTELE);
   // 殘碑：斷了半截的碑，斷口是白的；1＝拿走了，只剩碑座
-  defObj(O.DSX_FRAG, 16, 18, 2, 1, (g, v) => {
-    shadow(g, 2, 16, 12); R(g, OUT, 2, 13, 12, 4); R(g, STONE[0], 3, 14, 10, 2);
-    if (v) { R(g, '#d8d0c0', 4, 12, 8, 1); return; }
-    R(g, OUT, 4, 3, 8, 11); R(g, STONE[2], 5, 4, 6, 9); R(g, '#e8e0d0', 5, 4, 2, 1); R(g, '#e8e0d0', 8, 3, 3, 2); for (let y = 7; y < 12; y += 2) R(g, STONE[0], 6, y, 4, 1);
-    R(g, '#c8a040', 6, 9, 4, 1);   // 名字的半個字描過金
-  });
+  defObj(O.DSX_FRAG, 16, 18, 2, 1, XGD.DSX_FRAG);
   // 水府洞口：岸邊岩縫，黑的口子、水往裡灌
-  defObj(O.DSX_SFMOUTH, 16, 20, 1, 2, (g, v, f) => {
-    R(g, OUT, 0, 2, 16, 17); R(g, '#4a5450', 1, 3, 14, 15); R(g, '#5e6a64', 1, 3, 14, 2); R(g, '#0c1418', 3, 7, 10, 11); R(g, '#1a2a30', 4, 8, 8, 9);
-    R(g, '#4a7a8a', 3, 16, 10, 2); R(g, '#8ac0d0', 4 + (f ? 2 : 0), 16, 3, 1); R(g, '#3a6a3a', 1, 4, 2, 2); R(g, '#3a6a3a', 13, 5, 2, 3);
-  });
+  defObj(O.DSX_SFMOUTH, 16, 20, 1, 2, XGD.DSX_SFMOUTH);
   // 水閘：木輪與閘板；0 閘放下（擋水）、1 閘提起（水過去）
-  defObj(O.DSX_SFGATE, 16, 26, 2, 1, (g, v) => {
-    shadow(g, 0, 24, 16);
-    R(g, OUT, 1, 10, 3, 15); R(g, OUT, 12, 10, 3, 15); R(g, WOOD[2], 2, 11, 1, 13); R(g, WOOD[2], 13, 11, 1, 13);
-    R(g, OUT, 3, v ? 10 : 16, 10, 8); R(g, WOOD[1], 4, v ? 11 : 17, 8, 6); for (let x = 5; x < 12; x += 2) R(g, WOOD[0], x, v ? 11 : 17, 1, 6);
-    R(g, OUT, 3, 0, 10, 10); R(g, WOOD[2], 4, 1, 8, 8); R(g, WOOD[0], 5, 2, 6, 6); R(g, WOOD[3], 7, 1, 2, 8); R(g, WOOD[3], 4, 4, 8, 2); R(g, OUT, 7, 4, 2, 2);
-    if (v) R(g, '#8ac0d0', 4, 22, 8, 2);
-  });
-  defObj(O.DSX_SFUP, 16, 16, 1, 1, (g) => { for (let i = 0; i < 4; i++) { R(g, OUT, 2 + i, 2 + i * 3, 12 - i * 2, 3); R(g, '#7a847e', 3 + i, 3 + i * 3, 10 - i * 2, 1); } R(g, '#e8d890', 7, 0, 2, 2); });
-  defObj(O.DSX_SFROCKS, 16, 26, 2, 1, (g, v) => {
-    shadow(g, 2, 24, 12);
-    const st = (x, h) => { R(g, OUT, x - 1, 25 - h, 5, h); R(g, '#6a7470', x, 26 - h, 3, h - 1); R(g, '#8a9490', x, 26 - h, 1, h - 2); R(g, 'rgba(200,230,240,.5)', x + 1, 26 - h, 1, 1); };
-    st(4, v ? 14 : 20); st(9, v ? 22 : 12); if (!v) st(12, 8);
-  });
+  defObj(O.DSX_SFGATE, 16, 26, 2, 1, XGD.DSX_SFGATE);
+  defObj(O.DSX_SFUP, 16, 16, 1, 1, XGD.DSX_SFUP);
+  defObj(O.DSX_SFROCKS, 16, 26, 2, 1, XGD.DSX_SFROCKS);
   // 紅燈籠（輪值神祭）：竹竿、紅紙燈籠、地支金字
-  defObj(O.DSX_LANT, 16, 30, 1, 2, (g, v, f) => {
-    shadow(g, 5, 28, 6); R(g, OUT, 7, 4, 2, 25); R(g, WOOD[2], 7, 5, 1, 23); R(g, OUT, 6, 2, 8, 1);
-    R(g, OUT, 9, 4, 6, 10); R(g, '#c83a2a', 10, 5, 4, 8); R(g, '#e85a3a', 10, 5, 2, 7); R(g, '#e8c050', 11, 8, 2, 2); R(g, OUT, 11, 13, 2, 2 + f); R(g, '#e8c050', 10, 4, 4, 1);
-  });
+  defObj(O.DSX_LANT, 16, 30, 1, 2, XGD.DSX_LANT);
   // 籤筒：小案上一只竹籤筒、一盤籤紙
-  defObj(O.DSX_LOTS, 16, 20, 1, 1, (g) => {
-    shadow(g, 1, 18, 14); R(g, OUT, 1, 9, 14, 9); R(g, WOOD[1], 2, 10, 12, 7); R(g, WOOD[2], 2, 10, 12, 1);
-    R(g, OUT, 3, 1, 6, 10); R(g, '#a88a4a', 4, 2, 4, 8); R(g, '#c8a860', 4, 2, 1, 8); for (const x of [4, 5, 6, 7]) R(g, '#e8d8a0', x, x % 2 ? 0 : 1, 1, 2);
-    R(g, OUT, 10, 7, 4, 3); R(g, '#e8d8b8', 11, 8, 2, 1);
-  });
+  defObj(O.DSX_LOTS, 16, 20, 1, 1, XGD.DSX_LOTS);
   // 內龕：廟裡上鎖的小龕。0 鎖著（銅鎖）、1 開了有東西、2 開了空的
   defObj(O.DSX_NICHE, 16, 24, 3, 1, DDD.DSX_NICHE);
   // 長明燈（萬神大會）：竹架上三盞紙燈
-  defObj(O.DSX_LAMP, 16, 28, 2, 2, (g, v, f) => {
-    shadow(g, 2, 26, 12); R(g, OUT, 2, 6, 2, 21); R(g, OUT, 12, 6, 2, 21); R(g, WOOD[2], 2, 7, 1, 19); R(g, WOOD[2], 12, 7, 1, 19); R(g, OUT, 1, 5, 14, 2);
-    for (const [x, y] of v ? [[3, 9], [8, 13]] : [[2, 9], [7, 12], [11, 9]]) { R(g, OUT, x, y, 4, 6); R(g, '#f0e0b0', x + 1, y + 1, 2, 4); R(g, f ? '#f8c060' : '#f0b050', x + 1, y + 2, 2, 2); }
-  });
+  defObj(O.DSX_LAMP, 16, 28, 2, 2, XGD.DSX_LAMP);
   // 點燈的燈架：一層層木架點滿小油燈，前面一隻功德箱
   defObj(O.DSX_LAMPRACK, 16, 26, 1, 4, DDD.DSX_LAMPRACK);
   // 攤開的書（曬經）：地上鋪蓆，蓆上幾本攤開的線裝書
-  defObj(O.DSX_BOOKS, 16, 16, 4, 1, (g, v) => {
-    R(g, '#b8a070', 0, 2, 16, 13); R(g, '#a08858', 0, 2, 16, 1); for (let y = 4; y < 15; y += 3) R(g, '#a89060', 0, y, 16, 1);
-    for (let i = 0; i < 2 + (v % 2); i++) { const x = 1 + ((h2(i, v, 6360) * 8) | 0), y = 3 + ((h2(i, v, 6361) * 6) | 0); R(g, OUT, x, y, 8, 6); R(g, PAPER[3], x + 1, y + 1, 3, 4); R(g, PAPER[2], x + 4, y + 1, 3, 4); R(g, '#3a5a8a', x + 3, y, 2, 6); for (let r = 0; r < 3; r++) R(g, '#5a5048', x + 2 + (r % 2) * 3, y + 2 + r, 1, 1); }
-  });
+  defObj(O.DSX_BOOKS, 16, 16, 4, 1, XGD.DSX_BOOKS);
   // 書車：獨輪車上堆滿了書
   defObj(O.DSX_BOOKCART, 16, 22, 1, 1, DDD.DSX_BOOKCART);
   // 鬥茶桌：一張小方桌、炭爐、茶盞
@@ -217,31 +159,16 @@ function buildDsxSprites() {
   // 沙包：一袋袋疊起來的麻袋
   defObj(O.DSX_SANDBAG, 16, 16, 2, 1, DDD.DSX_SANDBAG);
   // 泡水的稻：一叢稻浸在黃水裡，穗是黃的
-  defObj(O.DSX_RICE, 16, 18, 2, 2, (g, v, f) => {
-    R(g, 'rgba(150,130,80,.7)', 0, 12, 16, 5); R(g, 'rgba(200,190,140,.6)', 1 + f * 2, 13, 4, 1);
-    if (v) { R(g, OUT, 2, 6, 12, 7); R(g, '#c8a850', 3, 7, 10, 5); R(g, '#a88a3a', 3, 10, 10, 1); return; }   // 割下來的一捆
-    for (let i = 0; i < 5; i++) { const x = 2 + i * 3; R(g, '#6a8a3a', x, 4, 1, 9); R(g, '#d8b850', x - (i % 2), 2 + (i % 2), 2, 3); }
-  });
+  defObj(O.DSX_RICE, 16, 18, 2, 2, XGD.DSX_RICE);
   // 腳印：泥塑的腳印，一個個是方的石座印
-  defObj(O.DSX_PRINT, 16, 16, 2, 1, (g, v) => { for (const [x, y] of v ? [[2, 9], [9, 3]] : [[3, 3], [9, 9]]) { R(g, 'rgba(60,48,32,.6)', x, y, 5, 4); R(g, 'rgba(160,140,100,.6)', x + 1, y + 1, 3, 1); } });
+  defObj(O.DSX_PRINT, 16, 16, 2, 1, XGD.DSX_PRINT);
   // 走失的神像（一尊泥塑，坐在地上，背上有繩子勒的痕）
-  defObj(O.DSX_LOSTIDOL, 16, 26, 2, 1, (g, v) => {
-    shadow(g, 1, 24, 14);
-    R(g, OUT, 2, 10, 12, 14); R(g, '#9a3a2a', 3, 11, 10, 12); R(g, '#b8503a', 3, 11, 3, 12); R(g, '#6a4a30', 3, 16, 10, 1);
-    R(g, OUT, 4, 2, 8, 9); R(g, '#d8a040', 5, 3, 6, 7); R(g, OUT, 6, 6, 1, 1); R(g, OUT, 9, 6, 1, 1); R(g, OUT, 3, 1, 10, 2); R(g, '#2a2a3a', 4, 0, 8, 2);
-    if (v) { R(g, '#8a7a5a', 1, 22, 14, 2); R(g, '#c8b890', 2, 18, 3, 1); }   // 一身泥
-  });
+  defObj(O.DSX_LOSTIDOL, 16, 26, 2, 1, XGD.DSX_LOSTIDOL);
   // 路邊小龕：石頭疊的小龕。0 剛擦乾淨、空的；1 放了東西
-  defObj(O.DSX_KAN, 16, 22, 2, 1, (g, v) => {
-    shadow(g, 1, 20, 14); R(g, OUT, 2, 6, 12, 15); R(g, STONE[2], 3, 7, 10, 13); R(g, STONE[3], 3, 7, 10, 1); R(g, '#3a3430', 5, 10, 6, 7); R(g, OUT, 1, 4, 14, 3); R(g, STONE[1], 2, 5, 12, 1);
-    if (v) { R(g, '#c84a3a', 6, 14, 2, 2); R(g, '#e0a040', 8, 14, 2, 2); } else R(g, '#e8e8f0', 4, 8, 1, 1);
-  });
+  defObj(O.DSX_KAN, 16, 22, 2, 1, XGD.DSX_KAN);
   // 小船：一條小木船，船頭一根篙
-  defObj(O.DSX_BOAT, 16, 16, 1, 1, (g) => { R(g, OUT, 0, 6, 16, 8); R(g, WOOD[1], 1, 7, 14, 6); R(g, WOOD[2], 2, 7, 12, 1); R(g, WOOD[0], 3, 9, 10, 2); R(g, OUT, 12, 0, 1, 12); R(g, WOOD[3], 13, 1, 1, 10); });
-  defObj(O.DSX_CLAM, 16, 16, 2, 1, (g, v) => {   // 蚌床：泥裡一堆蚌；摸過了只剩張開的空殼
-    for (const [x, y, w] of [[1, 9, 6], [7, 6, 7], [5, 11, 6]]) { R(g, OUT, x, y, w, 4); R(g, v ? '#8a8a90' : '#4a5260', x + 1, y + 1, w - 2, 2); R(g, v ? '#d8d8e0' : '#8a9aa8', x + 1, y + 1, w - 2, 1); if (v) R(g, '#e8e0f0', x + 2, y - 1, w - 4, 1); }
-    if (!v) R(g, '#c8f0f0', 10, 7, 1, 1);
-  });
+  defObj(O.DSX_BOAT, 16, 16, 1, 1, XGD.DSX_BOAT);
+  defObj(O.DSX_CLAM, 16, 16, 2, 1, XGD.DSX_CLAM);
 }
 { const BR0 = buildRoadSprites; buildRoadSprites = function () { BR0(); buildDsxSprites(); }; }
 

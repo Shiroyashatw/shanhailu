@@ -66,20 +66,12 @@ function buildGcSprites() {
   defObj(O.GC_HOLE, 32, 30, 1, 4, CCD.GC_HOLE);
   OBJSPR[O.GC_HOLE].ox = 0;
   // 掛罐的枯樹：彎的枯枝上吊著七八個小陶罐，罐子兩格輕輕晃
-  defObj(O.GC_JARTREE, 16, 32, 2, 2, (g, v, f) => {
-    sh(g, 3, 30, 10); R(g, OUT, 6, 12, 4, 19); R(g, '#4a3a2e', 7, 13, 2, 17);
-    for (let i = 0; i < 12; i++) { const a = i / 11 * Math.PI; R(g, '#4a3a2e', Math.round(8 - Math.cos(a) * 7), Math.round(12 - Math.sin(a) * 9), 1, 1); }
-    for (const [x, y] of v ? [[2, 8], [5, 4], [11, 4], [14, 8], [8, 2]] : [[1, 10], [4, 5], [12, 5], [14, 10]]) { const s = (f + x) % 2; R(g, '#2a2020', x, y + 1, 1, 2); R(g, OUT, x - 1 + s, y + 3, 3, 4); R(g, '#7a5a3a', x + s, y + 4, 1, 2); R(g, '#e8dcb0', x - 1 + s, y + 3, 3, 1); }
-  });
+  defObj(O.GC_JARTREE, 16, 32, 2, 2, XGD.GC_JARTREE);
   // 簾子：寬兩格；一道暗紫的厚簾，簾後透出一團影子；簾腳一圈黃蜈蚣繡紋
   defObj(O.GC_CURTAIN, 32, 34, 1, 4, CCD.GC_CURTAIN);
   OBJSPR[O.GC_CURTAIN].ox = 0;
   // 蟲繭：一人高的繭（變體：黃白、灰綠），兩格：繭面一鼓一縮
-  defObj(O.GC_COCOON, 16, 28, 2, 2, (g, v, f) => {
-    const c = v ? ['#a8b090', '#889070', '#c8d0b0'] : ['#d8cc9a', '#b8ac78', '#efe4b8'];
-    sh(g, 3, 26, 10);
-    for (let y = 2; y < 27; y++) { const w = Math.round(Math.sin((y - 2) / 25 * Math.PI) * (5 + (f && y > 10 && y < 18 ? 1 : 0))); R(g, OUT, 8 - w - 1, y, w * 2 + 2, 1); R(g, c[0], 8 - w, y, w * 2, 1); R(g, c[2], 8 - w, y, 2, 1); R(g, c[1], 8 + w - 2, y, 2, 1); if (y % 3 === 0) R(g, c[1], 8 - w, y, w * 2, 1); }
-  });
+  defObj(O.GC_COCOON, 16, 28, 2, 2, XGD.GC_COCOON);
   // 陶罐：一摞圓肚陶罐，封口油紙
   defObj(O.GC_JAR, 16, 22, 2, 1, DDD.GC_JAR);
   // 毒案：寬兩格；彎木的矮案，案上幾隻小碗、一隻蟾、研缽
@@ -93,12 +85,7 @@ function buildGcSprites() {
   // 螢蟲燈：葫蘆裡養滿螢蟲，兩格：光點換位置
   defObj(O.GC_LAMP, 16, 26, 1, 4, DDD.GC_LAMP);
   // 蠱母堂的幡：彎竿上一條暗紫長幡，繡著徽記
-  defObj(O.GC_BANNER, 16, 36, 1, 2, (g, v, f) => {
-    sh(g, 4, 34, 8); R(g, OUT, 2, 2, 2, 33); R(g, '#4a3a2e', 2, 3, 1, 31);
-    for (let x = 2; x < 15; x++) R(g, '#4a3a2e', x, 2 + Math.round(Math.sin(x / 14 * Math.PI) * -1), 1, 1);
-    for (let y = 3; y < 30; y++) { const s = Math.round(Math.sin(y / 5 + f) * 1); R(g, OUT, 3 + s, y, 13, 1); R(g, PU, 4 + s, y, 11, 1); }
-    PX(g, SFL_EMB.gumu[0].slice(1, 14).map(r => r.slice(1, 14)), SFL_EMB.gumu[1], 3, 8);
-  });
+  defObj(O.GC_BANNER, 16, 36, 1, 2, XGD.GC_BANNER);
 }
 { const BR0 = buildRoadSprites; buildRoadSprites = function () { BR0(); buildGcSprites(); }; }
 

@@ -8,36 +8,19 @@ function buildBeiSprites() {
   const sh = (g, x, y, w) => { R(g, 'rgba(20,16,30,.2)', x + 1, y, w - 2, 1); R(g, 'rgba(20,16,30,.26)', x, y + 1, w, 1); };
   const wood = ['#3a2618', '#5a3c26', '#7a5434', '#9a7048'];
   // 酒罈架：矮木架上三只黑陶酒罈，架邊立一面小鼓（角抵開場敲）
-  defObj(O.BEI_JAR, 16, 20, 1, 1, (g) => {
-    sh(g, 0, 18, 16); R(g, OUT, 0, 12, 16, 7); R(g, wood[1], 1, 13, 14, 5); R(g, wood[3], 1, 13, 14, 1);
-    for (const x of [1, 6]) { R(g, OUT, x, 5, 6, 8); R(g, '#2a2a30', x + 1, 6, 4, 6); R(g, '#4a4a54', x + 1, 6, 1, 5); R(g, '#b8302a', x + 1, 5, 4, 1); }
-    R(g, OUT, 11, 4, 5, 9); R(g, '#c8a058', 12, 5, 3, 7); R(g, '#e8d8b0', 12, 5, 3, 2); R(g, '#8a2a24', 12, 11, 3, 1);   // 小鼓
-  });
+  defObj(O.BEI_JAR, 16, 20, 1, 1, XGD.BEI_JAR);
   // 擲石架：一條長木凳，凳上擺六顆圓石（三顆灰、三顆紅漆把手），旁邊一把掃冰的帚
-  defObj(O.BEI_STONES, 16, 18, 1, 1, (g) => {
-    sh(g, 0, 16, 16); R(g, OUT, 0, 10, 16, 6); R(g, wood[2], 1, 11, 14, 3); R(g, wood[3], 1, 11, 14, 1); R(g, OUT, 1, 14, 2, 3); R(g, OUT, 13, 14, 2, 3);
-    for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++) { const x = 1 + i * 5, y = 4 + j * 4; R(g, OUT, x, y, 5, 4); R(g, '#8a929a', x + 1, y + 1, 3, 2); R(g, j ? '#c8302a' : '#2a4a8a', x + 2, y, 1, 1); }
-    R(g, OUT, 14, 0, 2, 12); R(g, '#c8a058', 14, 1, 1, 10);
-  });
+  defObj(O.BEI_STONES, 16, 18, 1, 1, XGD.BEI_STONES);
   // 圈心：冰上畫的三圈（藍、白、紅），不擋路
-  defObj(O.BEI_HOUSE, 16, 16, 1, 1, (g) => {
-    const ring = (r, c) => { for (let a = 0; a < 64; a++) { const t = a / 64 * Math.PI * 2; R(g, c, Math.round(8 + Math.cos(t) * r - .5), Math.round(8 + Math.sin(t) * r * .7 - .5), 1, 1); } };
-    ring(7.4, '#2a5a9a'); ring(5, '#eef4f8'); ring(2.6, '#c8302a'); R(g, '#c8302a', 7, 7, 2, 2);
-  });
+  defObj(O.BEI_HOUSE, 16, 16, 1, 1, XGD.BEI_HOUSE);
   OBJSPR[O.BEI_HOUSE].oy = 0;
   // 名次板：寬兩格。木框黑板，上面六道彩羽與粉筆寫的名次；板頂一隻鴉（兩格：歪頭）
   defObj(O.BEI_CROWB, 32, 26, 1, 4, CCD.BEI_CROWB);
   OBJSPR[O.BEI_CROWB].ox = 0;
   // 鴉架：一根橫木上蹲著三隻鴉，腳上各綁一道色帶
-  defObj(O.BEI_PERCH, 16, 26, 1, 2, (g, v, f) => {
-    sh(g, 4, 24, 8); R(g, OUT, 7, 8, 3, 17); R(g, wood[2], 8, 9, 1, 15); R(g, OUT, 0, 10, 16, 3); R(g, wood[3], 1, 11, 14, 1);
-    [[1, '#c8302a'], [6, '#2a5a9a'], [11, '#e8c040']].forEach(([x, c], i) => { const up = (f + i) % 2; R(g, OUT, x - 1, 3 - up, 6, 8); R(g, '#1a1a22', x, 4 - up, 4, 6); R(g, '#3a3a4a', x, 4 - up, 1, 3); R(g, '#e8c040', x + 3, 5 - up, 2, 1); R(g, c, x + 1, 10, 2, 1); });
-  });
+  defObj(O.BEI_PERCH, 16, 26, 1, 2, XGD.BEI_PERCH);
   // 冰洞與小凳：寬兩格。兩個鑿開的冰洞，各插一根短竿，中間一張小板凳上擺一桿秤
-  defObj(O.BEI_FISH, 32, 18, 1, 2, (g, v, f) => {
-    for (const x of [2, 20]) { R(g, '#cfe6f2', x - 1, 7, 12, 9); R(g, OUT, x, 8, 10, 7); R(g, '#0e2a3a', x + 1, 9, 8, 5); R(g, '#2a5a7a', x + 2, 10 + f, 3, 1); R(g, OUT, x + 8, 0, 2, 10); R(g, '#c8a058', x + 8, 1, 1, 8); R(g, '#efe6cf', x + 5, 1, 4, 1); }
-    R(g, OUT, 13, 9, 7, 6); R(g, wood[2], 14, 10, 5, 2); R(g, OUT, 14, 14, 1, 3); R(g, OUT, 18, 14, 1, 3); R(g, '#c8c0a8', 15, 8, 4, 1); R(g, '#8a8a84', 16, 6, 1, 3);
-  });
+  defObj(O.BEI_FISH, 32, 18, 1, 2, XGD.BEI_FISH);
   OBJSPR[O.BEI_FISH].ox = 0;
 }
 { const br0 = buildRoadSprites; buildRoadSprites = function () { br0(); buildBeiSprites(); }; }

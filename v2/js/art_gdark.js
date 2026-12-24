@@ -31,18 +31,7 @@ function buildGdarkSprites() {
   const wood = ['#3a2618', '#5a3c26', '#7a5434', '#9a7048'];
   const plank = (g, x, y, w, c) => { R(g, OUT, x - 1, y - 1, w + 2, 4); R(g, c || wood[2], x, y, w, 2); R(g, wood[3], x, y, w, 1); R(g, '#c8c8d0', x + 1, y, 1, 1); R(g, '#c8c8d0', x + w - 2, y + 1, 1, 1); };
   // 私礦口：赤岩上一個坑洞；v0 木板釘死、v1 撬開（兩塊斜靠在一邊、裡頭赤銅閃）、v2 釘回去貼上封條
-  defObj(O.GK_PIT, 16, 28, 3, 1, (g, v) => {
-    if (OBJSPR[O.CLIFF]) g.drawImage(OBJSPR[O.CLIFF].v[1][0], 0, 0);
-    // 下一排岩壁會蓋住本格下半，坑口畫在露出來的上半（岩壁面）
-    R(g, OUT, 2, 1, 12, 15); R(g, '#120c0a', 3, 2, 10, 14); R(g, wood[1], 2, 1, 1, 15); R(g, wood[1], 13, 1, 1, 15); R(g, wood[2], 1, 0, 14, 2); R(g, wood[3], 1, 0, 14, 1);
-    if (v === 1) {
-      R(g, '#2a1a14', 4, 4, 8, 12); for (const [x, y] of [[5, 6], [9, 5], [7, 10], [10, 12], [4, 13]]) { R(g, '#d8784a', x, y, 2, 1); R(g, '#ffb070', x, y, 1, 1); }
-      R(g, OUT, 13, 3, 3, 13); R(g, wood[2], 14, 4, 1, 11); R(g, OUT, 0, 5, 3, 11); R(g, wood[1], 1, 6, 1, 9);   // 撬下來的木板靠在兩邊
-    } else {
-      for (const y of [3, 7, 11]) plank(g, 3, y, 10, (y % 8) === 3 ? wood[2] : wood[1]);
-      if (v === 2) { R(g, OUT, 5, 2, 6, 12); R(g, '#efe6cf', 6, 3, 4, 10); R(g, '#b8302a', 7, 4, 2, 2); for (const y of [8, 10]) R(g, '#5a5048', 6, y, 4, 1); }
-    }
-  });
+  defObj(O.GK_PIT, 16, 28, 3, 1, XGD.GK_PIT);
   // 新收的獸籠：粗木條；v1 狼、v2 山豬、v3 赤鬃異豬；兩格：在籠裡踱步、低頭
   const beast = (g, v, f) => {
     const fur = ['', '#8a8a92', '#6e5444', '#6a2e26'][v], hi = ['', '#b8b8c0', '#8e7060', '#a84a34'][v], ox = f ? 1 : 0;

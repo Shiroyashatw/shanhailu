@@ -74,11 +74,7 @@ function buildBsxSprites() {
     R(g, '#14141a', x + 1, y + 9, 1, 2); R(g, '#14141a', x + 4, y + 9, 1, 2); R(g, 'rgba(240,244,248,.6)', x + 4 + (f ? 1 : 0), y + 2, 1, 1);
   };
   // 冰牆裂隙：牆面上一道黑縫，縫口結霜，裡頭吹出白氣
-  defObj(O.BSX_CRACK, 16, 32, 1, 2, (g, v, f) => {
-    R(g, '#cfe6f2', 0, 0, 16, 32); for (let i = 0; i < 16; i++) R(g, i % 5 ? '#b8d6e6' : '#dceef6', i, 0, 1, 30);
-    for (let y = 2; y < 30; y++) { const w = 2 + Math.round(Math.sin(y * .4) * 1.5 + (y > 18 ? (y - 18) * .3 : 0)), x = 8 - (w >> 1) + Math.round(Math.sin(y * .7)); R(g, OUT, x - 1, y, w + 2, 1); R(g, '#0a1218', x, y, w, 1); }
-    R(g, '#f4fafc', 5, 28, 6, 2); R(g, 'rgba(240,246,250,.55)', 6 + f, 10 - f, 3, 2); R(g, 'rgba(240,246,250,.35)', 7 - f, 6, 2, 2);
-  });
+  defObj(O.BSX_CRACK, 16, 32, 1, 2, XGD.BSX_CRACK);
   // 冰裡封著的東西：一塊冰，裡頭一團看不清的暗影（0 人形、1 方的、2 蜷著）
   defObj(O.BSX_FROZE, 16, 20, 3, 1, (g, v) => {
     sh(g, 1, 18, 14); R(g, OUT, 1, 2, 14, 17); blob(g, 8, 10, 6.5, 8, 6050 + v, ['#8ab8cc', '#a8d0e0', '#c4e2ee', '#e4f4fa']);
@@ -90,15 +86,12 @@ function buildBsxSprites() {
   });
   defObj(O.BSX_PILLAR, 16, 26, 2, 1, DDD.BSX_PILLAR);
   // 樓梯：往上是一道冰階加繩，往下是黑的口子
-  defObj(O.BSX_UP, 16, 16, 1, 1, (g) => { R(g, OUT, 2, 1, 12, 14); for (let i = 0; i < 4; i++) { R(g, ['#5a6a7a', '#6a7a8a', '#7a8a9a', '#8a9aaa'][i], 3, 2 + i * 3, 10, 3); R(g, '#dceef6', 3, 2 + i * 3, 10, 1); } R(g, '#a8844a', 8, 0, 1, 15); });
-  defObj(O.BSX_DN, 16, 16, 1, 1, (g) => { R(g, OUT, 2, 2, 12, 12); R(g, '#06080a', 3, 3, 10, 10); for (let i = 0; i < 3; i++) R(g, ['#2a343e', '#1e262e', '#141a20'][i], 4 + i, 4 + i * 3, 8 - i * 2, 2); R(g, '#e8f2f6', 3, 3, 10, 1); });
+  defObj(O.BSX_UP, 16, 16, 1, 1, XGD.BSX_UP);
+  defObj(O.BSX_DN, 16, 16, 1, 1, XGD.BSX_DN);
   // 鼠洞：0 開著，洞裡幾點紅眼；1 用石頭堵上了
   defObj(O.BSX_RHOLE, 16, 16, 2, 4, DDD.BSX_RHOLE);
   // 燈台：0 冷的空盞；1 點著的鯨脂燈，冷白的光
-  defObj(O.BSX_LAMPST, 16, 24, 2, 2, (g, v, f) => {
-    sh(g, 3, 22, 10); R(g, OUT, 6, 8, 4, 15); R(g, '#5a6a7a', 7, 9, 2, 13); R(g, OUT, 3, 5, 10, 4); R(g, '#8ac4dc', 4, 6, 8, 2);
-    if (v) { R(g, '#e8f6fc', 6, 1 + f, 4, 5 - f); R(g, '#ffffff', 7, 2 + f, 2, 3); R(g, 'rgba(200,240,255,.4)', 3, 0, 10, 6); }
-  });
+  defObj(O.BSX_LAMPST, 16, 24, 2, 2, XGD.BSX_LAMPST);
   defObj(O.BSX_BONES, 16, 12, 2, 1, (g, v) => { sh(g, 1, 10, 14); for (let i = 0; i < 5; i++) { const x = 2 + i * 2 + v, y = 4 + (i * 3) % 5; R(g, OUT, x - 1, y - 1, 6, 3); R(g, '#e8e0d0', x, y, 4, 1); R(g, '#c8bca8', x, y + 1, 4, 0.5); } });
   // 子神台：黑石台，台上一枚鼠頭骨
   defObj(O.BSX_ZALTAR, 32, 24, 1, 4, CCD.BSX_ZALTAR);
@@ -110,35 +103,28 @@ function buildBsxSprites() {
   });
   defObj(O.BSX_FLAG, 16, 44, 1, 4, CCD.BSX_FLAG);
   defObj(O.BSX_DRUM, 16, 22, 1, 2, DDD.BSX_DRUM);
-  defObj(O.BSX_STONE, 16, 14, 1, 1, (g) => { sh(g, 1, 12, 14); R(g, OUT, 2, 4, 12, 9); R(g, '#6a6a72', 3, 5, 10, 7); R(g, '#8a8a92', 3, 5, 10, 2); R(g, OUT, 5, 0, 6, 5); R(g, '#4a4a52', 6, 1, 4, 1); R(g, '#4a4a52', 6, 1, 1, 4); R(g, '#4a4a52', 9, 1, 1, 4); });
+  defObj(O.BSX_STONE, 16, 14, 1, 1, XGD.BSX_STONE);
   // 長夜的大火：兩格寬，柴架成塔，火舌高；0 旺、1 快滅了
   defObj(O.BSX_FIRE, 32, 36, 2, 4, CCD.BSX_FIRE);
   defObj(O.BSX_LOG, 16, 10, 2, 1, DDD.BSX_LOG);
   // 冰燈陣：一圈冰燈，中間空著（0）；1 多一盞你的
   defObj(O.BSX_LAMPS, 32, 24, 2, 4, CCD.BSX_LAMPS);
   // 冰釣會的秤：木架吊大秤，秤盤上一尾魚
-  defObj(O.BSX_SCALE, 16, 30, 1, 2, (g, v, f) => {
-    sh(g, 1, 28, 14); R(g, OUT, 1, 2, 3, 27); R(g, OUT, 12, 2, 3, 27); R(g, '#7a5a3a', 2, 3, 1, 25); R(g, '#7a5a3a', 13, 3, 1, 25); R(g, OUT, 1, 1, 14, 3); R(g, '#8a6a4a', 2, 2, 12, 1);
-    R(g, '#3a3a40', 8, 4, 1, 6); R(g, '#3a3a40', 3 + f, 10, 11, 1); R(g, '#c8a840', 12 + f, 9, 2, 3);
-    R(g, OUT, 5, 14, 7, 1); R(g, '#8a8a92', 4, 15, 9, 2); R(g, '#aab8c2', 5, 13, 6, 2); R(g, '#e8eef2', 6, 13, 3, 1);
-  });
+  defObj(O.BSX_SCALE, 16, 30, 1, 2, XGD.BSX_SCALE);
   // 圍觀的人：一格兩三個裹著皮襖的人
   defObj(O.BSX_CROWD, 16, 18, 3, 2, (g, v, f) => {
     sh(g, 0, 16, 16); const C = [['#6a5a4a', '#8a4a3a'], ['#4a5a6a', '#5a4a6a'], ['#8a7a62', '#5a6a5a']][v];
     for (const [i, x] of [[0, 1], [1, 9]]) { const y = 5 + ((i + f + v) % 2); R(g, OUT, x, y, 7, 11); R(g, '#e8e4d8', x + 1, y + 1, 5, 2); R(g, '#e8c8a8', x + 2, y + 3, 3, 2); R(g, C[i], x + 1, y + 5, 5, 5); R(g, '#2a2420', x + 1, y + 9, 2, 2); R(g, '#2a2420', x + 4, y + 9, 2, 2); R(g, 'rgba(240,244,248,.7)', x + 6, y + 2 - f, 1, 1); }
   });
-  defObj(O.BSX_BREACH, 16, 20, 2, 1, (g, v) => { sh(g, 0, 18, 16); blob(g, 8, 12, 7.5, 6, 6063 + v, ['#7aa8bc', '#a8d0e0', '#c4e2ee', '#e4f4fa']); for (let i = 0; i < 4; i++) R(g, OUT, 2 + i * 3, 6 + (i * 5) % 7, 3, 2); R(g, '#3a3a40', 5, 9, 1, 6); });
+  defObj(O.BSX_BREACH, 16, 20, 2, 1, XGD.BSX_BREACH);
   defObj(O.BSX_RECRUIT, 16, 18, 1, 4, DDD.BSX_RECRUIT);
   defObj(O.BSX_QUEUE, 16, 18, 2, 2, (g, v, f) => { sh(g, 0, 16, 16); for (const [i, x] of [[0, 2], [1, 9]]) { const y = 5 + ((i + f) % 2 ? 0 : 1); R(g, OUT, x, y, 6, 11); R(g, '#2a2a30', x + 1, y + 1, 4, 2); R(g, '#e8c8a8', x + 1, y + 3, 4, 2); R(g, v ? '#4a5a6a' : '#5a6a7a', x + 1, y + 5, 4, 5); R(g, '#c8a878', x + 4, y + 6, 2, 2); } });
   // 陷住的糧隊：一輛蓋油布的糧車，輪子陷在雪裡，車邊一頭凍僵的騾子
   defObj(O.BSX_CONVOY, 32, 24, 1, 1, CCD.BSX_CONVOY);
-  defObj(O.BSX_HOARD, 16, 18, 1, 1, (g) => { sh(g, 0, 16, 16); for (const [x, y] of [[1, 7], [8, 7], [4, 2]]) { R(g, OUT, x, y, 8, 9); R(g, '#a89a72', x + 1, y + 1, 6, 7); R(g, '#c8b88a', x + 1, y + 1, 6, 2); R(g, '#2a2a30', x + 3, y + 4, 2, 2); } });
+  defObj(O.BSX_HOARD, 16, 18, 1, 1, XGD.BSX_HOARD);
   // 海獸：灰褐油亮的胖身子，0 大的、1 帶著崽
-  defObj(O.BSX_SEAL, 16, 12, 2, 2, (g, v, f) => {
-    sh(g, 0, 10, 16); R(g, OUT, 1, 3 + f, 13, 7); R(g, '#5a5a5e', 2, 4 + f, 11, 5); R(g, '#7a7a80', 2, 4 + f, 11, 2); R(g, OUT, 11, 1 + f, 5, 5); R(g, '#6a6a70', 12, 2 + f, 3, 3); R(g, '#0a0a0c', 13, 2 + f, 1, 1); R(g, '#3a3a40', 0, 7, 2, 2);
-    if (v) { R(g, OUT, 2, 8, 6, 4); R(g, '#c8c8cc', 3, 9, 4, 2); R(g, '#0a0a0c', 6, 9, 1, 1); }
-  });
-  defObj(O.BSX_BOARD, 16, 16, 1, 1, (g) => { for (const y of [4, 10]) { R(g, OUT, 0, y, 16, 4); R(g, '#8a6a4a', 1, y + 1, 14, 2); R(g, '#3a3a40', 3, y + 1, 1, 1); R(g, '#3a3a40', 12, y + 1, 1, 1); } });
+  defObj(O.BSX_SEAL, 16, 12, 2, 2, XGD.BSX_SEAL);
+  defObj(O.BSX_BOARD, 16, 16, 1, 1, XGD.BSX_BOARD);
   // 路上碰到的：0 斥候、1 凍住的商人與貨、2 小兵、3 冰下的影子、4 兩個少年、5 雪橇狗
   defObj(O.BSX_MEET, 16, 20, 6, 2, (g, v, f) => {
     sh(g, 1, 18, 14);
@@ -153,26 +139,11 @@ function buildBsxSprites() {
   // 第 36 批 VA：灶（磚砌，灶口的火，頂上一口鐵鍋冒白氣）
   defObj(O.BSX_STOVE, 16, 20, 1, 4, DDD.BSX_STOVE);
   // 山韭：雪裡冒出一叢細綠葉；採過剩一個雪窩
-  defObj(O.GN_BSX_JIU, 16, 16, 2, 1, (g, v) => {
-    sh(g, 3, 13, 10); R(g, '#f2f6f8', 3, 12, 10, 2); R(g, '#c8d4dc', 4, 13, 8, 1);
-    if (v) { R(g, '#8a9aa4', 6, 12, 4, 1); return; }
-    for (const [x, h] of [[5, 7], [7, 9], [8, 6], [10, 8], [11, 5]]) { R(g, OUT, x - 1, 12 - h, 3, h + 1); R(g, '#5a9a3a', x, 12 - h, 1, h); }
-    R(g, '#8ac85a', 7, 4, 1, 2); R(g, '#f0ece0', 6, 11, 5, 1);
-  });
+  defObj(O.GN_BSX_JIU, 16, 16, 2, 1, XGD.GN_BSX_JIU);
   // 寒莓：雪上一叢矮灌木掛紅果；採過只剩枝
-  defObj(O.GN_BSX_MEI, 16, 16, 2, 1, (g, v) => {
-    sh(g, 2, 13, 12); blob(g, 8, 9, 6, 4, 6602, [OUT, '#2e4a34', '#3a6a44', '#5a8a5a']); R(g, '#eef4f8', 3, 6, 4, 1); R(g, '#eef4f8', 9, 5, 4, 1);
-    if (v) return;
-    for (const [x, y] of [[4, 9], [7, 8], [10, 10], [12, 8], [6, 11], [9, 6]]) { R(g, OUT, x - 1, y - 1, 3, 3); R(g, '#d8323a', x, y, 1, 1); }
-  });
+  defObj(O.GN_BSX_MEI, 16, 16, 2, 1, XGD.GN_BSX_MEI);
   // 枯樺：白皮黑紋的樹樁，側面一顆黑疙瘩（樺樹茸）；採過只剩樹樁
-  defObj(O.GN_BSX_RONG, 16, 20, 2, 1, (g, v) => {
-    sh(g, 2, 18, 12); R(g, OUT, 4, 2, 8, 17); R(g, '#e8e4dc', 5, 3, 6, 15); R(g, '#c8c4bc', 9, 3, 2, 15);
-    for (const [x, y] of [[5, 5], [8, 8], [6, 12], [9, 15], [7, 3]]) R(g, '#2a2a2a', x, y, 2, 1);
-    R(g, OUT, 4, 1, 8, 2); R(g, '#b8b0a4', 5, 1, 6, 1);
-    if (v) return;
-    R(g, OUT, 10, 8, 5, 6); R(g, '#2a2420', 11, 9, 3, 4); R(g, '#c8902a', 12, 10, 1, 2);
-  });
+  defObj(O.GN_BSX_RONG, 16, 20, 2, 1, XGD.GN_BSX_RONG);
 }
 { const BR0 = buildRoadSprites; buildRoadSprites = function () { BR0(); buildBsxSprites(); }; }
 

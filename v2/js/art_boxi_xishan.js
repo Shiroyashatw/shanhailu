@@ -35,27 +35,11 @@ function buildXsSprites() {
   defObj(O.XS_RING, 32, 32, 2, 4, CCD.XS_RING);
   OBJSPR[O.XS_RING].ox = 0;
   // 雞籠：竹篾編的圓籠，裡頭一隻公雞（三種毛色）
-  defObj(O.XS_COOP, 16, 18, 3, 1, (g, v) => {
-    shadow(g, 1, 15, 14);
-    R(g, OUT, 1, 3, 14, 13); R(g, '#3a3020', 2, 4, 12, 11);
-    g.drawImage(xsCockCv(XS_CKC[[3, 4, 2][v]], 0), 3, 6, 10, 9);
-    for (let x = 2; x < 14; x += 3) R(g, bam[1], x, 4, 1, 11); R(g, bam[2], 2, 4, 12, 1); R(g, bam[1], 2, 9, 12, 1); R(g, bam[0], 2, 14, 12, 1);
-    R(g, OUT, 6, 1, 4, 3); R(g, bam[1], 7, 1, 2, 2);   // 提把
-  });
+  defObj(O.XS_COOP, 16, 18, 3, 1, XGD.XS_COOP);
   // 收注的小桌：矮桌上一塊寫著兩隻雞與賠率的石板、一疊銅錢
-  defObj(O.XS_CKDESK, 16, 16, 1, 1, (g) => {
-    shadow(g, 1, 13, 14);
-    R(g, OUT, 1, 5, 14, 9); R(g, '#7a5434', 2, 6, 12, 7); R(g, '#9a7048', 2, 6, 12, 1); R(g, OUT, 2, 13, 2, 3); R(g, OUT, 12, 13, 2, 3);
-    R(g, OUT, 3, 1, 7, 7); R(g, '#2a3430', 4, 2, 5, 5); R(g, '#c8402a', 5, 3, 1, 1); R(g, '#e8e4d0', 7, 3, 1, 1); R(g, '#e8e4d0', 5, 5, 3, 1);
-    R(g, OUT, 10, 7, 4, 4); R(g, '#c8a050', 11, 8, 2, 1); R(g, '#e8c878', 11, 9, 2, 1);
-  });
+  defObj(O.XS_CKDESK, 16, 16, 1, 1, XGD.XS_CKDESK);
   // 腳力牌：兩根腿撐著一塊木板，上頭貼著三張紅紙（今天這一趟的三個腳夫）
-  defObj(O.XS_FOOT, 16, 24, 1, 1, (g) => {
-    shadow(g, 2, 21, 12);
-    for (const x of [2, 12]) { R(g, OUT, x, 8, 3, 15); R(g, '#7a5434', x + 1, 9, 1, 13); }
-    R(g, OUT, 0, 1, 16, 12); R(g, '#9a7048', 1, 2, 14, 10); R(g, '#b88a58', 1, 2, 14, 1);
-    for (let i = 0; i < 3; i++) { R(g, '#b8302a', 2 + i * 4, 4, 3, 7); R(g, '#2a2018', 3 + i * 4, 5, 1, 1); R(g, '#2a2018', 3 + i * 4, 7, 1, 2); }
-  });
+  defObj(O.XS_FOOT, 16, 24, 1, 1, XGD.XS_FOOT);
 }
 { const br0 = buildRoadSprites; buildRoadSprites = function () { br0(); buildXsSprites(); }; }
 (function () {

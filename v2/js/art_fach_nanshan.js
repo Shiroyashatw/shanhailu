@@ -23,22 +23,11 @@ function buildNkSprites() {
   // 長明火柱：黑石方柱、刻火紋、頂上一口大銅盆，火燒得比人高
   defObj(O.NK_FIRECOL, 24, 64, 1, 4, CCD.NK_FIRECOL);
   // 火卜牌：木框黑板，正中畫今天的火色（v：0–3 火色，4 還沒卜）
-  defObj(O.NK_BUBOARD, 16, 28, 5, 2, (g, v, f) => {
-    sh(g, 1, 26, 14); R(g, OUT, 3, 14, 3, 13); R(g, OUT, 10, 14, 3, 13); R(g, '#6b4424', 4, 15, 1, 11); R(g, '#6b4424', 11, 15, 1, 11);
-    R(g, OUT, 0, 1, 16, 16); R(g, '#8a6038', 1, 2, 14, 14); R(g, '#2a2026', 2, 3, 12, 12); R(g, '#e07a2a', 1, 2, 14, 1);
-    if (v < 4) { const [c1, c2] = NK_BU_COL[v]; nkFlame(g, 4, 5 + f, 8, 9 - f, f, c1, c2); if (v === 3) R(g, '#8a6a7a', 5, 10, 6, 1); }
-    else { R(g, '#5a4a4a', 5, 9, 6, 1); R(g, '#5a4a4a', 7, 7, 2, 5); }
-  });
+  defObj(O.NK_BUBOARD, 16, 28, 5, 2, XGD.NK_BUBOARD);
   // 貨堆：天星的箱子、麻包、捆好的貨，一層壓一層（32×32，佔兩格，右邊那格是 O.WIDE）
   defObj(O.NK_CARGO, 32, 34, 2, 1, CCD.NK_CARGO);
   // 水紋燈：浮在水上的荷葉燈，一圈一圈水紋（v0 沒點、v1 點著）
-  defObj(O.NK_WLAMP, 16, 16, 2, 2, (g, v, f) => {
-    const rc = v ? 'rgba(126,224,230,.55)' : 'rgba(200,220,230,.25)', r = 5 + f;
-    for (let a = 0; a < 24; a++) { const t = a / 24 * Math.PI * 2, x = Math.round(8 + Math.cos(t) * (r + 1)), y = Math.round(10 + Math.sin(t) * (r * .45)); R(g, rc, x, y, 1, 1); }
-    R(g, OUT, 3, 8, 10, 5); R(g, '#3a7a4a', 4, 9, 8, 3); R(g, '#5aa060', 4, 9, 8, 1);
-    R(g, OUT, 5, 4, 6, 6); R(g, v ? '#f2c060' : '#8a7a6a', 6, 5, 4, 4); if (v) { R(g, '#fff1b0', 7, 6, 2, 2); R(g, '#5ec8d0', 6, 5, 4, 1); }
-    R(g, '#e8dcb8', 7, 2 + (v ? f : 0), 2, 2);
-  });
+  defObj(O.NK_WLAMP, 16, 16, 2, 2, XGD.NK_WLAMP);
   // 試炮的火光：一團火球帶著黑煙往上冒（兩格）
   defObj(O.NK_BOOM, 32, 40, 1, 2, CCD.NK_BOOM);
 }

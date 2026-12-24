@@ -8,11 +8,7 @@ ODEF[O.YICORPSE] = { n: '蓋著草蓆的屍首', b: true, s: false, l: 0, t: '�
 ODEF[O.YICART] = { n: '板車', b: true, s: false, l: 0, t: '收屍用的板車，車板上鋪著石灰。' };
 function buildEvtSprites() {
   const sh = (g, x, y, w) => R(g, 'rgba(20,16,30,.24)', x, y, w, 2);
-  defObj(O.YIBOX, 16, 14, 1, 1, (g) => {
-    sh(g, 1, 12, 14); R(g, OUT, 1, 2, 14, 11); R(g, '#8a5c34', 2, 3, 12, 9); R(g, '#a87446', 2, 3, 12, 2); R(g, '#6b4424', 2, 8, 12, 1);
-    R(g, '#e8e0c8', 5, 4, 6, 4); R(g, '#b03a3a', 7, 4, 2, 4); R(g, '#b03a3a', 5, 5, 6, 1); R(g, '#b03a3a', 6, 7, 4, 1);   // 貼的紅紙「藥」
-    R(g, '#c9a070', 3, 10, 1, 1); R(g, '#c9a070', 12, 10, 1, 1);
-  });
+  defObj(O.YIBOX, 16, 14, 1, 1, XGD.YIBOX);
   defObj(O.YICORPSE, 16, 12, 2, 1, (g, v) => {
     sh(g, 0, 10, 16); R(g, OUT, 1, 2, 13, 9); R(g, '#a89060', 2, 3, 11, 7);
     for (let y = 4; y < 10; y += 2) R(g, '#8a7448', 2, y, 11, 1);

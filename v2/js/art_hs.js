@@ -35,27 +35,11 @@ function buildHsSprites() {
   // 草料槽（寬兩格）：挖空的木頭，裡面乾草與豆渣
   defObj(O.HS_TROUGH, 32, 14, 1, 1, DDD.HS_TROUGH);
   // 拴驢樁：木樁繞著韁繩
-  defObj(O.HS_POST, 16, 20, 1, 1, (g) => {
-    shadow(g, 4, 18, 8); R(g, OUT, 6, 4, 4, 15); R(g, wood[2], 7, 5, 2, 13); R(g, wood[3], 7, 5, 1, 13);
-    R(g, '#c8b080', 6, 8, 4, 1); R(g, '#c8b080', 6, 10, 4, 1); R(g, '#a89060', 9, 11, 4, 1); R(g, '#a89060', 12, 12, 1, 4);
-  });
+  defObj(O.HS_POST, 16, 20, 1, 1, XGD.HS_POST);
   // 盯稅卡的土堆：塌下來的土長滿枯草，中間壓出一個能蹲的窩
-  defObj(O.HS_PEEK, 16, 16, 1, 1, (g) => {
-    R(g, OUT, 1, 4, 14, 11); R(g, '#7a6040', 2, 5, 12, 9); R(g, '#9a7a50', 2, 5, 11, 2); R(g, '#5a4430', 5, 9, 6, 3);
-    for (const [x, y] of [[2, 3], [4, 2], [11, 3], [13, 5], [3, 12], [12, 12]]) { R(g, '#b0a060', x, y, 1, 3); R(g, '#8a7a40', x + 1, y + 1, 1, 2); }
-  });
+  defObj(O.HS_PEEK, 16, 16, 1, 1, XGD.HS_PEEK);
   // 馱鹽的驢（人物用）：v0 空身、v1 兩邊掛鹽袋；兩格步伐。朝左畫，朝右時翻過來
-  defObj(O.HS_DONKEY, 20, 18, 2, 2, (g, v, f) => {
-    R(g, 'rgba(20,16,30,.25)', 3, 16, 14, 2);
-    const c = ['#4e4844', '#6e6660', '#8e867e'];
-    for (const [x, d] of [[5, f], [14, -f]]) { R(g, OUT, x, 11, 3, 6 + d); R(g, c[0], x + 1, 12, 1, 4 + d); }   // 腿
-    R(g, OUT, 4, 6, 14, 7); R(g, c[1], 5, 7, 12, 5); R(g, c[2], 5, 7, 12, 1); R(g, '#d8d2c4', 6, 11, 10, 1);   // 身子、白肚
-    R(g, OUT, 16, 7, 3, 4); R(g, c[0], 17, 8, 1, 4);   // 尾巴
-    R(g, OUT, 0, 3, 6, 6); R(g, c[1], 1, 4, 4, 4); R(g, '#d8d2c4', 0, 7, 3, 2); R(g, OUT, 0, 7, 1, 1);   // 頭、白鼻
-    R(g, OUT, 2, 0, 2, 4); R(g, c[2], 2, 0, 1, 3); R(g, OUT, 4, 0, 2, 4); R(g, c[1], 4, 1, 1, 2);   // 長耳朵
-    R(g, '#e8e4dc', 2, 5, 1, 1);
-    if (v) { sack(g, 6, 3, 6, 6); sack(g, 11, 4, 6, 6); R(g, '#6a5a3a', 6, 6, 11, 1); }
-  });
+  defObj(O.HS_DONKEY, 20, 18, 2, 2, XGD.HS_DONKEY);
   if (SEASON === 3) for (const id of [O.HS_SHED, O.HS_SACKS, O.HS_TROUGH, O.HS_POST]) for (const fs of OBJSPR[id].v) for (const c of fs) snowCap(c, id);
   for (const id of [O.HS_SHED, O.HS_TROUGH]) OBJSPR[id].ox = 0;   // 寬兩格的：從左邊那格畫起（右邊那格放 O.WIDE）
 }

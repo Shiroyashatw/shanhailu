@@ -71,7 +71,7 @@ function buildHeishuiSprites() {
     if (pole) { for (let i = 0; i < w - 6; i++) R(g, i % 2 ? '#b89a5a' : '#c8aa66', 3 + i, h / 2 - 1 - Math.round(i * .08), 1, 1); }
     wake(g, 1, h / 2 + 6, w - 2);
   };
-  defObj(O.HS2_SAMPAN, 32, 16, 2, 1, (g, v) => skiff(g, 32, 16, v, hull));
+  defObj(O.HS2_SAMPAN, 32, 16, 2, 1, XGD.HS2_SAMPAN);
   OBJSPR[O.HS2_SAMPAN].ox = 0;
   // 渡船（寬三格）：平底大船，船中一個蓆篷，船尾一支長櫓；v1 繩子捆著、船工不開（還沒通的水路）
   defObj(O.HS2_FERRY, 48, 28, 2, 4, CCD.HS2_FERRY);
@@ -101,19 +101,11 @@ function buildHeishuiSprites() {
   defObj(O.HS2_GATE, 32, 36, 1, 1, CCD.HS2_GATE);
   OBJSPR[O.HS2_GATE].ox = 0;
   // 潮牌：木牌上刻著刻度，一根浮標頂著指針
-  defObj(O.HS2_TIDE, 16, 30, 1, 1, (g) => {
-    shadow(g, 2, 28, 12);
-    R(g, OUT, 3, 2, 10, 24); R(g, '#c8bea0', 4, 3, 8, 22); R(g, '#e0d8bc', 4, 3, 8, 1);
-    for (let y = 5; y < 24; y += 3) R(g, '#3a3028', 4, y, y % 6 ? 3 : 6, 1);
-    R(g, '#b8322a', 9, 10, 3, 1); R(g, OUT, 7, 26, 2, 3);
-  });
+  defObj(O.HS2_TIDE, 16, 30, 1, 1, XGD.HS2_TIDE);
   // 黑水蚌：泥裡半埋的幾隻黑蚌；採過剩一點碎殼
-  defObj(O.GN_HS2_CLAM, 16, 14, 2, 1, (g, v) => {
-    if (v) { for (const x of [4, 9]) R(g, '#3a3a40', x, 10, 3, 1); return; }
-    for (const [x, y] of [[2, 7], [8, 5], [7, 9]]) { R(g, OUT, x, y, 7, 5); R(g, '#24242c', x + 1, y + 1, 5, 3); R(g, '#4a4a5a', x + 1, y + 1, 5, 1); R(g, '#8a8aa8', x + 2, y + 1, 1, 1); }
-  });
+  defObj(O.GN_HS2_CLAM, 16, 14, 2, 1, XGD.GN_HS2_CLAM);
   // 水賊的小船：拖上岸的小船，倒扣一半
-  defObj(O.HS2_SKIFF, 32, 16, 1, 1, (g) => { skiff(g, 32, 16, 0, ['#1e1a16', '#2e2620', '#3e3228', '#5a4a3a']); R(g, 'rgba(0,0,0,.3)', 4, 5, 24, 6); });
+  defObj(O.HS2_SKIFF, 32, 16, 1, 1, XGD.HS2_SKIFF);
   OBJSPR[O.HS2_SKIFF].ox = 0;
   // 泊位旗：v0 黑水（黑底、一道白水紋）、v1 天星（藍底、一顆金星）；兩格動畫
   defObj(O.HS2_FLAG, 16, 40, 2, 4, CCD.HS2_FLAG);

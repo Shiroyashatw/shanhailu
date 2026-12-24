@@ -37,17 +37,7 @@ function exMarkURL(k) {
 const EX_ELICO = { fire: 'fire', ice: 'chill', water: 'wet', thunder: 'shock' };   // 元素 → 4A 的狀態小圖
 
 /* ---------- 沼氣：泥泡鼓起、破掉，上頭一縷縷淡綠的氣（四格動畫） ---------- */
-defObj(O.EX_GAS, 16, 16, 1, 4, (g, v, f) => {
-  const mud = ['..aaaaaaa...', '.abbbbbbbba.', 'abbcbbbbbbba', 'abbbbbbcbbba', '.abbbbbbbba.', '...aaaaaa...'];
-  PX(g, mud, { a: '#3a4424', b: '#4e5a2c', c: '#6a7838' }, 2, 10);
-  for (const [x, y, p] of [[4, 11, 0], [10, 12, 2], [7, 14, 1]]) {   // 三個泡輪流：小、鼓、大、破
-    const q = (f + p) % 4;
-    if (q === 0) { R(g, '#8a9c48', x, y, 2, 1); R(g, '#c8dc80', x, y, 1, 1); }
-    else if (q < 3) { const r = q + 1; R(g, '#2c361c', x - 1, y - r + 1, r + 2, r); R(g, '#8fa64a', x, y - r, r, r); R(g, '#c0d878', x, y - r, r - 1 || 1, 1); R(g, '#f4ffd0', x, y - r, 1, 1); }
-    else { R(g, '#d8ec9a', x - 1, y - 2, 1, 1); R(g, '#d8ec9a', x + 2, y - 3, 1, 1); R(g, '#2c361c', x, y, 2, 1); }
-  }
-  for (let i = 0; i < 2; i++) for (let r = 0; r < 5; r++) { const y = 8 - r - ((f + i * 2) % 4); if (y < 0) continue; R(g, r & 1 ? '#a8c468' : '#c8e08c', 5 + i * 5 + Math.round(Math.sin(r * 1.1 + f * 1.57 + i * 2)), y, 1, 1); }
-});
+defObj(O.EX_GAS, 16, 16, 1, 4, XGD.EX_GAS);
 
 /* ---------- 一下子的特效：飛過去的東西、落地、沼氣炸開 ---------- */
 // f：{ x0, y0, x, y, k, c 顏色, it 丟的是什麼（art_fx2.js 記的物品代號，火矢是 'arrow'）, t0 }；t 0–1。fly 的前四成是飛，後六成是落地
