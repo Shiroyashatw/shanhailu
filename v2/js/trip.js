@@ -105,7 +105,7 @@ function tpDun() { if (!S) return null; for (const id in TP_DUN) { const D = TP_
 // 怪每一手平均打多少：照招式表輪一圈（普攻、流血、中毒算普攻；重擊算重擊；施術算術；蓄力、唸咒、防禦這一手不打）
 function tpFoeHit(E) {
   const avg = (r) => (r ? (r[0] + r[1]) / 2 : 0), pat = E.pat && E.pat.length ? E.pat : ['atk'];
-  const v = pat.map(k => (k === 'heavy' ? avg(E.heavy || E.dmg) : k === 'spell' ? avg((E.spell && E.spell.dmg) || E.dmg) : /^(charge|chant|guard)$/.test(k) ? 0 : avg(E.dmg)));
+  const v = pat.map(k => (k === 'heavy' ? avg(E.heavy || E.dmg) : k === 'spell' ? avg((E.spell && E.spell.dmg) || E.dmg) : /^(charge|chant|guard)$/.test(k) ? 0 : k === 'xl' ? avg(E.xlAdd) / 2 : avg(E.dmg)));
   return v.reduce((a, b) => a + b, 0) / v.length * hurtMult() * (1 - dodgeChance());
 }
 // 一群怪打完平均掉多少命：一隻一隻打倒，還站著的每一手都在打你

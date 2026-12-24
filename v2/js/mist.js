@@ -166,6 +166,6 @@ function foeRings(now) {
     }
     const want = clamp((e.bar || 0) / ATB.FULL, 0, 1); e._rt = (e._rt || 0) + (want - (e._rt || 0)) * .08;   // 照行動條慢慢填滿（每手只動一次，畫面上補成連續的）
     const spell = e.charged === 'spell';
-    ringDraw(cx, cy, r, e._rt, spell ? '#c79bff' : '#f2a03a', spell ? FOE[e.mon].spell.name : '蓄力', .35);
+    ringDraw(cx, cy, r, e._rt, spell ? '#c79bff' : '#f2a03a', spell || e.xlW ? FOE[e.mon].spell.name : '蓄力', .35);
   }
 }

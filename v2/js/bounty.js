@@ -5,7 +5,8 @@
  * 打倒拿到信物（任務物品，名字帶對象的名字），帶到任何一塊委託榜領賞。過期撤榜、記傳聞；信物撤榜後 3 天內照樣能領，再過就是普通雜物。
  * 榜上：用 3A 的 qbRowAdd 加列（那一區與鄰區的榜；帶著信物到哪塊都有「領賞」那列）；被通緝時每塊榜置頂一張自己的懸賞令。
  * 存檔：S.bt = [{ id, region, m, x, y, ox, oy, k 'h'人／'b'獸, base 池子的鍵, foe 底子的怪, name, crime, n 跟班, hp, dm 倍率, reward, risk, t0, due, st 0 在外／1 打倒了／2 領了／3 撤了, tok 信物的物品代號, end 領或撤的那天, trk 追蹤 }]
- *       S.btx = { d 處理到第幾天的清晨, nx { 大區: 下次擲的日子 }, seq }。領了、撤了的 BT.keep 天後清掉（連同牠的怪與信物的登記）。
+ *       S.btx = { d 處理到第幾天的清晨, nx { 大區: 下次擲的日子 }, seq, n 領賞幾次, rec 精簡帳 }。領了、撤了的 BT.keep 天後清掉（連同牠的怪與信物的登記）。
+ *       第 48 批 8L（bounty2.js）加：st 4 逃掉了（back 哪天再出現、from 上次在哪張圖）、fled 逃過了、hard 硬單、big 連環單、clue 打聽到幾條、ask 問過誰、loot 被摸走的銀兩。
  * 對象的怪照每張圖各一份存在那張圖的 ents（e.bt＝懸賞 id，跟班另有 e.btf）；怪的資料 FOE['bt_'+id]、信物 ITEMS[tok] 是執行時登記的，讀檔時照 S.bt 補。 */
 
 const BT = { road: 6, per: 2, gap: [2, 3], life: [5, 8], keep: 3, pay: [60, 400], payK: 12, near: 1, see: 8, early: 7, margin: 12, far: 12, off: 5,
@@ -62,7 +63,14 @@ const BT_POOL = {
 const btPool = (r, key) => BT_POOL[r].find(p => p[0] === key);
 
 /* ---------- 狀態 ---------- */
-function btS() { if (!S.bt) S.bt = []; if (!S.btx) S.btx = { d: null, nx: {}, seq: 0 }; return S.btx; }
+function btS() {
+  if (!S.bt) S.bt = []; if (!S.btx) S.btx = { d: null, nx: {}, seq: 0 }; const X = S.btx;
+  // 舊存檔沒有帳：用還留著的懸賞補（打倒的、領了的）
+  if (!X.rec) { X.rec = {}; X.n = 0; for (const b of S.bt) if (b.st === 1 || b.st === 2) { btRec(b, b.st === 2 ? b.end : day()); if (b.st === 2) X.n++; } }
+  return X;
+}
+// 精簡帳：池子的鍵 → { n 打倒幾次, d 最近一次哪天, nm 那次的名號, m 在哪張圖, c 罪狀 }
+function btRec(b, d) { const R = S.btx.rec, r = R[b.base] || (R[b.base] = { n: 0 }); r.n++; r.d = d; r.nm = b.name; r.m = b.m; r.c = b.crime; }
 const btGet = (id) => (S.bt || []).find(b => b.id === id);
 const btFid = (b) => 'bt_' + b.id;
 const btLeft = (b) => b.due - day();
@@ -152,7 +160,7 @@ function btNew(r, d, key) {
     const [k0, foe, k, maps, nn, crimes] = p, m = pick(maps), [x, y] = btAim(m), M = BT.mult[k];
     const nick = pick(BT_NICK[k]), sur = pick(SHL_NPC_NAMES.SUR), E = FOE[foe].name.replace(/（.*）/, '');
     let name = k === 'b' ? `${nick}・${E}` : nick + sur;
-    for (let i = 0; k === 'h' && rnd() < .5 && i < 9; i++) { const n = NPC_GEN.nameOf(`bt${X.seq + 1}_${t}_${i}`, 'drifter', 'm'); if (!/[小兒妹娘姑]/.test(n)) { name = n; break; } }   // 姓＋名：聽起來像孩子的不要
+    for (let i = 0; k === 'h' && rnd() < .5 && i < 9; i++) { const n = NPC_GEN.nameOf(`bt${X.seq + 1}_${t}_${i}`, 'drifter', 'm'); if (!/[小兒妹娘姑寶薯仔娃丫]/.test(n)) { name = n; break; } }   // 姓＋名：聽起來像孩子的不要
     const b = { id: 'b' + (X.seq + 1), region: r, m, x, y, ox: pick([-1, 1]) * ri(2, BT.off), oy: pick([-1, 1]) * ri(2, BT.off), k, base: k0, foe, name, crime: pick(crimes),
       n: ri(nn[0], nn[1]), hp: M[0], dm: M[1], t0: d, due: d + ri(BT.life[0], BT.life[1]), st: 0 };
     b.tok = 'bt_tk' + b.id; b.reward = btPay(b); btReg(b); b.risk = btRisk(b);
@@ -179,11 +187,11 @@ if (typeof RUMOR_NAME === 'object') RUMOR_NAME.bt = '懸賞';
 function btDay(d) {
   const X = btS();
   for (const b of S.bt) if (b.st <= 1 && d > b.due) btEnd(b, d);
-  S.bt = S.bt.filter(b => { if (b.st < 2 || d <= b.end + BT.keep) return true; btEntsOff(b, true); btUnreg(b); return false; });
+  S.bt = S.bt.filter(b => { if (b.st < 2 || b.st === 4 || d <= b.end + BT.keep) return true; btEntsOff(b, true); btUnreg(b); return false; });
   for (const r in BT_POOL) {
     if (X.nx[r] == null && r !== 'xs') { X.nx[r] = d + ri(1, 3); continue; }   // 開局第一天只有西山貼；別區錯開一到三天，不要七區同一個清晨一起貼
     if (X.nx[r] > d) continue; X.nx[r] = d + ri(BT.gap[0], BT.gap[1]);
-    if (S.bt.filter(b => b.region === r && b.st === 0).length < BT.per) btNew(r, d);
+    if (S.bt.filter(b => b.region === r && !b.big && (b.st === 0 || b.st === 4)).length < BT.per) btNew(r, d);
   }
 }
 // 補跑錯過的清晨（在地城裡、別張圖上過的日子），再把這張圖上該有的生出來
@@ -203,7 +211,7 @@ function btSync() {
 
 /* ---------- 打倒、領賞 ---------- */
 function btDown(b) {
-  b.st = 1; b.trk = 0; addItem(b.tok, 1);
+  btS(); b.st = 1; b.trk = 0; btRec(b, day()); addItem(b.tok, 1);
   log(`你從${b.name}身上取下了${ITEMS[b.tok].n}。帶回任何一塊委託榜領賞。`, 'good');
   if (b.k === 'h') lawDeed('clear_camp', true);   // 打流寇的那一條
   const T = tpCur(); if (T && !T.boss.includes(b.name)) T.boss.push(b.name);   // 行程：記一筆打倒的首領（存名字，怪的登記之後會清掉）
@@ -216,7 +224,7 @@ function btDown(b) {
 }; }
 function btClaim(b) {
   if (!btCan(b)) return;
-  takeItems(b.tok, 1); P.gold += b.reward; b.st = 2; b.end = day(); b.trk = 0;
+  btS().n++; takeItems(b.tok, 1); P.gold += b.reward; b.st = 2; b.end = day(); b.trk = 0;
   const B = QB_BOARD[BT_MAIN[b.region]];
   log(`領了「${b.name}」的賞銀 ${b.reward} 兩。`, 'good');
   if (B.town) favorAdd(1, '領懸賞', B.town); else fqRepAdd(B.fac, 1, '領懸賞');
@@ -261,7 +269,7 @@ TRK_LEAD.push(() => (S.bt || []).filter(b => b.trk && b.st === 0).map(b => ({ k:
 /* ---------- 頭上的懸賞令（走近了才看得到） ---------- */
 { const DE0 = drawEnt; drawEnt = function (e, p, now) {
   DE0(e, p, now);
-  if (!e.bt || e.btf || e.dead || mdist(e, P) > BT.see) return;
+  if (!e.bt || e.btf || e.dead || e.charged || mdist(e, P) > BT.see) return;
   const sx = Math.round(p[0] * 16 - camx), sy = Math.round(p[1] * 16 - camy);
   btMark(vg, sx + 1, sy - 18 - (((now / 400) | 0) % 2));
 }; }
