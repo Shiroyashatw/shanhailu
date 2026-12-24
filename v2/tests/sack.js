@@ -286,7 +286,7 @@ const SHOT = '/tmp/v2ma';
 
   // 10. 營地：綁在營火邊，走開就跑
   await ev(() => {
-    T.at(12, day() + 1); T.rest(); T.stand(60, 53); const b = T.bag('hy_clerk'); T.ok(b, '裝不到書辦');
+    T.at(12, day() + 1); T.rest(); T.stand(60, 57); const b = T.bag('hy_clerk'); T.ok(b, '裝不到書辦');
     const f = [P.x + 1, P.y - 1]; const o0 = fireNear; fireNear = () => true; P.face = [0, 1]; sackDown(b); fireNear = o0;
     T.ok(b.at === 'camp' && b.until - S.t <= SACK.HOLD_H * 60 && b.until - S.t > SACK.HOLD_H * 60 - 30, '沒綁在營地 ' + JSON.stringify([b.at, inTown(P.x, P.y), outdoors(), typeof fireNear, fireNear(P.x, P.y)]));
     P.x += 20; S.t += 60 - S.t % 60; sackHour(); T.ok(!sackRec(b.id) && T.ent('hy_clerk'), '走開了人沒跑 ' + JSON.stringify([sackRec(b.id), !!T.ent('hy_clerk'), mapId(), DEF.hy_clerk.map]));

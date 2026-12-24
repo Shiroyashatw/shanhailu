@@ -68,7 +68,7 @@ const SHOT = require('path').resolve(__dirname, '../../shots');
 
   // 1. 前兆：天色、看天色、鎮民提醒、橫幅、牌子；柴糧棉襖漲兩成
   await ev(() => {
-    T.peace(); T.stand(70, 50); T.F({ phase: 'omen' });
+    T.peace(); T.stand(75, 50); T.F({ phase: 'omen' });
     T.ok(bzPh() === 'omen' && wxEv().kind === 'blizzard', '前兆沒進 ' + bzPh());
     T.ok(WXST.skyOmen.blizzard && WX_BAN.blizzard && WX_EV_TIP.blizzard.omen, '前兆的字沒登記');
     T.ok(SHL_TIME.windAt(S.t).level >= 2 && SHL_TIME.windAt(S.t).dir === 'N', '前兆沒有北風轉大 ' + JSON.stringify(SHL_TIME.windAt(S.t)));
@@ -80,7 +80,7 @@ const SHOT = require('path').resolve(__dirname, '../../shots');
 
   // 2. 來襲（野外）：寒意 +3、腳程、迷路、生火、乘黃車、視野、雪堆
   await ev(() => {
-    T.peace(); T.stand(70, 50); window.WX_FORCE = { event: null, kind: 'blizzard', wind: 2, dir: 'N' }; SHL_TIME.weatherHere(S.t); const c0 = wxColdAdd();
+    T.peace(); T.stand(75, 50); window.WX_FORCE = { event: null, kind: 'blizzard', wind: 2, dir: 'N' }; SHL_TIME.weatherHere(S.t); const c0 = wxColdAdd();
     T.F({ wind: 2, dir: 'N' }); T.ok(SHL_TIME.weatherHere(S.t) === 'blizzard' && bzPh() === 'strike', '來襲天況不是暴風雪');
     T.ok(wxColdAdd() - c0 === 3, '寒意沒多 3：' + (wxColdAdd() - c0));
     const sp = SHL_DATA.TIME.WX_SPEED.blizzard || {}; T.ok(Math.abs(wxPaceMul(false) * (sp.wild || 1) - 0.6) < 1e-6 && Math.abs(wxPaceMul(true) * (sp.road || 1) - 0.7) < 1e-6, '腳程不是 ×0.6／×0.7');
@@ -103,7 +103,7 @@ const SHOT = require('path').resolve(__dirname, '../../shots');
     T.ok(S.t - t1 >= 30 && S.t - t1 < 50 && OB[K(cx, cy)] !== O.BZ_PILE, '有鏟子鏟雪不是半小時或沒鏟掉 ' + (S.t - t1));
     takeItems('shovel', 1);
     const [dx2, dy2] = rows[1].cells[0]; T.stand(dx2, dy2 + 1); const t2 = S.t; bzClearPile(1); T.ok(S.t - t2 >= 60, '徒手鏟雪不是一小時');
-    T.stand(70, 52); return T.out();
+    T.stand(75, 52); return T.out();
   });
   await shot('bz02_strike_wild');
   await ev(() => { const r = bzPileRows(), i = bzS().pile ? r.findIndex((q, i) => !bzS().pile[bzPileKey() + ':' + i]) : 2, c = r[i].cells[0]; T.stand(c[0] + (r[i].hz ? 0 : 2), c[1] + (r[i].hz ? 2 : 0)); return T.out(); });
@@ -121,7 +121,7 @@ const SHOT = require('path').resolve(__dirname, '../../shots');
     T.ok(ws.length === BZ.WOLF && ws.every(w => Math.min(...townHere().gates.map(g => Math.abs(w.x - g[0]) + Math.abs(w.y - g[1]))) <= 9 && !inTown(w.x, w.y)), '鎮門外沒有兩隻狼 ' + JSON.stringify(ws.map(w => [w.x, w.y])));
     T.peace();
     // 露宿：沒遮蔽幾乎一定凍傷，不直接凍死
-    T.stand(70, 52); T.at(22); T.F({}); P.inv = P.inv.filter(i => i.id !== 'tarp'); window.WX_FORCE.u = 0; P.cold = 95; delete P.sick.cur.dong;
+    T.stand(75, 52); T.at(22); T.F({}); P.inv = P.inv.filter(i => i.id !== 'tarp'); window.WX_FORCE.u = 0; P.cold = 95; delete P.sick.cur.dong;
     const cr0 = campRisk; campRisk = () => 0;   // 夜警擲中會半路驚醒、不算這一夜：固定成不來
     campSleep(); T.ok(!S.over && P.hp >= 1, '露宿被凍死了'); T.ok(sickHas('dong'), '沒遮蔽露宿沒凍傷 ' + S.log.slice(-4).map(l => l.t).join('｜'));
     campRisk = cr0;
@@ -131,7 +131,7 @@ const SHOT = require('path').resolve(__dirname, '../../shots');
 
   // 4. 過後：積雪腳程、腳印、追蹤、差役、價錢；冰面（城牆邊不結）、裂冰
   await ev(() => {
-    T.peace(); T.stand(70, 52); T.F({ phase: 'after', day: 1 }); window.WX_FORCE.u = 0.99;
+    T.peace(); T.stand(75, 52); T.F({ phase: 'after', day: 1 }); window.WX_FORCE.u = 0.99;
     T.ok(bzPh() === 'after' && wxSnowpack(), '過後沒積雪');
     T.ok(Math.abs(wxPaceMul(false) - 0.8) < 1e-9, '積雪腳程不是 ×0.8');
     T.ok(PRICE_MULTS.some(f => f(null, 'wood') === 1.5) && PRICE_MULTS.some(f => f(null, 'soup_qh') === 1.3) && PRICE_MULTS.some(f => f(null, 'cotton') === 1.3), '過後價錢不對');
@@ -142,7 +142,7 @@ const SHOT = require('path').resolve(__dirname, '../../shots');
     return T.out();
   });
   await ev(() => {   // 截圖：雪地上走一圈留下的腳印
-    T.stand(70, 50); const path = [[1, 0], [1, 0], [1, 0], [0, 1], [0, 1], [-1, 0], [-1, 0], [0, 1], [0, 1], [1, 0]];
+    T.stand(75, 50); const path = [[1, 0], [1, 0], [1, 0], [0, 1], [0, 1], [-1, 0], [-1, 0], [0, 1], [0, 1], [1, 0]];
     for (const [a, c] of path) if (passable(P.x + a, P.y + c) && !entAt(P.x + a, P.y + c)) tryMove(a, c);
     BZ_PR.push({ m: CUR_MAP, x: P.x - 2, y: P.y - 3, dx: 1, dy: 0, t: S.t, b: 1 }, { m: CUR_MAP, x: P.x - 1, y: P.y - 3, dx: 1, dy: 0, t: S.t, b: 1 }, { m: CUR_MAP, x: P.x, y: P.y - 3, dx: 1, dy: 0, t: S.t, b: 1 });   // 一串野獸的爪印
     return T.out();

@@ -184,6 +184,8 @@ function buildWorld() {
   put(68, 67, O.SIGN); SIGNS[K(68, 67)] = '「赤石廢礦」\n坑口塌了一半，用木條釘死。';
   // 枯骨獸徑:枯樹與骨頭在下面隨機撒
 
+  if (typeof xbkHuiyao === 'function') xbkHuiyao();   // 窯市（mk_huiyao.js）
+
   // 野外植被
   const free = (x, y) => !OB[K(x, y)] && ZN[K(x, y)] < 0;
   const nearRoad = (x, y) => { for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1], [0, 0]]) { const g = GR[K(x + dx, y + dy)]; if (g === G.PATH || g === G.COBBLE || g === G.BRIDGE || OB[K(x + dx, y + dy)] === O.DOOR) return true; } return false; };

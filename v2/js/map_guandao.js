@@ -371,6 +371,7 @@ function buildGuandao() {
     rect(x0, y1 - 3, x1 - 1, y1 - 1, (x, y) => { gset(x, y, G.FLAG); put(x, y, 0); });
     rect(x0 + 1, 18, x1, y0 - 1, (x, y) => put(x, y, O.CLIFF));   // 北牆外跟山壁之間的那一條填成山壁（不留死角）
     put(x1 - 1, y1 - 1, O.LAMP); put(x1 - 2, y1 - 1, O.BARREL); }   // 南牆外 (42,35) 是黑水盯稅卡的土堆（evil_hs.js），牆不壓到
+  if (typeof xbkDuyin === 'function') xbkDuyin();   // 關前市（mk_duyin.js）
   // 窩、人站的格子清空
   for (const l of LAIRS) for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const k = K(l.x + dx, l.y + dy); if (OB[k] === O.RUBBLE || OB[k] === O.TREE || OB[k] === O.BUSH) OB[k] = 0; }
   for (const d of GD_NPCS) if (d.map === 'guandao') for (const p of [d.pos].concat(d.sched.map(s => [s[1], s[2]]))) { const k = K(p[0], p[1]); if (OB[k] && OB[k] !== O.MAT && OB[k] !== O.BED && !isWallObj(OB[k])) OB[k] = 0; }

@@ -124,7 +124,7 @@ const url = 'file://' + path.resolve(__dirname, '../index.html');
     // 7. 跟著走：換圖、進屋、乘車、坐船、騎馬、窄路換位
     clear(); const f = pwAdd('dog', { af: ['xiu'] }); at(10);
     go('zhenxi', 70, 40); ok(near(f), '換圖沒跟過來');
-    go('wild', 54, 46); { const s = HOME_BY.hy, D = homeDoors(s)[0]; P.x = D.x; P.y = D.y + 1; pwPlace(f); for (let i = 0; i < 3; i++) tryMove(0, -1); ok(homeIn(s, P.x, P.y) && homeIn(s, f.x, f.y), '沒跟進屋 ' + [P.x, P.y, f.x, f.y]); }
+    go('wild', 75, 50); { const s = HOME_BY.hy, D = homeDoors(s)[0]; P.x = D.x; P.y = D.y + 1; pwPlace(f); for (let i = 0; i < 3; i++) tryMove(0, -1); ok(homeIn(s, P.x, P.y) && homeIn(s, f.x, f.y), '沒跟進屋 ' + [P.x, P.y, f.x, f.y]); }
     go('wild', 86, 46); coachSync(); at(9); ok(coachGo('hy', 'zx') && mapId() === 'zhenxi' && near(f), '搭車沒跟過來');
     go('zhangze', 61, 75); at(9); window.FERRY_FORCE = 'calm'; ok(ferryGo('zz', 'hw') && near(f), '坐船沒跟過來'); delete window.FERRY_FORCE;
     go('wild', 86, 46); coachSync(); at(9); P.gold = 9000; mountBuy('hy'); { const M = S.mount; P.x = M.x; P.y = M.y - 1; if (!passable(P.x, P.y)) P.y = M.y + 1; mountOn(); ok(mountRiding(), '上不了馬');
@@ -141,7 +141,7 @@ const url = 'file://' + path.resolve(__dirname, '../index.html');
     { field(); pwPlace(f); const w = mkMon('wolf', f.x + 1, f.y, 'pwT' + S.uid++); S.ents.push(w); for (let i = 0; i < 10; i++) { P.hp = maxHp(); passTime(2, {}); } ok(S.pw.list.includes(f) && f.hp === 1 && !f.dead, '狼咬到牠了'); w.dead = 1; }
 
     // 9. 家裡兩隻：有房子能多養兩隻在家，在屋裡走；「跟上」換人；滿了不能再買
-    clear(); go('wild', 54, 46); at(10); const a1 = pwAdd('dog'), a2 = pwAdd('cat'), a3 = pwAdd('cat'), a4 = pwAdd('dog');
+    clear(); go('wild', 75, 50); at(10); const a1 = pwAdd('dog'), a2 = pwAdd('cat'), a3 = pwAdd('cat'), a4 = pwAdd('dog');
     ok(a1 && a2 && a3 && !a4 && pwCur() === a1 && pwHomeList().length === 2 && pwAll().length === 3, '家裡兩隻不對');
     { const s = HOME_BY.hy, inC = homeCells(s, 'in'); P.x = inC[0][0]; P.y = inC[0][1]; for (let i = 0; i < 30; i++) passTime(2, {}); ok(pwHomeList().every(e => homeIn(s, e.x, e.y) && e.m === 'wild'), '在家的跑出屋子');
       a2.x = P.x + (passable(P.x + 1, P.y) ? 1 : -1); a2.y = P.y; bumpDir([a2.x - P.x, 0]); ok(HEAD && HEAD.e === a2 && headRows()[0].some(o => o.act === 'pw_go'), '在家的沒有「跟上」'); headDo('pw_go');
