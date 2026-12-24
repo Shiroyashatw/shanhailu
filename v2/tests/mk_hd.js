@@ -18,7 +18,8 @@ const { chromium } = require('playwright'); const path = require('path');
       const stand = new Set();   // 攤子與攤主佔住的格子
       for (const [x, y, lv, tag] of M.slots) {
         ok(['food', 'goods', 'fresh', 'any'].includes(tag), m + ' 貨類不對 ' + tag);
-        for (const [a, c] of [[x, y], [x + 1, y], [x, y - 1], [x, y + 1], [x + 1, y + 1]]) { const k = K(a, c); ok(!OB[k] && R.has(k) && BIN[k] < 0 && a > x0 && a < x1 && c >= y0 && c < y1, `${m} 攤位 ${x},${y} 的 ${a},${c} 不空或走不到`); ok(!used.has(k), `${m} 攤位的 ${a},${c} 重疊`); used.add(k); }
+        for (const [a, c] of [[x, y], [x + 1, y], [x, y - 1], [x, y + 1], [x + 1, y + 1]]) { const k = K(a, c), st = c === y && (xamMine(OB[k]) || OB[k] === O.WIDE);   // 攤子擺出來以後，攤子那兩格是攤子
+          ok((st || !OB[k] && R.has(k)) && BIN[k] < 0 && a > x0 && a < x1 && c >= y0 && c < y1, `${m} 攤位 ${x},${y} 的 ${a},${c} 不空或走不到`); ok(!used.has(k), `${m} 攤位的 ${a},${c} 重疊`); used.add(k); }
         for (const [a, c] of [[x, y], [x + 1, y], [x, y - 1]]) stand.add(K(a, c));
       }
       const R2 = flood(C.start, stand), lost = [...R].filter(k => !stand.has(k) && !R2.has(k)); ok(!lost.length, `${m} 攤子擺滿以後走不到 ${lost.map(k => [k % MW, k / MW | 0])}`);

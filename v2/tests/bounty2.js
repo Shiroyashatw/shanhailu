@@ -19,7 +19,7 @@ const path = require('path'), fs = require('fs'), os = require('os');
     // 空曠的地方擺一個，貼著你右邊
     window.arena = (key) => {
       S.ents = S.ents.filter(e => e.k !== 'mon'); let best = null; const o = { x: 60, y: 50 };
-      for (let y = 30; y < 75; y++) for (let x = 14; x < 98; x++) { let c = !inTown(x, y); for (let v = -4; v <= 4 && c; v++) for (let u = -5; u <= 5 && c; u++) if (!passable(x + u, y + v) || entAt(x + u, y + v)) c = false; if (c && (!best || mdist({ x, y }, o) < mdist(best, o))) best = { x, y }; }
+      for (let y = 30; y < 75; y++) for (let x = 14; x < 98; x++) { let c = !inTown(x, y); for (let v = -2; v <= 2 && c; v++) for (let u = -4; u <= 4 && c; u++) if (!passable(x + u, y + v) || entAt(x + u, y + v)) c = false; if (c && (!best || mdist({ x, y }, o) < mdist(best, o))) best = { x, y }; }
       P.x = best.x; P.y = best.y; Object.assign(P, { el: undefined, bleed: 0, poison: 0, fat: 0, defend: 0, shield: null, gold: 60 }); P.wn = undefined; P.evade = 0;
       const q = mk(key, 'wild'); q.n = 0; const e = spawnFoe(btFid(q), P.x + 1, P.y); e.bt = q.id; e.id = 'bt' + q.id + '_0'; e.hx = e.x; e.hy = e.y; e.aw = 1; e.seen = S.t; return [q, e];
     };

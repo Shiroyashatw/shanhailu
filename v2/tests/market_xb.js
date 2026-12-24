@@ -38,7 +38,7 @@ const { chromium } = require('playwright');
       ok(new Set(D.npcs.map(d => d.bed.join())).size === D.npcs.length, m + ' 兩人睡一張床');
       for (const sh in D.shops) {
         ok(isOpen(sh) && !isOpen(sh, S.t + 11 * 60 + 30), sh + ' 時段不對'); const k = S.ents.find(e => DEF[e.def] && DEF[e.def].shop === sh); at(10); k.x = DEF[k.def].pos[0]; k.y = DEF[k.def].pos[1];
-        ok(S.shops[sh].length === D.shops[sh].stock.length, sh + ' 貨架缺貨 ' + S.shops[sh].map(r => r.id)); P.gold = 999; const g0 = P.gold; ok(buy(k, 0, 1) === '' && P.gold < g0, sh + ' 買不到');
+        ok(S.shops[sh].filter(r => !r.q).length === D.shops[sh].stock.length, sh + ' 貨架缺貨 ' + S.shops[sh].map(r => r.id)); P.gold = 999; const g0 = P.gold; ok(buy(k, 0, 1) === '' && P.gold < g0, sh + ' 買不到');
         for (const r of SHOPS[sh].stock) for (const o in SHOPS) { if (o !== sh && !Object.values(DEF).some(d => d.shop === o && d.map === m)) continue; const v = buysMult(o, { id: r[0] }) * (SHL_DATA.BASES[r[0]] ? .6 : 1) * (((SHOPS[o].prices || {})[r[0]]) || ITEMS[r[0]].v); if (v > r[2]) fail.push(`${sh} 的 ${r[0]} ${r[2]} 兩，轉手賣給 ${o} 有 ${v.toFixed(1)}`); }
         for (const id of D.shops[sh].only) ok(ITEMS[id], sh + ' 收的東西不存在 ' + id);
         // 櫃檯：站在店裡隔著櫃檯跟掌櫃說得上話
