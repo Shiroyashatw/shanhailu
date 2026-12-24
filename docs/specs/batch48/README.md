@@ -40,6 +40,8 @@
 | 9D | 效能巡檢 | `yd` | `render.js`、`art_small_g.js`、`art_small_h.js`、新 `tests/_perf.js`、`tests/pixsame.js` |
 | 9E | 勢力加深 | `ye` | `fac.js`、`fach*.js`、新 `fac2.js`、`art_fac2.js` |
 | 9F | 同行夥伴 | `yf` | `heart.js`、`combat.js`、`pet.js`、新 `buddy.js`、`buddy_talk.js` |
+| 9G | 外區的大事件與區事件 | `yg` | `revt.js`、六支 `*_evt.js`、新 `evt_out.js`、`art_evt_out.js` |
+| 9H | 外區三座鎮城的人事更替與人情 | `yh` | `npcs.js`、`ties.js`、`panel_ties.js`、新 `npcs_out.js`、`ties_out.js` |
 
 ## 市集的介面（8A 讀、8B–8D 寫，兩邊各自照這個做，合併後才接上）
 
