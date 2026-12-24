@@ -133,7 +133,8 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
 
   // 7 真鍵盤：每鎮一件。走過去、撞上去、按數字選（或踩過去撿）
   const kb = { zhenxi: ['xp_glove', 'xc_tanner', '買一雙'], zhenbei: ['xp_soup', 'xc_bowl', '添兩把柴'], zhendong: ['xp_paper'], zhennan: ['xp_ripe', 'xd_guo', '買一筐'], duyin: ['xp_axle', 'a', '用硬木'] };
-  await ev(() => { window.ACT_FAST = false; });
+  // 關掉測試模式後天氣是活的：下大雨鎮東的矮橋會淹、要繞路，60 步走不到。這一段測的是鍵盤走得完，天氣固定成晴
+  await ev(() => { window.ACT_FAST = false; SHL_TIME._force({ wx: 'clear' }); });
   const KEY = { '1,0': 'ArrowRight', '-1,0': 'ArrowLeft', '0,1': 'ArrowDown', '0,-1': 'ArrowUp' };
   const step = async () => { const d = await ev((KEY) => { const [gx, gy, hit] = window.GOAL; const q = [[P.x, P.y]], from = new Map([[K(P.x, P.y), null]]); let end = null;
     while (q.length) { const [x, y] = q.shift(); if (hit ? Math.abs(x - gx) + Math.abs(y - gy) === 1 : x === gx && y === gy) { end = [x, y]; break; }
