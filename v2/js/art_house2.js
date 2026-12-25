@@ -18,14 +18,14 @@ function yjTex(w, h, bg, draw) {
 }
 const yjAt = (T, x, y) => ((y % T.h + T.h) % T.h) * T.w + ((x % T.w + T.w) % T.w);
 const yjDot = (T, x, y, c) => { T.px[yjAt(T, x, y)] = yjC(c); };
-const yjBar = (T, x, y, w, h, c) => { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) yjDot(T, x + i, y + j, c); };
+const yjBar = (T, x, y, w, h, c) => { const v = yjC(c); for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) T.px[yjAt(T, x + i, y + j)] = v; };
 // 一塊圓角的東西：C 是 yj3 的三階，r 是圓角
 function yjBlk(T, x, y, w, h, C, r = 1) {
-  const n = T.cx.length; T.cx.push(x + w / 2); T.cy.push(y + h / 2);
+  const n = T.cx.length, V = C.map(yjC); T.cx.push(x + w / 2); T.cy.push(y + h / 2);
   for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
     const di = Math.min(i, w - 1 - i), dj = Math.min(j, h - 1 - j); if (di + dj < r) continue;
     const up = j === 0 || i === 0 || (di + dj === r && j < h / 2 && i < w / 2), dn = j === h - 1 || i === w - 1 || (di + dj === r && j > h / 2 && i > w / 2), q = yjAt(T, x + i, y + j);
-    T.px[q] = yjC(C[up ? 2 : dn ? 0 : 1]); T.id[q] = n;
+    T.px[q] = V[up ? 2 : dn ? 0 : 1]; T.id[q] = n;
   }
 }
 // 一排一排的塊：hs 每排高（循環）、mn–mn+va 每塊寬、gap 縫、cs 顏色、sd 亂數；va 是 0 就是等寬、隔排錯半塊；more 補細節
@@ -498,8 +498,9 @@ const yjPal = (a) => a.map(yjC);
 let YJ_NC = null;
 function yjN(a, b) { if (!YJ_NC) YJ_NC = new Uint8Array(MW * MH * 64); const o = b * MW * 8 + a; return (YJ_NC[o] || (YJ_NC[o] = 1 + Math.round((vnoise(a * 2 / 23, b * 2 / 15, 9750) * .62 + dcN8(a * 2, b * 2, 70) * .38) * 250))) / 250; }
 // 土：大塊軟軟的深淺，零星圓圓的小石子與淺淺的踩痕
+let yjSX = -1, yjSY = -1, yjSQ = 0;   // 上一次那一塊的亂數：相鄰的像素多半在同一塊
 function yjSoil(px, py, P) {
-  const m = yjN(px >> 1, py >> 1), i = m < .4 ? 1 : m < .64 ? 2 : 3, cx = Math.floor(px / 26), cy = Math.floor(py / 18), q = h2(cx, cy, 9751);
+  const m = yjN(px >> 1, py >> 1), i = m < .4 ? 1 : m < .64 ? 2 : 3, cx = Math.floor(px / 26), cy = Math.floor(py / 18); if (cx !== yjSX || cy !== yjSY) { yjSX = cx; yjSY = cy; yjSQ = h2(cx, cy, 9751); } const q = yjSQ;
   if (q < .5) {
     const x = px - cx * 26 - 3 - ((q * 991 | 0) % 13), y = py - cy * 18 - 3 - ((q * 577 | 0) % 8);
     if (q < .2) { const e = ((x - 4) / 4.4) ** 2 + ((y - 2) / 2.4) ** 2; if (e < 1) return P[y < 2 ? Math.max(0, i - 1) : i]; if (e < 1.7 && y > 2) return P[3]; }
@@ -535,9 +536,9 @@ case 'wave': { const z = t * 3.4 + f * .55, q = z - Math.floor(z); return q < .2
 const yjNear = (c, p) => { let d = c - (p & 127); if (d > 64) d -= 128; else if (d < -64) d += 128; return p + d; };
 /* ---------- 地：整張一次畫好（art_floor.js floorPass 轉過來，在各圖自己的地面之後、圓邊與水之前） ---------- */
 function yjFloor(g) {
-  const T = yjTown(), N = MW * MH, W = MW * 16, H = MH * 16, plan = new Array(N).fill(null), pave = new Array(N).fill(null), set = YJ_INF();
+  const T = yjTown() || (typeof ymHere === 'function' && ymHere()), N = MW * MH, W = MW * 16, H = MH * 16, plan = new Array(N).fill(null), pave = new Array(N).fill(null), set = YJ_INF();
   yjRooms(plan, T, set);
-  if (T) for (const n in T.pave) { const s = T.pave[n], t = yjPat(s[0], s[1]); for (let k = 0; k < N; k++) if (GR[k] === G[n] && BIN[k] < 0) pave[k] = t; }
+  if (T) for (const n in T.pave) { const s = T.pave[n], t = yjPat(s[0], s[1]); for (let k = 0; k < N; k++) if (GR[k] === G[n] && BIN[k] < 0 && (!s[2] || ymIn(s, k))) pave[k] = t; }
   const soil = yjSoilMap(T);
   // 沒有要換的地（多半是地城）就不讀整張圖
   if (!pave.some(Boolean) && !plan.some(Boolean) && !GR.some((t, k) => BIN[k] < 0 && soil.has(t))) return yjFloorTop(g, T);
@@ -572,12 +573,12 @@ function yjFloor(g) {
     if (F) {
       // 牆的影子：靠牆一圈，北邊寬、左右窄，角落是圓的
       const w = (a, b) => inb(tx + a, ty + b) && isWallObj(OB[k + a + b * MW]), n = w(0, -1), l = w(-1, 0), r = w(1, 0), s = w(0, 1), nl = w(-1, -1), nr = w(1, -1), P = F.t;
-      const df = (a, b) => { const q = plan[k + a + b * MW]; return q && q.t !== F.t; }, dl = df(-1, 0), dt = df(0, -1);
+      const df = (a, b) => { const q = plan[k + a + b * MW]; return q && q.t !== F.t; }, dl = df(-1, 0), dt = df(0, -1), near = n || l || r || s || nl || nr; let pi = 0, pk = 1;
       for (let j = 0; j < 16; j++) for (let i = 0; i < 16; i++) {
         const px = x0 + i, py = y0 + j, o = py * W + px; let c = P ? P.px[(py & 127) * 128 + (px & 127)] : yjSoil(px, py, F.earth), kk = 1, e = 99;
-        if (P) { const id = P.id[(py & 127) * 128 + (px & 127)]; if (id) kk = [.965, 1, 1, 1.035][(h2(id, (px - (px & 127)) * 7 + (py >> 7), 9762) * 4) | 0]; }
-        if (n) e = Math.min(e, j); if (l) e = Math.min(e, i * 1.8); if (r) e = Math.min(e, (15 - i) * 1.8); if (s) e = Math.min(e, (15 - j) * 3 + 3); if (nl) e = Math.min(e, Math.hypot(i * 1.8, j)); if (nr) e = Math.min(e, Math.hypot((15 - i) * 1.8, j));
-        if (e < 3) kk *= .74; else if (e < 6) kk *= .84; else if (e < 9.5) kk *= .93; if ((dl && i === 0) || (dt && j === 0)) kk *= .72;
+        if (P) { const id = P.id[(py & 127) * 128 + (px & 127)]; if (id && id !== pi) { pi = id; pk = [.965, 1, 1, 1.035][(h2(id, (px - (px & 127)) * 7 + (py >> 7), 9762) * 4) | 0]; } kk = id ? pk : 1; }
+        if (near) { if (n) e = Math.min(e, j); if (l) e = Math.min(e, i * 1.8); if (r) e = Math.min(e, (15 - i) * 1.8); if (s) e = Math.min(e, (15 - j) * 3 + 3); if (nl) e = Math.min(e, Math.hypot(i * 1.8, j)); if (nr) e = Math.min(e, Math.hypot((15 - i) * 1.8, j));
+        if (e < 3) kk *= .74; else if (e < 6) kk *= .84; else if (e < 9.5) kk *= .93; } if ((dl && i === 0) || (dt && j === 0)) kk *= .72;
         d[o] = kk === 1 ? c : yjMul(c, kk);
       }
       continue;
@@ -593,19 +594,19 @@ function yjFloor(g) {
         let c = Q.px[q]; if (Dm && P) { const id = Dm.whole ? Q.id[q] : 0, m = yjMedal(Dm, (id ? yjNear(Q.cx[id], px) : px) - Dm.at[0] * 16, (id ? yjNear(Q.cy[id], py) : py) - Dm.at[1] * 16); if (m >= 0) { const C = Q.px[q], l = ((C & 255) + ((C >> 8) & 255)) / 2; c = yjMul(mc[m], l / ml); } }
         d[o] = v === 1 ? c : yjMul(c, v); continue;
       }
-      if (!edge) { d[o] = Q.px[q]; continue; }
+      if (!edge && !Q.open) { d[o] = Q.px[q]; continue; }
       // 縫裡與缺角露出底下的地；上面壓著一塊石頭的那一排暗一點
       const gap = !Q.id[q]; let base = src[o];
       if (P) {
         const a = i < 8 ? -1 : 1, b = j < 8 ? -1 : 1, da = i < 8 ? i : 15 - i, db = j < 8 ? j : 15 - j, X = soft(tx + a, ty), Y = soft(tx, ty + b); let sx = px, sy = py;
         if (X && (!Y || da <= db)) sx = a < 0 ? x0 * 2 - 1 - px : x0 * 2 + 31 - px; else if (Y) sy = b < 0 ? y0 * 2 - 1 - py : y0 * 2 + 31 - py; else if (soft(tx + a, ty + b)) { sx = a < 0 ? x0 * 2 - 1 - px : x0 * 2 + 31 - px; sy = b < 0 ? y0 * 2 - 1 - py : y0 * 2 + 31 - py; }
-        if (sx === px && sy === py) { d[o] = Q.px[q]; continue; } base = src[sy * W + sx];
-        if (gap && !(grass && h2(px >> 2, py >> 2, 9763) < .5)) base = Q.px[q];
+        if (sx === px && sy === py && !Q.open) { d[o] = Q.px[q]; continue; } base = src[sy * W + sx];
+        if (gap && !Q.open && !(grass && h2(px >> 2, py >> 2, 9763) < .5)) base = Q.px[q];
       }
       d[o] = py > 0 && sees(Q, px, py - 1) && !(P && gap && base === Q.px[q]) ? yjMul(base, .82) : base;
     }
   }
-  g.putImageData(im, 0, 0); if (T) yjBanks(g, T, pave); yjFloorTop(g, T);
+  g.putImageData(im, 0, 0); if (T && T.bank) yjBanks(g, T, pave); yjFloorTop(g, T);
 }
 // 石岸：鎮上的水邊砌一圈條石，北岸看得到石壁
 function yjBanks(g, T, pave) {

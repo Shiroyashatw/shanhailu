@@ -59,8 +59,8 @@ function nkFloor(g) {
       for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) R(g, (i + j + x + y) % 2 ? '#a8462e' : '#c8603a', x * 16 + i * 4, y * 16 + j * 4, 4, 4);
       R(g, 'rgba(242,192,74,.55)', x * 16, y * 16, 16, 1); R(g, 'rgba(60,20,16,.35)', x * 16, y * 16 + 15, 16, 1);
     }
-    for (const [tx, ty] of NK_ZQ.scorch) for (let y = -2; y <= 2; y++) for (let x = -2; x <= 2; x++) { const d = Math.hypot(x, y); if (d > 2.4 || !inb(tx + x, ty + y) || ZN[K(tx + x, ty + y)] >= 0) continue;
-      g.fillStyle = `rgba(30,20,20,${(.45 - d * .15).toFixed(2)})`; g.fillRect((tx + x) * 16, (ty + y) * 16, 16, 16); }
+    // 焦痕：三圈套著的圓（V2-9M）
+    for (const [tx, ty] of NK_ZQ.scorch) for (const r of [24, 17, 10]) for (let y = -r; y < r; y++) { const n = Math.round(Math.sqrt(r * r - y * y) * 1.4); R(g, 'rgba(60,28,30,.15)', tx * 16 + 8 - n, ty * 16 + 11 + y, n * 2, 1); }
   }
   if (m === 'yanzhou') {
     for (let y = 34; y <= 43; y++) for (let x = 78; x <= 105; x++) { const k = K(x, y); if (GR[k] !== G.YZU_BASALT || ROAD[k] || h2(x, y, 7411) > .35) continue;
