@@ -52,6 +52,13 @@ const YP_AF = {
 };
 const YP_W = { ti: .8, yuan: .8, fa: 1, qu: 2.4, po: .7 }, YP_CLS = { ti: '體魄', yuan: '元素', fa: '打法', qu: '各地', po: '破綻' };
 const YP_RANK = ['', '', '菁英', '霸主'], YP_COL = ['#efe6cf', '#9fe0c8', '#c8a8ff', '#ffb84a'];
+// 霸主的輕重照圖調（模擬量的，目標約平常的 3 倍難）：第三圈的護甲吃得掉、太輕；最外圈的毒與連打吃不掉、太重。血與傷害各乘開根號；沒列的照 1
+const YP_K3 = { fuzhao: .94, guandao: .8, xibei: 1.08, zhangze: 1.08, qingqiu: .92, miaoqun: .95, danhu: 1.05, heishui: .9, yanzhou: 1.28, fusang: 1.8, ganyuan: 1.55, zhenbei: 1.45, qigong: 1.35, zhaoyao: .7, sanshen: .85, hanyuan: .95, zhennan: .68 };
+const ypK3 = () => Math.sqrt(YP_K3[ypMapOut(mapId())] || 1);
+// 三條時這幾條最多一條：單條就很重，疊起來打不完
+const YP_BIG = ['hou', 'tui', 'hu', 'yao', 'rong', 'tuipi', 'zhang'];
+// 第二圈以內本來就硬的（同圈裝備打一隻掉三成以上，三條時多半會輸）：最多兩條，不當霸主
+const YP_HARD = ['kl_tulou', 'kl_qinyuan', 'kl_chimera', 'dh_zhuhuai'], ypHard = (m) => ypRing(mapId()) < 3 && YP_HARD.includes((FOE[m] || {}).base || m);
 const YP_REGN = { xs: '西山', bs: '北山', ds: '東山', nb: '炎州一帶', nn: '南山南', kl: '崑崙', hw: '海內海外' };
 // 首領：固定的，不擲；名字不加字
 const YP_BOSS = {
@@ -96,16 +103,16 @@ function ypFits(e, k, have, num) {
 }
 // 兩條以上的至少一條是打法或當地的：菁英要讓人換打法，不是只有數字
 function ypRoll(e, n, num) {
-  const L = [];
+  const L = []; if (n > 2 && ypHard(e.mon)) n = 2;
   for (let i = 0; i < n; i++) {
-    const c = Object.keys(YP_AF).filter(k => ypFits(e, k, L, num) && !(n > 1 && !i && !['fa', 'qu'].includes(YP_AF[k].c))); if (!c.length) break;
+    const c = Object.keys(YP_AF).filter(k => ypFits(e, k, L, num) && !(n > 2 && YP_BIG.includes(k) && L.some(h => YP_BIG.includes(h))) && !(n > 1 && !i && !['fa', 'qu'].includes(YP_AF[k].c))); if (!c.length) break;
     const w = c.map(k => YP_W[YP_AF[k].c]); let r = rnd() * w.reduce((a, b) => a + b, 0), j = 0; while (j < c.length - 1 && (r -= w[j]) > 0) j++; L.push(c[j]);
   }
   return L;
 }
 function ypSet(e, L, plain) {
   if (!L || !L.length) return e;
-  e.yp = L.slice(0, 3); let m = plain ? 1 : YP.HP[e.yp.length]; for (const k of e.yp) m *= YP_AF[k].hp || 1;
+  e.yp = L.slice(0, 3); let m = plain ? 1 : YP.HP[e.yp.length] * (e.yp.length > 2 ? ypK3() : 1); for (const k of e.yp) m *= YP_AF[k].hp || 1;
   e.hp = e.mhp = Math.round(e.mhp * m); if (e._hp !== undefined) e._hp = e.hp; return e;
 }
 const ypKing = () => S.ents.some(o => !o.dead && o.yp && o.yp.length > 2 && !ypLeader(o));
@@ -197,7 +204,7 @@ function ypLit(e, k) {
   }
   return false;
 }
-const ypDm = (e) => e.yp.reduce((a, k) => a * (YP_AF[k].dm || 1), 1) * (ypHas(e, 'kuang') && ypLit(e, 'kuang') ? 1.35 : 1) * (ypHas(e, 'chao') && ypLit(e, 'chao') ? 1.8 : 1);
+const ypDm = (e) => e.yp.reduce((a, k) => a * (YP_AF[k].dm || 1), e.yp.length > 2 ? ypK3() : 1) * (ypHas(e, 'kuang') && ypLit(e, 'kuang') ? 1.35 : 1) * (ypHas(e, 'chao') && ypLit(e, 'chao') ? 1.8 : 1);
 const ypSp = (e) => e.yp.reduce((a, k) => a * (YP_AF[k].sp || 1), 1);
 // combat.js foeArmor 問這裡：等級越高皮越厚
 const ypArm = (e) => { const lv = ypBase(e).lv; return (ypHas(e, 'hou') ? 1 + lv / 16 : 0) + (ypHas(e, 'rong') && ypLit(e, 'rong') ? 3 + lv / 9 : 0); };

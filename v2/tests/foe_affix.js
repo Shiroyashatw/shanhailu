@@ -85,6 +85,10 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html'), SHO
     { const m0 = S.map; let bad = '', two = 0; for (const m of Object.keys(MAPS).filter(m => MAPS[m].out)) { S.map = m; const L = [...new Set((MAPS[m].lairs || []).map(l => l.m))].filter(x => !FOE[x].prey); for (const f of L) for (let i = 0; i < 60; i++) { const y = ypRoll({ mon: f }, 3); two += y.length === 3;
       if (new Set(y).size !== y.length || !y.some(k => ['fa', 'qu'].includes(YP_AF[k].c)) || y.some(k => YP_AF[k].r && YP_AF[k].r !== ypReg(m))) bad = m + f + y; const F = EL_FOE[f]; if (F && y.some(k => YP_AF[k].el && (F.atk || F.weak.includes(YP_AF[k].el) || F.immune.includes(YP_AF[k].el)))) bad = '元素衝突 ' + f + y; } } S.map = m0; ok(!bad && two > 1000, '組合不合規矩 ' + bad); }
 
+    // 霸主：重的只疊一條；本來就硬的不當霸主；外圈與青丘照圖調
+    { const m0 = S.map; let big = 0, hard = 0; for (const m of ['zhennan', 'qingqiu', 'zhangze']) { S.map = m; for (let i = 0; i < 400; i++) big = Math.max(big, ypRoll({ mon: 'zn_huahuai' }, 3).filter(k => YP_BIG.includes(k)).length); } S.map = 'kunlun'; for (let i = 0; i < 200; i++) hard = Math.max(hard, ypRoll({ mon: 'kl_chimera' }, 3).length); S.map = 'sanwei'; const out4 = ypRoll({ mon: 'kl_qinyuan' }, 3).length;
+      const mk = (m) => { S.map = m; return ypSet({ k: 'mon', mon: 'boar', hp: 100, mhp: 100 }, ['li', 'fan', 'xi']); }; const a = mk('qingqiu').mhp, c = mk('fusang').mhp; S.map = m0; ok(big === 1 && hard === 2 && out4 === 3, `霸主的上限 ${big} ${hard} ${out4}`); ok(a > 112 && c > a * 1.3 && Object.keys(YP_K3).every(k => MAPS[k]), `霸主照圖調 ${a} ${c}`); }
+
     /* ---- 5. 機率 ---- */
     const rate = (map, x, y, mon, n) => { S.map = map; const c = [0, 0, 0, 0]; for (let i = 0; i < n; i++) { const o = { k: 'mon', mon, x, y, hp: 20, mhp: 20 }; ypWild(o); c[(o.yp || []).length]++; } S.map = 'wild'; return c.map(v => v / n); };
     P.prof.dao.lv = 50;
@@ -121,6 +125,18 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html'), SHO
     for (const k of ['fire', 'ice', 'thunder', 'water']) ok(ITEMS['yp_core_' + k] && SHL_DATA.ITEMS['yp_core_' + k] && ICON_FIX['yp_core_' + k], '沒登記 ' + k);
     ok(S.yp.k.bing === 40, '見聞沒記打倒'); e = put('wolf', ['fan', 'li']); { turn(e); turn(e); ok(S.log.slice(-12).filter(l => /菁英：/.test(l.t)).length === 1, '第一次遇到菁英的提示'); ok(jwCx().includes('yp_fa') && /豎刺/.test(SHL_LORE.CODEX.yp_fa.text) && !/吸氣/.test(SHL_LORE.CODEX.yp_fa.text), '見聞錄 ' + SHL_LORE.CODEX.yp_fa.text); }
     { let got = 0, plain = 0; for (let i = 0; i < 200; i++) { P.inv = []; addItem('trap', 1); e = put('wolf', ['fan', 'li', 'huo']); got += gkCatch(e) ? 1 : 0; } for (let i = 0; i < 40; i++) { P.inv = []; addItem('trap', 1); plain += gkCatch(put('wolf', [])) ? 1 : 0; } out.live = [got / 200, plain / 40]; ok(plain === 40 && got > 20 && got < 90, '活捉 ' + out.live); ok(!P.inv.some(i => i.yp), '籠子裡不該帶詞綴'); }
+
+    /* ---- 9 之二、霸主掉的核撿起來，找鐵匠淬紋，淬完打怪真的上狀態（weapon2.js） ---- */
+    for (const [aff, k, core, st] of [['huo', 'fire', 'yp_core_fire', 'burn'], ['bing', 'ice', 'yp_core_ice', 'chill'], ['lei', 'thunder', 'yp_core_thunder', 'shock'], ['shui', 'water', 'yp_core_water', 'wet']]) {
+      fresh(); P.gold = 500; P.inv = []; for (const x in P.eq) P.eq[x] = null; P.eqa = {}; P.eqq = {}; addItem('saber', 1); equip('saber');
+      e = put('zz_puppet', [aff, 'fan', 'li']); e.hp = 1; e.ypS = { c: 0 }; hit(e); const g = S.gitems.find(q => q.id === core); ok(g, '沒掉 ' + core); if (!g) continue;
+      P.x = g.x; P.y = g.y; for (let i = 0; i < 20 && !countItem(core); i++) pickup(); ok(countItem(core) === 1, '撿不起來 ' + core); S.gitems = [];
+      const sm = S.ents.find(q => q.k === 'npc' && yqSmithAt(q)); ok(sm, '沒有鐵匠'); P.x = sm.x; P.y = sm.y + 1; S.ents = S.ents.filter(q => q.k !== 'mon'); heal();
+      WK_ON.yq_cui(sm); const o = HEAD && HEAD.opts.find(q => q.label.startsWith(YQ_EL[k][0])); ok(o && /好一級/.test(o.label) && !o.dis, '鐵匠的選單沒認得核 ' + (o && o.label)); if (o) { o.fn(); headClose(); }
+      ok(yqEl() === k && yqV() === yqVal(k, 1) && !countItem(core), '核沒淬上去 ' + k + yqEl() + yqV()); P.x = X; P.y = Y;
+      let n = 0; for (let i = 0; i < 80; i++) { e = put('boar', ['li']); e.hp = e.mhp = 9999; hit(e); n += elHas(e, st) ? 1 : 0; } ok(n > 2 && n < 60, `淬了${k}打怪沒上狀態 ${n}`);
+      n = 0; for (let i = 0; i < 40; i++) { e = put('boar', [aff]); e.hp = e.mhp = 9999; hit(e); n += elHas(e, st) ? 1 : 0; } ok(!n && hit(e) > 0, `帶同元素的怪該不吃狀態、照常挨打 ${k} ${n}`);
+    }
 
     /* ---- 10. 舊存檔 ---- */
     fresh(); { const o = spawnFoe('wolf', X + 3, Y); e = put('wolf', ['fan', 'tui']); S.ents.push(o); st(e, { c: 1 }); turn(e); const D = JSON.parse(JSON.stringify(S)); delete D.yp; for (const q of D.bt || []) delete q.yp; YP_MK.clear(); S = D; P = S.P || P; const a = S.ents.find(q => q.yp), c = S.ents.find(q => q.k === 'mon' && !q.yp); ok(a && c && !c.yp, '讀回來'); let er = ''; try { for (let i = 0; i < 6; i++) { if (a) { a.seen = S.t; monTurn(a); } monTurn(c); strike(c, { mult: 1, label: '普攻' }); eName(c); tagText(c); } } catch (x) { er = x.message; } ok(!er, '舊存檔出錯 ' + er); }
