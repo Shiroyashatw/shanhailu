@@ -76,6 +76,7 @@ function yaMeSeat(now) {
 function yaMeSpot(rod) { const f = P.face || [1, 0]; return { kind: YA_SEATS.has(OB[K(P.x, P.y)]) ? 'chair' : 'floor', dx: 0, dy: 0, tx: P.x + f[0], ty: P.y + f[1], rod }; }
 
 /* ---------- 坐著的那一格：接在 anim.js 的 taPose、taDraw ---------- */
+const yaBowish = (h) => /^(bow|yq_lb|yq_xb)/.test(h);   // 弓弩揮的時候不轉（後兩種在 art_weapon2.js）
 const YA_SITD = { nohand: 1 }, yaBy = (look) => (look.kid ? 1 : 3);
 const YA_RODF = [[1, 13, 11, 0, 0, 1300], [1, 13, 12, 0, 0, 700]];
 { const T0 = taPose; taPose = function (e, now) {
@@ -158,7 +159,7 @@ function yaLook(e, look, now) {
   if (e !== P && e.k === 'npc' && yaWx().rain && yaOpen(e) && e.st === 'n' && yaCover(e, look) === 2) L = yaVar(L, 'hat', { head: 'douli' });
   if (L.race && !yaStill() && e.st !== 's') { const q = yaPhase(e, L, now); if (q) L = yaVar(L, 'q' + q, { yq: q }); }
   if (e === P ? P.defend : e.guard) if (L.arm === 'shield' || L.back === 'shield') L = yaVar(L, 'gd', { arm: null, back: L.back === 'shield' ? null : L.back });   // 盾由 yaGuard 舉到身前
-  const a = L.hand && L.hand !== 'bow' && CH_HAND[L.hand] && yaAct(e, now); if (a && a.k === 'swing') { YA_C.arm = L; L = chNoHand(L); }   // 記著原本那一身：兵器由 yaActHand 畫
+  const a = L.hand && !yaBowish(L.hand) && CH_HAND[L.hand] && yaAct(e, now); if (a && a.k === 'swing') { YA_C.arm = L; L = chNoHand(L); }   // 記著原本那一身：兵器由 yaActHand 畫
   return L;
 }
 
@@ -298,7 +299,7 @@ function yaActHand(a, e, look, now, dir, ky, ty) {
   if (a.k === 'greet') { if ((e.aff || 0) >= 20 && dir !== 1) { const q = (u * 8 | 0) % 2; yaArm(look, 13, 11 + ky, 13 + q, 5 + ky + ty); } return; }   // 熟人才揮手，不熟的點個頭
   if (a.k === 'hit') { if (u < .75) for (const [x, y, s] of [[1, -1, 1], [13, 1, 0]]) { const Y = y + ky + ty - (u * 5 | 0); R(vg, OUT, x - 1, Y, 5, 3); R(vg, OUT, x, Y - 1, 3, 5); R(vg, '#ffd84a', x, Y + 1, 3, 1); R(vg, '#ffd84a', x + 1, Y, 1, 3); } return; }
   if (a.k !== 'swing' || look.kid) return;
-  const wind = u < .3; if (look.hand === 'bow') return;
+  const wind = u < .3; if (yaBowish(look.hand)) return;
   if (YA_C.arm) {   // 舉起來 → 往前劈平
     const W = yaWpn(YA_C.arm);
     if (dir === 1) { vg.drawImage(W.up, -3, wind ? -5 : -9); return; }

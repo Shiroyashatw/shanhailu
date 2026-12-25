@@ -145,7 +145,7 @@ function identPanel(e) {
 }
 
 /* ---------- 說明卡、格子記號（grid.js 呼叫） ---------- */
-const afMark = (it) => (it.u ? '<i class="afu">？</i>' : it.af || uniqOf(it) ? '<i class="afm"></i>' : '');
+const afMark = (it) => (typeof yqMark === 'function' ? yqMark(it) : '') + (it.u ? '<i class="afu">？</i>' : it.af || uniqOf(it) ? '<i class="afm"></i>' : '');
 const afCls = (it) => (it.u ? ' afu-c' : '') + (it._idf && performance.now() - it._idf < 1500 ? ' idf' : '');
 function afTip(it) {
   if (it.u) return `\n<span class="aft">未鑑定：看不出詞綴，不能穿，價值四成。鑑物 ${idNeed(it)} 以上可自己鑑，或到天星的店付 ${idFee(it)} 兩。</span>`;

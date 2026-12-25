@@ -50,7 +50,7 @@ function invPanel() {
     render() {
       const D = SHL_DATA, [lo, hi] = weaponDmg(), lt = loadTier(), tip = (t) => ` data-g="${GTIP.push([null, t]) - 1}"`;
       const eqg = DOLL.map(s => { const id = P.eq[s], it = id && slotIt(s), nm = D.SLOT_NAMES[s];
-        return `<div class="eqc"><button class="slot${it ? qCls(it) : ''}" type="button" data-act="unslot" data-arg="${s}" data-drop="eq:${s}"${id ? ` data-drag="eq:${s}" data-g="${GTIP.push([it, '點一下或拖回背包＝卸下']) - 1}"` : tip(`<b>${nm}</b>\n空著。把${nm}拖到這裡穿上`)} aria-label="${nm}">${id ? `<img src="${itemIconURL(id)}" alt="">` : `<img class="ghost" src="${slotGhostURL(s)}" alt="">`}</button><small>${nm}</small></div>`; }).join('');   // 裝備格的外框照品級
+        return `<div class="eqc"><button class="slot${it ? qCls(it) : ''}" type="button" data-act="unslot" data-arg="${s}" data-drop="eq:${s}"${id ? ` data-drag="eq:${s}" data-g="${GTIP.push([it, '點一下或拖回背包＝卸下']) - 1}"` : tip(`<b>${nm}</b>\n空著。把${nm}拖到這裡穿上`)} aria-label="${nm}">${id ? `<img src="${itemIconURL(id)}" alt="">${typeof yqMark === 'function' ? yqMark(it) : ''}` : `<img class="ghost" src="${slotGhostURL(s)}" alt="">`}</button><small>${nm}</small></div>`; }).join('');   // 裝備格的外框照品級
       const have = new Set(P.inv.map(it => invTab(ITEMS[it.id])));
       const tabs = INV_TABS.map(([k, n]) => `<button class="tab${k === this.tab ? ' on' : ''}${k !== 'all' && !have.has(k) ? ' dim' : ''}" type="button" data-act="tab" data-arg="${k}">${n}</button>`).join('');
       const si = this.selIdx(), list = this.rows().map(i => P.inv[i]);

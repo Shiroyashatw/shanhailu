@@ -42,7 +42,7 @@ function plook() {
   const L = P.look, E = P.eq || PL_NO, Q = P.eqq || PL_NO; PL_I = 0; PL_D = 0;
   plv(L); for (let i = 0; i < PL_KEYS.length; i++) plv(L ? L[PL_KEYS[i]] : undefined);
   for (let i = 0; i < PL_SLOTS.length; i++) { plv(E[PL_SLOTS[i]]); plv(Q[PL_SLOTS[i]]); }
-  plv(!!P.stance); plv(WU_ST.w); plv(WU_ST.hl); plv(WU_ST.hr);
+  plv(!!P.stance); plv(typeof yqGlow === 'function' ? yqGlow() : ''); plv(WU_ST.w); plv(WU_ST.hl); plv(WU_ST.hr);
   if (PL_D) PL_LK = plookOf(L, E, Q, P.stance);
   return PL_LK;
 }

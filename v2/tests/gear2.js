@@ -41,7 +41,7 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
       const d = DEF[D.who]; S.t = 4 * 1440 + 660; gotoMap(d.map, d.pos[0], d.pos[1]); const e = S.ents.find(x => x.def === D.who); ok(e, '找不到 ' + d.n); if (!e) continue;
 P.x = d.pos[0] > 40 ? 3 : MW - 4; P.y = 3; ok(craftStation({ sk: 'duan', place: pl }).why.includes('不在'), d.n + '離得遠也借得到');
       P.x = e.x; P.y = e.y; e.st = 'n'; for (const x of S.ents) if (x.k === 'mon') x.dead = 1;
-      ok(talkOpts(e, 0).some(o => o.act === 'xx_forge'), d.n + '沒有「打造」'); const c = craftNew('duan', pl), L = craftTeachable(c); ok(L.length === 3 && L.every(R => R.src.at === pl), `${d.n}教的 ${L.map(R => R.name)}`);
+      ok(talkOpts(e, 0).some(o => o.act === 'xx_forge'), d.n + '沒有「打造」'); const c = craftNew('duan', pl), L = craftTeachable(c).filter(R => /^p_xx_/.test(R.id)); ok(L.length === 3 && L.every(R => R.src.at === pl), `${d.n}教的 ${L.map(R => R.name)}`);
       for (const R of L) {
         const g0 = P.gold; ok(craftLearn(c, R.id) && P.gold === g0 - R.src.teach.cost, '學不成 ' + R.name);
         P.inv = []; for (const k in Object.assign({}, R.mats, R.items)) addItem(k, Object.assign({}, R.mats, R.items)[k]);
@@ -49,7 +49,7 @@ P.x = d.pos[0] > 40 ? 3 : MW - 4; P.y = 3; ok(craftStation({ sk: 'duan', place: 
         for (let i = 0; i < 9 && !countItem(R.outItem); i++) { for (const k in Object.assign({}, R.mats, R.items)) addItem(k, Object.assign({}, R.mats, R.items)[k]); P.fat = 0; P.sat = 100; e.x = P.x; e.y = P.y; e.st = 'n'; const u = craftNew('duan', pl); craftFill(u, R.id); craftMake(u); }
         ok(countItem(R.outItem) === 1, R.name + ' 沒做出來');
       }
-      ok(!craftTeachable(craftNew('duan', pl)).length, '學完還在教');
+      ok(!craftTeachable(craftNew('duan', pl)).some(R => /^p_xx_/.test(R.id)), '學完還在教');
       if (D.b && D.r !== 'hw') { const k = OB.findIndex((o, i) => o === O.ANVIL && ZN[i] === BIDX[D.b]), h = k >= 0 && objHint(k); ok(h && h.act === '打造' && !h.need, d.n + '的砧提示不對 ' + JSON.stringify(h)); }
     }
     ok(IDS.every(id => learned().includes('p_' + id)), '十八張沒學齊');
@@ -82,7 +82,7 @@ P.x = d.pos[0] > 40 ? 3 : MW - 4; P.y = 3; ok(craftStation({ sk: 'duan', place: 
     wear('xx_l_huan'); { P.hp = 10; const e = foe(); killEnt(e, P); ok(P.hp === 14, '回氣環（沒有氣）' + P.hp); const sp = P.spells; P.spells = [Object.keys(SP).find(i => SCHOOL_PROF[SP[i].school])]; P.qi = 1; killEnt(foe(), P); near(P.qi, 5, '回氣環'); P.spells = sp; day0(); }
     wear('xx_l_dai'); near(hit(foe()), 100, '一諾帶平常'); P.hp = Math.floor(maxHp() * .3); near(hit(foe()), 135, '一諾帶見底'); day0();
     // 來源：首領、連環懸賞、連環委託
-     for (const mon in XX_DROP) { RF = () => 0; const e = foe(); e.mon = mon; for (const f of KILL_HOOKS.slice(-1)) f(e); RF = null; ok(FOE[mon] && e.inv.some(i => i.id === XX_DROP[mon][0] && i.af), mon + ' 沒掉'); }
+     for (const mon in XX_DROP) { RF = () => 0; const e = foe(); e.mon = mon; for (const f of KILL_HOOKS.filter(h => /xx_kill/.test(h))) f(e); RF = null; ok(FOE[mon] && e.inv.some(i => i.id === XX_DROP[mon][0] && i.af), mon + ' 沒掉'); }
     ok(LEG.every(id => Object.values(XX_DROP).some(d => d[0] === id) || ['xx_l_huan', 'xx_l_dai'].includes(id)), '有傳奇沒來源');
     { P.inv = []; btS().n = 99; const g = xlBigNew(day()); ok(g.ids.length >= 2, '連環單 ' + g.ids.length); RF = () => .4; for (const id of g.ids.slice()) { const b = btGet(id); b.st = 1; addItem(b.tok, 1); btClaim(b); } RF = null; out.big = [countItem('xx_l_huan'), !!S.btx.big]; ok(countItem('xx_l_huan') === 1, '連環懸賞沒給 ' + out.big); }
     { P.inv = []; const X = xqbCh('yx_hy'); X.i = 0; X.st = 3; X.side = 'a'; RF = () => 0; xqbDone({ id: 1, kind: 'collect', item: 'ore_fe', need: 1, status: 'claimed', town: 'huiyao', bd: 'yx_hy', ch: 0, st: 3, side: 'a' }); RF = null; out.chain = countItem('xx_l_dai'); ok(out.chain === 1, '連環委託沒給'); }

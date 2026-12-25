@@ -183,8 +183,8 @@ function exThrow(id, d) {
 }
 
 /* ---------- 火矢：拿弓、身上有油罐。技能列 U；有敵人射最近的，沒有就選方向 ---------- */
-const exArrows = () => (P.exArrow || 0) + countItem('ex_oil') * EX.ARROWS;
-const exArrowOn = () => !!(S && P && isBow() && exArrows() > 0);
+function exArrows() { return (P.exArrow || 0) + countItem('ex_oil') * EX.ARROWS; }
+function exArrowOn() { return !!(S && P && isBow() && exArrows() > 0); }   // weapon2.js 加冰矢、雷矢時換掉
 function exArrowTake() { if (!(P.exArrow > 0)) { takeItems('ex_oil', 1); P.exArrow = EX.ARROWS; } P.exArrow--; if (!P.exArrow) delete P.exArrow; }
 function exArrowUse() {
   if (!isBow()) return log('要拿著弓才射得了火矢。');

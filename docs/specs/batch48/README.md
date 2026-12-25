@@ -57,6 +57,7 @@
 | 9U | 盜墓：外區的墓與掘出物的來歷 | `yu` | 新 `grave_out.js`、`art_grave_out.js`、`tests/grave_out.js` |
 | 9V | 外區特產的風乾與各地吃食的好處 | `yv` | 新 `food2.js`、`art_food2.js`、`tests/food2.js` |
 | 9W | 洪爐會與皮匠行的外區分會 | `yw` | 新 `guild3.js`、`art_guild3.js`、`tests/guild3.js` |
+| 9X | 連動第二輪：巡檢沒修的十條、過時的捷徑、修錯包留下的 | `yx` | 新 `link9x.js`、`tests/link9x.js` |
 
 ## 市集的介面（8A 讀、8B–8D 寫，兩邊各自照這個做，合併後才接上）
 
