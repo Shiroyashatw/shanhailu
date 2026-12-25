@@ -19,7 +19,7 @@ const GUILD = {
     perks: [
       [SELL(1.10, { cls: ['herb'], at: 'hy_apoth', t: '藥鋪收購藥材 +10%' })],
       [SELL(1.15, { cls: ['herb', 'potion'], at: 'hy_apoth', t: '藥鋪收購藥材、成藥 +15%' }), BUY(0.9, 'hy_apoth', '藥鋪買價九折'), { learn: ['r_zx', 'r_zhang'], t: '方子：止血散、祛瘴丸' },
-        { ruin: 0.5, t: '在藥鋪的藥爐煉藥，煉壞機率減半' }, { t: '看診半價' }, { t: '可學止血祝（白朮大夫教）' }],
+        { ruin: 0.5, t: '在藥鋪的藥爐煉藥，煉壞機率減半' }, { t: '看診半價' }, { t: '可學止血祝（坐館大夫教）' }],
       [SELL(1.20, { cls: ['herb', 'potion'], at: 'hy_apoth', t: '藥鋪收購藥材、成藥 +20%' }), BUY(0.8, 'hy_apoth', '藥鋪買價八折'), { learn: ['r_hc', 'r_qh'], t: '方子：回春丹、驅寒湯' }]] },
   yaobang: { n: '窯幫', who: 'np_miner', prof: 'kuang', ranks: ['窯工', '把頭', '窯頭'], join: { ore_fe: 6 },
     // 舊版升窯頭要沼鐵 ×4（腐骨沼）；第二版沒有沼鐵，改成玄石 ×2

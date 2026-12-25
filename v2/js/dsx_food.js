@@ -72,7 +72,7 @@ const DSX_DISH = [
   ['r_dsx_shenzhou', '桑葚粥', '葚', { main: null, min: 0, method: 'zhu', mats: { dsx_shen: 2, zd_mi: 1 }, items: { dsx_shen: 2, zd_mi: 1 }, src: DSX_CK },
     { sat: 50, heal: 15, v: 6, desc: '阿嬤那鍋粥裡丟了桑葚，熬成淡紫色，微酸。孩子搶著喝，病人也喝得下。三日就壞（加鹽不會）。' }],
   ['r_dsx_zhentang', '箴魚湯', '箴', { main: null, min: 0, method: 'zhu', mats: { dsx_zhen: 1 }, items: { dsx_zhen: 1 }, anyOf: [['dsx_jiao', 'ginger', 'scallion']], props: { xian: 2 }, src: DSX_CK },
-    { sat: 30, heal: 6, cold: -10, v: 7, eff: '到明天不染風寒', desc: '箴魚加茭白或薑熬的清湯。梅河說喝了這碗，梅雨天也不咳。治輕的風寒，喝了到明天不染風寒。' }],
+    { sat: 30, heal: 6, cold: -10, v: 7, eff: '到明天不染風寒', desc: '箴魚加茭白或薑熬的清湯。藥局的大夫說喝了這碗，梅雨天也不咳。治輕的風寒，喝了到明天不染風寒。' }],
   ['r_dsx_chafan', '茶泡飯', '茶', { main: null, min: 0, method: 'zhu', mats: { zd_cha: 1, zd_mi: 1 }, items: { zd_cha: 1, zd_mi: 1 }, src: DSX_CK },
     { sat: 35, fat: -20, v: 5, desc: '新米煮的飯，澆一碗滾燙的雲霧茶。屯田的兵收工吃這個，扒兩口就醒了。' }],
   ['r_dsx_xunbing', '香蕈祭餅', '蕈', { main: null, min: 0, method: 'kao', mats: { dsx_xun: 1, ds_cake: 1 }, items: { dsx_xun: 1, ds_cake: 1 }, src: DSX_CK },
