@@ -110,20 +110,26 @@ function tagList() {
   out.sort((a, b) => a[0] - b[0]);
   let mon = 0; return out.filter(o => SEE_ALL || opt === 0 || o[1].k === 'npc' || ++mon <= SEE_MAX).slice(0, 60).map(o => o[1]);
 }
+// 低的招牌與幌子（art_furn3.js、art_goods2.js 畫的時候登記，畫面像素）：名牌往旁邊讓，讓不開才往下
+let TAG_KEEP = [];
+const tagKeep = (x, y, w, h) => { if (TAG_KEEP.length < 200) TAG_KEEP.push([x, y, w, h]); };
 let TAG_SHOWN = [], TAG_RECTS = [];   // 上一格畫了誰（測試用）：[名字, 職位]；名牌佔的框（art_ore.js 鎬子記號避開）
 function seeTags(now) {
+  const keep = TAG_KEEP.map(r => r.map(n => n * zoom)); TAG_KEEP = [];
   TAG_SHOWN = []; TAG_RECTS = []; if (!S || S.over) return;
   const placed = TAG_RECTS;
   for (const e of tagList()) {
     const far = !SEE_ALL && seeOpt().tag === 1 && mdist(e, P) > SEE_NEAR;
     const t = threatOf(e), [n, sub] = tagText(e, far), col = t ? (t.lv === 'red' ? '#ff8a7a' : '#f2c94d') : e.follow ? '#8fd07f' : '#efe6cf', c = tagSpr(n, sub, col);
     const p = rpos(e, now), cx = Math.round((p[0] * 16 + 8 - camx) * zoom), top = Math.round((p[1] * 16 + 19 - camy) * zoom);
-    let y = top, ok = false; const L = clamp(cx - c.width / 2, 2, cv.width - c.width - 2);   // 貼著畫面左右邊的：整張收進畫面，不切字（7D）
+    let y = top, ok = false, L = clamp(cx - c.width / 2, 2, cv.width - c.width - 2);   // 貼著畫面左右邊的：整張收進畫面，不切字（7D）
+    const on = (l) => keep.find(r => l < r[0] + r[2] && r[0] < l + c.width && y < r[1] + r[3] && r[1] < y + c.height), sg = on(L);
+    if (sg) { const a = [sg[0] + sg[2] + 1, sg[0] - c.width - 1].filter(l => l > 1 && l + c.width < cv.width - 1 && Math.abs(l - L) < 26 * zoom && !on(l)).sort((p, q) => Math.abs(p - L) - Math.abs(q - L)); if (a.length) L = a[0]; }
     for (let i = 0; i < 3 && !ok; i++) {   // 撞到先放的：往下挪一格名牌，挪兩次還撞就疊在原處、畫淡一點（近的先放、畫得清楚）
-      const hit = placed.find(r => L < r[0] + r[2] && r[0] < L + c.width && y < r[1] + r[3] && r[1] < y + c.height);
+      const hit = placed.concat(keep).find(r => L < r[0] + r[2] && r[0] < L + c.width && y < r[1] + r[3] && r[1] < y + c.height);
       if (!hit) ok = true; else y = hit[1] + hit[3] + 1;
     }
-    if (!ok) y = top;
+    if (!ok && !sg) y = top;
     if (y > cv.height) continue;
     if (ok) placed.push([L, y, c.width, c.height]);
     ctx.globalAlpha = ok ? 1 : .35; ctx.drawImage(c, Math.round(L), y); ctx.globalAlpha = 1; TAG_SHOWN.push([n, sub]);

@@ -23,8 +23,8 @@ const { chromium } = require('playwright');
       const n0 = YN_CNT.n; for (let k = 0; k < MW * MH; k++) { const o = OB[k]; if (!on.has(o) || NODE_AT[k]) continue; const X = YN_X[o], v = variantOf(o, k % MW, k / MW | 0, k), i = v % X.M; ck((v / X.M | 0) === j + 1, `${m} 的 ${ODEF[o].n} 用了別鎮的料`); ck(OBJSPR[o].v[v % OBJSPR[o].v.length], `${m} ${o} 沒有第 ${v} 種`); if (k in OVAR && !YK_LIST[o]) ck(i === OVAR[k] % X.n0, `${m} 指定的樣子變了`); (used[m] = used[m] || new Set()).add(v + ':' + o); }
       ck(YN_CNT.n === n0, `${m} warm 完又畫了 ${YN_CNT.n - n0} 張`); ck(sum() === h0, m + ' 的格子變了'); used[m] = used[m].size;
     }
-    // 家具：佈置那一排的圖示＝擺出來的圖
-    for (const id in HOME_FURN) { const D = HOME_FURN[id], s = OBJSPR[D.o]; if (D.icon || D.floor) continue; ck(s && s.v[0], id + ' 沒有圖'); if (!s) continue; const a = s.v[0][0].toDataURL(); for (const k of [5, 500, 5000]) { if (D.plant) continue; OVAR[k] = 0; const v = variantOf(D.o, k % MW, k / MW | 0, k) % s.v.length; delete OVAR[k]; ck(s.v[v][0].toDataURL() === a, id + ' 擺出來跟圖示不一樣'); } }
+    // 家具：佈置那一排的圖示＝擺出來的圖（屏風六鎮各一幅，圖示跟著鎮換，在 furn3.js 查）
+    for (const id in HOME_FURN) { const D = HOME_FURN[id], s = OBJSPR[D.o]; if (D.icon || D.floor || D.o === O.HM_SCREEN) continue; ck(s && s.v[0], id + ' 沒有圖'); if (!s) continue; const a = s.v[0][0].toDataURL(); for (const k of [5, 500, 5000]) { if (D.plant) continue; OVAR[k] = 0; const v = variantOf(D.o, k % MW, k / MW | 0, k) % s.v.length; delete OVAR[k]; ck(s.v[v][0].toDataURL() === a, id + ' 擺出來跟圖示不一樣'); } }
     return { fail, kinds, imgs, used };
   }).catch(e => ({ fail: ['evaluate ' + e.message] }));
   // 換季重建後還接得上，畫得出來

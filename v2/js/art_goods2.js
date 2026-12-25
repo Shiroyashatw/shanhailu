@@ -487,7 +487,7 @@ function ykSignOf(z) { const b = BLD[z]; if (!b) return null; if (YK_SGN[b.id]) 
 { const D0 = drawDoor; drawDoor = function (g, sx, sy, open, tx, ty, wall, locked, sign) {
   const k = K(tx, ty), dd = DOORS[k], n = dd && !dd.inner && OB[k] === O.DOOR && (sign || OB[k - MW] !== undefined && !(ZN[k + MW] === dd.b)) && !FDS_PLQ_AT.has(CUR_MAP + ':' + k) ? ykSignOf(dd.b) : null;
   if (!n) return D0.apply(this, arguments);
-  const r = D0.call(this, g, sx, sy, open, tx, ty, wall, locked, false); g.drawImage(ykImg(YK_SIMG, n, 17, YK_SIGN[n]), sx, sy - 14); return r;
+  const r = D0.call(this, g, sx, sy, open, tx, ty, wall, locked, false); g.drawImage(ykImg(YK_SIMG, n, 17, YK_SIGN[n]), sx, sy - 14); if (g.canvas === view) tagKeep(sx, sy - 14, 16, 17); return r;
 }; }
 
 /* ---------- 家裡的箱櫃：裡面有東西就看得見（箱蓋掀開、櫃門開一扇、藥斗拉出來），架上的書與兵器畫清楚 ---------- */

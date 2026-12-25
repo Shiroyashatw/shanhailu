@@ -381,13 +381,19 @@ function yiFull(sh) {
   YI_FULL.set(key, n); return n;
 }
 const yiStage = (sh) => { const L = S.shops[sh]; if (!L) return 0; const u = L.reduce((a, q) => a + q.n, 0) / Math.max(1, yiFull(sh)); return u > .6 ? 0 : u > .25 ? 1 : u > 0 ? 2 : 3; };
+// 相鄰的兩攤：左右或上下，中間塞不下第三攤
+const yiAdj = (a, b) => { const x = Math.abs(a[0] - b[0]), y = Math.abs(a[1] - b[1]); return (y <= 2 && x <= 4) || (x <= 2 && y <= 4); };
 function yiMark(T) {
   YI_SLOT.clear(); const M = T.market, pl = xamPlan(T.id, M), col = [];
   M.slots.forEach((s, i) => {
-    if (!pl[i]) return; const v = XAM_TYPES.indexOf(pl[i].slice(0, -1)), sh = `xam_${T.id}_${pl[i]}`, near = [0, 0, 0, 0]; M.slots.forEach((q, j) => { if (j < i && col[j] !== undefined && xamNear(s, q)) near[col[j]]++; });
-    let c = (v + i) % 4; for (let n = 1; n < 4; n++) if (near[(v + i + n) % 4] < near[c]) c = (v + i + n) % 4;
-    col[i] = c; YI_SLOT.set(K(s[0], s[1]), { sh, c, e: Math.floor(wr(sh, 1, 7) * 16) });
+    if (!pl[i]) return; const v = XAM_TYPES.indexOf(pl[i].slice(0, -1)), sh = `xam_${T.id}_${pl[i]}`;
+    col[i] = (v + i) % 4; YI_SLOT.set(K(s[0], s[1]), { sh, c: col[i], e: Math.floor(wr(sh, 1, 7) * 16) });
   });
+  // 每一攤挑附近最少用的布色，貼著的那幾攤算得最重；輪幾遍到沒有人要換為止
+  for (let r = 0, ch = 1; ch && r < 12; r++) { ch = 0; M.slots.forEach((s, i) => {
+    if (col[i] === undefined) return; const near = [0, 0, 0, 0]; M.slots.forEach((q, j) => { if (j !== i && col[j] !== undefined) near[col[j]] += yiAdj(s, q) ? 100 : xamNear(s, q) ? 1 : 0; });
+    let c = col[i]; for (let n = 1; n < 4; n++) if (near[(col[i] + n) % 4] < near[c]) c = (col[i] + n) % 4; if (c !== col[i]) { ch = 1; YI_SLOT.get(K(s[0], s[1])).c = col[i] = c; }
+  }); }
 }
 { const X0 = xamSync; xamSync = function () { X0(); if (YI_K === XAM_K) return; YI_K = XAM_K; const T = xvHere(); if (T) yiMark(T); else YI_SLOT.clear(); }; }
 const YI_ON = new Set();   // 這一格畫面裡，哪些格子站著人
