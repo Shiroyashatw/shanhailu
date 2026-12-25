@@ -49,6 +49,14 @@
 | 9M | 六鎮以外的地磚、街道與院子 | `ym` | `art_house2.js`、`art.js`、`art_floor.js`、新 `art_house3.js`、`tests/house3.js` |
 | 9N | 店裡與家裡的大件：家具、罈缸籃與特殊店的陳設 | `yn` | `art_home2.js`、`art_small_*.js`、`art_goods2.js`、新 `art_furn2.js`、`tests/furn2.js` |
 | 9O | 修錯包：路人穿門、時過時不過的測試、`live` | `yo` | `road_folk.js`、`people.js`、`fac2.js`、`live.js`、幾支測試 |
+| 9P | 怪的詞綴與菁英（條數越多越強） | `yp` | 新 `foe_affix.js`、`art_foe_affix.js`、`tests/foe_affix.js`；`combat.js`、`dun*.js`、`bounty2.js` 包一層 |
+| 9Q | 兵器加深：兵器池、十二個式、元素兵器 | `yq` | 新 `weapon2.js`、`art_weapon2.js`、`tests/weapon2.js`；`craft.js`、`plook.js`、`gear2.js` 包一層 |
+| 9R | 系統連動巡檢（舊系統沒跟上新系統的地方） | `yr` | 新 `link9r.js`、`tests/link9r.js`、`audit_9R.md` |
+| 9S | 美術補件：沒重畫的幾件、寶箱、櫃台與架的造型 | `ys` | 新 `art_furn3.js`、`tests/furn3.js` |
+| 9T | 從軍：外區三座鎮城的駐軍 | `yt` | 新 `mil_out.js`、`art_mil_out.js`、`tests/mil_out.js` |
+| 9U | 盜墓：外區的墓與掘出物的來歷 | `yu` | 新 `grave_out.js`、`art_grave_out.js`、`tests/grave_out.js` |
+| 9V | 外區特產的風乾與各地吃食的好處 | `yv` | 新 `food2.js`、`art_food2.js`、`tests/food2.js` |
+| 9W | 洪爐會與皮匠行的外區分會、窯幫差事 | `yw` | 新 `guild3.js`、`art_guild3.js`、`tests/guild3.js` |
 
 ## 市集的介面（8A 讀、8B–8D 寫，兩邊各自照這個做，合併後才接上）
 
