@@ -61,10 +61,12 @@ const xzHere = (f) => (XZ_BR[f] || []).find(B => B.map === mapId());
 const xzOf = (f, id) => (XZ_BR[f] || []).find(B => B.id === id);
 const xzFam = (f, B) => (P.xzg && P.xzg.fam[f + ':' + B.id]) || 0;
 const xzTier = (f, B) => XZ_FAM.filter(n => xzFam(f, B) >= n).length - 1;
-for (const f in XZ_BR) for (const B of XZ_BR[f]) {
+// 登記一處分會：誰管事、門旁哪塊牌（guild3.js 的兩家也用）
+function xzReg(f, B, o, v) {
   GUILD_OF[B.who] = f;
-  const B0 = MAPS[B.map].build; MAPS[B.map].build = function () { const r = B0.apply(this, arguments), k = K(...B.sign); OB[k] = O.XZ_SIGN; OVAR[k] = f === 'xuanhu' ? 0 : 1; return r; };
+  const B0 = MAPS[B.map].build; MAPS[B.map].build = function () { const r = B0.apply(this, arguments), k = K(...B.sign); OB[k] = o; OVAR[k] = v; return r; };
 }
+for (const f in XZ_BR) for (const B of XZ_BR[f]) xzReg(f, B, O.XZ_SIGN, f === 'xuanhu' ? 0 : 1);
 // 藥局：懸壺社在藥鋪的好處照算、替藥師留貨、熟了再便宜一點
 PERK_AT.zd_yaoshop = 'hy_apoth'; HEAL.reserve.at.push('zd_yaoshop');
 PRICE_MULTS.push((e) => { const B = guildRank('xuanhu') >= 0 && XZ_BR.xuanhu.find(B => B.sh && B.sh === shopOf(e)); return B ? 1 - .05 * xzTier('xuanhu', B) : 1; });
@@ -138,7 +140,7 @@ Object.assign(ODEF[O.XZ_SIGN], {
   use(x, y) { const h = xzSignAt(x, y); if (h) UI.info(GUILD[h[0]].n, `「${GUILD[h[0]].n}・${h[1].n}」\n找${DEF[h[1].who].n}（${DEF[h[1].who].role}）。${h[1].who === 'zn_farmer' ? '\n白天在村口的田邊，中午和天黑後在屋子這頭。' : ''}`); },
   hint(k, x, y) { const h = xzSignAt(x, y); return h && { how: '撞上去', act: '看牌子', t: '', st: `${GUILD[h[0]].n}分會`, off: false }; }
 });
-const xzSay = (f) => { const B = xzHere(f); return B ? B.say[xzTier(f, B)] : ''; };
+function xzSay(f) { const B = xzHere(f); return B ? B.say[xzTier(f, B)] : ''; }
 // 面板裡的一段：三處分會在哪、找誰、熟不熟
 function xzBranchHTML(f) {
   const L = XZ_BR[f]; if (!L) return '';
@@ -165,36 +167,38 @@ const XZ_MG = { burn: { n: '燒窯', tip: '火太弱燒不透，太猛會裂。'
   fix: { n: '修窯', tip: '把磚一塊一塊敲實，三下。', r: { 好: '窯口補得嚴絲合縫，一點煙也不漏。', 普: '補好了，留了一道細縫。', 差: '磚敲歪了，老礦工又替你補了兩塊。' } },
   check: { n: '驗貨', r: { 好: '裂的三只全挑出來了，一只也沒漏。', 差: '漏了一只裂的，被買主退了回來。' } } };
 const XZ_RES = { 好: [1.3, 1], 普: [1, 0], 差: [.6, 0] };
-const xzEye = () => clamp(.5 + (attrVal('ling') - 10) * .05 + profLv('kuang') * .006, .1, .95);
+const xzEye = (f) => clamp(.5 + (attrVal('ling') - 10) * .05 + profLv(GUILD[f].prof) * .006, .1, .95);
 // 做完：花時間、酬勞照做得好壞改，回面板交差
 function xzDone(e, id, res) {
-  const j = gd('yaobang').jobs.find(x => x.id === id); if (!j || j.prog >= j.n) return;
+  const f = id.split(':')[0], j = gd(f).jobs.find(x => x.id === id); if (!j || j.prog >= j.n || (j.use && lackOf(j.use))) return;
   if (!passTime(j.h * 60, { fat: gatherFat('ore') / 2 })) { if (!S.over) log('你被打斷了，這趟工沒做完。', 'bad'); return; }
-  const M = XZ_MG[j.item], [m, r] = XZ_RES[res]; j.prog = j.n; j.pay.g = Math.round(j.pay.g * m); j.pay.rep += r; gainProf('kuang', 4);
+  const M = XZ_MG[j.item], [m, r] = XZ_RES[res]; for (const k in j.use) takeItems(k, j.use[k]);
+  j.prog = j.n; j.pay.g = Math.round(j.pay.g * m); j.pay.rep += r; gainProf(GUILD[f].prof, 4);
   log(M.r[res], res === '差' ? 'bad' : 'good'); UI.refresh();
   if (e && validEnt(e) && mdist(e, P) <= 2) { guildPanel(e); PANEL.msg = M.r[res]; renderPanel(); }
 }
 function xzPlay(e, j) {
-  const M = XZ_MG[j.item], sk = 'xz_' + j.item, go = (res) => actRing(j.h * 60, M.n, () => xzDone(e, j.id, res));
-  if (j.item === 'check') return go(roll(xzEye()) ? '好' : '差');
+  const f = j.id.split(':')[0], lv = profLv(GUILD[f].prof), M = XZ_MG[j.item], sk = 'xz_' + j.item, go = (res) => actRing(j.h * 60, M.n, () => xzDone(e, j.id, res));
+  if (!M.tip) return go(roll(xzEye(f)) ? '好' : '差');
   if (window.MG_TEST) return go(window.MG_TEST);
   openPanel({ e,
     render() {
       const g = MGAME && MGAME.panel === this ? MGAME : null;
-      requestAnimationFrame(() => { if (PANEL === this && !MGAME) mgameIdle0(sk); });
-      return { title: `${M.n}<small>窯幫差事</small>`, cls: 'wide', body: `<p class="note">${M.tip}</p><div class="mg" style="width:480px"><canvas class="mgc" width="${MGW}" height="${MGH}" style="width:480px;height:160px"></canvas><p class="mg-tip">${esc(g ? (g.res ? '' : MGAME_HINT[MGAME_KIND[sk]]) : '按空白鍵開始')}</p>${g && g.res ? `<b class="mg-res r${'好普差'.indexOf(g.res)}" style="left:14px;margin:0;top:66px">${MGAME_NAME[g.res]}</b>` : ''}</div><div class="acts"><button class="btn" type="button" data-act="go"${g ? ' disabled' : ''}>開始（空白鍵）</button><button class="btn ghost" type="button" data-act="back">先不做</button></div>` };
+      requestAnimationFrame(() => { if (PANEL === this && !MGAME) mgameIdle0(sk, lv); });
+      return { title: `${M.n}<small>${GUILD[f].n}差事</small>`, cls: 'wide', body: `<p class="note">${M.tip}</p><div class="mg" style="width:480px"><canvas class="mgc" width="${MGW}" height="${MGH}" style="width:480px;height:160px"></canvas><p class="mg-tip">${esc(g ? (g.res ? '' : MGAME_HINT[MGAME_KIND[sk]]) : '按空白鍵開始')}</p>${g && g.res ? `<b class="mg-res r${'好普差'.indexOf(g.res)}" style="left:14px;margin:0;top:66px">${MGAME_NAME[g.res]}</b>` : ''}</div><div class="acts"><button class="btn" type="button" data-act="go"${g ? ' disabled' : ''}>開始（空白鍵）</button><button class="btn ghost" type="button" data-act="back">先不做</button></div>` };
     },
     key(code) {
       if (MGAME && MGAME.panel === this) { if (code === 'Escape') { mgameStop(); renderPanel(); return true; } return mgameKey(code); }
       if (code === 'Space' || code === 'Enter') { this.on.go.call(this); renderPanel(); return true; }
       return false;
     },
-    on: { go() { if (!MGAME) mgameStart(sk, profLv('kuang'), (res) => { if (PANEL === this) go(res); }); }, back() { mgameStop(); guildPanel(e); } } });
+    on: { go() { if (!MGAME) mgameStart(sk, lv, (res) => { if (PANEL === this) go(res); }); }, back() { mgameStop(); guildPanel(e); } } });
 }
 // 還沒開始：畫一張靜的（mgameIdle 只認得製作的五種）
-const mgameIdle0 = (sk) => { const k = MGAME_KIND[sk], g = { k, lv: profLv('kuang'), idle: 1 }; MGK[k].init(g); mgameDraw(g, 0); };
+const mgameIdle0 = (sk, lv) => { const k = MGAME_KIND[sk], g = { k, lv, idle: 1 }; MGK[k].init(g); mgameDraw(g, 0); };
 { const F0 = guildWork; guildWork = function (f, id) {
   const j = gd(f).jobs.find(x => x.id === id); if (!j || j.kind !== 'mg') return F0.apply(this, arguments);
+  if (j.use && j.prog < j.n && lackOf(j.use)) return `還差：${lackOf(j.use)}`;
   if (j.prog < j.n && PANEL) xzPlay(PANEL.e, j); return '';
 }; }
 // 送貨：到渡陰關貨棧掌櫃頭上交，當場結

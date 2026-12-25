@@ -19,8 +19,8 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     const go = (m, h = 10) => { gotoMap(m, ...ENTRY[m]); S.t = Math.floor(S.t / 1440) * 1440 + h * 60; npcSync(); clear(); };
 
     // 1. 牌子：不擋門、不在市集／驛站／租田、沒蓋掉別的東西、撞得到；掌櫃是大人、在圖上
-    const titles = [];
-    for (const f in XZ_BR) for (const B of XZ_BR[f]) {
+    const titles = [], FS = ['xuanhu', 'shanlie'];   // 洪爐會、皮匠行的分會在 guild3.js
+    for (const f of FS) for (const B of XZ_BR[f]) {
       go(B.map); const [x, y] = B.sign, at = `${f} ${B.id}`;
       ok(OB[K(x, y)] === O.XZ_SIGN, at + ' 沒有牌子');
       ok(!BLD.some(b => (b.doors || []).some(([dx, dy]) => OB[K(dx, dy)] === O.DOOR && Math.abs(dx - x) + Math.abs(dy - y) <= 1)), at + ' 牌子貼著門');
@@ -36,7 +36,7 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     ok(new Set(titles).size >= 22 && titles.length === 24, '差事不是 24 件 ' + new Set(titles).size);
 
     // 2. 24 件都接得到、交得了；灰窯的階級照算；聲望記在總會那一份；做滿 3、8 件熟了
-    for (const f in XZ_BR) for (const B of XZ_BR[f]) {
+    for (const f of FS) for (const B of XZ_BR[f]) {
       join(f, 1); go(B.map); const seen = new Set(); let fam = 0;
       for (let i = 0; i < 60 && seen.size < 4; i++) {
         S.t += 1440; clear();
@@ -73,7 +73,7 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     S.stir.ev = [];
 
     // 4. 種族：夸父在鎮北有不同的做法
-    for (const f in XZ_BR) for (const B of XZ_BR[f]) { join(f, 1); go(B.map); const t = B.jobs.find(j => j[5].race)[5].race; const R0 = P.race; P.race = t[0]; let hit = null;
+    for (const f of FS) for (const B of XZ_BR[f]) { join(f, 1); go(B.map); const t = B.jobs.find(j => j[5].race)[5].race; const R0 = P.race; P.race = t[0]; let hit = null;
       for (let i = 0; i < 40 && !hit; i++) { S.t += 1440; clear(); hit = guildOffers(f).find(j => j.title === t[1]); }
       ok(hit && hit.kind === 'work' && !guildTake(f, hit.id) && !guildWork(f, hit.id) && !guildTurnIn(f, hit.id), `${B.n} ${t[0]} 的做法不通`); P.race = R0; }
 
@@ -85,7 +85,7 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     ok(healOut('dong', 'soup_qh') === 'cure', '驅寒湯治不了凍傷');
 
     // 6. 窯幫七件；四件新的都做得完
-    ok(GUILD.yaobang.jobs.length === 7, '窯幫不是七件 ' + GUILD.yaobang.jobs.length);
+    ok(GUILD.yaobang.jobs.length === 8, '窯幫不是八件（七件＋跨行會的一件）' + GUILD.yaobang.jobs.length);
     gotoMap('wild', 66, 40); clear(); join('yaobang', 1); const mn = S.ents.find(e => e.def === 'np_miner'); const did = {}; S.t = Math.floor(S.t / 1440) * 1440 + 600;
     for (const q of ['好', '差']) for (const it of ['burn', 'fix', 'check']) { window.MG_TEST = q; window.STIR_ROLL = q === '好' ? 0 : .999;
       const T = GUILD.yaobang.jobs.find(j => j[1] === it), J = Object.assign({ id: 'yaobang:t', kind: T[0], item: it, n: 1, min: 0, due: day() + 3, prog: 0 }, T[5], { pay: Object.assign({}, T[5].pay) }); gd('yaobang').jobs = [J];

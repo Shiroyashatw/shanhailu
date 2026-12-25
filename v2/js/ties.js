@@ -429,7 +429,7 @@ const tyActing = (id) => !!(S.npc && S.npc.seats[id] && !S.npc.seats[id].p && S.
   return QT0(q, giver);
 }; }
 { const GT0 = guildTake; guildTake = function (f, id) {
-  const w = GUILD[f].who; if (tyActing(w)) return `${NPC_BASE[w].role}出缺，代理的${DEF[S.npc.seats[w].act].n}不派新差事。`;
+  const w = (xzHere(f) || GUILD[f]).who; if (tyActing(w)) return `${NPC_BASE[w].role}出缺，代理的${DEF[S.npc.seats[w].act].n}不派新差事。`;
   return GT0(f, id);
 }; }
 
