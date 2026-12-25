@@ -135,7 +135,7 @@ const nextStep = ([x, y]) => {   // 避開人的 BFS；走到旁邊一格就停�
   const w = await ev(() => { const q = chQ('yx_zd'); qfill(q); UI.refresh(); return q.who; });
   ok(await ev((w) => XQB_MK.get(w) === 'q', w), '接了頭上沒記號');
   await bump(); ok(await pickRow(), '選不到可交的那列'); await p.keyboard.press('Digit1'); await p.waitForFunction(() => xqbCh('yx_zd').st === 2); await p.keyboard.press('Escape'); await p.waitForFunction(() => !PANEL);
-  const a0 = await ev((w) => { S.ents = S.ents.filter(e => e.k === 'npc'); return S.ents.find(e => e.def === w).aff || 0; }, w);   // 路上的野狗會上來攔路，先清掉
+  const a0 = await ev((w) => { S.ents = S.ents.filter(e => e.k === 'npc'); if (S.pw) S.pw.list = S.pw.list.filter(q => !(q.m === mapId() && q.ps === 'stray')); return S.ents.find(e => e.def === w).aff || 0; }, w);   // 路上的野狗會上來攔路，先清掉
   ok(await walk(w), '走不到委託人'); await p.waitForTimeout(150); await p.screenshot({ path: `${SHOT}/mark.png` });
   for (let i = 0; i < 6 && !(await ev((w) => !!HEAD && HEAD.e && HEAD.e.def === w, w)); i++) { await walk(w); const d = await ev((w) => { const e = S.ents.find(x => x.def === w); return [e.x - P.x, e.y - P.y]; }, w); if (KEY[d.join(',')]) await p.keyboard.press(KEY[d.join(',')]); await p.waitForTimeout(150); }
   const said = await ev(([w, a0]) => ({ line: HEAD && HEAD.line, hit: !!HEAD && Object.values(XQB_SAY).flat().includes(HEAD.line), aff: (S.ents.find(e => e.def === w).aff || 0) - a0, mk: XQB_MK.has(w) }), [w, a0]);
