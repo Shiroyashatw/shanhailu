@@ -60,7 +60,7 @@ function elFoeAdd(mon, o) { EL_FOE[mon] = { weak: (o.weak || []).map(elKind), im
 // 地形天生的效果：elTerrainAdd(圖, [[x, y], …], '火'|'冰'|'濕')：永遠在、不蔓延、不化、不進存檔
 function elTerrainAdd(map, cells, f) { const L = EL_TERR[map] || (EL_TERR[map] = []); f = { 火: 'fire', 冰: 'ice', 濕: 'wet' }[f] || f; for (const [x, y] of cells) L.push({ k: K(x, y), f, n: 1 }); if (S && mapId() === map) elIndex(); }
 const EL_STOF = { fire: 'fire', ice: 'ice', water: 'wet', thunder: 'shock', oil: 'oil' };
-const elFoe = (e) => (e && e.k === 'mon' && EL_FOE[e.mon]) || null;
+const elFoe = (e) => (e && e.k === 'mon' && (e.yp ? ypFoe(e) : EL_FOE[e.mon])) || null;   // ypFoe：帶元素詞綴的（foe_affix.js）
 const elImm = (e, kind) => { const F = elFoe(e); return !!F && F.immune.includes(kind); };
 const elWeak = (e, kind) => { const F = elFoe(e); return F && F.weak.includes(kind) ? EL.WEAK : 1; };
 const elBeast = (e) => e.k === 'ani' || (e.k === 'mon' && !!foeLook(e.mon).spr);

@@ -27,7 +27,7 @@ function playerSpeed() {
 }
 const critChance = (extra) => clamp(0.05 + (attrVal('shen') - 10) * 0.01 + (extra || 0), 0, 0.6);
 const foeLv = (e) => e.k === 'mon' ? FOE[e.mon].lv : e.lvl;
-const foeArmor = (e) => e.k === 'mon' ? FOE[e.mon].armor || 0 : statOf(e).def;   // 鎮民、牲畜的攻防暫時照 statOf
+const foeArmor = (e) => e.k === 'mon' ? (FOE[e.mon].armor || 0) + (e.yp ? ypArm(e) : 0) : statOf(e).def;   // 鎮民、牲畜的攻防暫時照 statOf
 const hasShield = () => !!(eqItem('off') || {}).shield;
 const isBow = () => weaponType() === 'gong';
 

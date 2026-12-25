@@ -65,7 +65,7 @@ for (const [m, weak, immune, atk] of EX_FOE_TABLE) if (FOE[m]) elFoeAdd(m, { wea
 // 提示框：怪的名字下面兩排小圖示（怕、不吃）；沒登記的不顯示
 const exIcoImg = (url, t) => `<img src="${url}" alt="${t}" title="${t}" style="width:16px;height:16px;vertical-align:-3px;image-rendering:pixelated">`;
 function exFoeTip(e) {
-  const F = e && e.k === 'mon' && EL_FOE[e.mon]; if (!F) return '';
+  const F = elFoe(e); if (!F) return '';
   const row = (k, L, w) => L.length ? `\n<small style="color:${k === 'weak' ? '#ff9a8a' : '#cfd8dc'}">${exIcoImg(exMarkURL(k), w)}${w} ${L.map(x => exIcoImg(elIcoURL(EX_ELICO[x]), EX_NAME[x])).join('')}</small>` : '';
   return row('weak', F.weak, '怕') + row('imm', F.immune, '不吃');
 }

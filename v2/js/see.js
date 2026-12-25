@@ -72,7 +72,7 @@ function seeBang(e, sx, dy, now) {
 const TAGC = new Map();
 function tagText(e, far) {
   const n = eName(e) || '';
-  if (e.k !== 'npc') return [n, ''];   // 野獸與敵人：名字就好
+  if (e.k !== 'npc') return [n, e.yp ? ypSub(e) : ''];   // 野獸與敵人：名字就好
   const r = eRole(e) || '鎮民';
   if (n && n !== r) return [n, far ? '' : r];   // 身分那一行靠近才出
   if (!SEE_ALL) return [r, ''];
@@ -120,7 +120,7 @@ function seeTags(now) {
   const placed = TAG_RECTS;
   for (const e of tagList()) {
     const far = !SEE_ALL && seeOpt().tag === 1 && mdist(e, P) > SEE_NEAR;
-    const t = threatOf(e), [n, sub] = tagText(e, far), col = t ? (t.lv === 'red' ? '#ff8a7a' : '#f2c94d') : e.follow ? '#8fd07f' : '#efe6cf', c = tagSpr(n, sub, col);
+    const t = threatOf(e), [n, sub] = tagText(e, far), col = e.yp ? YP_COL[e.yp.length] : t ? (t.lv === 'red' ? '#ff8a7a' : '#f2c94d') : e.follow ? '#8fd07f' : '#efe6cf', c = tagSpr(n, sub, col);
     const p = rpos(e, now), cx = Math.round((p[0] * 16 + 8 - camx) * zoom), top = Math.round((p[1] * 16 + 19 - camy) * zoom);
     let y = top, ok = false, L = clamp(cx - c.width / 2, 2, cv.width - c.width - 2);   // 貼著畫面左右邊的：整張收進畫面，不切字（7D）
     const on = (l) => keep.find(r => l < r[0] + r[2] && r[0] < l + c.width && y < r[1] + r[3] && r[1] < y + c.height), sg = on(L);

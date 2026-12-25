@@ -19,7 +19,7 @@ const isNight = () => { const h = hour(); return h >= 21 || h < 6; };
 // shortcut: 霧鈴鎮七技能已換成舊版熟練度，賄賂的公式還用 1 級起的刻度，這裡把熟練度每 10 點折成 1 級；換成舊版算式後刪（扒竊、潛行、開鎖已改用 hand.js 的舊版算式，採集用採藥熟練）
 const SK_PROF = { barter: 'yi' };
 const sk = (k) => 1 + Math.floor(profLv(SK_PROF[k]) / 10);
-const eName = (e) => e.k === 'mon' ? FOE[e.mon].name : DEF[e.def].n;
+const eName = (e) => e.k === 'mon' ? (e.yp ? ypName(e) : FOE[e.mon].name) : DEF[e.def].n;
 const eRole = (e) => e.k === 'mon' ? '怪物' : DEF[e.def].role;
 const eLook = (e) => e.k === 'mon' ? foeLook(e.mon) : e.k === 'ani' ? { spr: DEF[e.def].spr, fur: DEF[e.def].fur } : lookOf(e);   // 人的樣子由 look_who.js 推出來
 const isHostile = (e) => e.k === 'mon' || e.st === 'h';
