@@ -47,8 +47,8 @@ const XD_ZN_LAY = {
     [86, 4, O.XD_FRUIT, 4], [87, 4, O.XD_FRUIT, 5], [88, 4, O.SHELF], [89, 4, O.XD_FRUIT, 6], [90, 4, O.XD_FRUIT, 7], [88, 6, O.COUNTER], [89, 6, O.COUNTER], [90, 6, O.COUNTER], [86, 6, O.XD_FRUIT, 5],
     // 香料鋪
     [93, 4, O.XD_SPICE, 3], [94, 4, O.XD_SPICE, 4], [95, 4, O.SHELF], [96, 4, O.SHELF], [97, 4, O.XD_SPICE, 5], [98, 4, O.XD_SPICE, 3], [96, 6, O.COUNTER], [97, 6, O.COUNTER], [98, 6, O.COUNTER], [93, 6, O.XD_SPICE, 5],
-    // 銅鋪
-    [86, 19, O.XD_COPPOT, 2], [88, 19, O.XD_COPPOT, 3], [86, 20, O.COUNTER], [87, 20, O.COUNTER], [86, 22, O.ANVIL],
+    // 銅鋪：櫃台右邊（88,19–21）留一條走道，師傅和鐵砧才走得到
+    [86, 19, O.XD_COPPOT, 2], [88, 22, O.XD_COPPOT, 3], [86, 20, O.COUNTER], [87, 20, O.COUNTER], [86, 22, O.ANVIL],
     // 民居
     [91, 22, O.BED], [93, 22, O.BED], [91, 19, O.STOVE], [93, 19, O.TABLE], [96, 22, O.BED], [98, 22, O.XD_SPICE, 3], [98, 19, O.STOVE],
     // 鋪子門前

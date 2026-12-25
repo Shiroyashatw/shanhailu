@@ -48,7 +48,7 @@ const XC_ZB = (function () {
       // 裘衣鋪：皮卷架、兩件大裘、櫃檯；湯鋪：碗架、小灶、桌凳；炭行：炭架、炭堆、秤
       const counter = (x, y) => put(x, y, O.COUNTER);
       put(83, 15, O.XC_SHELF, 3); put(86, 15, O.XC_SHELF, 3); rect(83, 16, 84, 16, counter); put(86, 17, O.XC_FURS, 0);
-      put(89, 15, O.XC_SHELF, 4); put(92, 15, O.FURNACE); rect(89, 16, 90, 16, counter); put(92, 16, O.TABLE); put(92, 17, O.BENCH);
+      put(89, 15, O.XC_SHELF, 4); put(92, 15, O.FURNACE, 2); rect(89, 16, 90, 16, counter); put(92, 16, O.TABLE); put(92, 17, O.BENCH);
       put(94, 28, O.XC_SHELF, 5); rect(93, 28, 93, 29, counter); put(91, 28, O.XC_COAL, 0); put(91, 29, O.XC_COAL, 1); put(91, 30, O.XC_COAL, 0);
       for (const x of [83, 84, 86]) put(x, 55, O.BED); put(86, 53, O.ZB_BRAZIER); put(85, 55, O.XC_SHELF, 3); put(83, 53, O.TABLE);
       for (const x of [89, 91, 92]) put(x, 55, O.BED); put(92, 53, O.ZB_BRAZIER); put(90, 55, O.XC_SHELF, 4); put(89, 53, O.TABLE);

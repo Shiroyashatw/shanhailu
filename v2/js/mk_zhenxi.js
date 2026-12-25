@@ -98,7 +98,7 @@ const XC_ZX = (function () {
       const counter = (x, y) => put(x, y, O.COUNTER);
       put(3, 23, O.XC_SHELF, 0); put(6, 23, O.XC_SHELF, 0); rect(3, 24, 4, 24, counter); put(6, 25, O.XC_PELTS, 2);
       put(3, 37, O.XC_SHELF, 1); put(6, 37, O.XC_SHELF, 1); rect(3, 38, 4, 38, counter); put(6, 38, O.HS_SCALE); put(6, 39, O.SACKS, 0);
-      put(9, 23, O.XC_SHELF, 2); put(12, 23, O.FURNACE); rect(9, 24, 10, 24, counter); put(12, 24, O.TABLE); put(12, 25, O.BARREL);
+      put(9, 23, O.XC_SHELF, 2); put(12, 23, O.FURNACE, 2); rect(9, 24, 10, 24, counter); put(12, 24, O.TABLE); put(12, 25, O.BARREL);
       // 民居：一排床、桌、罐
       for (const x of [3, 4, 5]) put(x, 53, O.BED); put(6, 51, O.POT); put(6, 53, O.XC_SHELF, 0); put(3, 51, O.TABLE);
       for (const x of [9, 11, 12]) put(x, 53, O.BED); put(12, 51, O.POT); put(10, 53, O.XC_SHELF, 2); put(9, 51, O.BARREL);

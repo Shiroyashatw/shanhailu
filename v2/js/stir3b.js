@@ -115,7 +115,7 @@ xpEv('zhenbei', 'pipe', { n: '澡堂水管結冰', tier: 's', hrs: [8, 20],
     none: { t: '半夜一聲脆響，水管裂了。', P: -1, note: '澡堂：水管裂了，今日只有冷水。', fx: [{ k: 'say', id: 'zb_bathlady', t: '冷水要不要？不要就明天再來。' }, { k: 'obj', x: 67, y: 30, o: O.XP_ICE }] } } });
 xpEv('zhenbei', 'coat', { n: '一件裘衣兩個主', tier: 'm', hrs: [9, 19],
   hello: '裘衣鋪門口，兩個人各抓著同一件裘衣的一隻袖子。', what: '兩個客人搶著認同一件裘衣', bad: '裘衣扯破，兩邊都不付錢', rumor: '裘衣鋪有兩個客人搶一件衣服。',
-  pin: { xc_qiuk: [85, 19] }, cast: [['a', '穿灰袍的客', '來取衣的', xpF('#6a6a72', { hand: 'fan', head: 'furcap', body: 'furcoat' }), 84, 19, ['我上旬就付了訂！']], ['b', '戴紅帽的客', '來取衣的', xpF('#8a3a34', { hand: 'pipe', head: 'furcap', hat: '#b0402e', body: 'furcoat' }), 86, 19, ['尺寸是照我量的，你穿得下？']]],
+  pin: { xc_qiuk: [85, 19] }, cast: [['a', '穿灰袍的客', '來取衣的', xpF('#6a6a72', { hand: 'fan', head: 'furcap', body: 'furcoat' }), 86, 19, ['我上旬就付了訂！']], ['b', '戴紅帽的客', '來取衣的', xpF('#8a3a34', { hand: 'pipe', head: 'furcap', hat: '#b0402e', body: 'furcoat' }), 86, 20, ['尺寸是照我量的，你穿得下？']]],
   obj: [[83, 20, O.XP_BOOK, 0]], act: { [O.XP_BOOK]: { m: 'look', by: ['帳上寫：灰袍客，訂銀已付，今日取。紅帽客的在下旬。', '帳上寫：紅帽客，訂銀已付，今日取。灰袍客的在下旬。', '帳上寫：今日這件是守牆校尉的。兩位客人的都在下旬。'] } },
   opts: [['給灰袍客', '給紅帽客', '兩位都還沒到日子']].flatMap(L => L.map((l, i) => ({ at: 'xc_qiuk', ic: 'sk_scroll', label: l, see: '先看帳本', pick: i }))).concat([{ at: ['b'], ic: 'ui_talk', label: '勸他先試別件', p: 'talk', res: 'swap', miss: '「我就要這件！」他把袖子抓得更緊。' }]),
   ends: { ok: { t: '帳本一翻，兩個人都沒話說。韋銀針一人倒了一碗熱湯賠不是。', P: 1, aff: { xc_qiuk: 6 }, note: '裘衣鋪：取衣先對帳本，日子寫得大大的。', fx: [{ k: 'price', sh: 'xc_qiu', m: .88, n: 2 }, { k: 'say', id: 'xc_qiuk', t: '帳本我換了新的，字大一倍，都是你害的。' }] },

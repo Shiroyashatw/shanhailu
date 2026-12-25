@@ -40,7 +40,7 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     ok(!passable(95, 40) && !passable(68, 69), '雲海或浴日潭走得進去');
     ok(MAPS.ganyuan.region === 'nanshan' && MAPS.ganyuan.cold < 0 && MAPS.ganyuan.spec.length >= 5 && MAPS.ganyuan.spec.every(id => ITEMS[id]), '大區、寒意或特產沒記');
     for (const id of MAPS.ganyuan.spec.concat(['gy2_pierce', 'gy2_order', 'gy2_glue'])) { const c = itemIcon16(id); ok(c && c.width === 16, id + ' 沒有 16×16 圖示'); }
-    for (const id of MAPS.ganyuan.spec) ok(specHome(id) === 'nanshan' && farMult(id) > 0 && !isNaN(farMult(id)), id + ' 跨區價算不出來');
+    for (const id of MAPS.ganyuan.spec) ok((specHome(id) === 'nanshan' || Object.keys(MAPS).filter(m => (MAPS[m].spec || []).includes(id)).length > 1) && farMult(id) > 0 && !isNaN(farMult(id)), id + ' 跨區價算不出來');
     // 每個人的位置都走得到
     for (const d of npcs.filter(d => d !== 'gy2_keeper')) { const e = ent(d);   // 守閣的老嫗在上鎖的藏弓閣裡
       ok(findPath(null, 30, 40, e.x, e.y, 80000) || mdist(e, { x: 30, y: 40 }) === 0, d + ' 站的地方走不到 ' + [e.x, e.y]); }

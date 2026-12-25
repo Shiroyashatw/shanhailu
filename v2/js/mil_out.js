@@ -12,11 +12,12 @@ const YT_A = {
     board: [67, 6], pot: [71, 8], flag: [67, 9], gate: [62, 10], bunk: 'zb_b_bar', jail: () => ZB_JAIL, look: (o) => ZB_LOOK.xw(Object.assign({ mail: YT_MAIL.xw }, o)), join: '先到配給所找軍需官入籍', mem: () => zbS().mem,
     grant() { zbS().mem = 1; for (const i of ['zb_pai', 'zb_yaopai']) if (!countItem(i)) addItem(i, 1); }, race: ['kuafu'], raceT: '「夸父的弟兄，碗給大的。牆根那幾塊石頭，就是你們的人扛來的。」', food: '酸菜羊肉湯',
     flagT: '黑布青邊，繡著龜蛇。風雪再大，這面旗不收。', gateT: '兩根包鐵的黑木柱，橫額上一塊龜蛇牌。' },
-  ql: { n: '青龍軍', t: '鎮東', map: 'zhendong', fac: 'qinglong', bai: 'zd_duwei', home: '青龍營', where: '青龍營校場', rect: [65, 21, 78, 33], row: [[67, 28], [68, 28], [69, 28]], slot: [70, 28], sg: [70, 26], door: [71, 31], off: 8,
-    board: [66, 33], pot: [74, 28], flag: [66, 31], gate: [69, 32], bunk: 'zd_b_bar', jail: () => ZD_JAIL, look: (o) => ZD_LOOK.ql(Object.assign({ mail: YT_MAIL.ql }, o)), join: '先過經閣考校、找將軍投軍', mem: () => zdS().mem,
+  // 隊列、大灶避開勢力事件擺東西的格子（大考 70,28／74,28、火藥庫走水 72,65／74,65；tests/face.js）
+  ql: { n: '青龍軍', t: '鎮東', map: 'zhendong', fac: 'qinglong', bai: 'zd_duwei', home: '青龍營', where: '青龍營校場', rect: [65, 21, 78, 33], row: [[66, 28], [67, 28], [68, 28]], slot: [69, 28], sg: [70, 26], door: [71, 31], off: 8,
+    board: [66, 33], pot: [76, 28], flag: [66, 31], gate: [69, 32], bunk: 'zd_b_bar', jail: () => ZD_JAIL, look: (o) => ZD_LOOK.ql(Object.assign({ mail: YT_MAIL.ql }, o)), join: '先過經閣考校、找將軍投軍', mem: () => zdS().mem,
     grant() { Object.assign(zdS(), { exam: 1, mem: 1 }); if (!countItem('zd_pai')) addItem('zd_pai', 1); }, race: ['maomin'], raceT: '「毛民的弟兄看天比我們準。這碗多擱了海菜，拿去。」', food: '海菜魚粥',
     flagT: '青綠的燕尾長旗。下雨前要先收，濕了就捲不動。', gateT: '青漆圓柱，橫額翹著兩個角，掛一塊游龍牌。' },
-  zq: { n: '朱雀軍', t: '鎮南', map: 'zhennan', fac: 'zhuque', bai: 'zn_xiaowei', home: '朱雀營', where: '朱雀營東場', rect: [66, 60, 80, 68], row: [[71, 65], [72, 65], [73, 65]], slot: [74, 65], sg: [76, 64], door: [73, 61], off: 18,
+  zq: { n: '朱雀軍', t: '鎮南', map: 'zhennan', fac: 'zhuque', bai: 'zn_xiaowei', home: '朱雀營', where: '朱雀營東場', rect: [66, 60, 80, 68], row: [[71, 64], [72, 64], [73, 64]], slot: [74, 64], sg: [76, 64], door: [73, 61], off: 18,
     board: [69, 61], pot: [77, 66], flag: [78, 61], gate: [71, 62], bunk: 'zn_b_barr', jail: () => ZN2_JAIL, look: (o) => ZN2_LOOK.zq(Object.assign({ mail: YT_MAIL.zq }, o)), join: '先到將軍府投朱雀軍', mem: () => znS().mem,
     grant() { znS().mem = 1; if (!countItem('zn_pai')) addItem('zn_pai', 1); }, race: ['yanhuo', 'fox'], raceT: '「南山自己的人，辣子隨便加。灶邊那個暖位子留給你。」', food: '辣子燜飯',
     flagT: '朱紅的三角旗，金邊。天越熱，旗越紅。', gateT: '兩根紅柱箍著銅，柱頂各一朵銅火。' }

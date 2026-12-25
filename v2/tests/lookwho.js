@@ -33,7 +33,7 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     for (const [a, c] of [['bandit', 'qq_tou'], ['qq_hunter', 'qq_tou'], ['hs_hunter', 'hs_hunter2'], ['je_cultist', 'cult_hunter'], ['soldier_dead', 'soldier_dead_e']]) if (FOE_SPR[a] && FOE_SPR[c]) ok(sil(foeLook(a)) !== sil(foeLook(c)), `${a} 跟 ${c} 輪廓一樣`);
     ok(new Set(['bandit', 'deserter', 'je_cultist', 'soldier_dead', 'hs_hunter'].map(m => sil(foeLook(m)))).size === 5, '匪、逃兵、教徒、屍、殺手有輪廓相同的');
     // 2. 同圖同職業：輪廓（頭、身形、持物、背）至少一樣不同
-    const grp = {}; for (const id of Object.keys(DEF)) { const d = DEF[id]; if (!human(d.look) || d.look.fd || d.look.head === 'skull' || LW_SKIP.test(id) || LOOK_SIG[id]) continue; const g = lwRegion(d) + ':' + lwOcc(d); (grp[g] = grp[g] || []).push(id); }
+    const grp = {}; for (const id of Object.keys(DEF)) { const d = DEF[id]; if (!human(d.look) || d.look.fd || d.look.head === 'skull' || LW_SKIP.test(id) || LOOK_SIG[id]) continue; const g = (/^yb_yxx_/.test(id) ? id : lwRegion(d)) + ':' + lwOcc(d); (grp[g] = grp[g] || []).push(id); }   // 節攤的人各在各的圖（link9x.js），不會同圖
     const silOf = (id) => { const lk = lookOf({ k: 'npc', def: id }); return [lk.head, lk.build || '', lk.hand || '', lk.back || ''].join('/'); };
     let pairs = 0; const same = [];
     for (const [g, ids] of Object.entries(grp)) { const seen = new Map(); for (const id of ids) { const s = silOf(id); pairs++; if (seen.has(s)) same.push(`${g} ${seen.get(s)}=${id}(${s})`); else seen.set(s, id); } }

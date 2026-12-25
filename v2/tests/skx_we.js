@@ -134,7 +134,8 @@ const path = require('path');
     // 力劈：重劈會心時失衡
     fresh(); spot(); arm('hammer'); w = foe('wolf', 1, 0);
     const liRun = () => { let n = 0; WE_TECH = 't_cleave'; for (let i = 0; i < 400; i++) { w.hp = 9999; w.sb = 0; w.bar = 0; strike(w, { mult: 1.6, sure: 1, label: 't' }); if (w.sb) n++; } WE_TECH = null; return n; };
-    const li0 = liRun(); learn('fu_h1'); const li1 = liRun(); out.lipi = [li0, li1]; ok(li0 === 0 && li1 > 5, '力劈不對 ' + out.lipi);
+    const sg0 = [YQ.stagG, YQ.stagC]; YQ.stagG = YQ.stagC = 0;   // 錘本來就有機會打出失衡（weapon2.js），這裡只量力劈
+    const li0 = liRun(); learn('fu_h1'); const li1 = liRun(); [YQ.stagG, YQ.stagC] = sg0; out.lipi = [li0, li1]; ok(li0 === 0 && li1 > 5, '力劈不對 ' + out.lipi);
     // 老窯錘法：拿斧錘打屍類 +20%
     const corp = foe('corpse', 0, 1); const dmg = (e) => avg(600, () => { e.hp = 9999; return strike(e, { mult: 1, sure: 1, label: 't' }); });
     const lc0 = dmg(corp); learn('fu_h2'); const lc1 = dmg(corp), lw1 = dmg(w); delete P.sk.fu_h2; const lw0 = dmg(w); out.laoyao = [lc0, lc1, lw0, lw1];

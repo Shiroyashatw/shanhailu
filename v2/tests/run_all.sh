@@ -6,7 +6,7 @@
 # 結束碼：有「真的失敗」就是 1。
 cd "$(dirname "$0")" || exit 2
 LOGDIR=${LOGDIR:-/tmp/v2tests}; TO=${TO:-900}; mkdir -p "$LOGDIR"
-SKIP=" lookshots iconsheet keylib _mgplay _perf "   # 不是測試：出圖的、共用手腳、量效能的
+SKIP=" lookshots iconsheet keylib _mgplay _perf _dunev_sample "   # 不是測試：出圖的、共用手腳、量效能的
 if [ $# -gt 0 ]; then names="$*"; else names=$(ls *.js | sed 's/\.js$//'); fi
 pass=(); flaky=(); fail=()
 run() { timeout "$TO" node "$1.js" > "$LOGDIR/$1$2.log" 2>&1; }

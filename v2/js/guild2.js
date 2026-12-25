@@ -41,7 +41,7 @@ const XZ_BR = {
         ['kill', 'zb_shanhui', 2, 1, 2, { title: '牆根的山揮 ×2', pay: { g: 46, rep: 3 } }],
         ['trap', null, 1, 0, 2, { title: '雪原下夾：夾住一頭獸', pay: { g: 22, rep: 2 }, race: ['baimin', '聽牲口認狼路', '馱馬的耳朵一轉，你就知道狼從哪邊來，在雪上替他們畫了一條線。'] }],
         ['supply', 'hide', 4, 0, 2, { title: '補軍衣的獸皮 ×4' }]] },
-    { id: 'dong', map: 'zhendong', n: '鎮東分會', who: 'zd_innkeep', at: '鎮東客店', sign: [40, 46],
+    { id: 'dong', map: 'zhendong', n: '鎮東分會', who: 'zd_innkeep', at: '鎮東客店', sign: [46, 43],   // 橋北頭。客店門前是一格寬的死巷，牌子立在那裡會把巷底的大賽榜（cup_dongshan.js）封住
       say: ['「獵戶都在我這兒歇腳，盟裡的活也就寄在我這兒。」', '「鞋先烘著。北坡那群會吠的，又下來踩茶樹了。」', '「老位子給你留著。盟裡的活，你先挑。」'],
       jobs: [
         ['kill', 'zd_you', 2, 0, 3, { title: '踩茶樹的峳峳 ×2', pay: { g: 40, rep: 2 } }],

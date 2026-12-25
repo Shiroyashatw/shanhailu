@@ -50,9 +50,9 @@ const XR_GEAR = {
   dai: { id: 'xr_dai', n: '鞍袋', fx: `負重 +${XR.G_CAP}`, p: 50 }
 };
 Object.assign(ITEMS, {
-  xr_an: { n: '軟鞍', t: 'goods', v: 22, w: 3, ic: 'xr_an', desc: '塞了棉絮的鞍，坐得穩。裝在坐騎身上，摔馬少 8%。走到坐騎旁按 F 裝。' },
+  xr_an: { n: '軟鞍', t: 'goods', v: 30, w: 3, ic: 'xr_an', desc: '塞了棉絮的鞍，坐得穩。裝在坐騎身上，摔馬少 8%。走到坐騎旁按 F 裝。' },
   xr_ti: { n: '蹄鐵', t: 'goods', v: 15, w: 2, ic: 'xr_ti', desc: '四片一副。釘在坐騎蹄上，連跑多三成才喘。走到坐騎旁按 F 裝。' },
-  xr_dai: { n: '鞍袋', t: 'goods', v: 25, w: 2, ic: 'xr_dai', desc: `左右各一只的皮袋。掛在坐騎身上，騎著負重 +${XR.G_CAP}。走到坐騎旁按 F 裝。` }
+  xr_dai: { n: '鞍袋', t: 'goods', v: 32, w: 2, ic: 'xr_dai', desc: `左右各一只的皮袋。掛在坐騎身上，騎著負重 +${XR.G_CAP}。走到坐騎旁按 F 裝。` }
 });
 { const R0 = { grade: 'fan', items: null, lead: null, method: null, use: {}, src: { start: true } };
   CK.pi.recipes.push(Object.assign({ id: 'v_xr_an', name: '軟鞍', g: '鞍', ic: 'xr_an', main: 'hou', min: 3, minCount: 2, mats: { leather_t: 2 }, outItem: 'xr_an', eff: '裝在坐騎上・摔馬少 8%' }, R0),

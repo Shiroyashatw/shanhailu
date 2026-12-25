@@ -208,7 +208,10 @@ LW_REG.sanwei = { c: [SW3_BLACK, '#2a2630', '#3a3440', '#7a6a54'], p: ['#2a2630'
 }; }
 
 /* ---------- 大風：吊橋過不去 ---------- */
-const sw3Gale = (t) => { if (typeof window.SW3_GALE === 'boolean') return window.SW3_GALE; t = t === undefined ? S.t : t; return SHL_TIME.windAt(t).level >= 3 || strH('sw3g' + Math.floor(t / 120)) % 100 < 12; };
+const sw3Gale = (t) => { if (typeof window.SW3_GALE === 'boolean') return window.SW3_GALE; t = t === undefined ? S.t : t;
+  // 外區大事加的風（evt_out.js）只在人站在那張圖時才算進 windAt：這裡問的一律是三危，人在別處結算鴉賽才跟現場一樣
+  const e = typeof ygOf === 'function' && S && ygLive() && !('wind' in SHL_TIME._forced()) ? ygOf('sanwei', Math.floor(t / 1440) + 1) : null;
+  return Math.max(SHL_TIME.windAt(t).level, e && e.E.wind ? e.E.wind[e.p] : 0) >= 3 || strH('sw3g' + Math.floor(t / 120)) % 100 < 12; };
 { const p0 = passable; passable = function (x, y, e) {
   if (CUR_MAP === 'sanwei' && !e && inb(x, y) && sw3OnBridge(x, y) && !sw3OnBridge(P.x, P.y) && sw3Gale()) return false;
   return p0(x, y, e);

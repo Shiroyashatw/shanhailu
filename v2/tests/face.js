@@ -32,7 +32,7 @@ const path = require('path');
       ok(ev && feAt(m) === ev, `${id}@${m} 沒開起來`);
       ok(S.log.slice(S.log.indexOf(lm) + 1).some(l => /【勢力】/.test(l.t || l.text || l)), `${id}@${m} 訊息列沒說`);
       ok(wmMarks(m).some(x => x.t === '勢'), `${id}@${m} 天下圖沒有標記`);
-      S.npc.heard = S.npc.heard || []; const ru = rumorNew(); ok(ru && ru.kind === 'fe', `${id}@${m} 沒有傳聞`); { const r2 = rumorNew(); ok(!r2 || r2.sk !== ru.sk, `${id}@${m} 傳聞重複`); }
+      S.npc.heard = S.npc.heard || []; let ru = rumorNew(); for (let i = 0; i < 6 && ru && ru.kind !== 'fe'; i++) ru = rumorNew();   /* 古墓的傳聞有幾趴機率插隊（grave.js、grave_out.js） */ ok(ru && ru.kind === 'fe', `${id}@${m} 沒有傳聞`); { const r2 = rumorNew(); ok(!r2 || r2.sk !== ru.sk, `${id}@${m} 傳聞重複`); }
       festSync();
       const props = (typeof D.props === 'function' ? D.props(ev) : D.props).filter(Boolean);
       ok(props.every(([dx, dy, o]) => OB[K(ax + dx, ay + dy)] === o), `${id}@${m} 擺設沒全放上`);
