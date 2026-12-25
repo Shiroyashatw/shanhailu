@@ -78,7 +78,9 @@ const path = require('path');
         if (d && w) { ok(F.has(K(d[0] + d[2], d[1] + d[3])), `${t} 門口那一格沒算進去`); moveEnt(w, d[0] + d[2], d[1] + d[3]); P.x = d[0]; P.y = d[1]; headClose(); tryMove(d[2], d[3]); ok(P.x === d[0] + d[2] && P.y === d[1] + d[3] && !HEAD, `${t} 逛街的人堵在門口不讓（${[P.x, P.y]}）`); headClose(); }
         else if (t === 'zhenxi') ok(0, 'zhenxi 找不到門或逛街的人來測門口'); }
       const s = M.slots.find(([x, y]) => passable(x, y + 2) && !entAt(x, y + 2) && !F.has(K(x, y + 2))), e = act(/_w\d+$/).find(q => xvStroll(q)); const o = entAt(s[0], s[1] + 1); if (o && o !== e) placeNear(o, ...M.spots[3]); e.x = s[0]; e.y = s[1] + 1; P.x = s[0]; P.y = s[1] + 2; S.ents.filter(q => q.x === P.x && q.y === P.y).forEach(q => placeNear(q, ...M.spots[4])); headClose();
-      tryMove(0, -1); ok(P.x === s[0] && P.y === s[1] + 1, t + ' 玩家走過去他沒讓');
+      // 流浪貓狗在 S.pw.list、不在 S.ents：剛好站在這一格會開頭上對話而不是換位（market_xb 查到的同一件事），先請走
+      if (S.pw) S.pw.list = S.pw.list.filter(q => !(q.m === mapId() && q.ps === 'stray'));
+      headClose(); tryMove(0, -1); ok(P.x === s[0] && P.y === s[1] + 1, t + ' 玩家走過去他沒讓');
     }
 
     // 新市區有流浪貓狗；舊存檔（只放過舊城區）補一隻，不會越補越多
