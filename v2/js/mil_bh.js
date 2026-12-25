@@ -65,11 +65,12 @@ const wlIn = () => milIn() && milF() === 'wl';
 function bhWhy(r) {
   const X = milS(), rep = repOf('warlord'), wanted = (P.wanted || 0) >= 2;
   if (X.wban) return '白虎軍不收逃兵';
-  if (X.ban) return '白虎軍不收破曉的逃兵';
+  if (X.ban || ytDes()) return `白虎軍不收${X.ban ? '破曉' : '別軍'}的逃兵`;
   if (r === 0) return '';
-  if (X.svc && milF() === 'dawn') return '已經是破曉的正式兵（正式兵只能在一邊）';
+  if (X.svc && milF() !== 'wl') return `已經是${armyName().replace('軍團', '')}的正式兵（正式兵只能在一邊）`;
   if (r === 1) return X.wr < 1 && rep < 10 ? `白虎軍聲望要 10（現在 ${Math.floor(rep)}）` : X.wr < 1 && X.worders < 1 ? '要先做過一件白虎軍令' : wanted ? '被通緝的不收' : '';
   if (!wlIn() || X.awol !== null) return '要在役（入伍、沒擅離）才能升';
+  if (r === 4) return ytCapWhy(rep, '白虎軍');
   const need = [0, 0, [25, 'wtop', '守稅卡拿過一次上評'], [45, 'wseason', `一期內稅卡收足 ${BH.CHECK.seasonTax} 兩（這一期 ${X.wtax} 兩）`]][r];
   return rep < need[0] ? `白虎軍聲望要 ${need[0]}（現在 ${Math.floor(rep)}）` : !X[need[1]] ? need[2] : '';
 }
@@ -83,7 +84,7 @@ function bhEnlist() {
   UI.refresh();
 }
 function bhPromote() {
-  const X = milS(), r = X.wr + 1, w = bhWhy(r); if (r > 3 || w) return log((w || '已經是什長了') + '。', 'bad');
+  const X = milS(), r = X.wr + 1, w = bhWhy(r); if (r > 4 || w) return log((w || '已經是隊正了') + '。', 'bad');
   X.wr = r; log(`升為白虎軍${MIL.WRANKS[r]}。`, 'good'); facBanner(`升階・白虎軍${MIL.WRANKS[r]}`);
   if (r === 3) log(`另發${milIssue(MIL.GEAR[3])}。`, 'good');
   UI.refresh();
@@ -362,12 +363,12 @@ function draftCase(mode) {
   if (milF() === 'wl') return null;
   const broke = mode === 'fine' && P.gold < fineOf();
   if (!((P.wanted || 0) === 1 || broke)) return null;
-  return milF() === 'dawn' ? { fine2: 2 * Math.max(10, fineOf()) } : { draft: 1 };
+  return milF() ? { fine2: 2 * Math.max(10, fineOf()) } : { draft: 1 };
 }
 function draftHead(g, c) {
   S.arrest = null; g._lost = S.t + 6; UI.stopAuto(); unsay();
   const mode = lawSt().mode;
-  headOpen({ kind: 'ent', e: g, line: c.draft ? '兵拿繩子在手上繞了兩圈：「白虎軍正缺民伕。跟我走，這案子就不追了。」' : '兵看了你的軍籍：「破曉的兵在王法地界犯事，罰金加倍。」',
+  headOpen({ kind: 'ent', e: g, line: c.draft ? '兵拿繩子在手上繞了兩圈：「白虎軍正缺民伕。跟我走，這案子就不追了。」' : `兵看了你的軍籍：「${armyName().replace('軍團', '')}的兵在王法地界犯事，罰金加倍。」`,
     rows() {
       return [c.draft ? [{ act: 'dr_go', label: '跟他走', extra: `當白虎軍民伕・${BH.CW_DAYS} 日內交一件軍令銷案` }, { act: 'dr_buy', label: '花 80 兩買替', extra: `${BH.BUYOUT} 兩・今天不再攔你`, dis: P.gold < BH.BUYOUT }, { act: 'dr_run', label: '跑', extra: `算拒捕・${pc(fleeP())}`, cls: 'danger' }]
         : [{ act: 'dr_fine2', label: '亮出軍籍', extra: `罰金 ${c.fine2} 兩・不充軍`, dis: P.gold < c.fine2 }, { act: 'dr_law', label: '照規矩來', extra: '照常盤查' }]];
@@ -398,7 +399,7 @@ let drC = null;
 UI.arrest = (g) => { drC = draftCase(lawSt().mode); return ARREST0(g); };
 { const mo0 = meetOpts; meetOpts = function (mode) { const o = mo0(mode); if (!drC || (mode !== 'check' && mode !== 'fine')) return o;
   return (drC.draft ? [['dr_go', '跟他走', `充白虎軍民伕・${BH.CW_DAYS} 日內交一件軍令銷案`], ['dr_buy', `花 ${BH.BUYOUT} 兩買替`, '今天不再攔你', '', P.gold < BH.BUYOUT]]
-    : [['dr_fine2', '亮出軍籍', `破曉兵罰金加倍 ${drC.fine2} 兩・不充軍`, '', P.gold < drC.fine2]]).concat(o); }; }
+    : [['dr_fine2', '亮出軍籍', `${armyName().replace('軍團', '')}兵罰金加倍 ${drC.fine2} 兩・不充軍`, '', P.gold < drC.fine2]]).concat(o); }; }
 const LC0 = lawChoose;
 lawChoose = function (act, g) { const c = drC; drC = null; if (c && act.startsWith('dr_')) { S.arrest = null; return drAct(act, g, c); } return LC0(act, g); };
 { const ts0 = taxStop; taxStop = function (g) { const r = ts0(g); const c = r && draftCase('check'); if (c) draftHead(g, c); return r; }; }
@@ -482,13 +483,14 @@ function bhPanel(e) {
       st.push(['功績', `軍令 ${X.worders} 件・查貨上評 ${X.wtop} 次・這一期稅銀 ${X.wtax}／${BH.CHECK.seasonTax} 兩`]);
       if (r < 0) acts.push(optHTML({ act: 'join', label: '報名當民伕', extra: bhWhy(0) || '不簽約、不當值、不領餉；可以接守稅卡', dis: !!bhWhy(0) }));
       if (r >= 0 && !mine) { const w = bhWhy(1); acts.push(optHTML({ act: 'enlist', label: r >= 1 ? `再入伍（${MIL.WRANKS[r]}）` : '入伍：營兵', extra: w || `一期 ${MIL.TERM} 日・發${gearFor(Math.max(1, r)).map(id => ITEMS[id].n).join('、')}`, dis: !!w })); }
-      if (mine && r < 3) { const w = bhWhy(r + 1); acts.push(optHTML({ act: 'promote', label: `升${MIL.WRANKS[r + 1]}`, extra: w || `軍餉 ${MIL.PAY[r + 1]} 兩${r + 1 === 3 ? '・另發鐵盔' : ''}`, dis: !!w })); }
+      if (mine && r < 4) { const w = bhWhy(r + 1); acts.push(optHTML({ act: 'promote', label: `升${MIL.WRANKS[r + 1]}`, extra: w || `軍餉 ${MIL.PAY[r + 1]} 兩${r + 1 === 3 ? '・另發鐵盔' : ''}`, dis: !!w })); }
       if (mine) {
         if (X.due) acts.push(optHTML({ act: 'renew', label: '續役', extra: `再簽一期 ${MIL.TERM} 日` }), optHTML({ act: 'discharge', label: '退伍', extra: `退伍銀 ${MIL.DISCHARGE[r] * X.tn} 兩・繳回制式裝備` }));
         else if (onLeave()) acts.push(optHTML({ act: 'unleave', label: '銷假' }));
         else { const w = milLeaveWhy(); acts.push(optHTML({ act: 'leave', label: '請假', extra: w || `${MIL.LEAVE.days} 日・不當值`, dis: !!w })); }
         if (r >= 2) { const f = MIL.SWAP.find(id => X.gear[id]); if (f) acts.push(optHTML({ act: 'swap', label: '換兵器', extra: `${ITEMS[f].n} → ${ITEMS[MIL.SWAP[(MIL.SWAP.indexOf(f) + 1) % 3]].n}` })); }
       }
+      ytExtra(st, acts, 'wl');
       let ord = '';
       if (o && !o.lead) {
         const face = o.op === 'catch' ? `<img src="${faceURL(DEF['bh_des' + o.at].look)}" alt="" style="width:64px;height:64px;image-rendering:pixelated;float:left;margin-right:8px;border:1px solid var(--line)">` : '';
@@ -499,7 +501,7 @@ function bhPanel(e) {
         body: `${head}<div class="stats qst">${st.map(([a, b]) => `<div><span>${a}</span><b>${esc(String(b))}</b></div>`).join('')}</div>${acts.length ? `<div class="acts">${acts.join('')}</div>` : ''}${ord}` };
     },
     on: { join() { bhJoin(); }, enlist() { bhEnlist(); }, promote() { bhPromote(); }, renew() { milRenew(); }, discharge() { milDischarge(); }, leave() { milLeave(); }, unleave() { milUnleave(); }, swap() { milSwap(); },
-      take(op) { bhTake(op); }, drop() { bhOrdDrop(); }, book() { milAuditPanel(() => bhPanel(e)); } } });
+      ...YT_ON, take(op) { bhTake(op); }, drop() { bhOrdDrop(); }, book() { milAuditPanel(() => bhPanel(e)); } } });
 }
 
 /* ---------- 說明：接在「破曉營與從軍」那一頁 ---------- */

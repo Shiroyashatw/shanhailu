@@ -183,7 +183,8 @@ function chMake(look, dir) {
   if (look.sash && wy && bid !== 'silk' && bid !== 'bare') rows = rows.map((r, i) => i === wy - 9 ? chSash(r) : r);
   if (side && legs) rows = rows.slice(0, 5).concat(CA_LEGS[fr === 5 ? 0 : fr].map((r) => sd.leg ? r.replace(/[pb]/g, 'w').replace(/[PB]/g, 'W') : sd.bare ? r.replace(/b/g, 's').replace(/B/g, 'S') : r));
   if (side && sd && sd.wrap) rows[5] = rows[5].replace(/p/g, 'v').replace(/P/g, 'F');
-  const bpal = look.zqRed && !kid ? Object.assign({}, pal, { m: '#c8402e', M: '#8a2a1e', '2': '#ec8a5a' }) : pal;   // 朱雀兵的紅甲：身上的鐵色換朱紅，盔照舊
+  const bpal = look.zqRed && !kid ? Object.assign({}, pal, { m: '#c8402e', M: '#8a2a1e', '2': '#ec8a5a' }) : look.mail && !kid ? Object.assign({}, pal, { m: look.mail[0], M: look.mail[1], '2': look.mail[2] }) : pal;   // mail：外區三軍的甲色（art_mil_out.js）
+    // 朱雀兵的紅甲：身上的鐵色換朱紅，盔照舊
   const [tc, tg] = mkc(16, 7); PX(tg, rows, bpal, 0, 0);
   if (!kid && !legs) { const F = CA_FEET[side ? 2 : 0][fr === 5 ? 0 : fr]; for (let i = 0; i < F.length; i += 3) R(tg, F[i + 2] ? pal.B : pal.b, F[i], 6, F[i + 1], 1); }
   if (!kid && fr) {

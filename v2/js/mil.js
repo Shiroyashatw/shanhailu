@@ -4,14 +4,14 @@
  * 存檔：S.mil（見 MIL_BLANK；舊存檔缺的欄位補預設）。日子照「軍日」算：每天 06:00 換（點卯在 06:00–08:00）。
  * V2-FD 兩支軍：rank＝破曉的階、wr＝白虎軍的階；正式兵只能在一邊（svc＋f：'dawn'｜'wl'，舊存檔沒有 f 當破曉）。軍餉、當值、期滿、擅離、逃兵兩軍共用這一套；白虎軍的事在 mil_bh.js。 */
 const MIL = {
-  TERM: 30, DUTY_EVERY: 3, DUTY_MISS: 2, AWOL_DAYS: 3, PAY_EVERY: 10, PAY: [0, 20, 30, 45], DISCHARGE: [0, 30, 45, 70], LOST_EQ: 20,
-  MEAL: { hours: [8, 18], food: 35, meat: 10 }, BUNK_HP: 30, LEAVE: { days: 5, n: [0, 1, 1, 2] },
+  TERM: 30, DUTY_EVERY: 3, DUTY_MISS: 2, AWOL_DAYS: 3, PAY_EVERY: 10, PAY: [0, 20, 30, 45, 60], DISCHARGE: [0, 30, 45, 70, 100], LOST_EQ: 20,
+  MEAL: { hours: [8, 18], food: 35, meat: 10 }, BUNK_HP: 30, LEAVE: { days: 5, n: [0, 1, 1, 2, 2] },
   GEAR: { 1: ['blade_short', 'buckler', 'leather'], 3: ['helm'] }, SWAP: ['blade_short', 'saber', 'spear'], BRIG_H: 24,
   LINE: { waves: [['wolf', 'wolf'], ['boar', 'wolf'], ['wolf', 'wolf', 'boar']], reward: { 3: [5, 40], 2: [3, 20], 1: [1, 0], 0: [0, 0] }, def: [0, 0.05, 0.15, 0.25] },   // def：擊退判定加成（舊版 LINE.reward.def）
   NIGHT: { hours: 4, p: 0.25, foe: 'bandit' }, TAG_H: 1, PATROL_RISK: 0.7, ROB_P: 0.25,
   OP_REP: { patrol: 1, night: 1, convoy: 2, clear: 2, tag: 1 }, DESERT_W: 30,
   DRILL: { cost: 15, h: 4, fat: 20, xp: 30, rep: 0.5, cap: 40 }, POZHEN: { cost: 30, rep: 10, h: 4, fat: 15 }, HEAL: 6, CLEANSE: 15, BUNK: 4,
-  RANKS: ['協勇', '兵卒', '伍長', '什長'], WRANKS: ['民伕', '營兵', '伍長', '什長'], DISC: [1, 0.9, 0.85, 0.8], GRADE: ['無評', '下評', '中評', '上評']
+  RANKS: ['協勇', '兵卒', '伍長', '什長', '隊正'], WRANKS: ['民伕', '營兵', '伍長', '什長', '隊正'], YRANKS: ['鄉勇', '營兵', '伍長', '什長', '隊正'], DISC: [1, 0.9, 0.85, 0.8, 0.75], GRADE: ['無評', '下評', '中評', '上評']
 };
 const MIL_OPS = {
   patrol: ['巡官道', '官道上三處巡點插著褪色的白旗：走過去，一處一處換上破曉的紅旗，回軍令牌交差。巡過的那天官道上劫道少些。'],
@@ -28,14 +28,19 @@ function milS() { const X = S.mil || (S.mil = {}); if (X._v !== 3) { const b = M
 const mDay = () => Math.floor((S.t - 360) / 1440) + 1;   // 軍日：06:00 換
 const milF = () => (S && S.mil && S.mil.svc ? S.mil.f || 'dawn' : null);   // 在役的是哪一軍
 const MIL_ARMY = { dawn: '破曉軍團', wl: '白虎軍' };
-const milRank = () => { const X = S && S.mil; return !X ? -1 : X.svc && X.f === 'wl' ? X.wr : X.rank; };   // 在役那一軍的階；不在役是破曉的階
+// 外區三軍（V2-9T，mil_out.js）的階在 X.yr；在役那一軍的說法（人、回哪裡、當值日的話）外區三軍在 mil_out.js 補進 MIL_SITE
+const milOut = (f) => f === 'xw' || f === 'ql' || f === 'zq';
+const milRank = () => { const X = S && S.mil; return !X ? -1 : !X.svc ? X.rank : X.f === 'wl' ? X.wr : milOut(X.f) ? X.yr[X.f] : X.rank; };   // 在役那一軍的階；不在役是破曉的階
+const milSetRank = (r) => { const X = milS(), f = milF(); if (f === 'wl') X.wr = r; else if (milOut(f)) X.yr[f] = r; else X.rank = r; };
+const MIL_SITE = { dawn: { bai: 'px_bai', home: '營', duty: '回破曉營校場點卯，再交一件軍令' }, wl: { bai: 'np_ding', home: '關樓', duty: '到渡陰關關樓前點卯，再交一件白虎軍令' } };
+const milSite = () => MIL_SITE[milF() || 'dawn'];
 const milIn = () => { const X = S && S.mil; return !!(X && X.svc && milRank() >= 1); };   // 在役（兵卒／營兵以上、簽了約）
 const dawnIn = () => milIn() && milF() === 'dawn';
-const milRankName = (r, f) => MIL[(f || milF() || 'dawn') === 'wl' ? 'WRANKS' : 'RANKS'][r === undefined ? milRank() : r] || '';
+const milRankName = (r, f) => MIL[(f = f || milF() || 'dawn') === 'wl' ? 'WRANKS' : milOut(f) ? 'YRANKS' : 'RANKS'][r === undefined ? milRank() : r] || '';
 const onLeave = (d) => { const X = milS(); d = d === undefined ? mDay() : d; return milIn() && X.leave.to >= d && X.leave.from <= d; };
-const isDuty = (d) => { const X = milS(); return milIn() && !X.due && d > X.since && (d - X.since) % MIL.DUTY_EVERY === 0 && !onLeave(d); };
+const isDuty = (d) => { const X = milS(); return milIn() && !X.due && !X.yx && d > X.since && (d - X.since) % MIL.DUTY_EVERY === 0 && !onLeave(d); };
 function nextDuty() { let d = mDay(); for (let i = 0; i < 12; i++, d++) if (isDuty(d)) return d; return null; }
-const baiName = () => (milF() === 'wl' ? DEF.np_ding.n : DEF.px_bai.n);
+const baiName = () => DEF[milSite().bai].n;
 const armyName = () => MIL_ARMY[milF() || 'dawn'];
 Object.assign(CHARGE, { mil_desert: { wang: MIL.DESERT_W } }); CHARGE_N.mil_desert = '逃兵';
 MARKS.jun = { n: '軍物', by: ['px_quarter'], c: 'steal' };
@@ -66,17 +71,17 @@ function milNewDay(d) {
     if (X.due) { /* 期滿還沒辦退伍或續役：不發餉 */ }
     else if (X.awol !== null) log('擅離中，這一旬沒有軍餉。', 'bad');
     else if (X.fine > 0) { X.fine--; log('這一旬的軍餉被罰掉了。', 'bad'); }
-    else if (milF() === 'wl') { const n = MIL.PAY[X.wr]; P.gold += n; log(`白虎軍的軍餉 ${n} 兩，守關老卒數到你手上。`, 'good'); }   // 白虎軍沒有自己的軍需帳：直接發
+    else if (milF() !== 'dawn') { const n = MIL.PAY[milRank()]; P.gold += n; log(`${armyName()}的軍餉 ${n} 兩，${milF() === 'wl' ? '守關老卒數' : '營裡的人送'}到你手上。`, 'good'); }   // 只有破曉有軍需帳，別的軍直接發
     else { const n = MIL.PAY[X.rank]; X.owed += n; log(`這一旬的軍餉 ${n} 兩記在軍需帳上了，找${DEF.np_suanpan.n}領。`, 'good'); }
   }
-  if (!X.due && d - X.termStart >= MIL.TERM) { X.due = 1; X.terms++; X.tn++; log(`${armyName()}這一期服滿了（第 ${X.terms} 期）。回${milF() === 'wl' ? '關樓' : '營'}找${baiName()}辦退伍或續役。`, 'good'); milAudit(X); }
+  if (!X.due && d - X.termStart >= MIL.TERM) { X.due = 1; X.terms++; X.tn++; log(`${armyName()}這一期服滿了（第 ${X.terms} 期）。回${milSite().home}找${baiName()}辦退伍或續役。`, 'good'); milAudit(X); }
   if (typeof kaPostCheck === 'function') kaPostCheck(d);
-  if (isDuty(d)) log(milF() === 'wl' ? '今天是當值日：06:00–08:00 到渡陰關關樓前點卯，再交一件白虎軍令。' : '今天是當值日：06:00–08:00 回破曉營校場點卯，再交一件軍令。', 'bad');
+  if (isDuty(d)) log(`今天是當值日：06:00–08:00 ${milSite().duty}。`, 'bad');
 }
 function missDuty(why) {
   const X = milS(); X.missed++;
   log(`${why}（連續 ${X.missed} 次）。`, 'bad');
-  if (X.missed >= MIL.DUTY_MISS && X.awol === null) { X.awol = mDay(); log(`連續 ${X.missed} 次沒當值，${armyName()}記你擅離。${MIL.AWOL_DAYS} 日內不回${milF() === 'wl' ? '關樓' : '營'}就是逃兵。`, 'bad'); facBanner(`擅離：三日內不回${milF() === 'wl' ? '關樓' : '營'}，就是逃兵`); }
+  if (X.missed >= MIL.DUTY_MISS && X.awol === null) { X.awol = mDay(); log(`連續 ${X.missed} 次沒當值，${armyName()}記你擅離。${MIL.AWOL_DAYS} 日內不回${milSite().home}就是逃兵。`, 'bad'); facBanner(`擅離：三日內不回${milSite().home}，就是逃兵`); }
 }
 // V2-KA 這一期的帳：一筆一筆記（交差、守線、守稅卡），k＝'skim' 剋扣、'lie' 謊報；期滿對帳一筆一筆翻（panel_mil.js milAuditPanel）
 const MIL_AUDIT = { skim: 0.15, lie: 0.2, max: 0.6 };   // 舊版 MIL.AUDIT：每剋扣一次 +15%、每謊報一次 +20%，各自最多 60%
@@ -88,7 +93,7 @@ function milAudit(X) {
   const wl = milF() === 'wl', p = { skim: Math.min(MIL_AUDIT.max, MIL_AUDIT.skim * X.skims), lie: Math.min(MIL_AUDIT.max, MIL_AUDIT.lie * X.lies) };
   const hit = { skim: X.skims > 0 && auditHit(p.skim), lie: X.lies > 0 && auditHit(p.lie) }, A = { f: milF(), rows: X.led.slice(), hit, p, seen: 0, d: mDay(), pay: 0, rank: '' };
   if (hit.skim || hit.lie) {
-    if (wl) X.wr = Math.max(1, X.wr - 1); else X.rank = Math.max(1, X.rank - 1);
+    milSetRank(Math.max(1, milRank() - 1));
     X.fine++; A.rank = milRankName();
     if (hit.skim) { A.pay = Math.min(P.gold, X.skimmed * 2); P.gold -= A.pay; }
   }
@@ -97,12 +102,13 @@ function milAudit(X) {
 }
 // 逃兵：通緝、制式裝備成了軍物（贓）、不准再入伍
 function milDesert() {
-  const X = milS(), wl = milF() === 'wl', mk = wl ? 'guan' : 'jun';
+  const X = milS(), f = milF(), n0 = armyName(), mk = f === 'dawn' ? 'jun' : 'guan';
   for (const id in X.gear) { let n = X.gear[id]; for (const it of P.inv) { if (n <= 0) break; if (it.id !== id || it.st) continue; if (it.n <= n) { it.st = mk; it.sd = day(); n -= it.n; } else { it.n -= n; P.inv.push(Object.assign({ id, n, st: mk, sd: day() }, it.q && { q: it.q })); n = 0; } } }
-  Object.assign(X, { gear: {}, svc: 0, awol: null, missed: 0, ord: null, line: null, due: 0, wo: null, sh: null }, wl ? { wban: 1, wdes: 1 } : { ban: 1, deserter: 1 });
+  Object.assign(X, { gear: {}, svc: 0, awol: null, missed: 0, ord: null, line: null, due: 0, wo: null, sh: null }, f === 'wl' ? { wban: 1, wdes: 1 } : f === 'dawn' ? { ban: 1, deserter: 1 } : {});
+  if (milOut(f)) X.yban[f] = 1; if (typeof ytGone === 'function') ytGone(f);
   cartGone(); milMapSync(); if (typeof bhGone === 'function') bhGone();
   addW('mil_desert', null, MIL.DESERT_W);
-  log(wl ? '你成了白虎軍的逃兵。王法把你掛上通緝；制式裝備成了贓品（官物）。白虎軍不再收你。' : '你成了破曉軍團的逃兵。軍規把你掛上通緝；制式裝備成了贓品（破曉的軍物）。', 'bad'); facBanner('逃兵');
+  log(f !== 'dawn' ? `你成了${n0}的逃兵。王法把你掛上通緝；制式裝備成了贓品（官物）。${n0}不再收你。` : '你成了破曉軍團的逃兵。軍規把你掛上通緝；制式裝備成了贓品（破曉的軍物）。', 'bad'); facBanner('逃兵');
   UI.refresh();
 }
 
@@ -128,11 +134,12 @@ const termsHave = () => milS().terms;
 function gateWhy(r) {
   const X = milS(), rep = repOf('dawn');
   if (X.ban) return '破曉軍團不收逃兵。';
-  if (X.wdes && K_ORDER.indexOf(kTier(P.karma)) < 3) return '白虎軍的逃兵，破曉要善名以上才收';
+  if ((X.wdes || typeof ytDes === 'function' && ytDes()) && K_ORDER.indexOf(kTier(P.karma)) < 3) return `${X.wdes ? '白虎軍' : '外區'}的逃兵，破曉要善名以上才收`;
   if (r === 0) return '';
-  if (X.svc && milF() === 'wl') return '已經是白虎軍的正式兵（正式兵只能在一邊）';
+  if (X.svc && milF() !== 'dawn') return `已經是${armyName()}的正式兵（正式兵只能在一邊）`;
   if (r === 1) { if (X.rank >= 1) return ''; return rep < 10 ? `破曉聲望要 10（現在 ${Math.floor(rep)}）` : K_ORDER.indexOf(kTier(P.karma)) < 2 ? '善惡要平常以上' : X.orders < 1 ? '要先做過一件軍令' : ''; }
   if (!dawnIn() || X.awol !== null) return '要在役（入伍、沒擅離）才能升';
+  if (r === 4) return ytCapWhy(rep, '破曉');
   const need = [0, 0, [25, 1, 'top', '守線拿過一次上評'], [45, 2, 'tide3', '守住過一次獸潮全三波']][r];
   return rep < need[0] ? `破曉聲望要 ${need[0]}（現在 ${Math.floor(rep)}）` : termsHave() < need[1] ? `要服滿 ${need[1]} 期（現在 ${termsHave()} 期）` : !X[need[2]] ? need[3] : '';
 }
@@ -146,7 +153,7 @@ function milEnlist() {
   UI.refresh();
 }
 function milPromote() {
-  const X = milS(), r = X.rank + 1, why = gateWhy(r); if (r > 3 || why) return log((why || '已經是什長了') + '。', 'bad');
+  const X = milS(), r = X.rank + 1, why = gateWhy(r); if (r > 4 || why) return log((why || '已經是隊正了') + '。', 'bad');
   X.rank = r; log(`升為${milRankName(r)}。`, 'good'); facBanner(`升階・${milRankName(r)}`);
   if (r === 3) log(`另發${milIssue(MIL.GEAR[3])}。`, 'good');
   UI.refresh();
@@ -156,10 +163,11 @@ function milLeave() { const X = milS(), w = milLeaveWhy(); if (w) return log(w +
 function milUnleave() { const X = milS(); X.leave.to = mDay() - 1; log('銷假回營。'); }
 function milDischarge() {
   const X = milS(); if (!X.due) return;
-  const pay = MIL.DISCHARGE[milRank()] * X.tn; let lost = 0;
+  const pay = MIL.DISCHARGE[milRank()] * X.tn, f = milF(); let lost = 0;
   for (const id in X.gear) { const n = X.gear[id], has = Math.min(n, cleanCount(id)); X.gear[id] = 0; takeItems(id, has); lost += n - has; }
   if (lost) { const p = Math.min(P.gold, lost * MIL.LOST_EQ); P.gold -= p; log(`少繳了 ${lost} 件制式裝備，賠 ${p} 兩。`, 'bad'); }
   Object.assign(X, { gear: {}, svc: 0, due: 0, tn: 0, ord: X.ord && milF() === 'dawn' ? null : X.ord, line: null, wo: null, sh: null }); P.gold += pay; cartGone(); milMapSync(); if (typeof bhGone === 'function') bhGone();
+  if (typeof ytGone === 'function') ytGone(f);
   log(`退伍：領退伍銀 ${pay} 兩，繳回制式裝備。階級與聲望保留，再入伍不用重考。`, 'good'); UI.refresh();
 }
 function milRenew() { const X = milS(); X.due = 0; X.termStart = mDay(); X.leave.used = 0; log(`續役一期：第 ${X.terms + 1} 期開始。`, 'good'); }
@@ -177,6 +185,7 @@ function milReturn() {
   milBrig();
 }
 function milBrig(wlArg) {
+  if (wlArg === undefined && milOut(milF())) return ytBrig();
   if (mapId() !== 'guandao') return;
   const wl = wlArg === undefined ? milF() === 'wl' : wlArg, cell = wl ? DY_JAIL : CAMP_CELL;
   headClose(); closePanel(); P.x = cell[0]; P.y = cell[1]; P._path = null; UI.stopAuto();
@@ -302,7 +311,7 @@ function ordHandIn() {
   ordDone(o.op);
 }
 function ordDone(op) {
-  const X = milS(), md = mDay(); X.ord = null; X.orders++; if (milF() !== 'wl') X.turned[md] = 1;   // 白虎軍的兵做破曉的軍令不算當值
+  const X = milS(), md = mDay(); X.ord = null; X.orders++; if (!X.svc || milF() === 'dawn') X.turned[md] = 1;   // 別軍的兵做破曉的軍令不算當值
   if (op === 'patrol') X.patrolled = day();
   milLed(`${MIL_OPS[op][0]}・交差`);
   log(`軍令交差：${MIL_OPS[op][0]}。${isDuty(md) ? (X.roll[md] ? '今天的當值辦完了。' : '今天還沒點卯。') : ''}`, 'good');

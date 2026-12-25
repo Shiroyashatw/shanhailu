@@ -9,7 +9,7 @@
 const gdProf = (id) => !!(P.prof[id] && (P.prof[id].lv > 0 || P.prof[id].xp > 0));
 const gdEv = (k) => !!(S.guide && S.guide.ev && S.guide.ev[k]);
 const gdRank = (f) => (typeof guildRank === 'function' ? guildRank(f) : -1);
-const gdMil = () => (typeof milRank === 'function' ? milRank() : -1);
+const gdMil = () => (typeof milRank !== 'function' ? -1 : milOut(milF()) ? S.mil.rank : milRank());   // 外區三軍的階不算「入了破曉的名冊」（V2-9T）
 const gdBlk = () => (S.black && S.black.deals) || 0;
 const gdGrave = () => !!((S.grave && (S.grave.yard || []).some(y => y.dug)) || (S.npc && (S.npc.graves || []).some(g => g && g.dug)));
 const gdIn = (b) => { const z = ZN[K(P.x, P.y)]; return z === BIDX[b] && bldOn(BLD[z]); };

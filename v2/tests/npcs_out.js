@@ -81,6 +81,7 @@ const path = require('path');
   await run(() => {
     const { ok } = T;
     for (const k in YHO_JOB) {
+      if (YHO_JOB[k].yt) continue;   // 三軍副手（V2-9T）多一條「已經是隊正」，在 mil_out 測
       newGame(); closePanel(); const J = YHO_JOB[k], boss = DEF[J.boss]; T.go(J.t, ...T.at[J.t]); S.t = Math.floor(S.t / 1440) * 1440 + 600; const e = T.ent(J.boss); e.st = 'n'; T.near(e);
       ok(yhoJobNeed(k).length === 2, k + ' 生面孔就能坐：' + yhoJobNeed(k)); yhoTake(k); ok(!yhoMe(), k + ' 沒擋住');
       e.aff = 20; fvState(J.t).v = 20; interactPanel(e); const o = HEAD.rows()[0].find(x => x.act === 'yho_job'); ok(o, k + ' 頭上沒有差使'); HEAD.on.yho_job ? HEAD.on.yho_job.call(HEAD) : WK_ON.yho_job(e);

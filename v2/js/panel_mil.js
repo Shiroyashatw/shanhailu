@@ -39,7 +39,7 @@ function milPanel(e) {
     render() {
       const X = milS(), r = X.rank, d = mDay(), nd = nextDuty(), st = [], mine = dawnIn();
       st.push(['軍階', r < 0 ? '還沒報名' : MIL.RANKS[r] + (X.ban ? '（逃兵）' : mine ? '・在役' : r >= 1 ? '・退伍' : '')]);
-      if (milF() === 'wl') st.push(['白虎軍', `你是白虎軍的${milRankName()}：正式兵只能在一邊`]);
+      if (milF() && !mine) st.push([armyName(), `你是${armyName()}的${milRankName()}：正式兵只能在一邊`]);
       if (mine) {
         st.push(['這一期', X.due ? '服滿了：辦退伍或續役' : `第 ${d - X.termStart + 1}／${MIL.TERM} 日・第 ${X.terms + 1} 期`]);
         st.push(['當值', onLeave() ? `請假中，到第 ${X.leave.to} 日` : nd ? `第 ${nd} 日${nd === d ? (X.roll[d] && X.turned[d] ? '（今天，辦完了）' : '（今天：06:00–08:00 點卯、交一件軍令）') : ''}` : '—']);
@@ -53,7 +53,7 @@ function milPanel(e) {
       const acts = [];
       if (r < 0) acts.push(optHTML({ act: 'join', label: '報名當協勇', extra: X.ban ? '不收逃兵' : '不簽約、不當值、不領餉；可以接軍令', dis: !!X.ban }));
       if (r >= 0 && !mine) { const w = gateWhy(1); acts.push(optHTML({ act: 'enlist', label: r >= 1 ? `再入伍（${MIL.RANKS[r]}）` : '入伍：兵卒', extra: w || `一期 ${MIL.TERM} 日・發${gearFor(Math.max(1, r)).map(id => ITEMS[id].n).join('、')}`, dis: !!w })); }
-      if (mine && r < 3) { const w = gateWhy(r + 1); acts.push(optHTML({ act: 'promote', label: `升${MIL.RANKS[r + 1]}`, extra: w || `軍餉 ${MIL.PAY[r + 1]} 兩${r + 1 === 3 ? '・另發鐵盔' : ''}`, dis: !!w })); }
+      if (mine && r < 4) { const w = gateWhy(r + 1); acts.push(optHTML({ act: 'promote', label: `升${MIL.RANKS[r + 1]}`, extra: w || `軍餉 ${MIL.PAY[r + 1]} 兩${r + 1 === 3 ? '・另發鐵盔' : ''}`, dis: !!w })); }
       if (camp && mine) {
         if (X.due) { acts.push(optHTML({ act: 'renew', label: '續役', extra: `再簽一期 ${MIL.TERM} 日` }), optHTML({ act: 'discharge', label: '退伍', extra: `退伍銀 ${MIL.DISCHARGE[r] * X.tn} 兩・繳回制式裝備` })); }
         else if (onLeave()) acts.push(optHTML({ act: 'unleave', label: '銷假' }));
@@ -62,11 +62,12 @@ function milPanel(e) {
       }
       if (X.aud && X.aud.f === 'dawn') acts.push(optHTML({ act: 'book', label: '看上一期的帳', extra: `第 ${X.aud.d} 日對的帳` }));
       if (X.post && kaPostOn()) st.push(['調防', `${KA_POSTS[X.post.why][3]}，到第 ${X.post.until} 日`]);
+      ytExtra(st, acts, 'dawn');
       const head = `<p class="note">${camp ? `${esc(DEF[e.def].n)}站在點將台上，手裡一本名冊。` : `${esc(DEF[e.def].n)}把名冊攤在公案上。破曉營在官道北邊的台地上，石橋往東、驛站往北。`}</p>`;
       return { title: `破曉軍團<small>${esc(DEF[e.def].n)}・${esc(DEF[e.def].role)}</small>`, cls: 'wide',
         body: `${head}<div class="stats qst">${st.map(([a, b]) => `<div><span>${a}</span><b>${esc(String(b))}</b></div>`).join('')}</div>${acts.length ? `<div class="acts">${acts.join('')}</div>` : ''}` };
     },
-    on: { join() { milJoin(); }, enlist() { milEnlist(); }, promote() { milPromote(); }, renew() { milRenew(); }, discharge() { milDischarge(); }, leave() { milLeave(); }, unleave() { milUnleave(); }, swap() { milSwap(); },
+    on: { ...YT_ON, join() { milJoin(); }, enlist() { milEnlist(); }, promote() { milPromote(); }, renew() { milRenew(); }, discharge() { milDischarge(); }, leave() { milLeave(); }, unleave() { milUnleave(); }, swap() { milSwap(); },
       book() { milAuditPanel(() => milPanel(e)); } } });
 }
 
@@ -150,12 +151,12 @@ TIPS.mil = (a) => {
   const p = HP0();
   p.push(['破曉營與從軍', kv([['破曉營', '官道北邊的台地，驛站往北、官道邊立著破曉旗的路口上去'],
     ['報名', `渡陰關募兵處的${DEF.np_han.n}或營裡的${DEF.px_bai.n}：先當協勇（不當值、不領餉），可以接軍令。破曉聲望 10、善惡平常以上、做過一件軍令就能入伍當兵卒`],
-    ['軍階', `兵卒 → 伍長（聲望 25、服滿一期、守線上評一次）→ 什長（聲望 45、服滿兩期、守滿一次三波）。軍餉每 ${MIL.PAY_EVERY} 日 20／30／45 兩，找軍需官領；軍需帳九折到八折`],
+    ['軍階', `兵卒 → 伍長（聲望 25、服滿一期、守線上評一次）→ 什長（聲望 45、服滿兩期、守滿一次三波）→ 隊正（見「外區從軍」）。軍餉每 ${MIL.PAY_EVERY} 日 20／30／45／60 兩，找軍需官領；軍需帳九折到七五折`],
     ['當值', `每 ${MIL.DUTY_EVERY} 日一次：06:00–08:00 走進校場的隊列，站上地上畫著腳印的空位，百夫長唱到你喊「到」；當天再交一件軍令。沒到的隔天名字被圈起來`],
     ['軍令', '軍令牌一次領一件：巡官道（換三處巡點的旗）、守夜（夜裡站上望樓 4 小時，有時有人摸上來）、押軍需（跟著騾車走到渡陰關關倉）、收屍還牌（小地圖上的紅點）、清窟（兵卒起，亂葬古窯或沉淵祭窟打掉一群）'],
     ['營裡', `木人樁練武學（${MIL.DRILL.cost} 兩、4 小時）；伙房 08、18 時打飯；醫官治傷 ${MIL.HEAL} 兩、清侵蝕 ${MIL.CLEANSE} 兩`],
     ['擅離與逃兵', `連 ${MIL.DUTY_MISS} 次沒當值算擅離，${MIL.AWOL_DAYS} 日內回營罰餉、關木籠；過了是逃兵：通緝，制式裝備成贓`],
     ['守線', '獸潮時在役的兵到東門外拒馬線守三波，可請退（降一級）；上評聲望 +5、賞銀 40 兩'],
-    ['期滿', `一期 ${MIL.TERM} 日。服滿找百夫長退伍（每期退伍銀 30／45／70 兩，繳回制式裝備）或續役`]])]);
+    ['期滿', `一期 ${MIL.TERM} 日。服滿找百夫長退伍（每期退伍銀 30／45／70／100 兩，繳回制式裝備）或續役`]])]);
   return p;
 }; }

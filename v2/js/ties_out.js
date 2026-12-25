@@ -54,7 +54,7 @@ function yhoWhyNot(k) {
 }
 function yhoWork(e, k, go) {
   const J = YHO_JOB[k], M = yhoMe(); if (!M || M.k !== k || yhoWhyNot(k)) return;
-  if (J.mins && !go) return actRing(J.mins, '刷馬、添草', () => yhoWork(e, k, 1));
+  if (J.mins && !go) return actRing(J.mins, J.act || '刷馬、添草', () => yhoWork(e, k, 1));
   if (J.give) takeItems(J.give[0], J.give[1]); else passTime(J.mins, { safe: 1 });
   if (S.over) return; M.ok = 1; M.miss = 0; P.gold += J.pay; log(`${J.n}這一期的事辦完了，工錢 ${J.pay} 兩。`, 'good');
   favorAdd(YHO_JN.favor, '差使辦得好', J.t); say(e, `「${J.ok}」`); UI.refresh();
@@ -66,7 +66,7 @@ WK_TALK.push((e) => {
 WK_ON.yho_job = function (e) {
   const k = yhoJobOf(e), J = YHO_JOB[k], M = yhoMe(), mine = M && M.k === k, opts = [];
   if (mine) {
-    const w = yhoWhyNot(k); if (!w) opts.push([J.give ? `交${ITEMS[J.give[0]].n} ×${J.give[1]}` : '刷馬、添草（2 小時）', () => yhoWork(e, k)]);
+    const w = yhoWhyNot(k); if (!w) opts.push([J.give ? `交${ITEMS[J.give[0]].n} ×${J.give[1]}` : `${J.act || '刷馬、添草'}（2 小時）`, () => yhoWork(e, k)]);
     opts.push(['辭掉這份差使', () => yhoQuit(k)], ['離開']);
     headClose(); ACT_AT = [e.x, e.y]; UI.choice(J.n, `${J.what}。${M.ok ? `這一期辦完了，下一期從第 ${M.due + 1} 天起。` : `第 ${M.due} 天前要辦。${w ? `還差：${w}。` : ''}`}工錢 ${J.pay} 兩。`, opts); ACT_AT = null; return;
   }

@@ -47,7 +47,7 @@ function kaPostCheck(d) {
   const X = milS();
   if (X.post && X.post.until < d) { X.post = null; if (milIn()) log('調防三日滿了，回原來的地方點卯。', 'sys'); }
   kaPxExpire();
-  if (!milIn() || X.post || !kaLive()) return;
+  if (!milIn() || milOut(milF()) || X.yx || X.post || !kaLive()) return;   // 外區三軍、正要調走的不派（V2-9T）
   // 舊版 postCheck：獸潮前一天（只調破曉）、匪勢 ≥ 60；紅霧來襲、颶風過後（舊版聽天候事件）
   const w = S.tide, ev = SHL_TIME.wxEventAt(S.t);
   const why = milF() === 'dawn' && w && !w.end && w.next === d + 1 ? 'tide' : typeof mistPhase === 'function' && mistPhase() === 'strike' ? 'redmist'
