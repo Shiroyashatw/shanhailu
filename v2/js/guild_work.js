@@ -27,7 +27,6 @@ function workGuildDo(f, a) { const h = WK_GDO[a]; return h ? h(f) || '' : ''; }
 { const DE0 = drawEnt; drawEnt = function (e, p, now) { for (const f of WK_DRAW) if (f(e, p, now)) return; DE0(e, p, now); }; }
 { const SF0 = stirFx; stirFx = function (now, x0, y0, x1, y1) { SF0(now, x0, y0, x1, y1); for (const f of WK_FX) f(now, x0, y0, x1, y1); }; }
 { const DS0 = drawSparks; drawSparks = function (now, dn) { DS0(now, dn); wkBursts(now); }; }
-const wkTxt = (s, v) => String(s).replace(/\{(\w+)\}/g, (m, k) => (v[k] !== undefined ? v[k] : m));
 
 // 每階多出來的好處（guild.js 的三階表照樣列出來）
 const WK_PERKS = {

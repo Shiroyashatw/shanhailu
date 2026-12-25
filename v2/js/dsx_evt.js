@@ -65,7 +65,7 @@ Object.assign(ODEF[O.DSX_SANDBAG], {
   use() {
     const e = revtOn('dsx_flood'); if (!e) return UI.info('沙包', '一堆沙包，水退了還沒收。');
     const r = dsxEv(e); if ((r.bags || 0) >= FLD.maxBag) return UI.info('沙包', '堤頂已經壘得夠高了。');
-    actRing(FLD.bag, '扛沙包', () => { passTime(FLD.bag, { safe: 1, fat: 6 }); if (S.over) return; r.bags = (r.bags || 0) + 1; facRep('qinglong', 1, '守堤');
+    actRing(FLD.bag, '扛沙包', () => { if (!passTime(FLD.bag, { fat: 6 })) return; r.bags = (r.bags || 0) + 1; facRep('qinglong', 1, '守堤');
       log(`你扛著沙包在泥水裡來回，堤頂又高了一層。（壘了 ${r.bags}／${FLD.maxBag}）`, 'good'); UI.refresh(); });
   },
   hint() { const e = S && revtOn('dsx_flood'), r = e && dsxEv(e); return { how: '撞上去', act: '扛沙包', t: '1 小時', st: e ? `壘了 ${r.bags || 0}／${FLD.maxBag}・越多越不會決堤` : '', off: !e || (r.bags || 0) >= FLD.maxBag }; }
@@ -73,7 +73,7 @@ Object.assign(ODEF[O.DSX_SANDBAG], {
 Object.assign(ODEF[O.DSX_RICE], {
   use(x, y) {
     const e = revtOn('dsx_flood'); if (!e) return; const r = dsxEv(e), i = FLD.rice_at.findIndex(p => p[0] === x && p[1] === y); if (i < 0) return;
-    actRing(FLD.rice, '搶收', () => { passTime(FLD.rice, { safe: 1, fat: 3 }); if (S.over) return; (r.rice || (r.rice = {}))[i] = 1; addItem('zd_mi', 2); mapSet(K(x, y), 0);
+    actRing(FLD.rice, '搶收', () => { if (!passTime(FLD.rice, { fat: 3 })) return; (r.rice || (r.rice = {}))[i] = 1; addItem('zd_mi', 2); mapSet(K(x, y), 0);
       log('你彎腰在泥水裡把泡著的稻割下來，捆成一束扛上田埂。屯田的人分了你兩份米。（鎮東稻米 +2）', 'good'); UI.refresh(); });
   },
   hint() { return { how: '撞上去', act: '搶收', t: `${FLD.rice} 分`, st: '分兩份米', off: !(S && revtOn('dsx_flood')) }; }
@@ -83,7 +83,7 @@ Object.assign(ODEF[O.DSX_BOAT], {
     const e = revtOn('dsx_flood'); if (!e) return UI.info('小船', '一條拴在岸邊的小木船。');
     const r = dsxEv(e); if (r.boat) return UI.info('小船', '對岸的人都接過來了。');
     UI.choice('小船', '對岸的田寮被水圍住了，屋頂上有人在揮衣服。', [['撐船過去救人（1.5 小時）', () => actRing(FLD.boat, '撐船', () => {
-      passTime(FLD.boat, { safe: 1, fat: 8 }); if (S.over) return; r.boat = 1; lawDeed('alms', true); facRep('qinglong', 2, '撐船救人');
+      if (!passTime(FLD.boat, { fat: 8 })) return; r.boat = 1; lawDeed('alms', true); facRep('qinglong', 2, '撐船救人');
       log('你撐著船頂著急流過河，把屋頂上的一家四口一個一個拉上船。上岸時腿都軟了。（青龍軍聲望 +2）', 'good'); UI.refresh(); })]]);
   },
   hint() { const e = S && revtOn('dsx_flood'); return { how: '撞上去', act: '撐船救人', t: '1.5 小時', st: e && dsxEv(e).boat ? '救過了' : '', off: !e || !!dsxEv(e).boat }; }
@@ -137,8 +137,9 @@ Object.assign(ODEF[O.DSX_LOSTIDOL], {
   hint() { return { how: '撞上去', act: '看神像', t: '', st: '交給祀社、萬神堂或由它去', off: false }; }
 });
 function igDone(e, how) {
-  const r = dsxEv(e), T = DS_TP[igTemple(e)]; if (r.res) return; r.res = how;
-  if (how === 'ds') { passTime(120, { safe: 1, fat: 8 }); r.back = 1; dsSt().rep += 3; log(`你把神像抬回${T.n}，祀社的人點了香把它安回座上。（祀社好感 +3）`, 'good'); }
+  const r = dsxEv(e), T = DS_TP[igTemple(e)]; if (r.res) return;
+  if (how === 'ds' && !passTime(120, { fat: 8 })) return; r.res = how;
+  if (how === 'ds') { r.back = 1; dsSt().rep += 3; log(`你把神像抬回${T.n}，祀社的人點了香把它安回座上。（祀社好感 +3）`, 'good'); }
   else if (how === 'ws') { facRep('wanshen', 3, '送神像'); dsSt().rep -= 1; (dsxS().gone || (dsxS().gone = {}))[T.id] = 1; log(`你把神像交給萬神堂的人，他們說會替它立個位子。祀社聽說了，臉色不好看。（萬神教聲望 +3、祀社好感 −1）`, 'sys'); }
   else { (dsxS().gone || (dsxS().gone = {}))[T.id] = 1; log(igTruth(e) === 2 ? '你沒驚動那老人。神像前那碗粥還冒著熱氣。' : '你看了它一會兒，轉身走了。', 'sys'); }
   UI.refresh();
@@ -195,7 +196,7 @@ function xqAct(k) {
     log(k === 'mi' ? `你捐了 ${XQ.don.mi} 份米，粥婆當場又下了一鍋。（萬神教聲望 +2）` : `你捐了 ${XQ.don.gold} 兩，粥婆叫人下山去買米。（萬神教聲望 +2）`, 'good'); UI.refresh(); return '「好心人！今天這鍋夠了。」';
   }
   if (k === 'help') { if (r.help === day()) return '「今天已經幫過了，歇著吧。」';
-    actRing(XQ.help, '維持秩序', () => { passTime(XQ.help, { safe: 1, fat: 5 }); if (S.over) return; r.help = day(); facRep('wanshen', 1, '香期幫忙'); log('你站在坡道口喊了 1.5 小時，讓香客一隊一隊上去，沒人被擠倒。（萬神教聲望 +1）', 'good'); UI.refresh(); });
+    actRing(XQ.help, '維持秩序', () => { if (!passTime(XQ.help, { fat: 5 })) return; r.help = day(); facRep('wanshen', 1, '香期幫忙'); log('你站在坡道口喊了 1.5 小時，讓香客一隊一隊上去，沒人被擠倒。（萬神教聲望 +1）', 'good'); UI.refresh(); });
     return '「坡道口最擠，你去那邊喊著點。」'; }
   return '';
 }
@@ -299,11 +300,11 @@ function ryDo(e, k) {
   const r = ryS(); let line = '';
   if (k === 'mad') { const M = madLines(); r.mad = M; return M.out.join(' '); }
   if (r.done) return '';
-  if (k === 'carry') { actRing(60, '背神像', () => { passTime(60, { safe: 1, fat: 8 }); if (S.over) return; r.done = 1; lawDeed('alms', true); addItem('ds_cake', 1); log('你替他背著神像走了一段山路。分手時他塞給你一塊祭餅：「神會記得你。」', 'good'); UI.refresh(); }); return '「真的？謝謝你……」'; }
+  if (k === 'carry') { actRing(60, '背神像', () => { if (!passTime(60, { fat: 8 })) return; r.done = 1; lawDeed('alms', true); addItem('ds_cake', 1); log('你替他背著神像走了一段山路。分手時他塞給你一塊祭餅：「神會記得你。」', 'good'); UI.refresh(); }); return '「真的？謝謝你……」'; }
   if (k === 'food') { takeItems('bread', 1); r.done = 1; e.aff = Math.min(100, (e.aff || 0) + 10); lawDeed('alms', true); return '他捧著乾餅，先掰了一角供在神像前，才自己吃。'; }
-  if (k === 'umb') { r.done = 1; dsxS().umb = S.t + 120; passTime(30, { safe: 1 }); return '「走吧。這傘大，兩個人夠。」你們並肩走了一段，雨打在傘面上沙沙響。'; }
+  if (k === 'umb') { if (!passTime(30)) return ''; r.done = 1; dsxS().umb = S.t + 90; return '「走吧。這傘大，兩個人夠。」你們並肩走了一段，雨打在傘面上沙沙響。'; }
   if (k === 'chase' || k === 'berry') {
-    const ok = k === 'berry' || wr('dsx:monk', day(), 0) < 0.5; if (k === 'berry') takeItems('berry', 1); else passTime(30, { safe: 1, fat: 4 });
+    const ok = k === 'berry' || wr('dsx:monk', day(), 0) < 0.5; if (k === 'berry') takeItems('berry', 1); else if (!passTime(30, { fat: 4 })) return '';
     r.done = 1; if (ok) { addItem('ds_cake', 1); if (S.ds) S.ds.rep += 1; log(k === 'berry' ? '猴子丟下供果去搶野莓。你把供果撿起來，放回小龕上。（祀社好感 +1）' : '你追了半座山，猴子一慌把供果丟了。你撿回來放回小龕上。（祀社好感 +1）', 'good'); }
     else log('猴子三兩下竄上樹，朝你扮了個鬼臉，跑了。', 'bad');
     const i = S.ents.indexOf(e); if (i >= 0) S.ents.splice(i, 1); UI.refresh(); return '';

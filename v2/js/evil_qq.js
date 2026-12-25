@@ -367,7 +367,7 @@ function qqShiftLeave() { const s = qqS(); if (s.shift && mdist(P, { x: QQB.post
 function qqAmbOK() { const o = evS().oath; return evJob('qq_rob') || evJob('qq_escort') || (o && !o.rob); }
 function qqAmbush(esc) {
   actRing(QQ.AMB_MINS, '埋伏', () => {
-    passTime(QQ.AMB_MINS, { safe: 1 }); if (S.over) return;
+    if (!passTime(QQ.AMB_MINS)) return;
     const s = qqS(), gang = evIn() === 'qq'; s.amb = { until: S.t + 120, gang };
     if (gang) for (const dx of [-1, 1]) { const m = mkNpc(DEF.qq_amb); m.id = 'qqa' + dx; m.qqa = 1; placeNear(m, P.x + dx, P.y); if (esc) m.follow = 1; S.ents.push(m); }
     const ry = P.y + 1;
@@ -393,7 +393,7 @@ function qqScout() {
   if (!inHours(hour(), QQ.SCOUT.hours)) return log('這個時辰官道上沒有巡邏。白天再來。');
   const e = qqPasser('patrol', [GATE_X + 1, TOWN[3] + 2], 'scout'); qqWalk(e, [GATE_X + 1, FORK[1] - 1], () => { e.qqGone = 1; });
   actRing(120, '盯梢', () => {
-    passTime(120, { safe: 1 }); e.qqGone = 1;
+    const ok = passTime(120); e.qqGone = 1; if (!ok) return;
     if (rnd() < qqSpotP()) { log('巡邏的兵往石頭這邊看了一眼，你只好縮回去。今天的差事砸了。', 'bad'); evS().job = null; return; }
     evFeat('qq:guard'); evJobDone('qq_scout'); log('你記下了巡邏走的路、換班的時辰。', 'good');
   });

@@ -449,7 +449,7 @@ CHAT_DUO.push(
   ['any', '葛子，今晚那壺呢？', '留著。三十年了，還問。', 'np_ding>np_ge', 'guandao'],
   ['any', '溫姑，借你病例抄抄。', '抄吧。記得也治一個。', 'np_kushen>np_wen', 'guandao'],
   ['any', '韓厲，你又把新兵往前推。', '霍青，你又收他們錢。', 'np_huo>np_han', 'guandao'],
-  ['any', '姚纓，你又多舀了一勺。', '算盤，你數肉不數人。', 'np_suanpan>px_cook', 'guandao'],
+  ['any', '姚纓，你又多舀了一勺。', '〔算盤〕，你數肉不數人。', 'np_suanpan>px_cook', 'guandao'],
   ['any', '喬嫂，今天有消息沒？', '阿根，你又說看見了？', 'yz_ref1>np_refugee', 'guandao'],
   ['any', '閔車轍，柴又漲了？', '廖嫂，你餅也沒小啊。', 'dy_v1>dy_v2', 'guandao'],
   ['any', '霍教頭，我、我站直了！', '腳。腳也要直。', 'np_recruit>np_huo', 'guandao'],

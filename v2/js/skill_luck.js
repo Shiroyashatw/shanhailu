@@ -303,7 +303,6 @@ for (const [m, art, id, up] of [['guyao2', 'kiln', 'fu_h2', O.DSTAIR_UP], ['jiku
   D0.apply(this, arguments);
   if (WD_WALL && k === WD_WALL.k && CUR_MAP === WD_WALL.m && WD_WALL_ART[WD_WALL.art]) vg.drawImage(WD_WALL_ART[WD_WALL.art][WD_WALL.v][((NOW / 500) | 0) % 2], x * 16 - camx, y * 16 - camy);
 }; }
-const wdSpotOf = (k) => { if (WD_WALL && k === WD_WALL.k && CUR_MAP === WD_WALL.m) return WD_WALL.id; const o = OB[k]; for (const id in WD_SPOTS) if (WD_SPOTS[id].o === o) return id; return null; };
 const wdNear = (k) => Math.max(Math.abs(k % MW - P.x), Math.abs(((k / MW) | 0) - P.y)) <= wdR();
 const wdH = (act, t, st) => ({ how: '撞上去', act, t: t || '', st: st || '', off: false, need: '' });
 { const H0 = objHint; objHint = function (k) {

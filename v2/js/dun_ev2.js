@@ -83,7 +83,6 @@ function ylFill(id, F) {
   if (!F.traps.length) { const t = { k: XS_TRAP[XS_D[id].r], found: false, done: false }; if (move(t, YL_TR)) F.traps.push(t); }
   for (const t of F.traps) if (t.at < 0) move(t, YL_TR);
 }
-const xsCell = (k) => ({ x: Math.floor((k % MW - DOX) / DCW), y: Math.floor((((k / MW) | 0) - DOY) / DCH_) });
 function xsBuild(id) {
   const x = xsCtx(), F = x.F, st = x.st, gen = !!XS_D[id].lay;
   if (st.room) xsDig(st.room);

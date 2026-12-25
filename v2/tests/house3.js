@@ -45,7 +45,16 @@ const path = require('path');
   ok(Object.values(r.same).every(v => v > .85), '每種花樣 8×8 看不出重複：' + JSON.stringify(r.same));
   ok(new Set(r.street).size === OUTS.length, `${OUTS.length} 處的街用料都不一樣`); ok(r.ruin > 20, `斷牆 ${r.ruin} 種缺口`);
   console.log('     [進圖畫地 ms, 一拍 ms]　改前 ' + JSON.stringify(t0) + '\n     　　改後 ' + JSON.stringify(t1));
-  const s = (t, i) => Object.values(t).reduce((a, v) => a + v[i], 0); ok(s(t1, 0) < s(t0, 0) * 1.4 + 1500 && s(t1, 1) < s(t0, 1) * 1.4 + 20, '進圖與一拍沒有明顯變慢');
+  // 變慢沒有：機器忙的時候絕對毫秒不能信，只比「現在的畫法」是「原版畫法」的幾倍。兩種輪流量、各取最短的一次；全部的圖加起來比
+  // 進圖：同一頁裡把 MAPS[圖].ground 與 drawGround 換回沒省畫的原版（raw）；一拍：擋掉 art_house3.js 的那一頁當原版，兩頁輪流
+  const gr = await p1.evaluate((maps) => { let now = 0, raw = 0; const D = drawGround; SEASON = 1;
+    for (const m of maps) { const M = MAPS[m], f = M.ground; if (!f || !f.raw) continue; gotoMap(m, ...(M.start || M.enter || [56, 40])); closePanel(); const best = [1e9, 1e9];
+      for (let i = 0; i < 8; i++) { const o = i & 1; if (o) { M.ground = f.raw; drawGround = D.raw; } GCACHE.clear(); const t = performance.now(); renderGround(); GROUND[1].getContext('2d').getImageData(0, 0, 1, 1); best[o] = Math.min(best[o], performance.now() - t); M.ground = f; drawGround = D; }
+      now += best[0]; raw += best[1]; } return [now, raw]; }, MINE);
+  const beat = [0, 0], one = (m) => { const M = MAPS[m]; if (CUR_MAP !== m) { gotoMap(m, ...(M.start || M.enter || [56, 40])); closePanel(); draw(performance.now()); } let f = 1e9; for (let i = 0; i < 5; i++) { const t = performance.now(); draw(t); f = Math.min(f, performance.now() - t); } return f; };
+  for (const m of MINE) { const f = [1e9, 1e9]; for (let i = 0; i < 6; i++) f[i & 1] = Math.min(f[i & 1], await (i & 1 ? p1 : p0).evaluate(one, m)); beat[0] += f[0]; beat[1] += f[1]; }
+  const rg = gr[0] / gr[1], rb = beat[1] / beat[0]; console.log(`     進圖 現在／原版 ${gr.map(v => v.toFixed(0)).join('／')} ms＝${rg.toFixed(2)} 倍；一拍 ${beat[1].toFixed(1)}／${beat[0].toFixed(1)} ms＝${rb.toFixed(2)} 倍`);
+  ok(rg < 1.15 && rb < 1.4, '進圖與一拍沒有明顯變慢（只比倍數）');
   ok(!errs.length, '沒有錯誤 ' + errs.join('|'));
   await b.close(); process.exit(fails ? 1 : 0);
 })();

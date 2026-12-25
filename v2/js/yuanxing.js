@@ -39,7 +39,6 @@ const YX_B = {
   yx_qg: { m: 'qigong', x: 95, y: 38, n: '奇肱碼頭的委託榜', duns: YX_R.hw, fac: 'qianji' },
   yx_ss: { m: 'sanshen', x: 63, y: 19, n: '三身城北口的委託榜', duns: YX_R.hw, fac: 'huangu' }
 };
-const YX_QB = { huiyao: 'yx_hy', duyin: 'yx_dy' };   // 現成的兩塊委託榜
 // 地上的榜：蓋圖時擺上去（不改地圖檔）
 for (const bid in YX_B) { const B = YX_B[bid]; if (B.x == null || !MAPS[B.m]) continue;
   const B0 = MAPS[B.m].build; MAPS[B.m].build = function () { const r = B0.apply(this, arguments); OB[K(B.x, B.y)] = O.YX_BOARD; return r; }; }
@@ -137,8 +136,6 @@ function yxGoal(o) {
 }
 const yxWhy = (o) => YX_TALE[o.dun].by[o.why % YX_TALE[o.dun].by.length];
 const yxIcon = (o) => (o.kind === 'tan' ? itemIconURL('lantern') : o.kind === 'qing' ? icoURL('ui_quest') : itemIconURL(o.it));
-const yxRisk = (id) => { const r = clamp(tpRisk(id) | 0, 0, 2); return `<b style="color:${YX_RC[r]}">${TP_RISK_N[r]}</b>`; };
-const yxRepN = (bid) => { const B = YX_B[bid]; return B.town ? `${townName(B.town)}人緣` : `${fqName(B.fac)}聲望`; };
 const yxBoardOf = (q) => YX_B[q.bd] || YX_B.yx_hy;
 const yxO = (q) => ({ kind: q.yx, dun: q.dun, N: q.N, it: q.it, need: q.need, why: q.why, hrs: q.hrs, pay: q.reward });   // 接了的狀讀成榜上那張的樣子
 

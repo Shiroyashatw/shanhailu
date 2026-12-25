@@ -409,7 +409,6 @@ function ksPray(go) {
 }; }
 
 /* ---------- 物件：看、採集小點、小祠、涼亭 ---------- */
-const ksLookAt = (x, y) => { const B = ksHere(); const l = B && B.looks.find((p) => p[0] === x && p[1] === y); return l ? l[2] : null; };
 const ksPickAt = (x, y) => { const B = ksHere(); const l = B && B.picks.find((p) => p[0] === x && p[1] === y); return l ? l[2] : -1; };
 const KS_LOOK_TXT = {
   ways: ['刻著箭頭的石頭', '附近三個地點的方向與時數'],

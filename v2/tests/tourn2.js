@@ -47,7 +47,7 @@ const SHOT = '/tmp/v2ja'; fs.mkdirSync(SHOT, { recursive: true });
     gd('honglu').rank = 0; ok(tnFee('forge', tnQual('forge')) === 0, '洪爐會的人還收鍛劍費'); gd('honglu').rank = -1;
     F.wu = 120; q = tnQual('duel'); ok(q.door === 'invite' && tnFee('duel', q) === 0, '帖子沒免費'); F.wu = 80;
     // 交件：凡品擋下，良品（blue）以上收
-    rest(); P.gold = 300; TN_MK = 1; addItem('spear', 1, 0, 'green'); addItem('saber', 1, 0, 'blue', 1); TN_MK = 0;
+    rest(); P.gold = 300; TN_MK = 1; addItem('spear', 1, 0, 'green', 0, { by: P.name || '你' }); addItem('saber', 1, 0, 'blue', 1, { by: P.name || '你' }); TN_MK = 0;
     const L = tnEntries(tnNow()), sp = L.find(([it]) => it.id === 'spear');
     ok(sp && tnSubmit(sp[1]) === TNS.dueBlue, '凡品沒被擋下');
     const sb = tnEntries(tnNow()).find(([it]) => it.id === 'saber'), g0 = P.gold;

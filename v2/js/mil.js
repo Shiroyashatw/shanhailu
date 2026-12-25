@@ -329,7 +329,7 @@ Object.assign(ODEF[O.PFLAG], {
     const o = S.mil && S.mil.ord, i = PATROL_PTS.findIndex(p => p[0] === x && p[1] === y);
     if (!o || o.op !== 'patrol' || i < 0) return UI.info('巡點', '插在路邊的竹竿。');
     if (o.flags[i]) return UI.info('巡點', '這一處巡過了，紅旗插著。');
-    actRing(10, '換旗', () => { passTime(10, { safe: 1 }); o.flags[i] = 1; milMapSync(); log(`拔掉褪色的白旗，插上破曉的紅旗。${o.flags.every(Boolean) ? '三處都巡過了，回軍令牌交差。' : `還有 ${o.flags.filter(f => !f).length} 處。`}`, 'good'); });
+    actRing(10, '換旗', () => { if (!passTime(10)) return; o.flags[i] = 1; milMapSync(); log(`拔掉褪色的白旗，插上破曉的紅旗。${o.flags.every(Boolean) ? '三處都巡過了，回軍令牌交差。' : `還有 ${o.flags.filter(f => !f).length} 處。`}`, 'good'); });
   },
   hint(k, x, y) { const o = S.mil && S.mil.ord, i = PATROL_PTS.findIndex(p => p[0] === x && p[1] === y), done = o && o.flags && o.flags[i]; return { how: '撞上去', act: done ? '看' : '換旗', t: done ? '' : '10 分鐘', st: done ? '巡過了' : '', off: !!done }; }
 });
@@ -337,7 +337,7 @@ Object.assign(ODEF[O.PFLAG], {
 Object.assign(ODEF[O.MFALLEN], {
   use() {
     const o = S.mil && S.mil.ord; if (!o || o.op !== 'tag') return UI.info('倒下的兵', '一個穿破曉軍服的兵，臉朝天倒著。');
-    actRing(MIL.TAG_H * 60, '找軍牌', () => { passTime(MIL.TAG_H * 60, { safe: 1 }); if (S.over) return; o.got = 1; addItem('mil_tag', 1); milMapSync(); log('翻找了 1 小時，在他甲片底下摸到一面軍牌。你替他合上眼。', 'good'); });
+    actRing(MIL.TAG_H * 60, '找軍牌', () => { if (!passTime(MIL.TAG_H * 60)) return; o.got = 1; addItem('mil_tag', 1); milMapSync(); log('翻找了 1 小時，在他甲片底下摸到一面軍牌。你替他合上眼。', 'good'); });
   },
   hint() { return { how: '撞上去', act: '找軍牌', t: '1 小時', st: '', off: false }; }
 });

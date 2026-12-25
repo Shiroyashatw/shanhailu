@@ -12,7 +12,7 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
       go(m, h, wx) { closePanel(); headClose(); if (mapId() !== m) gotoMap(m, 5, 5); S.t = 14 * 1440 + h * 60; SHL_TIME._force({ wx: wx || 'clear' }); closePanel(); headClose(); ANIM.clear(); },
       put(id, h) { const e = S.ents.find(o => o.def === id && !o.dead); const a = anchorOf(DEF[id], h); e.x = a[1]; e.y = a[2]; e.st = 'n'; return e; },   // 照作息站到那一點
       snap(e, t) { camx = e.x * 16 - 12; camy = e.y * 16 - 20; vg.fillStyle = '#7a8a6a'; vg.fillRect(0, 0, 40, 44); drawEnt(e, [e.x, e.y, 0], t); return Array.from(vg.getImageData(0, 0, 40, 44).data).join(','); },
-      clone(e, o) { return Object.assign(Object.create(e), { id: 'a2' + Math.random(), _seed: 7, anim: null, st: 'n', down: null }, o); },
+      clone(e, o) { return Object.assign(Object.create(e), { id: 'a2' + Math.random(), _seed: 7, anim: null, st: 'n', down: null, up: 0 }, o); },   // up: 0 面朝外：本尊剛好往上走就只看得到後腦勺，擦汗、滴汗本來就不畫
       many(e, n = 14) { const s = new Set(); for (let i = 0; i < n; i++) s.add(this.snap(e, 60000 + i * 330)); return s.size; }
     };
   });

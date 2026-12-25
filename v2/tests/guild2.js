@@ -45,7 +45,7 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
           const w = guildTake(f, j.id); ok(!w, `${B.n} 接不下 ${j.title}：${w}`); const J = gd(f).jobs[0]; if (!J) continue;
           ok(jobReadyWhy(J) !== '' || countItem(J.item) >= J.n, `${J.title} 沒做就能交`);
           if (J.kind === 'supply') addItem(J.item, J.n);
-          else if (J.kind === 'order') { addItem(J.item, J.n); guildMade(J.item, J.n); }
+          else if (J.kind === 'order') { addItem(J.item, J.n, 0, undefined, 0, ITEMS[J.item].slot ? { by: P.name || '你' } : null); guildMade(J.item, J.n); }
           else if (J.kind === 'kill') for (let k = 0; k < J.n; k++) KILL_HOOKS.forEach(h => h({ k: 'mon', mon: J.item, inv: [], x: 0, y: 0 }));
           else if (J.kind === 'cure') for (let k = 0; k < J.n; k++) tally('xuanhu', 'cure', 1);
           else if (J.kind === 'trap') { const m = mkMon(LAIRS.find(l => FOE[l.m].beast).m, P.x, P.y + 1); S.ents.push(m); traps().push({ x: m.x, y: m.y, m: mapId() }); trapStep(m); S.traps = []; clear(); }

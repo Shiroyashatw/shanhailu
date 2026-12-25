@@ -24,7 +24,7 @@ const { chromium } = require('playwright'); const path = require('path');
     ok(['hwx_feud', 'hwx_tide', 'hwx_haywire', 'hwx_flee'].every(id => REVT[id]) && REVT.hwx_flee.region === 'haiwai' && REVT.hwx_feud.region === 'haine', 'REVT 沒登記');
     // 排程：一年裡四件都排得到
     const seen = new Set(); for (let d = 1; d <= 480; d++) { const a = revtAt('haine', d), c = revtAt('haiwai', d); if (a) seen.add(a.id); if (c) seen.add(c.id); }
-    ok(seen.size === 4, '一年多裡不是四件都排到 ' + [...seen]);
+    ok(['hwx_feud', 'hwx_tide', 'hwx_haywire', 'hwx_flee'].every(id => seen.has(id)), '一年多裡不是四件都排到 ' + [...seen]);
 
     // ---------- 兩家火併 ----------
     force('hwx_feud', 2); go('heishui', 56, 59, T(D, 14));

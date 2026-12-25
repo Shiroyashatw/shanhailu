@@ -28,7 +28,7 @@ const HS = {
 const tx = (s, v) => s.replace(/\{(\w+)\}/g, (m, k) => (v[k] !== undefined ? v[k] : m));
 
 // 蒙汗藥：舊版是秘方 r_mh（craft_data.js，鬼面蕈 ×2、酒引）煉出來的成品，不在物品表裡。價值取後巷黑水盟的收價 34 兩（route_heal.js）
-// shortcut: 重量照 0 算、圖示用舊版「迷・酒」成品圖；第一版沒有煉藥，也沒有地方買，要等煉藥或黑市搬過來才拿得到
+// 重量照 0 算、圖示用舊版「迷・酒」成品圖；黑水渡鬼市買得到，圖譜煉得出來（craft.js 照圖譜的成品）
 ITEMS.r_mh = { n: '蒙汗藥', t: 'drug', v: 34, w: 0, ic: 'cf_jiu_mi' };
 
 const isKid = (e) => e.k === 'npc' && DEF[e.def].job === 'kid';

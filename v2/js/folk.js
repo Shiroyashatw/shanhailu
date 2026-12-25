@@ -30,7 +30,7 @@ function folkBag(d, sl) {
   e.it.forEach((x, j) => {
     if (inv.length >= cap || u(1 + 3 * j) >= x[1]) return;
     const id = x[0] === '$season' ? FK.SEASON_HERB[Math.floor(u(3 + 3 * j) * FK.SEASON_HERB.length)] : x[0];
-    // shortcut: 舊表有 11 樣物品在 craft_data.js（第二版沒載入，ITEMS 裡沒有）就跳過，背包比舊版薄；載入那個檔後自動補上
+    // 舊表裡的物品現在都有了；日後表裡寫了還沒有的代號就跳過
     if (!ITEMS[id] || inv.some(r => r.id === id)) return;
     inv.push({ id, n: x[2] + Math.floor(u(2 + 3 * j) * (x[3] - x[2] + 1)) });
   });

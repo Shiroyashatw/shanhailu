@@ -44,7 +44,6 @@ const FSG_EMB = (function () {
   } rows.push(s); }
   return [rows, { o: '#8a7a5a', w: '#ece4cc', k: '#5a4a38', 1: FSG_FIVE[0], 2: FSG_FIVE[1], 3: FSG_FIVE[2], 4: FSG_FIVE[3], 5: '#8a6aa0' }];
 })();
-const fsgEmb = (g, x, y, s) => { s = s || 1; const [rows, pal] = FSG_EMB; for (let j = 0; j < 16; j++) for (let i = 0; i < 16; i++) { const c = rows[j][i]; if (c !== '.') R(g, pal[c], x + i * s, y + j * s, s, s); } };
 const fsgEmbSmall = (g, x, y) => {   // 8×8 的小徽記：一圈點圍空心圓
   R(g, '#ece4cc', x + 1, y, 6, 8); R(g, '#ece4cc', x, y + 1, 8, 6);
   const P8 = [[3, 0], [6, 1], [7, 4], [6, 6], [3, 7], [1, 6], [0, 3], [1, 1]]; P8.forEach(([a, b], i) => R(g, FSG_FIVE[i % 4], x + a, y + b, 1, 1));

@@ -161,7 +161,7 @@ const YHO_DUO = CHAT_DUO.slice();
 let YHO_GONE = [];
 const yhoOld = (s) => YHO_GONE.some(n => String(s).includes(n));
 // DEF 換好人之後：族別、職稱、學徒與告老的人；別人的閒話裡提到已經離任的人名的那幾句先收起來
-// shortcut: 只收提到全名的；心事、差事的固定文字還會提到開局那一位，要改成讀 DEF[id].n 時再換
+// 只收提到全名的；心事、差事的固定文字由 link9r.js 的 yrLive 換成現任的名字
 function yhoApply() {
   YHO_GONE = Object.keys(YHO).filter(yhoNew).map(id => YHO_FACE[id]);
   for (const id in YHO_BASE) {

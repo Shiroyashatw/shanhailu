@@ -144,8 +144,8 @@ let TN_MK = 0;
   if (TN_MK && ITEMS[id] && ITEMS[id].t === 'weapon' && ITEMS[id].slot === 'main') { const m = tnX().made; for (let i = 0; i < (n || 1); i++) m.push({ id, q: gradeOf({ id, q }), d: day() }); if (m.length > 20) m.splice(0, m.length - 20); }
   return f0.apply(this, arguments);
 }; }
-// shortcut: 第二版的兵器實例不記誰打的，用打造帳對代號與品級；同代號同品級買來的那把也交得出去，物品實例有作者欄位時改讀它
-const tnMadeOf = (it, D) => tnX().made.findIndex(m => m.id === it.id && m.q === gradeOf(it) && m.d >= D - TNT.forge.recent);
+// 要是你自己打的那一把（it.by，skx_wi.js 打造時記）；打造帳只管是不是最近打的
+const tnMadeOf = (it, D) => (it.by !== (P.name || '你') ? -1 : tnX().made.findIndex(m => m.id === it.id && m.q === gradeOf(it) && m.d >= D - TNT.forge.recent));
 const tnEntries = (c) => P.inv.map((it, i) => [it, i]).filter(([it]) => ITEMS[it.id].t === 'weapon' && ITEMS[it.id].slot === 'main' && !it.st && tnMadeOf(it, c.D) >= 0);
 function tnGive(it) { if (it.af || it.u) P.inv.push(Object.assign({}, it, { n: 1 })); else addItem(it.id, 1, 0, it.q, it.lk); }
 

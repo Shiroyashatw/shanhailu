@@ -68,7 +68,6 @@ const XL_N = { flee: .25, away: 9, runMax: 8, back: [2, 4], left: 5, mi: .2, man
 INTENT_WORD.xl = '亮絕招（這一手不打人）'; MARK.xl = [['#.#.#', '.###.', '#####', '.###.', '#.#.#'], '#ffb02e'];
 const xlBt = (e) => (e && e.bt && !e.btf ? btGet(e.bt) : null);
 const xlOn = (e) => !!(e.xlW && e.charged);   // 亮了招、還沒放
-const xlBoss = (b) => S.ents.find(e => e.bt === b.id && !e.btf && !e.dead);
 
 // 登記怪的時候把招接上去：原本的蓄力、唸咒換成這一招；沒有的插在第三手
 { const R0 = btReg; btReg = function (b) {

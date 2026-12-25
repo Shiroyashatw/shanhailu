@@ -34,7 +34,6 @@ Object.assign(O, { ZY_SHIP: 3850, ZY_FERRY: 3851, ZY_BOARD: 3852, ZY_NET: 3853, 
   d(O.ZY_MANE, '鹿蜀鬃', 0, 0, '', '#e8e0d0');
 })();
 const ZY_SEA = ['#1e7ab0', '#2a96c8'], ZY_WAVE = '#bfe8f4';
-const ZY_WD = ['#3e2a1a', '#6a4a2a', '#8e6a40', '#b48c5a'];
 const ZY_GOLD = ['#a8781e', '#e0b030', '#f8dc6a'];
 
 /* ---------- 地：整張逐像素畫 ---------- */

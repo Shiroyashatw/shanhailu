@@ -148,7 +148,8 @@ const bsxSealDir = (ev) => (bsxF('dir') !== undefined ? bsxF('dir') : Math.floor
 function bsxSealHunt(dir) {
   const e = bsxEvOn('bsx_seal'); if (!e) return '「獸下水了。明年吧。」';
   if (e.s.hunt) return '「圍過了。」';
-  passTime(BSX_SEAL.hunt, { safe: 1, fat: 8 }); e.s.hunt = 1; e.s.help = e.s.help || 'hunt';
+  if (!passTime(BSX_SEAL.hunt, { fat: 8 })) return '「先顧眼前的。弄完了再過來。」';
+  e.s.hunt = 1; e.s.help = e.s.help || 'hunt';
   const right = dir === bsxSealDir(e), half = e.s.spare ? 0.5 : 1;
   if (!right) { addItem('hyn_hide', 1); UI.refresh(); save(); return `你守${BSX_SEAL.dirs[dir]}邊。獸群偏偏從${BSX_SEAL.dirs[bsxSealDir(e)]}邊衝進了冰洞，只留下一頭。朔沒罵你，只說：「下回看風。」`; }
   for (const id in BSX_SEAL.win) if (ITEMS[id]) addItem(id, Math.max(1, Math.round(BSX_SEAL.win[id] * half)));
@@ -199,10 +200,10 @@ HB.bsx_mremember = ['ui_rumor', '說起海獸'];
 // [標題, 說法, 哪些圖, 選項 [字, 做（回一句）]]
 const BSX_MEETS = [
   ['雪盲的斥候', '一個玄武斥候蹲在路邊雪裡，兩眼通紅，什麼都看不見了。他摸到你的靴子，抓住不放。', ['danhu', 'zhenbei'],
-    [['扶他回營（半小時）', () => { passTime(30, { safe: 1 }); facRep('xuanwu', 1, '扶雪盲的斥候回營'); addItem('zb_zhuan', 1); return '他一路沒說話，到了營門口塞給你一塊軍糧磚。'; }],
+    [['扶他回營（半小時）', () => { if (!passTime(30)) return false; facRep('xuanwu', 1, '扶雪盲的斥候回營'); addItem('zb_zhuan', 1); return '他一路沒說話，到了營門口塞給你一塊軍糧磚。'; }],
       ['撕塊布給他蒙眼，指個方向', () => { P.gold += 3; return '「黑布蒙著，眼睛就不疼了。」他摸出三兩給你，自己摸著路走了。'; }]]],
   ['凍僵的貨郎', '路邊一個貨郎抱著貨擔縮成一團，眉毛上結了霜，嘴唇發紫。', ['danhu', 'zhenbei', 'hanyuan'],
-    [['生堆火給他烤（一捆柴）', () => { if (!countItem('wood')) return null; takeItems('wood', 1); passTime(20, { safe: 1 }); P.gold += 10; return '火一起，他的手指慢慢能動了。他從擔子裡摸出十兩：「命比貨值錢。」'; }],
+    [['生堆火給他烤（一捆柴）', () => { if (!countItem('wood')) return null; if (!passTime(20)) return false; takeItems('wood', 1); P.gold += 10; return '火一起，他的手指慢慢能動了。他從擔子裡摸出十兩：「命比貨值錢。」'; }],
       ['給他一口燒酒', () => { if (!countItem('dh_jiu')) return null; takeItems('dh_jiu', 1); addItem('dh_bone', 1); return '他灌了一口，咳得眼淚直流，然後把一隻骨雕塞進你手裡。'; }]]],
   ['偷糧的小兵', '一個年輕的玄武兵把兩塊軍糧磚往懷裡塞，看見你，手停住了。他看起來不比你大幾歲。', ['zhenbei'],
     [['叫他放回去', () => { facRep('xuanwu', 1, '攔下偷糧的小兵'); return '他把糧磚放回車上，低著頭跑了。押車的什長遠遠朝你點了點頭。'; }],
@@ -214,7 +215,7 @@ const BSX_MEETS = [
     [['勸他們回營帳', () => { facRep('beihai', 1, '勸回打賭的冰部少年'); return '大的那個瞪了你一眼，還是拉著小的走了。'; }],
       ['陪著看他們摸', () => { addItem('dh_bone', 1); return '小的摸了一下就跑回來，大的把一隻骨雕丟給你：「你看見了，你作證。」'; }]]],
   ['走失的雪橇狗', '一條拖著斷繩的雪橇狗在雪地裡打轉，皮項圈上刻著冰部的記號。', ['danhu', 'hanyuan'],
-    [['牽回冰部營帳（半小時）', () => { passTime(30, { safe: 1 }); facRep('beihai', 1, '牽回走失的雪橇狗'); if (ITEMS.hyn_fat) addItem('hyn_fat', 1); return '營帳裡的孩子撲上來抱住狗脖子。狗的主人塞給你一塊鯨脂。'; }],
+    [['牽回冰部營帳（半小時）', () => { if (!passTime(30)) return false; facRep('beihai', 1, '牽回走失的雪橇狗'); if (ITEMS.hyn_fat) addItem('hyn_fat', 1); return '營帳裡的孩子撲上來抱住狗脖子。狗的主人塞給你一塊鯨脂。'; }],
       ['餵牠一塊肉', () => { if (!countItem('meat')) return null; takeItems('meat', 1); return '牠吃完舔了舔你的手，自己朝北跑了。'; }]]]
 ];
 const BSX_MEET_P = 0.35;
@@ -244,7 +245,7 @@ function bsxMeetSync() {
 }
 function bsxMeet(k) {
   const v = OVAR[k] | 0, M = BSX_MEETS[v], key = mapId() + ':' + day();
-  UI.choice(M[0], M[1], M[3].map(([t, fn]) => [t, () => { const r = fn(); if (r === null) return log('身上沒有那樣東西。', 'bad'); bsxS().meet[key] = 1; bsxDeco('meet', null); log(`【${M[0]}】${r}`, 'good'); UI.refresh(); }]).concat([['走開', () => { bsxS().meet[key] = 1; bsxDeco('meet', null); }]]));
+  UI.choice(M[0], M[1], M[3].map(([t, fn]) => [t, () => { const r = fn(); if (r === false) return; if (r === null) return log('身上沒有那樣東西。', 'bad'); bsxS().meet[key] = 1; bsxDeco('meet', null); log(`【${M[0]}】${r}`, 'good'); UI.refresh(); }]).concat([['走開', () => { bsxS().meet[key] = 1; bsxDeco('meet', null); }]]));
 }
 Object.assign(ODEF[O.BSX_MEET], { use(x, y, k) { bsxMeet(k); }, hint(k) { return { how: '撞上去', act: BSX_MEETS[OVAR[k] | 0][0], t: '', st: '', off: false }; } });
 

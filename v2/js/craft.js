@@ -4,11 +4,12 @@
  * 成品收斂：舊版每一份都是帶 m 欄位的不同實例；第二版背包格子只有 {id, n, st}，所以
  *   照圖譜 → 圖譜的成品物品（有舊物品就用舊的，沒有的用圖譜 id 當物品 id，同 hand.js 的 r_mh）；
  *   自由配 → 少數通用成品（無名傷藥、無名醒神湯、無名補湯、雜燴），其他一律藥渣；
- *   打造 → 店售同款（礦性加成、詞綴、無名兵器都不做）。
+ *   打造 → 店售同款（礦性加成、無名兵器不做；詞綴在 affix.js）。
  * 品級（V2-AA）：材料照品級乘點數（舊版 GRADES.mult），成品品級照舊版 rollGrade（強度的 tierGrade、器具變異與稀有材料升一級、方子保底）；
  *   藥、食物的效果在 items.js itemOf 乘 gradeFx，裝備只影響價錢。c.input 的鍵：基本品級寫物品代號，其他品級寫「代號:品級」（matKey）。 */
 const CK = SHL_CRAFT_DATA.SKILLS;
-// shortcut: 詞綴不做（舊版 affixesFor）；傳奇材料多一種性（legendExtra）、古方必出傳奇不做，古方本來就不開放
+// 詞綴在 affix.js（afCraft），名器、款在 skx_wi.js
+// shortcut: 傳奇材料多一種性（legendExtra）、古方必出傳奇不做，古方本來就不開放
 // V2-JD：煉藥的隱藏藥性、嚐一口、請教、方向提示、炸爐、安神；烹食的醃（隔日到醃缸取，缸在 jianwen.js）
 // V2-LC：湯三日會壞——成品那一疊記壞的那天 rx（soupRot），壞了變藥渣（jianwen.js）
 // shortcut: 強度只決定雜燴之類的預覽字，不改成品數值（成品是固定物品）；要隨強度變就得有實例欄位
@@ -205,7 +206,7 @@ function craftPlan(c) {
   // 煉壞的成品：照圖譜 → 同主性的無名成品；自由配 → 藥渣；烹食 → 雜燴；打造 → 打廢（舊版是數值少三成，第二版成品沒有數值欄位）
   const bad = T.pickRecipe ? null : c.sk === 'peng' ? freeOut('peng', { count: 1 }, c.method) : c.sk === 'fu' ? 'fu_fei' : R ? freeOut('yao', { main: R.main }) : 'dregs';
   // 一次幾份：打造看 yield、製符看 n；製符 25 起一爐多 1 張（舊版 moreLv）
-  // shortcut: 製符 50 起強度 +1 檔不做：成品是固定物品（護身符一律「中」擋 16），要分強度得有實例欄位
+  // 製符 50 起強度 +1 檔：改成品級往上一檔（skx_wi.js 的 craftOdds）
   const n = R ? (R.yield || R.n || 1) + (c.sk === 'fu' && perk('zhifu', T.N.moreLv) ? 1 : 0) : M.yield || 1;   // 醃一次三份（舊版 yield）
   // V2-JD 隱藏藥性：預覽只算認得的性；放的料有沒認出的性、又不是照會的方子原樣配，成品就說不準（hid）
   const seen = c.sk === 'yao' ? craftCompute(c.sk, c.input, c.lead, c.method, true) : res;

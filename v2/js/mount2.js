@@ -324,15 +324,16 @@ function xrBuyGear(s) {
 }
 const xrGearCards = () => Object.keys(XR_GEAR).map(s => { const G = XR_GEAR[s]; return `<button class="cg" type="button" data-act="xrg" data-arg="${s}" title="${esc(ITEMS[G.id].desc)}"><img src="${itemIconURL(G.id)}" alt=""><b>${G.n}</b><small>${G.fx}</small><em>${G.p} 兩</em></button>`; }).join('');
 
-/* ---------- 說明 ---------- */
+/* ---------- 說明：跟「馬與驛站」分開一頁（併在一起太長要捲） ---------- */
+HELP_CAT['照料坐騎'] = 4; HELP_GROUP[6].splice(HELP_GROUP[6].indexOf('馬與驛站') + 1, 0, '照料坐騎'); HELP_LEAD['照料坐騎'] = '坐騎各有脾氣：看牠哪樣好、怎麼照料、裝什麼馬具，騎起來就不一樣。';
 { const H0 = helpPages; helpPages = function () {
-  const p = H0.apply(this, arguments), g = p.find(q => q[0] === '馬與驛站'); if (g) g[1] += kv([
+  const p = H0.apply(this, arguments); p.push(['照料坐騎', kv([
     ['外區驛站', `鎮北、鎮東、鎮南的西門外各一座，只管坐騎，不跑乘黃車。七座都能買、寄、領、換；寄在別站的付運費就領得到：西山四站之間 ${XR.HAUL[0]} 兩，跨區 ${XR.HAUL[1]} 兩`],
     ['每匹不一樣', '腳力管快慢，耐力管連跑多久才喘，膽子管遇敵、打雷、起霧穩不穩，各 1 到 5；另有一個脾氣。驛丞那裡與「夥伴」頁看得到'],
     ['喘了', `喘了就跟走路一樣快；歇 ${XR.REST / 2} 分鐘緩過來，歇 ${XR.REST} 分鐘全好`],
     ['照料', '走到坐騎旁按 F：刷毛、餵好料，一天各一次。相熟、同心以後少摔、少鬧脾氣，口哨傳得更遠'],
     ['馬具', Object.values(XR_GEAR).map(G => `${G.n}：${G.fx}`).join('；') + '。驛站買，或找皮匠、鐵匠的配方自己做'],
-    ['鬧脾氣', '膽子小的遇敵、打雷、起霧時會不肯走，偶爾把你顛下來，不會受傷']]);
+    ['鬧脾氣', '膽子小的遇敵、打雷、起霧時會不肯走，偶爾把你顛下來，不會受傷']])]);
   return p;
 }; }
 document.head.insertAdjacentHTML('beforeend', `<style>

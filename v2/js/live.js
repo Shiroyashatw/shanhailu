@@ -24,7 +24,6 @@ function lvHoldAdd(fn) { LV_HOLDS.push(fn); }
 function lvBeatAdd(fn) { LV_BEATS.push(fn); }
 function lvSet(o) { if ('on' in o) { LV.on = o.on ? 1 : 0; LV.set = 1; } if ('sp' in o && [0, 1, 2].includes(+o.sp)) LV.sp = +o.sp; lvSave(); LV_WT = -1e9; lvBadge(); }
 function lvPause(b) { LV_PAUSE = b === undefined ? !LV_PAUSE : !!b; LV_WT = -1e9; lvBadge(); }
-function lvOn() { return lvLive() && !lvWhy(); }
 
 /* ---------- 一拍 ---------- */
 function lvTick() {

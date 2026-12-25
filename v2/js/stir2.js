@@ -125,7 +125,6 @@ const jeAuto = () => !window.STIR_OFF && (!window.ACT_FAST || !!window.STIR2_RAN
 const jeTown = (id) => STIR[id].town || 'huiyao';
 const jeBig = (id) => typeof evtBusy === 'function' && evtBusy(jeTown(id));
 const jeShift = (k, n, town) => { if (typeof twShift === 'function') twShift(k, n, town || 'huiyao'); };
-const jeAt = (ev) => stEv(ev.key) === ev;
 const jeOf = (ev, def) => S.ents.filter(e => e.sev === ev.key && e.def === def && !e.dead);
 const jeYS = () => TM.yearOf(S.t) + ':' + TM.seasonOf(S.t);
 function jeSpawn(ev, def, x, y, o) { const e = stSpawn(ev, def, x, y, o); if (!e.to) e.to = STIR[ev.id].out || null; return e; }

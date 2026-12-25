@@ -64,7 +64,6 @@ function dynX() {
 const dySites = () => dynX().sites;
 const dySlot = (s) => DY_SLOTS[s.slot];
 const dyName = (s) => s.src ? DY_NAME.src : DY_NAME[s.kind];
-const dyLive = (s) => s.st !== 'gone';
 const dyIn = (kind, b) => dySites().find(s => s.kind === kind && s.b === b && s.st === 'on');
 // 舊版的城況第二版沒有：只記數（剿匪、劫貨、市集開市…）
 function townShift(k, n) { if (typeof twShift === 'function' && twShift(k, n)) return;   // V2-DC：P、O、B、T、star 交給城況（towns.js）
@@ -639,7 +638,7 @@ function dyEvPanel(e) {
         ev.st = 'follow'; e.follow = 1; this.line = `……聽不明白。帶我到青霧藥林口吧，往${dyDir(e, DYE_TO.herb)}。`; UI.refresh();
       },
       dv_med() { if (!meds) return; takeItems(meds, 1); lawDeed('give_potion', false); favorAdd(2, 'save'); e.down = null; done(`一碗藥灌下去，他緩過氣來，說是${TOWN_NAME}的人，一定回去替你說好話。`, 'good'); },
-      dv_carry() { actRing(60, '背人', () => { passTime(60, { safe: 1 }); lawDeed('escort_done', false); favorAdd(2, 'save'); e.down = null; done(`你把他背到${TOWN_NAME}，交給街坊照看。`, 'good'); }); },
+      dv_carry() { actRing(60, '背人', () => { if (!passTime(60)) return; lawDeed('escort_done', false); favorAdd(2, 'save'); e.down = null; done(`你把他背到${TOWN_NAME}，交給街坊照看。`, 'good'); }); },
       dv_free() { if (wr('dyn:join:' + ev.id, day(), 0) < .5) { const c = dySites().find(s => s.kind === 'camp' && s.st === 'on'); if (c) c.men = Math.min(5, c.men + 1); } done('你給他指了條小路。他磕了個頭跑了。'); },
       dv_seize() { ev.st = 'follow'; e.follow = 1; headClose(); say(e, `押我去灰窯南門？往${dyDir(e, DYE_TO.deserter)}……走就走。`); UI.refresh(); },
       dv_hit() { headClose(); dyEvEnd(ev, 'done'); const f = spawnFoe('deserter', e.x, e.y); f.id = 'dve' + ev.id + 'x'; alertFoe(f); }

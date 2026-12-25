@@ -42,7 +42,7 @@ const SHOT = '/tmp/v2hb'; fs.mkdirSync(SHOT, { recursive: true });
     const fail = [], out = {}, ok = (c, m) => { if (!c) fail.push(m); };
     rest(); P.gold = 300; addItem('saber', 1, 0, 'legend');   // 買來的：不在打造帳
     ok(!tnEntries(tnNow()).length, '買來的兵器也能交');
-    TN_MK = 1; addItem('spear', 1); addItem('saber', 1, 0, 'legend', 1); TN_MK = 0;
+    const me = { by: P.name || '你' }; TN_MK = 1; addItem('spear', 1, 0, undefined, 0, me); addItem('saber', 1, 0, 'legend', 1, me); TN_MK = 0;   // 打造的都記著是誰打的（skx_wi.js）
     const L = tnEntries(tnNow()); out.entries = L.map(([it]) => itemName(it));
     ok(L.length >= 2, '打的兵器沒列出來');
     const sp = L.find(([it]) => it.id === 'spear'); ok(tnSubmit(sp[1]).includes('良品'), '凡品沒被預審擋下');

@@ -1,9 +1,8 @@
 'use strict';
 /* V2-0A 大賽的畫：大賽榜（地圖物件）、比賽日的彩旗、三座獎盃（家具，也是背包裡的物品圖）、面板上的小圖。規則在 cup.js，頭三場在 cup_base.js。
  * 物件 7600–7649：7600 大賽榜、7601 彩旗（變體 0–3 四種顏色）、7602 酒王罈、7603 金骰盅、7604 銅靴；7605–7649 留給以後。
- * 第二波的獎盃畫在自己的 art 檔（自己的區段），用 cupTrophy(物件) 拿面板上的大圖。 */
+ * 第二波的獎盃畫在自己的 art 檔（自己的區段）。 */
 Object.assign(O, { CUP_BOARD: 7600, CUP_FLAG: 7601, CUP_T_JAR: 7602, CUP_T_DICE: 7603, CUP_T_BOOT: 7604 });
-const CUP_FLAGC = ['#c8302a', '#e8c040', '#2a6a9a', '#3a8a4a'];
 
 function buildCupSprites() {
   const shadow = (g, x, y, w) => { R(g, 'rgba(20,16,30,.22)', x + 1, y, w - 2, 1); R(g, 'rgba(20,16,30,.28)', x, y + 1, w, 1); };
@@ -31,10 +30,6 @@ function buildCupSprites() {
 })();
 
 /* ---------- 面板上的圖 ---------- */
-// 獎盃的大圖（家具的畫放大），dataURL
-const cupTrophy = (o, sc) => bxURL('cupt' + o + '_' + (sc || 4), 16 * (sc || 4), 28 * (sc || 4) / 2 + 8, (g) => {
-  const s = OBJSPR[o], c = s && s.v[0][0]; if (!c) return; g.imageSmoothingEnabled = false; const k = sc || 4; g.drawImage(c, 0, Math.max(0, 14 * k + 8 - c.height * k), c.width * k, c.height * k);
-});
 // 人頭小圖：格子用
 const cupFace = (key, look) => bxURL('cupf_' + key, 32, 32, (g) => portrait(g, look, 0, 0, 2, false, 'calm'));
 // 你自己的小圖

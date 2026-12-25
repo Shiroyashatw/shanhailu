@@ -253,7 +253,6 @@ elTerrainAdd('yanzhou', EX_VENT, '火');
   put(49, 64, O.GN_YZU_OBS); NODE_AT[K(49, 64)] = { o: O.GN_YZU_OBS, i: 0, n: 1, a: '岩漿河', cliff: false };
   put(51, 61, O.SIGN); SIGNS[K(51, 61)] = '「地火口」\n火底下壓著一窩火山玻璃。\n冰、水澆得熄一陣，兩小時後又燒起來。';
 }; }
-const exVentOff = () => (S.yzu && S.yzu.exOff) || {};
 // 照存檔把壓熄的地火口從天生的火裡拿掉；到時候燒回來。有變才重建索引
 function exVentSync() {
   if (!S || !S.yzu) return; const off = S.yzu.exOff || {}, L = EL_TERR.yanzhou || (EL_TERR.yanzhou = []);

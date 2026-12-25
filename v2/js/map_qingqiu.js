@@ -221,14 +221,15 @@ function qq2WispGo(x, y) {
   const truth = qq2See() || st.bless === nid, r = qq2Roll();
   const out = truth ? (r < .5 ? 'jade' : 'path') : r < .35 ? 'jade' : r < .5 ? 'path' : r < .8 ? 'circle' : 'ape';
   st.last = out;
-  if (out === 'circle') { passTime(60, { safe: 1 }); log('你跟著那團藍火在樹間走了 1 小時，火一晃滅了——你又站在原來的地方。', 'bad'); }
-  else if (out === 'jade') { passTime(40, { safe: 1 }); const n = 1 + (r < .15 ? 1 : 0); addItem('qq2_jade_raw', n); log(`藍火停在一棵樹根下，一閃就沒了。你扒開落葉，土裡埋著${n > 1 ? '兩塊' : '一塊'}水玉。`, 'good'); UI.float(P.x, P.y, '水玉（生）', '#8ad8c8'); }
+  if (!passTime(out === 'circle' ? 60 : out === 'ape' ? 30 : 40)) return S.over || log('你停下腳步，藍火晃了晃，滅了。');
+  if (out === 'circle') { log('你跟著那團藍火在樹間走了 1 小時，火一晃滅了——你又站在原來的地方。', 'bad'); }
+  else if (out === 'jade') { const n = 1 + (r < .15 ? 1 : 0); addItem('qq2_jade_raw', n); log(`藍火停在一棵樹根下，一閃就沒了。你扒開落葉，土裡埋著${n > 1 ? '兩塊' : '一塊'}水玉。`, 'good'); UI.float(P.x, P.y, '水玉（生）', '#8ad8c8'); }
   else if (out === 'path') {
-    passTime(40, { safe: 1 }); P.x = 17; P.y = 34; P._path = null;
+    P.x = 17; P.y = 34; P._path = null;
     if (!st.path) { st.path = 1; addItem('qq2_mask', 1); log('藍火領你繞到九尾石後頭一條沒人走的小徑，小徑盡頭的樹杈上掛著一張狐面。', 'good'); }
     else { const g = ri(5, 12); P.gold += g; log(`藍火領你到九尾石後頭的小徑。石縫裡塞著一串銅錢，折了 ${g} 兩。`, 'good'); }
   } else {
-    passTime(30, { safe: 1 }); const l = QQ2_LAIRS.find(q => q.m === 'qq2_ape');
+    const l = QQ2_LAIRS.find(q => q.m === 'qq2_ape');
     P.x = l.x - 3; P.y = l.y + 3; P._path = null; unstick();
     for (let i = 0; i < 2; i++) { const e = spawnFoe('qq2_ape', l.x + i, l.y); placeNear(e, e.x, e.y); e.hx = l.x; e.hy = l.y; alertFoe(e, false); }
     log('藍火一路往東北飄，你追到一片亂石——是白猿窩！兩隻白猿跳了起來。', 'bad'); UI.stopAuto();

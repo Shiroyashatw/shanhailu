@@ -119,7 +119,6 @@ const GY2_EMB = (function () {
   rows[6] = rows[6].slice(0, 13) + 'm' + rows[6].slice(14); rows[8] = rows[8].slice(0, 13) + 'm' + rows[8].slice(14);   // 箭頭
   return [rows, { o: '#2a2418', g: '#d9b45a', w: '#f4f0e4', r: '#e86a2a', b: '#7a4a24', s: '#8a8a8a', a: '#5a3a1e', m: '#9aa0aa' }];
 })();
-function gy2Emblem(g, ox, oy, s) { const [rows, pal] = GY2_EMB; for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) { const c = pal[rows[y][x]]; if (c) R(g, c, ox + x * s, oy + y * s, s, s); } }
 
 /* ---------- 物件 ---------- */
 function buildGanyuanSprites() {

@@ -6,7 +6,7 @@
  *   三檔：全開、安靜照教；只留頁不主動教（請教照舊）。測試（ACT_FAST）裡除非 GUIDE_FORCE 不主動教（同上門）。
  *   互動多兩顆（guild_work.js 的 WK_TALK／WK_ON）：「請教」（教過他的事再講一次、打開說明那一頁）、「打聽」（問地方、問東西、問最近的事，答案從現有資料算，問到的地方標在地圖上）。
  * 存檔：S.guide.tch { 機制: [日, 誰教的, 給過報酬 1] }、S.guide.les { 機制: { w 誰, b 起算, p 進度, d 哪天交代, r 做到時說過了 } }、S.guide.ev.sell／gift 賣過、送過幾次、ev.coach 坐過車、ev.ar { 地點: 1 } 去過的地點。
- * 給別項：tcTeachers()（機制 → 教的人）、tcNowLines()（guide.js gdNow 叫）、TEACH 表（panel_guide.js 讀 help）。 */
+ * 給別項：tcNowLines()（guide.js gdNow 叫）、TEACH 表（panel_guide.js 讀 help）。 */
 const tcProf = (id) => (P.prof[id] ? P.prof[id].lv * 1e4 + P.prof[id].xp : 0);
 const tcEvN = (k) => +((S.guide && S.guide.ev && S.guide.ev[k]) || 0);
 // 每一樣：who 教的人（DEF 鍵）、basic 新手村教過、help 說明頁、q 請教時問的話、say 開口那段（含小目標）、goal { t, n, c() 計數 }、ok 做到時的稱讚、gift [[物品, 數]] 或 gold
@@ -64,7 +64,6 @@ const TEACH = {
     goal: { t: '交一張委託', n: 1, c: () => S.stats.bounties || 0 }, ok: '辦得利索，鎮上記著你。這五兩是我的一點心意。', gold: 5 }
 };
 const tcAll = () => Object.keys(TEACH).filter(id => GW[id]);
-const tcTeachers = () => { const o = {}; for (const id of tcAll()) o[id] = TEACH[id].who; return o; };
 const tcName = (def) => (DEF[def] ? DEF[def].n : '有人');
 const tcTut = () => !!(S.flags && S.flags.tutDone && !S.flags.tutSkip);   // 中途跳過教學的人沒學全，鎮上照樣教
 const tcG = () => { const g = gX(); if (!g.tch) g.tch = {}; if (!g.les) g.les = {}; if (!g.ev.ar) g.ev.ar = {}; return g; };

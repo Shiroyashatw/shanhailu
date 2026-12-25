@@ -62,7 +62,6 @@ const SC_NPCS = (() => {
   ];
 })();
 for (const d of SC_NPCS) { DEF[d.id] = d; AFF_GIFT[d.id] = GIFT_JOB[d.job] || GIFT_JOB.drifter; }
-const SC_DEF = (id) => SC_NPCS.find(d => d.id === id);
 
 /* ---------- 共用 ---------- */
 const SCX = { fx: [], anim: new WeakMap(), shops: null, shopMap: '', lamps: null, lampMap: '', ms: 0, frames: 0 };

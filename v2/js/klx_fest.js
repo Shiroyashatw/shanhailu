@@ -282,7 +282,7 @@ WK_TALK.push((e) => {
 });
 Object.assign(WK_ON, {
   klx_fence() { if (flDid('klx_fence')) return; this.line = '「好，扶著這根。」';
-    actRing(KLXF.fenceH, '修柵欄', () => { passTime(KLXF.fenceH, { safe: 1, fat: 4 }); if (S.over) return; flMark('klx_fence'); facRep('dawn', 1, '霧散日修柵欄'); addItem('kl_ration', 1); log('你跟著老兵把西邊爛掉的柵欄換了三根。他塞給你一份軍糧。', 'good'); UI.refresh(); }); },
+    actRing(KLXF.fenceH, '修柵欄', () => { if (!passTime(KLXF.fenceH, { fat: 4 })) return; flMark('klx_fence'); facRep('dawn', 1, '霧散日修柵欄'); addItem('kl_ration', 1); log('你跟著老兵把西邊爛掉的柵欄換了三根。他塞給你一份軍糧。', 'good'); UI.refresh(); }); },
   klx_pick() { this.line = '「看仔細。」'; setTimeout(klxPickPanel, 0); },
   klx_bet() { klxBet.call(this); }, klx_enter() { klxEnter.call(this); }, klx_board() { this.line = '「榜在那兒。」'; UI.info('賽鴉榜', klxRaceBoard()); }
 });

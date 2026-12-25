@@ -228,11 +228,43 @@ function rfFoe(e) {
 function rfFlee(e) {
   const m = rfFoe(e); if (!m) return false;
   if (!e.rf.scare || S.t - e.rf.scare > 30) UI.emote(e, '!');
-  e.rf.scare = S.t;
+  e.rf.scare = S.t; e.rf.foe = m.id;
   if (mdist(e, m) <= 1 && !(e.rf.yell > S.t)) { e.rf.yell = S.t + 10; say(e, DEF[e.def].job === 'kid' ? '哇——！' : '救命啊！野獸追上來了！'); }
   let best = null, bd = mdist(e, m);
   for (const [dx, dy] of DIRS) { const x = e.x + dx, y = e.y + dy; if (!rfFree(x, y, e)) continue; const d = Math.abs(x - m.x) + Math.abs(y - m.y); if (d > bd) { bd = d; best = [x, y]; } }
   if (best) { e.rf.dir = [best[0] - e.x, best[1] - e.y]; moveEnt(e, best[0], best[1]); }
+  return true;
+}
+// 被野獸嚇過之後怎麼走（帶人的與跟著的算同一份）：牠還在附近就繞開牠 5 格走，繞不過去就原地等牠離開；
+// 躲了 RF_DODGE.n 回、或等了 RF_DODGE.wait 步還過不去，就折回出發那頭（一趟只折一次）；折回也過不去、你又看不見他，就當他鑽小路走了
+const RF_DODGE = { far: 12, keep: 6, ahead: 12, cells: 1500, n: 3, wait: 15 };
+function rfGiveUp(e, T, L) {
+  T.dodge = 0; T.hold = 0; delete T.aim;
+  if (!T.turned) { T.turned = 1; T.rest = 0; T.back = T.back ? 0 : 1; if (mdist(e, P) <= 7 && los(e.x, e.y, P.x, P.y)) say(e, DEF[e.def].job === 'kid' ? '前面有野獸，我要回家！' : '那東西不走，今天過不去了。回頭吧。'); return; }
+  if (mdist(L || e, P) > 14) rfGone(L || e);
+}
+// 繞路的下一格：只走離牠 keep 格以上的地方，找一段比現在近 ahead 的路；沒有回 null
+function rfDetour(e, dst, m) {
+  const T = e.rf, C = RF_MAP.cost, D = rfField(dst.x, dst.y), k0 = K(e.x, e.y), from = new Map([[k0, -1]]), q = [k0];
+  if (T.aim === undefined) T.aim = Math.max(0, D[k0] - RF_DODGE.ahead);
+  for (let i = 0; i < q.length && i < RF_DODGE.cells; i++) {
+    const k = q[i]; if (i && D[k] <= T.aim) { let c = k; while (from.get(c) !== k0) c = from.get(c); return [c % MW, (c / MW) | 0]; }
+    for (const [dx, dy] of DIRS) { const x = (k % MW) + dx, y = ((k / MW) | 0) + dy, nk = K(x, y); if (!inb(x, y) || from.has(nk) || !C[nk] || Math.abs(x - m.x) + Math.abs(y - m.y) < RF_DODGE.keep || OB[nk] === O.DOOR || !rfFree(x, y, e)) continue; from.set(nk, k); q.push(nk); }
+  }
+  return null;
+}
+function rfWary(e, dst, L) {   // 回 true：這一步已經決定好了
+  const R0 = e.rf, T = (L || e).rf, m = R0.foe && S.ents.find(x => x.id === R0.foe && !x.dead);
+  if (!m || mdist(e, m) > RF_DODGE.far) { if (R0.foe) { delete R0.foe; delete R0.aim; T.hold = 0; } if (T.dodge && S.t - (R0.scare || 0) > 120) T.dodge = 0; return false; }
+  const D = rfField(dst.x, dst.y), k0 = K(e.x, e.y);
+  let p = null;
+  if (R0.aim === undefined) for (const [dx, dy] of DIRS) {   // 照原路走的下一格離牠還夠遠，或是越走越遠：照走（有兩格可走挑遠的）
+    const x = e.x + dx, y = e.y + dy; if (!inb(x, y) || D[K(x, y)] >= D[k0] || !rfFree(x, y, e) || OB[K(x, y)] === O.DOOR) continue; const d = mdist({ x, y }, m);
+    if ((d >= RF_DODGE.keep || d > mdist(e, m)) && (!p || d > mdist({ x: p[0], y: p[1] }, m))) p = [x, y];
+  }
+  p = p || rfDetour(e, dst, m);
+  if (p) { T.hold = 0; R0.prev = [e.x, e.y]; R0.dir = [p[0] - e.x, p[1] - e.y]; moveEnt(e, p[0], p[1]); if (D[K(e.x, e.y)] <= R0.aim) delete R0.aim; }
+  else { delete R0.aim; if ((T.hold = (T.hold || 0) + 1) > RF_DODGE.wait) rfGiveUp(e, T, L); }
   return true;
 }
 // 往終點走一格：照距離表往下走；擋著的是人就換位（等過一步；歇腳的路到底了，回頭時跟自己帶的人也換）；是你就等，等久了繞一下
@@ -258,7 +290,9 @@ function rfMove(e, dst) {
 function rfTurn(e) {
   const R0 = e.rf, L = R0.lead && S.ents.find(x => x.id === R0.lead && !x.dead);
   if (R0.lead && !L) return rfGone(e);   // 帶他的人走了（出了圖、進了鎮），他也走
-  if (rfFlee(e)) return;
+  if (rfFlee(e)) { const T = (L || e).rf; if (!e.rf.run) { e.rf.run = 1; delete e.rf.aim; if ((T.dodge = (T.dodge || 0) + 1) > RF_DODGE.n) rfGiveUp(e, T, L); } return; }
+  e.rf.run = 0;
+  if (L && mdist(e, L) > 1 && rfWary(e, L, L)) return;
   if (L) {   // 跟著大人、同袍：貼在他走過的那一格後面
     if (mdist(e, L) <= 1) return;
     const p = L.rf.prev; if (p && mdist(e, { x: p[0], y: p[1] }) === 1 && rfFree(p[0], p[1], e)) { R0.dir = [p[0] - e.x, p[1] - e.y]; moveEnt(e, p[0], p[1]); } else stepTo(e, L.x, L.y);
@@ -271,9 +305,9 @@ function rfTurn(e) {
     if (dst.k === 'rest' && !R0.back) { R0.rest = S.t + 20 + Math.floor(rfH(R0.t0, 9) * 30); return; }   // 歇個腳再回頭
     return rfGone(e);
   }
-  const f = S.ents.find(x => x.rf && x.rf.lead === e.id && !x.dead); if (f && mdist(e, f) > 3) return;   // 等等後面的
+  const f = S.ents.find(x => x.rf && x.rf.lead === e.id && !x.dead); if (f && mdist(e, f) > 3 && !R0.turned) return;   // 等等後面的（折回頭的往他們那邊走，不用等）
   if (K0.spd === 0.5 && (S.t / 2 + R0.t0 / 10) % 2) return;   // 一步一拜：走一步、拜一步
-  for (let n = K0.spd > 1 ? K0.spd : 1; n > 0; n--) if (!rfMove(e, dst) || (e.x === dst.x && e.y === dst.y)) break;
+  for (let n = K0.spd > 1 ? K0.spd : 1; n > 0; n--) if (rfWary(e, dst, null) || !rfMove(e, dst) || (e.x === dst.x && e.y === dst.y)) break;
 }
 // 正被野獸嚇著的不閒聊（chatter.js 的泡泡不會說「哈哈」）
 { const CO0 = chatOk; chatOk = function (e, now) { return !(e.rf && e.rf.scare && S.t - e.rf.scare < 30) && CO0(e, now); }; }

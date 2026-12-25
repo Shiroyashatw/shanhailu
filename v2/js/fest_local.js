@@ -374,7 +374,7 @@ Object.assign(ODEF[O.FL_GUBUSH], {
   use(x, y, k) {
     if (!flOn('quzhang')) return UI.info('蠱草叢', '一叢細葉草。');
     if (flS().pk[k] === day()) return log('這一叢今天採過了。');
-    actRing(30, '採蠱草', () => { passTime(30, { safe: 1, fat: 1 }); if (S.over) return; flS().pk[k] = day(); addItem('fl_gucao', FLZ.pick); UI.float(x, y, `蠱草 +${FLZ.pick}`, '#9aa852'); log(`你採了 ${FLZ.pick} 把蠱草。`, 'good'); UI.refresh(); });
+    actRing(30, '採蠱草', () => { if (!passTime(30, { fat: 1 })) return; flS().pk[k] = day(); addItem('fl_gucao', FLZ.pick); UI.float(x, y, `蠱草 +${FLZ.pick}`, '#9aa852'); log(`你採了 ${FLZ.pick} 把蠱草。`, 'good'); UI.refresh(); });
   },
   hint(k) { const on = flOn('quzhang'), did = on && flS().pk[k] === day(); return { how: '撞上去', act: '採蠱草', t: '半小時', st: did ? '今天採過了' : '交給燒藥的老巫', off: !on || did }; }
 });

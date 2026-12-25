@@ -18,7 +18,6 @@ const nsbEvS = (id, ev) => { const s = nsbS().ev; if (!s[id] || s[id].s !== ev.s
 // 往回找最近一次結束了的那件事（不在進行中）：中途進來、隔幾天才回來都算得到
 function nsbLast(id, back) { const E = REVT[id]; for (let d = day() - 1; d >= day() - (back || 16); d--) { const ev = revtAt(E.region, d); if (ev && ev.id === id && ev.end <= day()) return ev; } return null; }
 // 事件期間才在的人
-const NSB_TMP = {};
 function nsbTmpDef(id, n, role, job, pos, look, lines, o) { DEF[id] = Object.assign({ id, n, role, job, temper: 'frank', lvl: job === 'soldier' ? 10 : 3, per: 4, pos, sched: [[0, pos[0], pos[1], 1]], look: flL(look), lines }, o); AFF_GIFT[id] = GIFT_JOB[job] || GIFT_JOB.drifter; }
 function nsbTmpSync(id, want) {
   const e = S.ents.find(x => x.def === id);

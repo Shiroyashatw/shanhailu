@@ -44,7 +44,7 @@ function wmRoute(from, to) {
   for (const id in MAPS) if (MAPS[id].out) for (const e of MAPS[id].exits || []) if (MAPS[e.to] && MAPS[e.to].out) add(id, { from: id, to: e.to, h: e.hours, fare: wmToll(id, e.to), e });
   if (typeof FERRY_LEGS !== 'undefined') for (const k in FERRY_LEGS) { const [a, b] = k.split('-'), x = FERRY_STOPS[a], y = FERRY_STOPS[b];
     if (x && y && !x.shut && !y.shut && MAPS[x.map] && MAPS[y.map] && x.map !== y.map) { add(x.map, { from: x.map, to: y.map, h: FERRY_LEGS[k][1], fare: FERRY_LEGS[k][0], f: a, t: b }); add(y.map, { from: y.map, to: x.map, h: FERRY_LEGS[k][1], fare: FERRY_LEGS[k][0], f: b, t: a }); } }
-  const best = { [from]: 0 }, prev = {}, todo = new Set([from]);   // shortcut: 三十來張圖，線性挑最小就夠；圖上百張再換堆積
+  const best = { [from]: 0 }, prev = {}, todo = new Set([from]);   // shortcut: 只有戶外圖進得來（現在 26 張；室內、地城不算），線性挑最小就夠；戶外圖上百張再換堆積
   while (todo.size) { let c = null; for (const id of todo) if (c === null || best[id] < best[c]) c = id; todo.delete(c); if (c === to) break;
     for (const s of adj[c] || []) { const h = best[c] + s.h; if (best[s.to] === undefined || h < best[s.to]) { best[s.to] = h; prev[s.to] = s; todo.add(s.to); } } }
   if (best[to] === undefined) return null;

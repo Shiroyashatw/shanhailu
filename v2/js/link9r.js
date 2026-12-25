@@ -7,10 +7,10 @@
  * 不加存檔欄位。給別項用：yrNow(字) 把離任的人的名字換成現任的、yrLive(表) 整張表都這樣讀、yrFair() 這張圖靠的鎮今天是不是趕集（回鎮的代號或 ''）。 */
 
 /* ---------- 一、名字跟著人走 ---------- */
-// 會跟平常的詞混在一起的名字不換
-const YR_SKIP = ['算盤', '小滿'];
+// 會跟平常的詞混在一起的名字不換；話裡真的在叫他的寫成〔算盤〕〔小滿〕，讀的時候換成現任的
+const YR_MARK = { 算盤: 'np_suanpan', 小滿: 'np_xiaoman' }, YR_SKIP = Object.keys(YR_MARK), YR_MARK_RE = new RegExp(`〔(${YR_SKIP.join('|')})〕`, 'g');
 const YR_IDS = Object.keys(SEAT).filter(id => NPC_BASE[id] && NPC_BASE[id].n && DEF[id] && !YR_SKIP.includes(NPC_BASE[id].n));
-const YR_ANY = new RegExp(YR_IDS.map(id => NPC_BASE[id].n).join('|') + '|白大夫');
+const YR_ANY = new RegExp(YR_IDS.map(id => NPC_BASE[id].n).join('|') + '|白大夫|〔');
 let YR_MAP = {}, YR_RE = null;
 function yrSync() {
   YR_MAP = {};
@@ -19,7 +19,7 @@ function yrSync() {
   const k = Object.keys(YR_MAP), now = YR_IDS.map(id => DEF[id].n).filter(n => !YR_MAP[n]);
   YR_RE = k.length ? new RegExp([...now, ...k].sort((a, b) => b.length - a.length).join('|') + '|石敢當', 'g') : null;   // 現任的名字整個跳過（有人的名字裡包著別人的）；「石敢當」是一塊石頭
 }
-const yrNow = (s) => (YR_RE && typeof s === 'string' ? s.replace(YR_RE, (n) => YR_MAP[n] || n) : s);
+const yrNow = (s) => { if (typeof s !== 'string') return s; if (s.includes('〔')) s = s.replace(YR_MARK_RE, (m, n) => DEF[YR_MARK[n]].n); return YR_RE ? s.replace(YR_RE, (n) => YR_MAP[n] || n) : s; };
 const yrOld = (s) => !!YR_RE && (String(s).match(YR_RE) || []).some(n => YR_MAP[n]);
 // 整張表裡寫著人名的字，改成讀的時候才換（表本身不動，換一局、讀別的存檔都對）
 function yrLive(o, seen = new Set()) {
@@ -30,7 +30,7 @@ function yrLive(o, seen = new Set()) {
     else if (typeof v === 'string' && k !== 'n' && YR_ANY.test(v)) { let raw = v; Object.defineProperty(o, k, { get: () => yrNow(raw), set(x) { raw = x; }, enumerable: true, configurable: true }); }
   }
 }
-for (const T of [GDATA.WAYS, TEACH, HEART, DP_TALK, STIR, STR]) yrLive(T);
+for (const T of [GDATA.WAYS, TEACH, HEART, DP_TALK, STIR, STR, WC_SAY, GUILD, CHAT_DUO]) yrLive(T);
 // 沒有交棒的人平常講的話：換名字就好（有交棒的 npcs.js 換整組）
 for (const id in DEF) if (!SEAT[id]) for (const k of ['lines', 'warm']) yrLive(DEF[id][k]);
 // 閒話多半是在講那個人的私事：提到離任的人就收起來（外區三城 npcs_out.js 已經這樣做）；一句不剩才換名字講

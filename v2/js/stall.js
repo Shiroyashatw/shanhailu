@@ -11,7 +11,7 @@ const STALL = [80, 55], STALL_BED = [79, 53], STALL_NPC = 'stall_heitan';   // �
 // 舊版 black_data.js：渠道倍率 CH.stall 0.50；暗買主 DRUG：藥鋪收價 ×1.15 再 ×1.3，收金創藥水、解毒散（資匪）
 const BLACK = { stall: 0.5, drug: 1.15 * 1.3, drugItems: ['pot_hp', 'antidote'] };
 // 舊版 wild_data.js LOCS.chakou.shops.heitan_0：本地貨（無主包袱、軍牌）×1.3，每天最多收 60 兩
-const LOCAL = SHL_DATA.WILD.LOCS.chakou.shops.heitan_0, LOCAL_M = SHL_DATA.WILD.N.local;
+const LOCAL = SHL_DATA.WILD.LOCS.chakou.shops.heitan_0;
 // 舊版 black_data.js 補進善惡表的「資匪」（中惡）；第二版沒載入那支檔，照抄
 DEED.aid_bandit = { cls: 'evil', base: 8 }; DEED_N.aid_bandit = '資匪';
 
@@ -27,14 +27,14 @@ function stallBump() {
 /* ---------- 收購（trade.js buysMult、sell 呼叫） ---------- */
 // 舊版 buysHere 的 stall：有記號（第二版的贓物）0.50；超量的違禁品 0.50；金創藥水、解毒散 ×1.495；本地貨 ×1.3（wild.js buyMult）；其餘不收
 // 後巷的暗買主、貨郎也是收贓的（SHOPS 的 dark、ped），各照各的（black.js）
-// shortcut: 熟面以上的本地貨加價、行會的黑買主（軍需、自煉藥、兵器、獸跡）都沒有，等那些系統搬過來再加
+// 本地貨跟這一家熟了收得貴些（sites.js ksLocalM，跟別的分店同一套）；行會的黑買主（軍需、自煉藥、兵器、獸跡）在 guild_dark.js
 function stallBuys(it, sh) {
   if (SHOPS[sh].ped) return pedBuys(it);
   if (SHOPS[sh].dark) return darkBuys(it);
   if (it.st) return BLACK.stall;
   if (CONTRA.includes(it.id)) return cargo().qx ? BLACK.stall : 0;
   if (BLACK.drugItems.includes(it.id)) return BLACK.drug;
-  return LOCAL.local.includes(it.id) ? LOCAL_M : 0;
+  return LOCAL.local.includes(it.id) ? ksLocalM(sh) : 0;
 }
 const stallLocal = (it) => !it.st && LOCAL.local.includes(it.id);
 // 本地貨今天還能賣幾件（其他東西不限，回 Infinity）
@@ -54,10 +54,10 @@ function stallSold(sh, it, k, p) {
   else if (BLACK.drugItems.includes(it.id)) lawDeed('aid_bandit', false);
   else if (stallLocal(it)) { if (!S.stall || S.stall.d !== day()) S.stall = { d: day(), n: 0 }; S.stall.n += p * k; }
 }
-let stallNote = (sh) => SHOPS[sh].ped ? `；貨郎什麼都收七成（贓物、暗藥五成），今天還收 ${pedLeft()} 兩` : SHOPS[sh].dark ? '；收贓六成四、超量的鹽鐵七成七、蒙汗藥與兩樣散照收價' : `；收贓五成，${LOCAL.local.map(id => ITEMS[id].n).join('、')} ×${LOCAL_M}（今天還收 ${Math.max(0, LOCAL.cap - (S.stall && S.stall.d === day() ? S.stall.n : 0))} 兩）`;
+let stallNote = (sh) => SHOPS[sh].ped ? `；貨郎什麼都收七成（贓物、暗藥五成），今天還收 ${pedLeft()} 兩` : SHOPS[sh].dark ? '；收贓六成四、超量的鹽鐵七成七、蒙汗藥與兩樣散照收價' : `；收贓五成，${LOCAL.local.map(id => ITEMS[id].n).join('、')} ×${ksLocalM(sh)}（今天還收 ${Math.max(0, LOCAL.cap - (S.stall && S.stall.d === day() ? S.stall.n : 0))} 兩）`;
 
 /* ---------- 無主包袱（舊版 wild.js open：照打開那天＋第幾個打開的，世界擲骰） ---------- */
-// shortcut: 第二版只撿得到凡品包袱（暗記要追蹤 50 的採集點，還沒做），良品表 PACK.blue 用不到
+// 這裡開的是凡品包袱；良品的（追蹤 50 看得到的暗記）由 wildx.js 包一層，照良品表 PACK.blue 開
 function openPack(idx) {
   const it = P.inv[idx]; if (!it || it.id !== 'road_pack') return;
   const T = SHL_DATA.WILD.PACK.white, tot = T.reduce((a, r) => a + r[2], 0);

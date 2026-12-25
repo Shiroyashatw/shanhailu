@@ -79,7 +79,7 @@ Object.assign(ODEF[O.NSA_PRAYALT], {
   use() {
     const r = nsaVoRec(); if (!r) return UI.info('祈福壇', '香灰冷了。');
     if (r.d.pray === day()) return log('你今天上過香了。');
-    actRing(30, '上香', () => { passTime(30, { safe: 1 }); if (S.over) return; r.d.pray = day(); nsaVoPt(1, '你在祈福壇前點了三炷香，跟著祝部的人跪了半小時'); UI.refresh(); });
+    actRing(30, '上香', () => { if (!passTime(30)) return; r.d.pray = day(); nsaVoPt(1, '你在祈福壇前點了三炷香，跟著祝部的人跪了半小時'); UI.refresh(); });
   },
   hint() { const r = nsaVoRec(); return { how: '撞上去', act: '上香', t: '30 分', st: r && r.d.pray === day() ? '今天上過了' : '一天一次・安山 +1', off: !r || r.d.pray === day() }; }
 });
@@ -139,7 +139,7 @@ Object.assign(ODEF[O.NSA_LURE], {
 });
 function nsaFxFollow() {
   const r = nsaFxRec(); if (!r) return;
-  passTime(40, { safe: 1 }); if (S.over) return;
+  if (!passTime(40)) return;
   const [x, y] = nsaNearFree(NSA_FX.end[0], NSA_FX.end[1] + 2); P.x = x; P.y = y; P._path = null; unstick(); r.d.found = 1;
   if (nsaFxTruth(r) === 'old') log('狐火引你到林子深處一棵空心的老槐下，滅了。樹洞邊趴著一隻毛都白了的老狐，抬起頭看你——牠只是想要有人來。', 'sys');
   else { if (!S.ents.some(e => e.mon === 'nsa_corfox' && !e.dead)) { const e = spawnFoe('nsa_corfox', NSA_FX.end[0], NSA_FX.end[1]); placeNear(e, NSA_FX.end[0], NSA_FX.end[1]); e.aw = 1; } log('狐火一滅，暗處站起一隻毛掉了一半的狐，眼睛是灰的——墮了的狐，專吃被引來的東西！', 'bad'); }
@@ -150,7 +150,7 @@ Object.assign(ODEF[O.NSA_OLDFOX], {
     const r = nsaFxRec() || {}; if (r.done) return UI.info('老狐', '老狐蜷在樹洞邊睡著了，尾巴蓋著鼻子。');
     const id = ['qq2_fruit', 'qq2_wine', 'nsa_candy'].find(i => countItem(i));
     UI.choice('老狐', '老狐把下巴擱在前爪上看你。牠太老了，連狐火都點不穩，點出來的是粉紅的。\n牠引牲口、引人，只是想要有誰來陪牠一下。', [
-      [id ? `分牠一份${ITEMS[id].n}，坐下來陪牠一會兒` : '坐下來陪牠一會兒', () => { if (id) takeItems(id, 1); passTime(30, { safe: 1 }); if (S.over) return; r.done = 'old'; addItem('qq2_jade', 1); loreAdd('c_nsa_fox', '陪老狐'); log('你在樹洞邊坐了半小時。老狐把一顆磨得發亮的水玉推到你腳邊，閉上眼睛睡了。那幾夜之後，林口再沒有粉紅的狐火。', 'good'); UI.refresh(); }],
+      [id ? `分牠一份${ITEMS[id].n}，坐下來陪牠一會兒` : '坐下來陪牠一會兒', () => { if (!passTime(30)) return; if (id) takeItems(id, 1); r.done = 'old'; addItem('qq2_jade', 1); loreAdd('c_nsa_fox', '陪老狐'); log('你在樹洞邊坐了半小時。老狐把一顆磨得發亮的水玉推到你腳邊，閉上眼睛睡了。那幾夜之後，林口再沒有粉紅的狐火。', 'good'); UI.refresh(); }],
       ['離開']]);
   },
   hint() { return { how: '撞上去', act: '陪牠', t: '30 分', st: '', off: false }; }
@@ -280,9 +280,9 @@ WK_TALK.push((e) => {
 });
 Object.assign(WK_ON, {
   nsa_e1(e) {
-    const k = DEF[e.def].nsaEnc; e._nsaDone = 1;
-    if (k === 'picker') { passTime(20, { safe: 1 }); addItem('qq2_fruit', 3); this.line = '「多謝、多謝！」他塞給你三顆棪木果。走到籬笆邊一回頭——竹簍後面露出一截紅色的尾巴，一晃就不見了。'; loreAdd('c_nsa_picker', '帶路'); return nsaEncDone(e, '你把迷路的採果人帶到了堂庭村的籬笆邊。', 'good'); }
-    if (k === 'elder') { passTime(30, { fat: 6 }); addItem('yzu_cake', 2); facRep('yanzhu', 1, '替還願的老人背灰餅'); this.line = '「祝融記得你。」老人從竹簍裡拿了兩個灰餅給你：「九個是給火的，這兩個是給你的。」'; return nsaEncDone(e, '你替老人把灰餅背上了一段山路。', 'good'); }
+    const k = DEF[e.def].nsaEnc; if ((k === 'picker' && !passTime(20)) || (k === 'elder' && !passTime(30, { fat: 6 }))) return; e._nsaDone = 1;
+    if (k === 'picker') { addItem('qq2_fruit', 3); this.line = '「多謝、多謝！」他塞給你三顆棪木果。走到籬笆邊一回頭——竹簍後面露出一截紅色的尾巴，一晃就不見了。'; loreAdd('c_nsa_picker', '帶路'); return nsaEncDone(e, '你把迷路的採果人帶到了堂庭村的籬笆邊。', 'good'); }
+    if (k === 'elder') { addItem('yzu_cake', 2); facRep('yanzhu', 1, '替還願的老人背灰餅'); this.line = '「祝融記得你。」老人從竹簍裡拿了兩個灰餅給你：「九個是給火的，這兩個是給你的。」'; return nsaEncDone(e, '你替老人把灰餅背上了一段山路。', 'good'); }
     if (k === 'thief') { this.line = '他愣了一下，抱著竹簍一溜煙跑了。'; return nsaEncDone(e, '你當沒看見。'); }
   },
   nsa_e2(e) {

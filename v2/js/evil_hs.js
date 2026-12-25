@@ -234,7 +234,7 @@ function hsWatch(k) {
   k = k || 0; if (!evJob('hs_watch')) return;
   if (k >= 3) { hsS().watch = day() + HSC.WATCH.days; evJobDone('hs_watch'); log('你記下了換哨的時刻：辰時一換、午時一換、申時一換。', 'good'); return; }
   actRing(HSC.WATCH.mins / 3, '盯稅卡', () => {
-    passTime(HSC.WATCH.mins / 3, { safe: 1 }); if (S.over || !evJob('hs_watch')) return;
+    if (!passTime(HSC.WATCH.mins / 3) || !evJob('hs_watch')) return;
     if (!hsRoll('look', HSC.WATCH.look)) return hsWatch(k + 1);
     const g = S.ents.filter(e => !e.dead && e.k === 'npc' && DEF[e.def].guard && e.st !== 's' && mdist(e, P) <= 10).sort((a, b) => mdist(a, P) - mdist(b, P))[0];
     if (g) { markOn(g, 'sus', 3000); g.fx = P.x < g.x ? -1 : 1; }

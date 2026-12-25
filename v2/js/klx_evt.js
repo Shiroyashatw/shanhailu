@@ -66,7 +66,6 @@ function klxEvDeco() {
   }
 }
 // 事件裡的人：朝聖隊六個、事後走散的兩個
-const KLX_PGW = ['病', '債', '找人'];
 const klxPgLook = (cloth, o) => Object.assign({ head: 'hood', hat: '#6a2a2a', hair: '#2a2420', skin: 2, body: 'robe', cloth, trim: '#c8282e', pants: '#3a2a24', hand: 'staff', back: 'bundle' }, o);
 const KLX_EVNPC = {
   klx_pg0: ['朝聖的老婦', 'timid', klxPgLook('#7a5a4a', { hair: '#c8c2b8', skin: 1 }), ['「我咳了三年，郎中都說沒救。神會救我的。」', '「到了霧牆，病就好了。」'], 0],
@@ -209,7 +208,7 @@ const klxBlockWhy = () => { const pg = klxPg(); if (!pg) return '沒有朝聖隊
 function klxBlock() {
   const w = klxBlockWhy(); if (w) { this.line = `「${w}。」`; return; }
   this.line = '「好。拒馬在營西堆著，扛到丘口前那段窄路。」';
-  actRing(60, '架拒馬', () => { passTime(60, { safe: 1, fat: 6 }); if (S.over) return; const pg = klxPg(); if (!pg) return; klxRec('pg', pg).block = 1; KLXE_KEY = '';
+  actRing(60, '架拒馬', () => { if (!passTime(60, { fat: 6 })) return; const pg = klxPg(); if (!pg) return; klxRec('pg', pg).block = 1; KLXE_KEY = '';
     facRep('dawn', 2, '幫破曉擋朝聖隊'); loreAdd('c_klx_pilgrim', '架拒馬'); log('你和兩個兵把拒馬橫在丘口前的窄路上。朝聖隊走到這裡停下了，舉幡的領隊盯著拒馬看了很久。', 'good'); UI.refresh(); });
 }
 function klxJoin() {
@@ -217,7 +216,7 @@ function klxJoin() {
   if (r.block || r.join) { this.line = '「……」'; return; }
   this.line = '「跟著走，就看得見。」';
   UI.choice('跟著走到底', '舉幡的領隊要你跟在隊尾，一直走到霧牆。霧會很濃。', [['跟著走', () => {
-    passTime(240, { safe: 1, fat: 12 }); if (S.over) return; r.join = day(); corruptAdd(6, '跟著朝聖隊走進霧牆'); loreAdd('c_klx_vision', '大朝聖'); loreAdd('c_klx_pilgrim', '跟隊');
+    if (!passTime(240, { fat: 12 })) return; r.join = day(); corruptAdd(6, '跟著朝聖隊走進霧牆'); loreAdd('c_klx_vision', '大朝聖'); loreAdd('c_klx_pilgrim', '跟隊');
     addItem('kl_mistgem', 2);
     UI.info('霧裡的東西', '你跟著隊伍走了 4 小時。到了霧牆前，所有人都跪下了。\n霧忽然往兩邊分開一條縫——縫裡一級一級的白玉階往上，階頂坐著一個很大的影子，背對著人。\n只有一眼。縫合上了，有人哭，有人笑。你的喉嚨發甜。\n\n（侵蝕 +6；地上撿了兩顆霧晶）');
     UI.refresh(); }], ['不了']]);

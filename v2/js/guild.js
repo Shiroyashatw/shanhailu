@@ -8,7 +8,6 @@ const GD_REP = [0, 12, 36, 60], GD_DAYS = 30, GD_CAP = 2, GD_OFFERS = 2, GD_DUE 
 // 第二版自訂：升正式、核心另看本行的熟練（舊版沒有熟練門檻）。皮匠行升皮匠前皮架不能用、只能硝皮，所以不設
 const GD_PROF = [0, 10, 25, 25];
 const SELL = (m, o) => Object.assign({ key: 'sell', sell: m }, o), BUY = (m, at, t) => ({ key: 'buy', buy: m, at, t });
-const pctTxt = (m) => (m > 1 ? '+' : '−') + Math.round(Math.abs(m - 1) * 100) + '%';
 // 差事模板：[種類, 物品或敵人, 數量, 最低階, 權重]。種類：supply 供料、order 訂製（只收自己做的）、kill 獵殺、work 幫工（數量＝小時）
 const GUILD = {
   xuanhu: { n: '懸壺社', who: 'np_baizhu', prof: 'yao', ranks: ['採藥人', '社徒', '藥師'], join: { herb_zx: 6 },
@@ -77,8 +76,10 @@ function guildPerks(f) {
 const allPerks = () => [].concat(...guildIn().map(guildPerks));
 const itemsTxt = (o) => Object.keys(o).map(k => ITEMS[k].n + ' ×' + o[k]).join('、');
 const lackOf = (o) => Object.keys(o).filter(k => countItem(k) < o[k]).map(k => `${ITEMS[k].n} ${countItem(k)}/${o[k]}`).join('、');
-// shortcut: 背包格子沒有「誰做的」欄位，只記做過幾份；自己做的賣掉再買店裡的，還是算得進去。物品有實例欄位（品級）時改記在物品上
-const madeOf = (id) => Math.min(countItem(id), (P.made || {})[id] || 0);
+// 兵甲、皮件看那一件是誰做的（it.by，skx_wi.js 記）；藥、食物疊在一起分不出來，照做過幾份算
+// shortcut: 藥自己煉的賣掉再買店裡的還是算得進去；要分就得讓自煉的不跟買來的疊在一起
+const gdMine = (it) => it.by === (P.name || '你');
+const madeOf = (id) => ITEMS[id].slot ? P.inv.reduce((a, it) => a + (it.id === id && gdMine(it) ? it.n : 0), 0) : Math.min(countItem(id), (P.made || {})[id] || 0);
 
 /* ---------- 好處接到別的系統 ---------- */
 // 賣價（trade.js SELL_MULTS）、買價（PRICE_MULTS）
@@ -161,7 +162,12 @@ function jobReadyWhy(j) {
 }
 let tally = (f, k, n) => { const g = gd(f); g.n[k] = (g.n[k] || 0) + n; };
 const PELTS = ['hide', 'hide_fine', 'beast_hide', 'leather_t'];
-function useMade(id, n) { takeItems(id, n); P.made[id] -= n; }
+function useMade(id, n) {
+  if (P.made && P.made[id]) P.made[id] = Math.max(0, P.made[id] - n);
+  if (!ITEMS[id].slot) return takeItems(id, n);
+  const L = P.inv.filter(it => it.id === id && gdMine(it)).sort((a, b) => gIdx(gradeOf(a)) - gIdx(gradeOf(b)));   // 品級低的先交
+  for (const it of L) { if (n <= 0) break; const t = Math.min(n, it.n); n -= t; removeItem(P.inv.indexOf(it), t); }
+}
 function guildTurnIn(f, id) {
   guildExpire();
   const g = gd(f), j = g.jobs.find(x => x.id === id); if (!j) return '這張差事已經不在了。';

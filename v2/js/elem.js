@@ -22,7 +22,6 @@ const EL = {
 const EL_ST = ['fire', 'burn', 'wet', 'chill', 'frz', 'shock', 'oil'];
 const EL_NAME = { fire: '著火', burn: '灼燒', wet: '濕', chill: '發冷', frz: '凍住', shock: '感電', oil: '沾油' };
 const EL_KEY = { 火: 'fire', 冰: 'ice', 水: 'water', 雷: 'thunder', 油: 'oil' };   // elHit 的元素：中文英文都收
-const EL_GND = { fire: '火', ash: '焦土', ice: '冰', oil: '油', wet: '濕地' };
 const EL_FOE = {};   // 怪代號 → { weak: [元素], immune: [元素], atk: 元素 }（elFoeAdd）
 const EL_TERR = {};  // 圖 → [{ k, f }]：天生就有的效果（elTerrainAdd）
 const EL_AT = new Map(), EL_NAT = new Map();

@@ -118,7 +118,6 @@ const FLO_AT = {
 const floEv = () => ev2Ev('flood');
 const floSt = (e) => FLO.ST[e.st][0];
 const floX = () => ev2X('fl', { yr: -1, bridge: 0, shut: 0, ref: 0 });
-const floHere = () => { const e = floEv(); return e && mapId() === 'wild' ? e : null; };
 const floWet = (e) => e && floSt(e) !== 'rise' && !e.d.held;   // 鎮南泡水
 const floShut = () => { const e = floEv(); return floWet(e) || floX().shut >= day(); };
 const floBridge = () => floX().bridge >= day();

@@ -10,7 +10,6 @@
 const WB_TABS = () => SHL_DATA.PROF_GROUPS.concat(MG.GROUP);   // 術一開始就在（MG.GROUP = { id:'shu', name:'術' }）
 const wbIsTab = (t) => WB_TABS().some(g => g.id === t);
 const wbProfsOf = (grp) => SHL_DATA.PROFS.filter(p => p.grp === grp);
-const WB_USE = { fight: '戰', field: '野', both: '戰野', ctx: '境' };
 const WB_WAY = { book: '書', teach: '師', luck: '遇' };
 const wbBooks = (D) => [].concat(D.book || []).concat(D.bk ? ['bk_' + D.id] : []);
 const wbBookN = (D, b) => (D.bk && b === 'bk_' + D.id ? D.bk.n : skBookName(b));

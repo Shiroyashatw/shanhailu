@@ -2,8 +2,6 @@
 /* 術的畫面：技能欄的格子與說明、狀態卡的標籤、角色面板的「術」頁（放上技能欄、打坐）、啞伯教祝、吟唱的推進。規則在 magic.js。 */
 const SCHOOL_NAME = MGS.school;
 const knowsAny = () => (P.spells || []).length + (P.skills || []).length > 0;
-// 角色面板的頁籤：學會第一個術或殘卷技能才多一頁「術」（舊版第五頁）
-const profTabs = () => SHL_DATA.PROF_GROUPS.concat(S && knowsAny() ? [MG.GROUP] : []);
 
 /* ---------- 技能欄的一格 ---------- */
 function magicSlotView(s) {

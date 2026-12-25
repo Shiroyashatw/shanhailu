@@ -57,7 +57,6 @@ function bsxDeco(key, list) {
   }
   BSX_DK[key] = { m: mapId(), sig, ks, full: ks.length === list.length };
 }
-const bsxDecoAt = (key, o) => { const d = BSX_DK[key]; const r = d && d.ks.find(z => z[1] === o && OB[z[0]] === o); return r ? [r[0] % MW, (r[0] / MW) | 0] : null; };
 // 節外的人：DEF 定義一次，要的時候放上、不要的時候收掉
 const BSX_NPC = {};
 function bsxNpcDef(id, n, role, job, temper, pos, look, lines) {
@@ -292,7 +291,7 @@ function bsxShield() {
   const s = bsxLnS('danhu');
   if (!bsxBlizzard()) return UI.info('擋風', '今晚沒起大風，用不著擋。');
   if (s.wind > S.t) return UI.info('擋風', '你已經站在上風處擋著了。');
-  actRing(30, '擋風', () => { if (!passTime(30, { safe: 1, fat: 4 })) return; s.wind = S.t + BSX_LN.shieldH * 60; P.cold = Math.min(100, (P.cold || 0) + 8);
+  actRing(30, '擋風', () => { if (!passTime(30, { fat: 4 })) return; s.wind = S.t + BSX_LN.shieldH * 60; P.cold = Math.min(100, (P.cold || 0) + 8);
     log('你和幾個漢子把毛氈撐開，背對著風站成一排。雪打在背上，火在身後穩住了。（2 小時內火不掉）', 'good'); UI.refresh(); });
 }
 Object.assign(ODEF[O.BSX_FIRE], {

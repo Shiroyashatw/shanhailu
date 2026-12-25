@@ -649,7 +649,7 @@ function wjEvBtns(e) {
     const foes = L('kugu').foes[wjTier('kugu') - 1][0].map((m) => FOE[m].name).join('、');
     out.push({ act: 'wjv_guard', ic: 'a_attack', label: O2.fight[0], extra: fill(O2.fight[1], { foes }) + (isNight() ? '' : '・等到天黑'), cls: 'danger', fn() {
       headClose(); const go = () => { x.fight = 1; x.dead = {}; wjEntSync(); wjAlert('e:kugu'); log('獸群從黑暗裡撲出來了！', 'bad'); };
-      if (isNight()) go(); else actRing(120, '守到天黑', () => { const m = S.t % 1440, h = 21 * 60; passTime((h - m + 1440) % 1440 || 2, { safe: 1 }); if (!S.over) go(); }, { still: 1 });
+      if (isNight()) go(); else actRing(120, '守到天黑', () => { const m = S.t % 1440, h = 21 * 60; if (passTime((h - m + 1440) % 1440 || 2)) go(); }, { still: 1 });
       return null; } });
   }
   if (e.def === 'wj_caller' || e.def === 'wj_caller2') {
@@ -657,7 +657,7 @@ function wjEvBtns(e) {
     x.heard = 1;
     out.push({ act: 'wjv_search', ic: 'ui_explore', label: O2.search[0], extra: `${WJE.searchH} 小時・探幽 ${wjPc(WJE.search)}`, fn() {
       headClose(); actRing(WJE.searchH * 60, '找人', () => {
-        passTime(WJE.searchH * 60, { safe: 1, fat: WJE.searchFat / WJE.searchH }); if (S.over) return;
+        if (!passTime(WJE.searchH * 60, { fat: WJE.searchFat / WJE.searchH })) return;
         const ok = day() === x.on && wjChk(WJE.search); wjSettle('fuzhao');
         if (ok) { const got = WJE.gift.map(([id, n]) => { addItem(id, n); return wjName(id) + ' ×' + n; }).join('、'); log(fill(Lf.found, { got }), 'good'); wjFav('fz06_0', WJE.fav.found); S.wj.lost = { until: S.t + 180 }; }
         else { log(Lf.relic); wjFav('fz06_0', WJE.fav.relic); }

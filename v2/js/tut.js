@@ -103,7 +103,6 @@ const TUT = [
 const tutAt = (id) => TUT.findIndex(s => s.id === id);
 const tutCur = () => (S && S.tut && TUT[S.tut.i] && TUT[S.tut.i].map === mapId() ? TUT[S.tut.i] : null);
 const tutFireNear = () => (S.fires || []).filter(f => fireState(f) === 'fire').sort((a, b) => mdist(a, P) - mdist(b, P))[0] || null;
-function tutHerbs() { const out = []; for (const k in NODE_AT) if (NODE_AT[k].o === O.GN_ZX && canGather(+k)) out.push([k % MW, (k / MW) | 0]); return tutNear(out).slice(0, 2); }
 
 /* ---------- 開局、跳過 ---------- */
 function tutStart() {

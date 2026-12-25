@@ -89,7 +89,7 @@ const SHOT = process.env.SHOT || '/tmp/mount2'; fs.mkdirSync(SHOT, { recursive: 
     { const X0 = xeDens; xeDens = () => 0.5; v = both(45, () => { at(23); go('wild', L[0], L[1]); ride('horse'); return [lightVal(), xeSight()]; }); ok(v[1][0] - v[0][0] === XR.SIGHT && v[1][1] - v[0][1] === XR.SIGHT, '老馬識途 ' + JSON.stringify(v)); at(9); xeDens = X0; }
     { const p0 = [P.x, P.y]; wxLost(); ok(P.x === p0[0] && P.y === p0[1] && has(/認出了路/), '霧裡還是迷路'); }
     v = [0, 50].map(n => { lv(n); return rideFx().off; }); ok(v[0] > 0 && v[1] === 0, '鞍上穩當 ' + v); v = [50, 75].map(n => { lv(n); return rideFx().whistle; }); ok(v[1] > v[0], '縱馬如風 ' + v);
-    v = both(60, () => { go('wild', L[0], L[1]); ride('horse'); const k = K(L[0] + 1, L[1]); OB[k] = O.FENCE; tryMove(1, 0); OB[k] = 0; return P.x - L[0]; }); ok(v[0] === 0 && v[1] === 2, '躍馬 ' + v);
+    v = both(60, () => { go('wild', L[0], L[1]); clr(); ride('horse'); const k = K(L[0] + 1, L[1]); OB[k] = O.FENCE; tryMove(1, 0); OB[k] = 0; return P.x - L[0]; }); ok(v[0] === 0 && v[1] === 2, '躍馬 ' + v);
     { const k = K(L[0] + 1, L[1]), k2 = K(L[0] + 2, L[1]); OB[k] = O.FENCE; OB[k2] = O.ROCK; go('wild', L[0], L[1]); ride('horse'); tryMove(1, 0); OB[k] = OB[k2] = 0; ok(P.x === L[0] && mountRiding(), '對面沒空地也跳'); }
     v = both(90, () => { const e = MAPS.wild.exits.find(q => q.to === 'guandao'); go('wild', L[0], L[1]); ride('horse'); mountOff(); S.mount.map = 'guandao'; S.mount.x = 50; S.mount.y = 40; mountSync(); mountKey(); return e && S.mount.map; }); ok(v[0] === 'guandao' && v[1] === 'wild' && mtDist(S.mount) <= 3, '人馬一心 ' + v);
     lv(0);

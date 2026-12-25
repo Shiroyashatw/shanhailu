@@ -21,7 +21,6 @@ const KB = {
   anti_ids: ['antidote', 'pill_zhang'],   // 解得了毒的（sick.js SICK_MED 裡治腹疾的那兩樣成藥）
   warm_ids: ['qiu']
 };
-const KB_K = ['food', 'light', 'fire', 'med', 'anti', 'warm'];
 const KB_N = { food: '吃的', light: '光', fire: '生火', med: '傷藥', anti: '解毒', warm: '禦寒' };
 const KB_IC = { food: 'bread', light: 'lantern', fire: 'wood', med: 'pot_hp', anti: 'antidote', warm: 'qiu' };
 const kbLampH = () => DLT.lantern.steps * DSTEP / 60, kbTorchH = () => DLT.torch.steps * DSTEP / 60;

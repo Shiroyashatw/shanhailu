@@ -22,7 +22,7 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     const man = (id) => { const e = S.ents.find(e => e.def === id); e.st = 'n'; return e; };
     // 做完一件：補料、玩、跑腿
     const doJob = (f, J, q) => {
-      if (J.kind === 'supply' || J.kind === 'order') { addItem(J.item, J.n); if (J.kind === 'order') guildMade(J.item, J.n); return; }
+      if (J.kind === 'supply' || J.kind === 'order') { addItem(J.item, J.n, 0, undefined, 0, J.kind === 'order' && ITEMS[J.item].slot ? { by: P.name || '你' } : null); if (J.kind === 'order') guildMade(J.item, J.n); return; }
       if (J.kind === 'work') { guildWork(f, J.id); return; }
       for (const k in J.use) { ok(J.kind === 'yw' || guildWork(f, J.id).includes('還差'), J.title + ' 沒料也能做'); addItem(k, J.use[k]); }
       if (J.kind === 'yw') { const e = man(J.to.split(' ')[0]), o = talkOpts(e, 0).find(o => o.act === 'yw_err'); ok(o && !o.dis, J.title + ' 對方沒有「辦差事」'); const T = {}; WK_ON.yw_err.call(T, e); ok(T.line === J.tsay && !talkOpts(e, 0).some(o => o.act === 'yw_err'), J.title + ' 辦完沒回話或還能再辦'); }

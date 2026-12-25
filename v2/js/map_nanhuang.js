@@ -140,7 +140,7 @@ Object.assign(ODEF[O.NH_MOUND], {
   use(x, y, k) {
     if (nhSt().cache) return UI.info('土堆', '挖開過的土，底下什麼也沒有了。');
     UI.choice('土堆', '營地邊上一堆新翻的土，插著一塊沒寫字的木牌。土是鬆的。', [['挖開（20 分鐘）', () => actRing(20, '挖土堆', () => {
-      passTime(20, { safe: 1 }); if (S.over) return; nhSt().cache = 1; mapSet(k, O.NH_MOUND, 1); addItem('dogtag', 2);
+      if (!passTime(20)) return; nhSt().cache = 1; mapSet(k, O.NH_MOUND, 1); addItem('dogtag', 2);
       log('土底下埋著兩塊軍牌，用油布包著，字還看得清。', 'good'); UI.float(x, y, '軍牌 ×2', '#e8c890');
       const e = nhPicker(); if (e && mdist(e, P) < 8) say(e, '……那是我埋的。拿去吧。他們也不要了。');
     })]]);
