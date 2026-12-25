@@ -108,7 +108,7 @@ async function useItem(p, name, verb) {
   const p = await b.newPage({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: SHOTS ? 2 : 1 });
   await p.addInitScript((SEED) => {   // 亂數分兩條：畫面（render、art_*、sound…）每格都在抽、抽幾次看機器忙不忙；規則另一條，才每次走一樣的路（V2-LF）
     const lcg = (s) => () => ((s = (s * 1103515245 + 12345) % 2147483648) / 2147483648), rule = lcg(SEED), draw = lcg(777);
-    const DRAW = /\/(render|art_\w+|sound|panel_casino|audio_config|icons\w*)\.js:/;
+    const DRAW = /\/(render|anim2|art_\w+|sound|panel_casino|audio_config|icons\w*)\.js:/;
     Math.random = function () { return DRAW.test((new Error().stack || '').split('\n')[2] || '') ? draw() : rule(); };
     window.NO_TUT = 1;   // 開新局的溪口村教學另有 keys5.js
   }, +process.env.KEYS_SEED || 2024);   // 種子要挑打完附近有樹可撿柴的（榜上沒有山豬會自己補一張）；第 33 批從 12345 換成 2024
@@ -157,8 +157,10 @@ async function useItem(p, name, verb) {
   await p.keyboard.press('KeyQ'); await p.waitForTimeout(100); ok(await p.evaluate(() => P.stance === 1), 'Q 握緊武器');
   await shot(p, 'boar_seen');
   let swings = 0, shotFight = 0;
+  // 打山豬時別的野獸湊過來咬：先打貼著的那隻，不要背著牠去追山豬
+  const target = async () => await p.evaluate(() => { const e = S.ents.find(e => !e.dead && isHostile(e) && e.aw && mdist(e, P) === 1); return e ? [e.x, e.y, 1] : null; }) || boar();
   for (let i = 0; i < 400; i++) {
-    const bb = await boar(); if (!bb || await p.evaluate((q) => S.quests.find(x => x.id === q).prog, quest) > k0) break;
+    const bb = await target(); if (!bb || await p.evaluate((q) => S.quests.find(x => x.id === q).prog, quest) > k0) break;
     if ((await state(p)).hp <= 0 || await p.evaluate(() => S.over)) break;
     if (await heal()) continue;
     if (bb[2] === 1) { const d = [bb[0] - (await state(p)).x, bb[1] - (await state(p)).y]; await p.keyboard.press(KEY[d.join(',')]); swings++; await p.waitForTimeout(60); await idle(p); if (!shotFight++) await shot(p, 'fight'); continue; }
@@ -174,7 +176,9 @@ async function useItem(p, name, verb) {
   // 6. 露宿：撞樹撿柴，R 開露宿選單，生火、睡到天亮
   for (let i = 0; i < 6 && (await count(p, 'wood')) < 3; i++) {
     const tr = await p.evaluate(() => { let best = null, bd = 1e9; for (let y = P.y - 12; y <= P.y + 12; y++) for (let x = P.x - 12; x <= P.x + 12; x++) { if (!inb(x, y)) continue; const o = OB[K(x, y)]; if (o !== O.TREE && o !== O.PINE && o !== O.DEADTREE) continue; const h = objHint(K(x, y)); if (!h || h.off) continue; const d = Math.abs(x - P.x) + Math.abs(y - P.y); if (d < bd) { bd = d; best = [x, y]; } } return best; });
-    if (!tr) break; await bumpObj(p, tr); await idle(p); await bumpObj(p, tr); await idle(p);   // 7Q：撞兩下才撿 if (await title(p)) await p.keyboard.press('Escape'); if (!i) await shot(p, 'wood');
+    if (!tr) break; await alive(p); await bumpObj(p, tr); await idle(p); await bumpObj(p, tr); await idle(p);   // 7Q：撞兩下才撿
+    if (await title(p)) await p.keyboard.press('Escape'); if (!i) await shot(p, 'wood');
+    if (await p.evaluate(() => dangerNear())) await fightNear(p, 6, true);   // 「附近有敵人，沒辦法撿柴」：先打掉
   }
   ok(await count(p, 'wood') >= 2, '撞樹撿到柴 ' + await count(p, 'wood'));
   await p.keyboard.press('KeyR'); await p.waitForTimeout(150); ok(/露宿/.test(await title(p)), 'R 開露宿選單'); await shot(p, 'camp_menu');

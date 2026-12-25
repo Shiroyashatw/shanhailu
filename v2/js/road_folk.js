@@ -174,7 +174,7 @@ const RF_DONE = new Set();   // 這一趟在圖上走完了的（換圖、讀檔
 function rfSpawn(t, pl, at) {
   const id = 'rf_' + t, K0 = RF_KINDS[pl.kind], E = rfMap().ends;
   if (RF_DONE.has(id) || S.ents.some(e => e.id === id) || rfCount() + (K0.pair ? 2 : 1) > RF_CAP) return null;
-  const free = (x, y) => passable(x, y, { k: 'npc' }) && OB[K(x, y)] !== O.DOOR && !entAt(x, y) && !(P.x === x && P.y === y);
+  const free = (x, y) => passable(x, y, { k: 'npc', rf: 1 }) && !entAt(x, y) && !(P.x === x && P.y === y);
   const [x, y] = at || [E[pl.o].x, E[pl.o].y]; if (!free(x, y)) return null;
   const mk = (def, eid, x, y, o) => { const d = DEF[def], hp = 10 + d.lvl * 6; return Object.assign({ id: eid, k: 'npc', def, x, y, hp, mhp: hp, lvl: d.lvl, gold: 0, inv: [], aff: 0, st: 'n', anger: 0, fx: 1, rf: Object.assign({ o: pl.o, d: pl.d, t0: t, i: 0 }, o) }); };
   const e = mk(pl.kind, id, x, y); S.ents.push(e);
@@ -217,7 +217,7 @@ function rfGone(e) {
   if ((HEAD && HEAD.e === e) || (PANEL && PANEL.e === e)) return;   // 你正跟他說話：等說完
   RF_DONE.add(e.id); const i = S.ents.indexOf(e); if (i >= 0) S.ents.splice(i, 1);
 }
-const rfFree = (x, y, e) => passable(x, y, e) && OB[K(x, y)] !== O.DOOR && !entAt(x, y) && !(P.x === x && P.y === y);
+const rfFree = (x, y, e) => passable(x, y, e) && !entAt(x, y) && !(P.x === x && P.y === y);
 // 附近最近的野獸（看得見、5 格內）
 function rfFoe(e) {
   let best = null, bd = 6;
@@ -238,7 +238,7 @@ function rfFlee(e) {
 // 往終點走一格：照距離表往下走；擋著的是人就換位（等過一步；歇腳的路到底了，回頭時跟自己帶的人也換）；是你就等，等久了繞一下
 function rfMove(e, dst) {
   const D = rfField(dst.x, dst.y), k0 = K(e.x, e.y), d0 = D[k0];
-  if (d0 === RF_INF) { if (!stepTo(e, dst.x, dst.y)) e.rf.w = (e.rf.w || 0) + 1; return false; }   // 被嚇得跑進了表上沒有的地方（屋旁的死角）：照一般的找路走回來
+  if (d0 === RF_INF) { if (!stepTo(e, dst.x, dst.y)) e.rf.w = (e.rf.w || 0) + 1; return false; }   // 站在表上沒有的格：照一般的找路走回來（passable 對過路的人本來就不准進屋、踩田）
   let best = null, bd = d0, side = null, other = null;
   for (const [dx, dy] of DIRS) {
     const x = e.x + dx, y = e.y + dy; if (!inb(x, y)) continue; const nk = K(x, y);

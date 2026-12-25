@@ -71,7 +71,8 @@ const path = require('path');
         for (const [i] of T.ye.mats) takeItems(i, countItem(i)); fqUse(q); ok(!q.ok && /還缺/.test(S.log[S.log.length - 1].t), `${id} 沒料也做得了`); ok(/還缺/.test(objHint(K(q.t.at.x, q.t.at.y)).st), `${id} 提示沒寫缺什麼`);
         for (const [i, n] of T.ye.mats) addItem(i, n); fqUse(q); const c = T.ye.mats.reduce((s, [i, n]) => s + ITEMS[i].v * n, 0); ok(q.ok && q.t.bonus === c && T.ye.mats.every(([i]) => !countItem(i)), `${id} 料沒收或料錢沒還`); cost[id] = c;
       } else if (k === 'patrol') {
-        ok(q.need === 3, `${id} 不是三處`); let evn = 0; for (let i = 0; i < 3; i++) { festSync(); const a = q.t.ss.find(x => !x.done); ok(stand(a) && OB[K(a.x, a.y)] === O.FQ_MARK, `${id} 第 ${i + 1} 處到不了`); headClose(); ODEF[O.FQ_MARK].use(a.x, a.y); if (HEAD) { evn++; HEAD.opts[i % HEAD.opts.length].fn(); } headClose(); if (q.t.night) at(21); }
+        // 鬼市有幾晚守關兵會來突查、當場搜身（duyin.js raidStart），那是照設計打斷；這裡量的是巡邏，先當今晚查過了
+        ok(q.need === 3, `${id} 不是三處`); let evn = 0; for (let i = 0; i < 3; i++) { festSync(); if (q.t.at.m === 'guandao') dyS().rn = nightOf(S.t); const a = q.t.ss.find(x => !x.done); ok(stand(a) && OB[K(a.x, a.y)] === O.FQ_MARK, `${id} 第 ${i + 1} 處到不了`); headClose(); ODEF[O.FQ_MARK].use(a.x, a.y); if (HEAD) { evn++; HEAD.opts[i % HEAD.opts.length].fn(); } headClose(); if (q.t.night) at(21); }
         ok(q.ok && evn === 1, `${id} 走完三處：好了 ${q.ok}、小事 ${evn}`);
       } else if (k === 'bout') {
         const win = (qq, right) => { fqUse(qq); let n = 0; while (HEAD && n++ < 5) { const i = T.ye.tells.findIndex(x => x[0] === HEAD.text), j = T.ye.tells[i][1], r0 = window.rnd; HEAD.opts[right ? j : (j + 1) % 3].fn(); if (qq.ok) headClose(); } return n; };

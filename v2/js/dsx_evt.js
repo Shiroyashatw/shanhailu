@@ -345,7 +345,7 @@ WK_TALK.push((e) => {
 WK_ON.dsx_fldfsg = function (e, k) {
   const x = revtOn('dsx_flood'), F = FLD_FSG[k]; if (!x || !F) return; const r = dsxEv(x), f = r.fsg || (r.fsg = {});
   if (f[k] === day()) return; this.line = F.line;
-  actRing(F.t, F.label.replace(/（.*/, ''), () => { passTime(F.t, { safe: 1, fat: F.fat }); if (S.over) return; f[k] = day(); r.fsgN = (r.fsgN || 0) + 1;
+  actRing(F.t, F.label.replace(/（.*/, ''), () => { if (!passTime(F.t, { fat: F.fat })) return; f[k] = day(); r.fsgN = (r.fsgN || 0) + 1;
     facRep('wanshen', k === 'ditch' ? 2 : 1, '大水幫忙'); lawDeed('alms', true); log(F.log, 'good'); UI.refresh(); });
 };
 DSX_HELP['東山・扶桑坡'].push(['大水', '大水那幾天，找石延年搬棚、葉蘅燒水換布、韓直下溝抬人']);

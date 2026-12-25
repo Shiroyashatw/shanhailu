@@ -19,9 +19,10 @@ const NPCS = (function () {
   // sur：指定姓（世襲的接任者照前任的姓）
   const nameOf = (id, job, sex, kid, sur) => {
     const G = NM.GIVEN[job] || NM.GIVEN.drifter, pool = G[sex].concat(G.n);
+    // 名字用光了（同一頁一直重開局；指定姓時只有幾十個）：試過 2000 次就重用一個，不可以卡在這裡
     for (let i = 0; ; i++) {
       const giv = pool[hs(id + 'g' + i) % pool.length], n = kid ? '小' + giv : (sur || NM.SUR[hs(id + 's' + i) % NM.SUR.length]) + giv;
-      if (!used.has(n) && !NM.BAN_FULL.includes(n) && !NM.BAN_IN.some(w => n.includes(w))) { used.add(n); return n; }
+      if ((!used.has(n) || i >= 2000) && !NM.BAN_FULL.includes(n) && !NM.BAN_IN.some(w => n.includes(w))) { used.add(n); return n; }
     }
   };
   Object.assign(NPC_GEN, { nameOf, folkLines, used });

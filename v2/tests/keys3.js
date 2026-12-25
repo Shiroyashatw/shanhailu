@@ -29,6 +29,7 @@ const hostileNear = (r) => (p) => p.evaluate((r) => S.ents.some(e => !e.dead && 
 
 (async () => {
   const t0 = Date.now(); T.limit(2400); const p = await T.open();
+  const shut = (def) => p.evaluate((def) => { const e = S.ents.find(e => e.def === def); return !!(e && canTrade(e)); }, def);   // 這個掌櫃現在不做買賣（打烊）
   ok(/醒來/.test(await T.title()), '開場面板'); await T.opt('出門看看'); ok(!await T.title(), '按「出門看看」');
 
   // 1. 出南門採止血草（入懸壺社要交 6 株，煉藥再用 2 株）
@@ -146,6 +147,11 @@ const hostileNear = (r) => (p) => p.evaluate((r) => S.ents.some(e => !e.dead && 
   await T.shot('dun_out');
 
   // 6. 回鎮：天星分號把撿來的東西賣掉，買鹽、生鐵（跑商；超過 16 件過關會被查）
+  // 出窯的時刻看打了多久：天星分號打烊（20:00）了、或走到櫃前就要打烊了，就先住店，隔天早上開門再去
+  if (await shut('np_qian') || await p.evaluate(() => hour() >= 19)) {
+    ok(await T.bumpEnt(await near('np_liu')(p)), '打烊了，撞柳三娘先住一晚'); await T.hb('住宿'); await T.idle(); await T.esc();
+    ok(await T.waitFor(() => !canTrade(S.ents.find(e => e.def === 'np_qian')), 30, null, 'KeyR'), '歇到天星分號開門：' + await p.evaluate(() => hhmm(S.t % 1440)));
+  }
   ok(await T.bumpEnt(await near('np_qian')(p)), '回鎮撞錢四海'); await T.hb('買賣');
   const g6 = (await T.st()).gold;
   const KEEP = ['止血草', '金創藥', '乾餅', '火折子', '柴', '傷藥', '鏽', '布衣', '開鎖'];   // 其餘撿來的都賣
@@ -187,7 +193,7 @@ const hostileNear = (r) => (p) => p.evaluate((r) => S.ents.some(e => !e.dead && 
   // 10. 天星關市賣貨（鹽、生鐵、煉的藥）
   // 車在路上陷泥會晚到：關市打烊（07:00 開門）就退到街上歇到開門再撞
   // 打烊有兩種碰法：到的時候已經入夜（掌櫃回家了，撞不到——先歇到開門）；進關時還開著、走到櫃前剛過 20:00（走路一步一分鐘——撞了再看一次）
-  const jiaShut = () => p.evaluate(() => { const e = S.ents.find(e => e.def === 'np_jia'); return !!(e && canTrade(e)); });
+  const jiaShut = () => shut('np_jia');
   const jiaWait = async () => { await T.esc(); ok(await T.waitFor(() => { const e = S.ents.find(e => e.def === 'np_jia'); return e && !canTrade(e); }, 30, null, 'KeyR'), '關市打烊，歇到開門：' + await p.evaluate(() => hhmm(S.t % 1440))); };
   if (await jiaShut()) await jiaWait();
   ok(await T.bumpEnt(await near('np_jia')(p)), '撞天星關市的掌櫃');

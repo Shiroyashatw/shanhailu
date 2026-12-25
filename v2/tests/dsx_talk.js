@@ -19,7 +19,7 @@ const { chromium } = require('playwright'); const path = require('path');
       POST: ['ds_gatekeep', 'fsg_qing', 'fsg_q1', 'fsg_q2', 'fsg_q4', 'fsg_q5', 'fsg_hurt', 'zd_gw', 'zd_ge', 'zd_gs', 'zd_gate', 'zd_pat1', 'zd_pat2'],
       KID: ['ds_kid', 'fsg_q3', 'zd_kid'],
       at(d, h) { S.t = (d - 1) * 1440 + h * 60; SHL_TIME._force({ wx: 'clear' }); },
-      start(id, k) { let n = 0; for (let d = 1; d < 900; d++) { const e = revtAt('dongshan', d); if (e && e.id === id && e.start === d && n++ === (k || 0)) return d; } return 0; },
+      start(id, k) { let n = 0; for (let d = 1; d < 3000; d++) { const e = revtAt('dongshan', d); if (e && e.id === id && e.start === d && n++ === (k || 0)) return d; } return 0; },
       go(m, x, y) { gotoMap(m, x, y); festSync(); npcSync(); festSync(); },
       npc(id) { return S.ents.find(e => e.def === id && !e.dead); },
       near(e) { const q = freeNear(e.x, e.y); P.x = q[0]; P.y = q[1]; },
@@ -92,7 +92,7 @@ const { chromium } = require('playwright'); const path = require('path');
       }
     }
     // 神像走了：抬回、送萬神堂、由它去，三種結局說的不一樣
-    const d = T.start('dsx_idolgo'), e = revtAt('dongshan', d); T.at(e.end + 1, 10); T.go('miaoqun', 30, 40);
+    const d = T.start('dsx_idolgo'), e = revtAt('dongshan', d); T.at(e.end, 10); T.go('miaoqun', 30, 40);   // end 是過後第一天；再晚一天，下一件事可能已經在「兩天內要來」，大家改說那件
     const res = {}; for (const r of ['ds', 'ws', 'go']) { dsxEv(e).res = r; res[r] = (LN_NP.ds_oldwife['revt.dsx_idolgo.post'] || [])[0]; }
     out.idolPost = res; ok(res.ds && res.ws && res.go && new Set(Object.values(res)).size === 3, '神像走了過後三種結局說的一樣');
     const ow = T.npc('ds_oldwife'); dsxEv(e).res = 'go'; ok(lnLines(ow, lnCtx()).some(x => x.raw === res.go), '過後東方萱沒說座空了');
@@ -111,6 +111,7 @@ const { chromium } = require('playwright'); const path = require('path');
   await run(() => {
     const fail = [], out = {}, ok = (c, m) => { if (!c) fail.push(m); };
     const d = T.start('dsx_flood'); T.at(d, 9); T.go('fusang', 40, 50); P.fat = 0; P.hp = maxHp(); P.sat = 90; const e = revtOn('dsx_flood');
+    S.ents = S.ents.filter(x => x.k !== 'mon');   // 坡下的饑民會打過來：這裡只測幫忙
     const r0 = repOf('wanshen');
     for (const [id, k] of [['fsg_elder', 'shed'], ['fsg_doc', 'doc'], ['fsg_team', 'ditch']]) {
       const n = T.npc(id); ok(n, id + ' 不在'); if (!n) continue; T.near(n);

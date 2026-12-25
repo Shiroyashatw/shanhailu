@@ -119,10 +119,11 @@ const OUT = process.env.SHOTS_1A || '';
     return null;
   });
   if (ok(row, '找不到一段直路')) {
-    await ev((r) => { P.x = r[0]; P.y = r[1]; LVQ.beats = []; window.T0 = S.t; window.MV = 0; const m0 = moveEnt; moveEnt = function (e) { if (e === P) MV++; return m0.apply(this, arguments); }; }, row);
+    await ev((r) => { P.x = r[0]; P.y = r[1]; LVQ.beats = []; window.T0 = S.t; window.MVT = []; const m0 = moveEnt; moveEnt = function (e) { if (e === P) MVT.push(performance.now()); return m0.apply(this, arguments); }; }, row);
     for (const k of ['ArrowRight', 'ArrowLeft']) { await p.keyboard.down(k); await p.waitForTimeout(1300); await p.keyboard.up(k); }
     await wait(() => !playerBusy(performance.now()));
-    out.walk = await ev(() => ({ beats: LVQ.beats.filter(t => t < performance.now() - 300).length, mv: MV, dt: S.t - T0 }));
+    // 只數第一步到最後一步之間的拍：放開鍵站著以後本來就會有拍，機器忙時問得晚會多數到
+    out.walk = await ev(() => ({ beats: LVQ.beats.filter(t => t > MVT[0] && t < MVT[MVT.length - 1]).length, mv: MVT.length, dt: S.t - T0 }));
     ok(out.walk.mv >= 6 && out.walk.beats <= 1, '連走時多加了拍 ' + JSON.stringify(out.walk));
   }
 
@@ -163,6 +164,7 @@ const OUT = process.env.SHOTS_1A || '';
   // 11. 報了名的大賽輪到你：停下說一句（不自動棄權）
   out.cup = await ev(() => {
     headClose(); S.cup = undefined; P.gold = 300; S.t = 1440 * 70 + 600; mapTick({}); cupGo('jw', 'post'); mapTick({}); const s = cupSign('jw'); cupGo('jw', 0); mapTick({});
+    draw(performance.now());   // 日期一次跳到冬天，換季重畫整張圖的那一格要一秒多（機器忙時十幾秒）：先畫掉，下面 8 秒只量那句話
     const hd = HEAD ? (HEAD.kind + ':' + (HEAD.e ? eName(HEAD.e) : '')) : ''; headClose();   // 比賽日有人上前搭話（頭上的按鈕）：照實關掉再看
     return { s, hd, turn: !!cupTurn(CUP.jw), why: lvWhy() };
   });

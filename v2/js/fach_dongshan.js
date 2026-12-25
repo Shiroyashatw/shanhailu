@@ -34,7 +34,7 @@ fqTpl('q_copy', { f: 'qinglong', n: '抄一卷經', kind: 'at', mk: 'tea', w: 3,
 fqTpl('q_canal', { f: 'qinglong', n: '搬石修渠', kind: 'at', mk: 'sacks', w: 3, pay: 14, rep: 2, days: 2, act: '搬石', hrs: 2, fat: 3,
   say: '「南坊那段渠岸塌了幾塊石頭，雨一來就漏。去把石頭搬回去砌好。」', note: '到渠邊的記號那裡搬兩小時，很累。',
   gen: (c) => Object.assign(fqAt(c, [['zhendong', 60, 48, '南坊渠岸'], ['zhendong', 61, 40, '營前渠岸']], 'sacks'), { title: '搬石修渠' }), doneLine: '石頭砌回去了，縫用灰漿抹平。回青龍營交差。' });
-fqTpl('q_escort', { f: 'qinglong', n: '護送學官', kind: 'at', mk: 'post', w: 2, min: 3, pay: 18, rep: 3, days: 3, act: '護送', hrs: 1.5,
+fqTpl('ql_escort', { f: 'qinglong', n: '護送學官', kind: 'at', mk: 'post', w: 2, min: 3, pay: 18, rep: 3, days: 3, act: '護送', hrs: 1.5,
   say: '「學官要去東山驛搭車回府城，路上不太平。你陪他走到茶棚，看他上了車再回來。」', note: '到西門外東山驛茶棚的記號那裡（陪學官走一段，一個半小時）。',
   gen: (c) => Object.assign(fqAt(c, [['zhendong', 10, 34, '東山驛茶棚']], 'post'), { title: '護送學官到茶棚' }), doneLine: '學官上了車，朝你拱了拱手。回青龍營交差。' });
 fqTpl('q_book', { f: 'qinglong', n: '查禁書', kind: 'at', mk: 'stall', w: 2, pay: 16, rep: 2, days: 2, act: '查書攤', hrs: 1, prof: 'tan', foe: { star: 1 },
@@ -92,7 +92,7 @@ fqTpl('k_bot', { f: 'qianji', n: '抓跑掉的木人', kind: 'kill', w: 2, min: 
   doneLine: '木人趴下了，發條還在嗡嗡響。回總閣交差。' });
 
 /* ---------- 換骨樓：藥材與義肢 ---------- */
-fqTpl('g_herb', { f: 'huangu', n: '找一樣藥材', kind: 'give', w: 3, rep: 2, days: 3,
+fqTpl('hg_herb', { f: 'huangu', n: '找一樣藥材', kind: 'give', w: 3, rep: 2, days: 3,
   say: '「工坊的藥櫃空了一格。湊齊了送來，價錢比外面好三成。」',
   gen: (c) => { const [item, need] = c.pick([['ss3_shell', 1], ['hs2_clam', 3], ['herb_zx', 4]].filter(([i]) => ITEMS[i])); return { item, need, pay: Math.min(40, Math.max(12, Math.round((ITEMS[item].v || 4) * need * 1.3))), title: `找${ITEMS[item].n} ×${need}`, where: '湊齊了送回工坊門口的差事牌' }; } });
 fqTpl('g_bath', { f: 'huangu', n: '送藥浴料', kind: 'carry', mk: 'sacks', w: 3, pay: 10, rep: 2, days: 2, need: 2, gift: ['ss3_bath', 1],

@@ -67,13 +67,20 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
       S.ents = S.ents.filter(e => e.k !== 'mon');   // 野獸另外測（這裡只看路）
       const E = rfMap().ends; if (E.length < 2) { res[m] = '沒有路'; continue; }
       __r.park(); rfTick(); const old = new Set(S.ents.filter(rfIs).map(e => e.id));
+      // 有的路線自己就有一大半沒有路（三身國渡口到南邊那條）：那幾天剛好多半走這一條，比例就低。照距離表走的那條線不到五成五是路的，線上的格算走對
+      const WAY = {}, way = (o, d) => WAY[o + '>' + d] || (WAY[o + '>' + d] = (() => {
+        const D = rfField(E[d].x, E[d].y), L = []; let x = E[o].x, y = E[o].y;
+        for (let n = 0; n < 600; n++) { const k = K(x, y); L.push(k); const q = DIRS.map(([a, b]) => [x + a, y + b]).filter(([a, b]) => inb(a, b) && D[K(a, b)] < D[k]).sort((a, b) => D[K(...a)] - D[K(...b)])[0]; if (!q) break; [x, y] = q; }
+        return new Set(L.filter(k => ROAD[k]).length < L.length * .55 ? L : []); })());
       const born = new Set(), gone = new Set(), bad = [], cells = { road: 0, all: 0 }; let mx = 0, inEdge = 0;
       for (let i = 0, n = E.some(q => q.k === 'rest') ? 360 : 240; i < n; i++) {   // 只有一個出口的：走到路邊歇腳再回頭，一趟要五六個小時
         const before = new Map(S.ents.filter(rfIs).map(e => [e.id, e]));
+        S.ents = S.ents.filter(e => e.k !== 'mon');   // 開頭清過，但八個小時裡會再長出來：站在路上的一隻就讓人來回躲好幾個小時（受驚後每次都逃開再走回來），量的就不是路了
         __r.step(); __r.calm();
         for (const e of S.ents) { if (!e.rf || e.dead) continue;
           if (!before.has(e.id) && !old.has(e.id)) { born.add(e.id); if (!e.rf.lead && E.some(q => mdist(q, e) <= 2)) inEdge++; }
-          const k = K(e.x, e.y); cells.all++; if (ROAD[k] || inTown(e.x, e.y) || E.some(q => q.x === e.x && q.y === e.y)) cells.road++;
+          const k = K(e.x, e.y); cells.all++; if (ROAD[k] || inTown(e.x, e.y) || E.some(q => q.x === e.x && q.y === e.y) || way(e.rf.o, e.rf.d).has(k) || way(e.rf.d, e.rf.o).has(k)) cells.road++;
+          if (e.rf.back && !e.rf.lead) gone.add(e.id);   // 去路邊歇腳的：到了那頭就算走到（來回超過十小時的會在半路收掉，等不到他走回來）
           if (GR[k] === G.FIELD || BIN[k] >= 0) bad.push(e.def + '@' + e.x + ',' + e.y);
         }
         for (const [id, e] of before) if (!S.ents.includes(e) && !e.rf.lead) { const q = E[e.rf.back ? e.rf.o : e.rf.d]; if (mdist(e, q) <= 1) gone.add(id); }

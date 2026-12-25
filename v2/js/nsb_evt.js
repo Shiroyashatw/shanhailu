@@ -214,7 +214,8 @@ function nsbRbGo(i) {
   // 路人過一會兒就走
   const e = S.ents.find(x => x.def === 'nsb_rbnpc'); if (e && S.t >= e._gone) S.ents.splice(S.ents.indexOf(e), 1);
   if (f !== undefined && f !== null) { window.NSB_FORCE.rb = null; if (NSB_RB[f]) return nsbRbGo(f); }
-  if (m !== 'zhennan' && m !== 'zhaoyao') return; const s = nsbS(); if (s.rb[m] === day() || rnd() > 1 / 240) return;
+  // NSA_BUSY（nsa_evt.js）：做長工作（巡牆、清淤、睡覺……）的中途不跳，會把那件事自己的選項蓋掉或被它蓋掉
+  if (NSA_BUSY || (m !== 'zhennan' && m !== 'zhaoyao')) return; const s = nsbS(); if (s.rb[m] === day() || rnd() > 1 / 240) return;
   const list = NSB_RB.map((R, i) => i).filter(i => NSB_RB[i].map === m); nsbRbGo(list[Math.floor(rnd() * list.length)]);
 }; }
 

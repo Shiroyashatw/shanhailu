@@ -112,6 +112,7 @@ function entAt(x, y) { const es = S.ents; for (let i = 0; i < es.length; i++) { 
 function plantGone(k) { return S.plants[k] > S.t; }
 function passable(x, y, e) {
   if (!inb(x, y)) return false; const k = K(x, y); if (GR[k] === G.WATER || GR[k] === G.DEEP) return false;
+  if (e && e.rf && (BIN[k] >= 0 || GR[k] === G.FIELD || OB[k] === O.DOOR)) return false;   // 過路的人（road_folk.js）不進屋、不踩田
   const o = OB[k]; if (!o || nodeHidden(k)) return true;   // 今天沒長出來的採集點當作空地（gather.js）
   if (o === O.DOOR) return e ? e.k !== 'mon' : doorOpenFor(k);
   if (o === O.BED && e && e._bed === k) return true;
@@ -176,7 +177,7 @@ function stepTo(e, tx, ty, maxN) {
   if (P.x === nx && P.y === ny) { if (byP(e, tx, ty, maxN)) return true; e._path = null; return false; }
   const o = entAt(nx, ny);
   if (o) {
-    if (o.k !== 'mon' && e.k !== 'mon' && o.st !== 's' && rnd() < .5) { swapEnt(e, o); e._path.pop(); o._path = null; return true; }
+    if (o.k !== 'mon' && e.k !== 'mon' && o.st !== 's' && !(o.rf && !passable(e.x, e.y, o)) && rnd() < .5) { swapEnt(e, o); e._path.pop(); o._path = null; return true; }
     e._wait = (e._wait || 0) + 1; if (e._wait > 2) { e._path = null; e._wait = 0; if (OB[K(e.x, e.y)] === O.DOOR) offDoor(e); } return false;
   }
   moveEnt(e, nx, ny); e._path.pop(); e._pw = 0; return true;

@@ -37,8 +37,8 @@ const SHOT = '/tmp/v2ta'; fs.mkdirSync(SHOT, { recursive: true });
   const c0 = await ev(() => { T.at(); addItem('axe2h', 1); window.TT0 = S.t; window.DONE = 0; const c = (SND.state().cnt || {}).chop || 0;
     actRing(60, '砍樹', () => { DONE = 1; passTime(60, {}); }); return { c, now: animNow() }; });
   ok(c0.now && c0.now.anim === 'chop' && c0.now.tool === 'axe', '砍樹時沒有拿斧頭 ' + JSON.stringify(c0.now));
-  await p.waitForFunction(() => animNow() && animNow().hits >= 1 && TA_PT.length > 0, null, { timeout: 10000 }).catch(() => {});   // 等條件不等毫秒：機器忙時畫面跑得慢
-  out.mid = await ev(() => ({ now: animNow(), pt: TA_PT.length }));
+  // 等到的那一刻就把狀態帶回來：跑條只有一秒，機器忙時再問一次它已經跑完了
+  out.mid = await p.waitForFunction(() => { const now = animNow(); return now && now.hits >= 1 && TA_PT.length > 0 && { now, pt: TA_PT.length }; }, null, { timeout: 10000 }).then(h => h.jsonValue(), () => ({ now: null, pt: 0 }));
   await p.screenshot({ path: SHOT + '/chop.png' });
   ok(out.mid.now && out.mid.now.hits >= 1, '跑條期間沒有擊中 ' + JSON.stringify(out.mid.now));
   ok(out.mid.pt > 0, '擊中後沒有碎屑');

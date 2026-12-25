@@ -271,6 +271,8 @@ function klxEncRun(id) {
 }
 function klxEncHour() {
   const F = window.KLX_FORCE, m = CUR_MAP; if (S.over || S.arrest || PANEL || !outdoors()) return;
+  // NSA_BUSY（nsa_evt.js）：做長工作、睡覺的中途不跳
+  if (NSA_BUSY && !(F && F.enc)) return;
   if (F && F.enc) { const id = F.enc; F.enc = null; return klxEncRun(id); }
   if (!(m === 'kunlun' || m === 'sanwei') || klxS().enc.d === day() || hour() < 6 || hour() > 20) return;
   if (m === 'kunlun' && klInR(KL_CAMP, P.x, P.y, 0)) return;

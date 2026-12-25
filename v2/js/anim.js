@@ -119,8 +119,11 @@ function taNpc(e) {
 function taPose(e, now) {
   const t = e === P ? (ACT && ACT.ta) : (e.anim || e.k === 'npc' || (DEF[e.def] && DEF[e.def].anim)) ? taNpc(e) : null; if (!t) return null;
   if (e === P && ANIM.has(P.id) && ANIM.get(P.id).type === 'move') return null;   // 先演的那幾步：世界在走，人不動，但補間還沒走完就先別揮
-  const p = taFrame(t, now), id = p.n * 16 + p.i;
-  if (p.fr[6] && t.last !== id) { t.last = id; t.hits++; taHit(t, e, now); }
+  const p = taFrame(t, now);
+  // 畫面慢的時候擊中那一格會整格跳過去，整段跑條沒有聲音與碎屑：主角的往回找最近經過的那一格補上
+  let n = p.n, i = p.i; if (!t.npc) { while (i >= 0 && !t.f[i][6]) i--; if (i < 0 && n > 0) { n--; i = t.f.findLastIndex(f => f[6]); } }
+  const id = n * 16 + i;
+  if (i >= 0 && t.f[i][6] && t.last !== id) { t.last = id; t.hits++; taHit(t, e, now); }
   return { t, fr: p.fr };
 }
 

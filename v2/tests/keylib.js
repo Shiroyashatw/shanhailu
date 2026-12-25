@@ -34,7 +34,7 @@ function mk(tag, dir) {
       // 呼叫的人看堆疊第三行（第一行 Error、第二行這個函式本身）
       await p.addInitScript(() => {
         const lcg = (s) => () => ((s = (s * 1103515245 + 12345) % 2147483648) / 2147483648), rule = lcg(12345), draw = lcg(777);
-        const DRAW = /\/(render|art_\w+|sound|panel_casino|audio_config|icons\w*)\.js:/;
+        const DRAW = /\/(render|anim2|art_\w+|sound|panel_casino|audio_config|icons\w*)\.js:/;
         Math.random = function () { return DRAW.test((new Error().stack || '').split('\n')[2] || '') ? draw() : rule(); };
       });
       if (!(o && o.tut)) await p.addInitScript(() => { window.NO_TUT = 1; });

@@ -16,7 +16,8 @@ const KLX = { gateRep: 8, reset: 10, nreset: 7, lv: [1, 2, 3, 4, 4], sight: [2, 
 const KLXD_FN = ['玉階', '雲廊', '開明門', '帝庭', '玉台'];
 function klxS() {
   const s = S.klx || (S.klx = {});
-  const D = { dun: { s: (rnd() * 1e9) | 0, c: -1, st: {}, luwu: 0 }, nest: { c: -1, shiny: [], n: 0, dive: 0 }, luwu: 0, q: {}, fest: {}, race: {}, ev: {}, enc: {} };
+  // 只在第一次建的時候抽：這裡每一格畫面都會叫到，每次都抽會讓遊戲的亂數跟著畫面快慢走
+  const D = { dun: { s: s.dun ? 0 : (rnd() * 1e9) | 0, c: -1, st: {}, luwu: 0 }, nest: { c: -1, shiny: [], n: 0, dive: 0 }, luwu: 0, q: {}, fest: {}, race: {}, ev: {}, enc: {} };
   for (const k in D) if (s[k] === undefined) s[k] = D[k];
   return s;
 }
