@@ -136,7 +136,8 @@ const YG_ICON = {
   yg_mian: (p) => p.L(1, 2, 4, 5, 'w').L(1, 12, 4, 10, 'w').L(14, 2, 11, 5, 'w').L(14, 12, 11, 10, 'w').b(3, 4, 10, 8, 'l').o().d('l1', '4,6x8 4,8x8 4,10x8').d('W', '4,5x3').d('G', '10,9x2 9,8x2 10,10').f(),
   yg_bei: (p) => p.e(6.4, 10.4, 5.4, 4.4, 'o').e(10.8, 6.4, 3.4, 3, 'o').e(13.4, 3, 1.6, 1.8, 'o').o().e(5, 11.6, 2.8, 2, 'w').o().d('W', '5,7x2 10,4').d('o1', '9,7y3 11,8').f()
 };
-{ const I0 = itemIcon16, C = {}; itemIcon16 = function (id) { return YG_ICON[id] ? C[id] || (C[id] = YG_ICON[id](new eaPen()).cv()) : I0(id); }; }
+// 登記方式跟 icons_cute1.js 一樣（ICON_FIX＋EA_FIX），圖示面板、商店、背包走同一條路
+for (const id in YG_ICON) { let c = null; ICON_FIX[id] = EA_FIX[id] = () => c || (c = YG_ICON[id](new eaPen()).cv()); ICONC.delete(id); ICONURL.delete(id); }
 
 /* ---------- 地上鋪的一層：每種四個樣子，16×16 ---------- */
 const YG_TILE = {};

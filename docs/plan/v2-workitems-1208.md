@@ -3359,3 +3359,18 @@ BA、BB、BC 與第 29 批的 AB 都合併了；AC（測試穩定）還在做，
   - 8R 驛站物件代號撞到 8N 元素物件（改到 8540–8543）。
   - 測試：`mk_hd`、`mount2`、`market_xb` 的鍵盤走位不再被路人與漏鍵卡住。
 - **沒驗到**：`live`（「輪到你上場沒說一句」每個版本都敗；「連走時多加了拍」偶發）；完整 `soak`、`live_soak`、`qboard` 沒跑；`anim`「跑條期間沒有擊中」基準版也 3 次敗 2 次；沒跟 `aba6ffa5` 比速度（等 9D）；沒有 GamRef 工具，介面沒對照過。
+
+### 第 48 批第三次中途上 main（9B–9L：攤位、貨架、房子與地磚三項美術，外區內容四項，系統加深四項，兩項修錯）
+
+- **這次帶上去的**：外區野外的動態地點與路人（9B）、法術加深（9C）、效能巡檢（9D）、勢力加深（9E）、同行夥伴（9F）、外區大事件（9G）、外區人事更替（9H）、攤位差異化（9I）、房子與地磚（9J）、貨架與店裡的貨與圖示（9K）、地城事件缺口修錯（9L）。
+- **測試**（都在凍結副本上跑）：
+  - `9b8c68df`（到 9J）：65 支，62 支一次過（smoke panels hint hud hud2 text lines lookwho keys keys3 items icons heart child reach town look look2 walk combat anim2 light pixsame goods2 stall2 house2 ground2 trade home3 zhenbei zhendong zhennan facq buddy magic2 magic elem race race_folk bsx dun market2 market_xb mk_dn mk_hd stall stir3 quest3 guild2 cup2 mount2 fishbook pet fog season2 facdress dyn dyn2 npcs npcs_out ties plague）；重跑才過 3 支：`fac2`（夜巡多數到一次對話，偶發，交給 9O）、`market`（載入資源時連線被重置）、`road_folk`（路人站到門上，偶發，交給 9O）。
+  - `0b182b99`（加 9G、9L）：56 支，53 支一次過，其中 `soak`（599 秒）與 `live` 都一次過——機器不忙（負載 2–10）時 `live` 沒問題；失敗 3 支都已處理：`stir3`（真鍵盤段天氣是活的，下大雨矮橋淹掉走不到——測試固定晴天，連跑 3 次過）、`goods2`（9G 六樣新物品的圖示沒照標準方式登記——改登記，過）、`pixsame`（鎮北畫面多了兩個小擺設——看過差異圖後重存畫面組，整套再比全同）。
+- **這一輪修的遊戲錯**：
+  - 鎮南城通私銅地道的枯井被鎮南驛站整塊蓋掉，清完地道後那個出口用不了（井挪到驛站南邊圍欄外）。
+  - 時疫設卡時若沒有守卡的人而圖上有怪物，出鎮會當機（`evt_plague.js`）。
+  - 地城：「箱子多、怪也多」有時沒多怪；小格局偶爾沒排到事件；冰門會跟陷阱一起把一段路封死（9L）。
+  - 9C 四張符的圖示、9G 六樣新物品的圖示登記方式。
+  - 市集 32 個攤主長相有一批潛在撞樣，各配上自己行業的手持物全部錯開。
+- **這一輪修的測試**：`market_xb`（流浪貓狗不在 `S.ents`，每步關對話就永遠換不了位）、`walk`（耗時門檻機器忙時改看比例）、`npcs`（外區交棒的檢查看亂數天數）、`race_folk`（機關臂比對被人物動作那層干擾）、`stir3`（固定晴天）、`pixsame`（支援用到才畫的樣子表）、`bsx`。
+- **沒驗到／還開著**：路人穿門進屋、`fac2` 夜巡、`keys`／`keys3`／`dsx_talk`／`anim` 偶發、`nameOf` 名字用光、委託樣板代號重複（都在 9O）；`live_soak`、`qboard` 沒跑；外區各圖自己的地磚與街道、舊家具還沒重畫（9M、9N）；沒對照過 GamRef。

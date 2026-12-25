@@ -1719,9 +1719,6 @@
 "ground xibei 0":"1qp5mtl",
 "ground miaoqun 0":"hqd1kz",
 "ground zhennan 0":"1cvs5d5",
-"screen wild":"fdptkc",
-"screen zhenbei":"1iqxckt",
-"screen nanhuang":"1nzplza",
 "obj TREE 1":"djfer3",
 "obj PINE 1":"1olux21",
 "obj BUSH 1":"s3vdwq",
@@ -6926,4 +6923,7 @@
 "ground zhendong 3":"70uquw",
 "ground hanyuan 3":"1ihn8uh",
 "ground zhennan 3":"100tedl",
-"ground sanwei 3":"ycsvt1"}
+"ground sanwei 3":"ycsvt1",
+"screen wild":"fdptkc",
+"screen zhenbei":"k9xb6u",
+"screen nanhuang":"1nzplza"}
