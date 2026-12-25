@@ -59,16 +59,16 @@ const SHOT = '/tmp/v2dc'; fs.mkdirSync(SHOT, { recursive: true });
   R.street = await ev(() => {
     const cnt = () => S.ents.filter(e => !e.dead && /^tw_huiyao\d/.test(e.def)).length;
     S.t = day() * 1440 - 1440 + 11 * 60; P.x = 83; P.y = 30;
-    const t = twOf('huiyao'); t.P = 75; t.O = 55; npcSync(); const hi = cnt(), stalls = [K(76, 24), K(91, 24)].filter(k => OB[k] === O.TWSTALL).length;
+    const t = twOf('huiyao'); t.P = 75; t.O = 55; npcSync(); const hi = cnt(), stalls = [K(76, 24), K(91, 24)].filter(k => OB[k] === O.TWSTALL).length, mk = !!townHere().market;
     P.x = 60; P.y = 60; t.P = 22; npcSync(); P.x = 83; P.y = 30; npcSync(); const lo = cnt();
     t.O = 20; S.towns.pick = null; npcSync(); const pk = S.ents.find(e => e.def === 'tw_pick' && !e.dead);
     const g0 = P.gold; let stolen = 0;
     if (pk) { pk.x = P.x + 1; pk.y = P.y; for (let i = 0; i < 30 && !pk.loot; i++) npcTurn(pk); stolen = g0 - P.gold; }
     UI.interact(pk); const btn = HEAD && HEAD.rows()[0].map(o => o.label).join('|'); HEAD.on.tw_back(); headClose();
     S.t = day() * 1440 - 1440 + 19 * 60; const shut = !isOpen('hy_market'), inn = isOpen('hy_inn');
-    return { hi, lo, stalls, pk: !!pk, stolen, back: P.gold === g0, btn, shut, inn };
+    return { hi, lo, stalls, mk, pk: !!pk, stolen, back: P.gold === g0, btn, shut, inn };
   });
-  ok(R.street.hi >= 7 && R.street.lo <= 2 && R.street.stalls === 2 && R.street.pk && R.street.stolen > 0 && R.street.back && /要回錢袋/.test(R.street.btn) && R.street.shut && R.street.inn, 'street ' + JSON.stringify(R.street));
+  ok(R.street.hi >= 7 && R.street.lo <= 2 && R.street.stalls === (R.street.mk ? 0 : 2) && R.street.pk && R.street.stolen > 0 && R.street.back && /要回錢袋/.test(R.street.btn) && R.street.shut && R.street.inn, 'street ' + JSON.stringify(R.street));
 
   // 5. 告示牌：撞它開城況頁；資助巡邏 → 隔天多一名巡邏兵上街
   R.board = await ev(() => {
