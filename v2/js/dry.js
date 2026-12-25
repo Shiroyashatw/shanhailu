@@ -21,6 +21,8 @@ const DRY_IN = { meat: ['meat', 1], river_fish: ['fish', 1], fish_small: ['fish'
 const DRY_GOODS = ['dry_jerky', 'dry_larou', 'dry_larou_w', 'dry_fish', 'dry_salted'], DRY_MOLD = ['mold_meat', 'mold_fish'];
 const DRY_WET = new Set(SHL_DATA.WX.PRECIP), DRY_STOP = new Set([...SHL_DATA.WX.PRECIP, 'fog', 'heavyfog']);
 let dryRnd = rnd;   // 測試可以換掉
+// 掛的種類 [架上樣子的字, 說法]；外區的菇果菜、曬架面板多的話與按鈕由 food2.js 接
+const DRY_KIND = { meat: ['m', '肉'], fish: ['f', '魚'] }, dryMore = { note: () => '', btns: () => '', salt: () => '', on: {} };
 
 /* ---------- 物品、味性、店、菜 ---------- */
 Object.assign(ITEMS, {
@@ -101,7 +103,7 @@ function dryWhen(h) {
 function dryLine(r) {
   const n = r.slots.length, fresh = r.slots.filter(s => !s.st);
   if (!n) return '空的・掛魚肉';
-  const nm = r.slots.filter(s => dryKind(s) === 'meat').length, kinds = [nm ? `肉 ${nm}` : '', n - nm ? `魚 ${n - nm}` : ''].filter(Boolean).join('、');   // 掛的是什麼（V2-UB）
+  const kinds = Object.keys(DRY_KIND).map(k => [DRY_KIND[k][1], r.slots.filter(s => dryKind(s) === k).length]).filter(x => x[1]).map(x => x.join(' ')).join('、');   // 掛的是什麼（V2-UB）
   return `${n}/${DRYC.slots}・` + (fresh.length ? '最快再' + dryWhen(Math.min(...fresh.map(dryLeft))) : r.slots.some(s => s.st === 'dry') ? '乾了，可以收' : '都霉了') + `・${kinds}`;
 }
 const dryPlace = (r) => (r.own === 'farm' ? '南門菜地的曬架' : `${regionName(r.x, r.y)}的曬架`);
@@ -117,7 +119,7 @@ function dryHour(t) {
     if (!r.slots.length) continue;
     if (mod === 360) dryDawn(r, t);
     if (mod === 120) dryNight(r, t);
-    const rate = dryRate(r.m, t), wet = DRY_WET.has(dryWx(r.m, t + 30));
+    const rate = dryRate(r.m, t, r), wet = DRY_WET.has(dryWx(r.m, t + 30));
     let done = 0;
     for (const s of r.slots) { if (s.st) continue; if (wet) s.wet = 1; s.p = (s.p || 0) + rate; if (s.p >= dryNeedH(s)) { s.st = 'dry'; done++; } }
     if (done) dryNews(r, `${done} 份曬乾了，可以收了。`, 'good');
@@ -170,7 +172,7 @@ function dryTick() {
 /* ---------- 寫回地圖（跟營火一起：fireSync 每步、換圖、讀檔都會叫） ---------- */
 let DRY_KS = [];
 // 架子的樣子（art_dry.js）：每份＝種類 m／f ＋ 階段 0 鮮、1 三成、2 七成、3 乾透、x 霉 ＋ 抹鹽 s
-const dryLook = (r) => r.slots.map(s => (dryKind(s) === 'meat' ? 'm' : 'f') + (s.st === 'mold' ? 'x' : s.st === 'dry' ? '3' : String(Math.min(2, Math.floor((s.p || 0) / dryNeedH(s) * 3)))) + (s.salt ? 's' : '')).join(',');
+const dryLook = (r) => r.slots.map(s => DRY_KIND[dryKind(s)][0] + (s.st === 'mold' ? 'x' : s.st === 'dry' ? '3' : String(Math.min(2, Math.floor((s.p || 0) / dryNeedH(s) * 3)))) + (s.salt ? 's' : '')).join(',');
 function dryVar(r) {
   return dryLookIdx(dryLook(r)) * 2 + (r.slots.length && outdoors() && DRY_WET.has(dryWx(r.m, S.t)) ? 1 : 0);
 }
@@ -257,16 +259,17 @@ function dryPanel(r) {
       const L = gridHTML(bag, { act: 'pick', arg: (x, i) => 'b' + i, sel: (x) => x === it, rows: 3 });
       const Rg = gridHTML(sl.map(dryShow), { act: 'pick', arg: (x, i) => 's' + i, sel: (x, i) => sl[i] === s, br: (x, i) => dryBr(sl[i]), no: (x, i) => sl[i].st === 'mold', mark: (x, i) => (sl[i].salt ? '鹽' : ''), tip: (x, i) => dryTip(sl[i]), rows: 1 })
         .replace(DRY_NONE.repeat(GRID_COLS - sl.length), DRY_NONE.repeat(DRYC.slots - sl.length));
-      const full = sl.length >= DRYC.slots, D = dryS(), rate = dryRate(r.m, Math.floor(S.t / 60) * 60), nDry = sl.filter(x => x.st === 'dry').length;
+      const full = sl.length >= DRYC.slots, D = dryS(), rate = dryRate(r.m, Math.floor(S.t / 60) * 60, r), nDry = sl.filter(x => x.st === 'dry').length;
       let btn = '';
-      if (it) btn = optHTML({ act: 'hang', label: '掛上', dis: full }) + optHTML({ act: 'salt', label: '抹鹽再掛', extra: D.sc ? `鹽還能抹 ${D.sc} 份` : `粗鹽 1 份抹 2 份・身上 ${countItem('salt')}`, dis: full || !drySaltOk() });
+      if (it) btn = optHTML({ act: 'hang', label: '掛上', dis: full }) + optHTML({ act: 'salt', label: dryMore.salt(r) || '抹鹽再掛', extra: D.sc ? `鹽還能抹 ${D.sc} 份` : `粗鹽 1 份抹 2 份・身上 ${countItem('salt')}`, dis: full || !drySaltOk() }) + dryMore.btns(r, full);
       else if (s) btn = optHTML({ act: 'take', label: s.st === 'dry' ? '收下來' : s.st === 'mold' ? '拿下來' : '收下來（還沒乾，收回原樣）' });
       if (nDry) btn += optHTML({ act: 'all', label: `收下乾了的（${nDry}）` });
+      if (!it) btn += dryMore.btns(r);
       if (r.own === 'wild' && !sl.length) btn += optHTML({ act: 'down', label: '拆掉', extra: `柴拿回 ${DRYC.back} 根` });
       const wx = SHL_DATA.TIME_STR.weather[dryWx(r.m, S.t)] || '';
-      const note = `<p class="note tline">現在${wx}，1 小時曬得到 ${Math.round(rate * 100) / 100} 個晴時辰（晴 1、陰 0.5、雨雪霧不乾；有風、冬天晴冷更快，夜裡減半）。肉要 ${Math.round(DRYC.hours.meat * (1 - DRYC.perLv * Math.floor(profLv('peng') / 25)))}、魚要 ${Math.round(DRYC.hours.fish * (1 - DRYC.perLv * Math.floor(profLv('peng') / 25)))} 個晴時辰。沒抹鹽的淋雨會霉、夏天會生蛆。${r.own === 'wild' ? '夜裡沒人顧，野獸會來叼。' : ''}</p>`;
+      const note = `<p class="note tline">現在${wx}，1 小時曬得到 ${Math.round(rate * 100) / 100} 個晴時辰（晴 1、陰 0.5、雨雪霧不乾；有風、冬天晴冷更快，夜裡減半）。肉要 ${Math.round(DRYC.hours.meat * (1 - DRYC.perLv * Math.floor(profLv('peng') / 25)))}、魚要 ${Math.round(DRYC.hours.fish * (1 - DRYC.perLv * Math.floor(profLv('peng') / 25)))} 個晴時辰。沒抹鹽的淋雨會霉、夏天會生蛆。${r.own === 'wild' ? '夜裡沒人顧，野獸會來叼。' : ''}${dryMore.note(r)}</p>`;
       return { title: `曬架<small>${esc(dryPlace(r))}</small>`, cls: 'g2w dryp',
-        body: `${note}${g2HTML(['背包裡能掛的', '生肉、鮮魚', L], ['架上', `${sl.length}／${DRYC.slots}`, Rg])}${gbarHTML(it || (s && dryShow(s)), btn + optHTML({ act: 'close', label: '離開' }), s ? esc(dryTip(s)) : bag.length ? '' : '背包裡沒有能掛的生肉、鮮魚。')}` };
+        body: `${note}${g2HTML(['背包裡能掛的', '肉、魚、菇果菜', L], ['架上', `${sl.length}／${DRYC.slots}`, Rg])}${gbarHTML(it || (s && dryShow(s)), btn + optHTML({ act: 'close', label: '離開' }), s ? esc(dryTip(s)) : bag.length ? '' : '背包裡沒有能掛的東西。')}` };
     },
     dbl() { if (this.sel && this.sel[0] === 'b') this.on.hang.call(this); else this.on.take.call(this); },
     key(c) { return pairKey(this, c, [['b', dryBag()], ['s', r.slots]]); },
@@ -276,10 +279,11 @@ function dryPanel(r) {
       salt() { const it = dryBag()[this.sel[1]]; if (it) dryHang(r, it, 1); },
       take() { dryTake(r, this.sel[1]); this.sel = null; },
       all() { for (let i = r.slots.length - 1; i >= 0; i--) if (r.slots[i].st === 'dry') dryTake(r, i); this.sel = null; },
-      down() { closePanel(); dryRemove(r); }
+      down() { closePanel(); dryRemove(r); },
+      ...dryMore.on
     } });
 }
-document.head.insertAdjacentHTML('beforeend', '<style>.dryp .g2 section:last-child .grid { grid-template-columns: repeat(3, 44px); }</style>');
+document.head.insertAdjacentHTML('beforeend', '<style>.dryp .g2 section:last-child .grid { grid-template-columns: repeat(3, 44px); } .dryp .gb-t { min-width: 210px; }</style>');
 ODEF[O.DRY_RACK].use = (x, y) => { const r = dryAt(mapId(), x, y); if (r && !dryLock(r)) dryPanel(r); };
 ODEF[O.DRY_RACK].hint = (k, x, y) => {
   const r = dryAt(mapId(), x, y); if (!r) return null; const lock = dryLock(r);
