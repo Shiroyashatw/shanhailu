@@ -270,7 +270,7 @@ function coffinPanel(r, o) {
     on: {
       pick(a) { this.sel = +a; },
       take() { const it = items[this.sel]; if (!it || rec.took >= max) return; items.splice(this.sel, 1); this.sel = null; rec.took++;
-        addItem(it.id, it.n, it.id === 'gold' ? 0 : it.st); log(`你拿了${it.id === 'gold' ? `銅錢 ${it.n} 兩` : itemName(it)}。`, 'crime'); if (o.onTake) o.onTake(rec.took); },
+        addItem(it.id, it.n, it.id === 'gold' ? 0 : it.st, it.q, it.lk, ixOf(it)); log(`你拿了${it.id === 'gold' ? `銅錢 ${it.n} 兩` : itemName(it)}。`, 'crime'); if (o.onTake) o.onTake(rec.took); },
       close() { closePanel(); (o.onClose || graveRise)(r); }
     } });
 }

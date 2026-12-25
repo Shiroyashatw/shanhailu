@@ -17,7 +17,7 @@ const OUT = process.env.SHOTS_2F || '/tmp/v2deep'; fs.mkdirSync(OUT, { recursive
   await calm();
 
   // 一、每座地城
-  const ENTER = { guyao: 'dunEnter()', tomb: 'tombEnter(1)', jiku: 'jkEnter()', rift: 'rkEnter()', bsxd: 'bsxdEnter(1)', bsxz: 'bsxzEnter()', dsxsd: 'sdEnter()', dsxsf: 'sfEnter()',
+  const ENTER = { yug_bei: "yugEnter('bei')", yug_dong: "yugEnter('dong')", yug_nan: "yugEnter('nan')", yug_hai: "yugEnter('hai')", guyao: 'dunEnter()', tomb: 'tombEnter(1)', jiku: 'jkEnter()', rift: 'rkEnter()', bsxd: 'bsxdEnter(1)', bsxz: 'bsxzEnter()', dsxsd: 'sdEnter()', dsxsf: 'sfEnter()',
     nsatz: 'nsaTzEnter(1)', nsald: 'nsaLdEnter()', nsbwb: "nsbEnter('wb')", nsbcu: "nsbEnter('cu')", klxd: 'klxdEnter()', klxnest: 'klxnEnter()', hwxt: 'hwxTEnter()', hwxw: 'hwwEnter()',
     dyrelic: "dyEnter(dynSpawn('relic', {}) || dySites().find(s => s.kind === 'relic'))", dyruin: "dyEnter(dynSpawn('ruin', {}) || dySites().find(s => s.kind === 'ruin'))" };
   const duns = await ev(() => Object.keys(TP_DUN));
