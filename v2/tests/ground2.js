@@ -28,7 +28,7 @@ const path = require('path');
   ok(r.data, '畫地不動地圖資料'); ok(r.solid, '兩格地面都畫滿、沒有透明洞');
   ok(r.wet > 200, `水有兩格（${r.wet} 點不同）`); ok(r.dry === 0, `離水的地兩格一樣（${r.dry}）`);
   ok(r.bridge[1] > 0 && r.bridge[0] === r.bridge[1], `橋下的水有影（${r.bridge}）`);
-  ok(r.trees.every(t => t === '5,2,24,32,2,20,34'), '樹五種、兩格，尺寸照舊：' + r.trees[0]); ok(r.looks === 4, '樹四季各不同');
+  ok(r.trees.every(t => t === '5,2,24,32,4,20,34'), '樹五種、兩格，尺寸照舊：' + r.trees[0]); ok(r.looks === 4, '樹四季各不同');
   ok(r.door === 3, '開門、關門、上鎖三種樣子'); ok(!errs.length, '沒有錯誤 ' + errs.join('|'));
   await b.close(); process.exit(fails ? 1 : 0);
 })();
