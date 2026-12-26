@@ -137,7 +137,7 @@ const T = mk('jail', '/tmp/v2jail'), ok = T.ok, DIR = process.argv[2];
     // 重犯被拿：束手就擒
     fresh(); g = adj('guard_g3'); Object.assign(lawSt(), { w: 60, charges: ['assault', 'steal'] }); P.wanted = 3; lawSt().mode = 'arrest'; lawChoose('submit', g); out.submit = [eName(g), last()];
     // 逃跑失手
-    fresh(); g = adj('guard_g3'); Object.assign(lawSt(), { w: 60, charges: ['assault'] }); P.wanted = 3; lawSt().mode = 'arrest'; const F = LAW.CHECK.flee, hi = F.hi; F.hi = 0; lawChoose('flee', g); F.hi = hi; out.flee = [eName(g), last()];
+    fresh(); g = adj('guard_g3'); Object.assign(lawSt(), { w: 60, charges: ['assault'] }); P.wanted = 3; lawSt().mode = 'arrest'; const F = LAW.CHECK.flee, hi = F.hi, lo = F.lo; F.hi = F.lo = 0; lawChoose('flee', g); F.hi = hi; F.lo = lo; out.flee = [eName(g), last()];
     // 自首
     fresh(); g = adj('guard_g3'); Object.assign(lawSt(), { w: 12, charges: ['steal'] }); P.wanted = 1; surrender(); closePanel(); lawChoose('surr', g); out.surr = ['你向差役自首', last()];
     // 倒下時身上有案
