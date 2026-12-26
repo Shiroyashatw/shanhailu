@@ -3,11 +3,13 @@
  * 接法：yjCap（牆頂）、yjFaceDraw（牆面）、dcGround／renderGround（挑出牆外的簷與影子，畫進地面底圖，所以人、物、招牌、名牌都在它上面）、drawObj（柵）各包一層。
  * 屋簷：牆頂當成一圈往外斜的簷，脊在靠屋裡那一邊。每一點先算「離簷口幾像素、沿著簷走幾像素、朝哪一面」（zaAt），再交給料（ZA_MAT）決定顏色；
  * 轉角、丁字口、兩棟相貼都是同一套算法，不用一種一種畫。
- * 外區要用：把圖名加進 ZA_T（料表），其餘照 YJ_T 的 cap 自動配（zaStyle）。 */
+ * 六鎮以外的料在 art_wall4.js：牆料填 ZF_M、簷料填 ZF_T（ZF_OFF = true 時那邊畫回原樣），其餘照 YJ_T 的 cap 自動配（zaStyle）。 */
 
 /* ---------- 料 ---------- */
 // 畫玩家的宅子時 art_home.js 會先把 CUR_MAP 拿掉
-const zaMap = () => CUR_MAP || mapId(), zaOn = () => !window.ZA_OFF && !!ZA_T[zaMap()];
+const zaMap = () => CUR_MAP || mapId(), zaOn = () => !window.ZA_OFF && !!zaTab(zaMap());
+// 外區：ZF_M 牆料（欄位同 YJ_T 的 wall、kind）、ZF_T 簷料（欄位同 ZA_T）、ZF_FENCE 外區的柵（同 ZA_FENCE）、ZF_SNOW 終年積雪的圖；art_wall4.js 填
+const ZF_M = {}, ZF_T = {}, ZF_FENCE = {}, ZF_SNOW = new Set(), zaTab = (m) => ZA_T[m] || (window.ZF_OFF ? null : ZF_T[m]);
 const zaPal = (hex) => ramp(hex).map(yjC);
 // 每種料：(v 離簷口, u 沿著簷, S 顏色, s 朝向：0 上 1 右 2 下 3 左, len 斜面多長) → 顏色；0 是透明（簷口的缺口）
 const ZA_MAT = {
@@ -114,7 +116,7 @@ function zaCook(s, key) {
   S.dim = [.97, .9, 1, 1.03]; ZA_SC.set(key, S); return S;
 }
 function zaStyle(M, tx, ty) {
-  const m = zaMap(), T = ZA_T[m], W = YJ_T[m].wall; for (const n in W) if (W[n] === M) return BIN[K(tx, ty)] < 0 ? zaCook(ZA_YARD[m] || T[n], m + ':yard') : zaCook(T[n], m + ':' + n);
+  const m = zaMap(), T = Object.assign({}, ZA_T[m], ZF_T[m]), W = Object.assign({}, YJ_T[m] && YJ_T[m].wall, ZF_M[m] && ZF_M[m].wall); for (const n in W) if (W[n] === M) return BIN[K(tx, ty)] < 0 ? zaCook(ZA_YARD[m] || T[n], m + ':yard') : zaCook(T[n], m + ':' + n);
   const C = M.cap, k = 'auto:' + C.join(); return ZA_SC.get(k) || zaCook(Object.assign({ lip: (M.inn || M.face)[1][0], beam: M.wain || '#8a6244', corner: Object.values(T)[0].corner }, (ZA_AUTO[C[0]] || ZA_AUTO.slab)(C)), k);
 }
 
@@ -227,7 +229,9 @@ function zaStoves() {
 }
 
 /* ---------- 牆頂：畫進牆的小圖 ---------- */
-const zaBldAt = (tx, ty) => { const b = BLD[BIN[K(tx, ty)]]; return b || null; };
+const zaBldAt = (tx, ty) => { const n = BIN[K(tx, ty)]; return BLD[n] || ZF_B[n - ZF_B0] || null; };
+// 外區沒有建築表的屋子：art_wall4.js 現算的（編號從 ZF_B0 起）
+let ZF_B = []; const ZF_B0 = 20000;
 // 是不是一棟屋子的外角：回傳 0 不是、1 左上 2 右上 3 左下 4 右下
 function zaCorner(tx, ty) {
   const b = zaBldAt(tx, ty); if (!b) return 0; const l = tx === b.x, r = tx === b.x + b.w - 1, u = ty === b.y, d = ty === b.y + b.h - 1;
@@ -251,7 +255,7 @@ const ZA_CORN = new Map();
   // 簷下的影
   if (h <= 8 && s.sd !== 0 && o !== O.DOOR && o !== O.WIN_H && o !== O.WIN_S) { R(g, 'rgba(40,26,60,.2)', sx, y0 + n, 16, 1); R(g, 'rgba(40,26,60,.1)', sx, y0 + n + 1, 16, 1); }
   const at = zaCorner(tx, ty), b = zaBldAt(tx, ty);
-  if (at) { const t = S.corner; ZA_CORN.set(zaMap() + ':' + k, t); g.save(); if (at === 2 || at === 4) { g.translate(sx * 2 + 16, 0); g.scale(-1, 1); } g.drawImage(zaImg('c' + t, 14, 12, (q) => { ZA_CORNERS[t](q); if (SEASON === 3 && zaSnowy()) snowCap(q.canvas, 7); }), sx, sy - 12); g.restore(); }
+  if (at) { const t = S.s.fall && at === 1 + (h2(b.x, b.y, 10113) * 4 | 0) ? 'fall' : S.corner; ZA_CORN.set(zaMap() + ':' + k, t); g.save(); if (at === 2 || at === 4) { g.translate(sx * 2 + 16, 0); g.scale(-1, 1); } g.drawImage(zaImg('c' + t, 14, 12, (q) => { ZA_CORNERS[t](q); if (SEASON === 3 && zaSnowy()) snowCap(q.canvas, 7); }), sx, sy - 12); g.restore(); }
   else if (b && o !== O.DOOR) {
     const mx = b.x + (b.w >> 1), my = b.y + (b.h >> 1), t = S.corner;
     if (zaStoves().has(k)) g.drawImage(zaImg('m' + zaMap(), 12, 14, (q) => zaChimney(q, zaMap())), sx + 2, sy - 12);
@@ -261,7 +265,7 @@ const ZA_CORN = new Map();
 }; }
 let ZA_SCR = null;
 const zaScr = () => ZA_SCR || (ZA_SCR = mkc(16, 24));
-const zaSnowy = () => SEASON === 3 && !!MAPS[zaMap()] && MAPS[zaMap()].region !== 'nanshan';
+const zaSnowy = () => (SEASON === 3 && !!MAPS[zaMap()] && MAPS[zaMap()].region !== 'nanshan') || ZF_SNOW.has(zaMap());
 // 簷口垂下來的：鎮北的冰凌、鎮南的長葉尖。門窗那一格不垂
 function zaDrip(g, S, sx, y, tx, ty, o) {
   if (o === O.DOOR || o === O.WIN_H || o === O.WIN_S) return;
@@ -377,7 +381,7 @@ const ZA_CH = {
 const ZA_NAME = { guandao: '渡陰', zhenxi: '鎮西', zhenbei: '鎮北', zhendong: '鎮東', zhennan: '鎮南' };
 // 這一格是匾的第幾半：門洞（2–5 格寬、對面又是城牆）左邊數來第一、二格朝南的牆
 function zaPlaqueAt(tx, ty) {
-  const face = (x) => zaT(x, ty) && inb(x, ty + 1) && !isWallObj(OB[K(x, ty + 1)]); if (!face(tx)) return -1;
+  if (!ZA_NAME[zaMap()]) return -1; const face = (x) => zaT(x, ty) && inb(x, ty + 1) && !isWallObj(OB[K(x, ty + 1)]); if (!face(tx)) return -1;
   let e = tx; while (e - tx < 2 && zaT(e + 1, ty)) e++; if (e - tx > 1) return -1;
   // 牆頭到門洞中間可能立著門樓（1–2 格）
   let g = e + 1, n = 0; while (n < 3 && inb(g, ty) && OB[K(g, ty)] && !zaT(g, ty)) { g++; n++; } let w = 0; while (w < 6 && inb(g + w, ty) && !zaT(g + w, ty)) w++; if (w < 2 || w > 5) return -1;
@@ -447,6 +451,8 @@ function zaUse(b) {
   const d = b.id; if (/^home_/.test(d)) return null;
   return /smith|forge/.test(d) ? 'forge' : /tong$/.test(d) ? 'cu' : /shrine|b_yi$|yizhuang|jihun|jing$/.test(d) ? 'temple' : /inn|jiuwei|cha$|tang$|bing$|xbche|bxn|dice/.test(d) ? 'inn' : /apoth|yao$/.test(d) ? 'med' : /bar\d?$|barr|camp|dawn|_ars|_jun|tower/.test(d) ? 'camp' : /fu$|board|jail/.test(d) ? 'office' : /store|granary|ration|cang$|salt|tan$/.test(d) ? 'store' : b.house || /_[a-z]*h\d+$|hut|_v\d|_s\d|ghost/.test(d) ? 'house' : 'shop';
 }
+// 牆上爬藤的比例
+const ZA_VINE = { zhendong: .24, wild: .08, guandao: .08, zhenbei: 0 };
 { const F0 = yjFaceDraw; yjFaceDraw = function (g, M, sx, sy, tx, ty, L, Rt) {
   if (!zaOn() || !inb(tx, ty)) return F0.apply(this, arguments);
   if (M.cap[0] === 'tower') return zaCityFace(g, sx, sy, tx, ty);
@@ -455,13 +461,13 @@ function zaUse(b) {
   if (use === 'forge') for (let i = 0; i < 3; i++) { const x = sx + (H(20 + i) * 12 | 0), w = 3 + (H(23 + i) * 3 | 0); R(g, 'rgba(50,38,52,.2)', x, sy + 2, Math.min(w, sx + 16 - x), 3 + (H(26 + i) * 5 | 0)); }
   const hole = o === O.DOOR || o === O.WIN_H || o === O.WIN_S; if (hole || !isWallObj(o)) return r;
   // 掛一樣：隔一格才掛，左右相鄰的不會同一樣
-  let on = (tx + ty) % 2 === 0 && H(0) < (inn ? .5 : .62), Ls = use && (use === 'house' ? ZA_HOUSE[m] : ZA_USE[use]);
+  let on = (tx + ty) % 2 === 0 && H(0) < (inn ? .5 : .62), Ls = use && (use === 'house' || (ZF_M[m] && !/^zfh/.test(use) && H(9) < .6) ? ZA_HOUSE[m] : ZA_USE[use]);
   // 屋裡：貨架行當的那幾家 art_goods2.js 已經掛了，只補官署、營房、廟、鐵鋪；前面擺著高東西的不掛
   if (inn && on) { const f = OB[k + MW]; on = /office|camp|temple|forge/.test(use || '') && !(typeof ykBldKinds === 'function' && ykBldKinds(BIN[k])) && !(f && OBJSPR[f] && OBJSPR[f].oy < 0); }
-  if (!b) on = false;
+  if (!b || (m === 'qingqiu' && qkEave(tx, ty))) on = false;
   if (on) { const n = Ls[((tx >> 1) + ty) % Ls.length]; g.drawImage(zaImg('h' + n, 12, 12, ZA_HANG[n]), sx + 2, sy + (inn ? 2 : 4)); return r; }
   if (inn) { if (H(1) < .06) zaCrack(g, sx + 6, sy + 3, F); return r; }
-  const q = H(2), vine = m === 'zhendong' ? .24 : m === 'wild' || m === 'guandao' ? .08 : m === 'zhenbei' ? 0 : .03;
+  const q = H(2), vine = m in ZA_VINE ? ZA_VINE[m] : .03;
   if (q < vine && SEASON !== 3) zaVine(g, sx, sy, tx, ty);
   else if (q < vine + .08) zaPatch(g, m, sx + 3 + (H(3) * 5 | 0), sy + 5, F);
   else if (q < vine + .13) zaCrack(g, sx + 4 + (H(4) * 7 | 0), sy + 5, F);
@@ -485,10 +491,10 @@ function zaVine(g, sx, sy, tx, ty) {
 // 看上下左右接不接得到，決定畫樁還是橫木；m：k 種類、w 木色
 const ZA_FENCE = { [O.FENCE]: 'rail', [O.PALISADE]: 'pale', [O.GFENCE]: 'wattle', [O.XD_FENCE]: 'bam' };
 const ZA_FW = { wild: '#a8703e', guandao: '#8e6450', zhenxi: '#b07c4a', zhenbei: '#8a7064', zhendong: '#a89058', zhennan: '#a8623e' };
-function zaFenceMask(x, y, k) { const o = OB[k], J = (a, b) => { if (!inb(x + a, y + b)) return 0; const q = OB[K(x + a, y + b)]; return q === o ? 1 : ZA_FENCE[q] || isWallObj(q) ? 1 : 0; }; return J(0, -1) | J(1, 0) << 1 | J(0, 1) << 2 | J(-1, 0) << 3; }
+function zaFenceMask(x, y, k) { const o = OB[k], J = (a, b) => { if (!inb(x + a, y + b)) return 0; const q = OB[K(x + a, y + b)]; return q === o || ZA_FENCE[q] || ZF_FENCE[q] || isWallObj(q) ? 1 : 0; }; return J(0, -1) | J(1, 0) << 1 | J(0, 1) << 2 | J(-1, 0) << 3; }
 function zaFenceImg(o, m, v) {
-  const kind = ZA_FENCE[o], town = zaMap(); return zaImg(['F', o, town, m, v].join(), 16, 32, (g) => {
-    const U = m & 1, Rt = m & 2, D = m & 4, L = m & 8, hz = L || Rt || !(U || D), W = ramp(kind === 'bam' ? '#9ab058' : kind === 'wattle' ? '#b89a5c' : ZA_FW[town]), j = v % 3 - 1, by = 31;
+  const kind = ZA_FENCE[o] || ZF_FENCE[o], town = zaMap(); return zaImg(['F', o, town, m, v].join(), 16, 32, (g) => {
+    const U = m & 1, Rt = m & 2, D = m & 4, L = m & 8, hz = L || Rt || !(U || D), W = ramp(kind === 'bam' && !ZF_T[town] ? '#9ab058' : kind === 'wattle' ? '#b89a5c' : ZA_FW[town]), j = v % 3 - 1, by = 31;
     const x0 = L ? 0 : hz && Rt ? 7 : 0, x1 = Rt ? 16 : hz && L ? 9 : 16;
     if (hz) R(g, 'rgba(20,16,30,.2)', x0, by, x1 - x0, 1);
     // 直的那一段：從上面看下去的橫木
@@ -518,7 +524,9 @@ function zaFenceImg(o, m, v) {
     if (zaSnowy() && hz) for (const [a, b] of [[0, 5], [11, 5]]) if (a >= x0 - 1 && a < x1) R(g, '#f6fafd', a, 19, Math.min(b, x1 - a), 2);
   });
 }
-{ const D0 = drawObj; drawObj = function (o, x, y, k, fr) {
-  if (!ZA_FENCE[o] || !zaOn()) return D0.apply(this, arguments);
-  vg.drawImage(zaFenceImg(o, zaFenceMask(x, y, k), (h2(x, y, 10400) * 6) | 0), x * 16 - camx + taJolt(k), y * 16 - camy - 16);
-}; }
+function zaFencePut(o, x, y, k) {
+  const im = zaFenceImg(o, zaFenceMask(x, y, k), (h2(x, y, 10400) * 6) | 0, k), sx = x * 16 - camx + taJolt(k) + 8 - (im.width >> 1), sy = y * 16 - camy + 16 - im.height, a = hintEdge(x, y, k);
+  if (a) { const e = edgeOf(im); vg.globalAlpha = a; for (const [dx, dy] of DIRS) vg.drawImage(e, sx + dx, sy + dy); vg.globalAlpha = 1; }
+  vg.drawImage(im, sx, sy);
+}
+{ const D0 = drawObj; drawObj = function (o, x, y, k, fr) { return ZA_FENCE[o] && zaOn() ? zaFencePut(o, x, y, k) : D0.apply(this, arguments); }; }
