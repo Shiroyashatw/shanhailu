@@ -3411,3 +3411,18 @@ BA、BB、BC 與第 29 批的 AB 都合併了；AC（測試穩定）還在做，
 - **修完重跑**（新的凍結副本，三輪）：`face mil_out mil mil2 bh eco mount2 fac zhendong zhennan zhenbei zhenxi guild2 guild3 cup_dongshan lookwho qigong ganyuan skx_we hero` 20 支一次過；`pixsame smoke town mk_dn gear2 market2 live npcs_out yanzhou zhaoyao act pace shichen stir2 evt_out fach_dongshan fach_nanshan link9x` 18 支一次過；`live_soak` 過（299 秒，床位都對）；最後一輪 `live_cup sanwei boxi_beishan cup_beishan evt_out stir3 lairs face pixsame smoke live town cup cup2 mil_out` 15 支一次過，`live_cup` 再連跑 3 次都過。逐像素基準不用重存。整套 311 支沒有在修完的版本上再整個跑一遍。
 - **還開著的偶發（重跑就過，原因沒抓到）**：`yanzhou` 在整套裡連兩次「回不了青丘」，之後單跑、四支同時跑共 20 多次都過；`zhaoyao`（黑水的天星管事有一次不在圖上）；`lairs`（「種蠱沒加生命上限」「弓手射不到」各一次）；`stir3` 鎮南真鍵盤那段（撞果行掌櫃沒開選項，一次）；`act`、`pace`、`shichen`、`stir2` 各一次。
 - **沒驗到**：盜墓守墓的難度、9P／9Q 的數字仍只有子代理的模擬；進圖畫地面的速度沒單獨量（`live_soak` 人最多的圖一拍平均 2.66 ms）；全程沒對照過 GamRef。
+
+## 第 49 批：美術盤點與補完（製作人：「繼續精修，牆壁、屋頂這些好像也沒美術調整到；盤點整個遊戲美術進行補完」）
+
+盤點（主代理，`7ffa99e1`）：缺圖的很少（8 個市集小吃圖示是佔位圖、40 種怪沒登記圖要逐一確認）；主要問題是「平」——牆頂一圈重複花紋、沒有屋簷與轉角，城牆、院牆、柵、地城的牆、野外岩壁冰牆都是一張貼圖鋪到底。規格在 `docs/specs/batch49/`，現況拼圖在 `audit/`。
+
+**主代理定案**：屋裡照樣看得到，不蓋屋頂（製作人先前定過「不要屋頂」）；「屋頂」的感覺用一圈屋簷加角飾做。
+
+| 代號 | 工項 | 狀態 | 說明 |
+|---|---|---|---|
+| A1 | 六鎮的屋簷、牆面、城牆、院牆與柵 | 進行中 | |
+| A2 | 六鎮以外的屋簷與牆 | 等 A1 | |
+| A3 | 地城的牆 | 進行中 | |
+| A4 | 有頂的東西：棚、亭、帳、門樓、塔、祠 | 進行中 | |
+| A5 | 野外的岩壁、崖、冰牆、霧牆與樹石 | 進行中 | |
+| A6 | 缺件與撞圖 | 進行中 | |
