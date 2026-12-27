@@ -690,7 +690,7 @@ function cbShadow(look, D) {
   R(vg, 'rgba(20,16,30,.28)', xs, sy + 13, w, 1); R(vg, 'rgba(20,16,30,.28)', xs + 1, sy + 12, w - 2, 1); R(vg, 'rgba(20,16,30,.28)', xs + 1, sy + 14, w - 2, 1);
   if (fl) { if (fl < now) FLASH.delete(e.id); else if (((now / 55) | 0) % 2) return; }
   vg.save(); if (left) { vg.translate(sx + 16, dy); vg.scale(-1, 1); } else vg.translate(sx, dy);
-  vg.drawImage(cbImg(L, cbPoseOf(e, look, D, now)), 0, 0); vg.restore();
+  vg.drawImage(cbImg(L, cbPoseOf(e, look, D, now)), 0, 0, 16, 16); vg.restore();
   if (e.follow) R(vg, '#8fd07f', sx + 7, dy - 4, 2, 2);   // 以下頭上的記號照 render.js drawEnt
   else if (e.k !== 'mon' && e.st === 'h') { R(vg, '#ff5a4a', sx + 7, dy - 7, 2, 4); R(vg, '#ff5a4a', sx + 7, dy - 2, 2, 1); }
   else if (e.st === 'f') R(vg, '#f2b441', sx + 7, dy - 4, 2, 2);
