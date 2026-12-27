@@ -67,6 +67,7 @@ function wmNearTown() {
   for (const id in MAPS) if (MAPS[id].out && MAPS[id].town) { const r = wmRoute(mapId(), id); if (r && (!b || r.hours < b.r.hours)) b = { id, r }; }
   return b;
 }
+const wmXY = (id) => [(WM.POS[id][0] - .6) * 104 + 48, WM.POS[id][1] * 66 + 40];
 function wmGraph() {
   const ids = Object.keys(WM.POS).filter(id => MAPS[id] && MAPS[id].out), raw = [];
   for (const a of ids) for (const e of MAPS[a].exits || []) if (WM.POS[e.to] && !raw.some(l => l[0] === e.to && l[1] === a)) raw.push([a, e.to, `${e.hours} 小時`, 0]);
@@ -76,17 +77,21 @@ function wmGraph() {
   const links = raw.filter(l => wmBeen(l[0]) || wmBeen(l[1])), show = new Set(ids.filter(wmBeen)); for (const l of links) { show.add(l[0]); show.add(l[1]); }
   // 打聽來的遠方（S.heard，teach.js tcFar）：也畫成暗的，接得上已經畫出來的就連線
   for (const l of raw) if (!links.includes(l) && (wmHeard(l[0]) || wmHeard(l[1])) && (show.has(l[0]) || wmHeard(l[0])) && (show.has(l[1]) || wmHeard(l[1]))) { links.push(l); show.add(l[0]); show.add(l[1]); }
-  return { nodes: [...show].map(id => ({ id, x: (WM.POS[id][0] - .6) * 104 + 48, y: WM.POS[id][1] * 66 + 40, been: wmBeen(id) })), links };
+  return { nodes: [...show].map(id => ({ id, x: wmXY(id)[0], y: wmXY(id)[1], been: wmBeen(id) })), links };
 }
+// 顏色：紙色底圖（art_map2.js vcWorld）的一套、原本黑底的一套（window.VC_OFF）
+const WM_INK = { bg: '#f6ead0', txt: '#4a3526', road: '#8a6440', sea: '#2f7f96', seaT: '#1f6478', way: '#f0a030', been: '#fffaec', heard: '#ddd0b0', beenT: '#3a281c', heardT: '#6a5a44', here: '#c8322a' },
+  WM_DARK = { bg: '#121a21', txt: '#b9a57c', road: '#6b5d43', sea: '#56a3a8', seaT: '#8fd0d4', way: '#ffd84a', been: '#222e38', heard: '#171f26', beenT: '#efe6cf', heardT: '#77828c', here: '#fff' };
 function worldMapURL(sel) {
+  const off = window.VC_OFF, C = off ? WM_DARK : WM_INK;
   const [c, g] = mkc(700, 480), { nodes, links } = wmGraph(), at = (id) => nodes.find(n => n.id === id), r = sel && wmRoute(mapId(), sel);
-  g.fillStyle = '#121a21'; g.fillRect(0, 0, 700, 480);
-  const txt = (t, x, y, size, col, bold) => { g.font = `${bold ? 700 : 500} ${size}px "Noto Sans TC", sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 3; g.strokeStyle = '#121a21'; g.strokeText(t, x, y); g.fillStyle = col; g.fillText(t, x, y); };
-  if (r) for (const st of r.steps) { const A = at(st.from), B = at(st.to); if (!A || !B) continue; g.strokeStyle = '#ffd84a'; g.lineWidth = 7; g.beginPath(); g.moveTo(A.x, A.y); g.lineTo(B.x, B.y); g.stroke(); }   // 選的那條路：墊在線底下，路程的字照樣看得到
+  if (off) { g.fillStyle = C.bg; g.fillRect(0, 0, 700, 480); } else vcWorld(g, { nodes, links });
+  const txt = (t, x, y, size, col, bold) => { g.font = `${bold ? 700 : 500} ${size}px "Noto Sans TC", sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 3; g.strokeStyle = C.bg; g.strokeText(t, x, y); g.fillStyle = col; g.fillText(t, x, y); };
+  if (r) for (const st of r.steps) { const A = at(st.from), B = at(st.to); if (!A || !B) continue; g.strokeStyle = C.way; g.lineWidth = 7; g.beginPath(); g.moveTo(A.x, A.y); g.lineTo(B.x, B.y); g.stroke(); }   // 選的那條路：墊在線底下，路程的字照樣看得到
   // 第 37 批 7I：路程字從線段中點往兩頭找，避開牌子（含上面「你」的字與記號）與已經寫上去的字；線上放不下再試線的兩旁
-  const boxes = nodes.map(n => [n.x - 44, n.y - (n.id === mapId() || wmMarks(n.id).length ? 24 : 15), n.x + 44, n.y + 15]), hit = (r) => r[0] < 2 || r[2] > 698 || boxes.some(q => r[0] < q[2] && r[2] > q[0] && r[1] < q[3] && r[3] > q[1]);
+  const boxes = nodes.map(n => [n.x - (off ? 44 : 53), n.y - (n.id === mapId() || wmMarks(n.id).length ? 24 : 15), n.x + 44, n.y + 15]), hit = (r) => r[0] < 2 || r[2] > 698 || boxes.some(q => r[0] < q[2] && r[2] > q[0] && r[1] < q[3] && r[3] > q[1]);
   for (const [a, b, , dash] of links) {
-    const A = at(a), B = at(b); g.strokeStyle = dash ? '#56a3a8' : '#6b5d43'; g.lineWidth = 2; g.setLineDash(dash ? [5, 4] : []);
+    const A = at(a), B = at(b); g.strokeStyle = dash ? C.sea : C.road; g.lineWidth = 2; g.setLineDash(dash ? [5, 4] : []);
     g.beginPath(); g.moveTo(A.x, A.y); g.lineTo(B.x, B.y); g.stroke(); g.setLineDash([]);
   }
   const len = (l) => Math.hypot(at(l[0]).x - at(l[1]).x, at(l[0]).y - at(l[1]).y);
@@ -96,21 +101,23 @@ function worldMapURL(sel) {
     let best = null;
     seek: for (const o of [0, 23 * up, -23 * up, 40 * up, -40 * up]) for (const f of [.5, .4, .6, .3, .7, .2, .8, .15, .85]) { const x = A.x + (B.x - A.x) * f + nx * o, y = A.y + (B.y - A.y) * f + ny * o, r = [x - hw, y - 8, x + hw, y + 8]; if (!hit(r)) { best = [x, y, r]; break seek; } }
     const [x, y, r] = best || [(A.x + B.x) / 2, (A.y + B.y) / 2, null]; if (r) boxes.push(r);
-    txt(t, x, y, 11, dash ? '#8fd0d4' : '#b9a57c');
+    txt(t, x, y, 11, dash ? C.seaT : C.txt);
   }
   for (const n of nodes) {
     const col = WM.COL[regionOf(n.id)] || WM.COL.xishan, here = n.id === mapId(), w = 84, h = 26, x = Math.round(n.x - w / 2), y = Math.round(n.y - h / 2);
-    g.fillStyle = n.been ? '#222e38' : '#171f26'; g.fillRect(x, y, w, h);
-    g.globalAlpha = n.been ? 1 : .45; g.fillStyle = col; g.fillRect(x, y, 4, h); g.strokeStyle = col; g.lineWidth = 1; g.strokeRect(x + .5, y + .5, w - 1, h - 1); g.globalAlpha = 1;
-    if (n.id === sel) { g.strokeStyle = '#ffd84a'; g.lineWidth = 2; g.strokeRect(x - 2, y - 2, w + 4, h + 4); }
-    if (here) { g.strokeStyle = '#fff'; g.lineWidth = 2; g.strokeRect(x - 2, y - 2, w + 4, h + 4); txt('你', n.x, y - 10, 12, '#fff', 1); }
-    const nm = MAPS[n.id].name; txt(nm.length > 6 ? nm.slice(0, 6) : nm, n.x + 2, n.y, 12, n.been ? '#efe6cf' : '#77828c', n.been);
+    g.fillStyle = n.been ? C.been : C.heard; g.fillRect(x, y, w, h);
+    g.globalAlpha = n.been ? 1 : .45; g.fillStyle = col; g.fillRect(x, y, 4, h); g.strokeStyle = off ? col : C.txt; g.lineWidth = 1; g.strokeRect(x + .5, y + .5, w - 1, h - 1); g.globalAlpha = 1;
+    if (n.id === sel) { g.strokeStyle = C.way; g.lineWidth = 2; g.strokeRect(x - 2, y - 2, w + 4, h + 4); }
+    if (here) { g.strokeStyle = C.here; g.lineWidth = 2; g.strokeRect(x - 2, y - 2, w + 4, h + 4); txt('你', n.x, y - 10, 12, C.here, 1); }
+    if (!off) { g.globalAlpha = n.been ? 1 : .55; vcPlace(g, n.id, Math.max(1, x - 9), y + 5); g.globalAlpha = 1; }
+    const nm = MAPS[n.id].name; txt(nm.length > 6 ? nm.slice(0, 6) : nm, n.x + (off ? 2 : 5), n.y, 12, n.been ? C.beenT : C.heardT, n.been);
     wmMarks(n.id).forEach((k, i) => { const cx = x + w - 7 - i * 15, cy = y - 1; g.fillStyle = '#121a21'; g.beginPath(); g.arc(cx, cy, 8, 0, 7); g.fill(); g.fillStyle = k.c; g.beginPath(); g.arc(cx, cy, 6.5, 0, 7); g.fill();
       g.font = '700 9px "Noto Sans TC", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#121a21'; g.fillText(k.t, cx, cy + .5); });
   }
   // 圖例：畫得到的大區
+  if (!off) { g.fillStyle = 'rgba(246,234,208,.85)'; g.fillRect(0, 456, 700, 24); }
   const regs = [...new Set(nodes.map(n => regionOf(n.id)))]; let lx = 12;
-  for (const r of regs) { g.fillStyle = WM.COL[r] || WM.COL.xishan; g.fillRect(lx, 462, 10, 10); g.font = '500 12px "Noto Sans TC", sans-serif'; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillStyle = '#b8c0c8'; const t = FAR.NAME[r] || r; g.fillText(t, lx + 14, 468); lx += 24 + g.measureText(t).width; }
+  for (const r of regs) { g.fillStyle = WM.COL[r] || WM.COL.xishan; g.fillRect(lx, 462, 10, 10); g.font = '500 12px "Noto Sans TC", sans-serif'; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillStyle = off ? '#b8c0c8' : C.txt; const t = FAR.NAME[r] || r; g.fillText(t, lx + 14, 468); lx += 24 + g.measureText(t).width; }
   return c.toDataURL();
 }
 // 提示列（hint.js hintText）：離路口八步以內先講這條路通哪
@@ -122,7 +129,7 @@ function worldMapURL(sel) {
 // 地圖面板加一頁（原本的在 render.js）：Tab／左右鍵或點頁籤換頁；天下那頁點地名看怎麼走
 const _wmMap = mapPanel;
 function wmPick(sel) {   // 天下圖底下那一段：選的地方怎麼走
-  if (!sel) return '點圖上的地名，看從這裡怎麼走。';
+  if (!sel) return '點圖上的地名，看從這裡怎麼走' + (window.VC_OFF ? '。' : '、有什麼事。');
   const nm = MAPS[sel].name; if (sel === mapId()) return `你在${esc(nm)}。`;
   if (!outdoors()) return `先回到外頭，再看往${esc(nm)}怎麼走。`;
   const r = wmRoute(mapId(), sel); return r ? `<b>往${esc(nm)}</b>：${esc(wmRouteText(r))}` : `往${esc(nm)}：還不知道怎麼走。`;
@@ -130,7 +137,9 @@ function wmPick(sel) {   // 天下圖底下那一段：選的地方怎麼走
 function wmHere() {   // 這一帶那頁底下：出口通哪、最近的鎮
   if (!outdoors()) return '';
   const ex = (MAPS[mapId()].exits || []).map(e => `往${MAPS[e.to].name}（${exitSide(e)}邊，約 ${e.hours} 小時）`), t = wmNearTown();
-  return (ex.length ? '出口：' + ex.join('、') + '。' : '這張圖沒有路口，靠渡船進出。') + (t ? `最近的鎮：${MAPS[t.id].town.name}，${wmRouteText(t.r)}` : '') + '<br>';
+  // 沒有路口的：有渡口的坐船，溪口村與西山道坐乘黃車（map_xikou.js、map_xishan.js），前線是押去的（law.js）
+  const m = mapId(), by = window.VC_OFF || Object.values(FERRY_STOPS).some(f => f.map === m) ? '，靠渡船進出' : /^(xikou|xishan)$/.test(m) ? '，坐乘黃車進出' : '';
+  return (ex.length ? '出口：' + ex.join('、') + '。' : `這張圖沒有路口${by}。`) + (t ? `最近的鎮：${MAPS[t.id].town.name}，${wmRouteText(t.r)}` : '') + '<br>';
 }
 mapPanel = function (pg) {
   _wmMap(); if (!PANEL) return;   // 先照原本的開（教學等掛在上面的照跑），再換成有兩頁的
@@ -138,9 +147,11 @@ mapPanel = function (pg) {
     render() {
       const w = this.pg, G = w && wmGraph();
       const spots = w ? G.nodes.map(n => `<button class="wm-at" type="button" data-act="sel" data-arg="${n.id}" style="left:${n.x - 44}px;top:${n.y - 15}px" aria-label="${esc(MAPS[n.id].name)}"></button>`).join('') : '';
+      const mk = !w ? [] : window.VC_OFF ? G.nodes.flatMap(n => wmMarks(n.id)) : this.sel ? wmMarks(this.sel) : [];   // 有什麼事：點到那個地方才寫，擠一行（不用捲）
+      const marks = window.VC_OFF ? mk.map(k => `<br>${esc(k.t)}　${esc(k.n)}`).join('') + '<br>' : '<br>' + mk.map(k => `<b>${esc(k.t)}</b> ${esc(k.n)}　`).join('');
       return { title: w ? '天下圖' : outdoors() ? '地圖' : '地圖 <small>只畫走過的地方</small>', cls: 'wide map',
-        body: tabsHTML([[0, '這一帶'], [1, '天下']], w) + (w ? `<div class="wm-box"><img class="bigmap" src="${worldMapURL(this.sel)}" alt="天下圖">${spots}</div>` : `<img class="bigmap" src="${bigMapURL()}" alt="地圖">`)
-          + `<p class="note">${w ? '去過的亮著，聽過的暗著；線上是路程。<br>' + wmPick(this.sel) + G.nodes.flatMap(n => wmMarks(n.id)).map(k => `<br>${esc(k.t)}　${esc(k.n)}`).join('') + '<br>' : wmHere()}Tab 換頁，M 或 Esc 關閉。</p>` };
+        body: tabsHTML([[0, '這一帶'], [1, '天下']], w) + (w ? `<div class="wm-box"><img class="bigmap" width="700" height="480" src="${worldMapURL(this.sel)}" alt="天下圖">${spots}</div>` : `<img class="bigmap" src="${bigMapURL()}" alt="地圖">`)
+          + `<p class="note">${w ? (this.sel && !window.VC_OFF ? '' : '去過的亮著，聽過的暗著；線上是路程。<br>') + wmPick(this.sel) + marks : wmHere()}Tab 換頁，M 或 Esc 關閉。</p>` };
     },
     on: { pg(a) { this.pg = +a; }, sel(a) { this.sel = this.sel === a ? null : a; } },
     key(c) { if (c === 'KeyM') { closePanel(); return true; } if (c === 'Tab' || c === 'ArrowLeft' || c === 'ArrowRight') { this.pg ^= 1; renderPanel(); return true; } return false; } });

@@ -123,9 +123,10 @@ function drawMini() {
 // 大地圖（V2-UC）：按 M 或點小地圖打開；整張圖放大，標出鎮、各地點、古窯入口與你的位置；地城照小地圖只畫走過的
 function bigMapURL() {
   const dn = !outdoors(), w = MINI_BASE.width, h = MINI_BASE.height, sc = Math.max(1, Math.floor(Math.min(700 / w, 480 / h))), [c, g] = mkc(w * sc, h * sc);
-  g.imageSmoothingEnabled = false; g.drawImage(MINI_BASE, 0, 0, w * sc, h * sc);
-  const placed = [];   // 已寫上的字框：地名夾在圖內，撞到先寫的就往下挪
+  g.imageSmoothingEnabled = false; if (dn || window.VC_OFF) g.drawImage(MINI_BASE, 0, 0, w * sc, h * sc); else vcArea(g);   // 戶外：真的地面與物件縮小（art_map2.js）
+  const placed = [], names = window.VC_OFF ? null : [];   // 已寫上的字框：地名夾在圖內，撞到先寫的就往下挪
   const label = (t, x, y, size, col) => {
+    if (names) { names.push([t, x, y, size, col]); return; }   // 收齊了最後一次寫（art_map2.js vcLabels）
     if (t[0] === '往' && placed.some(r => r[4] === t)) return;   // 同一個去處只寫一次（北郊的地標與出口都寫了「往鎮西城」）
     g.font = `700 ${size}px "Noto Sans TC", sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 3; g.strokeStyle = 'rgba(9,14,18,.9)';
     const hw = g.measureText(t).width / 2 + 2, hh = size / 2 + 1, H = c.height - hh - 1; x = clamp(x, hw + 1, c.width - hw - 1); y = clamp(y, hh + 1, H);
@@ -134,9 +135,9 @@ function bigMapURL() {
   };
   const at = (x, y) => [(x + .5) * sc, (y + .5) * sc];
   const T = townHere();
-  if (T) {
+  if (T || (names && !dn)) {   // 不是鎮的戶外圖（溪口村、青丘、炎州…）也標店名
     for (const b of BLD) if (bldOn(b)) label(b.id.startsWith('hut') ? '棚戶' : b.n, ...at(b.x + (b.w - 1) / 2, b.y + (b.h - 1) / 2), 11, '#efe6cf');
-    label(T.name, ...(T.label ? at(...T.label) : at((T.rect[0] + T.rect[2]) / 2, T.rect[3] + 2)), 15, '#f2b441');
+    if (T) label(T.name, ...(T.label ? at(...T.label) : at((T.rect[0] + T.rect[2]) / 2, T.rect[3] + 2)), 15, '#f2b441');
   }
   for (const [t, x, y] of MAPS[CUR_MAP].marks || []) label(t, ...at(x, y), 12, '#f0a04a');   // 地點以外的地標（官道的十里亭、石橋、乘黃車）
   if (onWild()) label('亂葬古窯入口', ...at(GY_MOUTH[0], GY_MOUTH[1] + 2), 13, '#f0a04a');
@@ -149,11 +150,11 @@ function bigMapURL() {
   const [px, py] = at(P.x, P.y), R = Math.max(7, sc * 2);   // 你：白圈加黑邊，遠看也找得到
   for (const [lw, col] of [[5, '#0d141a'], [2, '#fff']]) { g.lineWidth = lw; g.strokeStyle = col; g.beginPath(); g.arc(px, py, R, 0, 7); g.stroke(); }
   g.fillStyle = '#0d141a'; g.fillRect(px - sc, py - sc, sc * 2, sc * 2); g.fillStyle = '#fff'; g.fillRect(px - sc / 2, py - sc / 2, sc, sc);
-  label('你', px, py - R - 10, 15, '#fff');
+  label('你', px, py - R - 10, 15, '#fff'); if (names) vcLabels(g, names, sc, [px, py, R]);
   return c.toDataURL();
 }
 function mapPanel() {
-  openPanel({ render() { return { title: outdoors() ? '地圖' : '地圖 <small>只畫走過的地方</small>', cls: 'wide map', body: `<img class="bigmap" src="${bigMapURL()}" alt="地圖"><p class="note">M 或 Esc 關閉。</p>` }; },
+  openPanel({ render() { return { title: outdoors() ? '地圖' : '地圖 <small>只畫走過的地方</small>', cls: 'wide map', body: '' }; },   // 內容由 worldmap.js 換成有兩頁的，這裡不先畫一次
     key(c) { if (c === 'KeyM') { closePanel(); return true; } return false; } });
 }
 mini.addEventListener('click', () => { if (canAct()) mapPanel(); });
