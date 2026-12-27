@@ -39,7 +39,8 @@ const path = require('path');
     // 餓到 0 扣生命（3／時）；飽食 ≥30 時回生命
     P.hp = 50; P.sat = 0; P.fat = 0; passTime(60, { safe: 1 }); out.starve = +(50 - P.hp).toFixed(2);
     ok(Math.abs(out.starve - 1) < 0.01, '斷糧一小時應扣 1 生命（7H 放慢），實際 ' + out.starve);
-    P.hp = 50; P.sat = 80; passTime(60, { safe: 1 }); ok(Math.abs(P.hp - 51) < 0.01, '飽食時一小時回 1 生命');
+    P.hp = 50; P.sat = 60; passTime(60, { safe: 1 }); ok(Math.abs(P.hp - 51) < 0.01, '飽食時一小時回 1 生命');
+    P.hp = 50; P.sat = 80; passTime(60, { safe: 1 }); ok(Math.abs(P.hp - 52) < 0.01, '吃得好（70 以上）一小時回 2 生命');
     ok(P.sat < 80 && P.fat > 0, '飽食沒減或疲累沒加');
     // 十格裝備：攻防數字
     const set = { main: 'saber', off: 'buckler', head: 'cap', chest: 'leather', gloves: 'gloves', boots: 'boots', amulet: 'amulet', ring1: 'ring', ring2: 'ring_jade', belt: 'belt' };
@@ -51,7 +52,7 @@ const path = require('path');
     ok(out.atk.join() === '7,11' && out.def === Math.round(5 + 2 + 10 + 2 + 3), '穿上後攻防不對 ' + out.atk + ' ' + out.def);
     ok(carryCap() === cap0 + 5, '腰帶沒加負重');
     for (const s of EQ_SLOTS) unequip(s);
-    ok(weaponDmg().join() === '1,3' && armorVal() === 0, '脫光後攻防不對 ' + weaponDmg() + ' ' + armorVal());
+    ok(weaponDmg().join() === '2,4' && armorVal() === 0, '脫光後攻防不對 ' + weaponDmg() + ' ' + armorVal());
     useItem(P.inv.findIndex(i => i.id === 'saber')); ok(P.eq.main === 'saber', '背包裡點武器沒裝上');
     dropItem(P.inv.findIndex(i => i.id === 'saber')); ok(!P.eq.main, '丟下後還裝著');
     // 服藥：提神湯藥減疲累

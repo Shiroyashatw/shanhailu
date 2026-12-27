@@ -160,7 +160,7 @@ for (const [id, n, f, w, main, mats, xx, at, desc] of [
   ['vh_gufu', '子骨護符', { slot: 'amulet', t: 'valuable', gift: 8 }, 0, 'ren', { pig_iron: 1, bsx_zigu: 1 }, { dod: 3 }, 'zb_armor', '子神的骨片磨圓了穿繩。戴著它，腳下特別輕。'],
   ['vh_shoujia', '鱗片手甲', XX_A('gloves', 4, 'medium'), 2, 'jian', { pig_iron: 1, bs3_scale: 1 }, { gd: 8 }, 'kl_smith', '青綠鱗片釘成的手甲，舉起手來就是一面小盾。']
 ]) {
-  xxItem(id, n, f, vhVal(mats, ECO_GEAR_MIN / .6), w, desc, { xx, tr: xxTxt(xx) });
+  xxItem(id, n, f, vhVal(mats, 1.1 / .6), w, desc, { xx, tr: xxTxt(xx) });
   const { pig_iron, ...items } = mats;
   CK.duan.recipes.push({ id: 'p_' + id, grade: 'liang', name: n, g: n[n.length - 1], main, min: 3, minCount: pig_iron, items, lead: null, method: null, mats: { pig_iron }, use: {}, src: { learn: true, teach: { at: [at], cost: 40 }, at }, outItem: id, ic: id,
     eff: [fxText(id).replace(/ · /g, '・'), xxTxt(xx)].filter(Boolean).join('・') });
@@ -182,7 +182,7 @@ for (const id of ['nsb_dscale', 'nsb_xiang']) vhDesc(id, d => '老人家說：' 
 /* ---------- 四、古方、箭、獠牙 ---------- */
 // 三張古方：數字照現在的後期打造重核（舊資料 8–13、甲 19 比傳奇還高）
 xxItem('gu_huanshou', '環首刀', XX_D(8, 12, 'dao'), 70, 4, '刀柄尾巴一個鐵環，照殘頁上的老法子折打出來的。');
-xxItem('gu_yulin', '魚鱗甲', XX_A('chest', 17, 'heavy'), vhVal({ ore_fe: 6 }, ECO_GEAR_MIN / .6), 10, '鐵片一片壓一片，密得插不進針。古時候的將軍穿這個。');
+xxItem('gu_yulin', '魚鱗甲', XX_A('chest', 17, 'heavy'), vhVal({ ore_fe: 6 }, 1.1 / .6), 10, '鐵片一片壓一片，密得插不進針。古時候的將軍穿這個。');
 const VH_GU = { p_gu_huanshou: ['duan', 'gu_huanshou', '粗鐵四塊，到鐵砧打'], p_gu_yulin: ['duan', 'gu_yulin', '粗鐵六塊，到鐵砧打'], r_gu_hun: ['yao', 'r_gu_hun', '赤芝二、血苔二、獸丹一，加水文火煎'] };
 ITEMS.r_gu_hun = { n: '還魂湯', t: 'potion', v: 30, w: 1, heal: 80, corrupt: -10, ic: 'r_gu_hun', desc: '古方。一碗下去，臉上又有了血色，侵蝕也退一些。' };
 for (const id in VH_GU) {

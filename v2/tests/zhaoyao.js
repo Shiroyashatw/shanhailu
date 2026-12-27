@@ -60,7 +60,7 @@ const SHOT = process.argv[2];
     ok(buysMult('zy_board', { id: 'zy_gui', n: 1 }) === 0, '牌樓收了本地特產');
     ok(buysMult('zy_board', { id: 'qg_jade', n: 1, st: 1 }) === 0, '牌樓收了贓物');
     ok(buysMult('zy_board', { id: 'qg_jade', n: 1 }) === 1 && buysMult('zy_board', { id: 'qg_gear', n: 1 }) === 1, '牌樓不收奇肱的特產');
-    const jp = sellPrice(cr, { id: 'qg_jade', n: 1 }), want = Math.floor(ITEMS.qg_jade.v * priceBonus() * farMult('qg_jade') * ZYC.board * zyFloat('haiwai') * seasonMult('qg_jade'));
+    const jp = sellPrice(cr, { id: 'qg_jade', n: 1 }), want = Math.floor(ITEMS.qg_jade.v * priceBonus() * farMult('qg_jade') * VG.BOARD * ZYC.board * zyFloat('haiwai') * seasonMult('qg_jade'));
     out.jade = [jp, want, farMult('qg_jade')]; ok(Math.abs(jp - want) <= 1 && farMult('qg_jade') > 1, '牌樓的收價不對 ' + out.jade);
     const fl = []; for (let d = 0; d < 30; d++) fl.push(zyFloat('haiwai', d)); ok(Math.min(...fl) >= 0.85 && Math.max(...fl) <= 1.25 && new Set(fl.map(v => v.toFixed(2))).size > 5, '浮動不對');
     addItem('qg_jade', 2); const g2 = P.gold, ji = P.inv.findIndex(i => i.id === 'qg_jade'); ok(sell(cr, ji, 1) === '' && P.gold - g2 === jp, '牌樓賣文玉不對');

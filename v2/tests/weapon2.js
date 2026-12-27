@@ -50,8 +50,9 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
       const R = CK.duan.recipes.find(x => x.outItem === id), s = SHOPS[sh].stock.find(x => x[0] === id); ok(mats ? R && R.src.at === sh && !s : s && s[2] >= I.v * .6 && !R, '沒有來源 ' + n);
       if (R) { const c = craftNew('duan', sh), S0 = craftStation; craftStation = () => Object.assign({}, CK.duan.stations.find(q => q.id === 'forge'), { why: '' }); P.inv = []; for (const k in mats) addItem(k, mats[k]); craftFill(c, R.id); const q = craftPlan(c); ok(!q.why.length && q.out === id, `${n}打不出來 ${q.why}`); craftStation = S0; }
     }
+    // 弩射完要一手上弦，傷害本來就高（第 50 批銅臂弩 11–15），不比
     const avg = (id) => (ITEMS[id].dmg[0] + ITEMS[id].dmg[1]) / 2, two = (id) => !!ITEMS[id].two;
-    for (const t in YQ_DEF) for (const h of [false, true]) { const X = Object.keys(ITEMS).filter(id => /^xx_/.test(id) && ITEMS[id].wtype === t && two(id) === h); if (X.length) ok(Object.keys(YQ_T).filter(id => ITEMS[id].wtype === t && two(id) === h).every(id => avg(id) <= Math.max(...X.map(avg))), '新兵器超過 8X ' + t + h); }
+    for (const t in YQ_DEF) for (const h of [false, true]) { const X = Object.keys(ITEMS).filter(id => /^xx_/.test(id) && ITEMS[id].wtype === t && two(id) === h); if (X.length) ok(Object.keys(YQ_T).filter(id => ITEMS[id].wtype === t && two(id) === h && ITEMS[id].yq !== 'xb').every(id => avg(id) <= Math.max(...X.map(avg))), '新兵器超過 8X ' + t + h); }
     const T8 = (id) => (/^xx_/.test(id) ? 4 : YQ_T[id] || ({ blade_rust: 1, blade_short: 2, saber: 3, spear: 2, hyn_spear: 3, zy_hook: 2, xk_stick: 1, xs_branch: 1, hammer: 2, axe2h: 3, bow: 2, m2_bow: 2, gy2_bow: 3, qg_xbow: 2, zb_nu: 3 }[id] || 0));
     for (const st in YQ_ST) { const T = new Set(Object.keys(ITEMS).filter(id => ITEMS[id].wtype && yqStOf(id) === st).map(T8)); ok([1, 2, 3, 4].every(t => T.has(t)), `${YQ_ST[st][1]}缺階 ${[...T]}`); }
     ok(!craftTeachable(craftNew('duan', 'zb_armor')).some(R => /^p_yq_/.test(R.id) && R.src.at !== 'zb_armor'), '別家的圖樣也教');

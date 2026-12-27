@@ -225,6 +225,7 @@ function craftOdds(c, st, res, R, out) {
   for (const [g, p] of Object.entries(res.tier ? T.tierGrade[res.tier] : { white: 1 })) { const i = Math.min(gIdx(g), top); add(i + 1, p * Math.min(1, up)); add(i, p * (1 - Math.min(1, up))); }
   return o;
 }
+const craftOdds0 = craftOdds;   // 沒包過的（只看方子與器具，不看人）：tune_eco.js 載入時算平均品級用
 const rollOdds = (o) => { let u = rnd(); for (const g in o) if ((u -= o[g]) < 0) return g; return Object.keys(o).pop(); };
 const oddsText = (o) => GRADE_ORDER.filter(g => o[g]).map(g => `${gradeName(g)} ${Math.round(o[g] * 100)}%`).join('・');
 

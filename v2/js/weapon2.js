@@ -62,8 +62,7 @@ const YQ_W = [
 const YQ_PRICE = [0, 110, 170, 270, 0], YQ_TEACH = [0, 0, 0, 25, 45];
 const YQ_T = {};   // 新兵器的階（掉落、對照用）
 for (const [id, n, st, tier, dmg, two, v0, w, sh, mats, main, desc, li] of YQ_W) {
-  let cost = 0; for (const k in mats || {}) cost += ecoMat(k) * mats[k];
-  const v = Math.max(v0, Math.ceil(cost * ECO_GEAR_MIN / .6));   // 加工不白做（tune_eco.js 的規矩；這支載入得比它晚，自己算）
+  const v = v0;   // 加工不白做：tune50_eco.js 最後一次補齊
   YQ_T[id] = tier;
   xxItem(id, n, XX_D(dmg[0], dmg[1], YQ_ST[st][0], two), v, w, desc, Object.assign({ yq: st }, li && { req: { li } }));
   if (!mats) { SHOPS[sh].stock.push([id, 1, YQ_PRICE[tier]]); continue; }
