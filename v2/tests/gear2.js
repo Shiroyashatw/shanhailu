@@ -14,13 +14,13 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     const strip = () => { for (const s of EQ_SLOTS) { P.eq[s] = null; for (const k of ['eqq', 'eql', 'eqa']) if (P[k]) delete P[k][s]; } };
     const wear = (...L) => { strip(); for (const id of L) P.eq[ITEMS[id].slot === 'ring' ? 'ring1' : ITEMS[id].slot] = id; };
 
-    // 1. 數量、名字不撞、面板跟現有最好的同一格比（兵器同類同手數比平均與上限；護具比護甲）
+    // 1. 數量、名字不撞、面板跟現有最好的同一格比（兵器同類同手數比平均與上限；護具比護甲）；第 50 批 B6 起後期打造件刻意高出一截，細的比例 fight50.js 查
     ok(IDS.length === 18 && LEG.length === 9, '件數'); ok(Object.values(XX_CRAFT).every(x => x[1].filter(i => i[2].dmg).length === 2 && x[1].length === 3), '每區該是兩兵一護');
     const MINE = new Set(IDS.concat(LEG)), OLD = Object.keys(ITEMS).filter(id => !MINE.has(id)), avg = d => (d[0] + d[1]) / 2;
     for (const id of MINE) {
       const I = ITEMS[id]; ok(I.n.length <= 5 && I.desc && !OLD.some(o => ITEMS[o].n === I.n), '名字或描述 ' + id); ok(SHL_DATA.BASES[id].noLoot, id + ' 不該進隨機掉落');
-      if (I.dmg) { const L = OLD.map(o => ITEMS[o]).filter(o => o.dmg && o.wtype === I.wtype && !!o.two === !!I.two), A = Math.max(...L.map(o => avg(o.dmg))), M = Math.max(...L.map(o => o.dmg[1])); out[id] = [I.dmg.join('–'), A, M]; ok(avg(I.dmg) <= A * 1.1 && I.dmg[1] <= M * 1.1, `${I.n} 傷害超過一成 ${I.dmg}／${A},${M}`); }
-      if (I.armor) { const M = Math.max(...OLD.map(o => ITEMS[o]).filter(o => o.slot === I.slot && o.armor).map(o => o.armor)); out[id] = [I.armor, M]; ok(I.armor <= M * 1.1, `${I.n} 護甲超過一成 ${I.armor}／${M}`); }
+      if (I.dmg) { const L = OLD.map(o => ITEMS[o]).filter(o => o.dmg && o.wtype === I.wtype && !!o.two === !!I.two), A = Math.max(...L.map(o => avg(o.dmg))), M = Math.max(...L.map(o => o.dmg[1])); out[id] = [I.dmg.join('–'), A, M]; ok(avg(I.dmg) <= A * 1.4 && I.dmg[1] <= M * 1.4, `${I.n} 傷害超過四成 ${I.dmg}／${A},${M}`); }
+      if (I.armor) { const M = Math.max(...OLD.map(o => ITEMS[o]).filter(o => o.slot === I.slot && o.armor).map(o => o.armor)); out[id] = [I.armor, M]; ok(I.armor <= M + 6, `${I.n} 護甲超過 6 點 ${I.armor}／${M}`); }
     }
 
     // 2. 料當地拿得到：那一區幾張圖上的店、採集點、獸窩、地城

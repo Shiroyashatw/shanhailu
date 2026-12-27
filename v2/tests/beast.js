@@ -93,7 +93,7 @@ const path = require('path');
     const bx2 = P.prof.bo.xp; killEnt(ds, P); ok(S.gitems.some(g => g.x === ds.x && g.y === ds.y && g.id === 'gold') && P.prof.bo.xp === bx2, '逃兵掉落不對');
 
     // 9. 獸跡追蹤：1 小時、疲累 +3、追蹤熟練，小地圖標出這一窩
-    keep(); const L1 = LAIRS[1]; P.x = L1.x; P.y = L1.y - 10; for (const e of mons()) e.aw = e.ret = 0;   // 站遠一點，追蹤的這一小時不會被打斷
+    keep(); const L1 = LAIRS[1]; P.x = 14; P.y = 62; for (const e of mons()) e.aw = e.ret = 0;   // 站遠一點，追蹤的這一小時不會被打斷
     for (const e of mons()) if (e.lair === 1) { e.x = L1.x; e.y = L1.y; }
     S.t = Math.floor(S.t / 1440) * 1440 + 600; const tt = S.t; P.fat = 0;
     trackLair(1);
