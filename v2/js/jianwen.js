@@ -92,7 +92,7 @@ function jwCodexHTML(sel) {
 }; }
 
 /* ---------- 探查 ---------- */
-// 第二版的「地圖:地點」→ 舊版的地點（data.js EXPLORE 的鍵）；「地圖:*」＝那張圖其他地點。沒列的地點探得出落空，探不到東西
+// 第二版的「地圖:地點」→ 舊版的地點（data.js EXPLORE 的鍵）；「地圖:*」＝那張圖其他地點。外區的在 link50.js VH_SPOTS。兩邊都沒列的地點不讓探
 const JW_SPOTS = { 'wild:野徑岔口': 'chakou', 'wild:青霧藥林': 'qingwu', 'wild:赤石廢礦': 'chishi', 'wild:枯骨獸徑': 'kugu', 'wild:亂葬古窯': 'guyao',
   'guandao:官道驛站': 'yizhan', 'guandao:關前': 'duyin', 'guandao:破曉營': 'poxiao', 'fuzhao:深沼': 'jiku', 'fuzhao:*': 'fuzhao',
   'nanhuang:撿骨師營地': 'shigu', 'nanhuang:酉神裂口': 'liekou' };
@@ -102,7 +102,6 @@ function jwSpot() { const a = jwArea(); if (!a) return null; const m = mapId(); 
 const jwList = (spot) => ((spot && SHL_DATA.EXPLORE[JW_SPOTS[spot]]) || []).filter(e => e.id !== 'e_fz4').slice(0, 3);   // e_fz4 是舊版盜墓補的重複見聞
 function jwChance(spot) {
   const n = jwS().found[spot] || 0;
-  if (n >= jwList(spot).length) return clamp(0.1 + (attrVal('ling') - 10) * 0.01, 0.05, 0.2);
   return clamp(0.55 + (attrVal('ling') - 10) * 0.04 + profLv('tanyou') * 0.006 - n * 0.08, 0.15, 0.95);
 }
 const jwHours = () => (perk('tanyou', 50) ? JW_N.fast : JW_N.hours);
@@ -111,6 +110,11 @@ function jwWhy() {
   if (inTown(P.x, P.y)) return '鎮裡沒什麼好探的，出了鎮再說。';
   if (!jwArea()) return '這裡是大路，走到附近的地點再探查。';
   if (dangerNear()) return '附近有敵人，沒辦法專心探查。';
+  // 沒東西可找就不讓人白花時間（第 50 批 B8）
+  const V = vhSpot(), L = jwList(jwSpot());
+  if (V) return vhDone() ? '這裡才翻過，過幾天再來。' : '';
+  if (!L.length) return '這一帶沒什麼好翻的。';
+  if ((jwS().found[jwSpot()] || 0) >= L.length) return '這裡能找的都找到了。';
   return '';
 }
 // 身邊找一格空地（不擋路：四周走得到的格子連成一段）；node：要在同一個地點裡
@@ -136,11 +140,11 @@ function jwExplore(go) {
   if (S.over || S.arrest) return;
   const why = jwWhy(); if (why) { log(why, 'bad'); return; }
   if (!go) return actRing(jwHours() * 60, '探查', () => jwExplore(1));
-  const a = jwArea(), spot = jwSpot(), L = jwList(spot), J = jwS(), n = J.found[spot] || 0, p = jwChance(spot);
+  const a = jwArea(), V = vhSpot(), spot = jwSpot(), L = jwList(spot), J = jwS(), n = J.found[spot] || 0, p = jwChance(spot);
   if (!passTime(jwHours() * 60, { fat: JW_N.fat })) { if (!S.over && !S.arrest) log('你被打斷了，沒探出什麼。', 'bad'); return; }
   gainProf('tanyou', JW_N.xp, n * JW_N.dl);
   const F = window.JW_FORCE;   // 測試鉤：{ hit: true／false 找到與否, beast: true／false 落空時驚不驚動 }
-  if (n >= L.length || !(F && F.hit !== undefined ? F.hit : rnd() < p)) {
+  if (!(F && F.hit !== undefined ? F.hit : rnd() < p)) {
     const t = pick(SHL_LORE.MISS); log(`探查${a[0]}：${t}`); say([P.x, P.y], t);
     if (!perk('tanyou', 25) && (F && F.beast !== undefined ? F.beast : rnd() < JW_N.beastP)) {
       const sp = DIRS.map(([dx, dy]) => [P.x + dx * 2, P.y + dy * 2]).find(([x, y]) => passable(x, y) && !entAt(x, y)) || DIRS.map(([dx, dy]) => [P.x + dx, P.y + dy]).find(([x, y]) => passable(x, y) && !entAt(x, y));
@@ -148,6 +152,7 @@ function jwExplore(go) {
     }
     UI.refresh(); return;
   }
+  if (V) return vhFind(V, a);
   const e = L[n], T = SHL_LORE.EXPLORE[e.id] || { title: '有所發現', text: '' }; J.found[spot] = n + 1;
   log(`探查${a[0]}：發現「${T.title}」`, 'good');
   let res = '';
@@ -321,9 +326,9 @@ HELP_CAT['見聞與探查'] = 1;
   p.splice(i, 0, ['見聞與探查', kv([['見聞錄', `按 J 開勢力面板的「見聞錄」頁：天裂、勢力、地理、人物、異象、異獸六類，共 ${Object.keys(SHL_LORE.CODEX).length} 條，沒記下的寫「？？？」`],
     ['怎麼記', '跟鎮民閒談（有些人講到某句就記下）、在野外探查、細看地城壁上的刻痕、看南荒的編號木牌、北郊的營碑'],
     ['E 探查', `在野外的地點按 E（或動作列「探查」）：花 ${JW_N.hours} 小時、疲累 +${JW_N.fat}，頭上一圈填滿才算；中途走開就作罷`],
-    ['找得到什麼', '每個地點有一到三樣，照順序一樣一樣找到：見聞、藏著的東西（地上一個包，過去打開）、新的採集點（亮星）、新地方、埋伏的人。找完了大多落空'],
+    ['找得到什麼', '每個地點有一到三樣，照順序一樣一樣找到：見聞、藏著的東西（地上一個包，過去打開）、新的採集點（亮星）、新地方、埋伏的人。沒東西可找的地方按鈕是暗的，不花時間'],
     ['機率', '靈覺越高、探幽越熟越容易；同一個地方找到越多越難。落空時有一成五驚動附近的野獸'],
     ['探幽', '探查會長探幽熟練：25 起落空不會驚動野獸，50 起只花半小時。地城裡察覺、拆陷阱也靠它'],
-    ['哪裡有', '灰窯原的岔口、藥林、廢礦、獸徑、古窯口；官道的驛站、關前、破曉營；腐骨沼、沉淵祭窟口；南荒的撿骨師營地、酉神裂口']])]);
+    ['哪裡有', '灰窯原的岔口、藥林、廢礦、獸徑、古窯口；官道的驛站、關前、破曉營；腐骨沼、沉淵祭窟口；南荒的撿骨師營地、酉神裂口。外區每張圖有三四處，翻得到當地的東西、幾兩銀子和見聞，隔七天又有']])]);
   return p;
 }; }

@@ -10,7 +10,7 @@ const FERRY_STOPS = {
   zz: { map: 'zhangze', n: '瘴澤渡', place: '瘴澤', boat: [59, 77], arr: [61, 75], who: 'zz_ferry' }
 };
 const FERRY_LEGS = {};   // 'a-b': [船資, 時辰]（兩個方向一樣）
-const ferryLeg = (a, b) => { const L = FERRY_LEGS[a + '-' + b] || FERRY_LEGS[b + '-' + a]; return L ? { fare: L[0], hours: L[1] } : null; };
+let ferryLeg = (a, b) => { const L = FERRY_LEGS[a + '-' + b] || FERRY_LEGS[b + '-' + a]; return L ? { fare: L[0], hours: L[1] } : null; };
 function ferryWhy() {
   const ev = SHL_TIME.wxEventAt(S.t);
   if (ev && ev.phase === 'strike' && (ev.kind === 'typhoon' || ev.kind === 'redmist')) return ev.kind === 'typhoon' ? '颶風天，今天不開船' : '紅霧潮來了，今天不開船';

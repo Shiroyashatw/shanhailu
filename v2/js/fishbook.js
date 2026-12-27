@@ -91,7 +91,7 @@ function xtBookHTML(sel) {
   const list = Object.keys(XT_BOOK).map(r => { const ids = Object.keys(XT_BOOK[r].f).concat(r === 'xi' ? ['fish_red'] : []), G = ITEMS[XT_BOOK[r].g];
     return `<h4>${XT_BOOK[r].n}<span>${xtGot(r)}/${Object.keys(XT_BOOK[r].f).length}</span></h4>` + cellsHTML(ids.map(id => B[id]
       ? { ic: itemIconURL(id), n: esc(ITEMS[id].n), tip: `最大 ${xtLenT(B[id].l)}`, act: 'xtb', arg: id, sel: id === sel, br: '' }
-      : { ic: itemIconURL(id), n: '？？？', tip: '還沒釣到過', dim: 1 }).concat([{ ic: itemIconURL(XT_BOOK[r].g), n: G.n, tip: T[r] ? '集滿得的' : '集滿這區得這一樣', dim: !T[r] }]), 0); }).join('');
+      : { ic: itemIconURL(id), n: '？？？', tip: typeof VH_FISH !== 'undefined' && VH_FISH[id] || '還沒釣到過', dim: 1 }).concat([{ ic: itemIconURL(XT_BOOK[r].g), n: G.n, tip: T[r] ? '集滿得的' : '集滿這區得這一樣', dim: !T[r] }]), 0); }).join('');
   const tx = o ? `<img class="pt" src="${itemIconURL(sel)}" alt=""><h3>${esc(ITEMS[sel].n)}</h3><p>${esc(ITEMS[sel].desc || '')}</p><dl><dt>最大</dt><dd>${xtLenT(o.l)}（第 ${o.ld} 日・${esc(mn(o.lm))}）</dd><dt>第一尾</dt><dd>第 ${o.d} 日・${esc(mn(o.m))}</dd><dt>共</dt><dd>${o.n} 尾</dd></dl>`
     : '<p class="note">還沒釣到過魚。帶釣竿站在岸邊，對著水面的魚影撞上去。</p>';
   return `<div class="jwhd"><b>魚譜 ${XT_ALL.filter(id => B[id]).length}／${XT_ALL.length}</b><span>集滿一區得一樣釣具，集滿三區得長竿</span></div><div class="jwcx xlbk"><div class="cl">${list}</div><div class="tx">${tx}</div></div>`;

@@ -52,15 +52,17 @@ function evtNews(ev) {
   const D = evtDef(ev), s = D.stages[ev.st], here = townHere() && D.towns(ev).includes(townHere().id);
   if (here && typeof facBanner === 'function') facBanner(`【大事】${evtTownN(ev.town)}・${D.n}・${s.n}`);
 }
-// 一個清晨：先換階段（滿天數的往下走），再跑當天；沒事件就擲隨機（大會期間不開）
+// 一個清晨：先換階段（滿天數的往下走），再跑當天；沒事件就擲隨機（大會比試那幾天不開，報名期照擲）
 function evtDay(d) {
   const X = evtS(); for (const k in EVT_DEFS) if (EVT_DEFS[k].dawn) EVT_DEFS[k].dawn(d);
   const e = X.cur;
   if (e) { while (X.cur === e && d - e.sd >= evtStage(e).days) evtNext(e, d); if (X.cur === e) evtDef(e).day(e, d); return; }
   const f = window.EVT_FORCE; if (f) { window.EVT_FORCE = null; evtStart(Object.keys(EVT_DEFS)[0], f, d); return; }
-  if (d < Math.max(X.gap, EVT_FIRST) || evtRandOff() || (typeof tournOn === 'function' && tournOn())) return;
+  if (d < Math.max(X.gap, EVT_FIRST) || evtRandOff() || evtTourn()) return;
   for (const k in EVT_DEFS) { const t = EVT_DEFS[k].roll(d); if (t && festsOf(S.t, t).length) return; if (t) { evtStart(k, t, d); return; } }   // 第 37 批 7M：那鎮今天過節，大事讓節（明天再擲）
 }
+// 大會正在辦（鍛劍到比武）；報名那幾天不算
+function evtTourn() { return typeof tournOn === 'function' && !!tournOn() && tnStage() !== 'notice'; }
 function evtDawn() { const X = evtS(); for (let n = 0; X.day < day() && n < 60; n++) evtDay(++X.day); X.day = Math.max(X.day, day()); }
 { const D0 = dawn; dawn = function () { D0(); if (S && !S.over) evtDawn(); }; }
 

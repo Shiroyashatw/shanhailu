@@ -112,7 +112,7 @@ const XAM_SUR = '趙孫李周吳鄭王馮陳衛蔣沈韓楊朱秦許何呂張孔
 // 挑擔行商賣外地貨（避開本區自己產的）；客商帶平常難買到的
 const XAM_FAR = { bei: ['zb_li', 'zb_jiu', 'dh_dongyu', 'dh_boots', 'bsx_rong'], dong: ['zd_cha', 'zd_tuan', 'ds_xiang', 'fsg_tea', 'fsg_paper', 'zd_ci'], nan: ['zn_candy', 'zy_scallop', 'zy_salt', 'nsa_huojiao', 'zn_lantern', 'nsa_suncake'], xi: ['tea', 'smoked', 'xsb_subing', 'fl_sachet', 'xj_bowl'], hai: ['hwx_kelp', 'hwx_flyfish', 'qg_cake', 'hs2_dried'] };
 const XAM_SIDE = { huiyao: 'xi', duyin: 'xi', zhenxi: 'xi', zhenbei: 'bei', zhendong: 'dong', zhennan: 'nan' };
-const XAM_RARE = ['yzu_cloth', 'nsa_fur', 'hwx_toybird', 'kl_jadebit', 'dsx_tuancha', 'sw3_honey', 'sw3_pelt', 'hyn_stone', 'silver_sand', 'jigu', 'qg_bird', 'nsa_pearl', 'hwx_mirror', 'klx_lamp', 'ex_po', 'qg_lamp'];
+const XAM_RARE = ['yzu_cloth', 'nsa_fur', 'hwx_toybird', 'kl_jadebit', 'dsx_tuancha', 'sw3_honey', 'sw3_pelt', 'hyn_stone', 'silver_sand', 'qg_bird', 'nsa_pearl', 'hwx_mirror', 'klx_lamp', 'ex_po', 'qg_lamp'];
 // 逛街的人：各有樣子與話；最後一個是孩子（只逛，不買賣）
 const XAM_WALK = [
   ['提籃大嬸', { head: 'bun', body: 'skirt', cloth: '#a86a5a', pants: '#5a4a6a', hand: 'basket' }, ['這把菜昨天才賣一兩。', '家裡等著下鍋呢，快些。']],

@@ -127,7 +127,7 @@ function craftMisses(sk, R, res, input, picked) {
 /* ---------- 圖譜：會哪些、能學哪些 ---------- */
 // 第二版做得出來的圖譜：古方古樣、打造的秘樣不做；要有成品物品（軟筋散、斷腸散的物品在 tools.js，撒敵用）
 const craftOut = (sk, R) => R.out || R.base || R.outItem || (ITEMS[R.id] ? R.id : null);
-const craftRecipes = (sk) => CK[sk].recipes.filter(R => (R.grade !== 'gu' || R.id === 'r_gu_zhen') && !(sk === 'duan' && R.grade === 'mi') && ITEMS[craftOut(sk, R)]);   // 歸途符的 scroll_back 第二版還沒有物品，先不出現
+const craftRecipes = (sk) => CK[sk].recipes.filter(R => (R.grade !== 'gu' || R.id === 'r_gu_zhen' || (P && learned().includes(R.id))) && !(sk === 'duan' && R.grade === 'mi') && ITEMS[craftOut(sk, R)]);   // 歸途符的 scroll_back 第二版還沒有物品，先不出現
 const learned = () => P.learned || (P.learned = []);
 const craftKnown = (sk, R) => !!(R.src && R.src.start) || learned().includes(R.id);   // 皮件版型由皮匠行升階時教（guild.js）
 // 舊版 learnAt：在店裡付錢學。客棧教山藥燉肉、薑湯（4 兩）；良樣舊版在渡陰關軍械坊（12 兩），第二版只有石記，改由石師傅教

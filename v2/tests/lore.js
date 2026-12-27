@@ -57,9 +57,10 @@ const SHOT = '/tmp/v2jd/'; fs.mkdirSync(SHOT, { recursive: true });
     ok(cc && OB[K(cc.x, cc.y)] === O.JW_CACHE && Math.max(Math.abs(cc.x - P.x), Math.abs(cc.y - P.y)) <= 3, '藏物沒擺在身邊 ' + JSON.stringify(cc));
     ok(objHint(K(cc.x, cc.y)).act === '打開', '藏物的提示不對');
     const xs = countItem('ore_xs'); interactObj(cc.x, cc.y); ok(countItem('ore_xs') === xs + 1 && !OB[K(cc.x, cc.y)] && !S.jw.caches.length, '藏物打不開');
-    // 找完了：落空；落空一成五驚動野獸（擲 0.1：落空、驚動）
+    // 找完了：不花時間（第 50 批 B8）；還有東西沒找到時才會落空，落空一成五驚動野獸（擲 0.1：落空、驚動）
+    const tE = S.t; jwExplore(); ok(S.t === tE && lastLog().includes('都找到了'), '找完了還花時間'); S.jw.found[out.spot] = 2;
     const m0 = S.ents.filter(e => e.k === 'mon').length; fix(0.1); jwExplore(); unfix();
-    ok(SHL_LORE.MISS.some(t => lastLog().includes(t)) || S.ents.filter(e => e.k === 'mon').length > m0, '找完了沒有落空');
+    ok(SHL_LORE.MISS.some(t => lastLog().includes(t)) || S.ents.filter(e => e.k === 'mon').length > m0, '沒有落空');
     ok(S.ents.filter(e => e.k === 'mon' && !e.dead).length === m0 + 1, '落空沒驚動野獸');
     // 探幽 25 不驚動、50 只花半小時
     S.ents = S.ents.filter(e => e.k !== 'mon'); P.prof.tanyou.lv = 50; const t1 = S.t; fix(0.1); jwExplore(); unfix();

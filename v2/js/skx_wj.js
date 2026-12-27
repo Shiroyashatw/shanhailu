@@ -639,7 +639,7 @@ const XZ_FENG = {
 };
 function xzForecast() {
   if (!S.evt) return null;
-  const X = evtS(), d = day() + 1; if (X.cur || d < X.gap || evtRandOff() || (typeof tournOn === 'function' && tournOn())) return null;
+  const X = evtS(), d = day() + 1; if (X.cur || d < X.gap || evtRandOff() || evtTourn()) return null;
   const t0 = S.t; S.t += 1440;
   try { for (const k in EVT_DEFS) { const t = EVT_DEFS[k].roll(d); if (t) return { k, t }; } } catch (x) { return null; } finally { S.t = t0; }
   return null;
