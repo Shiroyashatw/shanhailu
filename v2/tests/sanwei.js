@@ -143,6 +143,8 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     ok(MS.every(m => out.mons[m] >= 1), '敵人不齊 ' + JSON.stringify(out.mons));
     const TG = MS.map(m => S.ents.find(q => q.mon === m && !q.dead));
     for (const q of S.ents) if (q.k === 'mon' && !TG.includes(q)) q.dead = 1;   // 一次打一隻：三危的鴟成群，一起撲上來會把測試的人打死
+    // 第 50 批起第三圈的怪傷害 ×2.9（tune50_fight.js），這裡是一級、空手的人，一拍就倒：這一段只驗「有圖、打得到、會掉東西」，圈的倍率先關掉（難度由 fight50 驗）
+    if (typeof VF !== 'undefined') { VF.RING[4] = 1; VF.RING3[4] = 1; }
     for (const [j, m] of MS.entries()) {
       const e = TG[j]; if (!e) { fail.push(m + ' 不在'); continue; }
       for (const q of TG) if (q && q !== e && !q.gone) q.dead = 1; e.dead = 0;
