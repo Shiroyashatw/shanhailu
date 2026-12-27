@@ -287,6 +287,7 @@ KILL_HOOKS.unshift((e) => {
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const k = K(x, y); if (!SEEN[k]) continue; g.fillStyle = OB[k] === O.BSX_WALL ? '#2c323a' : OB[k] === O.CHEST ? '#c8a050' : GR[k] === G.BSX_SLICK ? '#bce4f2' : miniCol(k); g.fillRect(x, y, 1, 1); }
   MINI_BASE = c; MINI_G = g; if (mini.width !== w || mini.height !== h) { mini.width = w; mini.height = h; }
   if (S && P) drawMini();
+  if (typeof drawMiniLab === 'function') drawMiniLab();   // 清掉上一張圖的建築字（see.js 的字層）
 }; }
 
 /* ---------- 入口：單狐冰牆牆腳的裂隙（包單狐的生成） ---------- */

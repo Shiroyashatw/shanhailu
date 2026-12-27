@@ -273,9 +273,15 @@ const MARK = {
   chant: [['.###.', '#...#', '#.#.#', '#...#', '.###.'], '#c79bff'],   // 下一手要唸咒；唸完是施術（V2-CC）
   spell: [['#.#.#', '.###.', '##.##', '.###.', '#.#.#'], '#e0a0ff']
 };
+const MARKC = new WeakMap();   // 圖樣 → { 顏色: 7×7 畫好的 }：怪在樹後每幀畫兩次（see50.js），不要一格一格描
 function mark5(rows, col, x, y) {
-  for (const [ox, oy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) rows.forEach((r, j) => { for (let i = 0; i < 5; i++) if (r[i] === '#') R(vg, '#0d141a', x + i + ox, y + j + oy, 1, 1); });
-  rows.forEach((r, j) => { for (let i = 0; i < 5; i++) if (r[i] === '#') R(vg, col, x + i, y + j, 1, 1); });
+  let C = MARKC.get(rows); if (!C) MARKC.set(rows, C = {});
+  if (!C[col]) {
+    const [c, g] = mkc(7, 7); C[col] = c;
+    for (const [ox, oy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) rows.forEach((r, j) => { for (let i = 0; i < 5; i++) if (r[i] === '#') R(g, '#0d141a', 1 + i + ox, 1 + j + oy, 1, 1); });
+    rows.forEach((r, j) => { for (let i = 0; i < 5; i++) if (r[i] === '#') R(g, col, 1 + i, 1 + j, 1, 1); });
+  }
+  vg.drawImage(C[col], x - 1, y - 1);
 }
 function foeMarks(e, sx, dy, now) {
   const hurt = e.hp < e.mhp, by = dy - 3;
@@ -386,7 +392,7 @@ function draw(now) {
     for (let x = x0; x <= x1; x++) { const k = y * MW + x, o = OB[k]; if (o) drawObj(o, x, y, k, fr); }
     const r = rows[y - y0]; if (r) for (const [e, p] of r) (e.dead ? drawCorpse : drawEnt)(e, p, now);
   }
-  { const ox = Math.round(pp[0]), oy = Math.ceil(pp[1] - .001) + 1; if (inb(ox, oy) && OB[K(ox, oy)] && !(dn && !VIS[K(ox, oy)])) { vg.globalAlpha = .45; drawEnt(P, pp, now); vg.globalAlpha = 1; } }   // 走到樹、牆後面：人再淡淡疊一層在上面，不會整個不見（第 37 批 7I）
+  if (window.VB_OFF || !vbGhosts(now)) { const ox = Math.round(pp[0]), oy = Math.ceil(pp[1] - .001) + 1; if (inb(ox, oy) && OB[K(ox, oy)] && !(dn && !VIS[K(ox, oy)])) { vg.globalAlpha = .45; drawEnt(P, pp, now); vg.globalAlpha = 1; } }   // 走到樹、牆後面：人再淡淡疊一層在上面，不會整個不見（第 37 批 7I）
   taFx(now);   // 做事飛出的碎屑（anim.js）
   if (dn) dunDark(now, pp, x0, y0, x1, y1);
   else { const M = MAPS[CUR_MAP]; critters(now, hh, na, wx); wxTint(wx); if (M.fx) M.fx(now, x0, y0, x1, y1, na, 0); stirFx(now, x0, y0, x1, y1); heroFx(now, x0, y0, x1, y1, na); lighting(now, pp); xwWet(now, wx, x0, y0, x1, y1); if (M.fx) M.fx(now, x0, y0, x1, y1, na, 1); wxParticles(now, na, wx); nightLife(now, hh, na, wx); mistFx(now, hh, na); }   // 紅霧潮（mist.js）   // M.fx：這張圖自己的特效，光影前、後各畫一次（腐骨沼的油光、磷火）
@@ -403,23 +409,27 @@ function draw(now) {
   foeRings(now);   // 敵人唸咒、蓄力的光環（mist.js）
   actPost(now);   // 頭上的按鈕、泡泡、跑條的圓圈、拿到東西的飄字（act.js）
   hintBar();   // 技能欄上方的提示列（hint.js）
+  vbHud(now);   // 玩家在右欄的框底下：框變淡（see50.js）
 }
 function drawFloats(now) {
   ctx.textAlign = 'center'; ctx.lineJoin = 'round'; ctx.textBaseline = 'alphabetic';
   const fs = Math.max(12, Math.round(zoom * 4.8));
   FLOATS = FLOATS.filter(f => now - f.t0 < f.dur);
-  for (const f of FLOATS) {
+  const vb = !window.VB_OFF, boxes = vb ? SAY_RECTS.map(r => [r[0] * dpr, r[1] * dpr, (r[0] + r[2]) * dpr, (r[1] + r[3]) * dpr]) : [];   // 頭上的字框先畫、墊高到血條與意圖記號上面；數字後畫，從字框上緣開始飄（see50.js）
+  for (const f of vb ? FLOATS.filter(f => f.bubble).concat(FLOATS.filter(f => !f.bubble)) : FLOATS) {
     const t = (now - f.t0) / f.dur; if (t < 0) continue; let x = f.x, y = f.y; if (f.ent && !f.ent.dead) { const p = rpos(f.ent, now); x = p[0]; y = p[1]; }
     // 同一個人（或同一格）同時飄好幾行（升級＋拿到的東西）：第一次畫時分到一條空的「道」，往上錯開一行，不疊在一起
     if (f.lane === undefined) { const at = (g) => (g.ent && !g.ent.dead ? g.ent.x + ',' + g.ent.y : g.x + ',' + g.y), k = at(f), used = FLOATS.filter(g => g !== f && g.lane !== undefined && !g.bubble && at(g) === k).map(g => g.lane); f.lane = 0; while (used.includes(f.lane)) f.lane++; }
-    const sx = (x * 16 + 8 - camx) * zoom, sy = (y * 16 - 6 - camy) * zoom - (f.bubble ? 0 : t * zoom * 10) - (f.bubble ? 0 : f.lane * fs * 1.35);
+    const sx = (x * 16 + 8 - camx) * zoom; let sy = (y * 16 - 6 - camy) * zoom - (f.bubble ? 0 : t * zoom * 10) - (f.bubble ? 0 : f.lane * fs * 1.35);
     ctx.globalAlpha = t > .75 ? (1 - t) / .25 : 1;
     if (f.bubble && f.text.length > 1) {
       ctx.font = `700 ${fs * .92}px ${FONT}`; const w = ctx.measureText(f.text).width + fs;
+      if (vb) { if (f.ent && f.ent.k === 'mon') sy -= (f.ent.yp ? 18 : 9) * zoom; boxes.push([sx - w / 2, sy - fs * 1.55, sx + w / 2, sy + fs * .05]); }
       ctx.fillStyle = 'rgba(9,14,18,.9)'; ctx.fillRect(sx - w / 2, sy - fs * 1.55, w, fs * 1.6); ctx.fillStyle = '#efe6cf'; ctx.fillText(f.text, sx, sy - fs * .42);
     } else {
       ctx.font = `700 ${fs * (f.sm ? .95 : f.big ? 1.5 : 1.15)}px ${FONT}`; ctx.lineWidth = Math.max(3, zoom); ctx.strokeStyle = '#0d141a';
       const iw = f.ic ? fs * 1.3 : 0, tw = ctx.measureText(f.text).width; let tx = sx + iw / 2;   // 拿到的東西：圖示在字的左邊（act.js gainFloats）
+      if (vb && !f.ic) sy -= vbFloatUp(f, boxes, tx, (y * 16 - 6 - camy) * zoom, tw + iw, fs, zoom * 10);
       for (const r of SAY_RECTS) {   // 撞到旁邊人的泡泡（act.js）：挪到泡泡右邊，放不下就左邊
         const L = (tx - tw / 2 - iw) / dpr, R = (tx + tw / 2) / dpr, T = (sy - fs * 1.2) / dpr, B = (sy + fs * .3) / dpr;
         if (L < r[0] + r[2] && r[0] < R && T < r[1] + r[3] && r[1] < B) tx = (r[0] + r[2] + 4) * dpr + iw + tw / 2 < cv.width ? (r[0] + r[2] + 4) * dpr + iw + tw / 2 : (r[0] - 4) * dpr - tw / 2;

@@ -479,6 +479,7 @@ RUMOR_NAME.yug = '外區的墓';
   const w = DOX + YUG_N.W * DCW + 2, h = DOY + YUG_N.H * DCH_ + 2, [c, g] = mkc(w, h); g.fillStyle = '#0d0a0c'; g.fillRect(0, 0, w, h);
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const k = K(x, y); if (!SEEN[k]) continue; g.fillStyle = OB[k] === O.DWALL ? '#2c323a' : miniCol(k); g.fillRect(x, y, 1, 1); }
   MINI_BASE = c; MINI_G = g; if (mini.width !== w || mini.height !== h) { mini.width = w; mini.height = h; } if (S && P) drawMini();
+  if (typeof drawMiniLab === 'function') drawMiniLab();   // 清掉上一張圖的建築字（see.js 的字層）
 }; }
 { const F0 = helpPages; helpPages = function () {
   const p = F0.apply(this, arguments), i = p.findIndex(x => x[0] === '盜墓');

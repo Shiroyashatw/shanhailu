@@ -394,7 +394,7 @@ function actPost(now) {
     let x, y;
     if (off) { x = clamp(mx - w / 2, 8, W - w - 8); y = clamp(my - h / 2, 8, H - h - 8); }
     else {
-      x = Math.round(fit(sx + ts / 2 - w / 2, w, W)); y = sy - ts * .35 - h - 6; if (y < 8) y = sy + ts + 6;
+      x = Math.round(fit(sx + ts / 2 - w / 2, w, W)); y = sy - ts * (s.at.k === 'mon' && !window.VB_OFF ? .9 : .35) - h - 6; if (y < 8) y = sy + ts + 6;
       const r0 = hit(x, y);   // 撞到先放的：先往說話的人那一側挪開（看得出是誰說的），挪不開才往上墊高
       if (r0) { const nx = Math.round(sx + ts / 2 >= r0[0] + r0[2] / 2 ? r0[0] + r0[2] + 4 : r0[0] - w - 4); if (nx >= 8 && nx + w <= W - 8 && !hit(nx, y)) x = nx; }
       for (const r of placed) if (x < r[0] + r[2] && r[0] < x + w && y < r[1] + r[3] && r[1] < y + h) y = r[1] - h - 2;

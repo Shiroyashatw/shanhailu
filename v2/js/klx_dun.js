@@ -231,6 +231,7 @@ function klxdTick(o) {
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const k = K(x, y); if (!SEEN[k]) continue; g.fillStyle = OB[k] === O.DWALL ? (nest ? '#3a3e48' : '#4a5a50') : OB[k] === O.KLX_TAI ? '#fff8d0' : OB[k] === O.KLX_TAG ? '#e8c070' : miniCol(k); g.fillRect(x, y, 1, 1); }
   MINI_BASE = c; MINI_G = g; if (mini.width !== w || mini.height !== h) { mini.width = w; mini.height = h; }
   if (S && P) drawMini();
+  if (typeof drawMiniLab === 'function') drawMiniLab();   // 清掉上一張圖的建築字（see.js 的字層）
 }; }
 
 /* ---------- 陸吾：不先動手；撞他三條路 ---------- */
