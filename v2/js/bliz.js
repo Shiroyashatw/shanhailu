@@ -452,6 +452,7 @@ WK_DRAW.push((e, p, now) => {
   for (let i = 0; i < 520; i++) {   // 一道道被風拉長的雪
     const near = h2(i, 4, 1160) < .3, sp = (.11 + h2(i, 3, 1160) * .06) * (near ? 1.5 : 1), fy = h2(i, 2, 1160) * SH + now * sp, y = Math.round(((fy - camy) % SH + SH) % SH - 20);
     const x = Math.round(((h2(i, 1, 1160) * SW - camx - fy * s) % SW + SW) % SW - 30), len = near ? 5 : 3, dx = -Math.sign(s);
+    if (vdRoof(dx < 0 ? x - (len - 1) * 2 : x, y - len + 1, len * 2, len)) continue;
     vg.fillStyle = `rgba(255,255,255,${near ? .85 : .55})`;
     for (let j = 0; j < len; j++) vg.fillRect(x + dx * j * 2, y - j, near ? 2 : 1, 1);
   }

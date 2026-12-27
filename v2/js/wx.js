@@ -552,11 +552,12 @@ function wxSnowDraw(dry) {
       const v = (L === 3 ? .16 : .09) * (.7 + h2(i, 1, 741) * .6), tt = now * v + h2(i, 2, 741) * SW;
       let x = ((s * tt - camx * (ns ? 0 : 1)) % SW + SW) % SW - 20, y = ((h2(i, 3, 741) * SH + Math.sin(now / 260 + i) * 6 - camy + (ns ? s * tt * .8 : tt * .08)) % SH + SH) % SH - 20;
       if (ns) x = ((h2(i, 4, 741) * SW + tt * .35 - camx) % SW + SW) % SW - 20;
-      x = Math.round(x); y = Math.round(y); const c = leaf[i % 3], f = ((now / 90 + i) | 0) % 3;
+      x = Math.round(x); y = Math.round(y); if (vdRoof(x, y, 3, 3)) continue; const c = leaf[i % 3], f = ((now / 90 + i) | 0) % 3;
       R(vg, 'rgba(40,30,20,.5)', x, y + 2, 3, 1); R(vg, c, x, y, f === 1 ? 2 : 3, f === 1 ? 3 : 2); R(vg, '#fff8d0', x, y, 1, 1);
     }
     if (L === 3) for (let i = 0; i < 26; i++) {   // 沙塵：淡黃的長條
       const tt = now * (.3 + h2(i, 5, 742) * .2) + h2(i, 6, 742) * SW, x = Math.round(((s * tt - camx) % SW + SW) % SW - 20), y = Math.round(((h2(i, 7, 742) * SH - camy) % SH + SH) % SH - 20), len = 10 + (h2(i, 8, 742) * 18 | 0);
+      if (vdRoof(ns ? x : x - (s > 0 ? len : 0), y, ns ? 2 : len, ns ? len : 2)) continue;
       R(vg, `rgba(222,204,160,${.34 * dim})`, ns ? x : x - (s > 0 ? len : 0), y, ns ? 2 : len, ns ? len : 2);
     }
     if (L === 3) R(vg, `rgba(200,180,140,${.07 * dim})`, 0, 0, VW, VH);

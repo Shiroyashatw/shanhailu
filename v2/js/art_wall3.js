@@ -281,12 +281,12 @@ function zaBit(g, S, s, sx, y0, tx, ty, h) {
   else if (q < .1 && S.m === 'tile') { R(g, yjHex(S.T[0]), x, y, 3, 3); R(g, yjHex(S.R[1]), x, y, 3, 1); }
   else if (q < .13 && SEASON === 2) for (const [a, b] of [[0, 0], [3, 2], [5, 0]]) { R(g, '#e8a040', x + a, y + b, 2, 1); R(g, '#b86028', x + a + 1, y + b + 1, 1, 1); }
 }
-// 冬天：脊上一條軟軟的雪，簷口露出來
+// 冬天：脊上一條軟軟的雪，簷口露出來；兩邊都是屋裡的那一段（隔牆）不積
 const ZA_SN = ['#c2d2e4', '#f4f8fc', '#ffffff'].map(yjC);
 function zaSnow(d, s, n, tx, ty) {
   for (let y = 0; y < n; y++) for (let x = 0; x < 16; x++) {
     if (!d[y * 16 + x]) continue;
-    const v = s.V ? zaCut(x, 16, s.sl, s.sr, ZA_EV) : null, h = s.H && y < 11 ? zaCut(y, s.below && !s.D ? 16 : 8, s.su, s.sd, ZA_EN) : null;
+    const v = s.V && (window.VD_OFF || s.sl || s.sr) ? zaCut(x, 16, s.sl, s.sr, ZA_EV) : null, h = s.H && y < 11 && (window.VD_OFF || s.su || s.sd) ? zaCut(y, s.below && !s.D ? 16 : 8, s.su, s.sd, ZA_EN) : null;
     const p = v && h ? (s.L && s.R ? h[3] : Math.min(v[3], h[3])) : (v || h || [0, 0, 0, 0])[3]; if (p > 1.1) continue;
     const lim = .52 + (yjWave(tx * 16 + x, ty, 0) + yjWave(ty * 16 + y, tx, 2) - 2) * .09;
     if (p > lim) d[y * 16 + x] = ZA_SN[p > lim + .3 ? 2 : p > lim + .12 ? 1 : 0];

@@ -102,7 +102,8 @@ function nhGround(g) {
     if (t === G.NHPATH) c = NHC.path[n < .4 ? 1 : n < .8 ? 0 : 2];
     else if (pd < .3 && h2(px, py, 365) < .6 - pd * 2) c = NHC.path[1];   // 路邊踩散的土
     // 龜裂：泥地乾裂成一塊塊多邊形（Worley：離最近兩個點的距離差小＝裂縫），每塊深淺不一
-    if (t !== G.NHPATH) {
+    if (t !== G.NHPATH && !window.VD_OFF) c = vdNh(c, px, py);
+    else if (t !== G.NHPATH) {
       const cs = 21, gx = Math.floor(px / cs), gy = Math.floor(py / cs); let d1 = 1e9, d2 = 1e9, id = 0;
       let ax = 0, ay = 0, bx = 0, by = 0, m = 0;
       if (gx !== crx || gy !== cry) { crx = gx; cry = gy; cr = ydCrack(gx, gy, cs, 370, 372); }
