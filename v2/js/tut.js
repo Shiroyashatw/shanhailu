@@ -62,7 +62,7 @@ const TUT = [
     need: () => !!tutD().skin, tgt: () => { const w = tutCubE(); return w && w.dead ? [[w.x, w.y]] : []; }, done: '割下一塊肉。生的，得烤。' },
   { id: 'roast', g: 2, map: 'xishan', t: '烤肉',
     goal: () => tutFireNear() ? '回火堆，撞營火選「烹食」，把肉烤了' : '火滅了。按 R 再生一堆（柴不夠就撞樹撿）', key: '撞營火→「烹食」→挑烤肉，按「做」',
-    need: () => !!tutD().roast, tgt: () => { const f = tutFireNear(); return [f ? [f.x, f.y] : XS_FIRE]; }, done: '熱乎乎的肉下肚，渾身有勁。……前面好像有車輪聲。' },
+    need: () => !!tutD().roast, tgt: () => { const f = tutFireNear(); return [f ? [f.x, f.y] : XS_FIRE]; }, done: '肉烤好了，香得很。餓了就打開背包吃。……前面好像有車輪聲。' },
   /* ---------- 西山道：陷住的車 ---------- */
   { id: 'cart', g: 3, map: 'xishan', who: 'xs_driver', where: '前面路上，車停著的地方', t: '說話、選選項', goGoal: '前面傳來車聲，有人在喊。往東走，撞那個車把式跟他說話。',
     ask: '「哎，搭把手！車輪陷進泥坑了，我一個人推不動。」',
@@ -84,14 +84,14 @@ const TUT = [
     goal: () => '跟雜貨郎「買賣」，賣一樣東西給他', key: '撞他→「買賣」；背包那邊的東西點了就能賣',
     need: () => !!tutD().sell, onWho: 1, praise: '「成交。」' },
   { id: 'buy', g: 4, map: 'xikou', who: 'xk_peddler', where: '雜貨棚（槐樹西邊）', t: '買乾糧',
-    ask: '「出門在外，乾糧要帶。乾餅三兩一個，買一個吧。」',
+    get ask() { const e = tutNpc('xk_peddler'); return `「出門在外，乾糧要帶。乾餅${e ? ` ${buyPrice(e, 'bread')} 兩` : '不貴，'}一個，買一個吧。」`; },   // 照架上的價
     goal: () => `跟雜貨郎「買賣」，買一個乾餅${tutCnt('bread') ? '' : '（還沒買）'}`, key: '撞他→「買賣」；他那邊的貨點了就能買',
     need: () => !!tutD().buy, onWho: 1, praise: '「耐放，路上就靠它。獵戶在找你，說要教你兩手。」' },
   { id: 'wolf', g: 5, map: 'xikou', who: 'xk_hunter', where: '獵戶木屋（村西）', t: '打狼', give: [['xk_stick', 1], ['pot_hp', 1]], gold: 6,
     ask: '「山道上那隻是瘸的，不算數。真狼會撲：牠伏低身子要撲，那一下按 Z 架住，空了再打。聽——屋後林子邊來了一隻。這瓶藥帶著。」',
     goal: () => tutArmed() ? '到獵戶屋後的林子邊打那隻狼' : '打開背包，把硬木棍選「裝備」', key: 'Q 握緊兵器；牠要撲時按 Z 架住，再撞上去打；血少了 I 開背包喝藥',
     need: () => !!tutD().wolf, tgt: () => { const w = tutWolfE(); return w && !w.dead ? [[w.x, w.y]] : []; },
-    praise: '「好！架得漂亮。皮肉你自己留著。村長在找你。」' },
+    get praise() { return `「${tutD().z ? '好！架得漂亮。' : '打贏了。下回牠伏低身子要撲，記得按 Z 架住，少挨一口。'}皮肉你自己留著。村長在找你。」`; } },
   { id: 'chief', g: 5, map: 'xikou', who: 'xk_chief', where: '老槐樹下', t: '村長的交代', come: 1, start() { tutBring('xk_chief'); },
     goGoal: '村長找過來了，撞他說話。', ask: '「要去灰窯鎮了？我囉嗦幾句。」',
     goal: () => '聽村長說灰窯鎮的事', key: '撞他說話', need: () => !!tutD().chief, gold: 10, tgt: () => [],
@@ -201,10 +201,11 @@ function tutBoard(skip) {
   if (!skip) delete S.flags.tutSkip;   // 重走到底：跳過的那次補學全了
   const mins = tutRide();
   if (S.over) return;
-  delete S.tut; S.flags.tutDone = 1;
+  const first = !S.tut.re; delete S.tut; S.flags.tutDone = 1;
   const c = COACH_STOPS.hy; gotoMap('wild', c.arr[0], c.arr[1]); delete S.maps.xikou; delete S.maps.xishan;
   unstick();
   log(`車輪轆轆，搖了${mins > 180 ? '一夜' : '約 2 小時'}，到了灰窯驛站。乘黃車往官道去了。`, 'sys');
+  if (first) { const x = gdNow().find(r => r.go); if (x) trkSet(x.k, 1); }   // 教學剛完：「眼下」頭一條先替他勾上
   save(); UI.refresh();
   tutPanel('到了灰窯鎮', `車停在灰窯鎮南門外的驛站，候車牌旁邊。\n\n往北進南門就是鎮上：委託榜在鎮衙門口${boardOpen() ? `，開到 ${typeof Q_HOURS !== 'undefined' && Q_HOURS[1] ? hhmm(Q_HOURS[1]) : '20:00'}，這會兒還來得及揭一張` : ''}；客棧一晚 ${INN.rest} 兩。\n身上 ${P.gold} 兩。往後怎麼過，你自己拿主意。\n\n記不住的按 H 看說明。`, '下車');
 }
@@ -364,6 +365,7 @@ function tutCubSpawn() {
 KILL_HOOKS.push((e) => { if (S.tut && e.tutWolf) S.tut.did.wolf = 1; if (S.tut && e.tutCub) S.tut.did.cub = 1; });
 SKIN_HOOKS.push(() => { if (S.tut) S.tut.did.skin = 1; });
 { const u0 = useItem; useItem = function (idx) { const it = P.inv[idx], id = it && it.id, n0 = id ? tutCnt(id) : 0; const r = u0(idx); if (S.tut && id && ITEMS[id].t === 'food' && tutCnt(id) < n0) { S.tut.did.eat = 1; UI.refresh(); } return r; }; }
+{ const d0 = defendTurn; defendTurn = function () { if (S.tut) S.tut.did.z = 1; return d0.apply(this, arguments); }; }   // 按過 Z：獵戶那句照實誇
 { const cm0 = craftMake; craftMake = function (c) { const r = cm0(c); if (r && S.tut && c) { if (c.sk === 'yao') S.tut.did.brew = 1; if (c.sk === 'peng') S.tut.did.roast = 1; UI.refresh(); } return r; }; }
 { const s0 = sell; sell = function (e, idx, n) { const g = P.gold, r = s0(e, idx, n); if (S.tut && P.gold > g) { S.tut.did.sell = 1; UI.refresh(); } return r; }; }
 { const b0 = buy; buy = function (e, i, n) { const g = P.gold, r = b0(e, i, n); if (S.tut && P.gold < g) { S.tut.did.buy = 1; UI.refresh(); } return r; }; }

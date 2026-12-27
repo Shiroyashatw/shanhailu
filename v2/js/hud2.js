@@ -123,6 +123,7 @@ function btnDress(b) {
  * 收著時：背景的只在它是最新一行時出現；同一批（log 同一下進來的，game.js LOG_BATCH）超過三行只留最要緊的三行，其餘按 L 看紀錄。
  * 放不下的舊行整行拿掉，不切半行。紀錄（展開）照全部，只合併連續一樣的。 */
 const LOG_LV = (c) => (/^(bad|good|crime)$/.test(c) ? 2 : c === 'bg' ? 0 : 1);
+const LOG_KEEP = new WeakSet();   // 不准折的行（倒下醒來的說明，fix50_new.js）
 function logRows(arr) {
   const out = [];
   for (const m of arr) { const r = out[out.length - 1]; if (r && r.t === m.t && r.c === m.c) { r.n++; r.m = m; } else out.push({ t: m.t, c: m.c, n: 1, m }); }
@@ -136,9 +137,10 @@ UI.log = () => {
     const b = LOG_BATCH.get(rows[rows.length - 1].m); let i = rows.length;
     while (b && i > 0 && LOG_BATCH.get(rows[i - 1].m) === b) i--;
     const bat = rows.slice(i);
-    if (bat.length > 3) {
-      const keep = new Set(bat.map((r, k) => [r, k]).sort((x, y) => LOG_LV(y[0].c) - LOG_LV(x[0].c) || y[1] - x[1]).slice(0, 3).map(x => x[0]));
-      more = bat.length - 3; rows = rows.slice(0, i).concat(bat.filter(r => keep.has(r)));
+    const nk = bat.filter(r => LOG_KEEP.has(r.m)).length;
+    if (bat.length > Math.max(3, nk)) {
+      const keep = new Set(bat.map((r, k) => [r, k]).sort((x, y) => LOG_KEEP.has(y[0].m) - LOG_KEEP.has(x[0].m) || LOG_LV(y[0].c) - LOG_LV(x[0].c) || y[1] - x[1]).slice(0, Math.max(3, nk)).map(x => x[0]));
+      more = bat.length - keep.size; rows = rows.slice(0, i).concat(bat.filter(r => keep.has(r)));
     }
     rows = rows.filter((r, k) => r.c !== 'bg' || k === rows.length - 1).slice(-6);
   }

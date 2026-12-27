@@ -656,7 +656,7 @@ function lawRefuse(e) {
 { const TM0 = tryMove; tryMove = function (dx, dy, atk) {
   const e = !atk && P.stance && S && !S.over && !S.arrest && entAt(P.x + dx, P.y + dy);
   if (e && e.k === 'npc' && !e.follow && !e.down && !isHostile(e) && inTown(P.x, P.y) && !(e._armW > S.t)) {
-    e._armW = S.t + 10; if (dx) P.fx = dx; say(e, '「欸！刀收起來！」'); stopHold();
+    e._armW = S.t + 10; if (dx) P.fx = dx; say(e, e.def === 'np_yabo' ? '（啞伯退了半步，指指你手裡的兵器，搖搖頭。）' : '「欸！刀收起來！」'); stopHold();
     log(`你握著兵器撞到了${eName(e)}。再撞一次就是動手；按 Q 收起兵器。`, 'bad'); return false;
   }
   return TM0(dx, dy, atk);

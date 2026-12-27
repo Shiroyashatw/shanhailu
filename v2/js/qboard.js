@@ -132,6 +132,8 @@ function qbIco(k) {
 const qbCut = (s, n) => (s.length > n ? s.slice(0, n - 1) + '…' : s);
 const qbDue = (n) => (n === null ? '長期' : n <= 0 ? '今天' : `${n} 天`);
 const qbRisk = (id) => clamp(tpRisk(id) | 0, 0, 2);
+// 路程：跨圖只算路口之間的趕路；同一張圖是粗估
+const qbRoad = (h, same) => `來回約 ${h} 小時，${same ? '同一張圖' : '圖上走路另算'}`;
 const QB_RISK_TIP = '綠穩、黃吃力、紅凶險。行囊單照險度算傷藥。';
 const qbClaimTip = (t) => (t === 'deliver' ? '' : '討伐、收購、地城：任何一塊委託榜都收。');
 function qbYxName(o) { const n = yxDN(o.dun); return qbCut(o.kind === 'tan' ? `${n}・${o.N}層` : o.kind === 'qing' ? n : o.kind === 'qu' ? `${ITEMS[o.it].n}×${o.need}` : ITEMS[o.it].n, 8); }
@@ -143,7 +145,7 @@ function qbYxRow(o, q, bid) {
   return { key: held ? String(q.id) : o.k, type: 'dun', sub: YX_KN[o.kind], ic: yxIcon(o), name: qbYxName(o), risk: qbRisk(o.dun), due, pay: `${o.pay} 兩`, held, ready,
     who, why: qbWhy(yxWhy(o)), whyTip: who ? `${DEF[who].n}託的：${qbWhy(yxWhy(o))}` : yxWhy(o),
     cells: [{ ic: 'pin', n: '去哪', t: qbCut(D.n, 12), tip: `${D.n}（${yxMapN(o.dun)}）・${D.floors} 層${env ? '・' + env : ''}\n${yxGoal(o)}` },
-      { ic: 'road', n: '路程', t: `來回 ${o.hrs} 時`, tip: `來回約 ${o.hrs} 小時（不算在裡面的時候）` },
+      { ic: 'road', n: '路程', t: `來回 ${o.hrs} 時起`, tip: qbRoad(o.hrs, TP_DUN[o.dun].map === QB_BOARD[bid].m) + '\n在裡面的時候不算。' },
       { risk: qbRisk(o.dun), n: '險度', t: TP_RISK_N[qbRisk(o.dun)], tip: QB_RISK_TIP },
       { ic: 'due', n: '期限', t: due, tip: held ? `第 ${q.due} 日前交。過期撕榜。` : `接下後 ${o.days} 天內辦成、交付。過期撕榜。` },
       { ic: 'pay', n: '酬勞', t: `${o.pay} 兩`, rep: qbRepIc(bid), tip: `${o.pay} 兩・${qbRepN(bid)} +${YX.rep}（交在哪塊榜加哪裡的）` }]
@@ -155,18 +157,20 @@ function qbYxRow(o, q, bid) {
 }
 // 名稱：類型圖示已經說了在做什麼，「獵殺」「收購」兩個字拿掉
 const qbQName = (q) => qbCut(String(q.title).replace(/^(獵殺|收購|討伐)/, ''), 8);
+// 收購的險度：採得到的算穩，要從獸身上割的照那種獸；都對不上回 null（不明）
+function qbColRisk(it) { if (qrNode(it).length) return 0; const f = gdFoeOf(it); return f ? qrRisk(f) : null; }
 // quest.js 的委託與第二波貼的（kill、collect、deliver、固定懸賞、固定清理、動態地點的清剿、獸潮、季節的囤貨）
 function qbQRow(q, bid) {
   if (q.yx) return qbYxRow(yxO(q), q, bid);
   const t = qbTypeOf(q), dun = qbDunOf(q), held = q.status === 'active' || q.status === 'done', ready = held && questReady(q), open = boardOpen();
   const left = questLeft(q), due = q.status === 'done' ? '辦成' : qbDue(left), pay = questReward(q), m = questMult(q), rb = qbBoardOfQ(q) || bid;
-  const risk = dun ? qbRisk(dun) : q.risk != null ? q.risk : null, hrs = q.hrs || (dun ? yxHours(QB_BOARD[bid].m, dun) : null);
-  const where = dun ? TP_DUN[dun].n : q.kind === 'deliver' ? QB_BOARD[qbTo(q)].n : q.kind === 'collect' && !q.where ? '' : questWhere(q);
+  const risk = dun ? qbRisk(dun) : q.risk != null ? q.risk : q.kind === 'deliver' ? 0 : q.kind === 'kill' && FOE[q.enemy] ? qrRisk(q.enemy) : q.kind === 'collect' ? qbColRisk(q.item) : null, hrs = q.hrs || (dun ? yxHours(QB_BOARD[bid].m, dun) : null);
+  const where = dun ? TP_DUN[dun].n : q.kind === 'deliver' ? QB_BOARD[qbTo(q)].n : q.kind === 'collect' && !q.where ? (gdWhere(gdQuestGo(q)) || { n: '' }).n : questWhere(q);
   const dueTip = q.fixed && !q.giver ? (q.status === 'open' ? `接下後 ${longDays(q)} 天內交付，逾期撕榜。` : '逾期撕榜。') : q.kind === 'deliver' ? '逾期押金沒收。' : '逾期撕榜。';
   const cells = [];
   if (where) cells.push({ ic: 'pin', n: '去哪', t: qbCut(where, 12), tip: where });
-  if (hrs) cells.push({ ic: 'road', n: '路程', t: `來回 ${hrs} 時`, tip: `來回約 ${hrs} 小時` });
-  if (risk != null) cells.push({ risk, n: '險度', t: TP_RISK_N[risk], tip: QB_RISK_TIP });
+  if (hrs) cells.push({ ic: 'road', n: '路程', t: `來回 ${hrs} 時起`, tip: qbRoad(hrs, (dun ? TP_DUN[dun].map : q.gm) === QB_BOARD[bid].m) });
+  cells.push({ risk: risk != null ? risk : 3, n: '險度', t: TP_RISK_N[risk] || '不明', tip: QB_RISK_TIP });
   cells.push({ ic: 'due', n: '期限', t: due, tip: (q.due ? `第 ${q.due} 日前。` : '') + dueTip });
   cells.push({ ic: 'pay', n: '酬勞', t: `${pay} 兩`, rep: qbRepIc(rb), tip: `${pay} 兩・${qbRepN(rb)} +${FV.QUEST}${m !== 1 ? '・' + FV_STR.pay.replace('{m}', m) : ''}${q.kind === 'collect' ? '。贓物也收' : ''}` });
   if (q.deposit) cells.push({ ic: 'dep', n: '押金', t: `${q.deposit} 兩`, tip: `接下先付押金、拿包裹；送到${QB_BOARD[qbTo(q)].n}的委託榜交，押金一起退。逾期沒收。` });
@@ -196,11 +200,11 @@ const qbTip = (n, tip) => ` data-g="${GTIP.push([null, `<b>${n}</b>${tip ? '\n' 
 function qbRowHTML(r, sel) {
   return `<button class="it qbr${sel ? ' sel' : ''}${r.held ? ' held' : ''}${r.ready ? ' rdy' : ''}${r.pin ? ' pin' : ''}" type="button" data-act="sel" data-arg="${esc(r.key)}">`
     + `<span class="qbti"><img src="${qbIco(r.type)}" alt="${QB_TYPE[r.type]}">${r.sub ? `<i>${r.sub}</i>` : ''}</span><img src="${r.ic}" alt=""><span class="nm">${r.ch ? `<img class="qbch" src="${qbIco('chain')}" alt="連環">` : ''}${esc(r.name)}</span>`
-    + `<i class="qbrk"${r.risk != null ? ` style="background:${YX_RC[r.risk]}"` : ''}></i><span class="q">${r.due}</span><span class="p">${r.pay}</span></button>`;
+    + `<i class="qbrk${r.risk != null ? '' : ' no'}"${r.risk != null ? ` style="background:${YX_RC[r.risk]}"` : ''}></i><span class="q">${r.due}</span><span class="p">${r.pay}</span></button>`;
 }
 const qbBtnHTML = (b, cls) => (b ? `<button class="opt ${cls}${b.dis ? ' dim' : ''}" type="button" data-act="${b.act}" aria-disabled="${!!b.dis}"${qbTip(b.label, b.tip)}><span>${b.label}</span></button>` : '');
 function qbCardHTML(r) {
-  const cells = r.cells.map(c => `<span class="qbcl${String(c.t).length > 7 ? ' w' : ''}"${qbTip(c.n, c.tip)}>${c.risk != null ? `<i class="qbsw" style="background:${YX_RC[c.risk]}"></i>` : `<img src="${c.img || qbIco(c.ic)}" alt="${c.n}">`}<b>${c.t}</b>${c.rep ? `<img class="rp" src="${c.rep}" alt="">` : ''}</span>`).join('');
+  const cells = r.cells.map(c => `<span class="qbcl${String(c.t).length > 7 ? ' w' : ''}"${qbTip(c.n, c.tip)}>${c.risk != null ? `<i class="qbsw" style="background:${YX_RC[c.risk] || '#6a7a80'}"></i>` : `<img src="${c.img || qbIco(c.ic)}" alt="${c.n}">`}<b>${c.t}</b>${c.rep ? `<img class="rp" src="${c.rep}" alt="">` : ''}</span>`).join('');
   return `<div class="dt-h"><img src="${r.ic}" alt=""><b>${esc(r.name)}</b>${r.who ? xqbWhoHTML(r.who) : `<small>${QB_TYPE[r.type]}${r.sub ? '・' + r.sub : ''}</small>`}</div>`
     + (r.why ? `<p class="say"${r.whyTip ? qbTip('由來', r.whyTip) : ''}>${esc(r.why)}</p>` : '')
     + `<div class="qbcells">${cells}</div>${r.kb ? yxKbHTML(r.kb.id, r.kb.hours) : ''}<div class="acts">${qbBtnHTML(r.btn, 'main')}${qbBtnHTML(r.btn2, 'main')}${qbBtnHTML(r.drop, 'danger')}</div>`;
@@ -216,7 +220,7 @@ function qbPanel(bid) {
       const B = QB_BOARD[this.bid], all = qbRows(this.bid), l = this.ty === 'all' ? all : all.filter(r => r.pin || r.type === this.ty), c = this.cur(l), n = qbHeld().length, m = qbMax(this.bid);
       const tabs = QB_TABS.map(t => { const k = t === 'all' ? all.length : all.filter(r => r.type === t).length;
         return `<button class="tab qbtab${t === this.ty ? ' on' : ''}${k ? '' : ' dim'}" type="button" data-act="qbty" data-arg="${t}"><img src="${qbIco(t)}" alt=""><span>${t === 'all' ? '全部' : QB_TYPE[t]}</span><b>${k}</b></button>`; }).join('');
-      const lock = boardOpen() ? '' : `<img class="qblk" src="${qbIco('lock')}" alt="打烊"${qbTip('打烊', `${hhmm(Q_HOURS[0])}–${hhmm(Q_HOURS[1])} 開榜。現在只能看，接、交等開門。`)}>`;
+      const lock = boardOpen() ? '' : `<img class="qblk" src="${qbIco('lock')}" alt="打烊"${qbTip('打烊', `${hhmm(Q_HOURS[0])}–${hhmm(Q_HOURS[1])} 開榜。現在只能看，接、交等開門。`)}><span class="qbop">${hhmm(Q_HOURS[0])} 開</span>`;
       const t = `委託榜・${B.n}${xqbRepHTML(this.bid)}<small${qbTip('手上', '手上的委託不分類型共用這個數，人緣越好越多。懸賞不算。')}>手上 ${n}／${m}</small>${lock}`;
       const gid = B.town && TY_BOARD[B.town], g = gid && tyHeld(gid) && seatEnt(gid);   // 簽委託的人（ties.js TY_BOARD）在任、在這張圖：抬頭放他的半身像
       return { title: g && !g.dead ? `<div class="who"><img src="${portraitURL(g)}" alt="" title="${esc(eName(g))}"><div class="nm">${t}</div></div>` : t, cls: 'wide qbp',
@@ -256,7 +260,9 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 .qbr .nm { overflow: hidden; text-overflow: ellipsis; } .qbr .q, .qbr .p { text-align: right; }
 .qbti { position: relative; width: 16px; height: 16px; } .qbti img { width: 16px; height: 16px; image-rendering: pixelated; }
 .qbti i { position: absolute; right: -6px; bottom: -6px; font: 700 10px/1 var(--f-ui); font-style: normal; color: #f2f2f2; background: #2f6a66; padding: 1px 2px; }
-.qbrk { width: 10px; height: 10px; border-radius: 50%; }
+.qbrk { width: 10px; height: 10px; border-radius: 50%; } .qbrk.no { border: 1px solid #6a7a80; }
+@media (min-width: 641px) { .qbp .list { max-height: 313px; } }   /* 八列半：露出半列，看得出下面還有 */
+.qbop { font: 700 13px var(--f-ui); color: var(--accent); margin-left: 4px; }
 .qbr.held { background: #1a2a33; box-shadow: inset 3px 0 0 var(--accent); }
 .qbr.rdy { background: #17291f; box-shadow: inset 3px 0 0 var(--good); }
 .qbr.rdy::after { content: ''; position: absolute; right: 0; top: 0; border: 5px solid var(--good); border-left-color: transparent; border-bottom-color: transparent; }

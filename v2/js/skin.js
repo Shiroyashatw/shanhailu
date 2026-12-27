@@ -68,7 +68,7 @@ function skinDone(e) {
   const add = (id, n, q) => { if (!n) return; q = gradeOf({ id, q }); e.inv.push(q === 'white' ? { id, n } : { id, n, q }); };
   const did = beastLoot(E, add, {
     sk: (sk) => {
-      if (b === 2) { if (sk) notes.push('沒有刃器，皮全割爛了'); return 0; }
+      if (b === 2) { if (sk) notes.push('沒有刃器，皮全割爛了' + (S.tut || S.flags.vaKnife ? '' : '，天星分號有獵刀')); if (!S.tut) S.flags.vaKnife = 1; return 0; }
       if (b === 1 && sk) { sk--; notes.push('沒帶獵刀，割壞了一張皮'); }
       if (rot === 2 && sk) { sk--; notes.push('放太久，皮也壞了一張'); }
       if (sk && profLv('bo') < BOSKIN.botch[0] && rnd() < BOSKIN.botch[1]) { sk--; botch = 1; notes.push('手生，剝壞了一張'); }

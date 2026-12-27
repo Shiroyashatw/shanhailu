@@ -45,7 +45,7 @@ const ZX_BOUNTIES = [{ id: 'b_zz_toad', town: 'zhenxi', g: '蟾', title: '瘴蟾
 Q_BOARD.zhenxi = 'zx_fu';
 for (const [id, ic] of [['zz_toad', 'leech'], ['zz_bandit', 'bandit']]) if (SHL_DATA.ENEMIES[id] && !SHL_DATA.ENEMIES[id].ic) SHL_DATA.ENEMIES[id].ic = ic;   // 榜上的圖示（舊版 region_zz.js 的 ic）
 for (const b of ZX_BOUNTIES) if (!Q_FIXED.some(x => x.id === b.id)) Q_FIXED.push(b);
-Object.assign(Q_FIX_MOD, { b_zz_toad: { where: '南門外・瘴澤的瘴蟾窩' }, b_zz_bandit: { where: '北門外・鎮西北郊的劫道口' } });
+Object.assign(Q_FIX_MOD, { b_zz_toad: { where: '南門外・瘴澤的瘴蟾窩' }, b_zz_bandit: { where: '鎮西北郊・北坡劫道口' } });
 // 鎮西的榜只貼固定懸賞（舊版 QUEST_GEN 沒有鎮西的收購、獵殺、送貨）
 { const g0 = genQuests; genQuests = function (town) { if ((town || hereTown()) === 'zhenxi') return questMark(); return g0(town); }; }
 YAMEN.push('zx_clerk');    // 補罰金（通緝以下、非重罪，0.5 × 賞金）、自首：panel_talk 的「鎮衙」鈕

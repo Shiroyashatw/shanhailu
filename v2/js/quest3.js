@@ -231,12 +231,12 @@ function xqbOptRow(q, bid) {
     const as = (f) => Object.assign({ status: 'open', town: 'qb', bd: q.bd, fm: q.fm, prog: 0 }, f), T = E[s === 'a' ? 5 : 6];
     const o = as(q.opt[s]), n = T[0], p1 = questReward(o), p2 = Math.round(questReward(as(xqbStep(T[3], '', q.bd, 0))) * XQB.fin[s]), poor = o.deposit && P.gold < o.deposit;
     side[s] = [{ img: qIcon(o), n, t: qbQName(o), tip: o.why },
-      { ic: 'pin', n: '去哪', t: o.kind === 'deliver' ? QB_BOARD[o.to].n : o.where, tip: `${o.hrs ? `來回約 ${o.hrs} 小時` : ''}${o.deposit ? `押金 ${o.deposit} 兩` : ''}` },
+      { ic: 'pin', n: '去哪', t: o.kind === 'deliver' ? QB_BOARD[o.to].n : o.where, tip: `${o.hrs ? qbRoad(o.hrs, o.gm === QB_BOARD[bid].m) + '。' : ''}${o.deposit ? `押金 ${o.deposit} 兩` : ''}` },
       { ic: 'pay', n: '酬勞', t: `共 ${p1 + p2} 兩`, rep: s === 'b' ? qbIco('heart') : '', tip: `這一段 ${p1} 兩，下一段約 ${p2} 兩。${s === 'b' ? `走到底好感多，${qbRepN(q.bd)}多 ${XQB.favB}。` : ''}` }];
     pay[s] = p1;
     B[s] = { label: n, act: s === 'a' ? 'take' : 'alt', dis: !!full || !open || !!poor, tip: full ? full + '。' : !open ? `${hhmm(Q_HOURS[0])} 開榜。` : poor ? `押金 ${o.deposit} 兩，銀兩不夠。` : `${o.why}選了就不能改。`, go: () => { xqbPick(q, s); } };
   }
-  return { key: String(q.id), q, type: qbTypeOf(q), sub: '', ch: 1, who: xqbWhoOf(q, bid), ic: qIcon(q), name: xqbName(q), risk: null, due: qbDue(questLeft(q)), pay: `${pay.a} 兩`, held: false, ready: false, why: q.why,
+  return { key: String(q.id), q, type: qbTypeOf(q), sub: '', ch: 1, who: xqbWhoOf(q, bid), ic: qIcon(q), name: xqbName(q), risk: Math.max(q.opt.a.risk | 0, q.opt.b.risk | 0), due: qbDue(questLeft(q)), pay: `${pay.a} 兩`, held: false, ready: false, why: q.why,
     cells: side.a.flatMap((c, i) => [c, side.b[i]]), kb: null, btn: B.a, btn2: B.b, drop: null };
 }
 

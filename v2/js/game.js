@@ -278,7 +278,7 @@ function revive() {
   const o = S.over, at = typeof dxWake === 'function' ? dxWake(o) : null;   // 醒在哪、誰救的（daoxia.js：倒在哪一區就在那一區的鎮；身上有案回 null）
   if (at) { if (mapId() !== at.m) gotoMap(at.m, at.x, at.y); }
   else if (!(o && o.wanted && townHere()) && !onWild()) gotoMap('wild', TEMPLE_POS[0], TEMPLE_POS[1]);   // 在地城、腐骨沼、官道上倒下：抬回鎮上；在渡陰關身上有案就關在那裡
-  S.over = null; const next8 = (Math.floor((S.t - 480) / 1440) + 1) * 1440 + 480;
+  S.over = null; P.stance = 0; const next8 = (Math.floor((S.t - 480) / 1440) + 1) * 1440 + 480;
   if (o && o.wanted) { P.hp = maxHp(); P.sat = Math.max(P.sat, 45); log(`你在${jailName()}裡醒來。`, 'sys'); return lawArrest({ by: `你倒下時身上還背著「${tierName()}」，差役把你抬進牢裡` }); }   // 身上有案：被抬進牢裡
   const lost = Math.floor(P.gold / 2); P.gold -= lost; calmTown(); P.x = at ? at.x : TEMPLE_POS[0]; P.y = at ? at.y : TEMPLE_POS[1]; log(`你在${at ? at.w : regionName(P.x, P.y)}醒來。${at ? at.by : NPCS.find(d => d.priest).n}救了你，並「代為保管」了 ${lost} 兩銀子。`, 'sys');
   P.hp = maxHp(); P.sat = Math.max(P.sat, 45); P.bleed = P.poison = 0; P.shield = null; P._away = 1;
@@ -385,9 +385,10 @@ function useBed(k) {
 }
 // 這個鎮客棧的掌櫃（灰窯的劉娘子、渡陰的老葛）
 const regionInn = () => { const e = S.ents.find(x => x.k === 'npc' && DEF[x.def].inn); return e ? DEF[e.def].n : NPCS.find(d => d.inn).n; };
+// 現在躺下會睡幾分：18:00 以後睡到 06:00，白天睡 8 小時
+function sleepMins() { const h = hour(), m = (h >= 18 || h < 6) ? ((24 + 6 - h) % 24) * 60 - (S.t % 60) : 480; return m > 0 ? m : 480; }
 function sleepUntilMorning(o) {   // o.bunk：通鋪（水寨借宿），不清侵蝕
-  const h = hour(); let mins = (h >= 18 || h < 6) ? ((24 + 6 - h) % 24) * 60 - (S.t % 60) : 480; if (mins <= 0) mins = 480;
-  const lamp = lampSleep(); P._away = 1; passTime(mins, { sleep: 1, safe: 1 }); P._away = 0; lampWake(lamp);
+  const mins = sleepMins(), lamp = lampSleep(); P._away = 1; passTime(mins, { sleep: 1, safe: 1 }); P._away = 0; lampWake(lamp);
   // 舊版客棧歇一夜一律回滿；第二版斷糧（醒來飽食 0）不回，免得餓著睡覺等於沒有懲罰
   if (P.corrupt && !(o && o.bunk)) corruptAdd(-10, '客房睡了一夜');   // 舊版住店：侵蝕 −10（mist.js）
   const fed = P.sat > 0; if (fed) P.hp = maxHp(); P.fat = 0; restQi('bed', 1); unstick(); log(fed ? '你睡了個好覺，生命回滿，疲累也消了。' : '你餓著肚子睡了一覺，疲累消了，傷卻沒有好轉。', fed ? 'good' : 'bad'); save(); UI.refresh();
@@ -430,7 +431,7 @@ function interactObj(x, y) {
 /* ---------- 玩家行動 ---------- */
 function tryMove(dx, dy, atk) {
   if (S.over || S.arrest) return false;
-  const nx = P.x + dx, ny = P.y + dy; if (!inb(nx, ny)) return false;
+  const nx = P.x + dx, ny = P.y + dy; if (!inb(nx, ny)) { if (!atk && OB[K(P.x, P.y)] === O.EXIT) { stopHold(); exitAsk(P.x, P.y); } return false; }   // 站在出口、選過「留下」又往外按：再問一次
   if (dx) P.fx = dx;
   P.up = dy < 0 ? 1 : 0; P.face = [dx, dy];   // 面前那一格（act.js F 互動）
   const e = entAt(nx, ny);

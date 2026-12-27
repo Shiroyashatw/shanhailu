@@ -50,14 +50,14 @@ const SHOT = '/tmp/v2hc';
   r = await ev(() => { const g = gX(), plan = g.plan; delete g.plan; const t0 = S.t; S.t = S.t - S.t % 1440 + 9 * 60;
     const L1 = gdNow(), w = gdWhere(L1.find(x => x.k === 'g2').go), board = OB[K(w.x, w.y)] === O.BOARD, k1 = L1.map(x => x.k);
     const q = { id: 'z7a', town: 'huiyao', kind: 'collect', item: 'herb_zx', need: 4, title: '收購止血草 ×4', reward: 28, due: day() + 3, status: 'active', prog: 0, fixed: false }; S.quests.push(q);
-    const L2 = gdNow().map(x => [x.k, x.text, x.go && x.go.a]); S.t += 10 * 60; const k3 = gdNow().map(x => x.k); const h0 = countItem('herb_zx'); addItem('herb_zx', 4); S.t = Math.floor(S.t / 1440) * 1440 + Q_HOURS[1] + 30; const L4 = gdNow().map(x => [x.k, x.text]); takeItems('herb_zx', countItem('herb_zx') - h0);
+    const L2 = gdNow().map(x => [x.k, x.text, x.go && x.go.a]); S.t += 10 * 60; const k3 = gdNow().map(x => x.k); const h0 = countItem('herb_zx'); addItem('herb_zx', 4); S.t = Math.floor(S.t / 1440) * 1440 + Q_HOURS[1] + 30; const L4 = gdNow().map(x => [x.k, x.text, x.by]); takeItems('herb_zx', countItem('herb_zx') - h0);
     S.quests.splice(S.quests.indexOf(q), 1); g.plan = plan; S.t = t0; return { k1, board, n: w.n, L2, k3, L4 }; });
   ok(r.k1.indexOf('g2') >= 0 && (r.k1.indexOf('g1') < 0 || r.k1.indexOf('g2') < r.k1.indexOf('g1')) && r.board && /委託榜/.test(r.n), '早上眼下先說揭委託、指到榜那一格 ' + JSON.stringify(r));
   const lq = r.L2.find(x => x[0] === 'qz7a');
   ok(lq && /0\/4/.test(lq[1]) && lq[2] === '青霧藥林' && !r.L2.some(x => x[0] === 'g2'), '揭了收購：眼下寫 0/4、指青霧藥林，不再叫你揭榜 ' + JSON.stringify(r.L2));
   ok(r.k3.indexOf('g1') >= 0 && (r.k3.indexOf('qz7a') < 0 || r.k3.indexOf('g1') < r.k3.indexOf('qz7a')), '傍晚：找地方睡排在委託前面 ' + JSON.stringify(r.k3));
   const i4 = r.L4.findIndex(x => x[0] === 'qz7a'), g4 = r.L4.findIndex(x => x[0] === 'g1');
-  ok(g4 === 0 && (i4 < 0 || (/開榜/.test(r.L4[i4][1]) && g4 < i4)), '榜收了：交差那一行寫幾點開榜、排在找地方睡後面 ' + JSON.stringify(r.L4));
+  ok(g4 === 0 && (i4 < 0 || (/開榜/.test(r.L4[i4][2]) && g4 < i4)), '榜收了：交差那一行寫幾點開榜、排在找地方睡後面 ' + JSON.stringify(r.L4));
   await ev(() => refreshHUD());
 
   // 3. 消息的來源：做到（＋做到前一條）、看見、閒談帶一句、傳聞帶路

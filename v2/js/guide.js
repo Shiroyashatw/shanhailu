@@ -116,14 +116,24 @@ function gdWarnOn(k) {
 
 /* ---------- 眼下：挑兩件 ---------- */
 const gdNowOn = () => gdLive() && gdOpt() === 0 && feelTest() && !gX().ret;
+// 這樣東西是哪種獸身上的（榜上會叫你打的那幾種）
+const gdFoeOf = (it) => Object.keys(QG.where || {}).find(k => { const E = FOE[k]; return E && ((E.meat && (E.meatId || 'meat') === it) || E.extra === it || (E.drop && E.drop[0] === it)); });
 function gdQuestGo(q) {
   if (q.kind === 'deliver') return { b: Q_BOARD[q.to] };
-  if (q.kind === 'kill') { const n = QG.where && QG.where[q.enemy]; return n && gdWhere({ a: n }) ? { a: n } : null; }
+  if (q.kind === 'kill') {   // 「甲・乙」兩個地名取第一個找得到的；寫的是別張圖（腐骨沼、瘴澤）就指那張圖上最近的窩
+    const w = [q.where, QG.where && QG.where[q.enemy]].filter(Boolean).join('・'), a = w.split('・').find(n => gdWhere({ a: n })); if (a) return { a };
+    const m = Object.keys(MAPS).find(k => w.includes(MAPS[k].name) && qrLairs(k, q.enemy).length), l = m && qrLairs(m, q.enemy).sort((x, y) => mdist(x, P) - mdist(y, P))[0];
+    return l ? { m, x: l.x, y: l.y, n: MAPS[m].name } : null;
+  }
   if (q.kind === 'clear') return { a: '亂葬古窯' };
   if (q.kind === 'collect') {   // V2-7A：收購的東西哪裡採得到（灰窯原的採集點最多的那一處）；原本眼下不列，榜上只寫「帶回灰窯鎮」
     const L = MAPS.wild.layout || {}, n = (a) => L[a].filter(([o]) => GN[o] && GN[o].item === q.item).reduce((s, x) => s + x[1], 0);
     const now = {}; if (mapId() === 'wild') for (const k in NODE_AT) { const o = NODE_AT[k].o, ar = GN[o] && GN[o].item === q.item && canGather(+k) && areaAt(k % MW, (k / MW) | 0); if (ar) now[ar[0]] = (now[ar[0]] || 0) + 1; }   // 這會兒採得到的優先（一處採光了就指下一處）
-    const a = Object.keys(L).filter(n).sort((x, y) => (now[y] || 0) - (now[x] || 0) || n(y) - n(x))[0]; return a && gdWhere({ a }) ? { a } : null;
+    const a = Object.keys(L).filter(n).sort((x, y) => (now[y] || 0) - (now[x] || 0) || n(y) - n(x))[0]; if (a && gdWhere({ a })) return { a };
+    // 灰窯原採不到：別張圖的採集點，再不然是身上掉這樣東西的獸
+    for (const m in MAPS) for (const b in MAPS[m].layout || {}) if (m !== 'wild' && MAPS[m].layout[b].some(([o]) => GN[o] && GN[o].item === q.item && !GN[o].skill) && gdWhere({ a: b })) return { a: b };
+    const f = gdFoeOf(q.item);
+    return f ? gdQuestGo({ kind: 'kill', enemy: f }) : null;
   }
   return null;
 }
@@ -134,7 +144,7 @@ function gdNow() {
   const wgo = wk && gdNearGo(GDATA.WARN[wk].near);
   if (wk) out.push({ k: 'w' + wk, text: gdNearT(GDATA.WARN[wk].text, wgo, GDATA.WARN[wk].near), go: wgo, warn: 1, ic: { food: 'ui_food', cold: 'ui_fire', bed: 'bedroll', money: 'ui_coin' }[wk] });
   const rq = S.quests.find(q => q.status !== 'claimed' && feelReady(q));
-  const rqL = rq && { k: 'q' + rq.id, text: `交「${rq.title.replace(/ ×\d+/, '')}」${rq.giver || boardOpen() ? '' : `・${hhmm(Q_HOURS[0])}開榜`}`,   // V2-7A：榜收了說幾點開（原本照著去，撞榜才知道交不了）
+  const rqL = rq && { k: 'q' + rq.id, text: `交「${rq.title.replace(/ ×\d+/, '')}」`, by: rq.giver || boardOpen() ? '' : `${hhmm(Q_HOURS[0])} 開榜`,   // V2-7A：榜收了說幾點開（寫在第二行，不跟長標題搶位子）
     go: rq.giver && DEF[rq.giver] ? { who: rq.giver } : { b: Q_BOARD[qTown(rq)] || 'hy_board' }, ic: 'ui_quest' }, rqWait = rqL && !rq.giver && !boardOpen();
   if (rqL && !rqWait) out.push(rqL);   // 私人委託回去找交代的人
   const gd = g.gd, d = day(), goals = [], late = hour() >= 18;   // 18 點以後才睡得到天亮（更早住店，睡八個時辰半夜就醒）

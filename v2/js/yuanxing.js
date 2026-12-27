@@ -153,7 +153,7 @@ function yxTake(bid, k) {
     reward: o.pay, fm: 1, bd: bid, hrs: o.hrs, why: o.why, who: o.who, title: yxTitle(o), where: `${yxMapN(o.dun)}・${yxDN(o.dun)}` };
   S.quests.push(q); (yxS().took[bid] = yxS().took[bid] || []).push(k);
   trkX()['q' + q.id] = 1; TRK_V++;   // 接了就勾著追蹤：指路指到洞口
-  log(`接下委託：${q.title}（第 ${q.due} 日前，來回約 ${o.hrs} 小時）。行囊單照這張算。`, 'good');
+  log(`接下委託：${q.title}（第 ${q.due} 日前，${qbRoad(o.hrs, TP_DUN[o.dun].map === mapId())}）。行囊單照這張算。`, 'good');
   UI.refresh(); return '';
 }
 function yxDone(q, line) { if (q.ok) return; q.ok = 1; q.prog = q.need; log(line || `委託「${q.title}」辦成了，回任何一塊委託榜交。`, 'good'); UI.float(P.x, P.y, '辦成了', '#8fd07f'); }

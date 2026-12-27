@@ -58,7 +58,10 @@ function sickChance(id, base) {
 // 預兆後面接一句怎麼擋；得了病接一句怎麼治（藥名照 SICK_MED、看診照藥鋪的價）
 const SICK_DO = { fenghan: '回鎮進屋或在營火邊暖一暖、躲雨，就擋得掉。', fuji: '別再吃生的、喝生水。', zhang: '離開瘴氣重的地方。', nong: '喝金創藥水處理傷口，或去回春藥鋪讓大夫清。', re: '找陰涼的地方歇著。' };
 const sickHow = (id) => { const m = sickMedsFor(id); return `怎麼治：${m.length ? m.join('、') + '，或' : ''}去回春藥鋪看診（${SKD.DIAG.light} 兩起）；吃飽睡一晚客棧也可能自己好。`; };
-function sickOmen(id) { const x = P.sick; if (x.om[id]) return; x.om[id] = true; if (SKL[id].omen) log(SKL[id].omen + (SICK_DO[id] || ''), 'bad'); }
+function sickOmen(id) { const x = P.sick; if (x.om[id]) return; x.om[id] = true;
+  if (id === 'nong' && x.wound && P.hp >= maxHp() * 0.9) return log('先前那道傷口還沒收乾淨，邊上有點紅，還沒化膿。喝瓶金創藥水，或去回春藥鋪讓大夫清一清就好。');   // 人好好的：照實講，不嚇人
+  if (SKL[id].omen) log(SKL[id].omen + (SICK_DO[id] || ''), 'bad');
+}
 function sickGive(id, how) {
   sickFix(); const x = P.sick, c = x.cur[id];
   if (c) { if (c.sev !== 'severe') sickWorse(id); return; }

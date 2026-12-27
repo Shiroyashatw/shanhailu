@@ -26,7 +26,7 @@ function facRep(f, n, why, quiet) {
   const R = facS(), v0 = R[f] || 0; R[f] = r2(Math.max(0, v0 + n)); n = r2(R[f] - v0); if (!n) return 0;
   if (quiet && Math.floor(R[f]) === Math.floor(v0)) return n;
   if (n > 0) FLOATS.push({ ent: P, x: P.x, y: P.y, text: '+' + n, ic: 'fac_' + f, color: FAC_COL[f], t0: performance.now() + 120, dur: 1500 });
-  log(`${FAC[f].name}聲望 ${n > 0 ? '+' : ''}${n}（${Math.floor(R[f])}）${why ? '・' + why : ''}。`, n > 0 ? 'good' : 'bad');
+  if (Math.abs(n) >= 1) log(`${FAC[f].name}聲望 ${n > 0 ? '+' : ''}${n}（${Math.floor(R[f])}）${why ? '・' + why : ''}。`, n > 0 ? 'good' : 'bad');
   for (const p of FAC_PERK[f]) if (v0 < p[0] && R[f] >= p[0] && typeof facCard === 'function') facCard(f, p);
   return n;
 }
@@ -38,7 +38,6 @@ function facLose(f, n, why) { const v = repOf(f), floor = Math.max(0, ...FAC_PER
 { const C0 = questClaim; questClaim = function (q) {
   const s0 = q.status; C0(q); if (s0 === q.status || q.status !== 'claimed') return;
   facRep('dawn', 2, '交了委託');
-  if (q.kind === 'deliver') facRep('star', 2, '送貨');   // 送貨委託是 V2-DA 的，有才接
 }; }
 { const T0 = questTick; questTick = function () {
   const n = S.quests.filter(q => q.status === 'active' && longDays(q) && day() >= q.taken + longDays(q)).length;

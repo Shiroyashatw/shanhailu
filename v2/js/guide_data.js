@@ -41,7 +41,7 @@ const GDATA = {
   },
   // 「眼下」四個小目標（做到時日誌一行）、四種紅字提醒（每種每天最多一次）
   GOALS: [
-    { text: '天黑前找個地方睡。', tip: '跟客棧掌櫃說「住一晚」；鎮外要撿柴生火露宿', done: '天亮了。昨晚總算睡了個安穩覺。', doneDay: '睡飽了。總算有個落腳的地方。', near: 'inn' },
+    { text: '天黑前找個地方睡。', tip: '跟客棧掌櫃說「住宿」；鎮外要撿柴生火露宿', done: '天亮了。昨晚總算睡了個安穩覺。', doneDay: '睡飽了。總算有個落腳的地方。', near: 'inn' },
     { text: '揭一張委託賺錢。', tip: '鎮衙門口的委託榜，撞上去揭榜；做完回榜前領賞。入行會、從軍也算一條路', done: '總算有一條能吃飯的路了。', near: 'board' },
     { text: '攢點過冬的底子。', tip: '乾糧十份、柴五根、一件厚衣', done: '過冬的底子攢下了。', near: 'market' },
     { text: '活過第一個冬天。', done: '第一個冬天過去了。' }
@@ -94,7 +94,7 @@ const GDATA = {
     // kind: 'mech' 機制（教你怎麼操作一種玩法）：不經聽說，由 teach.js 的人教（TEACH 表）；說明面板「消息」頁的「學過的事」查得到。
     // 其餘是去處與機會：傳聞、閒談、看見、上門帶來的消息，字裡寫誰說的、在哪、去了能幹嘛，不夾操作說明。
     // ---- 過日子 ----
-    live_bed: { life: 'live', kind: 'mech', t: '住店過夜', text: '老窯客棧住一晚 8 兩：跟柳三娘點「住一晚」，再撞客房的床睡到天亮，生命回滿。', go: { b: 'hy_inn' }, done: () => gdEv('bed') },
+    live_bed: { life: 'live', kind: 'mech', t: '住店過夜', text: '老窯客棧住一晚 8 兩：跟柳三娘點「住宿」，再撞客房的床睡到天亮，生命回滿。', go: { b: 'hy_inn' }, done: () => gdEv('bed') },
     live_camp: { life: 'live', kind: 'mech', t: '野外露宿', text: '鎮外按 R：先撞樹撿柴，帶著火折子就能生火，再睡到天亮；沒有火會凍醒。', go: { b: 'hy_market' }, done: () => gdEv('camp') },
     live_cook: { life: 'live', kind: 'mech', t: '烤熟再吃', text: '生肉撞客棧的灶或營火就能烹食；生吃容易鬧肚子。', go: { b: 'hy_inn' }, need: () => countItem('meat') > 0, done: () => gdProf('peng') },
     live_sick: { life: 'live', kind: 'mech', t: '病了看診', text: '病了找白朮點「看診」：照症狀下藥，好得快。', go: { b: 'hy_apoth' }, need: () => sickList().length > 0, done: () => gdEv('diag') },
@@ -105,7 +105,7 @@ const GDATA = {
     m_trade: { life: 'live', kind: 'mech', t: '買賣', text: '撞店家點「買賣」：左邊是你的背包、右邊是店的貨，點一格再按買、賣；雙擊直接買賣一個。', go: { b: 'hy_market' }, done: () => gdEv('sell') },
     // ---- 闖蕩 ----
     roam_board: { life: 'roam', kind: 'mech', t: '委託榜', text: '撞鎮衙門口的告示牌看委託：揭一張、做完回來交，賞銀現給。', go: { b: 'hy_board' }, done: () => (S.stats.bounties || 0) >= 1 },
-    roam_rumor: { life: 'roam', kind: 'mech', t: '客棧打聽', text: '跟柳三娘點「打聽傳聞」，請一輪酒聽一則；每天第一則免費。', go: { b: 'hy_inn' }, done: () => !!(S.npc && S.npc.heard && S.npc.heard.length) },
+    roam_rumor: { life: 'roam', kind: 'mech', t: '客棧打聽', text: '跟柳三娘點「傳聞」，請一輪酒聽一則；每天第一則免費。', go: { b: 'hy_inn' }, done: () => !!(S.npc && S.npc.heard && S.npc.heard.length) },
     roam_dun: { life: 'roam', t: '亂葬古窯', text: '鎮子西邊的亂葬古窯，窯口底下是地城，聽說有人摸到過好東西；裡頭漆黑，得帶燈。', go: { a: '亂葬古窯' },
       rumor: ['聽老礦工說：古窯那邊夜裡有光，有人在裡頭摸到過好東西。窯口在鎮子西邊，帶盞燈再去。'], done: () => gdEv('map_guyao1') },
     roam_crow: { life: 'roam', t: '鴉巢', text: '野徑岔口北邊塌了的烽燧，黃昏到清晨有鴉衛的線人在，收各地的見聞。', go: { a: '野徑岔口' },

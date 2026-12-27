@@ -24,7 +24,7 @@ const needItem = (id, alt) => { const w = whereBuy(id) || alt; return `缺${ITEM
 const NEED_FOE = '附近有敵人・撞上去打退或走遠';
 // 挖礦沒帶礦鎬：照樣挖得了，只是比較累（gather.js gatherFat）；提示列標出來，礦頭上的鎬子記號是灰的（art_ore.js）
 // 礦鎬店裡沒得賣，是鐵鋪鐵砧上一開始就會的圖樣（js/craft_forge.js p_pickaxe）
-const needPick = () => countItem('pickaxe') ? '' : needItem('pickaxe', '店裡沒得買，到鐵鋪的鐵砧自己打（一開始就會）') + '；空手也挖得動，只是比較累';
+const needPick = () => countItem('pickaxe') ? '' : `空手也挖得動，約 ${gatherHours('ore')} 小時一塊，只是比較累；` + needItem('pickaxe', '店裡沒得買，到鐵鋪的鐵砧自己打（一開始就會）');
 const needLine = (name, need) => `${name}：${need}。`;   // 撞上去、按 F 時日誌與泡泡的那一句
 function objHint(k) {
   const h = objHint0(k);   // 要花時間的事（採、挖、撿柴、追蹤…）身邊有敵人都做不了
@@ -60,7 +60,7 @@ function objHint0(k) {
     case O.TREE: case O.PINE: case O.DEADTREE: return inTown(x, y) ? null : H('撿柴', SHL_DATA.CAMP.GATHER.h + ' 小時');
     case O.CHEST: case O.CABINET: { const c = S.cont[k]; if (!c) return null; const own = c.z >= 0 && !c.free;
       return H('打開', '', [c.lock > 0 ? `上鎖（撬鎖 ${c.lock}）` : '', own ? ownerName(c.z) + '的東西，拿了算偷' : ''].filter(Boolean).join('，'), false, c.lock > 0 && !countItem('pick') ? needItem('pick', '鎮上的店沒得買') : ''); }
-    case O.BED: return k === K(innOf().bed[0], innOf().bed[1]) ? H('睡到天亮', '', '', !(P.room > S.t), P.room > S.t ? '' : `缺房錢・先找${regionInn()}「住一晚」`) : null;
+    case O.BED: return k === K(innOf().bed[0], innOf().bed[1]) ? H('睡到天亮', '', '', !(P.room > S.t), P.room > S.t ? '' : `缺房錢・先找${regionInn()}「住宿」`) : null;
     case O.CAMPFIRE: { const f = fires().find(q => q.x === x && q.y === y); return f ? H('添柴、烹食、煉藥', '', `還能燒 ${fireLeftH(f)} 小時`) : null; }
     case O.BOARD: return H('看委託', '', boardOpen() ? '' : SHL_DATA.TIME_STR.closedTag.replace('{time}', hhmm(Q_HOURS[0])) + '，只能看榜');
     case O.ALTAR: return H(ZN[k] === BIDX.hy_shrine ? '祈禱、借香案畫符' : '祈禱', '', S.flags.pray === day() ? '今天祈禱過了' : '');
