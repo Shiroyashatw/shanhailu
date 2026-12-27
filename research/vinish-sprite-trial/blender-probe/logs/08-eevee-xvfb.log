@@ -1,0 +1,12 @@
+00:00.368  gpu.vulkan       | WARNING Unable to initialize a Vulkan 1.1 instance.
+00:34.610  render           | Saved: '/home/user/shanhailu/research/vinish-sprite-trial/blender-probe/render_eevee_xvfb.png'
+available engines: ['BLENDER_EEVEE']
+PROBE engine=BLENDER_EEVEE setup=0.05s
+PROBE engine=BLENDER_EEVEE render_seconds=34.24 total_seconds=34.29 out=/home/user/shanhailu/research/vinish-sprite-trial/blender-probe/render_eevee_xvfb.png
+Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:31:18)
+
+Blender quit
+
+real	0m34.939s
+user	2m4.087s
+sys	0m1.223s

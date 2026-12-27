@@ -1,0 +1,335 @@
+{
+ "basis": "依據：Game Art Director 2026-12-06 17:12 交辦（T-69 第③步）",
+ "target": 3.0,
+ "method": {
+  "character_pixels": "<ph>_full.png 上立牌不透明像素（sprite alpha≥128）。primary＝身體內部（排除 4 鄰有透明的最外一圈，即不含描邊）；also＝全部不透明（含描邊）",
+  "ground_pixels": "<ph>_clean.png（無立牌、無立牌影子）上腳點那一格的整個地面菱形：中心＝腳點（格中心），|dx|/32+|dy|/16≤1，64×32 px；整幀截圖像素，不是遊戲設定色",
+  "representative": "primary＝逐像素相對亮度 L 的中位數；also＝平均線性 RGB 再算 L",
+  "formula": "WCAG 2.x：c=v/255；c≤0.04045 ? c/12.92 : ((c+0.055)/1.055)^2.4；L=0.2126R+0.7152G+0.0722B；ratio=(Lhi+0.05)/(Llo+0.05)",
+  "tint": "黃昏人物色調照 js/ui_localiso.js:45 TINT.dusk=[1,0.86,0.74]（逐通道相乘；第 307–315 行 drawFig 套用）"
+ },
+ "phases": {
+  "day": {
+   "hour": 12,
+   "game_t": 720,
+   "game_phase": "day",
+   "figs": {
+    "vinish": {
+     "label": "Vinish（face A，S stand，40×61 補 5 列）",
+     "tile_cr": [
+      4.5,
+      20.5
+     ],
+     "foot_page_xy": [
+      669,
+      448
+     ],
+     "sprite_page_xywh": [
+      649,
+      391,
+      40,
+      61
+     ],
+     "screenshot_matches_sprite_x_tint": 1.0,
+     "ground": {
+      "region": "diamond center (669,448) half-size 32×16 px（page 座標）",
+      "n_px": 1057,
+      "L_median": 0.21,
+      "L_meanlin": 0.1955,
+      "rgb_median": "#a67249",
+      "L_p10_p90": [
+       0.0936,
+       0.2715
+      ]
+     },
+     "body_inner": {
+      "n_px": 853,
+      "L_median": 0.0526,
+      "L_meanlin": 0.086,
+      "rgb_median": "#523332"
+     },
+     "body_all_opaque": {
+      "n_px": 989,
+      "L_median": 0.0346,
+      "L_meanlin": 0.0747
+     },
+     "contrast": {
+      "primary_median_inner": 2.53,
+      "meanlin_inner": 1.81,
+      "median_all_opaque": 3.07,
+      "share_inner_px_ge3_vs_ground_median": 0.469
+     },
+     "pass_3to1_primary": false
+    },
+    "folk_smith": {
+     "label": "遊戲鐵匠（img/iso/folk.png 第 1 列 np_shigan 正面站；= 鐵鋪櫃台後掌櫃同一張圖）",
+     "tile_cr": [
+      5.5,
+      19.5
+     ],
+     "foot_page_xy": [
+      733,
+      448
+     ],
+     "sprite_page_xywh": [
+      713,
+      390,
+      40,
+      58
+     ],
+     "screenshot_matches_sprite_x_tint": 1.0,
+     "ground": {
+      "region": "diamond center (733,448) half-size 32×16 px（page 座標）",
+      "n_px": 1057,
+      "L_median": 0.1892,
+      "L_meanlin": 0.1806,
+      "rgb_median": "#9c6f49",
+      "L_p10_p90": [
+       0.0696,
+       0.2212
+      ]
+     },
+     "body_inner": {
+      "n_px": 641,
+      "L_median": 0.0824,
+      "L_meanlin": 0.1525,
+      "rgb_median": "#6b4a44"
+     },
+     "body_all_opaque": {
+      "n_px": 761,
+      "L_median": 0.0824,
+      "L_meanlin": 0.1319
+     },
+     "contrast": {
+      "primary_median_inner": 1.81,
+      "meanlin_inner": 1.14,
+      "median_all_opaque": 1.81,
+      "share_inner_px_ge3_vs_ground_median": 0.265
+     },
+     "pass_3to1_primary": false
+    },
+    "h20": {
+     "label": "H20 手繪鐵匠（比較圖 1× 還原，S stand）",
+     "tile_cr": [
+      2.5,
+      19.5
+     ],
+     "foot_page_xy": [
+      637,
+      400
+     ],
+     "sprite_page_xywh": [
+      617,
+      347,
+      40,
+      55
+     ],
+     "screenshot_matches_sprite_x_tint": 1.0,
+     "ground": {
+      "region": "diamond center (637,400) half-size 32×16 px（page 座標）",
+      "n_px": 1057,
+      "L_median": 0.1892,
+      "L_meanlin": 0.1821,
+      "rgb_median": "#9c6e49",
+      "L_p10_p90": [
+       0.1079,
+       0.2327
+      ]
+     },
+     "body_inner": {
+      "n_px": 903,
+      "L_median": 0.0526,
+      "L_meanlin": 0.1213,
+      "rgb_median": "#4f403b"
+     },
+     "body_all_opaque": {
+      "n_px": 1052,
+      "L_median": 0.0526,
+      "L_meanlin": 0.1047
+     },
+     "contrast": {
+      "primary_median_inner": 2.33,
+      "meanlin_inner": 1.35,
+      "median_all_opaque": 2.33,
+      "share_inner_px_ge3_vs_ground_median": 0.282
+     },
+     "pass_3to1_primary": false
+    }
+   },
+   "ingame_shopkeeper_tint_check": {
+    "foot_page_xy": [
+     698,
+     386
+    ],
+    "rows_checked": "0–29（櫃台以上）",
+    "match_ratio": 1.0
+   }
+  },
+  "dusk": {
+   "hour": 18,
+   "game_t": 1080,
+   "game_phase": "dusk",
+   "figs": {
+    "vinish": {
+     "label": "Vinish（face A，S stand，40×61 補 5 列）",
+     "tile_cr": [
+      4.5,
+      20.5
+     ],
+     "foot_page_xy": [
+      669,
+      448
+     ],
+     "sprite_page_xywh": [
+      649,
+      391,
+      40,
+      61
+     ],
+     "screenshot_matches_sprite_x_tint": 1.0,
+     "ground": {
+      "region": "diamond center (669,448) half-size 32×16 px（page 座標）",
+      "n_px": 1057,
+      "L_median": 0.1338,
+      "L_meanlin": 0.1328,
+      "rgb_median": "#8a5b37",
+      "L_p10_p90": [
+       0.0623,
+       0.1977
+      ]
+     },
+     "body_inner": {
+      "n_px": 853,
+      "L_median": 0.0418,
+      "L_meanlin": 0.072,
+      "rgb_median": "#522c25"
+     },
+     "body_all_opaque": {
+      "n_px": 989,
+      "L_median": 0.0301,
+      "L_meanlin": 0.0625
+     },
+     "contrast": {
+      "primary_median_inner": 2.0,
+      "meanlin_inner": 1.5,
+      "median_all_opaque": 2.29,
+      "share_inner_px_ge3_vs_ground_median": 0.068
+     },
+     "pass_3to1_primary": false
+    },
+    "folk_smith": {
+     "label": "遊戲鐵匠（img/iso/folk.png 第 1 列 np_shigan 正面站；= 鐵鋪櫃台後掌櫃同一張圖）",
+     "tile_cr": [
+      5.5,
+      19.5
+     ],
+     "foot_page_xy": [
+      733,
+      448
+     ],
+     "sprite_page_xywh": [
+      713,
+      390,
+      40,
+      58
+     ],
+     "screenshot_matches_sprite_x_tint": 1.0,
+     "ground": {
+      "region": "diamond center (733,448) half-size 32×16 px（page 座標）",
+      "n_px": 1057,
+      "L_median": 0.1152,
+      "L_meanlin": 0.1081,
+      "rgb_median": "#825537",
+      "L_p10_p90": [
+       0.061,
+       0.1417
+      ]
+     },
+     "body_inner": {
+      "n_px": 641,
+      "L_median": 0.0692,
+      "L_meanlin": 0.124,
+      "rgb_median": "#6b4032"
+     },
+     "body_all_opaque": {
+      "n_px": 761,
+      "L_median": 0.0692,
+      "L_meanlin": 0.1074
+     },
+     "contrast": {
+      "primary_median_inner": 1.39,
+      "meanlin_inner": 1.1,
+      "median_all_opaque": 1.39,
+      "share_inner_px_ge3_vs_ground_median": 0.014
+     },
+     "pass_3to1_primary": false
+    },
+    "h20": {
+     "label": "H20 手繪鐵匠（比較圖 1× 還原，S stand）",
+     "tile_cr": [
+      2.5,
+      19.5
+     ],
+     "foot_page_xy": [
+      637,
+      400
+     ],
+     "sprite_page_xywh": [
+      617,
+      347,
+      40,
+      55
+     ],
+     "screenshot_matches_sprite_x_tint": 1.0,
+     "ground": {
+      "region": "diamond center (637,400) half-size 32×16 px（page 座標）",
+      "n_px": 1057,
+      "L_median": 0.1152,
+      "L_meanlin": 0.115,
+      "rgb_median": "#825537",
+      "L_p10_p90": [
+       0.0623,
+       0.1657
+      ]
+     },
+     "body_inner": {
+      "n_px": 903,
+      "L_median": 0.0418,
+      "L_meanlin": 0.0987,
+      "rgb_median": "#4f372c"
+     },
+     "body_all_opaque": {
+      "n_px": 1052,
+      "L_median": 0.0418,
+      "L_meanlin": 0.0852
+     },
+     "contrast": {
+      "primary_median_inner": 1.8,
+      "meanlin_inner": 1.11,
+      "median_all_opaque": 1.8,
+      "share_inner_px_ge3_vs_ground_median": 0.013
+     },
+     "pass_3to1_primary": false
+    }
+   },
+   "ingame_shopkeeper_tint_check": {
+    "foot_page_xy": [
+     698,
+     386
+    ],
+    "rows_checked": "0–29（櫃台以上）",
+    "match_ratio": 1.0
+   }
+  }
+ },
+ "crop@4x": {
+  "page_box_x0y0x1y1": [
+   590,
+   330,
+   780,
+   500
+  ],
+  "scale": 4,
+  "resample": "nearest"
+ }
+}

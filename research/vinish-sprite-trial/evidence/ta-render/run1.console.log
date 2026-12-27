@@ -1,0 +1,133 @@
+[TA] Blender 5.3.0 | numpy 2.3.4 | args {'glb': '/tmp/claude-0/s/719834652054/scratchpad/glb/chibi-samurai.glb', 'out': '../evidence/ta-render/run1', 'engine': 'cycles', 'ss': 8, 'downsample': 'majority', 'light': 'iso', 'tone_body': '', 'tone_hair': '', 'anchor_mode': 'baseline', 'target_height': 48, 'baseline_row': 52, 'hem_max_row': 52, 'ppu': 0.0, 'split_y': -0.01, 'new_red': '#a1332e', 'new_gold': '#c99a4a', 'idle': 'Idle', 'walk': 'Walk', 'walk_len': 0.8, 'walk_phase': 0.0, 'faces': '../faces/faces.json', 'face_set': 'A', 'outline_conn': 4, 'no_hair_inner_line': False, 'threads': 0, 'keep_raw': False, 'smoke': False, 'skip_sha': False}
+[TA] GLB sha256 ok
+09:00:40 | INFO: Data are loaded, start creating Blender stuff
+09:00:40 | INFO: Blender create Mesh node Samurai
+09:00:41 | INFO: glTF import finished in 0.28s
+[TA] classes (tris): {'BODY': 40900, 'FACE': 7648, 'HAIR_F': 3447, 'HAIR_B': 3321, 'HELMET': 5772, 'PROP': 1072}
+[TA] Skin_Head polygons: 5108
+[TA] actions present: ['Idle', 'Run', 'Walk']
+[TA] Idle = Idle frames 0.000..72.000 (3.000 s) | Walk = Walk frames 0.000..19.200 (0.800 s) @ 24.000 fps
+[TA] fit: v -0.0913..0.9522  u -0.3010..0.3010 -> ppu 44.086 (1x)  origin px (20.50, 47.98)  predicted {'top_row': 6.0, 'bottom_edge': 52.0, 'left': 7.23, 'right': 33.77}
+[TA] engine CYCLES render 320x448
+[TA] BODY polygons per slot: {'Skin_3': 8032, 'White': 384, 'Black': 3368, 'Charcoal': 8392, 'Navy': 7264, 'Rubber_Black': 960, 'Gold': 288, 'Lacquer_Red': 7104, 'Skin_Head': 5108}
+00:01.502  render           | Saved: '../evidence/ta-render/run1/raw/calib_id.exr'
+00:01.554  render           | Saved: '../evidence/ta-render/run1/raw/calib_n.exr'
+[TA] calibration {'id_area_ratio': np.float64(0.9992), 'id_bad_px': 0, 'normal_err_deg_mean': 0.038, 'decode': 'plain', 'pass': True}
+[TA] light (Blender world, toward light): [-0.6307, 0.0274, 0.7756] mode iso | tone {'body': (0.38, 0.92), 'hair': (0.3, 0.55, 0.86)}
+00:01.665  render           | Saved: '../evidence/ta-render/run1/raw/id_S_stand.exr'
+[TA] id     S stand  0.09s
+00:01.764  render           | Saved: '../evidence/ta-render/run1/raw/id_S_walk0.exr'
+[TA] id     S walk0  0.09s
+00:01.859  render           | Saved: '../evidence/ta-render/run1/raw/id_S_walk1.exr'
+[TA] id     S walk1  0.08s
+00:01.985  render           | Saved: '../evidence/ta-render/run1/raw/id_S_walk2.exr'
+[TA] id     S walk2  0.11s
+00:02.105  render           | Saved: '../evidence/ta-render/run1/raw/id_S_walk3.exr'
+[TA] id     S walk3  0.10s
+00:02.209  render           | Saved: '../evidence/ta-render/run1/raw/id_S_walk4.exr'
+[TA] id     S walk4  0.09s
+00:02.324  render           | Saved: '../evidence/ta-render/run1/raw/id_S_walk5.exr'
+[TA] id     S walk5  0.10s
+00:02.449  render           | Saved: '../evidence/ta-render/run1/raw/id_W_stand.exr'
+[TA] id     W stand  0.11s
+00:02.563  render           | Saved: '../evidence/ta-render/run1/raw/id_W_walk0.exr'
+[TA] id     W walk0  0.10s
+00:02.683  render           | Saved: '../evidence/ta-render/run1/raw/id_W_walk1.exr'
+[TA] id     W walk1  0.10s
+00:02.806  render           | Saved: '../evidence/ta-render/run1/raw/id_W_walk2.exr'
+[TA] id     W walk2  0.11s
+00:02.924  render           | Saved: '../evidence/ta-render/run1/raw/id_W_walk3.exr'
+[TA] id     W walk3  0.10s
+00:03.036  render           | Saved: '../evidence/ta-render/run1/raw/id_W_walk4.exr'
+[TA] id     W walk4  0.10s
+00:03.142  render           | Saved: '../evidence/ta-render/run1/raw/id_W_walk5.exr'
+[TA] id     W walk5  0.09s
+00:03.246  render           | Saved: '../evidence/ta-render/run1/raw/id_E_stand.exr'
+[TA] id     E stand  0.09s
+00:03.363  render           | Saved: '../evidence/ta-render/run1/raw/id_E_walk0.exr'
+[TA] id     E walk0  0.10s
+00:03.473  render           | Saved: '../evidence/ta-render/run1/raw/id_E_walk1.exr'
+[TA] id     E walk1  0.10s
+00:03.589  render           | Saved: '../evidence/ta-render/run1/raw/id_E_walk2.exr'
+[TA] id     E walk2  0.10s
+00:03.707  render           | Saved: '../evidence/ta-render/run1/raw/id_E_walk3.exr'
+[TA] id     E walk3  0.10s
+00:03.820  render           | Saved: '../evidence/ta-render/run1/raw/id_E_walk4.exr'
+[TA] id     E walk4  0.10s
+00:03.944  render           | Saved: '../evidence/ta-render/run1/raw/id_E_walk5.exr'
+[TA] id     E walk5  0.11s
+00:04.044  render           | Saved: '../evidence/ta-render/run1/raw/id_N_stand.exr'
+[TA] id     N stand  0.09s
+00:04.156  render           | Saved: '../evidence/ta-render/run1/raw/id_N_walk0.exr'
+[TA] id     N walk0  0.10s
+00:04.270  render           | Saved: '../evidence/ta-render/run1/raw/id_N_walk1.exr'
+[TA] id     N walk1  0.10s
+00:04.369  render           | Saved: '../evidence/ta-render/run1/raw/id_N_walk2.exr'
+[TA] id     N walk2  0.08s
+00:04.471  render           | Saved: '../evidence/ta-render/run1/raw/id_N_walk3.exr'
+[TA] id     N walk3  0.09s
+00:04.576  render           | Saved: '../evidence/ta-render/run1/raw/id_N_walk4.exr'
+[TA] id     N walk4  0.09s
+00:04.683  render           | Saved: '../evidence/ta-render/run1/raw/id_N_walk5.exr'
+[TA] id     N walk5  0.09s
+00:04.833  render           | Saved: '../evidence/ta-render/run1/raw/normal_S_stand.exr'
+[TA] normal S stand  0.14s
+00:04.970  render           | Saved: '../evidence/ta-render/run1/raw/normal_S_walk0.exr'
+[TA] normal S walk0  0.13s
+00:05.090  render           | Saved: '../evidence/ta-render/run1/raw/normal_S_walk1.exr'
+[TA] normal S walk1  0.11s
+00:05.223  render           | Saved: '../evidence/ta-render/run1/raw/normal_S_walk2.exr'
+[TA] normal S walk2  0.12s
+00:05.399  render           | Saved: '../evidence/ta-render/run1/raw/normal_S_walk3.exr'
+[TA] normal S walk3  0.16s
+00:05.545  render           | Saved: '../evidence/ta-render/run1/raw/normal_S_walk4.exr'
+[TA] normal S walk4  0.14s
+00:05.710  render           | Saved: '../evidence/ta-render/run1/raw/normal_S_walk5.exr'
+[TA] normal S walk5  0.15s
+00:05.874  render           | Saved: '../evidence/ta-render/run1/raw/normal_W_stand.exr'
+[TA] normal W stand  0.15s
+00:06.048  render           | Saved: '../evidence/ta-render/run1/raw/normal_W_walk0.exr'
+[TA] normal W walk0  0.16s
+00:06.187  render           | Saved: '../evidence/ta-render/run1/raw/normal_W_walk1.exr'
+[TA] normal W walk1  0.13s
+00:06.334  render           | Saved: '../evidence/ta-render/run1/raw/normal_W_walk2.exr'
+[TA] normal W walk2  0.14s
+00:06.478  render           | Saved: '../evidence/ta-render/run1/raw/normal_W_walk3.exr'
+[TA] normal W walk3  0.13s
+00:06.653  render           | Saved: '../evidence/ta-render/run1/raw/normal_W_walk4.exr'
+[TA] normal W walk4  0.16s
+00:06.818  render           | Saved: '../evidence/ta-render/run1/raw/normal_W_walk5.exr'
+[TA] normal W walk5  0.15s
+00:06.963  render           | Saved: '../evidence/ta-render/run1/raw/normal_E_stand.exr'
+[TA] normal E stand  0.14s
+00:07.117  render           | Saved: '../evidence/ta-render/run1/raw/normal_E_walk0.exr'
+[TA] normal E walk0  0.14s
+00:07.298  render           | Saved: '../evidence/ta-render/run1/raw/normal_E_walk1.exr'
+[TA] normal E walk1  0.17s
+00:07.486  render           | Saved: '../evidence/ta-render/run1/raw/normal_E_walk2.exr'
+[TA] normal E walk2  0.18s
+00:07.648  render           | Saved: '../evidence/ta-render/run1/raw/normal_E_walk3.exr'
+[TA] normal E walk3  0.15s
+00:07.798  render           | Saved: '../evidence/ta-render/run1/raw/normal_E_walk4.exr'
+[TA] normal E walk4  0.14s
+00:07.964  render           | Saved: '../evidence/ta-render/run1/raw/normal_E_walk5.exr'
+[TA] normal E walk5  0.15s
+00:08.122  render           | Saved: '../evidence/ta-render/run1/raw/normal_N_stand.exr'
+[TA] normal N stand  0.15s
+00:08.281  render           | Saved: '../evidence/ta-render/run1/raw/normal_N_walk0.exr'
+[TA] normal N walk0  0.15s
+00:08.428  render           | Saved: '../evidence/ta-render/run1/raw/normal_N_walk1.exr'
+[TA] normal N walk1  0.14s
+00:08.606  render           | Saved: '../evidence/ta-render/run1/raw/normal_N_walk2.exr'
+[TA] normal N walk2  0.17s
+00:08.785  render           | Saved: '../evidence/ta-render/run1/raw/normal_N_walk3.exr'
+[TA] normal N walk3  0.17s
+00:08.959  render           | Saved: '../evidence/ta-render/run1/raw/normal_N_walk4.exr'
+[TA] normal N walk4  0.16s
+00:09.126  render           | Saved: '../evidence/ta-render/run1/raw/normal_N_walk5.exr'
+[TA] normal N walk5  0.15s
+[TA] done in 10.2s  pass_all=True  failed=[]
+RESULT: PASS
+Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:31:18)
+
+Blender quit

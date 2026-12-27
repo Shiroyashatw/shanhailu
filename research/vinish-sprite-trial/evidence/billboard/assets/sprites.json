@@ -1,0 +1,48 @@
+{
+ "vinish": {
+  "src": "final/face_A/composite.png",
+  "cell_src": [
+   40,
+   56
+  ],
+  "frame": {
+   "dir": "S",
+   "name": "stand",
+   "col": 0,
+   "row": 0,
+   "foot_anchor": [
+    20,
+    52
+   ]
+  },
+  "pad_top": 5,
+  "size": [
+   40,
+   61
+  ],
+  "foot_anchor": [
+   20,
+   57
+  ],
+  "lowest_opaque_row": 56,
+  "alpha_values": [
+   0,
+   255
+  ]
+ },
+ "h20": {
+  "src": "final/compare_H20_vs_vinish_stand@8x.png（上排第 1 格，x 0–319、y 0–439 @8x）",
+  "size": [
+   40,
+   55
+  ],
+  "lowest_opaque_row": 52,
+  "foot_anchor": [
+   20,
+   53
+  ],
+  "baseline_row_manifest": 52,
+  "colors": 23,
+  "note": "原始 H20（chibi-ai/trial-asf/smith_8dir_stand_sheet.png）不在本 repo；此為比較圖的 1× 還原"
+ }
+}

@@ -1,0 +1,486 @@
+{
+ "cells": 28,
+ "cells_ok": true,
+ "shared_shift_dy": 0,
+ "palette_snapped_px": 0,
+ "hem": {
+  "rule": "lowest opaque row (outline included) <= 52",
+  "lowest_row": 52,
+  "pass": true,
+  "per_dir_lowest": {
+   "S": 51,
+   "W": 52,
+   "E": 52,
+   "N": 51
+  }
+ },
+ "height": {
+  "target": 48,
+  "min": 46,
+  "max": 48,
+  "pass": true,
+  "per_dir_max": {
+   "S": 46,
+   "W": 48,
+   "E": 48,
+   "N": 47
+  },
+  "top_row_min": 5,
+  "x_range": [
+   6,
+   34
+  ]
+ },
+ "colours": {
+  "body": {
+   "n": 18,
+   "list": [
+    "#0d0c0a",
+    "#1a1818",
+    "#1e1713",
+    "#27241f",
+    "#353332",
+    "#45403c",
+    "#522015",
+    "#6f665d",
+    "#7d1d2f",
+    "#837a73",
+    "#865439",
+    "#928c80",
+    "#9a7040",
+    "#a1332e",
+    "#be7d5b",
+    "#c99a4a",
+    "#cd9476",
+    "#fdfdfb"
+   ],
+   "outside_palette": [],
+   "new_used": [
+    "#a1332e",
+    "#c99a4a"
+   ],
+   "cold_banned_used": []
+  },
+  "hair_front": {
+   "n": 4,
+   "list": [
+    "#0d0d0d",
+    "#5a5a5a",
+    "#7f7f7f",
+    "#a8a8a8"
+   ],
+   "outside_greys": []
+  },
+  "hair_back": {
+   "n": 5,
+   "list": [
+    "#0d0d0d",
+    "#373737",
+    "#5a5a5a",
+    "#7f7f7f",
+    "#a8a8a8"
+   ],
+   "outside_greys": []
+  },
+  "pass": true
+ },
+ "alpha": {
+  "values": [
+   0,
+   255
+  ],
+  "pass": true
+ },
+ "layers_disjoint": {
+  "overlap_px": 0,
+  "pass": true
+ },
+ "front_hair_over_face": {
+  "S": {
+   "face_part_px": 298,
+   "owned_by_hair_front_px": 0,
+   "ratio": 0.0,
+   "face_window_px_min": 168,
+   "face_window_px_max": 172
+  },
+  "W": {
+   "face_part_px": 100,
+   "owned_by_hair_front_px": 6,
+   "ratio": 0.06,
+   "face_window_px_min": 81,
+   "face_window_px_max": 95
+  },
+  "E": {
+   "face_part_px": 98,
+   "owned_by_hair_front_px": 6,
+   "ratio": 0.061,
+   "face_window_px_min": 81,
+   "face_window_px_max": 95
+  },
+  "N": {
+   "face_part_px": 0,
+   "owned_by_hair_front_px": 0,
+   "ratio": null,
+   "face_window_px_min": 20,
+   "face_window_px_max": 23
+  }
+ },
+ "face_stamp_A_under_hair": {
+  "S": [
+   {
+    "name": "stand",
+    "stamp_px": 21,
+    "under_hair_front": 0,
+    "under_hair_back": 0,
+    "outside_sprite": 0,
+    "on_skin": 21
+   },
+   {
+    "name": "walk0",
+    "stamp_px": 21,
+    "under_hair_front": 0,
+    "under_hair_back": 0,
+    "outside_sprite": 0,
+    "on_skin": 21
+   },
+   {
+    "name": "walk1",
+    "stamp_px": 21,
+    "under_hair_front": 3,
+    "under_hair_back": 0,
+    "outside_sprite": 0,
+    "on_skin": 18
+   },
+   {
+    "name": "walk2",
+    "stamp_px": 21,
+    "under_hair_front": 3,
+    "under_hair_back": 0,
+    "outside_sprite": 0,
+    "on_skin": 18
+   },
+   {
+    "name": "walk3",
+    "stamp_px": 21,
+    "under_hair_front": 0,
+    "under_hair_back": 0,
+    "outside_sprite": 0,
+    "on_skin": 21
+   },
+   {
+    "name": "walk4",
+    "stamp_px": 21,
+    "under_hair_front": 3,
+    "under_hair_back": 0,
+    "outside_sprite": 0,
+    "on_skin": 18
+   },
+   {
+    "name": "walk5",
+    "stamp_px": 21,
+    "under_hair_front": 3,
+    "under_hair_back": 0,
+    "outside_sprite": 0,
+    "on_skin": 18
+   }
+  ],
+  "W": [
+   {
+    "name": "stand",
+    "stamp_px": 8,
+    "under_hair_front": 6,
+    "under_hair_back": 0,
+    "outside_sprite": 0,
+    "on_skin": 2
+   },
+   {
+    "name": "walk0",
+    "stamp_px": 8,
+    "under_hair_front": 5,
+    "under_hair_back": 0,
+    "outside_sprite": 0,
+    "on_skin": 3
+   },
+   {
+    "name": "walk1",
+    "stamp_px": 8,
+    "under_hair_front": 5,
+    "under_hair_back": 0,
+    "outside_sprite": 0,
+    "on_skin": 3
+   },
+   {
+    "name": "walk2",
+    "stamp_px": 8,
+    "under_hair_front": 5,
+    "under_hair_back": 0,
+    "outside_sprite": 0,
+    "on_skin": 3
+   },
+   {
+    "name": "walk3",
+    "stamp_px": 8,
+    "under_hair_front": 5,
+    "under_hair_back": 0,
+    "outside_sprite": 0,
+    "on_skin": 3
+   },
+   {
+    "name": "walk4",
+    "stamp_px": 8,
+    "under_hair_front": 6,
+    "under_hair_back": 0,
+    "outside_sprite": 0,
+    "on_skin": 2
+   },
+   {
+    "name": "walk5",
+    "stamp_px": 8,
+    "under_hair_front": 6,
+    "under_hair_back": 0,
+    "outside_sprite": 0,
+    "on_skin": 2
+   }
+  ],
+  "E": [
+   {
+    "name": "stand",
+    "stamp_px": 8,
+    "under_hair_front": 6,
+    "under_hair_back": 0,
+    "outside_sprite": 0,
+    "on_skin": 2
+   },
+   {
+    "name": "walk0",
+    "stamp_px": 8,
+    "under_hair_front": 5,
+    "under_hair_back": 0,
+    "outside_sprite": 0,
+    "on_skin": 3
+   },
+   {
+    "name": "walk1",
+    "stamp_px": 8,
+    "under_hair_front": 6,
+    "under_hair_back": 0,
+    "outside_sprite": 0,
+    "on_skin": 2
+   },
+   {
+    "name": "walk2",
+    "stamp_px": 8,
+    "under_hair_front": 6,
+    "under_hair_back": 0,
+    "outside_sprite": 0,
+    "on_skin": 2
+   },
+   {
+    "name": "walk3",
+    "stamp_px": 8,
+    "under_hair_front": 5,
+    "under_hair_back": 0,
+    "outside_sprite": 0,
+    "on_skin": 3
+   },
+   {
+    "name": "walk4",
+    "stamp_px": 8,
+    "under_hair_front": 5,
+    "under_hair_back": 0,
+    "outside_sprite": 0,
+    "on_skin": 3
+   },
+   {
+    "name": "walk5",
+    "stamp_px": 8,
+    "under_hair_front": 5,
+    "under_hair_back": 0,
+    "outside_sprite": 0,
+    "on_skin": 3
+   }
+  ]
+ },
+ "W_real_vs_E_mirror": {
+  "diff_px_per_col": {
+   "stand": 559,
+   "walk0": 550,
+   "walk1": 652,
+   "walk2": 652,
+   "walk3": 551,
+   "walk4": 588,
+   "walk5": 588
+  },
+  "silhouette_xor_px_per_col": {
+   "stand": 96,
+   "walk0": 95,
+   "walk1": 148,
+   "walk2": 148,
+   "walk3": 97,
+   "walk4": 146,
+   "walk5": 146
+  },
+  "note": "W is rendered (not mirrored). Differences come from the walk phase (arms/hem) and asymmetric parts."
+ },
+ "anchors": {
+  "face_anchor_non_null_except_N": true,
+  "head_yaw_by_dir": {
+   "S": [
+    0.0,
+    0.0,
+    0.9,
+    0.9,
+    0.0,
+    -0.9,
+    -0.9
+   ],
+   "W": [
+    -90.0,
+    -90.0,
+    -89.1,
+    -89.1,
+    -90.0,
+    -90.9,
+    -90.9
+   ],
+   "E": [
+    90.0,
+    90.0,
+    90.9,
+    90.9,
+    90.0,
+    89.1,
+    89.1
+   ],
+   "N": [
+    -180.0,
+    -180.0,
+    -179.1,
+    -179.1,
+    -180.0,
+    179.1,
+    179.1
+   ]
+  },
+  "face_anchor_inside_window": {
+   "S": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "W": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "E": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ]
+  }
+ },
+ "render": {
+  "blender": "5.3.0",
+  "engine": "CYCLES",
+  "ss": 8,
+  "downsample": "majority",
+  "light_mode": "iso",
+  "light_vec": [
+   -0.6307,
+   0.0274,
+   0.7756
+  ],
+  "tone_th": {
+   "body": [
+    0.38,
+    0.92
+   ],
+   "hair": [
+    0.3,
+    0.55,
+    0.86
+   ]
+  },
+  "ppu": 44.0855,
+  "ox": 20.5,
+  "oy": 47.9762,
+  "fit_extent_v_u": [
+   -0.0913,
+   0.9522,
+   -0.301,
+   0.301
+  ],
+  "anchor_mode": "baseline",
+  "split_y": -0.01,
+  "pitch": 30.0,
+  "dir_yaw_deg": {
+   "S": 0.0,
+   "W": -90.0,
+   "E": 90.0,
+   "N": 180.0
+  },
+  "actions": {
+   "stand": [
+    "Idle",
+    3.0
+   ],
+   "walk": [
+    "Walk",
+    0.8
+   ],
+   "walk_t": [
+    0.0,
+    0.1333,
+    0.2667,
+    0.4,
+    0.5333,
+    0.6667
+   ],
+   "fps": 24.0
+  },
+  "new_colours": {
+   "lacquer_light": "#a1332e",
+   "gold_light": "#c99a4a"
+  },
+  "glb_sha256": "6c2defbe4136955b26fafc2b9ccc3dca42ddeb73ee8b1d9bbdc8d72501a0a7b9",
+  "calibration": {
+   "id_area_ratio": 0.9992,
+   "id_bad_px": 0,
+   "normal_err_deg_mean": 0.038,
+   "decode": "plain",
+   "pass": true
+  },
+  "light_tone_share_mean": 0.0606,
+  "timing": {
+   "id_s": 2.7,
+   "normal_s": 4.1,
+   "total_s": 10.2
+  }
+ },
+ "id_decode": {
+  "bad_px_total": 0,
+  "pass": true,
+  "note": "pixels whose ID colour did not decode (AA/filtering); should be ~0"
+ },
+ "actions_found": {
+  "pass": true,
+  "idle": "Idle",
+  "walk": "Walk",
+  "walk_len_s": 0.8
+ },
+ "pass_all": true,
+ "failed": []
+}

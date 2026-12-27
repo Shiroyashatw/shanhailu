@@ -1,0 +1,29 @@
+[TA] Blender 5.3.0 | numpy 2.3.4 | args {'glb': '/tmp/claude-0/s/719834652054/scratchpad/glb/chibi-samurai.glb', 'out': '../evidence/ta-render/smoke', 'engine': 'cycles', 'ss': 8, 'downsample': 'majority', 'light': 'iso', 'tone_body': '', 'tone_hair': '', 'anchor_mode': 'baseline', 'target_height': 48, 'baseline_row': 52, 'hem_max_row': 52, 'ppu': 0.0, 'split_y': -0.01, 'new_red': '#a1332e', 'new_gold': '#c99a4a', 'idle': 'Idle', 'walk': 'Walk', 'walk_len': 0.8, 'walk_phase': 0.0, 'faces': '/home/user/shanhailu/research/vinish-sprite-trial/ta-render/../faces/faces.json', 'face_set': 'A', 'outline_conn': 4, 'no_hair_inner_line': False, 'threads': 0, 'keep_raw': False, 'smoke': True, 'skip_sha': False}
+[TA] GLB sha256 ok
+09:00:35 | INFO: Data are loaded, start creating Blender stuff
+09:00:35 | INFO: Blender create Mesh node Samurai
+09:00:35 | INFO: glTF import finished in 0.19s
+[TA] classes (tris): {'BODY': 40900, 'FACE': 7648, 'HAIR_F': 3447, 'HAIR_B': 3321, 'HELMET': 5772, 'PROP': 1072}
+[TA] Skin_Head polygons: 5108
+[TA] actions present: ['Idle', 'Run', 'Walk']
+[TA] Idle = Idle frames 0.000..72.000 (3.000 s) | Walk = Walk frames 0.000..19.200 (0.800 s) @ 24.000 fps
+[TA] fit: v -0.0913..0.9522  u -0.3010..0.3010 -> ppu 44.086 (1x)  origin px (20.50, 47.98)  predicted {'top_row': 6.0, 'bottom_edge': 52.0, 'left': 7.23, 'right': 33.77}
+[TA] engine CYCLES render 320x448
+[TA] BODY polygons per slot: {'Skin_3': 8032, 'White': 384, 'Black': 3368, 'Charcoal': 8392, 'Navy': 7264, 'Rubber_Black': 960, 'Gold': 288, 'Lacquer_Red': 7104, 'Skin_Head': 5108}
+00:03.097  render           | Saved: '../evidence/ta-render/smoke/raw/calib_id.exr'
+00:03.160  render           | Saved: '../evidence/ta-render/smoke/raw/calib_n.exr'
+[TA] calibration {'id_area_ratio': np.float64(0.9992), 'id_bad_px': 0, 'normal_err_deg_mean': 0.038, 'decode': 'plain', 'pass': True}
+[TA] light (Blender world, toward light): [-0.6307, 0.0274, 0.7756] mode iso | tone {'body': (0.38, 0.92), 'hair': (0.3, 0.55, 0.86)}
+00:03.281  render           | Saved: '../evidence/ta-render/smoke/raw/id_S_stand.exr'
+[TA] id     S stand  0.09s
+00:03.390  render           | Saved: '../evidence/ta-render/smoke/raw/id_E_stand.exr'
+[TA] id     E stand  0.09s
+00:03.540  render           | Saved: '../evidence/ta-render/smoke/raw/normal_S_stand.exr'
+[TA] normal S stand  0.14s
+00:03.684  render           | Saved: '../evidence/ta-render/smoke/raw/normal_E_stand.exr'
+[TA] normal E stand  0.13s
+[TA] SMOKE done: 4 renders, mean 0.09s (id) 0.14s (normal); est. full run 0.6 min
+RESULT: SMOKE
+Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:31:18)
+
+Blender quit

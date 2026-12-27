@@ -1,0 +1,10 @@
+00:04.049  render           | Saved: '/home/user/shanhailu/research/vinish-sprite-trial/blender-probe/render_cycles_cpu32.png'
+PROBE engine=CYCLES setup=0.05s
+PROBE engine=CYCLES render_seconds=3.68 total_seconds=3.72 out=/home/user/shanhailu/research/vinish-sprite-trial/blender-probe/render_cycles_cpu32.png
+Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:31:18)
+
+Blender quit
+
+real	0m4.230s
+user	0m14.097s
+sys	0m0.377s
