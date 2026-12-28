@@ -68,13 +68,18 @@ function ljStep(S0, args, e, tx, ty, maxN) {
   const p = e._path, tk = K(tx, ty);
   if (p && p.length && e._pt === tk) {
     const nk = p[p.length - 1], o = nk !== tk && entAt(nk % MW, (nk / MW) | 0);
-    if (o && o !== e && (o.st === 's' || (o.k === 'mon' && e._wait))) {   // 睡著的人全當牆（findPath 的 _vis 先標成「下一次找路已走過」）：只避一格會在兩個睡著的人之間來回；站著不走的怪擋到第二回合也當牆
+    if (o && o !== e && (o.st === 's' || (o.k === 'mon' && e._wait && !(e._ljNo > S.t)))) {   // 睡著的人全當牆（findPath 的 _vis 先標成「下一次找路已走過」）：只避一格會在兩個睡著的人之間來回；站著不走的怪擋到第二回合也當牆
       for (const q of S.ents) if ((q.st === 's' || q === o) && !q.dead && q !== e && K(q.x, q.y) !== tk) _vis[K(q.x, q.y)] = _stamp + 1;
-      const alt = findPath(e, e.x, e.y, tx, ty, maxN || 3000); if (alt && alt.length) e._path = alt;
+      const alt = findPath(e, e.x, e.y, tx, ty, maxN || 3000);
+      // 前面是別的怪：繞遠超過 8 格就不繞，站著等補位
+      if (alt && alt.length && (o.k !== 'mon' || window.WD_OFF || alt.length <= p.length + 8)) e._path = alt;
+      else if (o.k === 'mon' && !window.WD_OFF) e._ljNo = S.t + 8;
     }
-  } else if (!maxN && !(e._ljFar > S.t && e._ljFarK === tk)) {
-    const q = findPath(e, e.x, e.y, tx, ty, 3000) || findPath(e, e.x, e.y, tx, ty, MW * MH);
-    if (q && q.length) { e._path = q; e._pt = tk; } else { e._ljFar = S.t + 60; e._ljFarK = tk; }
+  } else if (!maxN || (maxN >= 3000 && !window.WD_OFF)) {
+    // 記得走不到：這一小時內不再找，也不往下叫（往下叫又會整張圖找一次）；人跟怪都一樣
+    if (e._ljFar > S.t && e._ljFarK === tk) return window.WD_OFF ? S0.apply(this, args) : false;
+    const q = findPath(e, e.x, e.y, tx, ty, maxN || 3000) || (maxN ? null : findPath(e, e.x, e.y, tx, ty, MW * MH));
+    if (q && q.length) { e._path = q; e._pt = tk; } else { e._ljFar = S.t + 60; e._ljFarK = tk; if (!window.WD_OFF) return false; }
   }
   return S0.apply(this, args);
 }

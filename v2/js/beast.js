@@ -63,20 +63,38 @@ function beastDawn() {
 }
 
 /* ---------- 行為 ---------- */
-const seeRange = () => Math.round(SEE * SHL_TIME.stealthMult(S.t) / (/fog/.test(wxHere()) ? MAPS[CUR_MAP].fog || 1 : 1));   // 霧比別處濃的圖（腐骨沼 fog 1.5）：起霧時看得更近
+const seeRange = (e) => Math.round((e ? foeSee(e) : SEE) * SHL_TIME.stealthMult(S.t) / (/fog/.test(wxHere()) ? MAPS[CUR_MAP].fog || 1 : 1));   // 霧比別處濃的圖（腐骨沼 fog 1.5）：起霧時看得更近
 const playerOut = () => !P._away && !S.over && !inTown(P.x, P.y);
-function notices(e) { if (!playerOut()) return false; const d = mdist(e, P); return d <= HEAR || (d <= seeRange() && los(e.x, e.y, P.x, P.y)); }
+function notices(e) { if (!playerOut()) return false; const d = mdist(e, P); return d <= HEAR || (d <= seeRange(e) && los(e.x, e.y, P.x, P.y)); }
 function alertFoe(e, pack) {
   e.aw = 1; e.ret = 0; e.seen = S.t; e._path = null;
-  if (FOE[e.mon].beast) UI.emote(e, '!');
-  else { const t = pick(THREAT[e.mon] || THREAT.deserter); UI.emote(e, t); log(`${eName(e)}：「${t}」`, 'npc'); }
+  const L = THREAT[e.mon] || THREAT[FOE[e.mon].base];
+  // 沒有自己台詞的只跳「！」，不借逃兵的話
+  if (FOE[e.mon].beast || !L) UI.emote(e, '!');
+  else { const t = pick(L); UI.emote(e, t); log(`${eName(e)}：「${t}」`, 'npc'); }
   if (pack && e.lair !== undefined) for (const o of S.ents) if (o !== e && !o.dead && o.lair === e.lair && !o.aw) alertFoe(o, false);   // 同一群的一起過來
+}
+/* 打法的接點：這幾個是「直線追到貼身」的原樣，foe_ai.js 換成照打法走 */
+function foeSee(e) { return SEE; }
+function foeLeash(e) { return e.dun ? 99 : LEASH; }
+function foeIdle(e) { return false; }
+function foeBack(e) { return false; }
+function foeShot(e) { return false; }
+// 回到窩養好傷（舊版每場戰鬥的敵人都是滿血）
+function foeHome(e) { e.hp = e.mhp; }
+// 盯上你之後的一手：貼身照意圖出一手（蓄力後你走開了，重擊落空也算一手，combat.js），不然打貼著的同伴，不然走過來
+function foeChase(e) {
+  if (foeAct(e)) return;
+  const f = S.ents.find(o => o.follow && !o.dead && mdist(o, e) === 1); if (f) { attack(e, f); return; }
+  if (e.dun && isSlow(e) && (e.mv = !e.mv)) return;
+  stepTo(e, P.x, P.y);
 }
 function monTurn(e) {
   if (e.dun) return dunMonTurn(e);   // 地城的怪（dun.js）
   const hit = e.hp < (e._hp === undefined ? e.mhp : e._hp); e._hp = e.hp;
   if (hit && !e.aw) {   // 還沒察覺就挨打：伏擊，失衡一手
     const back = e.ret, fresh = !foeChasing(); alertFoe(e, true);   // 正在回窩的不算伏擊
+    if (!back && foeShot(e)) return;
     if (!back) { stagger(e); log(`${eName(e)}被打了個措手不及！`, 'good'); if (fresh) fightOpen(e, 1); return; }   // 失衡：這一手沒了，條退到 −50（combat.js）
   }
   if (e.trapW > 0) { e.trapW--; if (e.aw && !P._away) foeAct(e); return; }   // 被捕獸夾夾住：走不了，貼身的照樣咬（tools.js）
@@ -84,18 +102,17 @@ function monTurn(e) {
   if (e.aw) {
     if (playerOut() && mdist(e, P) <= seeRange() + (xeThick() ? XE.LEASH : 4) && los(e.x, e.y, P.x, P.y)) e.seen = S.t;
     const inFight = playerOut() && mdist(e, P) <= 1;   // 還貼著你打：不放棄（原本追過頭就「甩掉」，你一打牠又回頭，訊息一直重複）
-    if (!inFight && (!playerOut() || dh > LEASH || S.t - e.seen > LOST * (hasSk('shan_flee') ? SHAN_FLEE : 1))) {   // 放棄，回窩；閃躲 25 走為上：早 8% 放棄
+    if (!inFight && (!playerOut() || dh > foeLeash(e) || S.t - e.seen > LOST * (hasSk('shan_flee') ? SHAN_FLEE : 1))) {   // 放棄，回窩；閃躲 25 走為上：早 8% 放棄
       e.aw = 0; e.ret = 1; e._path = null;
       if (!P._away && !S.over) { gainProf('jiao', 4); log(`你甩掉了${eName(e)}。`, 'good'); }   // 舊版：撤退成功 腳力 +4
       return;
     }
-    if (foeAct(e)) return;   // 貼身照意圖出一手；蓄力後你走開了，重擊落空也算一手（combat.js）
-    const f = S.ents.find(o => o.follow && !o.dead && mdist(o, e) === 1); if (f) { attack(e, f); return; }
-    stepTo(e, P.x, P.y); return;
+    foeChase(e); return;
   }
-  if (e.ret) { if (dh <= 1) { e.ret = 0; e.hp = e.mhp; e._hp = e.hp; } else stepTo(e, e.hx, e.hy); return; }   // 回到窩養好傷（舊版每場戰鬥的敵人都是滿血）
+  if (e.ret) { if (dh <= 1) { e.ret = 0; foeHome(e); e._hp = e.hp; } else if (!foeBack(e)) stepTo(e, e.hx, e.hy); return; }
   if (notices(e) && !FOE[e.mon].prey) { const fresh = !foeChasing(); alertFoe(e, true); if (fresh) fightOpen(e, 0); return; }   // 被動的獵物看見人不撲上來，挨了打才還手（tune_foe.js FOE_PREY）
   if (dh > rad) { stepTo(e, e.hx, e.hy); return; }
+  if (foeIdle(e)) return;
   if (rnd() < .3) wander(e, e.hx, e.hy, rad);
 }
 
@@ -124,7 +141,7 @@ KILL_HOOKS.push((e) => {
   const E = FOE[e.mon], got = [];
   const add = (id, n, q) => { if (!n) return; q = gradeOf({ id, q }); e.inv.push(q === 'white' ? { id, n } : { id, n, q }); got.push(itemName({ id, q }) + (n > 1 ? ' ×' + n : '')); };   // 品級：基本品級（items.js）
   if (E.beast && !peltOf(E)) { if (beastLoot(E, add)) gainProf('bo', 6, E.lv); for (const f of SKIN_HOOKS) f(e); }
-  if (E.drop && rnd() < E.drop[1]) add(E.drop[0], 1);
+  if (E.drop && rnd() < E.drop[1] * (e.wdDrop ? .5 : 1)) add(E.drop[0], 1);
   P.fat = clamp(P.fat + 3, 0, 100);   // 舊版 victory：打完一場疲累 +3
   if (got.length) log(`你從${eName(e)}身上${E.beast ? '剝下' : '搜出'}了${got.join('、')}。`, 'good');
 });

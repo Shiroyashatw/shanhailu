@@ -331,7 +331,7 @@ function elRoll(e) { if (rnd() < EL.NPC_ROLL) { delete e.el.fire; delete e.el.oi
 { const M0 = monTurn; monTurn = function (e) {
   const s = e.el;
   if (s && (s.frz || s.shock)) return;
-  if (s && s.fire) { if (elBeast(e)) return elRun(e); if (elRoll(e)) return; }   // 人形的：打滾（五成滅），沒滅照打
+  if (s && s.fire && (window.WD_OFF || !wdfStill(e))) { if (elBeast(e)) return elRun(e); if (elRoll(e)) return; }   // 人形的：打滾（五成滅），沒滅照打
   return M0(e);
 }; }
 { const N0 = npcTurn; npcTurn = function (e) {

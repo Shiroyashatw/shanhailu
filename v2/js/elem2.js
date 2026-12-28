@@ -220,7 +220,8 @@ Object.assign(ODEF[O.XN_ICED], { hint: () => xnH('烤化', '不然就繞路', XN
   use(x, y, k) { const r = xnAt(k); if (!r) return; if (!xnTorch()) return log('冰結得死死的。要有點著的火把或提燈慢慢烤，不然就繞路。', 'bad'); log('你把火湊上去，冰一滴一滴往下化。'); for (let i = 0; i < XN.MELT; i += 2) { passTime(2, {}); if (S.over || S.arrest) return; if (dangerNear()) return log('有東西靠過來了，你先停了手。', 'bad'); } if (S.xno.includes(r)) xnMelt(r); UI.refresh(); } });
 Object.assign(ODEF[O.XN_BRAZ], { hint: (k) => (OVAR[k] ? xnH('看', '熄了') : xnH('推倒', '往前燒成一排')), use(x, y, k) { const r = xnAt(k); if (!r) return; UI.bump(P, x - P.x, y - P.y); const lit = !r.v; xnPush(r, Math.sign(x - P.x), Math.sign(y - P.y), P); if (lit) passTime(2, { w: actW('item') }); } });
 // 會說話的（人）看得懂：不踩火、不走進快炸的範圍，站在裡面就先走開；其他的照闖
-const xnSmart = (e) => e.k === 'mon' && !!THREAT[e.mon] && !elBeast(e);
+// 獸也避火；屍不避、不怕火的不避（foe_ai.js wdfFire）
+const xnSmart = (e) => e.k === 'mon' && (window.WD_OFF ? !!THREAT[e.mon] && !elBeast(e) : wdfFire(e));
 { const P0 = passMon; passMon = function (x, y, e) { const r = P0(x, y, e); if (!r || !e || (!EL_NF && !XN_HOT.size) || !xnSmart(e)) return r; const k = K(x, y); return !((EL_AT.get(k) || {}).f === 'fire' || (XN_HOT.has(k) && !XN_HOT.has(K(e.x, e.y)))); }; }
 { const M0 = monTurn; monTurn = function (e) {
   if (XN_HOT.size && XN_HOT.has(K(e.x, e.y)) && xnSmart(e) && !(e.trapW > 0) && !(e.el && (e.el.frz || e.el.shock))) {

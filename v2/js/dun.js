@@ -225,23 +225,22 @@ function dunAlert(e) {
 }
 function dunMonTurn(e) {
   const hit = e.hp < (e._hp === undefined ? e.mhp : e._hp); e._hp = e.hp;
-  if (hit && !e.aw) { const back = e.ret; dunAlert(e); if (!back) { stagger(e); log(`${eName(e)}被打了個措手不及！`, 'good'); } return; }
+  if (hit && !e.aw) { const back = e.ret; dunAlert(e); if (!back && foeShot(e)) return; if (!back) { stagger(e); log(`${eName(e)}被打了個措手不及！`, 'good'); } return; }
   const slow = isSlow(e);
   if (e.aw) {
+    // 守地的（foe_ai.js）追出幾格就回
+    if (mdist(e, P) > 1 && Math.abs(e.x - e.hx) + Math.abs(e.y - e.hy) > foeLeash(e)) { e.aw = 0; e.ret = 1; e._path = null; return; }
     e.lost = dunSees(e, 2) ? 0 : (e.lost || 0) + 1;
     if (e.lost > DMON.lostSteps) { e.aw = 0; e.ret = 1; e._path = null; return; }
-    if (foeAct(e)) return;
-    const f = S.ents.find(o => o.follow && !o.dead && mdist(o, e) === 1); if (f) { attack(e, f); return; }
-    if (slow && (e.mv = !e.mv)) return;
-    stepTo(e, P.x, P.y); return;
+    foeChase(e); return;
   }
   if (e.ret) {
-    if (e.x === e.hx && e.y === e.hy) { e.ret = 0; e.hp = e.mhp; e._hp = e.hp; }
-    else if (!(slow && (e.mv = !e.mv))) stepTo(e, e.hx, e.hy);
+    if (e.x === e.hx && e.y === e.hy) { e.ret = 0; foeHome(e); e._hp = e.hp; }
+    else if (!foeBack(e) && !(slow && (e.mv = !e.mv))) stepTo(e, e.hx, e.hy);
     return;
   }
   if (dunSees(e)) { dunAlert(e); return; }
-  if (!e.route) return;   // 守點
+  if (foeIdle(e) || !e.route) return;   // 守點
   const t = e.route[e.ri % e.route.length];
   if (Math.abs(e.x - t[0]) + Math.abs(e.y - t[1]) <= 1) e.ri++; else if (!stepTo(e, t[0], t[1])) e._wait2 = (e._wait2 || 0) + 1;
   if (e._wait2 > 4) { e.ri++; e._wait2 = 0; }
