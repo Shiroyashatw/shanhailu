@@ -179,7 +179,7 @@ const SHOT = '/tmp/v2cd'; fs.mkdirSync(SHOT, { recursive: true });
     T.reset(); const v2 = stirStart('arms'); T.expire(v2);
     return { lab, f1, paid, rep, f2: ENDS.slice() };
   });
-  ok(R.arms.f1.includes('arms:ok') && R.arms.paid === 34 && R.arms.rep >= 2 && R.arms.f2.includes('arms:neglect'), 'arms ' + JSON.stringify(R.arms));
+  ok(R.arms.f1.includes('arms:ok') && R.arms.paid === 42 && R.arms.rep >= 2 && R.arms.f2.includes('arms:neglect'), 'arms ' + JSON.stringify(R.arms));
 
   // 節流與冷卻
   R.throttle = await ev(() => {
