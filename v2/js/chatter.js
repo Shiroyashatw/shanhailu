@@ -113,9 +113,9 @@ function chatTick(now) {
   if (CH_STEP < CH.STEPS && now - CH_T < CH.STILL) return;
   if (chR() > CH.P) return;
   const cand = S.ents.filter(e => chatOk(e, now)); if (!cand.length) return;
-  const c = chatCtx(), a = chPick(cand), b = !isKid(a) && cand.find(x => x !== a && !isKid(x) && mdist(x, a) <= 2);
+  const c = chatCtx(), W = whmPair(cand), a = W ? W[0] : chPick(cand), b = W ? W[1] : !isKid(a) && cand.find(x => x !== a && !isKid(x) && mdist(x, a) <= 2);
   CH_T = now; CH_STEP = 0; CH_LAST.set(a, now);
-  const D = b && chR() < CH.DUO && chatDuo(a, c, b);
+  const D = b && (W || chR() < CH.DUO) && chatDuo(a, c, b);
   if (D) {   // 一搭一唱
     const [l1, l2] = D;
     CH_LAST.set(b, now); chSay(a, l1);

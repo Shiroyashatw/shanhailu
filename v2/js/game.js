@@ -177,6 +177,7 @@ function stepTo(e, tx, ty, maxN) {
   if (P.x === nx && P.y === ny) { if (byP(e, tx, ty, maxN)) return true; e._path = null; return false; }
   const o = entAt(nx, ny);
   if (o) {
+    if (e.k === 'npc' && !e.follow && whmPass(e, o)) return true;   // 站著不動的先繞（folk_meet.js）
     if (o.k !== 'mon' && e.k !== 'mon' && o.st !== 's' && !(o.rf && !passable(e.x, e.y, o)) && rnd() < .5) { swapEnt(e, o); e._path.pop(); o._path = null; return true; }
     e._wait = (e._wait || 0) + 1; if (e._wait > 2) { e._path = null; e._wait = 0; if (OB[K(e.x, e.y)] === O.DOOR) offDoor(e); } return false;
   }
@@ -208,6 +209,7 @@ function wander(e, cx, cy, r) {
   const far = Math.abs(nx - cx) + Math.abs(ny - cy);
   if (far > r && far >= Math.abs(e.x - cx) + Math.abs(e.y - cy)) return;   // 被換位擠出範圍的（雞被鎮民一路換到別人門口）要能走回來
   if (!(e.k === 'mon' ? passMon : passable)(nx, ny, e) || OB[K(nx, ny)] === O.DOOR || OB[K(nx, ny)] === O.BED) return;
+  if (whmFront(e, K(nx, ny))) return;   // 不停在門口（folk_meet.js）
   if (entAt(nx, ny) || (P.x === nx && P.y === ny)) return;
   moveEnt(e, nx, ny);
 }

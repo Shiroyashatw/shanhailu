@@ -286,6 +286,8 @@ function rfMove(e, dst) {
     if (D[nk] < bd) { bd = D[nk]; best = [x, y]; } else if (D[nk] <= d0 + 5 && !side) side = [x, y];
   }
   e.rf.w = best ? 0 : (e.rf.w || 0) + 1;
+  // 前面那個過路人也正往同一邊走：不換位（換了兩個人原地互換、等待歸零，永遠輪不到下面的繞路）
+  if (other && other.rf && !other.rf.rest && other.rf.dir && e.x + other.rf.dir[0] === other.x && e.y + other.rf.dir[1] === other.y) other = null;
   if (!best && other && e.rf.w >= 2) { e.rf.prev = [e.x, e.y]; e.rf.dir = [other.x - e.x, other.y - e.y]; swapEnt(e, other); other._path = null; e.rf.w = 0; return true; }
   if (!best && side && e.rf.w >= 4) best = side;   // 你站在路上擋著：等一會兒，往旁邊讓一步繞過去
   if (!best) return false;
