@@ -80,7 +80,7 @@ const assert = require('assert');
     let lone = 0, moved = 0; A.hobby = 'loner'; for (let i = 0; i < 12; i++) { put(); rel(''); S.t += 120; T.step(); if (a._whC) lone++; if (mdist(a, b) > 1) moved++; } out.lone = lone; out.moved = moved; A.hobby = 'crowd';
     // 門口：玩家朝站在門口的閒人走，他先讓開
     let yl = 0, n = 0; S.ents = [a]; const F = whmFronts();
-    for (let k = 0; k < MW * MH && n < 6; k++) { const x = k % MW, y = (k / MW) | 0; if (OB[k] !== O.DOOR || !F[k + MW] || !passable(x, y + 1) || !passable(x, y + 2) || !passable(x, y + 3) || !passable(x + 1, y + 1)) continue; n++; put(); A.sched = [[0, x, y + 1, 2]]; a.x = x; a.y = y + 1; P.x = x; P.y = y + 3; P.face = [0, -1]; WHM_PX = -1; T.step(); if (a.x !== x || a.y !== y + 1) yl++; }
+    for (let k = 0; k < MW * MH && n < 6; k++) { const x = k % MW, y = (k / MW) | 0; if (OB[k] !== O.DOOR || !F[k + MW] || !passable(x, y + 1) || !passable(x, y + 2) || !passable(x, y + 3) || !passable(x + 1, y + 1)) continue; n++; S.ents = [a]; put(); A.sched = [[0, x, y + 1, 2]]; a.x = x; a.y = y + 1; P.x = x; P.y = y + 3; P.face = [0, -1]; WHM_PX = -1; T.step(); if (a.x !== x || a.y !== y + 1) yl++; }
     out.yl = [yl, n]; anchorOf = an; return out;
   });
   console.log('兩個人', JSON.stringify(c));

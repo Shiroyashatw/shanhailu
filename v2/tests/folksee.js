@@ -96,11 +96,11 @@ const SHOT = process.argv[2];
   ok(wt.one.includes('') && wt.one.length >= 3, '嫌疑那一檔', wt.one); ok(wt.uniq === 8 && wt.fr.every(s => /走|沒看見|後頭/.test(s)) && wt.fr3.join() !== wt.fr.join(), '通緝的招呼沒分開', wt);
   ok(!wt.mute.length, '通緝時有人沒話說', wt.mute); ok(wt.ferry.every(s => !/差爺/.test(s)), '收贓的還在喊差爺', wt.ferry); ok(wt.rep && wt.call === 1, '警覺的沒去報信', wt);
 
-  // 7. 睡著的：警覺的會醒、糊塗的 60 步不醒
+  // 7. 睡著的：警覺的會醒（30 步約 .55，樣本 48 次要 20 次）、糊塗的 60 步不醒
   const slp = await ev(() => {
-    const o = {}; for (const t of ['alert', 'muddle']) { let woke = 0; for (let i = 0; i < 12; i++) { T.scene('wild', 23); SEED(700 + i); P.x = 2; P.y = 2; for (let j = 0; j < 8; j++) T.step(); const e = S.ents.find(e => e.k === 'npc' && e.st === 's' && DEF[e.def].bed && !/^xbk/.test(e.def) && ZN[K(e.x, e.y)] >= 0 && bldClosed(ZN[K(e.x, e.y)]) && !DEF[e.def].fence && !DEF[e.def].guard), z = ZN[K(e.x, e.y)]; S.ents = S.ents.filter(x => x === e || ZN[K(x.x, x.y)] !== z);
+    const o = {}; for (const t of ['alert', 'muddle']) { let woke = 0; for (let i = 0; i < (t === 'alert' ? 48 : 12); i++) { T.scene('wild', 23); SEED(700 + i); P.x = 2; P.y = 2; for (let j = 0; j < 8; j++) T.step(); const e = S.ents.find(e => e.k === 'npc' && e.st === 's' && DEF[e.def].bed && !/^xbk/.test(e.def) && ZN[K(e.x, e.y)] >= 0 && bldClosed(ZN[K(e.x, e.y)]) && !DEF[e.def].fence && !DEF[e.def].guard), z = ZN[K(e.x, e.y)]; S.ents = S.ents.filter(x => x === e || ZN[K(x.x, x.y)] !== z);
       const d = DEF[e.def], t0 = d.temper; d.temper = t; T.put(P, e); for (let j = 0; j < (t === 'muddle' ? 60 : 30); j++) { T.step(); if (e.st !== 's') { woke++; break; } } d.temper = t0; } o[t] = woke; } return o; });
-  ok(slp.alert >= 5 && slp.muddle === 0, '睡著的醒來不對', slp);
+  ok(slp.alert >= 20 && slp.muddle === 0, '睡著的醒來不對', slp);
 
   // 8. 火、倒地的人
   const misc = await ev(() => { T.scene('zhenxi', 13); elAdd({ k: K(P.x + 1, P.y), f: 'fire', u: S.t + 40 }); const f = T.run(5); const fw = T.near.some(e => e._rx && e._rx.why === 'fire'); T.scene('zhenxi', 13); knockDown(T.v, 'fight'); let dn = new Set(); for (let i = 0; i < 6; i++) { T.step(); for (const e of T.near) if (e._rx && e._rx.why === 'down') dn.add(e._rx.v); } return { f: f.acts, fw, dn: [...dn] }; });

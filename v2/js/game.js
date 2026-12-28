@@ -587,6 +587,7 @@ function npcTurn(e) {
   }
   if (e.st === 'f' && !away) { if (--e.anger <= 0 || mdist(e, P) > 13) { e.st = 'n'; return; } fleeStep(e); if (rnd() < .12) UI.emote(e, pick(GENERIC.scared)); return; }
   if (d.road) return roadTurn(e);   // 路上的行商與護衛（black.js）
+  if (!d.sched.length) return;   // 沒有作息的路遇人物（錯過船的客人等）：站著，不往下找落腳點
   if (npcAct(e, d)) return;   // 鎮民的新行為：反應、人跟人、插曲（folk_act.js）
   const h = folkHour(d);
   if (d.sleep && inHours(h, d.sleep) && !(e.awake > S.t)) {

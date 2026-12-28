@@ -47,6 +47,11 @@ const whmFree = (x, y, e) => inb(x, y) && passable(x, y, e) && OB[K(x, y)] !== O
 const whmGap = (e, a) => Math.abs(e.x - a[1]) + Math.abs(e.y - a[2]);
 const whmSleep = (d) => !!d.sleep && inHours(folkHour(d), d.sleep);
 const whmBusy = (e) => [e._whC, e._whW, e._whF].some(q => q && q.u > S.t);
+// 雨雪大霧颶風（folk_day.js 的那一套）：在戶外的不聊、不圍觀、不結伴，正在做的散掉，去避雨
+let WHM_WET = false;
+const whmOut = (q) => WHM_WET && BIN[K(q.x, q.y)] < 0;
+// 正在反應的人（folk_see.js 的 e._rx）不拉來聊
+const whmRx = (e) => !!e._rx && e._rx.until > S.t;
 const whmShop = (d) => !!d.shop && isOpen(d.shop);
 // 現在該在哪；閒著＝已經在那裡
 const whmAt = (e, d) => (e._whA = anchorOf(d, folkHour(d)));
@@ -115,7 +120,7 @@ const whmPair = (cand) => { if (whmOff()) return null; const a = cand.find(e => 
 
 /* ---------- 結伴：要出門的人找附近同一家、同僚、這一小時內也要去那邊的，他跟在後面走 ---------- */
 function whmSeek(e, d) {
-  const a = e._whA, h = folkHour(d); if (d.guard || childIs(e) || (e._whFd || 0) === day()) return;
+  const a = e._whA, h = folkHour(d); if (WHM_WET || d.guard || childIs(e) || (e._whFd || 0) === day()) return;
   for (const c of WHM_L) {
     if (c === e || mdist(c, e) > WHM.FAR || whmBusy(c) || (c._whFd || 0) === day() || childIs(c)) continue;
     const r = whmRel(e, c), dc = DEF[c.def]; if ((r !== 'home' && r !== 'mate') || dc.guard || whmShop(dc) || whmSleep(dc)) continue;
@@ -154,11 +159,12 @@ function whmGather() {
   }
   // 一拍只派一個人（找路最多一個）；站著做事的（作息半徑 0）不離崗
   for (const s of WHM_SC) {
+    if (whmOut(s)) continue;
     const id = s.k + '|' + Math.floor((S.t - s.t0) / WHM.WAVE), h = strH(id), n = WHM_SN[id] || 0;
     if (n >= 3 + h % 3 || S.t < (s.no || 0) || WHM_L.filter(e => e._whW && e._whW.s.k === s.k).length >= 5) continue;
     let best = null, bs = -1;
     for (const e of WHM_L) {
-      const d = DEF[e.def], q = mdist(e, s); if (q < WHM.WATCH[0] || q > WHM.WATCH[1] || whmBusy(e) || e._whWk === id || !e._whA || !e._whA[3] || d.guard || d.shop || d.pwV || folkHobby(d) === 'loner' || (s.fight && (childIs(e) || folkTemper(d) === 'timid')) || whmSleep(d) || stirAnchor(d)) continue;
+      const d = DEF[e.def], q = mdist(e, s); if (q < WHM.WATCH[0] || q > WHM.WATCH[1] || whmBusy(e) || whmRx(e) || e._whWk === id || !e._whA || !e._whA[3] || d.guard || d.shop || d.pwV || folkHobby(d) === 'loner' || (s.fight && (childIs(e) || folkTemper(d) === 'timid')) || whmSleep(d) || stirAnchor(d)) continue;
       const v = (folkHobby(d) === 'crowd' ? 2 : 0) + (d.lively ? 1 : 0) + wr('whmw:' + d.id, day(), h % 9973); if (v > bs) { bs = v; best = e; }
     }
     const at = best && whmSpot(best, s); if (!at) { s.no = S.t + WHM.SOLO; continue; }
@@ -229,29 +235,33 @@ const whmGet = (k) => { const v = WHM_G[k]; return v > WHM_N * 256 ? WHM_L[v - W
 function whmTick() {
   if (WHM_T === S.t && WHM_M === CUR_MAP) return; WHM_T = S.t;
   if (WHM_M !== CUR_MAP) { WHM_M = CUR_MAP; WHM_RL = new Map(); WHM_PR = new Map(); WHM_SC = []; WHM_SN = {}; WHM_ST = -1; }
-  WHM_N++; WHM_L = []; const F = whmFronts(), B = WHM_N * 256, ani = [];
+  WHM_N++; WHM_L = []; WHM_WET = !window.WF_OFF && wfdWet(); const F = whmFronts(), B = WHM_N * 256, ani = [];
   for (const e of S.ents) {
     if (e.k === 'ani') { if (!e.dead) ani.push(e); continue; }
     if (e.k !== 'npc' || e.dead || e.st !== 'n' || e.follow || e.down || e.rf || e.xam || e.twk || e.sev || e.hurt >= day() || WHM_L.length > 250) continue; const d = DEF[e.def]; if (!d || d.stir || d.road || d.twd || !d.sched || !d.sched.length) continue;
     const k = K(e.x, e.y); WHM_L.push(e); WHM_G[k] = B + WHM_L.length;
+    // 時間往回跳過（記號比現在能設的還晚）：整組丟掉，不然會一直站著等
+    if (e._whP > S.t + 2 || e._whQ > S.t + 20) for (const q in e) if (q.startsWith('_wh')) delete e[q];
+    if (WHM_WET && (e._whC || e._whW || e._whF) && (whmOut(e) || (e._whW && whmOut(e._whW.s)))) { e._whC = e._whW = e._whF = null; e._path = null; }
     if (e._whx !== k) { e._whx0 = e._whx; e._whx = k; e._whD = 0; } else if (F[k] && ++e._whD >= WHM.DOOR && !e._whS && !whmBusy(e)) { e._whD = -3; whmUnblock(e, d); }
   }
   whmYield();
   for (const a of WHM_L) {
-    if (a._whN > S.t || whmBusy(a) || a._whP >= S.t) continue;
-    for (const o of [1, MW]) { const b = whmGet(a._whx + o); if (b && !(b._whN > S.t) && !whmBusy(b) && !(b._whP >= S.t)) { whmMeet(a, b); break; } }
+    if (a._whN > S.t || whmBusy(a) || a._whP >= S.t || whmRx(a) || whmOut(a)) continue;
+    for (const o of [1, MW]) { const b = whmGet(a._whx + o); if (b && !(b._whN > S.t) && !whmBusy(b) && !(b._whP >= S.t) && !whmRx(b) && !whmOut(b)) { whmMeet(a, b); break; } }
   }
   // 經過貓狗停一拍，一天一次
   for (const c of S.pw ? ani.concat(S.pw.list) : ani) {
     if (c.k === 'ani' && !/cat|dog/.test(DEF[c.def].spr || '')) continue;
-    for (const [dx, dy] of DIRS) { const e = inb(c.x + dx, c.y + dy) && whmGet(K(c.x + dx, c.y + dy)); if (!e || e._whPet === day() || whmBusy(e)) continue; const d = DEF[e.def]; if (folkHobby(d) !== 'crowd' && folkTemper(d) !== 'mild') continue; e._whPet = day(); e._whP = S.t; whmFace(e, -dx, -dy); }
+    for (const [dx, dy] of DIRS) { const e = inb(c.x + dx, c.y + dy) && whmGet(K(c.x + dx, c.y + dy)); if (!e || e._whPet === day() || whmBusy(e) || whmRx(e) || whmOut(e)) continue; const d = DEF[e.def]; if (folkHobby(d) !== 'crowd' && folkTemper(d) !== 'mild') continue; e._whPet = day(); e._whP = S.t; whmFace(e, -dx, -dy); }
   }
   whmGather();
 }
 
+// 登記與讓路每拍都要跑：放在最前面，不讓「看見與反應」先接走那個人就漏掉。剛讓開的人這一拍不再動（_whP 只有讓路時比現在晚）
+npcActAdd(5, function whmFirst(e) { if (window.WH_OFF || P._away) return false; whmTick(); return e._whP > S.t; });
 npcActAdd(20, function whmAct(e, d) {
   if (window.WH_OFF || P._away) return false;
-  whmTick();
   if (e.st !== 'n' || e._whx === undefined) return false;
   if (e._whW) return whmWatch(e, d);
   if (e._whC) return whmTalk(e, d);
