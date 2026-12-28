@@ -141,7 +141,8 @@ const OUT = process.env.SHOTS_1E || '';
     const e = S.ents.find(x => x.def === 'sc_zd_watch');
     return { n0, n1: folk().length, more: folk().map(e => e.def).filter(i => !ids0.has(i)), sc: JSON.stringify(e.sc), log: SC_LOG.length, fx: SCX.fx.length };
   });
-  ok(out.soak.n1 === out.soak.n0 && out.soak.sc.length < 60 && out.soak.log <= 60 && out.soak.fx <= 6, '跑一週長東西 ' + JSON.stringify(out.soak));
+  // 人數只查「沒一直變多」：市集的客人、過路的、路邊小事帶來的人（茶車兩個）來來去去，一週裡本來就在 33–35 之間；真的漏會多幾十個
+  ok(out.soak.n1 <= out.soak.n0 + 3 && out.soak.sc.length < 60 && out.soak.log <= 60 && out.soak.fx <= 6, '跑一週長東西 ' + JSON.stringify(out.soak));
 
   // 10. 聲音：遠了更小
   out.snd = await ev(() => { scSnd('bell', 0); scSnd('bell', 60); return SC_SNDLOG.slice(-2).map(x => x[2]); });
