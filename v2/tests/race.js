@@ -66,9 +66,9 @@ const URL = 'file://' + path.resolve(__dirname, '../index.html'), SHOTS = proces
   const Q = M.kuafu; X('kuafu', '負重、近戰、耐寒、食量、怕熱', Q.carry === Math.round(H.carry * 1.3) && Q.dmg !== H.dmg && Math.abs(Q.cold - H.cold / 2) < .01 && Math.abs(Q.food - H.food * 1.3) < .01 && Q.fatS === 1.3 && Q.fatW === 1 && Q.say === 1);
   const W = M.baimin; X('baimin', '馴服、坐騎、買貴', W.lim === H.lim + 1 && W.mt.join() === '0.45,1.54,0.17' && W.buy === 1.06 && W.sell === 1);
   const Y = M.yanhuo; X('yanhuo', '不著火、火傷四成、怕冷、冰傷', !Y.fire[0] && Y.fire[1] === 4 && Y.fatW === 1.3 && Y.fatS === 1 && Math.abs(Y.cold - H.cold * 1.4) < .01 && Y.hurt.join() === '1,0.4,1.25' && Y.chill === 2 * H.chill && Y.frz === H.frz + 1);
-  const U = M.yumin; X('yumin', '腳程、閃避、陷阱與摔馬不傷、負重、濕翅膀', U.pace0 === 1.1 && U.paceW === .825 && U.spd > H.spd * 1.05 && Math.abs(U.dodge - H.dodge - .06) < .001 && U.spring === 0 && U.fallHp === 0 && H.fallHp > 0 && U.carry === Math.round(H.carry * .75));
+  const U = M.yumin; X('yumin', '腳程、閃避、陷阱與摔馬不傷、負重、濕翅膀', U.pace0 === 1.1 && U.paceW === .963 && U.spd > H.spd * 1.05 && Math.abs(U.dodge - H.dodge - .06) < .001 && U.spring === 0 && U.fallHp === 0 && H.fallHp > 0 && U.carry === Math.round(H.carry * .75));
   const G = M.qigong; X('qigong', '製作、陷阱、暗門、雙手兵器', H.pOk < 1 && Math.abs((1 - G.pOk) - (1 - H.pOk) / 2) < .002 && G.odds !== H.odds && Math.abs(G.trap - H.trap - .25) < .001 && G.two[1] === -.15 && M.mark === '推暗門' && M.mark0 === '看記號');
-  const A = M.maomin; X('maomin', '採集、露宿、風寒、濕與火的時間', Math.abs(A.gat / H.gat - 1.15) < .03 && Math.abs(A.camp / H.camp - 1.2) < .01 && H.chl === .4 && A.chl === .2 && Math.abs(H.dry / A.dry - 1.5) < .02 && H.burn === 4 && A.burn === 6 && A.say === 0 && A.fatW === 1);
+  const A = M.maomin; X('maomin', '採集、露宿、風寒、濕與火的時間', Math.abs(A.gat / H.gat - 1.15) < .03 && Math.abs(A.camp / H.camp - 2.4) < .01 && H.chl === .4 && A.chl === .2 && Math.abs(H.dry / A.dry - 1.5) < .02 && H.burn === 4 && A.burn === 6 && A.say === 0 && A.fatW === 1);
   ok(M.kou === 10 && ['kuafu', 'baimin', 'yanhuo', 'yumin', 'qigong', 'maomin'].every(i => M[i].kou === 10), '換族換回來，口才還是 10');
 
   // 真的買賣價、本族地方的優待、面板上寫得出來

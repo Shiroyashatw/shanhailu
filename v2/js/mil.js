@@ -269,7 +269,7 @@ function milRoll() {
   setTimeout(() => { if (bai) say(bai, `「${P.name}！」`); }, tPlayer * ms);
   actRing(30, '點卯', () => {
     say(P, '「到！」'); passTime(30, { safe: 1 }); if (S.over) return;
-    X.roll[md] = 1; X.circ = 0; log(`${baiName()}唱到你的名字，你挺胸喊了一聲「到！」。點卯了。${X.turned[md] ? '' : '今天還要交一件軍令。'}`, 'good'); UI.refresh();
+    X.roll[md] = 1; X.circ = 0; log(`${baiName()}唱到你的名字，你挺胸喊了一聲「到！」。點卯了。${X.turned[md] ? '' : '今天還要交一件軍令。'}`, 'good'); wjmRoll(); UI.refresh();
   });
   if (ACT && !window.ACT_FAST) ACT.dur = tPlayer + 500;
 }
@@ -373,7 +373,7 @@ KILL_HOOKS.push((e) => {
 });
 
 /* ---------- 押軍需：騾車（人物）跟著你走，從轅門到渡陰關關倉後巷 ---------- */
-const CART_WP = [[74, 28], [61, 29], [61, 38], [44, 39], [33, 39], [33, 57], [21, 57]];
+const CART_WP = [[74, 28], [61, 29], [61, 38], [44, 39], [33, 39], [33, 56], [21, 57]];
 DEF.px_cart = { id: 'px_cart', n: '軍需騾車', role: '押軍需', job: 'drifter', temper: 'quiet', lvl: 4, per: 1, map: 'guandao', look: { head: 'short', hair: '#333', body: 'tunic', cloth: MIL_RED, skin: 1 }, pos: [75, 24], sched: [[0, 75, 24, 0]], lines: ['（騾子打了個響鼻。）'] };
 AFF_GIFT.px_cart = ['bread', 1];
 function cartSpawn() { if (mapId() !== 'guandao') return; cartGone(); const e = mkNpc(DEF.px_cart); placeNear(e, 75, 24); e.fx = -1; S.ents.push(e); }

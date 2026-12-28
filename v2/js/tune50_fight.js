@@ -59,7 +59,7 @@ const VF_ACT = new Set();        // 這一步裡出過手的（走開時不再�
   if (r && guard && !S.over) {
     const sh = hasShield(); P.next = Math.max(P.next || 1, sh ? VF.GUARD_SH : VF.GUARD);
     if (!e.dead) e.bar = Math.max(ATB.STAG_B, (e.bar || 0) - (sh ? VF.GUARD_SHB : VF.GUARD_B));
-    log(sh ? `你用盾頂開${eName(e)}的重擊，牠晃了一下：你下一擊更重。` : `你架住了${eName(e)}的重擊：下一擊更重。`, 'good'); UI.float(P.x, P.y, '架住', '#9fc3e8');
+    log(sh ? `你用盾頂開${eName(e)}的重擊，${WD_HUMAN(e) ? '他' : '牠'}晃了一下：你下一擊更重。` : `你架住了${eName(e)}的重擊：下一擊更重。`, 'good'); UI.float(P.x, P.y, '架住', '#9fc3e8');
   }
   return r;
 }; }

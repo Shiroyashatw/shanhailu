@@ -259,7 +259,7 @@ function xuSellCard(s, at, sure) {
   if (sure) return headOpen({ kind: 'obj', at, title: `真的要賣掉${s.place}的家？`, text: `房子 ${pr.p} 兩（原價 ${s.price} 兩的 ${Math.round(pr.m * 100)}%）。${fur}牆面、地板跟著房子走。賣了要再花錢才買得回來。`,
     opts: [{ label: '不賣了', fn: () => headClose() }, { label: `確定賣掉・共 ${pr.p + F.cash} 兩`, cls: 'red', dis: !!why, fn: () => { headClose(); const w = xuSell(s.id); if (w) log(w + '。', 'bad'); } }] });
   headOpen({ kind: 'obj', at, title: `${P.name}宅`, text: `這是你的家：${homeTier(s).n}，舒適「${homeLvName(homeLevel(s.id))}」。${why ? `現在不能賣：${why}。` : ''}`,
-    opts: [{ label: `賣掉這處宅子・${pr.p} 兩`, dis: !!why, fn: () => xuSellCard(s, at, 1) }] });
+    opts: [{ label: `賣掉這處宅子・${pr.p} 兩`, dis: !!why, fn: () => xuSellCard(s, at, 1) }, { label: '佈置（P）', fn: () => wjmFurnish(s) }] });
 }
 
 /* ---------- 說明頁「自己的家」 ---------- */

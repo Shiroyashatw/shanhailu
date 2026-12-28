@@ -36,6 +36,7 @@ function itemActs(it) {
   if (I.t !== 'food' && SICK_RAW[it.id]) a.push(['use', '生吃']);   // sick.js
   if (I.verb) a.push(['use', I.verb]); else if (I.t === 'food') a.push(['use', '吃']); else if (I.t === 'potion' || I.t === 'drug') a.push(['use', '服用']); else if (I.fu) a.push(['use', '使用']);
   if (barable(it.id)) a.push(['bar', onBar(it.id) ? '從技能列取下' : '放上技能列']);   // combat.js
+  if (wjmBait(it)) a.push(['bait', '放下引牠']);
   if (I.t !== 'quest') a.push(['drop', '丟下']);
   return a;
 }
@@ -85,7 +86,7 @@ function invPanel() {
     },
     act(a) {
       const i = this.selIdx(); if (i < 0) return; const id = P.inv[i].id;
-      if (a === 'ident') return selfIdent(i); if (a === 'equip') equip(id, P.inv[i].q, P.inv[i]); else if (a === 'uneq') unequip(EQ_SLOTS.find(s => P.eq[s] === id && ivKey(slotIt(s)) === ivKey(P.inv[i]))); else if (a === 'use') useItem(i); else if (a === 'drop') dropItem(i); else if (a === 'bar') barToggle(id);
+      if (a === 'ident') return selfIdent(i); if (a === 'equip') equip(id, P.inv[i].q, P.inv[i]); else if (a === 'uneq') unequip(EQ_SLOTS.find(s => P.eq[s] === id && ivKey(slotIt(s)) === ivKey(P.inv[i]))); else if (a === 'use') useItem(i); else if (a === 'drop') dropItem(i); else if (a === 'bar') barToggle(id); else if (a === 'bait') { closePanel(); return void zqBait(i); }
       if (this.selIdx() < 0) this.sel = null;
       UI.refresh();
     },
@@ -103,7 +104,7 @@ function invPanel() {
     on: {
       tab(k) { this.tab = k; this.sel = null; this.msg = ''; }, sel(k) { this.sel = k; this.msg = ''; },
       unslot(s) { if (P.eq[s]) { unequip(s); UI.refresh(); } },
-      ident() { this.act('ident'); }, equip() { this.act('equip'); }, uneq() { this.act('uneq'); }, use() { this.act('use'); }, bar() { this.act('bar'); }, drop() { this.act('drop'); }
+      ident() { this.act('ident'); }, equip() { this.act('equip'); }, uneq() { this.act('uneq'); }, use() { this.act('use'); }, bar() { this.act('bar'); }, bait() { this.act('bait'); }, drop() { this.act('drop'); }
     } });
 }
 

@@ -57,13 +57,13 @@ function renderPanel() {
   panelEl.className = 'panel ' + (r.cls || '');
   panelEl.innerHTML = `<header><h2>${r.title}</h2>${PANEL.locked ? '' : '<button class="x" type="button" data-act="close" aria-label="關閉">✕</button>'}</header><div class="body">${r.body}</div>`;
   panelEl.querySelectorAll('.list, .grid').forEach((el, i) => { if (tops[i]) el.scrollTop = tops[i]; });
-  let n = 0; panelEl.querySelectorAll('.opt').forEach(b => { n++; if (n <= 9) b.insertAdjacentHTML('afterbegin', `<kbd>${n}</kbd>`); });
+  let n = 0; if (!PANEL.nokbd) panelEl.querySelectorAll('.opt').forEach(b => { n++; if (n <= 9) b.insertAdjacentHTML('afterbegin', `<kbd>${n}</kbd>`); });
 }
 function validEnt(e) { return !e.dead && !isHostile(e) && e.st !== 'f' && mdist(e, P) <= (e.xam ? 3 : 2) && !S.arrest && !S.over; }
 let GCLK = null;   // 格子：同一格 400ms 內點兩下、或 Shift＋點＝面板的預設動作（dbl）
 panelEl.addEventListener('click', (ev) => {
   const b = ev.target.closest('[data-act]'); if (!b || !PANEL || b.disabled) return; const act = b.dataset.act, p0 = PANEL;
-  if (act === 'close') { if (!p0.locked) closePanel(); return; }
+  if (act === 'close') { if (!p0.locked && !(p0.bye && p0.bye())) closePanel(); return; }
   const h = p0.on && p0.on[act]; if (h) h.call(p0, b.dataset.arg);
   if (b.classList.contains('gc') && p0.dbl) {
     const now = performance.now(), k = act + '|' + b.dataset.arg, dbl = ev.shiftKey || (GCLK && GCLK.k === k && now - GCLK.t < 400);
@@ -71,7 +71,7 @@ panelEl.addEventListener('click', (ev) => {
   }
   if (PANEL === p0 && p0.e && !validEnt(p0.e)) closePanel(); else if (PANEL) renderPanel();
 });
-modal.addEventListener('pointerdown', (ev) => { if (ev.target === modal && PANEL && !PANEL.locked) closePanel(); });
+modal.addEventListener('pointerdown', (ev) => { if (ev.target === modal && PANEL && !PANEL.locked && !(PANEL.bye && PANEL.bye())) closePanel(); });
 // 共用的小零件（V2-LE）：分頁、空狀態、圖示格子（不是物品的東西：差事、軍令、術、人）、「？」說明。格子與「？」滑過去都用 grid.js 那張說明卡
 const tabsHTML = (list, cur, act) => `<div class="tabs">${list.map(([a, t, c]) => `<button class="tab${String(a) === String(cur) ? ' on' : ''}${c ? ' ' + c : ''}" type="button" data-act="${act || 'pg'}" data-arg="${a}">${t}</button>`).join('')}</div>`;
 const emptyHTML = (t) => `<div class="empty">${t}</div>`;

@@ -272,7 +272,7 @@ function fqPanel(bid) {
         if (c.o) acts.push(optHTML({ act: 'take', label: '接下', extra: why || `${t.days || T.days} 天內辦好`, dis: !!why }));
         if (c.q && fqCanClaim(c.q, bid)) acts.push(optHTML({ act: 'claim', label: FQ_T[c.q.fq].kind === 'carry' && c.q.t.to ? `交${ITEMS[c.q.t.item].n}` : '交差', extra: fqPayText(T, t) }));
         if (c.q && c.q.f === f) acts.push(optHTML({ act: 'drop', label: '放棄', extra: `${fqName(f)}聲望 −${FQ_FAIL}`, cls: 'danger' }));
-        const st = [['差事', esc(c.q ? c.q.title : t.title || T.n)], ['地點', esc(c.q ? c.q.where : t.to && FQ_B[t.to] && FQ_B[t.to].m === B.m ? '別張圖的同一家（接下時定）' : fqWhere({ t }) || '—')],
+        const st = [['差事', esc(c.q ? c.q.title : t.title || T.n)], ['地點', esc(c.q ? c.q.where : t.to && FQ_B[t.to] && FQ_B[t.to].m === B.m ? wjmTo(f, c.o.k, B, t) : fqWhere({ t }) || '—')], ...wjmFarRow(c, f, B, t),
           ['報酬', fqPayText(T, t)], ['門檻', T.min ? `${fqName(f)}聲望 ${T.min}` : '沒有']];
         if (t.dep) st.push(['押金', `${t.dep} 兩，交差時退`]);
         if (c.q) st.push(['進度', `${questHave(c.q)}／${c.q.need}`]);

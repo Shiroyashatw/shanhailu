@@ -68,7 +68,7 @@ function kaPostRoll() {
   if (po) { say(po, '「點卯！」'); setTimeout(() => say(po, `「${P.name}！」`), window.ACT_FAST ? 0 : 700); }
   actRing(30, '點卯（調防）', () => {
     say(P, '「到！」'); passTime(30, { safe: 1 }); if (S.over) return;
-    X.roll[md] = 1; X.circ = 0; log(`在${kaPostAt()[3]}點了卯。${X.turned[md] ? '' : '今天還要交一件軍令。'}`, 'good'); UI.refresh();
+    X.roll[md] = 1; X.circ = 0; log(`在${kaPostAt()[3]}點了卯。${X.turned[md] ? '' : '今天還要交一件軍令。'}`, 'good'); wjmRoll(); UI.refresh();
   });
 }
 

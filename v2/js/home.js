@@ -155,7 +155,7 @@ Object.assign(ODEF[O.HM_SHUT], {
 Object.assign(ODEF[O.HM_SIGN], {
   use(x, y) { const s = HOME_SITES.find(q => q.map === mapId() && q.sign[0] === x && q.sign[1] === y); if (!s) return; if (homeMine(s.id)) return xuSellCard(s, [x, y]); homeCard(s, [x, y]); },
   hint(k, x, y) { const s = HOME_SITES.find(q => q.map === mapId() && q.sign[0] === x && q.sign[1] === y); if (!s) return null;
-    return homeMine(s.id) ? { how: '撞上去', act: '看門牌（賣房）', t: '', st: '', off: false } : { how: '撞上去', act: `看價錢（${homeTier(s).n}・${homePrice(s).p} 兩）`, t: '', st: '', off: false }; }
+    return homeMine(s.id) ? { how: '撞上去', act: '看門牌（佈置、賣房）', t: '', st: '', off: false } : { how: '撞上去', act: `看價錢（${homeTier(s).n}・${homePrice(s).p} 兩）`, t: '', st: '', off: false }; }
 });
 
 /* ---------- 買 ---------- */

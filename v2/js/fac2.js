@@ -181,7 +181,7 @@ function yeWatch(q) {
 function yeWatchEnd(q, res) {
   const t = q.t, w = t.w, D = FQ_T[q.fq].ye, e = yeEnt(q); t.w = null; t.w0 = w ? Math.floor(w.ok) : 0;
   if (res === 'seen') { t.wd = fqDay(); if (e) { UI.emote(e, '！'); log(`${D.who}回頭看見了你，掉頭就走。明晚再來。`, 'bad'); } }
-  if (res === 'lost') log('你跟丟了。回記號那裡再等他出來。', 'bad');
+  if (res === 'lost') log('你跟丟了。回到記號那裡按 F 躲好，他會再出來。', 'bad');
   S.ents = S.ents.filter(x => !(x.def === 'ye_mark' && x.fqq === q.id));
   if (res === 'ok') yeFine(q);
 }
@@ -228,7 +228,7 @@ function yeMod(id, ye, o, t) {
   Object.assign(T, { ye, use: yeUse, tfin: yeFin, pick: undefined, dawnEnd: undefined, act: { verify: '查驗', mediate: '聽兩邊怎麼說', gather: '動手', patrol: '看一看', bout: '比試', watch: '躲著盯' }[ye.k] }, o);
   if (ye.k === 'watch' || ye.k === 'mediate') T.hrs = .5; if (ye.k === 'patrol') T.hrs = Math.round((ye.mins || 20) / 6) / 10;
   if (ye.k === 'gather') T.note = `帶齊 ${yeMats(T)}，到記號那裡做。料錢交差時照價還你。${ye.src}`;
-  if (ye.k === 'watch') T.note = `入夜（20:00 以後）到記號那裡等他出來。離他三到七格、看得見他，盯滿半小時。被他起疑就得明晚再來。${o.note || ''}`;
+  if (ye.k === 'watch') T.note = `入夜（20:00 以後）到記號那裡按 F 躲好，他就會出來。離他三到七格、看得見他，盯滿半小時。被他起疑就得明晚再來。${o.note || ''}`;
   T.gen = function (c) {
     const x = Object.assign(G0 ? G0(c) : {}, t);
     if (ye.k === 'watch') x.night = 1;

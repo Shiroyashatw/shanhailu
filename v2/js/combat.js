@@ -7,7 +7,7 @@ const TECH = {}; SHL_DATA.TECHS.forEach(T => TECH[T.id] = T);
 // 招式說明補一句「什麼時候用比普攻好」（舊版 TECHS 的 desc 只寫數字）
 const TECH_WHEN = {
   t_slash: '被兩隻以上圍住時用。', t_execute: '對方流血時用最划算。', t_thrust: '對方舉著防禦（頭上藍盾）時用，不吃減半。',
-  t_sweep: '對方頭上黃「！」蓄力時用，打斷牠的重擊。', t_cleave: '對付血厚、沒在防禦的。', t_quake: '對付硬殼、護甲厚的一群（龜、神像、木人）。',
+  t_sweep: '對方頭上黃「！」蓄力時用，打斷那一下重擊。', t_cleave: '對付血厚、沒在防禦的。', t_quake: '對付硬殼、護甲厚的一群（龜、神像、木人）。',
   t_aim: '對方閃得多、或想一箭收尾時用。', t_volley: '對方還沒貼上來時先射。', t_grapple: '空手時打斷蓄力、唸咒，必定失衡。',
   t_inner: '對付護甲厚的（龜、俑、神像）。', t_bash: '對方蓄力、唸咒時用，必斷。', t_evade: '對方下一手是重擊、又來不及走開時用。'
 };
@@ -151,7 +151,7 @@ function strike(e, o) {
   d *= gd;
   d = Math.max(1, Math.round(d)); if (asleep) d *= 2;
   e.hp -= d; UI.float(e.x, e.y, '-' + d, crit ? '#f2b441' : '#fff1b0'); UI.flash(e);
-  log(`${asleep ? '你趁' + n + '睡著偷襲，' : '你'}${crit ? '一記會心，' : ''}${o.label === '普攻' ? '打中' : o.label === '一箭' ? '一箭射中' : '用' + o.label + (/箭/.test(o.label) ? '射中' : '打中')}${asleep ? '' : n}，造成 ${d} 點傷害${gd === 0.5 ? '（牠架著防禦，只吃一半）' : gd < 1 ? '（牠架著防禦，擋掉一些）' : ''}。`);
+  log(`${asleep ? '你趁' + n + '睡著偷襲，' : '你'}${crit ? '一記會心，' : ''}${o.label === '普攻' ? '打中' : o.label === '一箭' ? '一箭射中' : '用' + o.label + (/箭/.test(o.label) ? '射中' : '打中')}${asleep ? '' : n}，造成 ${d} 點傷害${gd === 0.5 ? '（架著防禦，只吃一半）' : gd < 1 ? '（架著防禦，擋掉一些）' : ''}。`);
   if (gd < 1) UI.float(e.x, e.y, '被擋', '#9fc3e8');
   gainProf(wt, 3 * WPN_GROW, lv);
   if (e.hp > 0 && wt === 'dao' && perk('dao', 25) && rnd() < 0.2) { e.bleed = 3; log(`${n}被劃開一道口子，開始流血。`, 'good'); }
@@ -217,7 +217,7 @@ function useFu(idx, tgt) {
   if (I.fu === 'dingpo') {
     tgt = tgt || nearestFoe(); if (!tgt || mdist(tgt, P) > (isBow() ? BOW_RANGE : 1)) return fuCopy(it.id) || log(`${I.n}要在戰鬥中對著敵人用。`);   // 戰外點符＝臨摹（craft.js）
     if (tgt.k === 'mon' && FOE[tgt.mon].boss && rnd() < 0.5) log(`${eName(tgt)}抵住了${I.n}。`);
-    else { stagger(tgt); log(`${I.n}貼上${eName(tgt)}，牠失去平衡。`, 'good'); UI.float(tgt.x, tgt.y, '定魄', '#f2d45c'); }
+    else { stagger(tgt); log(`${I.n}貼上${eName(tgt)}，${WD_HUMAN(tgt) ? '他' : '牠'}失去平衡。`, 'good'); UI.float(tgt.x, tgt.y, '定魄', '#f2d45c'); }
   } else {
     if (!foesInReach().length && !dangerNear()) return fuCopy(it.id) || log(`${I.n}要在戰鬥中用。`);
     P.shield = { v: FU_SHIELD, beats: FU_BEATS }; log(`${I.n}亮起，擋 ${FU_SHIELD} 點傷害，${FU_BEATS} 息。`, 'good'); UI.float(P.x, P.y, '護身', '#f2d45c');
@@ -297,7 +297,7 @@ function combatTags() {
 
 /* ---------- 看得懂（第 37 批 7E）：飄字放大、敵人下一手寫成字、倒下講清楚 ---------- */
 // 敵人下一手的說法（頭上的小圖示是同一件事）
-const INTENT_WORD = { atk: '攻擊', heavy: '重擊（很痛：防禦或走開）', charge: '蓄力（再下一手是重擊）', bleed: '撕咬（會流血）', poison: '毒咬（會中毒）', drain: '吸血（自己回血）', corrupt: '紅霧（侵蝕）', guard: '防禦（這時打牠只吃一半）', chant: '唸咒（打到失衡可打斷）', spell: '施術（隔著也打得到）' };
+const INTENT_WORD = { atk: '攻擊', heavy: '重擊（很痛：防禦或走開）', charge: '蓄力（再下一手是重擊）', bleed: '撕咬（會流血）', poison: '毒咬（會中毒）', drain: '吸血（自己回血）', corrupt: '紅霧（侵蝕）', guard: '防禦（這時打過去只吃一半）', chant: '唸咒（打到失衡可打斷）', spell: '施術（隔著也打得到）' };
 // 提示列（hint.js）：身邊有盯上你的敵人時，說最近那一隻下一手要做什麼，與怎麼打
 function fightHint() {
   if (!S || S.over || !dangerNear()) return '';

@@ -108,9 +108,9 @@ function xsDrawHq(g, W, H, now, A) {
   const look = s.who ? DEF[s.who].look : s.hq.look, M = hqMe();
   portrait(g, look, 40, 14, 8, false, st.dr >= 2 ? 'drunk' : 'calm'); portrait(g, plook(), W - 168, 14, 8, true, M.v >= 2 ? 'drunk' : 'calm');
   eeSay(g, hqWho(s), 104, 150 - 14, { al: 'center', b: 1, sz: 15 }); eeSay(g, '你', W - 104, 136, { al: 'center', b: 1, sz: 15, c: '#f2d27a' });
-  const bowls = (x, n, lbl) => { ctext(g, lbl, x, 172, { sz: 13, c: '#c8b898' }); for (let k = 0; k < 5; k++) { eePut(g, eeBowlS(k < n ? 1 : 0), x + 42 + k * 22, 162, 2); } };
+  const bowls = (x, n, lbl, m = 5) => { ctext(g, lbl, x, 172, { sz: 13, c: '#c8b898' }); for (let k = 0; k < m; k++) { eePut(g, eeBowlS(k < n ? 1 : 0), x + 42 + k * 22, 162, 2); } };
   // 手還在晃：喝了幾碗照這一把之前的，伸出手才加
-  const pre = shake && out ? out.tag : ''; bowls(24, st.dr - (pre === 'win' ? 1 : 0), '喝了'); bowls(W - 180, Math.min(5, M.v - (pre === 'lose' ? 1 : 0)), '酒意');
+  const pre = shake && out ? out.tag : ''; bowls(24, st.dr - (pre === 'win' ? 1 : 0), '喝了', s.hq.cap); bowls(W - 180, Math.min(5, M.v - (pre === 'lose' ? 1 : 0)), '酒意');
   const yo = shake ? Math.abs(Math.sin(t / 90)) * -24 : 0;
   xsHand(g, W / 2 - 170, 40 + yo, out && !shake ? out.o : 0, 6, false); xsHand(g, W / 2 + 74, 40 + yo, out && !shake ? out.me : 0, 6, true);
   if (out && !shake) {

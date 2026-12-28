@@ -152,7 +152,7 @@ function casPanelBJ() {
       const row1 = turn
         ? [{ act: 'H', label: '要牌', extra: 'H' }, { act: 'S', label: '停牌', extra: 'S' }, { act: 'D', label: '加倍', extra: `再押 ${h.bet} 兩・D`, dis: v.H[2].length !== 2 || P.gold < h.bet }]
         : [{ act: 'less', label: '少押', extra: '←', dis: !idle || BJA.bet <= BJ.bet[0] }, { act: 'more', label: '多押', extra: '→', dis: !idle || BJA.bet >= betMax() }, { act: 'deal', label: `發牌・押 ${BJA.bet} 兩`, extra: 'Enter', cls: 'hot', dis: !idle || !!w || P.gold < BJA.bet || c.n >= BJ.hands }];
-      const msg = w || (c.n >= BJ.hands ? CSTR.full : busy ? '發牌中……' : turn ? `你 ${SHL_BJ.tot(v.H[2]).t} 點，莊家明牌 ${SHL_BJ.name(v.up)}。` : h && h.done ? '這把結束了。再押一把？' : `押 ${BJ.bet[0]}–${betMax()} 兩。同桌三家也下注，各打各的。`);
+      const msg = w || (c.n >= BJ.hands ? CSTR.full : busy ? '發牌中……' : turn ? `你 ${SHL_BJ.tot(v.H[2]).t} 點，莊家明牌 ${SHL_BJ.name(v.up)}。` : h && h.done ? '這把結束了。再押一把？' : `押 ${BJ.bet[0]}–${betMax()} 兩。${wjmTable()}`);
       return { title: `${CASD.name}・湊廿一 <small>今晚 ${c.n}/${BJ.hands} 把・淨 ${c.net > 0 ? '+' : ''}${c.net} 兩・身上 ${Math.floor(P.gold)} 兩</small>`, cls: 'cas',
         body: `${cvHTML(BJW, BJH)}<p class="note">${esc(msg)}</p><div class="row">${row1.map(optHTML).join('')}${optHTML({ act: 'leave', label: '起身', extra: 'Esc', dis: !!(h && !h.done) })}</div>` };
     },

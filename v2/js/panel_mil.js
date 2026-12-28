@@ -50,7 +50,7 @@ function milPanel(e) {
         st.push(['軍需帳', `買東西 ${Math.round(MIL.DISC[r] * 100) / 10} 折`]);
       }
       st.push(['功績', `軍令 ${X.orders} 件・守線上評 ${X.top} 次・守滿三波 ${X.tide3} 次・服滿 ${X.terms} 期`]);
-      const acts = [];
+      const acts = [], gate = mine ? r + 1 : r >= 0 ? 1 : 0;
       if (r < 0) acts.push(optHTML({ act: 'join', label: '報名當協勇', extra: X.ban ? '不收逃兵' : '不簽約、不當值、不領餉；可以接軍令', dis: !!X.ban }));
       if (r >= 0 && !mine) { const w = gateWhy(1); acts.push(optHTML({ act: 'enlist', label: r >= 1 ? `再入伍（${MIL.RANKS[r]}）` : '入伍：兵卒', extra: w || `一期 ${MIL.TERM} 日・發${gearFor(Math.max(1, r)).map(id => ITEMS[id].n).join('、')}`, dis: !!w })); }
       if (mine && r < 4) { const w = gateWhy(r + 1); acts.push(optHTML({ act: 'promote', label: `升${MIL.RANKS[r + 1]}`, extra: w || `軍餉 ${MIL.PAY[r + 1]} 兩${r + 1 === 3 ? '・另發鐵盔' : ''}`, dis: !!w })); }
@@ -65,7 +65,7 @@ function milPanel(e) {
       ytExtra(st, acts, 'dawn');
       const head = `<p class="note">${camp ? `${esc(DEF[e.def].n)}站在點將台上，手裡一本名冊。` : `${esc(DEF[e.def].n)}把名冊攤在公案上。破曉營在官道北邊的台地上，石橋往東、驛站往北。`}</p>`;
       return { title: `破曉軍團<small>${esc(DEF[e.def].n)}・${esc(DEF[e.def].role)}</small>`, cls: 'wide',
-        body: `${head}<div class="stats qst">${st.map(([a, b]) => `<div><span>${a}</span><b>${esc(String(b))}</b></div>`).join('')}</div>${acts.length ? `<div class="acts">${acts.join('')}</div>` : ''}` };
+        body: `${head}<div class="stats qst">${st.map(([a, b]) => `<div><span>${a}</span><b>${esc(String(b))}</b></div>`).join('')}</div>${wjmGateHTML(gate)}${acts.length ? `<div class="acts">${acts.join('')}</div>` : ''}` };
     },
     on: { ...YT_ON, join() { milJoin(); }, enlist() { milEnlist(); }, promote() { milPromote(); }, renew() { milRenew(); }, discharge() { milDischarge(); }, leave() { milLeave(); }, unleave() { milUnleave(); }, swap() { milSwap(); },
       book() { milAuditPanel(() => milPanel(e)); } } });
@@ -114,8 +114,7 @@ function milBoard() {
         mid = `<h3 class="sec">手上的軍令${qHTML(esc(MIL_OPS[o.op][1]))}</h3><div class="gbar"><div class="gb-i"><img src="${icoURL(MIL_OP_IC[o.op])}" alt=""></div><div class="gb-t"><b>${MIL_OPS[o.op][0]} <small>破曉聲望 +${MIL.OP_REP[o.op]}</small></b>`
           + `<span${o.opened ? ' class="bad"' : ''}>${o.opened ? '木箱拆了，這趟交不了差。' : esc(ordNote(o))}</span></div><div class="acts">${btn}</div></div>`;
       } else {
-        mid = `<h3 class="sec">領一件軍令${qHTML('一次領一件，辦完回這裡交差。在役的兵當值那天要交一件。點一格就領下。')}</h3>` + cellsHTML(Object.keys(MIL_OPS).map(op => { const w = ordWhy(op);
-          return { ic: icoURL(MIL_OP_IC[op]), n: MIL_OPS[op][0], tip: `破曉聲望 +${MIL.OP_REP[op]}\n${esc(MIL_OPS[op][1])}${w ? `\n<span class="bad">${esc(w)}</span>` : ''}`, br: '+' + MIL.OP_REP[op], act: w ? '' : 'take', arg: op, dim: !!w }; }), 0);
+        mid = `<h3 class="sec">領一件軍令${qHTML('一次領一件，辦完回這裡交差。在役的兵當值那天要交一件。點一格看內容，再點一次（或按「領下」）才領。')}</h3>` + wjmOps(this);
       }
       // V2-KA 討伐單：每天補到三張，誰都能揭，辦完回這裡交（破曉聲望 +2）
       const px = kaPx();
@@ -124,7 +123,8 @@ function milBoard() {
       const pxH = `<h3 class="sec">討伐單${qHTML(`每天補到 ${QG.perTown} 張、期限 ${QG.kill.days} 日，誰都能揭。打完回這裡交：賞銀、破曉聲望 +2。`)}</h3><div class="list">${pxRows}</div>`;
       return { title: '軍令牌<small>破曉營・轅門內</small>', cls: 'wide', body: top + mid + pxH };
     },
-    on: { take(op) { ordTake(op); }, hand() { ordHandIn(); }, drop() { ordDrop(); }, lost() { kaReportLost(); }, pxt(id) { kaPxTake(id); }, pxc(id) { kaPxClaim(id); } } });
+    key(c) { return wjmOpKey(this, c); },
+    on: { op(op) { wjmOpPick(this, op); }, take(op) { ordTake(op); }, hand() { ordHandIn(); }, drop() { ordDrop(); }, lost() { kaReportLost(); }, pxt(id) { kaPxTake(id); }, pxc(id) { kaPxClaim(id); } } });
 }
 
 /* ---------- 狀態牌上的小牌、說明：兩支軍各一塊（破曉赭金、白虎銀白），在役那一軍帶「當值、擅離、守線」 ---------- */
@@ -151,7 +151,7 @@ TIPS.mil = (a) => {
   const p = HP0();
   p.push(['破曉營與從軍', kv([['破曉營', '官道北邊的台地，驛站往北、官道邊立著破曉旗的路口上去'],
     ['報名', `渡陰關募兵處的${DEF.np_han.n}或營裡的${DEF.px_bai.n}：先當協勇（不當值、不領餉），可以接軍令。破曉聲望 10、善惡平常以上、做過一件軍令就能入伍當兵卒`],
-    ['軍階', `兵卒 → 伍長（聲望 25、服滿一期、守線上評一次）→ 什長（聲望 45、服滿兩期、守滿一次三波）→ 隊正（見「外區從軍」）。軍餉每 ${MIL.PAY_EVERY} 日 20／30／45／60 兩，找軍需官領；軍需帳九折到七五折`],
+    ['軍階', `兵卒 → 伍長（聲望 25、服滿一期、守線上評一次）→ 什長（聲望 45、服滿兩期、守滿一次三波）→ 隊正（見「外區從軍」）。軍餉每 ${MIL.PAY_EVERY} 日 20／30／45／60 兩，找軍需官領；軍需帳九折到七五折。${wjmPayText}`],
     ['當值', `每 ${MIL.DUTY_EVERY} 日一次：06:00–08:00 走進校場的隊列，站上地上畫著腳印的空位，百夫長唱到你喊「到」；當天再交一件軍令。沒到的隔天名字被圈起來`],
     ['軍令', '軍令牌一次領一件：巡官道（換三處巡點的旗）、守夜（夜裡站上望樓 4 小時，有時有人摸上來）、押軍需（跟著騾車走到渡陰關關倉）、收屍還牌（小地圖上的紅點）、清窟（兵卒起，亂葬古窯或沉淵祭窟打掉一群）'],
     ['營裡', `木人樁練武學（${MIL.DRILL.cost} 兩、4 小時）；伙房 08、18 時打飯；醫官治傷 ${MIL.HEAL} 兩、清侵蝕 ${MIL.CLEANSE} 兩`],
