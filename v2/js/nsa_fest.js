@@ -28,7 +28,8 @@ function nsaDeco(ch, list) {
     const k = K(at[0], at[1]); ks.push([k, o, OB[k] === o ? 0 : OB[k], OVAR[k]]); OB[k] = o; OVAR[k] = v | 0;
     if (l) LIGHTS.push({ x: at[0], y: at[1], r: l, o, nsa: ch });
   }
-  NSA_DK[ch] = { sig: ks.length < list.length ? '' : sig, map: m, ks };
+  // 用 null 不用 ''：'' 跟「不要擺設」同一個記號，沒擺齊的那組節後會收不掉
+  NSA_DK[ch] = { sig: ks.length < list.length ? null : sig, map: m, ks };
 }
 const nsaNearFree = (x, y) => { for (let r = 0; r < 5; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) if (passable(x + dx, y + dy)) return [x + dx, y + dy]; return [x, y]; };
 const nsaMin = () => SHL_TIME.minOfDay(S.t);

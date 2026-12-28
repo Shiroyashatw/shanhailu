@@ -5,7 +5,7 @@
  *     上香抽籤（線香一支，一天一回）：籤上的話是真的——近日東山會出什麼事、神道前殿是哪位神當值愛什麼、下一個節在哪。
  *     廟裡的內龕只在這天打開：取一枚輪值護符（一年一枚；用了得當月的神三天庇佑）。這天這座廟算有人照管（夜裡神像不下座）。
  *   萬神大會（扶桑坡萬神堂前，秋 9 日起三天）：千盞長明燈、大鍋粥（喝一碗）、遠方來的香客（北山皮帽、南山薄衫、奇肱銅臂）說各地的事。
- *     點燈：替自己點（這一年生命上限 +5）、替在場的一個人點（好感）；掛單幫忙：施粥、扶老人上坡、找走散的香客（萬神教聲望）；辯神：三種說法三種下場。
+ *     點燈：替自己點（這一年生命上限 +5）、替在場的一個人點（好感）；掛單幫忙：施粥、扶老人上坡、幫抬燈油（萬神教聲望）；辯神：三種說法三種下場。
  *   曬經（鎮東城經閣前，夏 6 日；下雨順延到第一個不下雨的日子）：搬書（書車來回三趟）→ 挑蛀書（十二本裡挑出三本被蛀的）→ 讀一本禁書：
  *     技能書、祕聞（見聞）、舊地圖（標出十二神道與水府）。
  * 活動：鬥茶（鎮東城東山驛茶棚，每旬末日 13–18 時）：三段手上功夫（火候、注水、點茶）對兩三個茶客，評茶的嘴刁，贏了得一餅好茶、茶名往上走；
@@ -150,15 +150,15 @@ function wsNews(id) {
   if (e) { const E = REVT[e.id], r = E.rumor || E.what; return `「${rn}那邊正鬧著：${E.n}。${typeof r === 'function' ? r(e) : r || ''}」`; }
   return { dsx_pgn: '「北山這陣子沒什麼大事，就是冷。路上的驛站換了人。」', dsx_pgs: '「南山那邊太平，就是蚊子多。」', dsx_pgq: '「奇肱國的工匠還在做會飛的車，飛不起來。」' }[id];
 }
-// 掛單幫忙：施粥、扶老人上坡、找走散的香客（各一天一回）
-const WS_HELP = { zhou: ['施粥', 120], fu: ['扶老人上坡', 60], find: ['找走散的香客', 0] };
+// 掛單幫忙：施粥、扶老人上坡、幫抬燈油（各一天一回）
+const WS_HELP = { zhou: ['施粥', 120], fu: ['扶老人上坡', 60], find: ['幫抬燈油', 0] };
 function wsHelp(k) {
   const w = wsS(); if (!wsOn()) return log('萬神大會散了。');
   if (w.help[k] === day()) return log(`今天${WS_HELP[k][0]}已經幫過了。`);
   if (k === 'find') {
-    if (w.lost && w.lost[2] === day()) return log(`走散的那個香客還沒找到，知客說最後看到他在${regionName(w.lost[0], w.lost[1])}一帶。`);
+    if (w.lost && w.lost[2] === day()) return log(`燈油還沒抬上來，知客說挑油的腳夫在${regionName(w.lost[0], w.lost[1])}一帶歇著。`);
     const spots = [[30, 48], [96, 26], [52, 58], [88, 70]], p = spots[Math.floor(h2(day(), 1, 6316) * spots.length)];
-    w.lost = [p[0], p[1], day()]; wsLostSync(); log(`知客說：「有個從北山來的孩子跟大人走散了，最後在${regionName(p[0], p[1])}一帶。」`, 'sys'); return;
+    w.lost = [p[0], p[1], day()]; wsLostSync(); log(`知客說：「挑燈油的腳夫在${regionName(p[0], p[1])}一帶歇著，一個人挑不上坡，你去搭把手。」`, 'sys'); return;
   }
   const [n, m] = WS_HELP[k];
   actRing(m, n, () => {
@@ -168,16 +168,16 @@ function wsHelp(k) {
     UI.refresh();
   });
 }
-FL_NPC.dsx_wslost = ['dsx_wanshen', '走散的小香客', '萬神大會', 'drifter', 'quiet', [0, 0], flL({ head: 'hat', hat: '#5a3a22', skin: 1, cloth: '#6a4a2a', kid: 1 }), ['「（抽抽噎噎）我爹呢……」']]; flDefNpc('dsx_wslost');
+FL_NPC.dsx_wslost = ['dsx_wanshen', '挑燈油的腳夫', '萬神大會', 'drifter', 'quiet', [0, 0], flL({ head: 'hat', hat: '#5a3a22', skin: 1, cloth: '#6a4a2a' }), ['「這兩罈油，一個人真挑不上去……」']]; flDefNpc('dsx_wslost');
 Object.defineProperty(DEF.dsx_wslost, 'pos', { get() { const l = S && S.dsx && S.dsx.ws && S.dsx.ws.lost; return l ? [l[0], l[1]] : [30, 48]; } });
 Object.defineProperty(DEF.dsx_wslost, 'sched', { get() { const p = DEF.dsx_wslost.pos; return [[0, p[0], p[1], 0]]; } });
 { const W0 = flWant; flWant = function (id) { if (id === 'dsx_wslost') { const l = S.dsx && S.dsx.ws && S.dsx.ws.lost; return !!(l && l[2] === day() && mapId() === 'fusang' && wsOn()); } return W0(id); }; }
 function wsLostSync() { if (CUR_MAP === 'fusang') flEnts(); }
 function wsFound(e) {
   const w = wsS(); if (!w.lost || w.lost[2] !== day()) return;
-  w.lost = null; w.help.find = day(); facRep('wanshen', DSX_WS.rep * 2, '找回走散的香客');
+  w.lost = null; w.help.find = day(); facRep('wanshen', DSX_WS.rep * 2, '幫抬燈油');
   const i = S.ents.indexOf(e); if (i >= 0) S.ents.splice(i, 1);
-  log('你牽著那孩子走回萬神堂前，北山來的香客一把把他抱起來。（萬神教聲望 +2）', 'good'); UI.refresh();
+  log('你跟腳夫一人一頭把兩罈燈油抬到萬神堂前，知客接過去：今晚的燈有著落了。（萬神教聲望 +2）', 'good'); UI.refresh();
 }
 // 辯神：三種說法，一年一回；結果跟著年份與說法定（不隨你重來）
 const WS_DEB = [['神是人立的：人供著，神才在。', 'ren'], ['神是天定的：天裂時就在，人供不供都在。', 'tian'], ['神在人心：信的人心裡有，不信的沒有。', 'xin']];
@@ -352,7 +352,7 @@ WK_TALK.push((e) => {
   if (d === 'dsx_wsz') { const w = wsS(); for (const k of ['zhou', 'fu', 'find']) o.push({ act: 'dsx_whelp', arg: k, label: '掛單：' + WS_HELP[k][0], extra: w.help[k] === day() ? '今天幫過了' : k === 'find' ? '萬神教聲望 +2' : `${WS_HELP[k][1] / 60} 小時・萬神教聲望 +1`, dis: w.help[k] === day() });
     o.push({ act: 'dsx_wzhou', label: '喝一碗大鍋粥', extra: w.zhou === day() ? '今天喝過了' : '一人一碗', dis: w.zhou === day() }); }
   if (d === 'dsx_wsd') { const done = wsS().deb === flYear(S.t); for (let i = 0; i < 3; i++) o.push({ act: 'dsx_wdeb', arg: i, label: '辯：' + WS_DEB[i][0].split('：')[0], extra: done ? '今年辯過了' : WS_DEB[i][0].split('：')[1], dis: done }); }
-  if (d === 'dsx_wslost') o.push({ act: 'dsx_wfound', label: '帶他回萬神堂', extra: '萬神教聲望 +2' });
+  if (d === 'dsx_wslost') o.push({ act: 'dsx_wfound', label: '幫他抬上萬神堂', extra: '萬神教聲望 +2' });
   if (d === 'dsx_sjm') { const j = sjS(); o.push({ act: 'dsx_sjworm', label: '挑蛀書', extra: j.worm ? (j.worm > 0 ? '挑好了' : '沒挑好') : `書搬了 ${j.carry}／${DSX_SJ.trips} 車`, dis: !!j.worm || j.carry < DSX_SJ.trips });
     for (const [k, n] of [['page', '技能書'], ['lore', '祕聞'], ['map', '舊地圖']]) o.push({ act: 'dsx_sjread', arg: k, label: '讀禁書：' + n, extra: j.read ? '今年讀過了' : j.worm > 0 ? '只能挑一本' : '先挑好蛀書', dis: !!j.read || j.worm !== 1 }); }
   if (d === 'dsx_tj' || (d === 'zd_tea' && teaOn())) o.push({ act: 'dsx_tea', label: '下場鬥茶', extra: teaS().d === day() ? '今天鬥過了' : `帶一份${ITEMS[DSX_TEA.cost].n}`, dis: teaS().d === day() });

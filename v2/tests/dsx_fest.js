@@ -1,5 +1,5 @@
 // V2-UD 東山的節與活動：輪值神祭（日子輪著、燈籠籤筒擺在當月的廟、司祭備供與庇佑、抽籤的話是真的、內龕只那天開、十二位備齊得玉、
-// 那天廟算有人管）；萬神大會（秋 9 日三天、燈、香客、點燈自己／替人、掛單三件、喝粥、辯神、找走散的香客）；曬經（下雨順延、搬書、挑蛀書、讀禁書）；
+// 那天廟算有人管）；萬神大會（秋 9 日三天、燈、香客、點燈自己／替人、掛單三件、喝粥、辯神、幫抬燈油）；曬經（下雨順延、搬書、挑蛀書、讀禁書）；
 // 鬥茶（每旬末、對手、贏輸、好水好炭、茶名、小遊戲按得動）；說明頁與日曆；存讀檔；截圖（DSX_SHOT）；沒有頁面錯誤
 const { chromium } = require('playwright');
 const url = 'file://' + require('path').resolve(__dirname, '../index.html');
@@ -89,10 +89,10 @@ const SHOT = process.env.DSX_SHOT;
     ok(repOf('wanshen') === r0 + 2, '掛單兩件沒加萬神教聲望 ' + r0 + '→' + repOf('wanshen'));
     T.talk('dsx_wsz', 'dsx_whelp', 'zhou'); ok(repOf('wanshen') === r0 + 2, '同一天施粥兩次都算');
     P.sat = 40; T.talk('dsx_wsz', 'dsx_wzhou'); ok(P.sat === 40 + DSX_WS.porridge, '大鍋粥沒有飽食');
-    // 找走散的香客
+    // 幫抬燈油（挑油的腳夫在坡上某處歇著）
     T.talk('dsx_wsz', 'dsx_whelp', 'find'); const w = wsS(); ok(w.lost && w.lost[2] === day(), '沒派找人的差事');
-    T.sync(); const kid = T.npc('dsx_wslost'); ok(kid && mdist(kid, { x: w.lost[0], y: w.lost[1] }) <= 4, '走散的香客沒在說的地方');
-    const r1 = repOf('wanshen'); if (kid) T.talk('dsx_wslost', 'dsx_wfound'); ok(repOf('wanshen') === r1 + 2 && !T.npc('dsx_wslost'), '找回香客不對');
+    T.sync(); const kid = T.npc('dsx_wslost'); ok(kid && mdist(kid, { x: w.lost[0], y: w.lost[1] }) <= 4, '挑油的腳夫沒在說的地方');
+    const r1 = repOf('wanshen'); if (kid) T.talk('dsx_wslost', 'dsx_wfound'); ok(repOf('wanshen') === r1 + 2 && !T.npc('dsx_wslost'), '抬回燈油不對');
     // 辯神：三種結果都可能（不同的年）
     const res = new Set(); for (let y = 0; y < 30 && res.size < 3; y++) res.add(Math.floor(wr('dsx:deb:ren', y, 0) * 3)); ok(res.size === 3, '辯神只會一種結果');
     const r2 = repOf('wanshen'); T.talk('dsx_wsd', 'dsx_wdeb', 0); ok(wsS().deb === flYear(S.t), '辯神沒記');
