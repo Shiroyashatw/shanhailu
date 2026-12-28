@@ -45,7 +45,9 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     // 3. 村民白天下田、晚上回屋；孩子照孩童保護
     at(10); outBack(S.t);
     out.field = ['xb_f1', 'xb_f2', 'xb_f3'].map(id => [who(id).x, who(id).y]);
-    ok(out.field.every(([x, y]) => GR[K(x, y)] === G.XBCRACK || x >= 90), '白天村民沒在田裡 ' + JSON.stringify(out.field));
+    // 下田的作息是「田邊三格內」，人可能剛好站在田埂上：三格內有龜裂的田就算
+    const inField = (x, y) => { for (let j = -3; j <= 3; j++) for (let i = -3; i <= 3; i++) if (Math.abs(i) + Math.abs(j) <= 3 && GR[K(x + i, y + j)] === G.XBCRACK) return true; return false; };
+    ok(out.field.every(([x, y]) => inField(x, y) || x >= 90), '白天村民沒在田裡 ' + JSON.stringify(out.field));
     at(22); outBack(S.t);
     const inHouse = (e) => Object.values(XB_HOUSES).some(([x, y, w, h]) => e.x > x && e.x < x + w - 1 && e.y > y && e.y < y + h - 1);
     out.night = ['xb_f1', 'xb_f2', 'xb_f3', 'xb_kid1', 'xb_kid2', 'xb_salt'].filter(id => !inHouse(who(id)));

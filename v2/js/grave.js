@@ -444,7 +444,7 @@ function ridgeKnow() {
 }
 RUMOR_NAME.tomb = '古塚';
 { const RN0 = rumorNew; rumorNew = function () {
-  if (S && !gv().ridge && rnd() < 0.12) {
+  if (S && !gv().ridge && feelTest() && rnd() < 0.12) {   // 測試（ACT_FAST）不擲：別支測試問傳聞時不被搶走（同 guide.js、skx_wj.js）
     const r = { d: day(), kind: 'tomb', text: '聽說腐骨沼東南那座孤墩是座古墓，退水時東邊會露出一道泥脊，踩得過去。', a: null };
     S.npc.heard.push(r); if (S.npc.heard.length > 30) S.npc.heard.shift(); ridgeKnow(); return r;
   }

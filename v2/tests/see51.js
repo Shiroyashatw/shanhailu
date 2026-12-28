@@ -87,7 +87,8 @@ const assert = require('assert');
     return { G: Object.values(M).filter(x => x.length > 1).map(x => x.join('=')), bad };
   });
   console.log('同圖', dup.G.length, dup.G.join('／')); assert.ok(dup.G.length <= 6); assert.deepStrictEqual(dup.bad, [], '有查不到的顏色');
-  assert.ok(dup.G.every(x => /nsa_(fox|tz)ill/.test(x)), '除了狐影、塚主的分身（本來就要認不出來）還有同圖的');
+  // 彩繩野馬就是野馬，脖子上的五色繩由 race_fest.js 的 drawEnt 另外畫，不在底圖裡
+  assert.ok(dup.G.every(x => /nsa_(fox|tz)ill/.test(x) || x === 'zq_yema=zq_wn_ma'), '除了狐影、塚主的分身（本來就要認不出來）還有同圖的');
 
   // 五、雨
   const rn = await ev(() => {
@@ -107,14 +108,15 @@ const assert = require('assert');
   console.log('雨', JSON.stringify(rn));
   assert.deepStrictEqual(rn.clear, [0, 0], '晴天也有水花'); assert.ok(rn.rain[0] > 10 && rn.down[0] > 100, '簷邊沒有水花'); assert.deepStrictEqual([rn.rain[1], rn.down[1], rn['骨棚'][1], rn.miss, rn.leak], [0, 0, 0, 0, 0]); assert.ok(rn.drip > 1000); assert.ok(rn['骨棚'][0] > 50);
 
-  // 六、每幀時間：鎮南人最多的地方，開關交錯著量，取中位數（計時器一格 0.1 毫秒，容 0.2）
-  const ms = await ev(() => {
+  // 六、每幀時間：鎮南人最多的地方，開關交錯著量，取中位數。量主執行緒的 CPU 時間（cpulib.js），不受機器忙不忙影響；門檻照舊（一成＋0.2 毫秒）
+  const n = await ev(() => {
     const D = Object.values(DEF).filter(d => d.race && d.job !== 'kid').slice(0, 24); T.go('zhennan', 60, 40); const F = []; for (let y = 8; y < MH - 9; y++) for (let x = 16; x < MW - 16; x++) if (passable(x, y) && !OB[K(x, y)] && vbCover([x, y])) F.push([x, y]);
     const n = F.map(q => F.filter(r => Math.abs(q[0] - r[0]) < 11 && Math.abs(q[1] - r[1]) < 6)).sort((a, b) => b.length - a.length)[0]; T.go('zhennan', n[0][0], n[0][1]); n.slice(1, 13).forEach((q, i) => { const c = mkNpc(D[i]); Object.assign(c, { x: q[0], y: q[1], st: 'n' }); S.ents.push(c); });
-    const t = [[], []]; let now = performance.now(); for (let i = 0; i < 500; i++) { const off = i & 1; window.WA_OFF = off; now += 16; const a = performance.now(); draw(now); ctx.getImageData(0, 0, 1, 1); if (i > 40) t[off].push(performance.now() - a); }
-    window.WA_OFF = 0; const md = (a) => a.sort((x, y) => x - y)[a.length >> 1]; const G = waGhost; let gh = 0; waGhost = () => gh++; draw(now); waGhost = G; return { n: gh, on: md(t[0]), off: md(t[1]) };
+    const G = waGhost; let gh = 0; waGhost = () => gh++; draw(performance.now()); waGhost = G; T.now = performance.now(); return gh;
   });
-  console.log(`每幀 ${ms.off.toFixed(2)} → ${ms.on.toFixed(2)} 毫秒（${ms.n} 個人在牆後）`); assert.ok(ms.n >= 8 && ms.on < ms.off * 1.1 + .2, '每幀變慢 ' + JSON.stringify(ms));
+  const cpu = await require('./cpulib')(p), run = (off) => cpu((off) => { window.WA_OFF = off; for (let i = 0; i < 20; i++) { T.now += 16; draw(T.now); ctx.getImageData(0, 0, 1, 1); } window.WA_OFF = 0; }, off);
+  await run(0); await run(1); const c = await cpu.pair(() => run(0), () => run(1), 15), ms = { n, off: c.b / 20, d: c.d / 20 };
+  console.log(`每幀 ${ms.off.toFixed(2)} 毫秒，開了多 ${ms.d.toFixed(2)}（${ms.n} 個人在牆後）`); assert.ok(ms.n >= 8 && ms.d < ms.off * .1 + .2, '每幀變慢 ' + JSON.stringify(ms));
 
   // 七、WA_OFF 載入前設：怪的樣子是原來的
   const q = await open(1); assert.deepStrictEqual(await q.evaluate(() => ['pit_wolf', 'wjbig_bug', 'nsb_turtle_t', 'hs_hunter'].map(m => foeLook(m).spr || foeLook(m).zz || foeLook(m).head)), ['wolf', 'bug', 'nsb_turtle', 'hood']);

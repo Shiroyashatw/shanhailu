@@ -146,7 +146,8 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
       const e = S.ents.find(q => q.mon === m && !q.dead); if (!e) { fail.push(m + ' 不在'); continue; }
       ok(FOE_SPR[m] && charSprite(FOE_SPR[m]).width === 16, m + ' 沒有圖');
       if (!placeNear(P, e.x, e.y)) { P.x = e.x; P.y = e.y; placeNear(P, e.x, e.y); }
-      const h0 = e.hp; for (let i = 0; i < 10 && !e.dead; i++) { if (P.hp < 20) P.hp = maxHp(); playerAttack(e); endTurn(); }
+      const h0 = e.hp; for (let i = 0; i < 10 && !e.dead; i++) { P.hp = maxHp(); playerAttack(e); endTurn(); }
+      if (S.over) { S.over = null; closePanel(); P.hp = maxHp(); }   // 第 50 批把外圈調難，被圍時一拍就可能倒；這裡只看怪打不打得到，倒了不能留到後面（走不出這張圖）
       ok(e.hp < h0 || e.dead, m + ' 打不到'); ok(typeof P.hp === 'number' && !isNaN(P.hp), m + ' 打完 P.hp 不是數字');
     }
     peace(); P.hp = maxHp();

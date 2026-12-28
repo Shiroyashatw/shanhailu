@@ -93,7 +93,8 @@ const SHOT = '/tmp/v2hc';
   r = await ev(() => { P.sat = 80; P.hp = maxHp(); P.fat = 10; return feelText('hp', 1); });
   ok(!/是餓的/.test(r), '不餓也說是餓的 ' + r);
   // 7H（製作人定案）：斷糧掉血放慢成每小時 STARVE_H；掉血時直接說「按 I 吃」；斷糧後一段一段變差都有一句；溫和的白天寒意不累積
-  r = await ev(() => { P.inv.push({ id: 'bread', n: 1 }); P.sat = 0; P.fat = 10; P.cold = 0; P.hp = maxHp(); const h0 = P.hp; passTime(60, {}); const d = h0 - P.hp;
+  // safe：剛好有怪走近的話 passTime 第一步就停下（只過 2 分鐘），量不到一小時
+  r = await ev(() => { P.inv.push({ id: 'bread', n: 1 }); S.ents = S.ents.filter(e => e.k !== 'mon'); P.bleed = 0; P.sat = 0; P.fat = 10; P.cold = 0; P.hp = maxHp(); const h0 = P.hp; passTime(60, { safe: 1 }); const d = h0 - P.hp;
     P.hp = maxHp() * 0.7; feelCheck(); P.hp = maxHp() * 0.45; feelCheck(); return { d, eat: feelText('hp', 1), food: feelText('food', 2) }; }); await flush();
   ok(r.d > 0.9 && r.d < 1.1, '斷糧一小時掉血不是 1：' + r.d); ok(/按 I 吃/.test(r.eat) && /按 I 吃/.test(r.food), '掉血時沒說按 I 吃 ' + r.eat);
   L = await logs(); ok(L.some(t => /斷糧好一陣子.*七成.*按 I 吃/.test(t)) && L.some(t => /眼前發黑/.test(t)), '斷糧變差的兩段沒說 ' + L.slice(-3));

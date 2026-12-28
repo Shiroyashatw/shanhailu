@@ -36,7 +36,7 @@ FLX.shougu = { n: '收骨祭', where: '南荒・撿骨師營地', map: 'nanhuang
   shut: { ids: ['sg_tent'], from: 960 },
   deco: [[78, 40, O.FL_BTOWER], [84, 37, O.FL_STALL, 6]] };
 FLX.jiqi = { n: '祭旗', where: '官道・破曉營校場', map: 'guandao', at: [0, 12], days: 1, hours: [360, 720], crowd: [74, 15, 3, 360, 720],
-  who: (d) => (!d.camp || d.tower ? false : d.drill ? [0, d.pos[0], d.pos[1], 0] : true),   // 營裡的兵站回隊列，其他人圍到點將台前
+  who: (d) => (!d.camp || d.tower || d.id === 'np_suanpan' ? false : d.drill ? [0, d.pos[0], d.pos[1], 0] : true),   // 營裡的兵站回隊列，其他人圍到點將台前；軍需官的帳子櫃台隔著、出不來，留在帳裡
   shut: { ids: ['px_quarter'], from: 360, to: 720 },
   deco: [[74, 10, O.FL_QTABLE], [70, 9, O.FL_FLAG, 3], [79, 9, O.FL_FLAG, 3], [80, 15, O.FL_STALL, 7]] };
 for (const id of ['kaicheng', 'qiyu', 'shougu', 'jiqi']) { FL_IDS.push(id); flExtra(id); }

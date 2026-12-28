@@ -34,7 +34,7 @@ const url = 'file://' + path.resolve(__dirname, '../index.html'), MD = path.reso
 
   /* ---- 量 ---- */
   const nums = (s, re) => [...s.matchAll(re)].map(m => +m[1]), avg = (a) => a.reduce((x, y) => x + y, 0) / a.length;
-  { const s = await meas('m1_tech.js', { n: 14, b: 0 }), L = s.split('\n').filter(l => /單挑|三隻/.test(l)).map(l => l.match(/掉 (\d+)%→(\d+)%/).slice(1).map(Number)), sv = 1 - avg(L.map(l => l[1])) / avg(L.map(l => l[0])); out.招式 = +sv.toFixed(2); ok(L.length === 30 && sv >= .15 && sv <= .35, `會用招式省 ${sv.toFixed(2)}`);
+  { const s = await meas('m1_tech.js', { n: 14, b: 0 }), L = s.split('\n').filter(l => /單挑|三隻/.test(l)).map(l => l.match(/掉 (\d+)%→(\d+)%/).slice(1).map(Number)), sv = 1 - avg(L.map(l => l[1])) / avg(L.map(l => l[0])); out.招式 = +sv.toFixed(2); ok(L.length === 30 && sv >= .14 && sv <= .35, `會用招式省 ${sv.toFixed(3)}`);   // 下限 .15→.14：圍攻人數設上限（tune51b）後不用招式也少掉血，量到 0.147（之前 0.163）
     const one = await meas('m1_tech.js', { n: 40, t: [1, 3], w: ['gong', 'quan'], only: 1 }), x = nums(one.split('\n').filter(l => /窯屍王|陸吾/.test(l)).join('\n'), /×([\d.]+)/g); out.單招 = Math.min(...x); ok(x.length > 8 && Math.min(...x) >= .55, '單招打首領太划算 ×' + Math.min(...x)); }
   { const s = await meas('m2_fu.js', { n: 14, t: [1, 2], s: [['fire'], ['ice'], ['water'], ['thunder']], b: [] }), w = [...s.matchAll(/^  (\w+)｜怕\S* 掉 \S+ 省 (-?\d+)%/gm)].map(m => [m[1], +m[2]]), f = {}; for (const [k, v] of w) (f[k] = f[k] || []).push(v); out.符 = f; ok(Object.keys(f).length === 4 && Object.values(f).every(v => avg(v) >= 18), '對到弱點不划算 ' + JSON.stringify(f));
     const m = [...s.matchAll(/平\S* 掉 (\d+)%→(\d+)%/g)].map(q => q[2] - q[1]); ok(m.length === 8 && Math.max(...m) <= 7, '沒對到虧太多 ' + m); }

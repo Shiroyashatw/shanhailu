@@ -194,9 +194,10 @@ const SHOT = (process.env.LOGDIR || '/tmp') + '/v2cup'; fs.mkdirSync(SHOT, { rec
   });
 
   // 8. 真的按鍵、點滑鼠：第一次來的人在灰窯看到榜、報名、到時候走進客棧撞桌子划拳
-  await p.evaluate(() => { closePanel(); window.ACT_FAST = false; window.CAS_ANIM = true; S.cup.cur = {}; gotoMap('wild', 91, 25); P.gold = 200; hqMe().v = 0; cupGo('jw', 'post'); S.ents = S.ents.filter(e => e.k !== 'mon'); mapTick({}); UI.refresh(); });
+  // 比賽日剛好碰上隨機的大事件會照規則停辦：這一段只看走路撞桌子，跟 cup2、cup_beishan 一樣先關掉
+  await p.evaluate(() => { closePanel(); cupBusy = () => ''; window.ACT_FAST = false; window.CAS_ANIM = true; S.cup.cur = {}; gotoMap('wild', 91, 25); P.gold = 200; hqMe().v = 0; cupGo('jw', 'post'); S.ents = S.ents.filter(e => e.k !== 'mon'); mapTick({}); UI.refresh(); });
   await p.waitForTimeout(400); await shot('w1_board_on_map');
-  const walk = async (x, y) => { for (let i = 0; i < 40; i++) { const s = await p.evaluate(([x, y]) => { if (P.x === x && P.y === y) return 'done'; if (PANEL) return 'panel'; const dx = Math.sign(x - P.x), dy = dx ? 0 : Math.sign(y - P.y); return { '1,0': 'ArrowRight', '-1,0': 'ArrowLeft', '0,1': 'ArrowDown', '0,-1': 'ArrowUp' }[dx + ',' + dy]; }, [x, y]); if (s === 'done' || s === 'panel') return s; await p.keyboard.press(s); await p.waitForTimeout(160); } return 'stuck'; };
+  const walk = async (x, y) => { for (let i = 0; i < 40; i++) { const s = await p.evaluate(([x, y]) => { if (P.x === x && P.y === y) return 'done'; if (PANEL) return 'panel'; const dx = Math.sign(x - P.x), dy = dx ? 0 : Math.sign(y - P.y), o = entAt(P.x + dx, P.y + dy); if (HEAD) headClose(); if (o && o.k === 'npc') placeNear(o, P.x - dx * 3, P.y - dy * 3); return { '1,0': 'ArrowRight', '-1,0': 'ArrowLeft', '0,1': 'ArrowDown', '0,-1': 'ArrowUp' }[dx + ',' + dy]; }, [x, y]); if (s === 'done' || s === 'panel') return s; await p.keyboard.press(s); await p.waitForTimeout(160); } return 'stuck'; };
   let w = await walk(92, 23); const hint = await p.evaluate(() => document.body.innerText.match(/看大賽榜・酒王會[^\n]*/) ? 1 : 0);
   await p.keyboard.press('ArrowRight'); await p.waitForTimeout(250); await p.keyboard.press('ArrowRight'); await p.waitForTimeout(500);
   let t = await p.evaluate(() => (PANEL ? panelEl.querySelector('h2').textContent : ''));
@@ -225,7 +226,7 @@ const SHOT = (process.env.LOGDIR || '/tmp') + '/v2cup'; fs.mkdirSync(SHOT, { rec
     if (n === 2) { await p.waitForTimeout(700); await shot('w6_duel_throw'); }
   }
   await p.waitForTimeout(1700); await shot('w7_duel_end');
-  const fin = await p.evaluate(() => [CUPH.fin, S.cup.cur.jw.W[0], S.log.slice(-3).map(l => l.t)]);
+  const fin = await p.evaluate(() => [CUPH.fin, (S.cup.cur.jw.W || [])[0], S.log.slice(-3).map(l => l.t)]);
   console.log('實走', JSON.stringify(fin)); if (!fin[0]) fails.push('實走：划拳打不完');
   await p.keyboard.press('Escape'); await p.keyboard.press('Enter'); await p.waitForTimeout(300);
 

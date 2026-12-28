@@ -74,7 +74,7 @@ const { chromium } = require('playwright'); const path = require('path'), fs = r
     delete S.yg; T.force('bai', YG_EV.bai.len, 'zhenbei', 10); T.ok(px('wood') === YG.LATE, '沒出力，餘波該還貴'); ygRec(ygOf('zhenbei')).pts = 9; T.ok(px('wood') === 1, '出了力，價錢該回落'); return T.out(); });
 
   await ev('存讀檔', () => {
-    T.force('chao', 4, 'sanshen', 11); T.bump(T.at(h => h.a === 'pole')[0]); const n = T.at(h => h.a === 'pole' && !h.done).length, s = JSON.parse(JSON.stringify(S, (k, v) => (v instanceof Set || v instanceof Map ? undefined : v))); T.ok(s.yg && s.yg.r.chao, '沒存'); T.ok(!JSON.stringify(s.yg).includes('was'), '地表不該進存檔');
+    T.force('chao', 4, 'sanshen', 11); T.bump(T.at(h => h.a === 'pole')[0]); const n = T.at(h => h.a === 'pole' && !h.done).length, s = JSON.parse(serialize()); T.ok(s.yg && s.yg.r.chao, '沒存'); T.ok(!JSON.stringify(s.yg).includes('was'), '地表不該進存檔');
     delete S.yg; npcSync(); T.ok(T.at(h => h.a === 'pole' && !h.done).length === n + 1, '舊檔（沒有 S.yg）該從頭來'); S.yg = s.yg; ygTouch(); npcSync(); T.ok(T.at(h => h.a === 'pole' && !h.done).length === n, '讀回來要記得做過的');
     S.yg = { r: { bai: { st: 3, pts: 6, n: { drift: 2 }, dn: {}, foe: {}, seen: {} } } }; window.YG_FORCE = null; T.t(1); T.go('zhenbei'); npcSync(); T.ok(S.yg.hist && S.yg.hist.length === 1 && /白災過去了/.test(S.yg.hist[0].line), '過期的一次沒收掉'); return T.out(); });
   await ev('讀進事中的檔', () => {

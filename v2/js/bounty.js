@@ -132,11 +132,19 @@ function btSpot(b) {
     const c = q[h], x = c % MW, y = (c / MW) | 0;
     if (!ROAD[c] && !exitAt(x, y) && passMon(x, y) && !entAt(x, y) && !safeAt(x, y) && btTownD(b.m, x, y) >= 4 && mdist({ x, y }, P) >= BT.far) {
       const s = Math.abs(x - b.x) + Math.abs(y - b.y), i = s < bs[1] || s < bs[0] ? road(x, y) : 1;   // 離路遠的優先：巡路的差役不會順手把他打了
-      if (s < bs[i]) { bs[i] = s; best[i] = [x, y]; }
+      if (s < bs[i] && !btPlug(x, y)) { bs[i] = s; best[i] = [x, y]; }
     }
     for (const [dx, dy] of DIRS) { const nx = x + dx, ny = y + dy; if (!inb(nx, ny)) continue; const k = K(nx, ny); if (seen[k] || !passable(nx, ny)) continue; seen[k] = 1; q.push(k); }
   }
   return best[0] || best[1];
+}
+// 站在死巷口會把裡面的人堵一整天：這一格一堵，旁邊剩不到 60 格可走的就不站
+function btPlug(x, y) {
+  return DIRS.some(([dx, dy]) => {
+    if (!passable(x + dx, y + dy)) return false; const seen = new Set([K(x, y), K(x + dx, y + dy)]), q = [[x + dx, y + dy]];
+    for (let h = 0; h < q.length && q.length < 60; h++) for (const [a, c] of DIRS) { const nx = q[h][0] + a, ny = q[h][1] + c, k = K(nx, ny); if (inb(nx, ny) && !seen.has(k) && passable(nx, ny)) { seen.add(k); q.push([nx, ny]); } }
+    return q.length < 60;
+  });
 }
 function btSpawn(b) {
   const p = btSpot(b); if (!p) return false;

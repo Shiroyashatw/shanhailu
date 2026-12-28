@@ -177,8 +177,10 @@ function stepTo(e, tx, ty, maxN) {
   if (P.x === nx && P.y === ny) { if (byP(e, tx, ty, maxN)) return true; e._path = null; return false; }
   const o = entAt(nx, ny);
   if (o) {
-    if (e.k === 'npc' && !e.follow && whmPass(e, o)) return true;   // 站著不動的先繞（folk_meet.js）
-    if (o.k !== 'mon' && e.k !== 'mon' && o.st !== 's' && !(o.rf && !passable(e.x, e.y, o)) && rnd() < .5) { swapEnt(e, o); e._path.pop(); o._path = null; return true; }
+    // 跑回家避禍的孩子：擋路的大人不等、一定換得過去，不看骰子（兩個孩子互相換會換回來，照舊）
+    const run = childIs(e) && e._wsafe > S.t && !childIs(o);
+    if (e.k === 'npc' && !e.follow && !run && whmPass(e, o)) return true;   // 站著不動的先繞（folk_meet.js）
+    if (o.k !== 'mon' && e.k !== 'mon' && o.st !== 's' && !(o.rf && !passable(e.x, e.y, o)) && (run || rnd() < .5)) { swapEnt(e, o); e._path.pop(); o._path = null; return true; }
     e._wait = (e._wait || 0) + 1; if (e._wait > 2) { e._path = null; e._wait = 0; if (OB[K(e.x, e.y)] === O.DOOR) offDoor(e); } return false;
   }
   moveEnt(e, nx, ny); e._path.pop(); e._pw = 0; return true;

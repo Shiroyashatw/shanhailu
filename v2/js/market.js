@@ -288,6 +288,7 @@ function xamSync() {
     if (i !== undefined || !on.has(D.id)) { D.pos = [x, y]; D.sched = [[0, x, y, i === undefined ? 1 : 0]]; }
     if (on.has(D.id) || S.ents.some(e => e.def === D.id && e.xam)) continue;
     const e = mkNpc(D); e.xam = { i }; S.ents.push(e); placeNear(e, x, y);
+    if (S.ents.some(o => o !== e && !o.dead && o.x === e.x && o.y === e.y)) { S.ents.pop(); continue; }   // 那一帶站滿了：晚一步再來，不跟人疊在同一格
     if (D.id.endsWith('_h3') && mdist(e, P) < 40 && !P._away && S.flags.xamRare !== day()) { S.flags.xamRare = day(); log('市集來了個外地客商，只待今天。', 'sys'); }
   }
   XAM_K = { s: S, t: S.t, ob: OB, m: M, es: S.ents }; if (fresh) XAM_K.es = null;

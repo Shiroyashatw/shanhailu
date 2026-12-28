@@ -146,7 +146,7 @@ const wkrAt = (d, m) => { let a = d.sched[d.sched.length - 1]; const h = ((m / 6
 /* ---------- 一個人的一天 ---------- */
 // L：[{ k, s 幾分開始, e 幾分結束, n 走過去要幾步, x, y, p 姿勢, wx }]，照時間排
 function wkrPlan(e, d, race, W) {
-  const r = { D: W.D, m: W.m, s: S, seed: S.seed, race, L: [], i: 0, stay: wkrLate(race, d) }, key = 'wkr:' + d.id, H = WKR_H[race].slice(), bed = wkrBed(d);
+  const r = { D: W.D, m: W.m, seed: S.seed, race, L: [], i: 0, stay: wkrLate(race, d) }, key = 'wkr:' + d.id, H = WKR_H[race].slice(), bed = wkrBed(d);
   r.bed = bed; r.rise = race === 'fox' && r.stay ? (d.shop && !d.inn && !/inn/.test(d.shop) ? Math.max(0, Math.min(WKR.LATE, 480 - bed[1])) : Math.min(WKR.LATE, d.shop ? 90 : WKR.LATE)) : 0;
   const up = (m) => m >= bed[1] + r.rise && m < (bed[0] < bed[1] ? bed[0] + 1440 : bed[0]) + r.stay - 10, act = W.act.at.get(d.id);
   if (act) for (const w of [W.act.A.win, W.act.A.win2]) if (w) r.L.push({ k: 'act', s: w[0], e: w[1], n: act.n, i: act.i, wx: W.act.A.wx });
@@ -188,9 +188,12 @@ function wkrTurn(e, d) {
   if (e._wko === undefined) { if (e.pw || e.yf || !(e._wko = wkrWho(e, d) || wkrGuest(e, d) || (childIs(e) ? 'kid' : 0))) return false; }
   const W = wkrTick(); if (W.fl) return false;   // 當地有節：常態活動與習慣都讓開，人交給節去聚
   if (e._wko === 'kid') return W.act.A ? wkrKid(e, W) : false;
+  // 不放 S 本身：人身上掛著 S 會繞成一圈，JSON.stringify(S) 就丟錯
   let r = e._wkr;
-  if (!r || r.D !== W.D || r.m !== W.m || r.s !== S || r.seed !== S.seed) {
-    if (e._wko === 1) { const a = W.act.at.get(d.id); r = e._wkr = { D: W.D, m: W.m, s: S, seed: S.seed, L: a ? [{ k: 'act', s: W.act.A.win[0], e: W.act.A.win[1], n: a.n, i: a.i, wx: W.act.A.wx }] : [], stay: 0 }; }
+  // 睡在樹下的睡到醒再排新的一天：03:00 換日時一拍只排一個人，沒輪到的會半夜爬起來走回床、或換一棵樹
+  if (r && r.tree && r.D !== W.D && r.m === W.m && r.seed === S.seed && e.st === 's' && e.x === r.tree[0] && e.y === r.tree[1] && inHours(folkHour(d), d.sleep) && wkrWx('clear', W.wx)) return true;
+  if (!r || r.D !== W.D || r.m !== W.m || r.seed !== S.seed) {
+    if (e._wko === 1) { const a = W.act.at.get(d.id); r = e._wkr = { D: W.D, m: W.m, seed: S.seed, L: a ? [{ k: 'act', s: W.act.A.win[0], e: W.act.A.win[1], n: a.n, i: a.i, wx: W.act.A.wx }] : [], stay: 0 }; }
     else { if (W.plan === S.t) return false; W.plan = S.t; r = e._wkr = wkrPlan(e, d, e._wko, W); }
   }
   const m = W.M; if (m < r.nx) return false;   // 還沒到下一件事

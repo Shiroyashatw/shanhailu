@@ -195,8 +195,8 @@ const PEOPLE = [
   }, PEOPLE.map(x => [x[0], x[1]]));
   await p.waitForTimeout(400);
   await p.screenshot({ path: path.join(OUT, 'in_town.png') });
-  // 一格畫面裡小人不重畫：連畫兩幀，第二幀不新建小人圖
-  const perf = await p.evaluate(() => { const n0 = CH_SPR.size; draw(performance.now()); draw(performance.now() + 500); return CH_SPR.size - n0; });
+  // 小人不重畫：同一段六秒連畫兩遍，第二遍一張都不能新建（第一遍會有人剛好第一次換到飄動、眨眼的那一格）
+  const perf = await p.evaluate(() => { const t = performance.now(), cyc = () => { for (let d = 0; d <= 6000; d += 250) draw(t + d); }; cyc(); const n0 = CH_SPR.size; cyc(); return CH_SPR.size - n0; });
   const fail = r.fail.slice(); if (perf > 0) fail.push(`重畫時多建了 ${perf} 張小人圖`);
   if (errs.length) fail.push('頁面錯誤：' + errs.slice(0, 3).join(' | '));
   console.log(`畫了 ${r.out.n} 種；舊 look ${r.out.old} 個，變了 ${r.out.oldDiff.length} 個；水井 ${JSON.stringify(town)}；圖存在 ${OUT}`);

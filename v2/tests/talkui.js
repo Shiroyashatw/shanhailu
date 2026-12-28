@@ -57,8 +57,14 @@ const SHOT = '/tmp/v2rg'; fs.mkdirSync(SHOT, { recursive: true });
   await settle();   // 圓鈕彈出去的動畫
   const c1 = await ev(() => ({ cls: hmEl.className, hd: T.txt('.rgh'), nm: T.txt('.rgh b'), hearts: T.txt('.rgh .hearts'), card: T.txt('.rgc'), cardHidden: getComputedStyle(hmEl.querySelector('.rgc')).display === 'none',
     bub: T.txt('.rgt'), trade: T.txt('.hb[data-act="trade"] small'), aria: hmEl.querySelector('.hb[data-act="trade"]').getAttribute('aria-label'), gift: T.txt('.hb[data-act="gift"] small'),
-    ident: [T.txt('.hb[data-act="ident"] small'), hmEl.querySelector('.hb[data-act="ident"]').disabled], portrait: !!hmEl.querySelector('.rgs img.rgp'),
+    portrait: !!hmEl.querySelector('.rgs img.rgp'),
     kbd: [...hmEl.querySelectorAll('.hb')].map(x => [x.dataset.act, (x.querySelector('kbd') || {}).textContent]), active: headActive().map(o => o.act), img: [...hmEl.querySelectorAll('.hb img')].every(i => i.width === 32 && getComputedStyle(i).imageRendering === 'pixelated') }));
+  // 事情多的店主，鑑定收在「其他」那一圈（batch51 wb51_more）：不在頭一圈就點開看，看完退回來
+  c1.ident = await ev(() => {
+    const get = () => { const b = hmEl.querySelector('.hb[data-act="ident"]'); return b && [b.querySelector('small').textContent, b.disabled]; };
+    let r = get(); if (!r && headActive().some(o => o.act === 'wb51_more')) { headDo('wb51_more'); r = get(); headDo('ring_back'); } return r || [];
+  });
+  await settle();
   ok(/^rg/.test(c1.cls) && c1.nm === '錢四海' && /天星分號掌櫃/.test(c1.hd) && (c1.hearts.match(/♥/g) || []).length === 5 && c1.portrait, '泡泡的抬頭沒有名字、職位、五顆心或半身像（SPEC-V2-LOOK 第 5 節：對話環上方放半身像） ' + JSON.stringify(c1));
   ok(/天星商會/.test(c1.card) && /\d/.test(c1.card) && c1.cardHidden && c1.bub, '細節小卡不對或平常就開著 ' + JSON.stringify(c1));
   ok(/收/.test(c1.trade) && /買賣/.test(c1.aria) && /現在好感 \d+/.test(c1.gift) && c1.ident[1] && /沒有未鑑定/.test(c1.ident[0]) && c1.img, '圓鈕的說明、灰掉的原因或圖示不對 ' + JSON.stringify(c1));
@@ -117,8 +123,10 @@ const SHOT = '/tmp/v2rg'; fs.mkdirSync(SHOT, { recursive: true });
   await shot('3_closed');
   await ev(() => { headClose(); S.t = 10 * 1440 + 10 * 60; });
 
-  // 4. 按鈕很多的人（再加 12 個）：排第二圈、不縮小、不出畫面；數字標到第 10 顆（0）
-  await ev(() => { const e = T.open('np_liu'); const r0 = HEAD.rows; HEAD.rows = function () { const r = r0.call(this); for (let i = 0; i < 12; i++) r[0].splice(2, 0, { act: 'x' + i, label: '多一個' + i, extra: '測試用的選項' }); return r; }; headRender(); });
+  // 4. 按鈕很多的人（再加 20 個）：頭一圈最多八顆、多的收在「其他」（batch51 wb51_more）；點開那一圈照樣二十顆以上：排第二圈、不縮小、不出畫面；數字標到第 10 顆（0）
+  await ev(() => { const e = T.open('np_liu'); const r0 = HEAD.rows; HEAD.rows = function () { const r = r0.call(this); for (let i = 0; i < 20; i++) r[0].splice(2, 0, { act: 'x' + i, label: '多一個' + i, extra: '測試用的選項' }); return r; }; headRender(); });
+  await settle();
+  const n4 = await ev(() => { const n = headActive().length; headDo('wb51_more'); return n; }); ok(n4 === 8, '按鈕很多時頭一圈不是八顆 ' + n4);
   await settle();
   const c4 = await ev(() => { const g = T.geo(), bs = [...hmEl.querySelectorAll('.hb')]; return { g, kbd: bs.filter(x => x.querySelector('kbd')).map(x => x.querySelector('kbd').textContent).sort().join(''), rings: new Set(g.dist.map(d => Math.round(d / 20))).size }; });
   ok(c4.g.n >= 20 && c4.g.size.every(w => w >= 42) && c4.g.inView && !c4.g.hitE && !c4.g.hitP && c4.rings >= 2 && c4.kbd === '0123456789', '按鈕很多時排不下 ' + JSON.stringify(c4));

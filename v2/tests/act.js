@@ -19,6 +19,12 @@ const SHOT = '/tmp/v2ua'; fs.mkdirSync(SHOT, { recursive: true });
   await ev(() => {
     closePanel(); S.ents = S.ents.filter(e => e.k !== 'mon'); S.t = 10 * 1440 + 10 * 60;
     window.T = {
+      // 把 e 帶到最近一塊四周兩格都空的地方
+      open(e) {
+        const free = (x, y) => { for (let j = -2; j < 3; j++) for (let i = -2; i < 3; i++) if (!passable(x + i, y + j) || (entAt(x + i, y + j) && entAt(x + i, y + j) !== e)) return false; return true; };
+        let best = null, bd = 1e9; for (let y = 3; y < MH - 3; y++) for (let x = 3; x < MW - 3; x++) { const q = Math.abs(x - e.x) + Math.abs(y - e.y); if (q < bd && free(x, y)) { bd = q; best = [x, y]; } }
+        [e.x, e.y] = best; e._path = null;
+      },
       next(x, y, pref) { for (const [dx, dy] of pref ? [pref].concat(DIRS) : DIRS) { const px = x - dx, py = y - dy; if (passable(px, py) && !entAt(px, py)) { P.x = px; P.y = py; return [dx, dy]; } } return null; },
       who: (id) => S.ents.find(e => e.def === id),
       inView: () => { const r = hmEl.getBoundingClientRect(); return r.width > 0 && r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight; },
@@ -86,7 +92,7 @@ const SHOT = '/tmp/v2ua'; fs.mkdirSync(SHOT, { recursive: true });
 
   // 一般人：數字鍵 1＝交談（對話泡泡）；走開就收
   // 這一局那天偶爾本來就是紅霧潮或節慶：閒話換成那句（不記熟識），頭上那句又剛好一樣就分不出有沒有交談；這一段先關掉天候事件
-  const d2 = await ev(() => { SHL_TIME._force({ ev: null }); const e = T.who('stall_veg') || S.ents.find(x => x.k === 'npc' && NPCS.some(d => d.id === x.def) && !DEF[x.def].shop && !DEF[x.def].guard && !isKid(x)); e.st = 'n'; e.talkDay = 0; window.T.e = e; return T.next(e.x, e.y, [1, 0]); });
+  const d2 = await ev(() => { SHL_TIME._force({ ev: null }); const e = T.who('stall_veg') || S.ents.find(x => x.k === 'npc' && NPCS.some(d => d.id === x.def) && !DEF[x.def].shop && !DEF[x.def].guard && !isKid(x)); e.st = 'n'; e.talkDay = 0; window.T.e = e; T.open(e); return T.next(e.x, e.y, [1, 0]); });
   await key(DK[d2.join(',')]);
   const line0 = await ev(() => HEAD && HEAD.line);
   await shot('1a_head_folk');
@@ -98,7 +104,7 @@ const SHOT = '/tmp/v2ua'; fs.mkdirSync(SHOT, { recursive: true });
   // 再朝他走一步：換位置
   const sw = await ev(() => ({ px: P.x, py: P.y, ex: T.e.x, ey: T.e.y, t: S.t }));
   await key(DK[d2.join(',')]);
-  out.swap = await ev((s) => ({ p: [P.x, P.y], e: [T.e.x, T.e.y], head: !!HEAD, ok: P.x === s.ex && P.y === s.ey && T.e.x === s.px && T.e.y === s.py }), sw);
+  out.swap = await ev((s) => ({ p: [P.x, P.y], e: [T.e.x, T.e.y], head: !!HEAD, s, ok: P.x === s.ex && P.y === s.ey && mdist(T.e, { x: s.px, y: s.py }) <= 1 }), sw);   // 他換到你原本的格之後，同一刻可能又自己走一步
   ok(out.swap.ok && !out.swap.head, '再走一步沒換位置 ' + JSON.stringify(out.swap));
   // 按住方向鍵超過 0.4 秒也換（鍵盤連發）
   const dh = await ev(() => { T.e.st = 'n'; T.e.path = null; const d = T.next(T.e.x, T.e.y, [1, 0]); window.T.s0 = { px: P.x, py: P.y, ex: T.e.x, ey: T.e.y }; return d; });
@@ -107,7 +113,8 @@ const SHOT = '/tmp/v2ua'; fs.mkdirSync(SHOT, { recursive: true });
   out.hold = await ev(() => { const s = T.s0; return { p: [P.x, P.y], s, swapped: P.x === s.ex && P.y === s.ey }; });   // 看玩家站到他原本的格（他換過去後可能又走開）
   ok(out.hold.swapped, '按住方向鍵沒換位置 ' + JSON.stringify(out.hold));
   // 再撞一次開按鈕，然後往別的方向走開：收起來
-  await ev(() => { const e = T.e; const d = T.next(e.x, e.y, [1, 0]); window.T.d = d; });
+  // 先把他帶到四面都空的地方：在窄巷裡的話，你站的那格除了他就沒有別的出口
+  await ev(() => { const e = T.e; T.open(e); const d = T.next(e.x, e.y, [1, 0]); window.T.d = d; });
   const d3 = await ev(() => T.d); await p.waitForTimeout(200); await key(DK[d3.join(',')]); ok(await ev(() => !!HEAD), '第二次撞人沒出按鈕');
   const away = await ev(() => { const f = () => DIRS.find(([dx, dy]) => passable(P.x + dx, P.y + dy) && !entAt(P.x + dx, P.y + dy) && !(P.x + dx === T.e.x && P.y + dy === T.e.y));
     if (!f()) S.ents = S.ents.filter(o => o === T.e || Math.abs(o.x - P.x) + Math.abs(o.y - P.y) !== 1);   // 街上路人剛好把空格都站滿：請走再找
@@ -188,13 +195,14 @@ const SHOT = '/tmp/v2ua'; fs.mkdirSync(SHOT, { recursive: true });
   ok(out.topView.view && !out.topView.hitP, '畫面最上面的人，頭上按鈕跑出畫面或壓到主角 ' + JSON.stringify(out.topView));
   if (process.env.DD_SHOT) await p.screenshot({ path: '/tmp/v2dd/04_head_top.png' });
 
+  // 收了攤的（off）提示列本來就不寫，挑一個開著的
   // 8b. 寬兩格的物件（右半格放 O.WIDE）：站在右半格旁邊也能撞、F 也找得到
   out.wide = await ev(() => {
     headClose(); T.calm(); let k = -1;
-    for (let i = 1; i < MW * MH && k < 0; i++) if (OB[i] === O.WIDE && objHint(i - 1) && objHint(i - 1).how === '撞上去' && passable(i % MW, ((i / MW) | 0) + 1) && !entAt(i % MW, ((i / MW) | 0) + 1)) k = i;
+    for (let i = 1; i < MW * MH && k < 0; i++) if (OB[i] === O.WIDE && objHint(i - 1) && objHint(i - 1).how === '撞上去' && !objHint(i - 1).off && passable(i % MW, ((i / MW) | 0) + 1) && !entAt(i % MW, ((i / MW) | 0) + 1)) k = i;
     if (k < 0) return { none: 1 };
     P.x = k % MW; P.y = ((k / MW) | 0) + 1; P.face = [0, -1]; const l0 = S.log.length, t0 = S.t;
-    const r = { o: ODEF[OB[k - 1]].n, touch: touchable([0, -1], 1), hint: /F 面前/.test(hintText()) };
+    const r = { o: ODEF[OB[k - 1]].n, touch: touchable([0, -1], 1), hint: /F 面前/.test(hintText()), txt: hintText() };
     interactKey(); r.did = S.log.length > l0 || S.t !== t0 || !!HEAD || !!PANEL; closePanel(); headClose(); return r;
   });
   ok(out.wide.touch && out.wide.hint && out.wide.did, '寬物件的右半格不能互動 ' + JSON.stringify(out.wide));

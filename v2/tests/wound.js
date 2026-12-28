@@ -55,8 +55,10 @@ const { mk } = require('./keylib');
     reset(10); for (let i = 0; i < 4; i++) wnAdd('cut', 1); wnAdd('bone', 1); chk(P.wounds.length === 4 && P.wounds.filter(x => x.s === 2).length === 1, '滿了沒有把一處變重');
     for (let i = 0; i < 5; i++) wnAdd('cut', 1); chk(P.wounds.length === 4 && P.wounds.every(x => x.s === 2) && wnAdd('cut', 1) === false && wnBad(), '都是重傷還加得上');
     // 9. 流血：沒包紮每小時掉 1（最少留 1）；包紮（乾淨布條）就停，並清掉 sick.js 的傷口
-    reset(10); gotoMap('guandao', 95, 32); wnAdd('cut', 1); P.hp = 30; P.sat = 80; const t9 = S.t; passTime(120, { safe: 1 });
-    out.bleed = 30 - P.hp; chk(P.hp < 30, '沒包紮的皮肉傷沒有流血');
+    // 吃飽時本來就會慢慢回血（一小時約 1，剛好跟輕傷流的一樣多）：先量沒傷的兩小時，再比有傷的少多少
+    reset(10); gotoMap('guandao', 95, 32); P.hp = 30; P.sat = 80; passTime(120, { safe: 1 }); const heal9 = P.hp - 30;
+    wnAdd('cut', 1); P.hp = 30; P.sat = 80; const t9 = S.t; passTime(120, { safe: 1 });
+    out.bleed = 30 + heal9 - P.hp; chk(out.bleed > 1.5, '沒包紮的皮肉傷沒有流血');
     chk(P.sick && P.sick.wound, '沒包紮的皮肉傷沒有接上 sick.js 的傷口（化膿那一擲）');
     addItem('wn_strip', 1); useItem(P.inv.findIndex(i => i.id === 'wn_strip')); chk(P.wounds[0].b === 1 && !countItem('wn_strip') && !P.sick.wound, '乾淨布條沒有包紮好、沒清傷口');
     const h9 = P.hp; passTime(120, { safe: 1 }); chk(P.hp >= h9, '包紮了還在流血');
@@ -139,7 +141,8 @@ const { mk } = require('./keylib');
   ok(await p.evaluate(() => !P.wounds.length && /傷好了一些/.test(S.log.slice(-5).map(l => l.t).join())), '客棧睡一夜，輕傷好了，訊息列說了：' + await T.lastLog());
   await T.shot('slept');
   // 又帶著一處重筋骨傷（設定）→ 找白朮治傷
-  await p.evaluate(() => { wnAdd('bone', 2, '山豬'); UI.refresh(); });
+  // 睡醒可能已經傍晚，走到藥鋪剛好打烊：撥到隔天早上再去
+  await p.evaluate(() => { S.t += (1440 + 540 - S.t % 1440) % 1440; wnAdd('bone', 2, '山豬'); UI.refresh(); });
   ok(await T.waitFor(() => { const e = S.ents.find(e => e.def === 'np_baizhu'); return e && !canTrade(e); }, 40, null, 'KeyR'), '回春藥鋪開門了');
   const doc = await p.evaluate(() => S.ents.find(e => e.def === 'np_baizhu').id);
   ok(await T.bumpEnt(doc), '走到藥鋪撞到白朮');

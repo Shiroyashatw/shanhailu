@@ -109,7 +109,9 @@ const path = require('path'), fs = require('fs'), os = require('os');
       const who = await ev((s) => { const L = S.ents.filter(e => e.k === 'npc' && !isKid(e) && !isHostile(e) && e.st === 'n' && !s.includes(e.def) && talkOpts(e).some(o => o.act === 'xl_ask')); for (const e of L) for (const [dx, dy] of DIRS) if (passable(e.x + dx, e.y + dy) && !entAt(e.x + dx, e.y + dy)) { P.x = e.x + dx; P.y = e.y + dy; UI.refresh(); return [e.def, -dx, -dy]; } return null; }, skip);
       await p.keyboard.press({ '0,-1': 'ArrowUp', '0,1': 'ArrowDown', '-1,0': 'ArrowLeft', '1,0': 'ArrowRight' }[who.slice(1).join()]); await p.waitForFunction(() => HEAD && HEAD.kind === 'ent');
       while (await ev(() => headWait())) { await p.keyboard.press('Space'); await p.waitForTimeout(60); }
-      await p.waitForTimeout(350); const i = await ev(() => headActive().findIndex(o => o.act === 'xl_ask')); if (skip.length === 0) await shot('ask_ring');
+      await p.waitForTimeout(350); const at = () => ev(() => headActive().findIndex(o => o.act === 'xl_ask')); let i = await at();
+      // 事情多的人（店家）收在「其他」裡（batch51 wb51_more）
+      if (i < 0) { await p.click('#onmap [data-act="wb51_more"]'); await p.waitForTimeout(350); i = await at(); } if (skip.length === 0) await shot('ask_ring');
       if (i < 10) await p.keyboard.press('Digit' + ((i + 1) % 10)); else await p.click('#onmap [data-act="xl_ask"]'); await p.waitForTimeout(150); await shot('ask_' + (skip.length + 1)); await p.keyboard.press('Escape'); await p.keyboard.press('Escape'); await ev(() => headClose()); return who[0];
     };
     const done = []; for (let i = 0; i < 3; i++) { done.push(await askOne(done)); ok(await ev(() => btGet(Q).clue) === i + 1, `第 ${i + 1} 個人打聽不對`); }

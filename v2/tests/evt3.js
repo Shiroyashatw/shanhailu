@@ -250,7 +250,10 @@ const SHOT = process.argv[2] || path.resolve(__dirname, '../../shots');
     const e2 = evtStart('feud', 'huiyao'), A2 = feudPos(); T.at('wild', A2.sh.flag[0], A2.sh.flag[1] + 1); feudRaid('sh');
     const w2 = S.ents.find(o => o.mon === 'fd_sh' && !o.dead); P.x = 70; P.y = 50; w2.x = 71; w2.y = 50; w2.hp = Math.floor(w2.mhp * 0.3); monTurn(w2); T.pick(1);   // 空地上：往哪都跑得開
     T.ok(w2.fdRun, '不收錢魏九沒想跑');
+    // 路上站著的人（閒晃的鎮民、野獸）會把他堵住、堵住就回頭打：先請開，跑完放回去
+    const near2 = S.ents.filter(o => o !== w2 && mdist(o, w2) < 14).map(o => [o, o.x, o.y]); for (const [o] of near2) { o.x = 1; o.y = 1; }
     for (let i = 0; i < 30 && !e2.d.fled; i++) monTurn(w2);
+    for (const [o, x, y] of near2) { o.x = x; o.y = y; }
     T.ok(e2.d.fled === 'sh' && e2.d.razed.sh && !e2.d.let, '魏九跑遠了沒算逃了 ' + mdist(w2, P));
     T.fresh();
     return T.out();

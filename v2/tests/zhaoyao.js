@@ -17,7 +17,7 @@ const SHOT = process.argv[2];
   await p.goto(url); await p.waitForTimeout(500);
   const r = await p.evaluate(() => {
     closePanel(); const fail = [], out = {}, ok = (c, m) => { if (!c) fail.push(m); };
-    const at = (hour, wx) => { S.t = Math.floor(S.t / 1440) * 1440 + hour * 60; SHL_TIME._force(wx ? { wx } : {}); };
+    const at = (hour, wx) => { S.t = Math.floor(S.t / 1440) * 1440 + hour * 60; SHL_TIME._force(wx ? { wx, ev: null } : { ev: null }); };   // ev：不抽颶風、紅霧潮那幾天，抽到就停航
     const nextDay = (hour) => { S.t = (Math.floor(S.t / 1440) + 1) * 1440 + hour * 60; };
     const go = (x, y) => { P.x = x; P.y = y; P._path = null; };
     const peace = () => { for (const e of S.ents) if (e.k === 'mon') e.dead = 1; };
@@ -121,7 +121,7 @@ const SHOT = process.argv[2];
     ok(repOf('star') === Math.max(0, sr - 1), '搬私銅天星沒扣');
 
     // 11. 小活：交祝餘、收網、望海石
-    nextDay(7); SHL_TIME._force({ wx: 'clear' }); peace(); addItem('zy_zhuyu', 3); const g6 = P.gold; zyHerbGive(); ok(P.gold === g6 + ZYC.herb.pay && !countItem('zy_zhuyu'), '交祝餘不對');
+    nextDay(7); SHL_TIME._force({ wx: 'clear', ev: null }); peace(); addItem('zy_zhuyu', 3); const g6 = P.gold; zyHerbGive(); ok(P.gold === g6 + ZYC.herb.pay && !countItem('zy_zhuyu'), '交祝餘不對');
     ok(/今天/.test(zyHerbGive()), '同一天還能交');
     const g7 = P.gold, sc0 = countItem('zy_scallop'); go(84, 14); zyNet(); ok(P.gold === g7 + ZYC.net.pay && countItem('zy_scallop') === sc0 + 2, '收網不對');
     zyStone(); ok(S.zy.view && PANEL && S.codex.includes('c_zy_stone'), '望海石看不了'); closePanel();
@@ -145,7 +145,7 @@ const SHOT = process.argv[2];
     ok(out.fog === 'fog/clear', '清早的海霧不對 ' + out.fog);
 
     // 14. 搭船回黑水南渡：取託運的貨（到了天數）
-    peace(); nextDay(7); SHL_TIME._force({ wx: 'clear' }); go(101, 45); P.gold = 200; P.sat = 100; P.hp = maxHp(); P.fat = 0;
+    peace(); nextDay(7); SHL_TIME._force({ wx: 'clear', ev: null }); go(101, 45); P.gold = 200; P.sat = 100; P.hp = maxHp(); P.fat = 0;
     const zh = objHint(K(100, 46)); ok(zh && zh.act === '搭渡船' && !zh.off, '招搖港的船撞上去不是搭渡船 ' + JSON.stringify(zh));
     window.FERRY_FORCE = 'calm'; ok(ferryGo('zy', 'hs') && mapId() === 'heishui' && P.x === 59 && P.y === 72, '搭不回黑水南渡');
     const hstar = npc('hs2_star'); S.t = Math.max(S.t, (S.zy.ship[0].ready) * 1440 + 9 * 60);
@@ -170,7 +170,7 @@ const SHOT = process.argv[2];
     await shot('town_night', place, [62, 41, 22]);
     await shot('board', () => { closePanel(); zyBoard(); });
     await shot('ghost_night', place, [79, 61, 22]);
-    await shot('mount_xing', (a) => { closePanel(); P.x = a[0]; P.y = a[1]; S.t = Math.floor(S.t / 1440) * 1440 + 600; SHL_TIME._force({ wx: 'clear' }); S.zy.xing = { until: S.t + 120 }; OVAR[K(...ZY_JAR_AT)] = 1; UI.refresh(); }, [36, 22]);
+    await shot('mount_xing', (a) => { closePanel(); P.x = a[0]; P.y = a[1]; S.t = Math.floor(S.t / 1440) * 1440 + 600; SHL_TIME._force({ wx: 'clear', ev: null }); S.zy.xing = { until: S.t + 120 }; OVAR[K(...ZY_JAR_AT)] = 1; UI.refresh(); }, [36, 22]);
     await shot('migu_lushu', (a) => { closePanel(); P.x = a[0]; P.y = a[1]; S.zy.lushu = -9; UI.refresh(); }, [16, 15]);
     await shot('village', place, [80, 13, 8]);
     await shot('foes', () => { closePanel(); P.x = 66; P.y = 67; P._path = null; ['zy_turtle', 'zy_pirate', 'zy_bees'].forEach((m, i) => { const e = spawnFoe(m, 0, 0); e.x = 63 + i * 2; e.y = 66; e.aw = 1; }); UI.refresh(); });

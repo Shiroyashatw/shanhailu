@@ -16,7 +16,7 @@ const SHOT = process.argv[2];
   await p.goto(url); await p.waitForTimeout(500);
   const r = await p.evaluate(() => {
     closePanel(); const fail = [], out = {}, ok = (c, m) => { if (!c) fail.push(m); };
-    const at = (hour, wx) => { S.t = Math.floor(S.t / 1440) * 1440 + hour * 60; SHL_TIME._force(wx ? { wx } : {}); };
+    const at = (hour, wx) => { S.t = Math.floor(S.t / 1440) * 1440 + hour * 60; SHL_TIME._force(wx ? { wx, ev: null } : { ev: null }); };   // ev：不抽颶風、紅霧潮那幾天，抽到就停航
     const nextDay = (hour) => { S.t = (Math.floor(S.t / 1440) + 1) * 1440 + hour * 60; };
     const go = (x, y) => { P.x = x; P.y = y; P._path = null; };
     const peace = () => { for (const e of S.ents) if (e.k === 'mon') e.dead = 1; };
@@ -85,9 +85,9 @@ const SHOT = process.argv[2];
     at(14, 'rain'); go(40, 30); ok(exposure() !== 'indoor', '測試站的地方在屋裡'); qigongTick();
     ok(!countItem('qg_plan') && countItem('qg_planw') === 1, '下雨圖紙沒淋濕');
     go(24, 15); qgPlanGive(); ok(!countItem('qg_planw') && S.qg.planDay === day(), '泡爛的圖紙交不回去');
-    nextDay(9); SHL_TIME._force({ wx: 'clear' }); qigongTick(); peace();
+    nextDay(9); SHL_TIME._force({ wx: 'clear', ev: null }); qigongTick(); peace();
     qgPlanTake(); const r3 = qgRep(), g3 = P.gold; qgPlanGive(); ok(qgRep() - r3 === 2 && P.gold - g3 === QGC.plan.pay, '送圖紙沒給聲望或錢');
-    nextDay(9); SHL_TIME._force({ wx: 'clear' }); qgPlanTake(); const st0 = repOf('star'), r4 = qgRep(), g4 = P.gold;
+    nextDay(9); SHL_TIME._force({ wx: 'clear', ev: null }); qgPlanTake(); const st0 = repOf('star'), r4 = qgRep(), g4 = P.gold;
     qgStarCopy(); ok(repOf('star') - st0 === 3 && r4 - qgRep() === 6 && P.gold - g4 === QGC.star.pay, '讓天星抄圖紙的後果不對');
     const r5 = qgRep(), g5 = P.gold; qgPlanGive(); ok(qgRep() < r5 && P.gold === g5, '抄過的圖紙送到還給錢');
     out.repPlan = qgRep();
@@ -140,7 +140,7 @@ const SHOT = process.argv[2];
     // 升空看一圈：雨天不飛；晴天三十兩、看得到全圖、從此踏板都看得見（換天也是）
     at(11, 'rain'); ok(/不飛/.test(qgSkyWhy()), '雨天也飛');
     at(12, 'clear'); P.gold = 100; go(24, 15); out.skyR = qgSky(); ok(S.qg.sky && P.gold === 100 - QGC.sky && PANEL && /升空/.test(panelEl.textContent), '升空看一圈不對 ' + out.skyR + '/' + P.gold + '/' + lastLog());
-    closePanel(); nextDay(10); SHL_TIME._force({ wx: 'clear' }); qigongTick();
+    closePanel(); nextDay(10); SHL_TIME._force({ wx: 'clear', ev: null }); qigongTick();
     ok(QG_PCAND.filter(k => OB[k] === O.QG_PLATE).every(k => OVAR[k] === 1), '升空看過之後踏板還藏著');
 
     // 12. 敵人：七種都打得出、打十手生命不是 NaN；冒煙木人剩四成血貼身就炸

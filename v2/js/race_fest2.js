@@ -221,12 +221,19 @@ function woLnPos(e, i, m, map) {
 }
 // 毛民趕廟會：早上揹山貨來獻，其餘時間坐在廟外的樹下編東西
 function woMao(e, i, m, x, y) {
-  if (/kid|boy/.test(e.def) || m < 420 || m >= 1140) return null; const F = woNow(), o = woFree(F, 'of', x + 3, y), h = woFree(F, i % 2 ? 'h1' : 'h0', x + (i % 2 ? 9 : -6), y + 3);
-  if (m < 480 + i * 20) return [h[0] + (i > 1 ? -1 : 1), h[1], { it: 'basket' }];
+  if (/kid|boy/.test(e.def) || m < 420 || m >= 1140) return null; const F = woNow(), o = woFree(F, 'of', x + 3, y);
+  // 樹下的位子：排在兩邊，那一格是樹、是牆就在旁邊另找；第七個人起也另找（不然走不到，或兩個人搶同一格，站在旁邊等一天）
+  const at = (j) => { const c = woFree(F, j % 2 ? 'h1' : 'h0', x + (j % 2 ? 9 : -6), y + 3); return [c[0] + (j > 1 ? -1 : 1), c[1] + (j > 3 ? 1 : 0)]; }, q = at(i);
+  // 前六個位子先記著，另找的人才不會找到別人的
+  for (let j = 0; j < 6; j++) F.sp['q' + j] = at(j);
+  const s = i > 5 || !passable(...q) ? woFree(F, 'm' + i, ...q) : q;
+  if (m < 480 + i * 20) return [...s, { it: 'basket' }];
   if (m < 540 + i * 20) return [...woFree(F, 'o' + i, o[0] + (i % 2 ? 2 : -2), o[1] + (i >> 1)), { it: 'basket', line: '山裡帶下來的，給神嚐嚐。' }];
-  return [h[0] + (i > 1 ? -1 : 1), h[1] + (i > 3 ? 1 : 0), { it: 'grass', line: i % 2 ? '廟裡擠，樹下涼快。' : '這根藤軟，編得密。' }];
+  return [...s, { it: 'grass', line: i % 2 ? '廟裡擠，樹下涼快。' : '這根藤軟，編得密。' }];
 }
 function woKaiPos(e, i, m, pile, rock) {
+  // 天沒亮（05:00 前）還在床上睡，不要半夜站到山石前
+  if (m < 300) return null;
   const F = woNow(); if (m < WO_KAI.go) return [...woFree(F, 'r' + i, rock[0] - 2 + i % 5, rock[1] + 1 + (i > 4 ? 1 : 0)), { it: 'grass', up: 1, line: m < WO_KAI.ji ? '山啊，我們要進來了。' : '繩子繫好了，走！' }];
   if (m < WO_KAI.back - (F.id === 'wo_kaif' ? 60 : 0)) {
     if (!F.nd) F.nd = Object.keys(NODE_AT).map(Number).filter(k => GN[NODE_AT[k].o].kind === 'herb' && (k / MW | 0) > 45).sort((a, b) => strH('wo' + a) - strH('wo' + b));
@@ -245,7 +252,7 @@ function woAwayPos(e, F) {
 let WO_PF = -1;   // 這一刻已經有人找過路
 function woTurn(e, d) {
   const F = woNow(); if (!F) return false;
-  let i = F.ix.get(e.def); if (i === undefined) { if (!d.flF || d.nsaProc || (d.flF !== 'wo_kai' && !WO_ZL.some(q => q[1] === e.def))) return false; i = 5 + ['wo_ksh', 'wo_ks1', 'wo_ks2'].indexOf(e.def); }
+  let i = F.ix.get(e.def); if (i === undefined) { if (!d.flF || d.nsaProc || (d.flF !== 'wo_kai' && !WO_ZL.some(q => q[1] === e.def))) return false; i = Math.max(5, F.ix.size) + ['wo_ksh', 'wo_ks1', 'wo_ks2'].indexOf(e.def); }
   if (e.hurt >= day() || (HEAD && HEAD.e === e) || (PANEL && PANEL.e === e) || (d.shop && !/^(nsa_|wo_yue|bsx_)/.test(F.id) && isOpen(d.shop))) return false;
   const q = F.away ? woAwayPos(e, F) : e.def === 'wo_ksh' && woMin() >= WO_KAI.go ? [WO_KAI.rock[0] + 1, WO_KAI.rock[1] + 1, { it: 'grass' }] : WO_PLAY[F.id](e, i, woMin());
   if (!q) { e._wo = null; return false; }
@@ -253,9 +260,12 @@ function woTurn(e, d) {
   if (e.x === x && e.y === y) { if (o.fx) e.fx = o.fx; e.up = o.up ? 1 : 0; if (o.line) woSay(e, o.line); return true; }
   if (o.snap) { if (!(P.x === x && P.y === y)) { e.fx = Math.sign(x - e.x) || e.fx; e.x = x; e.y = y; e._path = null; } return true; }
   if (e._wop > S.t) return true;
-  if (!e._path || e._pt !== K(x, y) || !e._path.length) { if (WO_PF === S.t) return true; WO_PF = S.t; }
-  const nk = e._path && e._path.length ? e._path[e._path.length - 1] : -1;
-  if (!stepTo(e, x, y, 12000) && !e._path) {   // 被站著的人擋住就繞開那一格；真的走不到，十分鐘後再找，不每一刻重找
+  // 一刻只替一個人找路；等了五刻還輪不到（有人被擋住、每一刻都在重找）就不等了
+  if (!e._path || e._pt !== K(x, y) || !e._path.length) { if (WO_PF === S.t && (e._woq = (e._woq || 0) + 1) < 5) return true; e._woq = 0; WO_PF = S.t; }
+  const nk = e._path && e._pt === K(x, y) && e._path.length ? e._path[e._path.length - 1] : -1;
+  // 手上還留著往上一個地方的路，也算沒路（不然每一刻重找、站著不動一整天）
+  if (!stepTo(e, x, y, 12000) && (!e._path || e._pt !== K(x, y))) {
+    e._path = null;   // 被站著的人擋住就繞開那一格；真的走不到，十分鐘後再找，不每一刻重找
     if (nk >= 0 && nk !== K(x, y)) { FP_AVOID = nk; e._path = findPath(e, e.x, e.y, x, y, 12000); FP_AVOID = -1; e._pt = K(x, y); WO_PF = S.t; }
     if (!e._path) e._wop = S.t + 10;
   }

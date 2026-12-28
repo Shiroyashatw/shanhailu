@@ -107,6 +107,9 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     ok(buy(ent('gc_seller'), S.shops.gc_sell.findIndex(s => s.id === 'gc_xiang'), 1) === '' && countItem('gc_xiang') === 1, '熟客買不到引蟲香');
     sflAct(ent('gc_brew'), 'guchao', 'gc_teach'); addItem('vine_du', 2); addItem('chan_su', 1); sflMake('gc_oil'); ok(countItem('gc_oil') === 2, '煉不出蠱毒油');
     // 種蠱：生命上限 +25；三天不餵就咬；餵了就好
+    // 前面打架留下的病、傷會照比例扣上限（25 只剩 19），先治好再量
+    if (P.sick) { P.sick.cur = {}; P.sick.wound = null; }
+    P.wounds = [];
     const mh0 = maxHp(); sflAct(ent('gc_mother'), 'guchao', 'gc_plant'); out.guHp = maxHp() - mh0;
     ok(sflSt('guchao').gu && sflTier('guchao') === 2 && maxHp() - mh0 >= 20, '種蠱沒加生命上限 ' + out.guHp);
     S.t = Math.floor(S.t / 60) * 60 + 4 * 1440; P.hp = maxHp(); const bh = P.hp; for (const f of SFL_TICKS) f({}); ok(P.hp === bh - GCC2.bite, '三天沒餵蠱沒反噬');
@@ -168,9 +171,10 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     // 打進去：入了夥的叛寨
     gotoMap('xibei', ...QQ3_OUT); sflEnter('qiongqi'); provoke(ent('qq3_l1'));
     ok(sflSt('qiongqi').war === 1 && evIn() !== 'qq' && named('qiongqi') === 0, '動手後窮奇寨沒翻臉或你還在寨裡');
+    // 一箭射不射得中看骰子（閃避），十手全落空不稀奇：最多給六十手，每手把他放回原地，確定是隔著幾格射中的
     const arc = S.ents.find(e => e.mon === 'qq3_archer' && !e.dead); P.hp = maxHp(); P.x = arc.x; P.y = arc.y + 4;
     out.arcLos = los(arc.x, arc.y, P.x, P.y);
-    arc.pi = 0; arc.charged = 0; const ah = P.hp; for (let i = 0; i < 10 && P.hp === ah; i++) foeAct(arc);   // 7P：冷箭前面先舉弓瞄準一回合
+    arc.pi = 0; arc.charged = 0; const ah = P.hp; for (let i = 0, ax = arc.x, ay = arc.y; i < 60 && P.hp === ah; i++) { arc.x = ax; arc.y = ay; foeAct(arc); }   // 7P：冷箭前面先舉弓瞄準一回合
       // 弓手的第一手是冷箭（隔格放） out.arcHit = ah - P.hp;
     ok(!out.arcLos || P.hp < ah, '弓手隔著幾格射不到你');
     const chief = S.ents.find(e => e.sflBoss === 'qiongqi' && !e.dead); ok(chief && chief.mon === 'qq3_chief', '寨主沒變成首領');

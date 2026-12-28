@@ -52,12 +52,13 @@ const SHOT = process.env.SHOTS || '';   // 有設就把實走的截圖存到這�
     fresh(); g = grass(20, 45); P.x = g[0] - 3; P.y = g[1];
     for (const id of ['ex_fu_fire', 'ex_fu_ice', 'ex_fu_water', 'ex_fu_thunder']) addItem(id, 3);
     ok(S.log.filter(l => l.t.startsWith('元素符：')).length === 1, '第一次拿到元素符的提示應只說一句');
-    const f1 = spawnFoe('wolf', P.x + 2, P.y); f1.aw = 1;
+    const f1 = spawnFoe('wolf', P.x + 2, P.y); f1.aw = 1; f1.hp = f1.mhp = 99;
     useFu(invPick('ex_fu_fire')); ok(elHas(f1, 'fire'), '戰鬥中火符沒讓敵人著火 ' + lastLog());
     f1.x = P.x + 2; f1.y = P.y; useFu(invPick('ex_fu_water')); ok(!elHas(f1, 'fire') && elHas(f1, 'wet'), '戰鬥中水符沒澆濕、滅火');
     f1.x = P.x + 2; f1.y = P.y; useFu(invPick('ex_fu_ice')); ok(elHas(f1, 'frz'), '濕的敵人挨冰符沒凍住');
     f1.x = P.x + 2; f1.y = P.y; elOff(f1); elOn(f1, 'wet'); h0 = f1.hp; useFu(invPick('ex_fu_thunder')); ok(elHas(f1, 'shock') && h0 - f1.hp >= Math.round(EL.ZAP * EL.WET_ZAP), `濕的敵人挨雷符應掉 ${Math.round(EL.ZAP * EL.WET_ZAP)}，掉了 ${h0 - f1.hp}`);
     ok(countItem('ex_fu_fire') === 2 && countItem('ex_fu_thunder') === 2, '用掉的符沒扣');
+    // 狼的血在開頭調高：四張符加雷符剛好會打死牠
     // 技能列：符拖上去按 1 也一樣（只有一個敵人：不用瞄準）
     f1.x = P.x + 2; f1.y = P.y; elOff(f1); P.bar = ['ex_fu_fire']; ok(useSlot(0) === 'done' && elHas(f1, 'fire'), '技能列上的火符沒打到敵人');
     f1.dead = 1; elOff(P);

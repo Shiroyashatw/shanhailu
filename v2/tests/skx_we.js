@@ -143,7 +143,8 @@ const path = require('path');
     // 餘震：重劈打中後旁邊一個吃兩成
     fresh(); spot(); arm('hammer'); w = foe('wolf', 1, 0); const w2 = foe('wolf', 2, 0);
     sureHit(() => useTech(TECH.t_cleave, w)); P.cds = {}; ok(w2.hp === 9999, '沒學餘震就波及');
-    learn('fu_yu'); w.hp = 9999; sureHit(() => useTech(TECH.t_cleave, w)); ok(w2.hp < 9999 && /餘震/.test(logs(12)), '餘震沒波及 ' + logs());
+    // 上一招之後狼會自己走位：排回一直線再劈
+    learn('fu_yu'); [w, w2].forEach((q, i) => { q.x = P.x + 1 + i; q.y = P.y; q.hp = 9999; }); P.hp = maxHp(); w.hp = 9999; sureHit(() => useTech(TECH.t_cleave, w)); ok(w2.hp < 9999 && /餘震/.test(logs(12)), '餘震沒波及 ' + logs());
     // 砸盾：破防禦
     learn('fu_za'); P.cds = {}; w.guard = 6; S.log.length = 0; FLOATS.length = 0; sureHit(() => skUse('fu_za', w)); ok(FLOATS.some(f => f.text === '破防'), '砸盾沒破防');
     // 蓄力：下一擊 +60%、必中；中間做了別的就散

@@ -134,12 +134,12 @@ const OUT = process.env.SHOTS_1E || '';
   out.walkkey = await ev(() => ({ t: S.t % 1440, n: SC_LOG.filter(r => r.id > L0).filter(r => r.k === 'bell').length }));
   ok(out.walkkey.t > 1080 && out.walkkey.n === 1, '世界鐘關著、走路推過 18:00 沒有收工的梆子 ' + JSON.stringify(out.walkkey));
 
-  // 9. 不長東西：一週後人數不變、存檔裡巡街的人身上只多一小份
+  // 9. 不長東西：一週後人數不變（只算人：怪每 50 步才清一次，最後那幾十步剛好刷出一隻就會多一個）、存檔裡巡街的人身上只多一小份
   out.soak = await ev(() => {
-    gotoMap('zhendong', 57, 36); CALM(); const n0 = S.ents.length; S.t = T(40, 600);
+    gotoMap('zhendong', 57, 36); CALM(); const folk = () => S.ents.filter(e => e.k !== 'mon'), ids0 = new Set(folk().map(e => e.def)), n0 = folk().length; S.t = T(40, 600);
     for (let i = 0; i < 7 * 720; i++) { passTime(2, {}); if (i % 50 === 0) CALM(); }
     const e = S.ents.find(x => x.def === 'sc_zd_watch');
-    return { n0, n1: S.ents.length, sc: JSON.stringify(e.sc), log: SC_LOG.length, fx: SCX.fx.length };
+    return { n0, n1: folk().length, more: folk().map(e => e.def).filter(i => !ids0.has(i)), sc: JSON.stringify(e.sc), log: SC_LOG.length, fx: SCX.fx.length };
   });
   ok(out.soak.n1 === out.soak.n0 && out.soak.sc.length < 60 && out.soak.log <= 60 && out.soak.fx <= 6, '跑一週長東西 ' + JSON.stringify(out.soak));
 

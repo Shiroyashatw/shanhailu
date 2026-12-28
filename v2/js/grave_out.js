@@ -471,7 +471,7 @@ XU_SAY.splice(-1, 0, [(D, n) => n > 0 && !!D.show && S.home && xuShowYug(), '架
 function xuShowYug() { for (const [k] of HM_AT) { const A = homeShowAt(k); if (A && A[1].some(yugOf)) return true; } return false; }
 RUMOR_NAME.yug = '外區的墓';
 { const F0 = rumorNew; rumorNew = function () {
-  if (S && rnd() < .06) { const q = pick(YUG_IDS), r = { d: day(), kind: 'yug', text: { bei: '寒淵南岸有座冰葬崖，門是拿水澆的，帶火才進得去。', dong: '東山廢廟群西北的岩壁上掛著木棺，晴天才爬得上去。', nan: '招搖山東邊的紅土裡埋著一口銅槨，大得像間屋子。', hai: '黑水灘上有座石墓，退了潮才看得見門。' }[q], a: null }; S.npc.heard.push(r); if (S.npc.heard.length > 30) S.npc.heard.shift(); return r; }
+  if (S && feelTest() && rnd() < .06) { const q = pick(YUG_IDS), r = { d: day(), kind: 'yug', text: { bei: '寒淵南岸有座冰葬崖，門是拿水澆的，帶火才進得去。', dong: '東山廢廟群西北的岩壁上掛著木棺，晴天才爬得上去。', nan: '招搖山東邊的紅土裡埋著一口銅槨，大得像間屋子。', hai: '黑水灘上有座石墓，退了潮才看得見門。' }[q], a: null }; S.npc.heard.push(r); if (S.npc.heard.length > 30) S.npc.heard.shift(); return r; }
   return F0.apply(this, arguments);
 }; }
 { const F0 = buildMini; buildMini = function () {

@@ -93,14 +93,16 @@ const assert = require('assert');
   const tg = await ev(() => { closePanel(); P.bleed = 3; P.poison = 4; refreshHUD(); const r = ['bleed', 'poison'].map(k => { const t = document.querySelector(`#tags [data-tip="${k}"]`); return [t.textContent, !!t.querySelector('img').src]; }); P.bleed = P.poison = 0; refreshHUD(); return r; });
   assert.deepStrictEqual(tg, [['流血 3', true], ['中毒 4', true]]);
 
-  // 每幀時間（容 0.2 毫秒的計時誤差）：紅葉林裡 3 隻怪都在樹後（8 隻全在樹後約 +15%），開關交錯著量，取中位數
-  const ms = await ev(() => {
+  // 每幀時間：紅葉林裡 3 隻怪都在樹後（8 隻全在樹後約 +15%），開關交錯各量 15 段、每段 20 幀，取中位數。
+  // 量主執行緒的 CPU 時間（cpulib.js），不量牆上時鐘：機器忙時同一景牆鐘 2.2 變 10 毫秒，CPU 時間一直是 2.6；門檻照舊（一成＋0.2 毫秒）
+  const n = await ev(() => {
     T.go('qingqiu', 68, 11); let n = 0; for (let y = 5; y < 18 && n < 3; y++) for (let x = 58; x < 78 && n < 3; x++) if ((ODEF[OB[K(x, y + 1)]] || {}).n === '紅葉樹' && passable(x, y) && !OB[K(x, y)] && !entAt(x, y)) { T.mon(x, y); n++; x += 2; }
-    const t = [[], []]; let now = performance.now(); for (let i = 0; i < 400; i++) { const off = i & 1; window.VB_OFF = off; now += 16; const a = performance.now(); draw(now); ctx.getImageData(0, 0, 1, 1); if (i > 40) t[off].push(performance.now() - a); }
-    window.VB_OFF = 0; const md = (a) => a.sort((x, y) => x - y)[a.length >> 1]; return { n, on: md(t[0]), off: md(t[1]) };
+    T.now = performance.now(); return n;
   });
-  console.log(`每幀 ${ms.off.toFixed(2)} → ${ms.on.toFixed(2)} 毫秒（${ms.n} 隻怪在樹後）`);
-  assert.ok(ms.n === 3 && ms.on < ms.off * 1.1 + .2, '每幀變慢 ' + JSON.stringify(ms));
+  const cpu = await require('./cpulib')(p), run = (off) => cpu((off) => { window.VB_OFF = off; for (let i = 0; i < 20; i++) { T.now += 16; draw(T.now); ctx.getImageData(0, 0, 1, 1); } window.VB_OFF = 0; }, off);
+  await run(0); await run(1); const c = await cpu.pair(() => run(0), () => run(1), 15), ms = { n, off: c.b / 20, d: c.d / 20 };
+  console.log(`每幀 ${ms.off.toFixed(2)} 毫秒，開了多 ${ms.d.toFixed(2)}（${ms.n} 隻怪在樹後）`);
+  assert.ok(ms.n === 3 && ms.d < ms.off * .1 + .2, '每幀變慢 ' + JSON.stringify(ms));
   await b.close();
   assert.deepStrictEqual(errs, [], '頁面錯誤 ' + errs.join(' | '));
   console.log('see50 ok');

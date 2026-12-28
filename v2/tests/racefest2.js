@@ -39,7 +39,7 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     T.go('qingqiu', 36, 1190, 90, 44); T.run(1320);
     T.ok(T.at('qq2_oldw', 88, 33), '蘭姥沒在喜宴'); T.ok(T.n(O.WO_DOOR) >= 4, '門口沒掛燈'); T.ok(T.at('qq2_jader', 86, 48, 3), '沒人撒花瓣');
     T.run(1420); const L = nsaHjLead(nsaHjStep()), R0 = nsaHjRoute(), on = (id) => { const e = T.e(id), i = R0.findIndex(([x, y]) => x === e.x && y === e.y); return i >= 0 && i < L.idx; };
-    T.ok(on('qq2_winer') && on('qq2_fisher'), '迎親隊裡沒有桂守成、江浦'); T.ok(T.n(O.WO_PETAL) === 3, '路上沒花瓣'); T.ok(LIGHTS.some(l => l.nsa === 'womv'), '提燈的沒有光'); T.ok(!T.clash(), '有人疊在一起');
+    T.ok(on('qq2_winer') && on('qq2_fisher'), '迎親隊裡沒有桂守成、江浦 ' + ['qq2_winer', 'qq2_fisher'].map(id => { const e = T.e(id); return `${id}${e.x},${e.y}${e.st} 路${e._path ? e._path.length : -1} 等${(e._wop || 0) - S.t}`; }) + ' 隊頭' + L.idx); T.ok(T.n(O.WO_PETAL) === 3, '路上沒花瓣'); T.ok(LIGHTS.some(l => l.nsa === 'womv'), '提燈的沒有光'); T.ok(!T.clash(), '有人疊在一起');
     T.run(130); T.ok(woNow() === null && T.n(O.WO_DOOR) === 0, '過後沒收');
   });
   await sec('狐嫁女：你是狐民（不戴面具、提燈、喜結）；別族照舊要面具', () => {
@@ -110,7 +110,10 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     T.ok(flHere() === 'wo_kai' && T.n(O.WO_ROCK) === 1 && T.n(O.WO_PILE) === 1 && T.n(O.WO_STALL) === 1, '沒擺上'); const near = (x, y, r) => S.ents.filter(e => e._wo && Math.max(Math.abs(e.x - x), Math.abs(e.y - y)) <= r).length; T.ok(near(41, 39, 5) >= 5, '祭山的人只有 ' + near(41, 39, 5));
     const herbs = Object.keys(NODE_AT).filter(k => GN[NODE_AT[k].o].kind === 'herb'), sh = herbs.filter(k => nodeShown(+k)).length; T.ok(sh >= herbs.length - herbs.filter(k => GN[NODE_AT[k].o].skill).length, '山上沒全開 ' + sh + '/' + herbs.length);
     P.inv = P.inv.filter(it => !WO_WILD.has(it.id)); addItem('herb_zx', 50); ODEF[O.WO_PILE].use(); T.ok(!T.pick(/倒/), '買來的也能交'); T.run(660); T.ok(near(48, 38, 6) <= 2, '沒人進山'); const n0 = woKd().got; gatherYield({ item: 'herb_zx', kind: 'herb' }); T.ok(woKd().got >= n0 + 2, '收成沒加');
-    for (let i = 0; i < 14; i++) gatherYield({ item: 'herb_zx', kind: 'herb' }); const z = OVAR[T.find(O.WO_PILE)]; T.run(1000); T.ok(near(48, 40, 5) >= 5, '沒揹回來 ' + near(48, 40, 5)); T.ok([[48, 39], [47, 38], [49, 38]].every(([x, y]) => !entAt(x, y)), '頭山前面被站住 ' + S.ents.filter(e => Math.abs(e.x - 48) + Math.abs(e.y - 38) === 1).map(e => e.def + (e._wo ? 'w' : '') + (e._pt % MW) + ',' + (e._pt / MW | 0))); T.ok(OVAR[T.find(O.WO_PILE)] > z, '頭山沒長高'); T.ok(!T.clash(), '有人疊在一起');
+    for (let i = 0; i < 14; i++) gatherYield({ item: 'herb_zx', kind: 'herb' }); const z = OVAR[T.find(O.WO_PILE)]; T.run(1000); T.ok(near(48, 40, 5) >= 5, '沒揹回來 ' + near(48, 40, 5));
+    // 站住＝同一格連續六拍都有同一個人；剛好走過去的（往別處走的、巡路的差役）不算
+    const hold = new Map([[48, 39], [47, 38], [49, 38]].map(([x, y]) => [K(x, y), entAt(x, y)])); for (let i = 1; i < 6; i++) { T.run(1000 + i * 2); for (const [k, e] of hold) if (entAt(k % MW, (k / MW) | 0) !== e) hold.set(k, null); }
+    T.ok([...hold.values()].every(e => !e), '頭山前面被站住 ' + S.ents.filter(e => Math.abs(e.x - 48) + Math.abs(e.y - 38) === 1).map(e => e.def + (e._wo ? 'w' : '') + (e._pt % MW) + ',' + (e._pt / MW | 0))); T.ok(OVAR[T.find(O.WO_PILE)] > z, '頭山沒長高'); T.ok(!T.clash(), '有人疊在一起');
     ODEF[O.WO_PILE].use(); T.ok(T.pick(/全部/) && woOn('gb') && woOn('rp'), '交了沒繫草繩'); T.ok(T.opt('wo_ksh', 'wo_share').dis, '太早就能領'); T.run(1022); T.ok(woKd().rank === 1 && countItem('wo_knife') === 1, '沒唱名 ' + JSON.stringify(woKd())); T.run(1060); T.ok(countItem('wo_knife') === 1, '頭把刀給了兩把');
     const h = countItem('herb_zx'); T.on('wo_ksh', 'wo_share'); T.on('wo_ksh', 'wo_share'); T.ok(countItem('herb_zx') === h + 2, '分山貨不對'); T.run(1204); T.ok(!T.e('wo_ksh'), '散了人還在'); P.gold = 50; headClose(); woStallBuy(8); T.ok(!T.pick(/兩/) && P.gold === 50, '散了還在賣');
     T.go('miaoqun', 6, 600, 46, 42); T.ok(T.n(O.WO_PILE) === 1 && !flHere(), '隔天席子沒留'); T.go('miaoqun', 9, 600, 46, 42); T.ok(!T.n(O.WO_PILE) && !T.n(O.WO_ROCK), '沒收乾淨'); T.go('fusang', 5, 380, 70, 50); T.run(470); T.ok(T.n(O.WO_ROCK) === 1 && T.e('fsg_reeler')._wo, '扶桑坡沒有');

@@ -69,8 +69,9 @@ const SHOT = path.resolve(__dirname, '../../shots'); fs.mkdirSync(SHOT, { recurs
     if (!r.act) break; await p.waitForTimeout(25);
   }
   const during = samples.filter(s => s.act), ts = new Set(during.map(s => s.t)), clocks = new Set(during.map(s => s.clock));
+  // 兩次取樣中間遊戲走了幾步（一步 2 分鐘）就准走幾格：機器忙的時候取樣隔得久，不能算成「跳」
   let jump = 0, moved = new Set();
-  for (let i = 1; i < samples.length; i++) for (const [id, x, y] of samples[i].ps) { const q = samples[i - 1].ps.find(a => a[0] === id); if (!q) continue; const d = Math.abs(x - q[1]) + Math.abs(y - q[2]); if (d > 0.01 && samples[i - 1].act) moved.add(id); jump = Math.max(jump, d); }
+  for (let i = 1; i < samples.length; i++) for (const [id, x, y] of samples[i].ps) { const q = samples[i - 1].ps.find(a => a[0] === id); if (!q) continue; const d = Math.abs(x - q[1]) + Math.abs(y - q[2]); if (d > 0.01 && samples[i - 1].act) moved.add(id); jump = Math.max(jump, d / Math.max(1, (samples[i].t - samples[i - 1].t) / 2)); }
   const last = samples[samples.length - 1];
   out.ring = { n: during.length, times: ts.size, clocks: clocks.size, moved: moved.size, jump: +jump.toFixed(2), end: last.act, endDt: last.t - (await ev(() => R0.t)) };
   ok(ts.size >= 5 && clocks.size >= 5, '跑條期間時間沒有一段段往前 ' + JSON.stringify(out.ring));

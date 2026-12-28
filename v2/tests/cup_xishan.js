@@ -225,7 +225,11 @@ const SHOT = (process.env.LOGDIR || '/tmp') + '/v2cupx'; fs.mkdirSync(SHOT, { re
   for (let i = 0; i < 60 && !await p.evaluate(() => CXK.done); i++) await p.waitForTimeout(200);
   await shot('w11_ck_fight_end'); await p.keyboard.press('Enter'); await p.waitForTimeout(300);
   // 找雞販：往西走到他旁邊撞
+  // 買雞的人剛好站在路上會先撞到他：雞販以外、近旁的鎮民先請遠一點
+  await p.evaluate(() => { const c = S.ents.find(e => e.def === 'zx_ckman'); for (const e of S.ents) if (e !== c && e.k === 'npc' && (mdist(e, c) < 4 || mdist(e, P) < 4)) placeNear(e, c.x, c.y + 9); });
   w = await walk(70, 53); for (let i = 0; i < 4 && !await p.evaluate(() => !!HEAD); i++) { await p.keyboard.press('ArrowLeft'); await p.waitForTimeout(400); }   // 雞販會挪步：沒撞到就再撞
+  // 雞販事情多，圈子只放八顆，其餘收在「其他」裡（fix51_ui.js wb51Split）
+  if (await p.evaluate(() => !!HEAD && !headActive().some(o => o.act === 'cx_feed') && headActive().some(o => o.act === 'wb51_more'))) { await p.click('#onmap [data-act="wb51_more"]'); await p.waitForTimeout(350); }
   const head = await p.evaluate(() => (HEAD ? document.body.innerText.match(/大賽・餵一口[^\n]*/) : null));
   if (!head) fails.push('實走：撞雞販沒有「大賽・餵一口」（走到 ' + w + '）' + JSON.stringify(await p.evaluate(() => { const e = S.ents.find(e => e.def === 'zx_ckman'); return [!!HEAD, HEAD && HEAD.e.def, e && [e.x, e.y], [P.x, P.y], !!cxCkBreak(), PANEL && PANEL.title]; })));
   await shot('w12_ck_feed_menu');

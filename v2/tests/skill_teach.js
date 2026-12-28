@@ -26,7 +26,8 @@ const SHOT = process.env.SHOT || '/tmp/v2wc'; fs.mkdirSync(SHOT, { recursive: tr
     }
     newGame(); closePanel(); S.rep = S.rep || {};
     const npc = (d) => { let e = S.ents.find(x => x.def === d && !x.dead); if (!e) { e = mkNpc(DEF[d]); S.ents.push(e); } e.st = 'n'; e.x = P.x + 1; e.y = P.y; return e; };
-    const ring = (e) => { interactPanel(e); const a = HEAD ? headActive().map(o => o.act) : []; const ex = HEAD ? (headActive().find(o => o.act === 'wc_ask') || {}).extra : ''; headClose(); return { a, ex }; };
+    // 超過八顆的收在「其他」（fix51_ui.js）：打開來跟外圈的一起看
+    const ring = (e) => { interactPanel(e); let L = HEAD ? headActive() : []; if (L.some(o => o.act === 'wb51_more')) { HEAD.wbo = 1; L = L.concat(headRows()[1] || []); } const a = L.map(o => o.act), ex = (L.find(o => o.act === 'wc_ask') || {}).extra || ''; headClose(); return { a, ex }; };
     P.x = 40; P.y = 40;
     // 1. 輪盤：會教的人才有「請教」；也教機制的併成一格；不教的照舊
     const huo = npc('np_huo'); let g = ring(huo);

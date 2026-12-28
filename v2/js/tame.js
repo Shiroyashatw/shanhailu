@@ -83,7 +83,7 @@ function zqSpot() {
   for (let i = 0; i < 600; i++) {
     const x = ri(2, MW - 3), y = ri(2, MH - 3), k = K(x, y);
     if (!passMon(x, y) || OB[k] || ROAD[k] || ZN[k] >= 0 || entAt(x, y) || (typeof wetGround === 'function' && wetGround(GR[k]))) continue;
-    if (mdist({ x, y }, P) < 18 || safeAt(x, y) || LAIRS.some(l => Math.abs(l.x - x) + Math.abs(l.y - y) < 14) || (T && T.gates.some(([gx, gy]) => Math.abs(gx - x) + Math.abs(gy - y) < 25))) continue;
+    if (mdist({ x, y }, P) < 18 || safeAt(x, y) || inTown(x, y) || LAIRS.some(l => Math.abs(l.x - x) + Math.abs(l.y - y) < 14) || (T && T.gates.some(([gx, gy]) => Math.abs(gx - x) + Math.abs(gy - y) < 25))) continue;
     return [x, y];
   }
   return null;

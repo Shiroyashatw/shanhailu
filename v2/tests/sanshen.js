@@ -16,11 +16,12 @@ const SHOT = process.argv[2];
   await p.goto(url); await p.waitForTimeout(500);
   const r = await p.evaluate(() => {
     closePanel(); const fail = [], out = {}, ok = (c, m) => { if (!c) fail.push(m); };
-    const at = (hour, wx) => { S.t = Math.floor(S.t / 1440) * 1440 + hour * 60; SHL_TIME._force(wx ? { wx } : {}); };
+    const at = (hour, wx) => { S.t = Math.floor(S.t / 1440) * 1440 + hour * 60; SHL_TIME._force(wx ? { wx, ev: null } : { ev: null }); };   // ev：不抽颶風、紅霧潮那幾天，抽到就停航
     const nextDay = (hour) => { S.t = (Math.floor(S.t / 1440) + 1) * 1440 + hour * 60; };
     const go = (x, y) => { P.x = x; P.y = y; P._path = null; };
     const peace = () => { for (const e of S.ents) if (e.k === 'mon') e.dead = 1; };
-    const npc = (id) => S.ents.find(e => e.def === id);
+    // 時鐘是直接撥的，沒走世界：前一次夜裡睡著的人還閉著眼，叫醒再談
+    const npc = (id) => { const e = S.ents.find(e => e.def === id); if (e && e.st === 's') e.st = 'n'; return e; };
     const acts = (e) => talkOpts(e, 0, 0).map(o => o.act);
     P.fat = 0; P.sat = 100; P.hp = 80; facS();
 
@@ -112,7 +113,7 @@ const SHOT = process.argv[2];
     ss3StrayFind(); PANEL.on.lead(); ok(S.ss3.stray.led && OB[K(st.at[0], st.at[1])] !== O.SS3_STRAY, '帶不走失敗品');
     const r2 = repOf('huangu'); ss3Hunt(); ok(repOf('huangu') - r2 === 3 && !S.ss3.stray, '交回失敗品不對');
     // 隔天：放走 −3，啞姑謝禮
-    nextDay(9); SHL_TIME._force({ wx: 'clear' }); ss3Hunt(); ss3StrayFind(); const r3 = repOf('huangu'); PANEL.on.free();
+    nextDay(9); SHL_TIME._force({ wx: 'clear', ev: null }); ss3Hunt(); ss3StrayFind(); const r3 = repOf('huangu'); PANEL.on.free();
     ok(r3 - repOf('huangu') === 3 && S.ss3.thank, '放走失敗品不對');
     outBack(S.t - 1); ok(acts(npc('ss3_mute')).includes('ss3_thank'), '啞姑頭上沒有謝禮');
     const sh0 = countItem('ss3_shell'); ss3Thank(); ok(countItem('ss3_shell') === sh0 + 1 && !S.ss3.thank, '啞姑沒給謝禮');

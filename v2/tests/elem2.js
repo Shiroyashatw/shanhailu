@@ -105,7 +105,8 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     // 連鎖：火盆推向油桶，油桶旁邊是火藥桶，火藥桶把冰門炸開
     room(); { put(O.XN_BRAZ, 13, 14); put(O.XN_OIL, 15, 14); put(O.XN_POW, 17, 14); put(O.XN_ICED, 18, 14); tryMove(1, 0); P.x = 9; for (let i = 0; i < 6; i++) { P.hp = maxHp(); passTime(2, {}); } ok(!has(O.XN_OIL) && !has(O.XN_POW) && !has(O.XN_ICED), '連鎖斷了 ' + JSON.stringify(S.xno)); }
     // 聰明的不踩火、會離開將炸的範圍；獸照闖
-    room(); { const q = put(O.XN_POW, 16, 14), h = Object.keys(THREAT).find(m => FOE[m] && !elBeast({ k: 'mon', mon: m })), e = foe(h, 17, 14), w = foe('wolf', 16, 18); xnLight(q, null); ok(xnSmart(e) && !xnSmart(w), '聰不聰明分錯'); monTurn(e); ok(e.x === 18 || e.y !== 14, '人形怪站著等炸'); ok(!passMon(16, 16, foe(h, 16, 17)) && passMon(16, 16, w), '避開範圍不對'); }
+    // 獸也避火、屍不避（foe_ai.js wdfFire，第 50 批起）
+    room(); { const q = put(O.XN_POW, 16, 14), h = Object.keys(THREAT).find(m => FOE[m] && !elBeast({ k: 'mon', mon: m })), e = foe(h, 17, 14), w = foe('corpse', 16, 18); xnLight(q, null); ok(xnSmart(e) && xnSmart(foe('wolf', 20, 20)) && !xnSmart(w), '聰不聰明分錯'); monTurn(e); ok(e.x === 18 || e.y !== 14, '人形怪站著等炸'); ok(!passMon(16, 16, foe(h, 16, 17)) && passMon(16, 16, w), '避開範圍不對'); }
     // 孩子與寵物：放在每一種東西旁邊都不掉血、不上狀態
     room(); { const d = Object.keys(DEF).find(i => childIs({ k: 'npc', def: i })), kid = mkNpc(DEF[d]); kid.x = 17; kid.y = 14; S.ents.push(kid); const h = kid.hp; put(O.XN_POW, 16, 14); put(O.XN_OIL, 18, 14); put(O.XN_PUD, 17, 16); const q = xnAt(K(16, 14)); xnBoom(q); for (const st of ['fire', 'burn', 'ice', 'shock', 'wet', 'oil']) elOn(kid, st, P); elHit(17, 14, 'thunder', { by: P }); beat(4); ok(kid.hp === h && !kid.el && !kid.dead && !kid.down, '孩子被波及了');
       ok(!S.ents.some(e => e.pw), '寵物不該在 S.ents'); }

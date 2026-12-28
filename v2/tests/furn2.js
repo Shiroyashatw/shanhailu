@@ -13,7 +13,7 @@ const { chromium } = require('playwright');
       const w0 = s.w, h0 = 16 - s.oy; variantOf(+o, 1, 1, 1); variantOf(+o, 1, 1, 1); const X = YN_X[o]; ck(X, n + ' 沒接上'); if (!X) continue; kinds++; const v = s.v, seen = TOWNS.map(() => new Set());
       TOWNS.forEach((t, j) => { for (let i = 0; i < X.M; i++) { const f = v[(j + 1) * X.M + i]; ck(f && f.length && f[0].width === w0 && f[0].height === h0, `${n} ${t} ${i} 大小不對`); ck(f.length === v[0].length || X.n0 <= i && i < X.N, `${n} 格數不對`); ck(filled(f[0]) > 40, `${n} ${t} ${i} 太空`); seen[j].add(f[0].toDataURL()); imgs++; } });
       if (MULTI.includes(n)) TOWNS.forEach((t, j) => ck(seen[j].size >= 2 && (n === 'SACKS' || seen[j].size >= Math.min(3, X.M)), `${n} ${t} 只有 ${seen[j].size} 種`));
-      if (YN[n].fn && !['ZD_SHELF', 'HST_SHELF', 'YZH_SHELF', 'TEABASK', 'COALBASK'].includes(n)) for (let i = 0; i < 6; i++) for (let j = 0; j < i; j++) ck([...seen[i]].some(u => !seen[j].has(u)), `${n} ${TOWNS[i]} 跟 ${TOWNS[j]} 一模一樣`);
+      if (YN[n] && YN[n].fn && !['ZD_SHELF', 'HST_SHELF', 'YZH_SHELF', 'TEABASK', 'COALBASK'].includes(n)) for (let i = 0; i < 6; i++) for (let j = 0; j < i; j++) ck([...seen[i]].some(u => !seen[j].has(u)), `${n} ${TOWNS[i]} 跟 ${TOWNS[j]} 一模一樣`);
     }
     // 六張鎮圖：挑到的樣子是那座鎮的；有指定的（桌上擺什麼、鐵箱）照指定；畫過以後格子沒變；warm 完再畫不多畫
     const sum = () => { let h = 0; for (let k = 0; k < MW * MH; k++) h = (h * 31 + (OB[k] || 0) * 7 + (OVAR[k] || 0) + (passable(k % MW, k / MW | 0) ? 3 : 0)) | 0; return h; }, used = {};

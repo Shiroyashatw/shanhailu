@@ -89,6 +89,7 @@ const WA_TAG = [
   [/^fire$/, 'camp'], [/^home:rest$/, 'rest'], [/^shield$/, 'ward'], [/^oil$/, 'venom'], [/^defend$/, 'guard'], [/^rage:/, 'rage'], [/^chant$/, 'chant'], [/^bk$/, 'back'], [/^lend$/, 'lend'], [/^light:torch$/, 'torch'], [/^(glow|light:.*)$|照明|銅燈/, 'lamp'], [/^dark$/, 'eye'],
   [/^ypink$/, 'ink'], [/^(fdlime|xl_mi)$/, 'blind'], [/^xl_man$/, 'trip'], [/^xl_brk$/, 'break'], [/^(cultbless|dsbless)$/, 'bless'], [/^mount$/, 'mount'], [/^hs2boat$/, 'boat'], [/^(hs2tide|nsbtide)$/, 'tide'], [/^yvfood$/, 'food'], [/^miasma$/, 'gas'],
   [/^(klmist|wg3floor)$|紅霧|清明台/, 'mist'], [/^(sw3gale|yc:wind)$|風・/, 'wind'], [/^wg3wine$/, 'wine'], [/^sflgu$/, 'bug'], [/^sflxiang$/, 'incense'], [/^mil(:|$)/, 'flag'], [/^seatp$/, 'seal'], [/^pgtitle$/, 'medal'], [/^evil$/, 'evil'], [/^yqload$/, 'bow'],
+  [/^wnfx$/, 'lamp'], [/^wkr$/, 'flag'],
   [/^yc:(warm|icef|fire)$/, 'camp'], [/^yc:(eva|mist|clear)$/, 'fog'], [/^yc:eye$/, 'eye'], [/^yc:/, 'ward']
 ];
 const waImg = (id) => `<img src="${elIcoURL(id)}" alt="" style="width:14px;height:14px;vertical-align:-2px;margin-right:1px;image-rendering:pixelated">`;

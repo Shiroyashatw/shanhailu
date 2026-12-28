@@ -434,8 +434,8 @@ DEED_HOOKS.push((kind, o) => {
   const c = s3S().cases; c.push({ d: day(), town: townHere().id, who, seen: !!o.seen }); if (c.length > 5) c.shift();
 });
 const S3_FAME_SKIP = /^(decay|neglect|圍爐)$|杵太久|羊圈|身分曝光|礦道塌方/;
-{ const FA0 = favorAdd; favorAdd = function (n, why, town) {
-  const r = FA0(n, why, town);
+{ const FA0 = favorAdd; favorAdd = function (n, why, town, quiet) {
+  const r = FA0(n, why, town, quiet);
   if (S && r && Math.abs(n) >= 1 && typeof why === 'string' && !S3_FAME_SKIP.test(why) && !(why === 'stir' && n < 0)) {
     const f = s3S().fame; f.push({ d: day(), n: r, why: (SHL_DATA.FAVOR_STR.why || {})[why] || why, town: town || fvTown() }); if (f.length > 8) f.shift(); }
   return r;

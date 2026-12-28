@@ -107,23 +107,21 @@ const TOWN = ['wild', 'zhenxi', 'zhennan', 'zhenbei', 'zhendong'];
   ok(!low.length, '做事的人不夠 ' + JSON.stringify(low));
 
   // 8. 效能：鎮西，一圈畫面平均多花的時間（walk.js 全開 vs 換成原本的畫法）
-  const perf = await ev(() => {
+  await ev(() => {
     closePanel(); headClose(); gotoMap('zhenxi', 52, 30); P.x = 52; P.y = 30; S.t = 14 * 1440 + 600; SHL_TIME._force({ wx: 'clear' }); for (let i = 0; i < 10; i++) waitTurn(); closePanel(); headClose();
-    const run = () => { const t = performance.now(); for (let i = 0; i < 120; i++) draw(t + i * 16); return (performance.now() - t) / 120; };
-    const f0 = [wklPose, wklDraw, wklPuff, taNpc], tn0 = window.WKL_TN0;
-    run(); let on = 0, off = 0;
-    for (let k = 0; k < 3; k++) {
-      on += run();
-      wklPose = () => (WKL.b = WKL.hx = WKL.puff = 0, WKL.mv = -1, WKL.idle = null, WKL); wklDraw = (s) => vg.drawImage(s, 0, 0); wklPuff = () => {}; taNpc = tn0;
-      off += run();
+    const f0 = [wklPose, wklDraw, wklPuff, taNpc], tn0 = window.WKL_TN0; let t = performance.now();
+    window.__run = (off) => {
+      if (off) { wklPose = () => (WKL.b = WKL.hx = WKL.puff = 0, WKL.mv = -1, WKL.idle = null, WKL); wklDraw = (s) => vg.drawImage(s, 0, 0); wklPuff = () => {}; taNpc = tn0; }
+      for (let i = 0; i < 40; i++) draw(t += 16);
       [wklPose, wklDraw, wklPuff, taNpc] = f0;
-    }
-    return { on: +(on / 3).toFixed(3), off: +(off / 3).toFixed(3), extra: +((on - off) / 3).toFixed(3) };
+    };
   });
-  console.log('鎮西一圈畫面（毫秒）', JSON.stringify(perf));
-  // 門檻原本是絕對的 2 毫秒（平常一圈 7–8 毫秒，約四分之一）。機器忙的時候一圈 25–110 毫秒，同樣的比例就超過 2 毫秒，
-  // 所以一圈比 8 毫秒慢的時候改看比例：多花不超過四分之一
-  ok(perf.extra < Math.max(2, perf.off * 0.25), '一圈畫面多花太久 ' + JSON.stringify(perf));
+  // 量主執行緒的 CPU 時間（cpulib.js），不量牆上時鐘：機器忙時牆鐘的差從 −19 跳到 +24 毫秒，看不出畫得快慢。
+  // 門檻照原本的意思（平常一圈 7–8 毫秒、多花不到 2 毫秒＝四分之一），只留比例
+  const cpu = await require('./cpulib')(p), run = (off) => cpu((o) => __run(o), off);
+  await run(0); await run(1); const c = await cpu.pair(() => run(0), () => run(1), 9), perf = { off: +(c.b / 40).toFixed(3), extra: +(c.d / 40).toFixed(3) };
+  console.log('鎮西一圈畫面（主執行緒毫秒）', JSON.stringify(perf));
+  ok(perf.extra < perf.off * 0.25, '一圈畫面多花太久 ' + JSON.stringify(perf));
 
   ok(!errs.length, '有錯誤 ' + errs.slice(0, 3).join(' | '));
   console.log(JSON.stringify({ walk, stand, ani, talk, puff }));

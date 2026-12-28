@@ -169,6 +169,14 @@ function wgfPlayer(e, d, c) {
 
 /* ---------- 野獸、火、倒地的人 ---------- */
 function wgfNear(L, e, R) { let b = null, bd = R + 1; for (const m of L) { const q = mdist(m, e); if (q < bd && m !== e && los(e.x, e.y, m.x, m.y)) { bd = q; b = m; } } return b; }
+// 路邊紮營的劫匪、守著窩的獸一直在那裡：同一夥看了三回就習慣一小時、照走自己的路（不然退開、走近、再退開，整夜回不了家）。鎮裡的、孩子照樣每次都躲
+function wgfUsed(e, m) {
+  if (inTown(m.x, m.y) || childIs(e)) return false;
+  const id = m.bt ?? m.site ?? m.lair ?? m.id;   // 同一夥、同一窩、同一張懸賞的算同一個
+  // 各夥分開記 [看了幾回, 習慣到幾時]：同一條路上有兩夥時才不會互相洗掉
+  if (!e._fm || Object.keys(e._fm).length > 8) e._fm = {}; const q = e._fm[id] || (e._fm[id] = [0, 0]);
+  if (q[1] > S.t) return true; if (++q[0] > WGF.TIRED) { q[0] = 0; q[1] = S.t + WGF.REST; return true; } return false;
+}
 function wgfFoe(e, d, m) {
   if (childIs(e)) return wgfKid(e, d, m, 30);
   const w = wgfWho(d), q = mdist(e, m), set = (r) => wgfSet(e, d, 'foe', w, r);
@@ -201,7 +209,7 @@ npcActAdd(10, function wgfTurn(e, d) {
   if (HEAD && HEAD.e === e) return !!r;
   if (r && (r.until <= S.t || (r.at && r.at !== P && r.why !== 'down' && !r.dead && r.at.dead))) r = e._rx = null;
   const busy = r && (r.why === 'hit' || r.why === 'theft' || r.why === 'kid');
-  if (c.foes.length && !(r && (r.why === 'foe' || r.why === 'kid'))) { const m = wgfNear(c.foes, e, WGF.FOE); if (m) { wgfFoe(e, d, m); r = e._rx; } }
+  if (c.foes.length && !(r && (r.why === 'foe' || r.why === 'kid'))) { const m = wgfNear(c.foes, e, WGF.FOE); if (m && !wgfUsed(e, m)) { wgfFoe(e, d, m); r = e._rx; } }
   if (!r && c.fires.length) { const f = wgfNear(c.fires, e, 4); if (f) { wgfFire(e, d, f); r = e._rx; } }
   if (!busy && !(r && (r.why === 'foe' || r.why === 'fire' || r.why === 'down')) && c.downs.length) { const o = wgfNear(c.downs, e, 6); if (o && e._rd !== o.id) { wgfDown(e, d, o); r = e._rx; } }
   if (!r && !wgfDark(d)) r = wgfPlayer(e, d, c);

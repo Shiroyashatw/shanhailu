@@ -43,6 +43,8 @@ P.x = d.pos[0] > 40 ? 3 : MW - 4; P.y = 3; ok(craftStation({ sk: 'duan', place: 
       P.x = e.x; P.y = e.y; e.st = 'n'; for (const x of S.ents) if (x.k === 'mon') x.dead = 1;
       ok(talkOpts(e, 0).some(o => o.act === 'xx_forge'), d.n + '沒有「打造」'); const c = craftNew('duan', pl), L = craftTeachable(c).filter(R => /^p_xx_/.test(R.id)); ok(L.length === 3 && L.every(R => R.src.at === pl), `${d.n}教的 ${L.map(R => R.name)}`);
       for (const R of L) {
+        // 做一件要好幾個小時，匠人可能走開、收工：每張都從他在的時候開始
+        S.t = 4 * 1440 + 660; e.st = 'n'; [e.x, e.y] = d.pos; P.x = e.x; P.y = e.y;
         const g0 = P.gold; ok(craftLearn(c, R.id) && P.gold === g0 - R.src.teach.cost, '學不成 ' + R.name);
         P.inv = []; for (const k in Object.assign({}, R.mats, R.items)) addItem(k, Object.assign({}, R.mats, R.items)[k]);
         P.fat = 0; const t = craftNew('duan', pl); craftFill(t, R.id); const q = craftPlan(t); ok(!q.why.length && q.out === R.outItem && q.pOk > .8, `${R.name} 做不了 ${q.why}`);

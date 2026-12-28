@@ -143,7 +143,7 @@ function homeGKeyHook(m) { const M = MAPS[m]; if (!M || HM_GK.has(m)) return; HM
 
 /* ---------- 地界：鎮民不進你家（同伴、追捕你的差役照進） ---------- */
 { const p0 = passable; passable = function (x, y, e) {
-  if (e && e.k === 'npc' && !e.follow && !xuPass(e) && inb(x, y) && HM_DOOR.has(K(x, y)) && OB[K(x, y)] === O.DOOR && !(DEF[e.def].guard && P && P.wanted > 0)) return false;
+  if (e && e.k === 'npc' && !e.follow && !xuPass(e) && inb(x, y) && HM_DOOR.has(K(x, y)) && OB[K(x, y)] === O.DOOR && !((DEF[e.def] || {}).guard && P && P.wanted > 0)) return false;
   return p0(x, y, e);
 }; }
 

@@ -5,19 +5,19 @@
 //   訊息列洗版（一個遊戲小時超過 6 句）；S.ents、存檔、各種清單不長；掛機出事（沒停下卻死了、被抓、掉血、少錢、少東西、被通緝）；
 //   會自己跳出來的面板與對話；一拍的毫秒（人最多的圖平均不超過 8）。
 // 另外：站著的消耗是走動的一半（1J 平衡）、HUD 輕畫有在省、餓了／累了說一句按一下鍵就照走、比武與點卯停的時機。
-// DAYS=5 改天數；MAPS=wild,guandao 只跑幾張；整支在忙碌的機器上要 15–30 分鐘，用 run_all 跑要給 TO=2400
+// DAYS=5 改天數；MAPS=wild,guandao 只跑幾張；SEED=7 換亂數；WHY=1 卡住、沒回家的人連身上的狀態與是誰叫他走的一起印；整支在忙碌的機器上要 15–30 分鐘，用 run_all 跑要給 TO=2400
 const { chromium } = require('playwright');
 const url = 'file://' + require('path').resolve(__dirname, '../index.html');
 const DAYS = +process.env.DAYS || 5, ONLY = (process.env.MAPS || '').split(',').filter(Boolean);
-const MS_MAX = 8;
+const REF_IDLE = 0.76, MS_MAX = 8;
 
 (async () => {
   const b = await chromium.launch(), t0 = Date.now(), fails = [];
   const p = await b.newPage({ viewport: { width: 1280, height: 800 } });
-  await p.addInitScript(() => {
-    window.NO_TUT = 1; window.LIVE_TEST = 1; window.ACT_FAST = true;
-    let s = 4242; Math.random = () => { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), s | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
-  });
+  await p.addInitScript(([why, seed]) => {
+    window.NO_TUT = 1; window.LIVE_TEST = 1; window.ACT_FAST = true; window.WHY = why;
+    let s = seed; Math.random = () => { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), s | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  }, [+process.env.WHY || 0, +process.env.SEED || 4242]);
   const errs = [];
   p.on('pageerror', e => errs.push('PAGEERR ' + (e.stack || e.message).split('\n').slice(0, 3).join(' ')));
   p.on('console', m => { if (m.type() === 'error') errs.push('CONSOLE ' + m.text().slice(0, 300)); });
@@ -26,7 +26,7 @@ const MS_MAX = 8;
 
   /* ---------- 共用：換圖（跟 soak.js 同一套）、掛機一段 ---------- */
   await p.evaluate(() => {
-    const J = window.__j = {};
+    const J = window.__j = { full: window.WHY };
     J.calm = () => { if (S.over) { closePanel(); revive(); } S.arrest = null; P.wanted = 0; if (P.law) P.law.case = null; if (typeof lawSt === 'function') lawSt().pend = null; if (PANEL) closePanel(); if (PANEL) PANEL = null; headClose(); P.hp = maxHp(); P.sat = 80; P.fat = 0; P.cold = 0; P.bleed = P.poison = 0; LV_PAUSE = 0; LV_HURT = 0; };
     J.go = (id) => {
       J.calm(); if (mapId() !== 'wild') gotoMap('wild', GATE_X, TOWN[3] + 1);
@@ -53,7 +53,7 @@ const MS_MAX = 8;
     // 掛鉤：數訊息、記誰想走
     J.ours = 0; J.logs = []; J.tried = new Set();
     { const L0 = log; log = function (t, c) { if (!J.ours) J.logs.push([S.t, String(t)]); return L0.apply(this, arguments); }; }
-    { const F0 = stepTo; stepTo = function (e) { J.tried.add(e); return F0.apply(this, arguments); }; }
+    { const F0 = stepTo; stepTo = function (e, x, y) { J.tried.add(e); if (J.full) e._last = [x, y, new Error().stack.split('\n').slice(2, 7).map(l => l.trim().replace(/file:.*\//, '')).join('<')]; return F0.apply(this, arguments); }; }
     const near = (e, r) => Math.abs(e.x - P.x) + Math.abs(e.y - P.y) <= r;
     // 世界鐘停了：照玩家會做的解掉
     J.solve = (w, R) => {
@@ -76,6 +76,8 @@ const MS_MAX = 8;
         else if (tag === '紅霧') { P.x = Math.max(2, P.x - 10); unstick(); }
       } finally { J.ours = 0; }
     };
+    J.state = (e) => { const o = {}; for (const k in e) { const v = e[k]; if (v === null || typeof v !== 'object') o[k] = v; else if (/^_(last|whA)$/.test(k)) o[k] = v; else if (k === '_rx') o[k] = [v.v, v.why, v.until, v.at && (v.at.id || '你')]; } return JSON.stringify(o); };
+    J.whyHome = (e, d) => `（第 ${day()} 天 ${hour()} 時・${d.id}・睡 ${d.sleep}・自己的鐘點 ${folkHour(d)}${d.bed && entAt(d.bed[0], d.bed[1]) ? '・床上有 ' + ((DEF[entAt(d.bed[0], d.bed[1]).def] || {}).n || '人') : ''}${!d.bed || passable(d.bed[0], d.bed[1], e) ? '' : '・床不能踩'}${J.tried.has(e) ? '・在走' : ''}${J.full ? '・旁邊 ' + S.ents.filter(o => o !== e && !o.dead && Math.abs(o.x - e.x) + Math.abs(o.y - e.y) <= 2).map(o => [o.id, o.k, o.st, o.x, o.y, 'aw' + (o.aw || 0), 'ret' + (o.ret || 0), (DEF[o.def] || {}).n].join()).join('/') + '・你在 ' + P.x + ',' + P.y + '・' + J.state(e) : ''}）`;   // WHY=1 連身上的狀態一起印
     // 掛 n 拍；回這一段的結果
     J.stand = async (days, id) => {
       const R = { id, holds: {}, pops: {}, meals: 0, sleeps: 0, trouble: [], sick: [], hurt: [], stuck: {}, overlap: {}, oob: {}, wall: {}, home: {}, spam: [], maxHour: 0 };
@@ -100,19 +102,20 @@ const MS_MAX = 8;
         // 人：卡住、疊格、出界、進牆
         const at = new Map();
         for (const e of S.ents) {
-          if (e.dead) continue; const k = K(e.x, e.y), nm = (DEF[e.def] && (DEF[e.def].n || DEF[e.def].name)) || e.def;
+          if (e.dead) continue; const k = K(e.x, e.y), nm = (DEF[e.def] && (DEF[e.def].n || DEF[e.def].name)) || e.def || e.mon || e.kind || e.id;
           if (!inb(e.x, e.y)) R.oob[nm] = 1;
           else { const o = OB[k]; if ((o >= O.WALL_H && o <= O.WALL_R) || o === O.DWALL || (e.k !== 'mon' && (GR[k] === G.DEEP))) R.wall[nm + '@' + e.x + ',' + e.y] = 1; }
           if (at.has(k)) R.overlap[nm + '＋' + at.get(k) + '@' + e.x + ',' + e.y] = (R.overlap[nm + '＋' + at.get(k) + '@' + e.x + ',' + e.y] || 0) + 1; else at.set(k, nm);
           if (k === K(P.x, P.y)) R.overlap[nm + '＋你'] = (R.overlap[nm + '＋你'] || 0) + 1;
           if (e.k === 'mon') continue;
-          if (J.tried.has(e) && lastPos.get(e) === k) { run[e.id] = (run[e.id] || 0) + 2; if (run[e.id] >= 120) R.stuck[nm] = `${e.x},${e.y}→${e._pt !== undefined ? (e._pt % MW) + ',' + ((e._pt / MW) | 0) : '?'}`; }
+          if (J.tried.has(e) && lastPos.get(e) === k) { run[e.id] = (run[e.id] || 0) + 2; if (run[e.id] >= 120) R.stuck[nm] = `${e.x},${e.y}→${e._pt !== undefined ? (e._pt % MW) + ',' + ((e._pt / MW) | 0) : '?'}` + J.whyHome(e, DEF[e.def]); }
           else run[e.id] = 0;
         }
-        // 03:00、15:00：已經睡了兩小時以上的人在不在自己床上
+        // 03:00、15:00：已經睡了兩小時以上的人在不在自己床上（通宵的節：月市、長夜火，正在節裡的族人不算）
         if ((hour() === 3 || hour() === 15) && day() * 24 + hour() !== homeDay) {
           homeDay = day() * 24 + hour(); const h = hour();
-          for (const e of S.ents) { const d = DEF[e.def]; if (e.dead || e.k !== 'npc' || e.follow || e.down || !d || !d.sleep || !d.bed || !inHours(h, d.sleep) || !inHours(h - 2, d.sleep) || e.awake > S.t || e.hurt >= day()) continue; if (e.x !== d.bed[0] || e.y !== d.bed[1]) R.home[(d.n || e.def) + ` 在 ${e.x},${e.y} 床在 ${d.bed}`] = 1; }
+          // 毛民有人天好的夜裡睡在自己挑的樹下（race_life.js）：睡著、又在那棵樹下，算在床上
+          for (const e of S.ents) { const d = DEF[e.def], fh = d ? folkHour(d) : h; if (e.dead || e.k !== 'npc' || e.follow || e.down || !d || !d.sleep || !d.bed || !inHours(fh, d.sleep) || !inHours((fh + 22) % 24, d.sleep) || e.awake > S.t || e.hurt >= day() || (e._wo && woNow() && FLX[woNow().id].night) || (e.st === 's' && e._wkr && e._wkr.tree && e._wkr.tree[0] === e.x && e._wkr.tree[1] === e.y)) continue; if (e.x !== d.bed[0] || e.y !== d.bed[1]) R.home[(d.n || e.def) + ` 在 ${e.x},${e.y} 床在 ${d.bed}` + J.whyHome(e, d)] = 1; }
         }
         if (beats % 120 === 0) await new Promise(r => setTimeout(r, 0));
       }
@@ -184,11 +187,17 @@ const MS_MAX = 8;
     ok(!Object.keys(R.pops).some(k => /^面板/.test(k)), `${id} 掛機時自己跳出面板：${Object.keys(R.pops).join('、')}`);
     ok(!R.grow.length && R.ents[1] <= R.ents[0] * 1.3 + 8 && R.save[1] <= R.save[0] * 1.3 + 30 * 1024, `${id} 東西一直長：${R.grow.join('、')} 人 ${R.ents} 存檔 ${R.save}`);
   }
-  if (rows.length > 3) {   // 人最多的圖：一拍平均不超過 8 毫秒（機器忙時重量一次）
-    const big = rows.slice().sort((a, b) => b.pop - a.pop)[0];
-    let ms = big.ms;
-    if (ms > MS_MAX) ms = await p.evaluate((id) => { __j.go(id); for (let i = 0; i < 10; i++) lvTick(); lvStatReset(); for (let i = 0; i < 120; i++) { LV_IN = performance.now(); if (lvWhy()) __j.calm(); lvTick(); } return +lvStat().avg.toFixed(2); }, big.id);
-    console.log(`人最多的圖 ${big.id}（${big.pop} 人）一拍平均 ${ms} ms`);
+  if (rows.length > 3 || ONLY.length) {   // 人最多的圖：一拍平均不超過 8 毫秒。量主執行緒的 CPU 時間（cpulib.js）：牆上時鐘在負載 18 時把 5–6 毫秒量成 12，跟程式快慢無關
+    const big = rows.slice().sort((a, b) => b.pop - a.pop)[0], cpu = await require('./cpulib')(p), L = [];
+    await p.evaluate((id) => { __j.go(id); for (let i = 0; i < 10; i++) lvTick(); }, big.id);
+    // 核心被別的程式分走時同一段程式的 CPU 時間也會變長（負載 10 時約 2.6 倍），所以同一輪裡交錯量一段固定的活（整張圖找路 60 次），照它換算回閒機的毫秒
+    const md = (a) => a.slice().sort((x, y) => x - y)[a.length >> 1], B = [];
+    for (let k = 0; k < 7; k++) {
+      L.push(await cpu(() => { for (let i = 0; i < 60; i++) { LV_IN = performance.now(); if (lvWhy()) __j.calm(); lvTick(); } }) / 60);
+      B.push(await cpu(() => { for (let i = 0; i < 60; i++) findPath(null, P.x, P.y, 0, 0, MW * MH); }) / 60);
+    }
+    const raw = md(L), ref = md(B), ms = +(raw * Math.min(1, REF_IDLE / ref)).toFixed(2); console.log(`量到 ${raw.toFixed(2)} ms，同時的基準 ${ref.toFixed(3)} ms（閒機 ${REF_IDLE}）`);
+    console.log(`人最多的圖 ${big.id}（${big.pop} 人）一拍平均 ${ms} ms（主執行緒；連人帶畫面資料更新）`);
     ok(ms <= MS_MAX, `人最多的圖 ${big.id} 一拍平均 ${ms} ms 超過 ${MS_MAX}`);
   }
 

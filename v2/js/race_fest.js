@@ -544,7 +544,9 @@ function wnrHome() {
 function wnrHomeAt(id, mp) {
   const key = id + mp + day(); if (WNR_HP.key === key && WNR_HP.S === S) return WNR_HP.v;
   const deco = [], at = new Map(), used = new Set(), [race, v] = WNR_ID[id];
-  const free = (x, y) => { const c = K(x, y); return inb(x, y) && !OB[c] && !ROAD[c] && passable(x, y) && !used.has(c) && !DIRS.some(([a, b]) => OB[K(x + a, y + b)] === O.DOOR); };
+  // 新市區攤位的前後左右不擺（market.js 的五格）
+  const M = MAPS[mp].town && MAPS[mp].town.market, stall = (x, y) => !!M && (M.slots || []).some(([a, b]) => Math.abs(a - x) < 2 && Math.abs(b - y) < 2);
+  const free = (x, y) => { const c = K(x, y); return inb(x, y) && !stall(x, y) && !OB[c] && !ROAD[c] && passable(x, y) && !used.has(c) && !DIRS.some(([a, b]) => OB[K(x + a, y + b)] === O.DOOR); };
   for (const e of S.ents) {
     const d = DEF[e.def]; if (deco.length > 4 || e.k !== 'npc' || !d || !d.pos || d.flF || e.rf || e.follow || raceOf(e) !== race || childIs(e)) continue; let p = null;
     for (let r = 1; r < 4 && !p; r++) for (let j = -r; j <= r && !p; j++) for (let i = -r; i <= r && !p; i++) if (free(d.pos[0] + i, d.pos[1] + j) && free(d.pos[0] + i - 1, d.pos[1] + j)) p = [d.pos[0] + i, d.pos[1] + j];

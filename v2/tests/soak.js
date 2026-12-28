@@ -190,7 +190,7 @@ const MAX_SAVE = 400 * 1024;   // 存檔上限（7L 改玩到第 120 天，門�
     const evs = (S.evt.hist || []).map(h => h.key);
     const s = serialize(), by = {};
     for (const k in S) by[k] = (JSON.stringify(S[k], (kk, v) => kk[0] === '_' ? undefined : v) || '').length;
-    const maps = {}; for (const m in S.maps) maps[m] = JSON.stringify(S.maps[m]).length;
+    const maps = {}; for (const m in S.maps) maps[m] = JSON.stringify(S.maps[m], (kk, v) => kk[0] === '_' ? undefined : v).length;
     const seen = Object.values(S.maps).reduce((a, m) => a + (m.seen ? m.seen.length : 0), 0);
     return { day: day(), size: s.length, top: Object.entries(by).sort((a, b) => b[1] - a[1]).slice(0, 8), maps, seen, visits: i, sizes, growing, evs, early: avg(per.slice(0, q)), late: avg(per.slice(-q)), worst: Math.max(...per) };
   }, [DAYS, PH.concat(OUTER)]);

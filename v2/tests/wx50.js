@@ -5,13 +5,14 @@ const path = require('path');
 (async () => {
   const b = await chromium.launch(), errs = []; let fails = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) fails++; };
   const p = await b.newPage({ viewport: { width: 1280, height: 800 } }); p.setDefaultTimeout(600000); p.on('pageerror', e => errs.push(e.message));
+  // ev: null：這一天剛好排到雷陣雨的話，遠處那道閃電會畫過屋頂，不是雨絲
   // WA_OFF：這支驗雨絲；沿外牆滴下的簷水是 see51.js 的，那邊驗它只碰牆、不進屋
   await p.addInitScript(() => { window.WA_OFF = 1; window.ACT_FAST = true; window.STIR_OFF = true; window.EVT_OFF = true; });
   await p.goto('file://' + path.resolve(__dirname, '../index.html'), { waitUntil: 'commit' }); await p.waitForFunction(() => document.readyState === 'complete' && typeof S !== 'undefined' && S && P);
   await p.evaluate(() => {
     closePanel();
     window.go = (m, x, y) => { if (mapId() !== m) gotoMap(m, x, y); P.x = x; P.y = y; S.ents = S.ents.filter(e => e.k !== 'mon'); closePanel(); };
-    window.at = (s, h, wx) => { let d = 5; while (TM.seasonOf(d * 1440 + 720) !== s) d++; S.t = (d + 6) * 1440 + h * 60; SHL_TIME._force({ wx }); WXT = -1; };
+    window.at = (s, h, wx) => { let d = 5; while (TM.seasonOf(d * 1440 + 720) !== s) d++; S.t = (d + 6) * 1440 + h * 60; SHL_TIME._force({ wx, ev: null }); WXT = -1; };
     // 只收這一支粒子函式畫了什麼：把 vg 的 fillRect 換成記帳
     window.spy = (fn) => { const L = [], f0 = vg.fillRect; vg.fillRect = (x, y, w, h) => { L.push([x, y, w, h]); }; try { fn(); } finally { delete vg.fillRect; if (vg.fillRect !== f0) vg.fillRect = f0; } return L; };
   });
@@ -75,9 +76,11 @@ const path = require('path');
     ok(r[0] === r[1], `${m}：開關前後 GR、OB、可走格一樣`);
   }
 
-  // 每幀時間：大雨，開關輪流
-  const t = await p.evaluate(() => { at(1, 11, 'downpour'); go('zhenxi', 60, 40); const med = a => a.sort((x, y) => x - y)[a.length >> 1], T = [[], []]; for (let i = 0; i < 40; i++) draw(i * 16); for (let i = 0; i < 240; i++) { window.VD_OFF = !(i & 1); const t0 = performance.now(); draw(1e5 + i * 16); vg.getImageData(0, 0, 1, 1); T[i & 1].push(performance.now() - t0); } window.VD_OFF = false; return T.map(med); });
-  ok(t[1] < t[0] * 1.1 + .3, `大雨一幀 改前 ${t[0].toFixed(2)}ms、改後 ${t[1].toFixed(2)}ms`);
+  // 每幀時間：大雨，開關交錯。量主執行緒的 CPU 時間（cpulib.js），不受機器忙不忙影響；門檻照舊
+  await p.evaluate(() => { at(1, 11, 'downpour'); go('zhenxi', 60, 40); window.__t = 1e5; });
+  const cpu = await require('./cpulib')(p), run = (off) => cpu((off) => { window.VD_OFF = off; for (let i = 0; i < 20; i++) { draw(__t += 16); vg.getImageData(0, 0, 1, 1); } window.VD_OFF = false; }, off);
+  await run(false); await run(true); const c = await cpu.pair(() => run(false), () => run(true), 15), t = { off: c.b / 20, d: c.d / 20 };
+  ok(t.d < t.off * .1 + .3, `大雨一幀 改前 ${t.off.toFixed(2)}ms、改後多 ${t.d.toFixed(2)}ms`);
   ok(!errs.length, '沒有錯誤 ' + errs.join('|'));
   await b.close(); process.exit(fails ? 1 : 0);
 })();

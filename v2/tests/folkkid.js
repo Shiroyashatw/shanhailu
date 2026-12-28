@@ -27,6 +27,8 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     Q.by = (e, n) => { for (let y = -n; y <= n; y++) for (let x = -n; x <= n; x++) { const X = e.x + x, Y = e.y + y; if (Math.abs(x) + Math.abs(y) === n && passable(X, Y) && !entAt(X, Y) && BIN[K(X, Y)] < 0 && los(e.x, e.y, X, Y)) return [X, Y]; } };
     Q.e = (id) => S.ents.find(e => e.def === id && !e.dead);
     Q.home = (e) => { const b = DEF[e.def].bed; return Math.abs(e.x - b[0]) + Math.abs(e.y - b[1]) <= 2; };
+    // 失敗時印出這個孩子當下的樣子（在哪、還怕多久、找不到路要等多久、手上有沒有路、床上是誰）
+    Q.why = (k) => { const b = DEF[k.def].bed, o = entAt(b[0], b[1]); return `${k.def}${k.x},${k.y}${k.st} 怕${(k._wsafe || 0) - S.t} 不找${(k._wnoT || 0) - S.t} 路${k._path ? k._path.length : -1} 床${b}${o && o !== k ? o.def : ''} 屋${BIN[K(k.x, k.y)]}`; };
     Q.kids = () => S.ents.filter(e => !e.dead && childIs(e) && DEF[e.def].bed);
     Q.pet = (kind, x, y, o) => { const e = pwNew(kind, { ps: 'stray' }); e.m = mapId(); e.x = x; e.y = y; Object.assign(e, o || {}); S.pw.list.push(e); return e; };
   });
@@ -54,7 +56,9 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     run('下雨', () => Q.wx('rain')); run('下雪', () => Q.wx('snow'));
     run('天黑', () => { S.t += 5 * 60; });
     const ks = run('野獸', (ks) => { ks.forEach((k, i) => { const [x, y] = Q.free(k.x, k.y, 3), m = mkMon('wolf', x, y, 'tw' + i); m.aw = 1; m.x0 = x; m.y0 = y; S.ents.push(m); window.TW = (window.TW || []).concat(m); }); }, () => TW.forEach(m => { m.x = m.x0; m.y = m.y0; m.st = 'n'; }));
-    S.ents = S.ents.filter(e => e.k !== 'mon'); S.t = Math.floor(S.t / 1440) * 1440 + 840; ks.forEach(k => { k._wsafe = S.t + 60; }); Q.step(20); ok(ks.every(Q.home), '野獸才走就又跑出來了'); Q.step(45); ok(ks.some(k => !Q.home(k)), '事情過去了還關在家裡');
+    S.ents = S.ents.filter(e => e.k !== 'mon'); S.t = Math.floor(S.t / 1440) * 1440 + 840; ks.forEach(k => { k._wsafe = S.t + 60; });
+    // 到家的不能再出來；被野獸趕遠了、二十拍走不完的，要比剛才離家近
+    const bd = (k) => wikD(k, ...DEF[k.def].bed), h0 = ks.map(Q.home), b0 = ks.map(bd); Q.step(20); ok(ks.every((k, i) => Q.home(k) || (!h0[i] && bd(k) < b0[i])), '野獸才走就又跑出來了 ' + ks.filter(k => !Q.home(k)).map(k => Q.why(k))); Q.step(45); ok(ks.some(k => !Q.home(k)), '事情過去了還關在家裡');
     let hang = {}; const w = ['stay'];
     run('打架', (ks) => { const a = S.ents.filter(e => e.k === 'npc' && !childIs(e) && e.st === 'n' && !DEF[e.def].guard).slice(0, 1)[0]; window.TF = a; [a.x, a.y] = Q.free(ks[0].x, ks[0].y, 3); a.at0 = [a.x, a.y]; }, (ks) => { TF.st = 'h'; TF.anger = 50; [TF.x, TF.y] = TF.at0; for (const k of ks) { const at = k.x + ',' + k.y; hang[k.def] = mdist(k, TF) <= 8 && !Q.home(k) && hang[k.def + 'p'] === at ? (hang[k.def] || 0) + 1 : 0; hang[k.def + 'p'] = at; if (hang[k.def] > 2) ok(!w[1] && (w[1] = 1), `${k.def} 在打架旁邊站了三拍`); } });
     TF.st = 'n'; TF.anger = 0; TF.at0 = undefined;
@@ -71,12 +75,14 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
   });
   await ev('4 一週', () => {
     let far = [], out = [], hang = [], g = 0; const H = new Map();
+    // 怪的 st 一直是 'h'：不傷人的（野馬、鹿這種 prey）、牆外頭逛沒盯上人孩子也看不見的，都不算事情（同 folk_kid.js wikNow、wikMonNear）
+    const near = (f, k) => mdist(f, k) <= 8 && (f.k !== 'mon' || (!FOE[f.mon].prey && (f.aw || inTown(f.x, f.y) || los(k.x, k.y, f.x, f.y))));
     Q.go('wild', 6, 83, 40); const ks = Q.kids(), R = new Map(ks.map(k => [k, wikReach(DEF[k.def])]));
     for (let i = 0; i < 5040; i++) {
       const w = ['clear', 'clear', 'rain', 'clear', 'snow', 'clear', 'clear'][Math.floor(i / 720)]; if (WX_FORCE.kind !== w) Q.wx(w);
       if (i % 720 === 300) { const c = S.ents.find(e => e.k === 'npc' && e.st === 'n' && !childIs(e) && !DEF[e.def].guard && inTown(e.x, e.y)), k = ks[i % 2]; [c.x, c.y] = Q.free(k.x, k.y, 4); c.st = 'h'; c.anger = 40; P.x = 83; P.y = 40; }
       Q.step(); const fs = S.ents.filter(e => !e.dead && (e.st === 'h' || (e.k === 'mon' && inTown(e.x, e.y))));
-      for (const k of ks) { const b = DEF[k.def].bed; if (Math.abs(k.x - b[0]) + Math.abs(k.y - b[1]) > R.get(k)) far.push(k.def + k.x + ',' + k.y); if (!inTown(k.x, k.y)) out.push(k.def); const h = H.get(k) || { n: 0 }, at = k.x + ',' + k.y; h.n = h.at === at && !Q.home(k) && k.st !== 's' && fs.some(f => mdist(f, k) <= 8) ? h.n + 1 : 0; h.at = at; H.set(k, h); if (h.n > 2) hang.push(k.def + at); if (fs.length) g++; }
+      for (const k of ks) { const b = DEF[k.def].bed; if (Math.abs(k.x - b[0]) + Math.abs(k.y - b[1]) > R.get(k)) far.push(k.def + k.x + ',' + k.y); if (!inTown(k.x, k.y)) out.push(k.def); const h = H.get(k) || { n: 0 }, at = k.x + ',' + k.y; h.n = h.at === at && !Q.home(k) && k.st !== 's' && fs.some(f => near(f, k)) ? h.n + 1 : 0; h.at = at; H.set(k, h); if (h.n > 2) hang.push(Q.why(k) + ' 第' + i + '拍 旁邊:' + fs.filter(f => near(f, k)).map(f => (f.def || f.mon) + f.x + ',' + f.y + f.st + (f.aw ? '盯' : ''))); if (fs.length) g++; }
     }
     ok(g > 50, '一週裡沒有打鬥，沒測到'); ok(!far.length, `離家太遠 ${far.length} 次：${far.slice(0, 3)}`); ok(!out.length, `出了鎮 ${out.length} 次`); ok(!hang.length, `在打鬥旁邊站著不走 ${hang.length} 次：${hang.slice(0, 3)}`); ok(!CHILD_HURT.length, '有孩子受傷');
     return F.splice(0);
@@ -84,7 +90,7 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
   await ev('5 日夜', () => {
     Q.go('wild', 17, 83, 40); const hs = ['hen1', 'hen2', 'hen3'].map(Q.e), D = (e) => { const p = DEF[e.def].pos; return Math.abs(e.x - p[0]) + Math.abs(e.y - p[1]); };
     for (const h of hs) { [h.x, h.y] = Q.free(h.x, h.y, 2); } Q.step(60); for (let i = 0; i < 10 && !hs.every(h => h._wz); i++) Q.step(); ok(hs.every(h => D(h) <= 5 && h._wz), '天黑雞沒回窩趴著：' + hs.map(h => [h.x, h.y, h._wz])); Q.at(23); Q.step(20); const at = hs.map(h => h.x + ',' + h.y) + ''; Q.step(60); ok(at === hs.map(h => h.x + ',' + h.y) + '', '夜裡雞在走');
-    const dog = Q.e('dog'), cat = Q.e('cat'), cs = new Set(); Q.at(22); Q.step(60); ok(D(dog) <= 1 && dog._wz, '夜裡狗沒趴著'); ok(dog.st === 'n', '狗的狀態被改成睡著（講話會變成叫醒）');
+    const dog = Q.e('dog'), cat = Q.e('cat'), cs = new Set(); Q.at(22); Q.step(60); ok(D(dog) <= 1 && dog._wz, '夜裡狗沒趴著 ' + [dog.x, dog.y, '家' + DEF[dog.def].pos, '趴' + dog._wz, '不找' + ((dog._wnoT || 0) - S.t), '躲' + ((dog._whide || 0) - S.t), '走失' + wikLost(dog), '屋' + BIN[K(dog.x, dog.y)], '路' + (dog._wp ? dog._wp.length : -1)]); ok(dog.st === 'n', '狗的狀態被改成睡著（講話會變成叫醒）');
     for (let i = 0; i < 80; i++) { Q.step(); cs.add(cat.x + ',' + cat.y); } ok(cs.size > 3 && !cat._wz, `夜裡貓沒出來走（${cs.size} 格）${[cat.x, cat.y, cat.st, cat._wz, cat._whide, S.t, JSON.stringify(cat._wpl)]}`);
     Q.at(5); const m = new Set(); for (let i = 0; i < 40; i++) { Q.step(); m.add(hs.map(h => h.x + ',' + h.y) + ''); } ok(m.size > 5, '清晨雞沒動'); return F.splice(0);
   });

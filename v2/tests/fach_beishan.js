@@ -51,7 +51,8 @@ const path = require('path');
       gotoMap(R0.m, MAPS[R0.m].entry[0], MAPS[R0.m].entry[1]); calm();
       atMin(R0.at[0] - 30); festSync(); ok(!S.ents.some(e => DEF[e.def] && DEF[e.def].fhRit === R0.id), `${R0.id} 還沒到時辰人就來了`);
       atMin(R0.at[0] + 1); festSync(); const es = S.ents.filter(e => DEF[e.def] && DEF[e.def].fhRit === R0.id); ok(es.length === R0.crew.length, `${R0.id} 時辰到了人沒來`);
-      for (let i = 0; i < 40; i++) for (const e of es) npcTurn(e);
+      // 時間要跟著走：停在同一刻的話，路上遇到人聊兩句就聊不完
+      for (let i = 0; i < 40; i++) { S.t += 2; for (const e of es) npcTurn(e); }
       const d = es[0] && DEF[es[0].def]; ok(d && mdist(es[0], { x: d.sched[0][1], y: d.sched[0][2] }) <= 2, `${R0.id} 人沒走到該站的地方 ${es[0] && [es[0].x, es[0].y]}`);
       const e0 = es[0]; if (e0) { P.x = e0.x; P.y = e0.y + 2; } const l0 = (S.log || []).length; atMin(R0.at[0] + 20); fhRitTick();
       atMin(R0.at[1] + 1); festSync(); ok(!S.ents.some(e => DEF[e.def] && DEF[e.def].fhRit === R0.id), `${R0.id} 過了時辰人還在`);

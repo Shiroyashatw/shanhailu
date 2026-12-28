@@ -194,8 +194,9 @@ const url = 'file://' + path.resolve(__dirname, '../index.html'), SHOTS = proces
     // 中途進來（第三天）：鎮南也聽得到、吃的貴兩成
     go('zhennan', 56, 47, T(62, 21)); o.znFood = buyM({ def: 'zn_v_chuan', k: 'npc' }, 'zn_candy'); unfake(); o.znFood = +(o.znFood / buyM({ def: 'zn_v_chuan', k: 'npc' }, 'zn_candy')).toFixed(3); fake('nsb_pirate', 60); o.znTag = stirTags().includes('海盜');
     go('zhaoyao', 83, 43, T(62, 21)); talk('nsb_navy', 'nsb_raid'); const cap = S.ents.find(e => e.mon === 'nsb_pcap' && !e.dead); o.raid = !!cap && S.ents.filter(e => e.mon === 'zy_pirate' && !e.dead).length >= 3;
-    if (cap) { P.x = cap.x - 1; P.y = cap.y; for (let i = 0; i < 10; i++) { P.hp = maxHp(); endTurn(); } o.hpOk = Number.isFinite(P.hp); const g0 = P.gold; killEnt(cap, P); o.pay = P.gold - g0; }
-    o.ok = S.nsb.ev.nsb_pirate.ok; o.ferry2 = ferryNo('zy', 'hs'); draw(performance.now()); o.shipGone = OB[K(100, 36)] !== O.NSB_PSHIP;
+    // 第 50 批起海盜一回合可能打死人：這裡只驗打得贏之後的事，倒下就扶起來
+    if (cap) { P.x = cap.x - 1; P.y = cap.y; for (let i = 0; i < 10; i++) { P.hp = maxHp(); S.over = null; endTurn(); } S.over = null; o.hpOk = Number.isFinite(P.hp); const g0 = P.gold; killEnt(cap, P); o.pay = P.gold - g0; }
+    o.ok = S.nsb.ev.nsb_pirate.ok; o.ferry2 = ferryNo('zy', 'hs'); npcSync(); o.shipGone = OB[K(100, 36)] !== O.NSB_PSHIP;
     S.ents = S.ents.filter(e => e.k !== 'mon');
     return o;
   });

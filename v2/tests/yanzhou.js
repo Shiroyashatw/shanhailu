@@ -18,7 +18,7 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     const at = (hr, wx) => { S.t = Math.floor(S.t / 1440) * 1440 + hr * 60; SHL_TIME._force({ wx: wx || 'clear' }); };
     const peace = () => { for (const e of S.ents) if (e.k === 'mon') e.dead = 1; };
     const ent = (id) => S.ents.find(e => e.def === id && !e.dead);
-    const near = (id) => { const e = ent(id); P.x = e.x; P.y = e.y + 1; if (!passable(P.x, P.y)) { P.x = e.x - 1; P.y = e.y; } return e; };
+    const near = (id) => { const e = ent(id); if (e.st === 's') { e.st = 'n'; e.awake = S.t + 60; } P.x = e.x; P.y = e.y + 1; if (!passable(P.x, P.y)) { P.x = e.x - 1; P.y = e.y; } return e; };
     const choose = (i) => { const c = window.__yzC; window.__yzC = null; c[2][i][1](); };
     const C0 = UI.choice; UI.choice = (t, x, opts) => { window.__yzC = [t, x, opts]; };
     P.fat = 0; P.sat = 100; P.gold = 2000; at(10); facS();
@@ -163,14 +163,18 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     let big = ''; try { big = bigMapURL(); } catch (e) { fail.push('大地圖丟錯 ' + e.message); } ok(big.length > 1000, '大地圖畫不出來');
 
     // 14. 帶著火種出圖會滅（不真的走：在這裡檢查 gotoMap 的包裝）——放在存檔之後；先存：人在基山村
-    UI.choice = C0; at(10); P.x = 41; P.y = 60; S.yzu.heat = 33; save();
+    UI.choice = C0; at(10);
+    // 前面真的打過畢方、蠱雕，偶爾被打倒：S.over 留著的話之後哪裡都去不了
+    P.hp = maxHp(); S.over = null;
+    P.x = 41; P.y = 60; S.yzu.heat = 33; save();
     return { fail, out };
   });
   await p.reload(); await p.waitForTimeout(500);
   const r2 = await p.evaluate(() => { closePanel(); const okk = loadState(localStorage.getItem(SAVE_KEY)); return { okk, map: mapId(), at: [P.x, P.y], region: regionName(P.x, P.y), npcs: S.ents.filter(e => e.k === 'npc').length, heat: S.yzu && Math.round(S.yzu.heat), joined: S.yzu && S.yzu.joined }; });
   if (!(r2.okk && r2.map === 'yanzhou' && r2.at[0] === 41 && r2.region === '炎州・基山村' && r2.npcs >= 14 && r2.heat === 33 && r2.joined === 1)) r.fail.push('讀檔後不在炎州或狀態不在 ' + JSON.stringify(r2));
+  // 前面打過架又一直沒吃，8 小時的路會餓昏在半路：先吃飽、治好（第 50 批 B6 調高傷害後才開始會）
   // 帶著火種走回青丘：火滅；到青丘南口
-  const r3 = await p.evaluate(() => { S.yzu.escD = -1; yzuEscStart('tai'); const e = MAPS.yanzhou.exits[0]; exitGo(e); return [mapId(), P.x, P.y, !!S.yzu.esc, countItem('yzu_ember')]; });
+  const r3 = await p.evaluate(() => { P.sat = 100; P.fat = 0; P.hp = maxHp(); if (P.sick) { P.sick.cur = {}; P.sick.wound = null; } S.yzu.escD = -1; yzuEscStart('tai'); const e = MAPS.yanzhou.exits[0]; exitGo(e); return [mapId(), P.x, P.y, !!S.yzu.esc, countItem('yzu_ember')]; });
   if (!(r3[0] === 'qingqiu' && r3[1] === 56 && r3[2] === 78 && !r3[3] && r3[4] === 0)) r.fail.push('回不了青丘或火種沒滅 ' + r3);
   console.log(JSON.stringify(r.out));
   console.log('ERRS', JSON.stringify(errs.slice(0, 8)));

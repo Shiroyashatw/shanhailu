@@ -37,7 +37,9 @@ function gotoMap(id, x, y) {
   const fs = S.fires; S.fires = []; fireSync();   // 營火從這張圖的陣列上拿掉，狀態跟著這張圖收起來
   const st = S.maps[from] = { left: S.t }; for (const k of MAP_KEYS) st[k] = k === 'fires' ? fs : S[k];
   S.map = id; const m = S.maps[id]; delete S.maps[id];
-  mapArrays(id);
+  // 新圖蓋到一半丟錯（例如沒有地城狀態就直接換到地城）：換回原來那張再丟出去。以前門的清單已經清空、牆與門還是舊圖的，之後每一幀都錯（reading 'b'）
+  try { mapArrays(id); }
+  catch (e) { for (const k of MAP_KEYS) S[k] = st[k]; S.ents.push(...pals); delete S.maps[from]; if (m) S.maps[id] = m; S.map = from; CUR_MAP = ''; mapArrays(from); fireSync(); throw e; }
   if (m) for (const k of MAP_KEYS) S[k] = m[k];
   else { S.ents = []; S.cont = {}; S.gitems = []; S.doors = {}; S.fires = []; for (const k of ['seen', 'nodes', 'trk', 'tarp', 'plants']) delete S[k]; MAPS[id].init(); }
   if (!S.plants) S.plants = {};   // 沒去過、或舊存檔收起來的圖沒有這份

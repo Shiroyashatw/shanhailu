@@ -101,6 +101,8 @@ const SHOT = process.env.SHOT || '/tmp/v2yb'; fs.mkdirSync(SHOT, { recursive: tr
   // 6. 借過：晚上十一點，客棧的副手要出門回家睡；玩家站在客棧門外不動
   const yb = await ev(() => {
     const fail = [], ok = (c, m) => { if (!c) fail.push(m); };
+    // 只看讓路：每個人自己的鐘點（副手可能還不想睡）、路上聊天先關掉
+    window.WN_OFF = 1;
     newGame(); closePanel(); gX().tgt = null;
     const inn = BLD[BIDX.hy_inn], d = inn.doors[0], z = BIDX.hy_inn, e = S.ents.find(x => x.def === 'hy_inn_dep');
     S.t = (day() - 1) * 1440 + 23 * 60 - 2; P.x = d[0]; P.y = d[1] + 1; e.x = d[0]; e.y = d[1] - 3; e._path = null; e.st = 'n';

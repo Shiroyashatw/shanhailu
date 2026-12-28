@@ -144,7 +144,7 @@ function festShutLine(sh) { const why = festShut(sh, S.t); return why && why !==
 // game.js anchorOf 先問這裡：回傳 [時, x, y, 半徑] 或 null（照作息表）
 const FEST_MEET = { zhenxi: [[54, 38, 3]], xibei: [[75, 60, 2], [30, 39, 2]], zhangze: [[59, 11, 2]] }, FEST_BH = 'zx_fg2';
 function festAnchor(d) {
-  if (d.map) {   // 別張圖的人不來灰窯的廣場過節：十二神祭、關前祭聚到自己那裡的供桌邊（渡陰關的關市廣場、鎮西城鐘鼓樓前、村口）
+  if (d.map || !onWild()) {   // 別張圖的人（沒寫 map 的路人、外客也算）不來灰窯的廣場過節：十二神祭、關前祭聚到自己那裡的供桌邊（渡陰關的關市廣場、鎮西城鐘鼓樓前、村口）
     const pl = FEST_PLACE[d.map], g = pl && festsOf(S.t, pl).find(f => S.t >= f.s && S.t < f.e && (f.F.id.startsWith('fest_12_') || f.F.id === 'rit_guanqian'));
     if (g && d.id === FEST_BH) return [0, 55, 37, 0];   // 白虎軍派一個衛兵來上香
     if (!g || d.guard || d.coach || (d.shop && isOpen(d.shop))) return null;
