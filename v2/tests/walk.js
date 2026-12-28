@@ -55,7 +55,7 @@ const TOWN = ['wild', 'zhenxi', 'zhennan', 'zhenbei', 'zhendong'];
   // 3. 家畜的小動作：雞、狗、貓站著一段時間畫面會變；野獸（會打人的）沒有小動作
   const ani = await ev(() => {
     const r = {}, T0 = 120000;
-    for (const id of ['hen1', 'dog', 'cat']) { const e = __WK.find(x => x.def === id); if (!e) { r[id] = -1; continue; } const q = __WK.clone(e), s = new Set(); let idle = 0; for (let i = 0; i < 60; i++) { const t = T0 + i * 110; s.add(__WK.snap(q, t)); if (wklPose(q, null, t, charSprite(eLook(q)), eLook(q)).idle) idle++; } r[id] = [s.size, idle]; }
+    for (const id of ['hen1', 'dog', 'cat']) { const e = __WK.find(x => x.def === id); if (!e) { r[id] = -1; continue; } const q = __WK.clone(e), s = new Set(); q._wz = 0; let idle = 0; for (let i = 0; i < 60; i++) { const t = T0 + i * 110; s.add(__WK.snap(q, t)); if (wklPose(q, null, t, charSprite(eLook(q)), eLook(q)).idle) idle++; } r[id] = [s.size, idle]; }
     const m = { id: 'wtm', k: 'mon', mon: 'wolf', x: 10, y: 10, _seed: 3, fx: 1, st: 'n', hp: 1, mhp: 1 }; let mi = 0;
     for (let i = 0; i < 60; i++) if (wklPose(m, null, T0 + i * 110, charSprite(eLook(m)), eLook(m)).idle) mi++;
     r.wolf = mi; return r;
