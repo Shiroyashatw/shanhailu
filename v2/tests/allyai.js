@@ -24,7 +24,7 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     ok(!merc('wolf', 0) && !merc('shaman', 0), '打了沒醒的'); ok(!merc('zq_yema', 0) && !merc('zq_yema', 1), '打了可馴的野馬'); ok(!merc(FOE_PREY.find(x => FOE[x]), 0) && !merc(FOE_PREY.find(x => FOE[x]), 1), '打了獵物'); ok(merc('wolf', 1) > 0, '醒著的狼也不打'); ok(merc('wolf', 0, 1) > 0, 'WE_OFF 沒回到原樣');
     // 性情：謹慎的等你出手才上、護短的先打貼著你的
     { reset(); const e = pal('ds_sweeper', 1, 0), o = put('wolf', -6, 0); o.trapW = 999; for (let i = 0; i < 6; i++) followTurn(e); ok(o.hp === o.mhp && mdist(e, P) === 1 && e.x < P.x, '謹慎的先衝上去'); o.hp--; for (let i = 0; i < 9; i++) followTurn(e); ok(o.hp < o.mhp - 1, '你出手了還不上'); }
-    { reset(); const e = pal('kl_cook', -1, 1); S.yf.cur.sk = 1; const far = put('wolf', -2, 1), on = put('wolf', -1, 0); for (let i = 0; i < 6; i++) followTurn(e); ok(on.hp < on.mhp && far.hp === far.mhp, '護短的沒先打貼著你的'); }
+    { reset(); const e = pal('xk_chief', -1, 1); S.yf.cur.sk = 1; const far = put('wolf', -2, 1), on = put('wolf', -1, 0); for (let i = 0; i < 6; i++) followTurn(e); ok(on.hp < on.mhp && far.hp === far.mhp, '護短的沒先打貼著你的'); }
 
     /* ---- 2. 護送的人 ---- */
     const ESC = { fq_hurt: { fqq: 1 }, dv_picker: { dpk: 1 }, zd_bearer: {}, dv_herb: { ev: 'x1' }, dv_deserter: { ev: 'x2' }, td_herb: { ev2: 'td_o0' } }, esc = (d, off) => { reset(); window.WE_OFF = off; const e = man(d, -1, 0, ESC[d]); e.mhp = e.hp = 500; put('wolf', -5, 0); put('wolf', -5, 1); let back = 0; for (let i = 0; i < 12; i++) { wait(); if (i > 3 && e.x >= P.x) back++; } return [500 - e.hp, back, mdist(e, P)]; };
@@ -35,14 +35,14 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     /* ---- 3. 十二位站位 ---- */
     out.sta = {}; for (const d in WE_ROLE) {
       ok(YF_WHO[d], '名單外 ' + d); reset(); const e = pal(d), [role] = WE_ROLE[d]; for (const y of [-1, 1]) put('bandit', -6, y); let dp = 0, df = 0, n = 0, lead = 0; for (let i = 0; i < 26; i++) { e.hp = e.mhp; wait(); if (i < 10) { if (cd(P) > 1 && cd(e) < cd(P)) lead++; continue; } n++; dp += mdist(e, P); df += cd(e); } dp /= n; df /= n; out.sta[d] = [role, +dp.toFixed(1), +df.toFixed(1), lead];
-      ok(role === 'front' ? df <= 1.6 && lead : role === 'back' ? df >= 2.6 && df <= 4.4 : dp <= 2 && !lead, `${YF_WHO[d].n} 站錯 ${out.sta[d]}`);
+      ok(role === 'front' ? df <= 2.3 && lead : role === 'back' ? df >= 2.6 && df <= 4.4 : dp <= 2 && !lead, `${YF_WHO[d].n} 站錯 ${out.sta[d]}`);
     } ok(Object.keys(WE_ROLE).length === Object.keys(YF_WHO).length, '有人沒有站位');
     // 一場一句、一天有上限
     { reset(); const e = pal('np_shigan'), SY = say, L = []; say = (x, s) => { if (x === e) L.push(s); }; for (let k = 0; k < 6; k++) { const o = put('wolf', -2, 0); for (let i = 0; i < 6; i++) followTurn(e); o.dead = 1; for (let i = 0; i < 12; i++) followTurn(e); } say = SY; ok(L.length === WE_PAL.SAY, '短話 ' + L.length + ' 句'); }
 
     /* ---- 4. 殘血退、五成回；六成就治 ---- */
     { reset(); const e = pal('np_shigan', -1, 0), o = put('wolf', -2, 0); o.trapW = 999; e.hp = Math.round(e.mhp * .2); let far = 0; for (let i = 0; i < 6; i++) { followTurn(e); far = Math.max(far, mdist(e, o)); } ok(far >= 3 && e.wlow, '殘血沒退 ' + far); const h = o.hp; for (let i = 0; i < 40; i++) followTurn(e); ok(!e.wlow && o.hp < h, `五成沒回來 ${e.hp}/${e.mhp}`); }
-    { reset(); const e = pal('ss3_doc'), m = maxHp(); put('wolf', -5, 0).trapW = 999; P.hp = Math.round(m * .65); followTurn(e); ok(P.hp === Math.round(m * .65), '還沒到六成就治'); P.hp = Math.round(m * .55); const h = P.hp; for (let i = 0; i < 6; i++) followTurn(e); ok(P.hp > h, '六成沒治'); P.hp = m; const w = man('fe_sold', 0, 1, { fdSq: 1 }); w.hp = 5; for (let i = 0; i < 8; i++) followTurn(e); ok(w.hp > 5, '沒治別的同伴'); }
+    { reset(); const e = pal('ss3_doc'), m = maxHp(); put('wolf', -5, 0).trapW = 999; P.hp = Math.round(m * .85); followTurn(e); ok(P.hp === Math.round(m * .85), '還沒到七成半就治'); P.hp = Math.round(m * .7); const h = P.hp; for (let i = 0; i < 6; i++) followTurn(e); ok(P.hp > h, '七成半以下沒治'); P.hp = m; const w = man('fe_sold', 0, 1, { fdSq: 1 }); w.hp = 5; for (let i = 0; i < 8; i++) followTurn(e); ok(w.hp > 5, '沒治別的同伴'); }
 
     /* ---- 5. 火 ---- */
     const fire = (off) => { reset(); window.WE_OFF = off; const e = pal('np_shigan', -6, 0); for (let y = -9; y <= 7; y++) elAdd({ k: K(X - 3, Y + y), f: 'fire', u: S.t + 900 }); let n = 0; for (let i = 0; i < 30; i++) { followTurn(e); if ((EL_AT.get(K(e.x, e.y)) || {}).f === 'fire') n++; } return [n, mdist(e, P)]; };

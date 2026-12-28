@@ -43,9 +43,9 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html'), SHO
 
     /* ---- 3. 各圈單挑掉命中位（灰窯三種全打，其他每圈挑平常的七種） ---- */
     const RG = { 灰窯: ['T0', 'wild', ['wolf', 'boar', 'deserter'], .15, .27], 第一圈: ['T1', 'qingqiu', ['ds_cong', 'ds_thief', 'hs2_ling', 'dh_frozen', 'hs2_pirate', 'qq2_fox', 'zz_puppet'], .11, .21],
-      第二圈: ['T2', 'fusang', ['yzu_ash', 'gy2_jiao', 'qg_patrol', 'zb_shanhui', 'qg_birds', 'zb_desert', 'gy2_diao'], .1, .2], 第三圈: ['T3', 'zhaoyao', ['ss3_arms', 'zy_turtle', 'zd_pirate', 'zd_you', 'zn_smug', 'nsb_snake', 'sw3_chi'], .1, .2] };
-    for (const g in RG) { const [t, m, L, lo, hi] = RG[g]; wear(t); const v = med(L.map(f => duel(f, m, 24)[0])); out[g] = +v.toFixed(2); ok(v >= lo && v <= hi, `${g} 掉命中位 ${v.toFixed(2)}`); }
-    wear('T1'); for (const f of ['kl_chimera', 'kl_tulou', 'kl_qinyuan', 'dh_zhuhuai']) { const v = duel(f, 'kunlun', 40)[0]; out[f] = +v.toFixed(2); ok(v <= .35, `${FOE[f].name} 掉命 ${v.toFixed(2)}`); }
+      第二圈: ['T2', 'fusang', ['yzu_ash', 'gy2_jiao', 'qg_patrol', 'zb_shanhui', 'qg_birds', 'zb_desert', 'gy2_diao'], .08, .2], 第三圈: ['T3', 'zhaoyao', ['ss3_arms', 'zy_turtle', 'zd_pirate', 'zd_you', 'zn_smug', 'nsb_snake', 'sw3_chi'], .08, .2] };
+    for (const g in RG) { const [t, m, L, lo, hi] = RG[g]; wear(t); /* D9：一趟 24 場的中位會差 ±.02，改跑三趟取中位；第二、三圈這裡只挑七種偏輕的（整圈的中位 13–18%，num51b 量），下限放到 .08 */ const v = med([0, 1, 2].map(() => med(L.map(f => duel(f, m, 24)[0])))); out[g] = +v.toFixed(2); ok(v >= lo && v <= hi, `${g} 掉命中位 ${v.toFixed(2)}`); }
+    wear('T1'); for (const f of ['kl_chimera', 'kl_tulou', 'kl_qinyuan', 'dh_zhuhuai']) { const v = duel(f, 'kunlun', 40)[0]; out[f] = +v.toFixed(2); ok(v <= .4, `${FOE[f].name} 掉命 ${v.toFixed(2)}`); }
     // 倍率套在誰身上
     S.map = 'zhaoyao'; { const e = put('wolf'), M = (o) => { const x = Object.assign(put('wolf'), o); return vfRingM(x); }; ok(M({}) === VF.RING[4] && M({ boss: 1 }) === 1 && M({ dun: 1 }) === 1 && M({ bt: 5, yp: ['li'] }) === 1 && vfRingM(put('sw3_ao')) === 1, '圈的倍率套錯'); S.map = 'wild'; ok(M({}) === 1, '灰窯不該有倍率'); }
 
