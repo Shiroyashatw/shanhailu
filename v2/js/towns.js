@@ -113,7 +113,7 @@ const TW_PAT = { huiyao: [[8, 75, 22, 5], [11, 95, 29, 4], [14, 83, 37, 3], [17,
 const TW_HOME = { huiyao: 'guard_g4', duyin: 'dy_p2' };   // 欠餉時待在營房不上街的那名巡邏
 const TW_STALL = { huiyao: [[76, 24], [91, 24]], duyin: [[16, 37], [24, 37]] };
 const TW_BOARD = { huiyao: [80, 19], duyin: [14, 37] };   // 告示牌：鎮衙門口那塊、關署（關樓）門口新立一塊
-const twDef = (id, n, role, look, lines, o) => Object.assign({ id, n, role, job: 'drifter', temper: 'quiet', lvl: 1, look, pos: [83, 24], sched: [[0, 83, 24, 2]], lines, twd: 1 }, o || {});
+const twDef = (id, n, role, look, lines, o) => Object.assign({ id, n, role, job: 'drifter', temper: FK.TEMPERS[strH(id) % FK.TEMPERS.length], lvl: 1, look, pos: [83, 24], sched: [[0, 83, 24, 2]], lines, twd: 1 }, o || {});
 for (const tid of TW_IDS) for (let i = 0; i < 10; i++) {
   const [x, y] = TW_SPOT[tid][i];
   DEF['tw_' + tid + i] = twDef('tw_' + tid + i, '路人', '路人', TW_LOOK(i, tid === 'duyin' ? 3 : 0), ['今天街上人不少。', '借過借過。', '聽說南邊又不太平。', '……'], { pos: [x, y], sched: [[0, x, y, 3]], lively: 1 });

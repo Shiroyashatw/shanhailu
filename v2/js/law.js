@@ -148,7 +148,8 @@ function lawCrime(kind, o, ws) {
   for (const w of ws) {
     if (w === o.victim || o.sure || w._saw === S.t || rnd() < reportP(w) * favorCover()) { shout = shout || w; continue; }   // 苦主一定喊；_saw 是 spotted 擲中的，已含報官率（hand.js）；恩人檔鎮民替你掩護（favor.js）
     // 看見了卻不喊的：黃「？」起疑
-    markOn(w, 'sus', 3200);
+    // _hush：他裝作沒看見（folk_see.js）
+    markOn(w, 'sus', 3200); w._hush = S.t;
     if (temperKey(DEF[w.def]) === 'timid' || violent) { if (w.st === 'n') { w.st = 'f'; w.anger = 25; } }
     else log(`${eName(w)}別過頭去，裝作沒看見。`);
   }

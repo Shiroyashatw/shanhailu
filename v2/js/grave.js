@@ -383,7 +383,7 @@ SHOPS.hy_smith.stock.push(['shovel', 3, 20]);   // 石記鐵鋪（舊版 grave_d
 /* ---------- 沼地渡口（腐骨沼北岸東側）：撐篙人 17:00–08:00，只收墓中物 ×0.65，一天行情 100 兩 ---------- */
 const FERRY = { boat: [91, 13], pole: [92, 12], man: [93, 12] };
 SHOPS.fz_ferry = { n: '沼地渡口', buys: 'all', fence: 1, ferry: 1, stock: [] }; SHOP_CASH.fz_ferry = 150;
-DEF.fz_ferry = { id: 'fz_ferry', n: '撐篙人', role: '沼地渡口', job: 'drifter', temper: 'stingy', lvl: 5, per: 5, shop: 'fz_ferry', brave: 1,
+DEF.fz_ferry = { id: 'fz_ferry', n: '撐篙人', role: '沼地渡口', job: 'drifter', temper: 'stingy', lvl: 5, per: 5, shop: 'fz_ferry', brave: 1, fence: 1,
   look: { head: 'hat', hair: '#2a2622', skin: 2, body: 'tunic', cloth: '#3e4a44', hat: '#8a7a50', pants: '#2e2a26' }, pos: FERRY.man, sched: [[0, ...FERRY.man, 0]],
   lines: ['「只收土裡出來的。」', '「天亮前走，我不認得你。」', '「上頭沒人管這片水。」'] };
 DEF.fz_mojin = { id: 'fz_mojin', n: '摸金頭', role: '發丘門', job: 'drifter', temper: 'frank', lvl: 8, per: 6, brave: 1,

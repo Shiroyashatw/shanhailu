@@ -312,6 +312,8 @@ function crime(kind, o) {
 function trespassCheck() {
   const k = K(P.x, P.y), z = ZN[k];
   if (z < 0 || GR[k] === G.FIELD || !bldClosed(z)) { P.tres = 0; return; }
+  // 睡著的可能醒過來（folk_see.js）
+  wgfWake(z);
   for (const e of S.ents) {
     if (e.dead || e.k !== 'npc' || e.st !== 'n' || e.follow || DEF[e.def].fence || ZN[K(e.x, e.y)] !== z) continue;
     if (mdist(e, P) > 7 || !los(e.x, e.y, P.x, P.y)) continue;
@@ -612,7 +614,8 @@ function followTurn(e) {
 function talkLine(e) {
   const d = DEF[e.def];
   if (e.k === 'ani') return pick(d.lines);
-  if (P.wanted && !d.guard && !d.fence) return pick(GENERIC.scared);
+  // 照檔次、好感、性情選句（folk_see.js）
+  if (P.wanted && !d.guard && !d.fence) { const s = wgfWanted(e, d); if (s) return s; }
   if (P.karma <= -30 && !d.fence && rnd() < .6) return pick(GENERIC.disgust);
   const ml = mistTalk(e); if (ml) return ml;   // 紅霧潮的閒話（mist.js）
   const fl = festTalk(); if (fl) return fl;   // 節慶、獸潮的閒話（fest.js）

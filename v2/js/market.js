@@ -198,7 +198,7 @@ function xamWalkDef(town, i) {
   if (town === 'zhenbei' && !kid && L.body !== 'kasaya') Object.assign(look, { body: 'furcoat' }, i % 2 ? { head: 'furcap', hat: ['#7a5a3a', '#5a5a6a', '#8a6a4a'][i % 3] } : null);
   if (town === 'zhennan') look.skin = Math.min(3, look.skin + 1);
   AFF_GIFT[id] = kid ? GIFT_JOB.kid : GIFT_JOB.drifter;
-  return (DEF[id] = { id, n: '看貨的', role: n, job: kid ? 'kid' : 'drifter', temper: 'quiet', lvl: 1, look, lookAsIs: 1, map: xamMap(town), pos: [0, 0], sched: [[0, 0, 0, 1]], lines, twd: 1, xamw: 30 + i * 3 });
+  return (DEF[id] = { id, n: '看貨的', role: n, job: kid ? 'kid' : 'drifter', temper: FK.TEMPERS[strH(id) % FK.TEMPERS.length], lvl: 1, look, lookAsIs: 1, map: xamMap(town), pos: [0, 0], sched: [[0, 0, 0, 1]], lines, twd: 1, xamw: 30 + i * 3 });
 }
 function xamHawkDef(town, i) {   // 0–2 挑擔的行商、3 外地客商
   const id = `xam_${town}_h${i}`; if (DEF[id]) return DEF[id];

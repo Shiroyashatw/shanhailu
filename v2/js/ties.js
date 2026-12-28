@@ -84,7 +84,7 @@ DEED_HOOKS.push((kind, o) => {
     if (kind === 'assault' && w === o.victim && S.ties && S.ties.nvT === w.def) { tyAddC(w.def, TY_REL.BAD.hurt, 'hurt', { set: 1, fam0: 1 }); continue; }   // 夜裡上門沒殺成：他認得你
     const [chou] = grudgeOf(kind, w, o.victim);
     if (kind === 'kill_innocent') tyAddC(w.def, chou, 'kinKill', { set: 1, fam0: 1 });
-    else if (chou > 0) tyAddC(w.def, chou, w === o.victim ? (kind === 'steal' ? 'stealCaught' : 'rob') : 'steal');
+    else if (chou > 0) tyAddC(w.def, chou, wgfWhy(kind, w === o.victim) || (w === o.victim ? (kind === 'steal' ? 'stealCaught' : 'rob') : 'steal'));
   }
 });
 // 交委託：榜上的算榜主（灰窯鎮衙＝里正、渡陰關募兵處＝百夫長），每季從委託來的人情最多 +2

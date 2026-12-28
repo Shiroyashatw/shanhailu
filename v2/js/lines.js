@@ -923,7 +923,7 @@ const lnLore = (d) => (d.lines || []).some(lnLoreS);
 const LN_TK = new WeakMap();   // 這個人最近兩次交談各是哪一類：lore 見聞、fest 節慶霧話這類搶話、ctx 情境話、idle 平常話（不存檔）
 { const T0 = talkLine; talkLine = function (e) {
   const d = e && e.k === 'npc' && DEF[e.def];
-  if (window.LN_OFF || !d || !(lnResident(e) || lnKid(e)) || P.wanted || P.karma <= -30) return T0(e);
+  if (window.LN_OFF || !d || !(lnResident(e) || lnKid(e)) || wgfHush() || P.karma <= -30) return T0(e);
   const H = LN_TK.get(e) || [], L0 = d.lines, W0 = d.warm, F = d.yu === 'foe' && YU_FOES[d.yuI], F0 = F && F.lines, n0 = (S.codex || []).length;
   e._lnTalkDay = e.talkDay;   // game.js 會把 talkDay 改成今天；久別重逢要看改之前的
   const ctx = lnLines(e, chatCtx()); delete e._lnTalkDay;

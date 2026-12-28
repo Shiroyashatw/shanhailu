@@ -27,13 +27,16 @@ function safeAt(x, y, early, map) {
 const guardPost = (e) => { const a = anchorOf(DEF[e.def], hour()); return { x: a[1], y: a[2] }; };
 function guardFight(e) {
   if (e.st === 's' || e.follow || !outdoors()) return false;
-  const post = guardPost(e); let best = null, bd = 99;
+  const post = guardPost(e); let best = null, bd = 1e9;
   for (const m of S.ents) {
-    if (m.dead || m.k !== 'mon' || m.dun || inTown(m.x, m.y) || mdist(m, post) > SAFE.LEASH) continue;
-    const d = mdist(m, e); if (d < bd && d <= SAFE.FIGHT_R && los(e.x, e.y, m.x, m.y)) { bd = d; best = m; }
+    if (m.dead || m.k !== 'mon' || m.dun) continue;
+    // 鎮裡的野獸也打；有人喊（_fc，folk_see.js）就從遠處趕過來
+    const d = mdist(m, e); if (d >= bd || (d > SAFE.FIGHT_R && !(e._fc > S.t))) continue;
+    const t = inTown(m.x, m.y), far = t && e._fc > S.t; if ((t && !(wgfOn() && wgfWild(m))) || (!far && mdist(m, post) > SAFE.LEASH)) continue;
+    if (far || (d <= SAFE.FIGHT_R && los(e.x, e.y, m.x, m.y))) { bd = d; best = m; }
   }
   if (!best) { e._foe = null; return false; }
-  if (e._foe !== best.id) { e._foe = best.id; UI.emote(e, pick(['站住！', '畜生，往哪跑！', '這裡是官道！'])); }
+  if (e._foe !== best.id) { e._foe = best.id; UI.emote(e, pick(['站住！', '畜生，往哪跑！', inTown(best.x, best.y) ? '都退開！' : '這裡是官道！'])); }
   if (bd === 1) attack(e, best); else stepTo(e, best.x, best.y);
   return true;
 }

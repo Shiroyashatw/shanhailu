@@ -224,14 +224,19 @@ function rfFoe(e) {
   for (const m of S.ents) { if (m.dead || m.k !== 'mon') continue; const d = mdist(m, e); if (d < bd && los(m.x, m.y, e.x, e.y)) { bd = d; best = m; } }
   return best;
 }
+// 往離 m 遠的那一格：回 [x, y]，沒有更遠的回 null（鎮民躲人躲獸也用，folk_see.js）
+function awayFrom(e, m) {
+  let best = null, bd = mdist(e, m);
+  for (const [dx, dy] of DIRS) { const x = e.x + dx, y = e.y + dy; if (!rfFree(x, y, e)) continue; const d = Math.abs(x - m.x) + Math.abs(y - m.y); if (d > bd) { bd = d; best = [x, y]; } }
+  return best;
+}
 // 遇到野獸：往離牠遠的那一格跑；被追上（貼著）喊救命
 function rfFlee(e) {
   const m = rfFoe(e); if (!m) return false;
   if (!e.rf.scare || S.t - e.rf.scare > 30) UI.emote(e, '!');
   e.rf.scare = S.t; e.rf.foe = m.id;
   if (mdist(e, m) <= 1 && !(e.rf.yell > S.t)) { e.rf.yell = S.t + 10; say(e, DEF[e.def].job === 'kid' ? '哇——！' : '救命啊！野獸追上來了！'); }
-  let best = null, bd = mdist(e, m);
-  for (const [dx, dy] of DIRS) { const x = e.x + dx, y = e.y + dy; if (!rfFree(x, y, e)) continue; const d = Math.abs(x - m.x) + Math.abs(y - m.y); if (d > bd) { bd = d; best = [x, y]; } }
+  const best = awayFrom(e, m);
   if (best) { e.rf.dir = [best[0] - e.x, best[1] - e.y]; moveEnt(e, best[0], best[1]); }
   return true;
 }
@@ -343,7 +348,7 @@ function rfLine(e) {
   const s = i === 0 ? rfWay(e) : i === 1 ? rfNews(e) : '';
   return s ? `「${s}」` : pick(d.lines);
 }
-{ const TL0 = talkLine; talkLine = function (e) { return e.rf && !P.wanted && P.karma > -30 ? rfLine(e) : TL0(e); }; }
+{ const TL0 = talkLine; talkLine = function (e) { return e.rf && !wgfHush() && P.karma > -30 ? rfLine(e) : TL0(e); }; }
 
 /* ---------- 救了他：你在旁邊打死了追他的野獸，他道謝給一點銀子（一天一次） ---------- */
 KILL_HOOKS.push(function rfSaved(m) {
