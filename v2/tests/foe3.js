@@ -52,8 +52,8 @@ const BEFORE = 17;   // 改前（a85aa3ad）逐像素同圖的怪有幾組：之
   for (const g of PAIR) for (let i = 0; i < g.length; i++) for (let j = 0; j < i; j++) ok(now.sil[g[i]] !== now.sil[g[j]], `${g[j]}／${g[i]} 輪廓還是一樣`);
   const dup = (r) => { const m = {}; for (const k in r.px) (m[r.px[k]] = m[r.px[k]] || []).push(k); return Object.values(m).filter(x => x.length > 1); };
   const d1 = dup(old).length, d2 = dup(now).length; console.log('同圖組數 改前', d1, '改後', d2, '王的高度', JSON.stringify(Object.fromEntries(now.boss.map(m => [m, old.tall[m][0] + '→' + now.tall[m][0]])))); ok(d2 <= BEFORE, `同圖的怪有 ${d2} 組，比改前多：` + dup(now).map(x => x.join('=')).join('／'));
-  // 放大的、懸賞的、霧裡的跟著本尊
-  ok(await pn.evaluate(() => { FOE.ve_t = Object.assign({}, FOE.klx_luwu, { base: 'klx_luwu' }); FOE_SPR.ve_t = FOE_SPR.klx_luwu; const r = cbKey(foeLook('ve_t')) === cbKey(foeLook('klx_luwu')) && cbKey(foeLook('wjbig_wolf_e')) === cbKey(foeLook('wolf_e')); delete FOE.ve_t; delete FOE_SPR.ve_t; return r; }), '照 base 複製的沒跟著');
+  // 懸賞的、霧裡的跟著本尊；「大的」多一圈鬃毛（see51.js）
+  ok(await pn.evaluate(() => { FOE.ve_t = Object.assign({}, FOE.klx_luwu, { base: 'klx_luwu' }); FOE_SPR.ve_t = FOE_SPR.klx_luwu; const r = cbKey(foeLook('ve_t')) === cbKey(foeLook('klx_luwu')) && cbKey(foeLook('wjbig_wolf_e')) === 'wa_big_wolf_e'; delete FOE.ve_t; delete FOE_SPR.ve_t; return r; }), '照 base 複製的沒跟著');
   console.log(fail.length ? 'FAIL ' + JSON.stringify([...new Set(fail)].slice(0, 40), null, 1) : 'foe3 ok');
   await b.close(); process.exit(fail.length ? 1 : 0);
 })();

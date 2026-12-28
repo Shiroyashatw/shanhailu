@@ -296,12 +296,12 @@ ODEF[O.JK_KNEEL].hint = () => ({ how: '撞上去', act: '搭話', t: '', st: '',
 { const DE0 = drawEnt; drawEnt = function (e, p, now) {
   const sx = Math.round(p[0] * 16 - camx), sy = Math.round(p[1] * 16 - camy);
   if (inJk() && GR[K(e.x, e.y)] === G.ASH && !e.down) {   // 倒影：上下翻過來、淡淡的、跟著水晃
-    const look = e === P ? plook() : eLook(e), spr = look.mist ? mistSprite(look.mist, 0) : charSprite(look);
-    vg.save(); vg.globalAlpha = .2; vg.translate(sx + (e.fx < 0 ? 16 : 0) + Math.round(Math.sin(now / 400 + e.x) * .8), sy + 29); vg.scale(e.fx < 0 ? -1 : 1, -1); vg.drawImage(spr, 0, 0); vg.restore();
+    const look = e === P ? plook() : eLook(e), spr = waKing(look) || (look.mist ? mistSprite(look.mist, 0) : charSprite(look));
+    vg.save(); vg.globalAlpha = .2; vg.translate(sx + (e.fx < 0 ? 16 : 0) + Math.round(Math.sin(now / 400 + e.x) * .8), sy + 29); vg.scale(e.fx < 0 ? -1 : 1, -1); vg.drawImage(spr, 0, 0, 16, 16); vg.restore();
   }
   if (e.sit && jkCalm(e)) {   // 夜裡坐在洞口：只畫上半身、袍子攤在地上
-    const spr = mistSprite('shaman', now / 240 + (e._seed || 0));
-    R(vg, 'rgba(20,16,30,.3)', sx + 1, sy + 13, 14, 2); vg.drawImage(spr, 0, 0, 16, 11, sx, sy + 2, 16, 11);
+    const spr = waKing(eLook(e)) || mistSprite('shaman', now / 240 + (e._seed || 0));
+    R(vg, 'rgba(20,16,30,.3)', sx + 1, sy + 13, 14, 2); vg.drawImage(spr, 0, 0, spr.width, spr.width * 11 / 16, sx, sy + 2, 16, 11);
     R(vg, OUT, sx + 1, sy + 12, 14, 2); R(vg, '#4a1a22', sx + 2, sy + 12, 12, 1); R(vg, '#6a2a30', sx + 3, sy + 12, 5, 1);
     return;
   }

@@ -5,7 +5,8 @@ const path = require('path');
 (async () => {
   const b = await chromium.launch(), errs = []; let fails = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) fails++; };
   const p = await b.newPage({ viewport: { width: 1280, height: 800 } }); p.setDefaultTimeout(600000); p.on('pageerror', e => errs.push(e.message));
-  await p.addInitScript(() => { window.ACT_FAST = true; window.STIR_OFF = true; window.EVT_OFF = true; });
+  // WA_OFF：這支驗雨絲；沿外牆滴下的簷水是 see51.js 的，那邊驗它只碰牆、不進屋
+  await p.addInitScript(() => { window.WA_OFF = 1; window.ACT_FAST = true; window.STIR_OFF = true; window.EVT_OFF = true; });
   await p.goto('file://' + path.resolve(__dirname, '../index.html'), { waitUntil: 'commit' }); await p.waitForFunction(() => document.readyState === 'complete' && typeof S !== 'undefined' && S && P);
   await p.evaluate(() => {
     closePanel();

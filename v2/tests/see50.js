@@ -6,7 +6,7 @@ const assert = require('assert');
 (async () => {
   const b = await chromium.launch(), errs = [];
   const p = await b.newPage({ viewport: { width: 1280, height: 800 } }); p.setDefaultTimeout(300000);
-  await p.addInitScript(() => { window.ACT_FAST = true; window.NO_TUT = 1; window.STIR_OFF = true; window.EVT_OFF = true; window.CHAT_OFF = 1; });
+  await p.addInitScript(() => { window.ACT_FAST = true; window.NO_TUT = 1; window.STIR_OFF = true; window.EVT_OFF = true; window.CHAT_OFF = 1; window.WA_OFF = 1; });   // WA_OFF：鎮民的淡影是 see51.js 的，這裡只驗怪
   p.on('pageerror', e => errs.push(e.message));
   await p.goto('file://' + require('path').resolve(__dirname, '../index.html'));
   await p.waitForFunction(() => typeof S !== 'undefined' && S && P && typeof vbGhosts === 'function');

@@ -29,7 +29,7 @@ function refreshHUD() {
   if (P.wanted && P.law && P.law.fugitive) tags += `<span class="tag wanted"${tipAt('fugitive')}>在逃</span>`;
   if (P.forbid || P.ageAdd) tags += `<span class="tag" style="color:#ff8aa0"${tipAt('forbid')}>禁術・${wuAge()} 歲</span>`;   // 禁術的痕跡（forbid.js）
   for (const e of S.ents) if (e.follow && !e.dead) tags += `<span class="tag pal"${tipAt('pal:' + e.id)}>${esc(eName(e))}</span>`;
-  htmlIf($('tags'), tags + corruptTags() + sickTags() + campTags() + combatTags() + lightTags() + stirTags());
+  htmlIf($('tags'), waTags(tags + corruptTags() + sickTags() + campTags() + combatTags() + lightTags() + stirTags()));   // waTags：補小圖示（see51.js）
   hudClock();
   $('c-place').textContent = regionName(P.x, P.y);
   $('bar').classList.toggle('wanted', !!P.wanted); $('a-stance').classList.toggle('on', !!P.stance);
