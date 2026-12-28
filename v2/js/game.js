@@ -567,6 +567,7 @@ function npcTurn(e) {
   if (d.stir && stirTurn(e)) return;   // 鎮上動靜的臨時人物（stir.js）
   if (e.k === 'ani') {
     if (e.st === 'f') { if (--e.anger <= 0) e.st = 'n'; else fleeStep(e); return; }
+    if (aniAct(e, d)) return;   // 動物的新行為（folk_act.js）
     if (rnd() < .3) wander(e, d.pos[0], d.pos[1], d.rad); return;
   }
   if (d.guard && guardTurn(e)) return;   // 差役照通緝檔次行動（law.js）
@@ -582,7 +583,8 @@ function npcTurn(e) {
   }
   if (e.st === 'f' && !away) { if (--e.anger <= 0 || mdist(e, P) > 13) { e.st = 'n'; return; } fleeStep(e); if (rnd() < .12) UI.emote(e, pick(GENERIC.scared)); return; }
   if (d.road) return roadTurn(e);   // 路上的行商與護衛（black.js）
-  const h = hour();
+  if (npcAct(e, d)) return;   // 鎮民的新行為：反應、人跟人、插曲（folk_act.js）
+  const h = folkHour(d);
   if (d.sleep && inHours(h, d.sleep) && !(e.awake > S.t)) {
     const b = d.bed || d.pos;
     if (e.x === b[0] && e.y === b[1]) { e.st = 's'; return; }

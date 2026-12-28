@@ -32,7 +32,12 @@
 |---|---|---|---|
 | D1 | 敵人的打法：共同底線與八種打法（q6 第 1–7、12–17 條） | `wd` | `foe_ai.js`、`tests/foeai.js` |
 | D2 | 同伴、跟隨者、寵物的行為（q6 第 8–11、18 條） | `we` | `ally_ai.js`、`tests/allyai.js` |
-| D3… | 鎮民（等 Q5） | | |
+| N1 | 一天的差異：各人的鐘點、插曲、避雨（q5 第 1、5、6、7、11 條） | `wf` | `folk_day.js`、`tests/folkday.js` |
+| N2 | 看見與反應：各人不同（q5 第 2、3、4、9、10、13、14 條） | `wg` | `folk_see.js`、`tests/folksee.js` |
+| N3 | 人跟人：招呼、聊天、圍觀、讓路（q5 第 8、12、18 條） | `wh` | `folk_meet.js`、`tests/folkmeet.js` |
+| N4 | 孩子與動物（q5 第 15、16 條） | `wi` | `folk_kid.js`、`tests/folkkid.js` |
+
+鎮民四項共用 `v2/js/folk_act.js`（主代理放的入口：`npcActAdd`、`folkHour`、`folkTemper`、`folkHobby`，總開關 `WN_OFF`），規則在 `b51_N_common.md`。
 
 第三波：D9 重量戰鬥數值（D1、D2、C3 合併後，圈倍率一起調）；C4 測試穩定（把重跑才過的查到底、全套約 330 支跑完）。
 
