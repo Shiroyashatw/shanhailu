@@ -92,7 +92,8 @@ function whmMeet(a, b) {
     } else if (ta !== 'quiet' && tb !== 'quiet') {
       const p = (WHM_WANT[ta] + WHM_WANT[tb]) / 2 * (rel ? 1.2 : .8) + (ha === 'crowd' ? .15 : 0) + (hb === 'crowd' ? .15 : 0);
       if (wr('whmc:' + k, day(), (S.t % 1440) / 120 | 0) < p) {
-        const u = S.t + 6 + 2 * Math.floor(wr('whmn:' + k, day(), 1) * 5); a._whC = { w: b, u }; b._whC = { w: a, u }; a._whCt = b._whCt = S.t + WHM.TALK;
+        // w 不列舉：兩人互指會繞成一圈，直接 JSON.stringify(S) 的地方（測試）就丟錯
+        const u = S.t + 6 + 2 * Math.floor(wr('whmn:' + k, day(), 1) * 5), cw = (w) => Object.defineProperty({ u }, 'w', { value: w }); a._whC = cw(b); b._whC = cw(a); a._whCt = b._whCt = S.t + WHM.TALK;
         for (const e of [a, b]) { e._path = null; e._whn = e._whn && e._whn.d === day() ? { d: day(), n: e._whn.n + 1 } : { d: day(), n: 1 }; }
         whmDots(a, b, 0); return;
       }
