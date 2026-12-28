@@ -29,9 +29,9 @@ function xbkNpc(id, map, role, job, sex, temper, look, o) {
       if (m === 'wild') for (const e of S.ents) if (e.k === 'mon' && !e.dead && floInRect(R0, e.x, e.y)) placeNear(e, 74, 51);   // 舊存檔：那塊原本是荒地，野獸還站在裡面
       const e = mkNpc(d), a = anchorOf(d, hour()); refreshBag(e); S.ents.push(e); placeNear(e, a[1], a[2]);
     } }
-  const walled = (x, y) => floInRect(R0, x, y) && OB[K(x, y)] && !passable(x, y) && (isWallObj(OB[K(x, y)]) || OB[K(x, y)] === O.PALISADE || ODEF[OB[K(x, y)]].b);
+  const walled = (x, y, e) => floInRect(R0, x, y) && OB[K(x, y)] && !passable(x, y, e.k === 'npc' ? e : undefined) && (isWallObj(OB[K(x, y)]) || OB[K(x, y)] === O.PALISADE || ODEF[OB[K(x, y)]].b);
   const free = (x, y) => T.market.spots.slice().sort((a, b) => Math.abs(a[0] - x) + Math.abs(a[1] - y) - Math.abs(b[0] - x) - Math.abs(b[1] - y)).find(([a, b]) => !entAt(a, b) && !(P.x === a && P.y === b));
-  for (const e of [P].concat(S.ents, S.gitems || [])) if (walled(e.x, e.y) && !(e === P && P._path)) { const p = free(e.x, e.y); if (p) [e.x, e.y] = p; }
+  for (const e of [P].concat(S.ents, S.gitems || [])) if (e.st !== 's' && walled(e.x, e.y, e) && !(e === P && P._path)) { const p = free(e.x, e.y); if (p) [e.x, e.y] = p; }
 }; }
 
 /* ---------- 灰窯鎮的地 ---------- */

@@ -247,7 +247,7 @@ function rumorChat() {
 // 床被別人先躺了（兩個人登記同一張床、或床邊擠著人）：走到床邊三格內就地睡下，不在屋裡站一整夜
 { const NT0 = npcTurn; npcTurn = function (e) {
   const d = DEF[e.def];
-  if (e.k === 'npc' && !e.follow && !e.down && e.st !== 'h' && e.st !== 'f' && d && d.sleep && !d.road && !(d.stir) && inHours(hour(), d.sleep) && !(e.awake > S.t)) {
+  if (e.k === 'npc' && !e.follow && !e.down && e.st !== 'h' && e.st !== 'f' && d && d.sleep && !d.road && !(d.stir) && inHours(folkHour(d), d.sleep) && !(e.awake > S.t)) {
     const b = d.bed || d.pos, o = entAt(b[0], b[1]), k = K(e.x, e.y);
     if (o && o !== e && Math.abs(e.x - b[0]) + Math.abs(e.y - b[1]) <= 3 && OB[k] !== O.DOOR && !ROAD[k]) { e.st = 's'; return; }
   }

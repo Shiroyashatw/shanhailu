@@ -65,7 +65,7 @@ function outBack(t0) {
     if (e.dead) continue;
     if (e.k === 'mon') { const sp = LAIRS[e.lair] && lairSpot(LAIRS[e.lair], false); if (sp) { e.x = sp[0]; e.y = sp[1]; } e.aw = e.ret = 0; }   // 回窩旁的空格（不疊在窩那一格上）
     if (e.k !== 'npc' || e.follow || e.down) { taken.add(K(e.x, e.y)); continue; }
-    const d = DEF[e.def], sl = d.sleep && inHours(h, d.sleep) && !(e.awake > S.t);
+    const d = DEF[e.def], sl = d.sleep && inHours(folkHour(d), d.sleep) && !(e.awake > S.t);
     const a = sl ? [0, ...(d.bed || d.pos)] : e.hurt >= day() ? [0, ...(d.bed || d.pos)] : anchorOf(d, h), k = K(a[1], a[2]);
     if (taken.has(k)) { taken.add(K(e.x, e.y)); continue; }   // 那一格已經有人：原地不動，自己會走過去
     e.x = a[1]; e.y = a[2]; taken.add(k);

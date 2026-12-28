@@ -100,7 +100,7 @@ function doingOf(e) {
   if (isHostile(e)) return '敵對 · ' + hurtWord(e);
   if (e.st === 'f') return '驚慌逃跑';
   if (e.k !== 'npc') return '';
-  const d = DEF[e.def], h = hour();
+  const d = DEF[e.def], h = folkHour(d);
   if (d.road) return d.road === 'guard' ? '護著貨車趕路' : e.dropped ? '貨被劫了' : escortOf(e) ? '帶著護衛趕路' : '一個人趕路';   // black.js
   if (d.ped) return '擺擔子 · 誰的生意都做，不報官';
   if (d.shop === 'dark_0') return '在暗處等人 · 收贓';
