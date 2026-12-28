@@ -133,7 +133,9 @@ const logLine = (r) => (r.c === 'npc' ? sayPages(r.t).map(t => hl(t, r.c)).join(
 UI.log = () => {
   if (!S) return; const open = logEl.classList.contains('open');
   let rows = logRows(S.log.slice(open ? -90 : -40)), more = 0;
-  if (!open && rows.length) {
+  const kf = open || !(S.t - LOG_KEEP.t < 10) ? -1 : rows.findIndex(r => LOG_KEEP.has(r.m)); logEl.classList.toggle('keep', kf >= 0);
+  if (kf >= 0) rows = rows.slice(kf);   // 剛醒來的 10 分鐘內：那幾行全留著，框跟著長高（fix50_new.js）
+  else if (!open && rows.length) {
     const b = LOG_BATCH.get(rows[rows.length - 1].m); let i = rows.length;
     while (b && i > 0 && LOG_BATCH.get(rows[i - 1].m) === b) i--;
     const bat = rows.slice(i);

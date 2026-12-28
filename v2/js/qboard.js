@@ -132,8 +132,9 @@ function qbIco(k) {
 const qbCut = (s, n) => (s.length > n ? s.slice(0, n - 1) + '…' : s);
 const qbDue = (n) => (n === null ? '長期' : n <= 0 ? '今天' : `${n} 天`);
 const qbRisk = (id) => clamp(tpRisk(id) | 0, 0, 2);
-// 路程：跨圖只算路口之間的趕路；同一張圖是粗估
-const qbRoad = (h, same) => `來回約 ${h} 小時，${same ? '同一張圖' : '圖上走路另算'}`;
+// 路程：n 是連圖上走路一起估的總時數（fix51_ui.js wb51Road）；估不出來的只有路口之間的趕路
+const qbRoad = (h, same, n) => (n ? `來回約 ${n} 小時` : `來回約 ${h} 小時，${same ? '同一張圖' : '圖上走路另算'}`);
+const qbRoadCell = (h, same, n, more) => ({ ic: 'road', n: '路程', t: n ? `來回約 ${n} 小時` : `來回 ${h} 時起`, tip: qbRoad(h, same, n) + more });
 const QB_RISK_TIP = '綠穩、黃吃力、紅凶險。行囊單照險度算傷藥。';
 const qbClaimTip = (t) => (t === 'deliver' ? '' : '討伐、收購、地城：任何一塊委託榜都收。');
 function qbYxName(o) { const n = yxDN(o.dun); return qbCut(o.kind === 'tan' ? `${n}・${o.N}層` : o.kind === 'qing' ? n : o.kind === 'qu' ? `${ITEMS[o.it].n}×${o.need}` : ITEMS[o.it].n, 8); }
@@ -145,7 +146,7 @@ function qbYxRow(o, q, bid) {
   return { key: held ? String(q.id) : o.k, type: 'dun', sub: YX_KN[o.kind], ic: yxIcon(o), name: qbYxName(o), risk: qbRisk(o.dun), due, pay: `${o.pay} 兩`, held, ready,
     who, why: qbWhy(yxWhy(o)), whyTip: who ? `${DEF[who].n}託的：${qbWhy(yxWhy(o))}` : yxWhy(o),
     cells: [{ ic: 'pin', n: '去哪', t: qbCut(D.n, 12), tip: `${D.n}（${yxMapN(o.dun)}）・${D.floors} 層${env ? '・' + env : ''}\n${yxGoal(o)}` },
-      { ic: 'road', n: '路程', t: `來回 ${o.hrs} 時起`, tip: qbRoad(o.hrs, TP_DUN[o.dun].map === QB_BOARD[bid].m) + '\n在裡面的時候不算。' },
+      qbRoadCell(o.hrs, D.map === QB_BOARD[bid].m, wb51Road(bid, o.hrs, o, D.map), '\n在裡面的時候不算。'),
       { risk: qbRisk(o.dun), n: '險度', t: TP_RISK_N[qbRisk(o.dun)], tip: QB_RISK_TIP },
       { ic: 'due', n: '期限', t: due, tip: held ? `第 ${q.due} 日前交。過期撕榜。` : `接下後 ${o.days} 天內辦成、交付。過期撕榜。` },
       { ic: 'pay', n: '酬勞', t: `${o.pay} 兩`, rep: qbRepIc(bid), tip: `${o.pay} 兩・${qbRepN(bid)} +${YX.rep}（交在哪塊榜加哪裡的）` }]
@@ -169,7 +170,7 @@ function qbQRow(q, bid) {
   const dueTip = q.fixed && !q.giver ? (q.status === 'open' ? `接下後 ${longDays(q)} 天內交付，逾期撕榜。` : '逾期撕榜。') : q.kind === 'deliver' ? '逾期押金沒收。' : '逾期撕榜。';
   const cells = [];
   if (where) cells.push({ ic: 'pin', n: '去哪', t: qbCut(where, 12), tip: where });
-  if (hrs) cells.push({ ic: 'road', n: '路程', t: `來回 ${hrs} 時起`, tip: qbRoad(hrs, (dun ? TP_DUN[dun].map : q.gm) === QB_BOARD[bid].m) });
+  if (hrs) { const m = dun ? TP_DUN[dun].map : q.gm; cells.push(qbRoadCell(hrs, m === QB_BOARD[bid].m, wb51Road(bid, hrs, dun ? { dun } : q, m), '')); }
   cells.push({ risk: risk != null ? risk : 3, n: '險度', t: TP_RISK_N[risk] || '不明', tip: QB_RISK_TIP });
   cells.push({ ic: 'due', n: '期限', t: due, tip: (q.due ? `第 ${q.due} 日前。` : '') + dueTip });
   cells.push({ ic: 'pay', n: '酬勞', t: `${pay} 兩`, rep: qbRepIc(rb), tip: `${pay} 兩・${qbRepN(rb)} +${FV.QUEST}${m !== 1 ? '・' + FV_STR.pay.replace('{m}', m) : ''}${q.kind === 'collect' ? '。贓物也收' : ''}` });

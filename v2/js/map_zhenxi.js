@@ -386,7 +386,7 @@ function zxGateSync() {
 function zxGateUse(x, y) {
   const inside = inTown(P.x, P.y) && !(P.x >= 89), east = x === 89, open = hhmm(ZX_SHUT[1] * 60);
   const opts = [['等到天亮', () => zxWait()]];
-  if (east && !inside) opts.push([`去東郊借宿（${lodgeCost(ZX.jiao)} 兩）`, () => { const h = S.ents.find(e => e.def === 'zx_host' && !e.dead); if (h) zxLodge(h); else log('二房東不在。'); }]);
+  if (east && !inside) opts.push([`去東郊借宿（${lodgeCost(ZX.jiao)} 兩・${wb51Wake()}）`, () => { const h = S.ents.find(e => e.def === 'zx_host' && !e.dead); if (h) zxLodge(h); else log('二房東不在。'); }]);
   opts.push([`塞 ${ZX.bribe} 兩給門卒，走小門${inside ? '出去' : '進去'}`, () => zxBribe(x, y, inside)]);
   UI.choice('城門關了', `關門已經上了閂，城頭的燈籠一盞一盞熄了。守門的兵隔著門縫說：「天亮再來。」（城門 ${open} 開）`, opts);
 }

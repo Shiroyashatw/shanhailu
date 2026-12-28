@@ -41,9 +41,12 @@ for (const id of ['meat', 'xsa_boar']) {
 // 鶴嘴鎬是兵器：挖礦只認礦鎬（gather.js gatherFat）
 { const F0 = itemFx; itemFx = function (it) { const r = F0.apply(this, arguments); return it.id === 'yq_hezui' ? r + ' · 挖礦不算礦鎬，省不了力' : r; }; }
 
+// 剛醒來那一下訊息列長高，說明才放得下
+document.head.insertAdjacentHTML('beforeend', '<style>#log.keep:not(.open) { max-height: 380px; }</style>');
 // 倒下醒來：誰救的、扣多少、東西在哪這幾行不折（hud2.js LOG_KEEP）
 { const R0 = revive; revive = function () {
   const last = S.log[S.log.length - 1], r = R0.apply(this, arguments);
-  for (const m of S.log.slice(S.log.lastIndexOf(last) + 1)) if (/醒來。|都還在。$/.test(m.t)) LOG_KEEP.add(m);
+  for (const m of S.log.slice(S.log.lastIndexOf(last) + 1)) if (/醒來。|都還在。$|^你昏了|：.{1,4}傷。|^傷不會自己好/.test(m.t)) LOG_KEEP.add(m);
+  LOG_KEEP.t = S.t;
   UI.log(); return r;
 }; }

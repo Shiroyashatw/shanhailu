@@ -33,7 +33,19 @@ function vcBlock(s) {
   } finally { [vg, camx, camy, NIGHT, SPARKS.length, hintEdge, canGather, WXR.on, AM_F.on] = old; }
   s.g.drawImage(VC_TMP[0], bx * VC.D, by * VC.D, VC.D, VC.D);
 }
-function vcArea(g) { const s = vcState(); while (s.todo.size) vcBlock(s); g.drawImage(s.c, 0, 0); }
+// 開著面板時不等：還沒畫的那幾塊先用小地圖的色塊墊著，其餘一幀一點補上再換圖（第 51 批）；沒有面板（測試量圖）一次畫完
+let VC_FILL = 0, VC_SWAP = 0;
+function vcArea(g) {
+  const s = vcState(); if (!PANEL) while (s.todo.size) vcBlock(s);
+  if (s.todo.size) { g.drawImage(MINI_BASE, 0, 0, VC.W, VC.H); VC_SWAP = performance.now(); if (!VC_FILL) VC_FILL = requestAnimationFrame(vcFill); }
+  g.drawImage(s.c, 0, 0);
+}
+function vcFill() {
+  VC_FILL = 0; const im = PANEL && outdoors() && panelEl.querySelector('img.bigmap:not([alt="天下圖"])'); if (!im) return;
+  const s = vcState(), t = performance.now(); while (s.todo.size && performance.now() - t < 12) vcBlock(s);
+  if (!s.todo.size || t - VC_SWAP > 400) im.src = bigMapURL();
+  if (s.todo.size && !VC_FILL) VC_FILL = requestAnimationFrame(vcFill);
+}
 function vcWarm() {
   if (VC_IDLE || !window.requestIdleCallback) return;
   VC_IDLE = requestIdleCallback(() => { VC_IDLE = 0; if (window.VC_OFF || !S || !P || !outdoors() || !GROUND.length) return; const s = vcState(); if (s.todo.size) vcBlock(s); else if (!vcWorldStep()) return; vcWarm(); });

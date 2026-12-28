@@ -201,7 +201,7 @@ const homeBedH = (D) => (D ? HOME_N.BED_H[D.id] ?? D.restH ?? 0 : 0);
 function homeSleep(x, y, k) {
   const s = homeSiteAt(x, y); if (!s || !homeMine(s.id)) return log('這不是你的床。');
   if (dangerNear()) return log('附近有敵人，睡不著。', 'bad');
-  if (homeAsk(k, x, y, '在家睡到天亮')) return;
+  if (homeAsk(k, x, y, '在家睡到 ' + clockOf(S.t + sleepMins()))) return;
   const lv = homeLevel(s.id), R = HOME_N.REST[lv], a = HM_AT.get(k), bed = a && homeFurnDef(a), h = R.h + homeBedH(bed);
   for (const q of SAYS.slice()) sayDrop(q);   // 「再撞一下」的泡泡不要留到天亮
   sleepUntilMorning();

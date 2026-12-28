@@ -2,9 +2,12 @@
 // 流程：選樣子 → 開場動畫（空白鍵一張一張看完）→ 西山道開場面板「上路」→ 撞路牌 → 撞樹兩下撿柴（第一下只冒說明）→ 撞野莓叢 → I 吃 → 下雨 R 生火 → G 撿樹枝、I 裝備
 // → Q 打小狼 → 撞屍體割肉 → 撞營火烹食烤肉 → 撞車把式「幫他推車」→ 撞車推一把 →「上車」進溪口村（槐樹下）→ M 地圖 → 雜貨郎賣、買
 // → 獵戶交代、打狼（自己收）→ 村長找過來交代 → 車把式趕車過來「上車」→ 灰窯驛站（第 1 日下午，7Q）。
+// → 揭委託 → 石敢 → 買生鐵、上鐵砧打短刃 → 客棧住一晚（第 51 批 V2-C2）。
 // 截圖到 /tmp/v2lf/keys5_NN_名稱.png（SHOTS=0 不截圖；SHOTDIR 換資料夾）。
 const { mk } = require('./keylib');
 const T = mk('keys5', process.env.SHOTDIR || '/tmp/v2lf'), ok = T.ok;
+// 每讀一次教學的狀態就順便量：左上的框、右欄那一列放不放得下，有沒有兩層括號、蓋到訊息列（第 51 批 V2-C2）
+const bad = new Set(), steps = new Set();
 const near = (def) => (p) => p.evaluate((def) => { const e = S.ents.find(e => e.def === def && !e.dead); return e && e.id; }, def);
 async function buy(p, name, n) {
   let got = 0;
@@ -19,7 +22,10 @@ async function sellOne(p, names) {
   if (!arg) return false; await p.click(`#panel .gc[data-arg="${arg}"]`); return (await T.opt('賣 1')) || (await T.opt('全賣'));
 }
 const choice = async (p, txt) => { const l = p.locator('#onmap .opt:not([disabled])', { hasText: txt }).first(); if (!await l.count()) return false; await l.click(); await T.idle(); return true; };
-const tut = (p) => p.evaluate(() => (S.tut ? { i: S.tut.i, id: TUT[S.tut.i].id, ph: S.tut.ph, box: document.getElementById('tutbox').textContent } : { i: -1, id: '', box: '' }));
+const tut = async (p) => { const r = await p.evaluate(() => { if (!S.tut) return { i: -1, id: '', box: '', bad: [] }; const b = document.getElementById('tutbox'), t = b.textContent, bad = [], q = b.getBoundingClientRect();
+  if (/（[^）]*（/.test(t)) bad.push('兩層括號'); if (/undefined|NaN/.test(t)) bad.push('字壞了'); if ([...b.children].some(c => c.scrollWidth > c.clientWidth + 1)) bad.push('框放不下'); if (q.bottom > logEl.getBoundingClientRect().top) bad.push('蓋到訊息列');
+  if ([...gnowEl.querySelectorAll('small')].some(c => c.scrollWidth > c.clientWidth + 1)) bad.push('右欄截斷'); return { i: S.tut.i, id: TUT[S.tut.i].id, ph: S.tut.ph, box: t, bad }; });
+  if (r.id) steps.add(r.id); for (const x of r.bad) bad.add(r.id + ' ' + x); return r; };
 const tgt = (p) => p.evaluate(() => tutTargets().at[0] || null);
 const fightNear = (p) => async () => (await p.evaluate(() => S.ents.some(e => !e.dead && isHostile(e) && e.aw && mdist(e, P) <= 4))) && (await T.fight(6, 150, true)) > 0;
 
@@ -103,7 +109,25 @@ const fightNear = (p) => async () => (await p.evaluate(() => S.ents.some(e => !e
   ok(at.gold >= 50 && at.gold <= 75, '到站身上約 60 兩：' + at.gold);
   ok(await p.evaluate(() => S.flags.tutDone === 1 && !S.tut), 'S.flags.tutDone、教學收掉'); await T.shot('arrive');
   await T.opt('下車'); ok(!await T.title(), '按「下車」');
+  ok(steps.size >= 16 && !bad.size, `教學 ${steps.size} 步的字都放得下、沒有兩層括號 ${[...bad].join('、')}`);
 
+  // 三、教學結束後的第一個小時：揭委託 → 鐵鋪買鐵、上鐵砧打一件 → 客棧住店
+  const txt = () => p.evaluate(() => panelEl.innerText.replace(/\s+/g, ' ').slice(0, 700));
+  ok(await T.bumpObj(await p.evaluate(() => [QB_BOARD.yx_hy.x, QB_BOARD.yx_hy.y])) && /委託榜/.test(await T.title()), '撞委託榜：' + await T.title());
+  const row = (t) => p.locator('#panel .opt, #panel button', { hasText: t }).first().click(), road = () => p.evaluate(() => (panelEl.innerText.match(/來回[^\n]*/) || [''])[0]);
+  await row('古窯清理'); const rd = await road(); await T.shot('board'); ok(/^來回約 \d+ 小時$/.test(rd.trim()), '古窯清理的路程是一個數：' + rd); await row('灰髯狼 ×3');
+  ok(await T.opt('接下'), '接下一張'); await T.esc();
+  ok(await p.evaluate(() => activeQuests().length >= 1), '手上有委託 ' + await T.lastLog()); await T.shot('quest');
+  ok(await T.bumpEnt(await near('np_shigan')(p)), '撞石敢'); ok(/兩塊生鐵，天星分號有/.test(await T.lastLog()), '石敢交代怎麼打、去哪買生鐵'); await T.shot('smith'); await T.esc();
+  ok(await T.bumpEnt(await near('np_qian')(p)), '撞錢四海'); await T.hb('買賣'); ok(await buy(p, '生鐵', 2) === 2, '買兩塊生鐵，剩 ' + (await T.st()).gold + ' 兩'); await T.shot('iron'); await T.esc();
+  ok(await T.bumpObj([99, 23]), '撞鐵砧'); if (!await T.title()) await T.press('KeyF'); ok(/打造/.test(await T.title()), '打造面板');
+  await p.locator('#panel [data-act="rec"]').first().click(); await T.shot('anvil');
+  await p.keyboard.press('Enter'); for (let i = 0; i < 40 && await p.evaluate(() => !!MGAME); i++) { await p.keyboard.press('Space'); await p.waitForTimeout(150); } await T.idle(); await T.shot('forged'); await T.esc();
+  ok(await p.evaluate(() => P.inv.some(i => /刃/.test(itemName(i)))), '打出一把短刃 ' + await T.lastLog());
+  ok(await T.bumpEnt(await near('np_liu')(p)), '撞柳三娘'); for (let i = 0; i < 12 && await p.evaluate(() => headWait()); i++) await p.keyboard.press('Space');
+  await p.hover('#onmap .hb[data-act="room"]'); await T.shot('inn'); const wake = await p.evaluate(() => (/睡到 (\d\d:\d\d)/.exec(hmEl.querySelector('.hb[data-act="room"]').dataset.tip) || [])[1]), g0 = (await T.st()).gold;
+  ok(await T.hb('住宿'), '選「住宿」'); await T.idle(); await T.esc(); await T.shot('room'); const s1 = await T.st();
+  ok(!!wake && s1.hh.slice(0, 2) === wake.slice(0, 2) && s1.gold === g0 - 8, `住一晚 8 兩，寫睡到 ${wake}，醒來 ${s1.hh}`);
   ok(!T.errs.length, '沒有錯誤 ' + T.errs.slice(0, 3).join(' | '));
   console.log(`keys5 ${T.fail ? 'FAIL' : 'ok'}（${T.checks} 項、截圖 ${T.shots} 張，${((Date.now() - t0) / 1000) | 0} 秒）`);
   await T.close(); process.exit(T.fail ? 1 : 0);

@@ -28,7 +28,7 @@ const SHOT = path.resolve(__dirname, '../../shots');
   // 2. 鐵匠第一次開口教打造（頭上泡泡）、眼下出小目標
   r = await ev(() => { const e = tcNear('np_shigan'); interactPanel(e); refreshHUD(); return { line: HEAD.line, now: gdNow().map(x => x.by + '：' + x.text), rows: HEAD.rows()[0].map(o => o.label) }; });
   ok(/鐵砧/.test(r.line) && /撞上去/.test(r.line), '鐵匠第一次沒開口教 ' + r.line);
-  ok(r.now[0] === '石敢交代：在鐵砧打一件東西（0/1）', '眼下沒有小目標 ' + r.now);
+  ok(r.now[0] === '石敢交代：在鐵砧打一件東西', '眼下沒有小目標 ' + r.now);
   ok(r.rows.includes('請教') && r.rows.includes('打聽'), '互動沒有請教、打聽 ' + r.rows);
   await p.waitForTimeout(150); await p.screenshot({ path: `${SHOT}/teach_smith.png` });
   await p.screenshot({ path: `${SHOT}/teach_now.png`, clip: { x: 980, y: 0, width: 300, height: 360 } });

@@ -455,7 +455,7 @@ function yeBothSay(e) {
 const YE_ALIAS = { hst: 'hs', qianji: 'tiangong', sheri: 'tiangong' }, yeF = (f) => YE_ALIAS[f] || f;
 const yeLv = (f) => (f === 'hs' ? hsRep() : f === 'huli' ? fqRepOf('huli') : repOf(f));
 // [聲望, 小圖示, 名稱, 說明, 牌子上的按鈕：{ l 名, x 小字, day 一天一次, why() 不行的理由, do() }]
-const yeBed = (l, x) => ({ l, x, do() { closePanel(); sleepUntilMorning({ bunk: 1 }); } });
+const yeBed = (l, x) => ({ l, get x() { return `${wb51Wake()}・${x}`; }, do() { closePanel(); sleepUntilMorning({ bunk: 1 }); } });
 const yeHerbs = () => new Set([...REGROW_LEAF(), ...REGROW_FUNGI()]);
 function yeGo(L, h, line) {
   const T = L.filter(a => a[0] !== mapId()); closePanel();
@@ -464,7 +464,7 @@ function yeGo(L, h, line) {
 const YE_PERK = {
   dawn: [[30, 'pot_hp', '營裡包紮', '在破曉的差事牌前找營醫：一天一回，半小時，傷勢回一半。', { l: '找營醫包紮', x: '半小時・生命回一半', day: 1, why: () => (P.hp >= maxHp() ? '你沒受傷' : ''), do() { closePanel(); actRing(30, '包紮', () => { if (!passTime(30, { fat: 0 })) return; P.hp = Math.min(maxHp(), P.hp + Math.ceil(maxHp() / 2)); yeUsed('dawn', '營裡包紮'); log('營醫替你把傷口都裹好了。', 'good'); UI.refresh(); }); } }]],
   star: [[40, 'ui_coin', '看行情', '在天星的差事牌前問一聲：背包裡的特產，拿到哪一區賣最值錢。', { l: '問行情', x: '背包裡的特產賣到哪最值錢', do() { closePanel(); yeQuote(); } }]],
-  shikui: [[12, 'bedroll', '空棺一夜', '殃宅的空棺借你躺一夜，不收錢，睡到天亮。', yeBed('借一口空棺', '睡到天亮・不收錢')],
+  shikui: [[12, 'bedroll', '空棺一夜', '殃宅的空棺借你躺一夜，不收錢。', yeBed('借一口空棺', '不收錢')],
     [20, 'boots', '搭送靈隊', '入夜以後，跟著送靈的隊伍走，到渡陰關或瘴澤，不收錢。', { l: '搭送靈隊', x: '入夜・3 小時・不收錢', why: () => (yeNight() ? '' : '入夜才走'), do() { yeGo([['guandao', 26, 50, '渡陰關外'], ['zhangze', 96, 52, '瘴澤・殃宅外']], 3, '搖鈴聲停了，你到了。'); } }]],
   gumu: [[12, 'pot_hp', '蠱浴', '一天一回，泡一池藥蠱：瘴病退了，疲累消一半。', { l: '泡蠱浴', x: '1 小時・治瘴病・疲累消一半', day: 1, do() { closePanel(); actRing(60, '泡蠱浴', () => { if (!passTime(60, { fat: 0 })) return; if (sickHas('zhang')) sickCure('zhang'); P.fat = Math.round(P.fat / 2); yeUsed('gumu', '蠱浴'); log('滿池的小蟲啄過一遍，身上輕了。', 'good'); UI.refresh(); }); } }],
     [20, 'herb_zx', '尋草蟲', '帶一隻尋草蟲走：一天之內，地圖上標出離你最近的五處藥草。', { l: '帶一隻尋草蟲', x: '一天內地圖標出近處的藥草', do() { yeS().mk = { k: 'herb', until: S.t + 1440 }; log('小蟲伏在你的袖口，觸鬚朝著有草的方向。', 'good'); } }]],
@@ -475,7 +475,7 @@ const YE_PERK = {
   yinwu: [[12, 'bedroll', '淨霧', '一天一回，霧客替你把身上的霧引走：侵蝕 −15。', { l: '請霧客淨霧', x: '半小時・侵蝕 −15', day: 1, why: () => (P.corrupt > 0 ? '' : '你身上沒有侵蝕'), do() { closePanel(); actRing(30, '淨霧', () => { if (!passTime(30, { fat: 0 })) return; corruptAdd(-15, '霧客把霧引走了'); yeUsed('yinwu', '淨霧'); UI.refresh(); }); } }],
     [20, 'shadow', '一縷影霧', '一天一回，披一縷霧走：一小時內腳步沒有聲音。', { l: '披一縷影霧', x: '影行・1 小時', day: 1, do() { P.shadow = Math.max(P.shadow || 0, 30); yeUsed('yinwu', '一縷影霧'); log('霧貼上你的肩，腳步聲不見了。', 'good'); } }]],
   hs: [[5, 'ui_coin', '鬼市熟面孔', '渡陰關與南山的鬼市，買東西九五折。'],
-    [10, 'bedroll', '藏身鋪', '黑水的人給你一張藏身的鋪位，不收錢，睡到天亮。', yeBed('借藏身鋪', '睡到天亮・不收錢')],
+    [10, 'bedroll', '藏身鋪', '黑水的人給你一張藏身的鋪位，不收錢。', yeBed('借藏身鋪', '不收錢')],
     [20, 'boots', '夜船', '入夜以後搭黑水的船，在渡陰關、黑水渡、招搖之間來去，不收錢。', { l: '搭夜船', x: '入夜・4 小時・不收錢', why: () => (yeNight() ? '' : '入夜才開船'), do() { yeGo([['guandao', 26, 58, '渡陰關'], ['heishui', 82, 24, '黑水渡'], ['zhaoyao', 76, 60, '招搖鎮']], 4, '船靠了岸，船家沒點燈，也沒說話。'); } }]],
   huli: [[15, 'ui_coin', '狐市的熟客', '狐市的攤子買東西九五折。']]
 };

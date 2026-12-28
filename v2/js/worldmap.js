@@ -7,6 +7,7 @@ const WM = {
     sanwei: [1, 0], hanyuan: [4.3, 0], zhendong: [6.2, 3], zhennan: [2, 5], sanshen: [0.6, 5.9], zhaoyao: [1.5, 5.9] },
   COL: { xishan: '#c9a45a', beishan: '#9fc4dc', nanshan: '#e07a52', dongshan: '#8fb48a', kunlun: '#c2506a', haine: '#56a3a8', haiwai: '#b08ad0' },
   LINKS: [],
+  BEND: { 'heishui-sanshen': [102, 384, 116, 400] },   // 直線會被別的牌子蓋住的那幾條：從這一點拐過去；後兩個數是字的位置（那一帶擠，寫短一點，虛線就是水路）
   MARKS: [],   // 牌子右上角的小記號：push((圖代號) => [{ c 顏色, t 一個字, n 圖底下那行說明 }])；各地的節在下面登記，各大區的事在 revt.js
 };
 const wmMarks = (id) => WM.MARKS.flatMap(f => f(id));
@@ -82,20 +83,23 @@ function wmGraph() {
 // 顏色：紙色底圖（art_map2.js vcWorld）的一套、原本黑底的一套（window.VC_OFF）
 const WM_INK = { bg: '#f6ead0', txt: '#4a3526', road: '#8a6440', sea: '#2f7f96', seaT: '#1f6478', way: '#f0a030', been: '#fffaec', heard: '#ddd0b0', beenT: '#3a281c', heardT: '#6a5a44', here: '#c8322a' },
   WM_DARK = { bg: '#121a21', txt: '#b9a57c', road: '#6b5d43', sea: '#56a3a8', seaT: '#8fd0d4', way: '#ffd84a', been: '#222e38', heard: '#171f26', beenT: '#efe6cf', heardT: '#77828c', here: '#fff' };
+const wmBend = (a, b) => WM.BEND[a + '-' + b] || WM.BEND[b + '-' + a];
+function wmLine(g, A, B) { const M = wmBend(A.id, B.id); g.moveTo(A.x, A.y); if (M) g.lineTo(M[0], M[1]); g.lineTo(B.x, B.y); }
 function worldMapURL(sel) {
   const off = window.VC_OFF, C = off ? WM_DARK : WM_INK;
   const [c, g] = mkc(700, 480), { nodes, links } = wmGraph(), at = (id) => nodes.find(n => n.id === id), r = sel && wmRoute(mapId(), sel);
   if (off) { g.fillStyle = C.bg; g.fillRect(0, 0, 700, 480); } else vcWorld(g, { nodes, links });
   const txt = (t, x, y, size, col, bold) => { g.font = `${bold ? 700 : 500} ${size}px "Noto Sans TC", sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 3; g.strokeStyle = C.bg; g.strokeText(t, x, y); g.fillStyle = col; g.fillText(t, x, y); };
-  if (r) for (const st of r.steps) { const A = at(st.from), B = at(st.to); if (!A || !B) continue; g.strokeStyle = C.way; g.lineWidth = 7; g.beginPath(); g.moveTo(A.x, A.y); g.lineTo(B.x, B.y); g.stroke(); }   // 選的那條路：墊在線底下，路程的字照樣看得到
+  if (r) for (const st of r.steps) { const A = at(st.from), B = at(st.to); if (!A || !B) continue; g.strokeStyle = C.way; g.lineWidth = 7; g.beginPath(); wmLine(g, A, B); g.stroke(); }   // 選的那條路：墊在線底下，路程的字照樣看得到
   // 第 37 批 7I：路程字從線段中點往兩頭找，避開牌子（含上面「你」的字與記號）與已經寫上去的字；線上放不下再試線的兩旁
   const boxes = nodes.map(n => [n.x - (off ? 44 : 53), n.y - (n.id === mapId() || wmMarks(n.id).length ? 24 : 15), n.x + 44, n.y + 15]), hit = (r) => r[0] < 2 || r[2] > 698 || boxes.some(q => r[0] < q[2] && r[2] > q[0] && r[1] < q[3] && r[3] > q[1]);
   for (const [a, b, , dash] of links) {
     const A = at(a), B = at(b); g.strokeStyle = dash ? C.sea : C.road; g.lineWidth = 2; g.setLineDash(dash ? [5, 4] : []);
-    g.beginPath(); g.moveTo(A.x, A.y); g.lineTo(B.x, B.y); g.stroke(); g.setLineDash([]);
+    g.beginPath(); wmLine(g, A, B); g.stroke(); g.setLineDash([]);
   }
-  const len = (l) => Math.hypot(at(l[0]).x - at(l[1]).x, at(l[0]).y - at(l[1]).y);
-  for (const [a, b, t, dash] of links.slice().sort((p, q) => len(p) - len(q))) {   // 短的線可以放字的地方少，先放
+  const len = (l) => wmBend(l[0], l[1]) ? 0 : Math.hypot(at(l[0]).x - at(l[1]).x, at(l[0]).y - at(l[1]).y);
+  for (const [a, b, t, dash] of links.slice().sort((p, q) => len(p) - len(q))) {   // 短的線可以放字的地方少，先放；拐彎的位置定好，最先
+    const M = wmBend(a, b); if (M) { const s = t.replace('水路 ', ''); boxes.push([M[2] - 24, M[3] - 8, M[2] + 24, M[3] + 8]); txt(s, M[2], M[3], 11, C.seaT); continue; }
     const A = at(a), B = at(b), L = Math.hypot(B.x - A.x, B.y - A.y) || 1, nx = (A.y - B.y) / L, ny = (B.x - A.x) / L, up = ny > 0 ? -1 : 1;   // 往線的上方（或右方）讓
     g.font = '500 11px "Noto Sans TC", sans-serif'; const hw = g.measureText(t).width / 2 + 3;
     let best = null;

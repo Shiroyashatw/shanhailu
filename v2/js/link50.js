@@ -231,7 +231,7 @@ DEF.yc_crow.lines.push(...VH_CROW.map(x => x[0]));
 { const F0 = ycPanel; ycPanel = function (e) { const r = F0.apply(this, arguments), s = String((HEAD && HEAD.line) || ''); for (const [t, id] of VH_CROW) if (s.includes(t)) loreAdd(id, DEF.yc_crow.role); return r; }; }
 
 /* ---------- 六、黑水渡—三身國直達（到過三身國才賣） ---------- */
-// shortcut: 直達票只掛在 ferryLeg，沒登記進 FERRY_LEGS，所以旅圖仍畫成在奇肱轉船
+// 旅圖、路線說明用的航線表由 fix51_ui.js wb51Leg 登記
 { const F0 = ferryLeg; ferryLeg = function (a, b) {
   if ([a, b].sort().join() !== 'he,ss' || !wmBeen('sanshen')) return F0(a, b);
   const x = F0('he', 'qg'), y = F0('qg', 'ss'); return { fare: Math.round((x.fare + y.fare) * VH_N.legFare), hours: Math.round((x.hours + y.hours) * VH_N.legTime) };
