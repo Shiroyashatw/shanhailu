@@ -538,7 +538,7 @@ function pwCardHTML(e) {
   const mood = `<img class="pwmood" src="${icoURL(sul ? 'pwi_cloud' : 'pwi_heart')}" alt="" data-g="${GTIP.push([null, sul ? `<b>悶悶不樂</b>\n${e.bad === 'nian' && e.ps === 'home' ? '留在家裡不高興' : '兩天沒吃東西'}，本事都不管用` : '<b>開心</b>'])- 1}">`;
   const where = e.ps === 'follow' ? (e.wait ? '在原地守著' : '跟著你') : `在家・${HOME_BY[e.hm] ? HOME_BY[e.hm].place : ''}`;
   return `<div class="pwc"><img class="pwface" src="${pwFaceURL(e.kind, e.c, pwCol(e))}" alt=""><div class="pwci"><div class="pwch"><b>${esc(e.n)}</b><small>${esc(pwKindName(e))}・${esc(where)}</small>${mood}</div>`
-    + `<div class="pwch"><span class="hearts" aria-label="親密 ${h}">${'♥'.repeat(h)}<i>${'♥'.repeat(3 - h)}</i></span><button class="pwnm" type="button" data-act="pwName" data-arg="${e.id}">取名</button></div><div class="pwafs">${afs}</div>${xmYearHTML(e)}</div></div>`;
+    + `<div class="pwch"><span class="hearts" aria-label="親密 ${h}">${'♥'.repeat(h)}<i>${'♥'.repeat(3 - h)}</i></span><button class="pwnm" type="button" data-act="pwName" data-arg="${e.id}">取名</button>${e.ps === 'follow' ? wePetFeedBtn(e) : ''}</div><div class="pwafs">${afs}</div>${xmYearHTML(e)}</div></div>`;
 }
 function pwTabHTML() {
   const ps = pwAll(), extra = PW_TABS.map(f => { try { return f() || ''; } catch (er) { console.error(er); return ''; } }).join('');
@@ -549,6 +549,7 @@ function pwTabHTML() {
   pn.render = function () { const o = r0.call(this); if (this.tab === 'pw' && !this.sp) o.body = o.body.replace('<div class="empty">這一類的本事還沒練過。</div>', pwTabHTML()); return o; };
   pn.on.pwName = function (id) { const e = pwAll().find(x => x.id === id); if (!e) return; const K = PW_KINDS[e.kind], ns = K.names.filter(n => n !== e.n).sort(() => pwRnd() - 0.5).slice(0, 4); this.pwN = { id, ns }; };
   pn.on.pwNameSet = function (n) { const e = this.pwN && pwAll().find(x => x.id === this.pwN.id); if (e && n) { log(`你叫牠「${n}」。`); e.n = n; } this.pwN = null; };
+  pn.on.pwFeed = function (id) { const e = pwAll().find(x => x.id === id && x.ps === 'follow'); if (e && pwFood(e)) pwFeed(e); };
   const r1 = pn.render; pn.render = function () { const o = r1.call(this); if (this.tab === 'pw' && this.pwN) o.body = o.body.replace('<div class="pwcs">', `<div class="pwnms">${this.pwN.ns.map(n => `<button class="opt" type="button" data-act="pwNameSet" data-arg="${n}"><span>${n}</span></button>`).join('')}<button class="opt" type="button" data-act="pwNameSet" data-arg=""><span>不改了</span></button></div><div class="pwcs">`); return o; };
   renderPanel();
 }; }

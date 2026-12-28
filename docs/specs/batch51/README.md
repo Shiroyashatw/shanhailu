@@ -38,6 +38,7 @@
 | N4 | 孩子與動物（q5 第 15、16 條） | `wi` | `folk_kid.js`、`tests/folkkid.js` |
 | E1 | 中後期收尾：大賽、從軍、種族、捕捉、賭桌的小洞（q7 第 4–17 條） | `wj` | `fix51_mid.js`、`tests/mid51.js` |
 | R1 | 各族的日常與特色活動（製作人指示：各族的特色活動要不一樣） | `wk` | `race_life.js`、`tests/racelife.js` |
+| D9 | 戰鬥數值重調（D1、D2、C3 合併後） | `wm` | `tune51b.js`、`tests/num51b.js` |
 
 鎮民四項共用 `v2/js/folk_act.js`（主代理放的入口：`npcActAdd`、`folkHour`、`folkTemper`、`folkHobby`，總開關 `WN_OFF`），規則在 `b51_N_common.md`。
 

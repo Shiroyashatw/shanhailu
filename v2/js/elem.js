@@ -343,12 +343,12 @@ function elRoll(e) { if (rnd() < EL.NPC_ROLL) { delete e.el.fire; delete e.el.oi
   }
   return N0(e);
 }; }
-// 走不走得過去：冰面可以走（腳下暫時當實地）；鎮民、牲畜不踩燒著的格子
+// 走不走得過去：冰面可以走（腳下暫時當實地）；鎮民、牲畜、跟著你的人不踩燒著的格子
 { const P0 = passable; passable = function (x, y, e) {
   if ((EL_AT.size || EL_NAT.size) && inb(x, y)) {
     const k = K(x, y), c = EL_AT.get(k) || EL_NAT.get(k);
     if (c) {
-      if (c.f === 'fire' && e && e.k !== 'mon' && !e.follow) return false;
+      if (c.f === 'fire' && e && e.k !== 'mon' && !(e.follow && window.WE_OFF)) return false;
       if (c.f === 'ice' && elWater(k)) { const g = GR[k]; GR[k] = G.SAND; try { return P0(x, y, e); } finally { GR[k] = g; } }
     }
   }
