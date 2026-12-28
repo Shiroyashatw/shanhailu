@@ -444,7 +444,7 @@ function ytRoll(a) {
   if (sg) say(sg, '「點卯！」');
   line.forEach((e, i) => { setTimeout(() => { if (sg) say(sg, `「${eName(e)}！」`); }, (i + 1) * gap * ms); setTimeout(() => say(e, '「到！」'), ((i + 1) * gap + 260) * ms); });
   setTimeout(() => { if (sg) say(sg, `「${P.name}！」`); }, tP * ms);
-  actRing(30, '點卯', () => { say(P, '「到！」'); passTime(30, { safe: 1 }); if (S.over) return; X.roll[md] = 1; X.circ = 0; log(`${YT_A[a].n}伍長唱到你的名字，你挺胸喊了一聲「到！」。點卯了。${X.turned[md] || !isDuty(md) ? '' : `今天還要交一件${YT_A[a].n}令。`}`, 'good'); UI.refresh(); });
+  actRing(30, '點卯', () => { say(P, '「到！」'); passTime(30, { safe: 1 }); if (S.over) return; X.roll[md] = 1; X.circ = 0; log(`${YT_A[a].n}伍長唱到你的名字，你挺胸喊了一聲「到！」。點卯了。${X.turned[md] || !isDuty(md) ? '' : `今天還要交一件${YT_A[a].n}令。`}`, 'good'); wjmRoll(); UI.refresh(); });
   if (ACT && !window.ACT_FAST) ACT.dur = tP + 500;
 }
 const ytKin = (a) => YT_A[a].race.includes(raceOf(P));
@@ -501,9 +501,9 @@ function ytPanel(a, e) {
       ytExtra(st, acts, a);
       let ord = '';
       if (o && o.a === a) ord = `<div class="dt-h"><b>手上的${o.u ? '急令' : '軍令'}：${YT_OPS[o.op].n}</b></div><p class="note">${esc(ytNote(o))}</p><div class="acts">${optHTML({ act: 'lazy', label: '敷衍交差', cls: 'crime', extra: '一半機會被看見' })}${optHTML({ act: 'drop', label: '繳回軍令', cls: 'danger', extra: '算沒辦成' })}</div>`;
-      else if (r >= 0 && !X.yban[a]) ord = `<div class="dt-h"><b>${A.n}令</b><small>一次一件，辦完當場交差</small></div><div class="acts">` + Object.keys(YT_OPS).filter(op => YT_OPS[op].a === a).sort((p, q) => ytUrg(q) - ytUrg(p)).map(op => { const w = ytOrdWhy(op), D = YT_OPS[op], u = ytUrg(op); return optHTML({ act: 'take', arg: op, label: (u ? '急令・' : '') + D.n, extra: w || (u ? `聲望 +${D.rep + 1}・軍功 +4・賞 ${YT.URG.gold} 兩` : `聲望 +${D.rep}・軍功 +2`), dis: !!w }); }).join('') + '</div>';
+      else if (r >= 0 && !X.yban[a]) ord = `<div class="dt-h"><b>${A.n}令</b><small>一次一件，辦完當場交差</small></div><div class="acts">` + Object.keys(YT_OPS).filter(op => YT_OPS[op].a === a).sort((p, q) => ytUrg(q) - ytUrg(p)).map(op => { const w = ytOrdWhy(op), D = YT_OPS[op], u = ytUrg(op); return optHTML({ act: 'take', arg: op, label: (u ? '急令・' : '') + D.n, extra: w || (u ? `聲望 +${D.rep + 1}・軍功 +4・賞 ${YT.URG.gold} 兩` : `聲望 +${D.rep}・軍功 +2`) + `・${wjmMealText(op)}`, dis: !!w }); }).join('') + '</div>';
       return { title: `${A.n}<small>${A.t}・${A.where}</small>`, cls: 'wide',
-        body: `<p class="note">${e ? `${esc(DEF[e.def].n)}翻開${A.n}的名冊。` : '軍令牌旁邊掛著名冊。'}正式兵只能在一軍。</p><div class="stats qst">${st.map(([p, q]) => `<div><span>${p}</span><b>${esc(String(q))}</b></div>`).join('')}</div>${acts.length ? `<div class="acts">${acts.join('')}</div>` : ''}${ord}` };
+        body: `<p class="note">${e ? `${esc(DEF[e.def].n)}翻開${A.n}的名冊。` : '軍令牌旁邊掛著名冊。'}正式兵只能在一軍。</p><div class="stats qst">${st.map(([p, q]) => `<div><span>${p}</span><b>${esc(String(q))}</b></div>`).join('')}</div>${wjmGateHTML(mine ? r + 1 : r < 0 || X.yx ? 0 : 1, a)}${acts.length ? `<div class="acts">${acts.join('')}</div>` : ''}${ord}` };
     },
     on: { join() { ytJoin(a); }, enlist() { ytEnlist(a); }, promote() { ytPromote(a); }, renew() { milRenew(); }, discharge() { milDischarge(); }, leave() { milLeave(); }, unleave() { milUnleave(); }, swap() { milSwap(); },
       ...YT_ON, take(op) { closePanel(); ytTake(op); }, drop() { ytEnd('fail', '你把軍令繳了回去。'); }, lazy() { ytLazy(); }, book() { milAuditPanel(() => ytPanel(a, e)); } } });
@@ -544,6 +544,6 @@ TRK_LEAD.push(() => {
     ['隊正', `五軍都有：聲望 ${YT.REP[4]}、服滿 ${YT.TERMS[4]} 期、當什長時交過 ${YT.S3} 件。軍餉 ${MIL.PAY[4]} 兩；接令時帶兩個兵、活快一半；分派當值（一期 ${YT.ASG} 次）；每 ${YT.BOOK} 日看一次小帳`],
     ['玄武軍令', ops('xw')], ['青龍軍令', ops('ql')], ['朱雀軍令', ops('zq')], ['天候', '霧雪天火號看不清、巡樁慢；下雪才鏟雪；雨天海堤多滲水、才收旗械；霧瘴裡銅道有埋伏。當地鬧大事時變急令，賞得多'],
     ['敷衍', '一半會被看見：扣軍功、聲望，罰餉一旬。沒被看見也算謊報，期滿對帳可能翻出來'], ['請調', `在一軍服滿一期可以請調，${YT.MOVE} 日內去報到；階帶著走，那邊的聲望從頭看`],
-    ['吃住', '在役的兵 08:00、18:00 到大灶打飯，營房的鋪免費睡']])]); return p;
+    ['吃住', '在役的兵 08:00、18:00 到大灶打飯，營房的鋪免費睡。' + wjmPayText]])]); return p;
 }; }
 HELP_CAT['外區從軍'] = 3; HELP_LEAD['外區從軍'] = '鎮北、鎮東、鎮南的駐軍：怎麼投、每天做什麼、怎麼升到隊正。';

@@ -51,10 +51,10 @@ const URL = 'file://' + (process.env.BASE || path.resolve(__dirname, '../index.h
   });
   ok([2, 5, 9].every(s => r[s][0] === r[s][1]) && r.kbd === 0, '划拳：他面前的碗照他喝得下幾碗畫，按鈕沒有數字角標', r);
 
-  // 2. 從軍：各種軍令的伙食錢、滿勤銀、一期總收入
+  // 2. 從軍：各種軍令的伙食錢（一天最多領兩件，所以一件換一天）、滿勤銀、一期總收入
   r = await ev(() => {
     T.fresh(); const o = { pay: {} }; gotoMap('guandao', 74, 27); milJoin(); facRep('dawn', 12);
-    for (const op in MIL_OPS) { const g = P.gold; S.mil.ord = { op }; ordDone(op); o.pay[op] = P.gold - g; }
+    for (const op in MIL_OPS) { S.t += 1440; const g = P.gold; S.mil.ord = { op }; ordDone(op); o.pay[op] = P.gold - g; }
     const term = (ops) => { T.fresh(); milJoin(); facRep('dawn', 12); S.mil.orders = 1; milEnlist(); const X = S.mil, g0 = P.gold; let n = 0, full = 0; const s0 = X.since;
       for (let d = s0 + 1; d <= s0 + MIL.TERM; d++) { S.t = (d - 1) * 1440 + 420; X.md = d; milNewDay(d); if (isDuty(d)) { X.roll[d] = 1; const g = P.gold; wjmRoll(); full += P.gold - g; ordDone(ops[n % ops.length]); n++; } }
       const owed = X.owed; P.gold += owed; X.owed = 0; const due = X.due; if (due) milDischarge(); return { all: P.gold - g0, n, full, owed, due }; };

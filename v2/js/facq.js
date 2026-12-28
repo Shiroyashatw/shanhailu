@@ -87,7 +87,7 @@ const fqFoeText = (T) => Object.entries(T.foe || {}).map(([g, n]) => `${fqName(g
 function fqTake(f, k, bid) {
   const o = fqOpen(f).find(x => x.k === k); if (!o) return '';
   const why = fqWhy(f, o); if (why) { log(why + '。', 'bad'); return why; }
-  const B = FQ_B[bid] || fqBoardsOf(f)[0], T = FQ_T[o.id], t = JSON.parse(JSON.stringify(fqLocal(o.t, B.m))), d = day();
+  const B = FQ_B[bid] || fqBoardsOf(f)[0], T = FQ_T[o.id], t = JSON.parse(JSON.stringify(wjmFarT(f, o, B))), d = day();
   if (t.to && FQ_B[t.to] && FQ_B[t.to].m === B.m) { const nb = fqOther(f, B.m, wr('fqto:' + k, d, 1)); if (nb) t.to = nb.id; }   // 送到別張圖的那一家
   const q = { id: 'fq' + (++S.uid), town: 'fq', kind: 'fq', fq: T.id, f, bd: B.id, title: t.title || T.n, need: t.need || T.need, prog: 0, status: 'active', taken: d, due: d + (t.days || T.days) - 1,
     reward: t.pay || T.pay, fm: 1, t };
@@ -263,12 +263,12 @@ function fqPanel(bid) {
     cur() { const l = this.list(); return l.find(x => (x.q ? x.q.id : x.o.k) === this.sel) || l[0] || null; },
     render() {
       const l = this.list(), c = this.cur();
-      const row = (x) => { const T = FQ_T[x.q ? x.q.fq : x.o.id], t = x.q ? x.q.t : x.o.t, id = x.q ? x.q.id : x.o.k, lock = x.o && fqRepOf(f) < T.min;
+      const row = (x) => { const T = FQ_T[x.q ? x.q.fq : x.o.id], t = x.q ? x.q.t : wjmFarT(f, x.o, B), id = x.q ? x.q.id : x.o.k, lock = x.o && fqRepOf(f) < T.min;
         return `<button class="it${x === c ? ' sel' : ''}" type="button" data-act="sel" data-arg="${id}"><img src="${fqIcon(T.f)}" alt=""><span>${esc(x.q ? x.q.title : t.title || T.n)}${x.q ? (fqCanClaim(x.q, bid) ? '<span class="eq">可交差</span>' : '<span class="qa">已接</span>') : lock ? `<span class="qa">聲望 ${T.min}</span>` : ''}</span><span class="q">${x.q ? questDueText(x.q) : `${t.days || T.days} 天內`}</span><span class="p">${t.pay || T.pay} 兩</span></button>`; };
       const rows = l.map(row).join('') || `<div class="empty">今天的差事接完了，明早換新的。</div>`;
       let det = '<p class="note">選一件看內容。</p>';
       if (c) {
-        const T = FQ_T[c.q ? c.q.fq : c.o.id], t = c.q ? c.q.t : fqLocal(c.o.t, B.m), acts = [], why = c.o ? fqWhy(f, c.o) : '';
+        const T = FQ_T[c.q ? c.q.fq : c.o.id], t = c.q ? c.q.t : wjmFarT(f, c.o, B), acts = [], why = c.o ? fqWhy(f, c.o) : '';
         if (c.o) acts.push(optHTML({ act: 'take', label: '接下', extra: why || `${t.days || T.days} 天內辦好`, dis: !!why }));
         if (c.q && fqCanClaim(c.q, bid)) acts.push(optHTML({ act: 'claim', label: FQ_T[c.q.fq].kind === 'carry' && c.q.t.to ? `交${ITEMS[c.q.t.item].n}` : '交差', extra: fqPayText(T, t) }));
         if (c.q && c.q.f === f) acts.push(optHTML({ act: 'drop', label: '放棄', extra: `${fqName(f)}聲望 −${FQ_FAIL}`, cls: 'danger' }));

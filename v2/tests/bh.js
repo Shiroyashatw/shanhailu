@@ -62,7 +62,7 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     window.BH_TEST = { tv: [{ k: 'merchant', val: 150 }, { k: 'merchant', val: 150 }] }; at(10);
     bhTake('tax'); stand(BH_POST[0] - 1, BH_POST[1]); tryMove(1, 0); HEAD.on.bh_tax.call(HEAD); HEAD.on.bh_tax.call(HEAD);
     const gS = P.gold; headDo('c', 1);
-    ok(P.gold - gS === 18 && X().skims === 1 && X().wtop === 1 && X().wtax === 84 + 42, '剋扣不對 ' + [P.gold - gS, X().skims, X().wtax]);
+    ok(P.gold - gS === 18 + WJM_PAY.tax && X().skims === 1 && X().wtop === 1 && X().wtax === 84 + 42, '剋扣不對 ' + [P.gold - gS, X().skims, X().wtax]);
     window.BH_TEST = { tv: [{ k: 'merchant', val: 100 }, { k: 'merchant', val: 100 }] };
     bhTake('tax'); stand(BH_POST[0] - 1, BH_POST[1]); tryMove(1, 0); HEAD.on.bh_tax.call(HEAD); headClose();
     stand(BH_POST[0], BH_POST[1] + 3); waitTurn();

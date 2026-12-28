@@ -1,7 +1,8 @@
 'use strict';
 /* V2-E1 中後期收尾（docs/specs/batch51/b51_E1.md）：大賽按 ✕ 算認輸、從軍的伙食錢與滿勤銀、軍令牌與升階條件、種族的閒話／招呼／開局、
  * 放餌、第一塊礦、剛馴的坐騎還沒養熟、骰寶桌面可點與湊廿一的同桌、家宅佈置、傷兵要送多遠。字首 wj（這支用 wjm）。
- * 存檔只在用到時才寫：S.mil.wjR（點卯連到幾次）、S.mil.wjB（這一期領過幾回滿勤）、S.guide.ev.mined、P.wjG（開局的本族小東西給過了）、坐騎 xr.wj（馴成的時刻）。 */
+ * E2：伙食錢、滿勤銀、升階條件五軍都有（破曉、白虎、玄武、青龍、朱雀），伙食錢一天最多領兩件；傷兵送得遠的加錢。
+ * 存檔只在用到時才寫：S.mil.wjM（哪個軍日、領過幾件伙食錢）、S.mil.wjR（點卯連到幾次）、S.mil.wjB（這一期領過幾回滿勤）、S.guide.ev.mined、P.wjG（開局的本族小東西給過了）、坐騎 xr.wj（馴成的時刻）。 */
 
 /* ---------- 1 大賽：比到一半按 ✕ 或點外面，先問，離場算認輸 ---------- */
 // 正在比的那一場：g 玩法、done 結果往回報、live 還沒報
@@ -51,10 +52,23 @@ function wjmCupQuit() {
 }; }
 
 /* ---------- 2 從軍：每件軍令的伙食錢、點卯連續到齊的滿勤銀 ---------- */
-const WJM_PAY = { tag: 8, night: 10, clear: 10, patrol: 15, convoy: 15 }, WJM_FULL = { every: 5, pay: 20, max: 2 };
-const wjmPayText = `每件軍令交差當場補伙食錢 8 到 15 兩；點卯連到 ${WJM_FULL.every} 次另給 ${WJM_FULL.pay} 兩，一期最多 ${WJM_FULL.max} 回`;
-{ const F0 = ordDone; ordDone = function (op) { const r = F0.apply(this, arguments), n = WJM_PAY[op]; if (n) { P.gold += n; log(`軍需官數了 ${n} 兩伙食錢給你。`, 'good'); UI.refresh(); } return r; }; }
-// 點了一次卯（mil.js、mil_dark.js 記到那一刻叫）
+// 五軍的軍令都在這張表：短的 8、一般 10、要走遠路的 15
+const WJM_PAY = { tag: 8, night: 10, clear: 10, patrol: 15, convoy: 15, catch: 8, tax: 10, smuggle: 10,
+  shovel: 8, fire: 10, snow: 15, cart: 15, gear: 8, ship: 8, sea: 10, beast: 10, drill: 8, well: 10, depot: 10, road: 15 }, WJM_MEALS = 2, WJM_FULL = { every: 5, pay: 20, max: 2 };
+const wjmPayText = `每件軍令交差當場補伙食錢 8 到 15 兩，一天最多領 ${WJM_MEALS} 件；點卯連到 ${WJM_FULL.every} 次另給 ${WJM_FULL.pay} 兩，一期最多 ${WJM_FULL.max} 回`;
+// 今天領過幾件（照軍日算，五軍合計）
+const wjmMeals = () => { const M = milS().wjM; return M && M[0] === mDay() ? M[1] : 0; };
+const wjmMealText = (op) => (wjmMeals() >= WJM_MEALS ? '今日伙食錢已領滿' : `伙食錢 ${WJM_PAY[op]} 兩`);
+function wjmMeal(op, who) {
+  const n = WJM_PAY[op], k = wjmMeals(); if (!n) return; if (k >= WJM_MEALS) return log('今日伙食錢已領滿，這件只記功。', 'sys');
+  milS().wjM = [mDay(), k + 1]; P.gold += n; log(`${who}數了 ${n} 兩伙食錢給你。`, 'good'); UI.refresh();
+}
+{ const F0 = ordDone; ordDone = function (op) { const r = F0.apply(this, arguments); wjmMeal(op, '軍需官'); return r; }; }
+// 白虎軍：收錢放人、放走的（聲望 0）和帶隊突查（不是派的軍令）沒有伙食錢
+{ const F0 = bhDone; bhDone = function (op, rep) { const o = milS().wo, r = F0.apply(this, arguments); if (rep && !(o && o.lead)) wjmMeal(op, '守關老卒'); return r; }; }
+// 外區三軍：辦成的才有，敷衍的沒有
+{ const F0 = ytEnd; ytEnd = function (res) { const o = ytX().yo, r = F0.apply(this, arguments); if (o && res === 'ok') wjmMeal(o.op, '營裡的伍長'); return r; }; }
+// 點了一次卯（mil.js、mil_dark.js、mil_bh.js、mil_out.js 記到那一刻叫）
 function wjmRoll() {
   const X = milS(); X.wjR = (X.wjR || 0) + 1; if (X.wjR < WJM_FULL.every) return;
   const B = X.wjB && X.wjB[0] === X.termStart ? X.wjB : (X.wjB = [X.termStart, 0]); if (B[1] >= WJM_FULL.max) return;
@@ -62,6 +76,8 @@ function wjmRoll() {
 }
 { const F0 = missDuty; missDuty = function (why) { if (/點卯/.test(why)) delete milS().wjR; return F0.apply(this, arguments); }; }
 { const F0 = milEnlist; milEnlist = function () { if (!milS().svc) delete milS().wjR; return F0.apply(this, arguments); }; }
+{ const F0 = bhEnlist; bhEnlist = function () { if (!milS().svc) delete milS().wjR; return F0.apply(this, arguments); }; }
+{ const F0 = ytEnlist; ytEnlist = function () { if (!milS().svc) delete milS().wjR; return F0.apply(this, arguments); }; }
 
 /* ---------- 3 軍令牌：圖示下有名字；點一格看內容，再點一次才領 ---------- */
 const wjmOpSel = (pn) => (MIL_OPS[pn.wjOp] ? pn.wjOp : Object.keys(MIL_OPS)[0]);
@@ -69,7 +85,7 @@ function wjmOps(pn) {
   const s = wjmOpSel(pn), w = ordWhy(s);
   return `<div class="wjm-ops">${Object.keys(MIL_OPS).map(op => { const no = ordWhy(op);
     return `<div>${cellsHTML([{ ic: icoURL(MIL_OP_IC[op]), n: MIL_OPS[op][0], tip: no ? `<span class="bad">${esc(no)}</span>` : '', br: '+' + MIL.OP_REP[op], act: 'op', arg: op, sel: op === s, dim: !!no }], 0)}<small>${MIL_OPS[op][0]}</small></div>`; }).join('')}</div>`
-    + `<div class="gbar"><div class="gb-i"><img src="${icoURL(MIL_OP_IC[s])}" alt=""></div><div class="gb-t"><b>${MIL_OPS[s][0]} <small>破曉聲望 +${MIL.OP_REP[s]}・伙食錢 ${WJM_PAY[s]} 兩</small></b><span${w ? ' class="bad"' : ''}>${esc(w ? w + '。' : MIL_OPS[s][1])}</span></div>`
+    + `<div class="gbar"><div class="gb-i"><img src="${icoURL(MIL_OP_IC[s])}" alt=""></div><div class="gb-t"><b>${MIL_OPS[s][0]} <small>破曉聲望 +${MIL.OP_REP[s]}・${wjmMealText(s)}</small></b><span${w ? ' class="bad"' : ''}>${esc(w ? w + '。' : MIL_OPS[s][1])}</span></div>`
     + `<div class="acts">${optHTML({ act: 'take', arg: s, label: '領下', dis: !!w })}</div></div>`;
 }
 function wjmOpPick(pn, op) { if (pn.wjOp === op && !ordWhy(op)) return ordTake(op); pn.wjOp = op; }
@@ -80,13 +96,20 @@ function wjmOpKey(pn, c) {
 }
 
 /* ---------- 4 升階的條件：全部列出，做到的打勾 ---------- */
-function wjmGates(r) {
-  const X = milS(), rep = Math.floor(repOf('dawn')), R = (n) => [rep >= n, `破曉聲望 ${n}（現在 ${rep}）`];
+function wjmGates(r, f = 'dawn') {
+  const X = ytX(), A = YT_A[f], rep = Math.floor(repOf(ytFac(f))), n0 = A ? A.n : f === 'wl' ? '白虎軍' : '破曉', R = (n) => [rep >= n, `${n0}聲望 ${n}（現在 ${rep}）`];
+  const term = (n) => [X.terms >= n, `服滿 ${n} 期（現在 ${X.terms} 期）`], free = [(P.wanted || 0) < 2, '沒被通緝'];
+  // 隊正：五軍同一道門檻（mil_out.js ytCapWhy）
+  if (r === 4) return [R(YT.REP[4]), term(YT.TERMS[4]), [(X.s3[f] || 0) >= YT.S3, `當什長時交 ${YT.S3} 件軍令（現在 ${X.s3[f] || 0} 件）`]];
+  if (A) return r === 1 ? (X.yr[f] >= 1 ? [] : [R(YT.REP[1]), [X.yn[f] >= 1, `交過一件${n0}令`], free])
+    : r === 2 || r === 3 ? [R(YT.REP[r]), [X.ym[f] >= YT.MERIT[r], `軍功 ${YT.MERIT[r]}（現在 ${X.ym[f]}）`], term(YT.TERMS[r])] : [];
+  if (f === 'wl') return r === 1 ? (X.wr >= 1 ? [] : [R(10), [X.worders >= 1, '做過一件白虎軍令'], free])
+    : r === 2 ? [R(25), [!!X.wtop, '守稅卡拿過一次上評']] : r === 3 ? [R(45), [!!X.wseason, `一期內稅卡收足 ${BH.CHECK.seasonTax} 兩（這一期 ${X.wtax} 兩）`]] : [];
   if (r === 1) return X.rank >= 1 ? [] : [R(10), [K_ORDER.indexOf(kTier(P.karma)) >= 2, '善惡平常以上'], [X.orders >= 1, '做過一件軍令']];
   if (r === 2 || r === 3) return [R(r === 2 ? 25 : 45), [termsHave() >= r - 1, `服滿 ${r - 1} 期（現在 ${termsHave()} 期）`], r === 2 ? [!!X.top, '守線拿過一次上評'] : [!!X.tide3, '守住過一次獸潮全三波']];
   return [];
 }
-const wjmGateHTML = (r) => { const L = wjmGates(r); return L.length ? `<div class="wjm-gate"><b>${r === 1 ? '入伍' : `升${MIL.RANKS[r]}`}要：</b>${L.map(([ok, t]) => `<span class="${ok ? 'ok' : ''}">${ok ? '✓' : '✗'} ${esc(t)}</span>`).join('')}</div>` : ''; };
+const wjmGateHTML = (r, f) => { const L = wjmGates(r, f); return L.length ? `<div class="wjm-gate"><b>${r === 1 ? '入伍' : `升${MIL.RANKS[r]}`}要：</b>${L.map(([ok, t]) => `<span class="${ok ? 'ok' : ''}">${ok ? '✓' : '✗'} ${esc(t)}</span>`).join('')}</div>` : ''; };
 document.head.insertAdjacentHTML('beforeend', `<style>
 .wjm-ops { display: flex; flex-wrap: wrap; gap: 10px; } .wjm-ops > div { display: grid; justify-items: center; gap: 3px; min-width: 60px; } .wjm-ops small { font: 13px var(--f-ui); color: var(--paper); }
 .wjm-gate { display: flex; flex-wrap: wrap; gap: 4px 16px; font: 14px/1.5 var(--f-ui); color: var(--muted); } .wjm-gate b { color: var(--paper); } .wjm-gate .ok { color: var(--good); }
@@ -222,6 +245,13 @@ function wjmHours(a, b) {
   const r = wmRoute(a[0], b[0]); if (!r) return 0; let h = r.hours, x = a[1], y = a[2];
   for (const s of r.steps) { const o = wmStepAt(s), k = s.e && (MAPS[s.to].exits || []).find(e => e.to === s.from), t = s.t && FERRY_STOPS[s.t].boat; h += st(x, y, o[0], o[1]); [x, y] = k ? [k.x, k.y] : t || (MAPS[s.to].entry || [0, 0]); }
   return h + st(x, y, b[1], b[2]);
+}
+// 傷兵送得遠的加錢：超過 10 小時，每滿 10 小時多 8 兩；t 是照這塊牌子換好、報酬算到總數的一份
+const WJM_FAR = { h: 10, pay: 8 };
+function wjmFarT(f, o, B) {
+  const T = FQ_T[o.id], t = fqLocal(o.t, B.m), D = T.kind === 'lead' && t.at && wjmDest(f, o.k, B, t), a = D && fqBoardAt(D); if (!a) return t;
+  const h = wjmHours([t.at.m, t.at.x, t.at.y], [D.m, a.x, a.y]); // 期限跟著路程：一天走 12 小時、另留一天（45 小時的路 5 天，不然 2 天內趕不到）
+  return h > WJM_FAR.h ? Object.assign({}, t, { pay: (t.pay || T.pay) + Math.floor(h / WJM_FAR.h) * WJM_FAR.pay, days: Math.max(t.days || T.days, Math.ceil(h / 12) + 1) }) : t;
 }
 const wjmHourText = (h) => { const n = Math.round(h); return n < 1 ? '不到一小時' : n >= 5 && n <= 8 ? `約半天（${n} 小時）` : `約 ${n} 小時`; };
 // 傷兵那一類：牌上多一行送到哪、多遠

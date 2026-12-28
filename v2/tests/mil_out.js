@@ -122,7 +122,7 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     const { ok } = T; for (const a in YT_A) {
       T.fresh(a); T.join(a, 2); const [id, ops] = YT_URG[a]; window.YG_FORCE = { id, day: 3 }; for (let d = 1; d < 14 && !(ygOf(YT_A[a].map) || {}).main; d++) window.YG_FORCE = { id, day: d };
       ok(ops.every(ytUrg), a + ' 大事沒有急令'); const X = S.mil, n0 = document.querySelectorAll('#log *').length; X.md = mDay() - 1; X.yug = null; milNewDay(mDay()); ok(X.yug, a + ' 急令沒叫人'); void n0; ytPanel(a); ok(/急令/.test(panelEl.textContent), a + ' 面板沒有急令'); closePanel();
-      const op = ops[a === 'zq' ? 0 : 0], g0 = P.gold, m0 = X.ym[a]; if (PLAY[op].pre) PLAY[op].pre(); ytTake(op); ok(X.yo && X.yo.u === 1, a + ' 接的不是急令'); if (op === 'well') ok(X.yo.k.every(k => k !== 5), '瘴潮還有清的井'); PLAY[op].ok(); ok(X.ym[a] - m0 === 4 && P.gold - g0 === 15, `${a} 急令賞得不對 ${X.ym[a] - m0} ${P.gold - g0}`); window.YG_FORCE = undefined;
+      const op = ops[a === 'zq' ? 0 : 0], g0 = P.gold, m0 = X.ym[a]; if (PLAY[op].pre) PLAY[op].pre(); ytTake(op); ok(X.yo && X.yo.u === 1, a + ' 接的不是急令'); if (op === 'well') ok(X.yo.k.every(k => k !== 5), '瘴潮還有清的井'); PLAY[op].ok(); ok(X.ym[a] - m0 === 4 && P.gold - g0 === 15 + WJM_PAY[op], `${a} 急令賞得不對 ${X.ym[a] - m0} ${P.gold - g0}`); window.YG_FORCE = undefined;
     }
     for (const k of ['yt_xw', 'yt_ql', 'yt_zq']) {
       const J = YHO_JOB[k]; T.fresh(J.yt); T.join(J.yt, 3); const e = ytWho(J.boss); e.aff = 20; fvState(J.t).v = 20; const L = yhoJobNeed(k); ok(L.some(s => /隊正/.test(s)) && L.some(s => /沒空出來/.test(s)), k + ' 門檻：' + L); S.mil.yr[J.yt] = 4; yhoSt(J.boss).ret = day() + 5; ok(!yhoJobNeed(k).length, k + ' 坐不上：' + yhoJobNeed(k));

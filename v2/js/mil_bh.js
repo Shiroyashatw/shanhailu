@@ -351,7 +351,7 @@ function bhRoll() {
   setTimeout(() => { if (wu) say(wu, `「${P.name}！」`); }, tP * ms);
   actRing(30, '點卯', () => {
     say(P, '「到！」'); passTime(30, { safe: 1 }); if (S.over) return;
-    X.roll[md] = 1; X.circ = 0; log(`白虎軍伍長唱到你的名字，你挺胸喊了一聲「到！」。點卯了。${X.turned[md] ? '' : '今天還要交一件白虎軍令。'}`, 'good'); UI.refresh();
+    X.roll[md] = 1; X.circ = 0; log(`白虎軍伍長唱到你的名字，你挺胸喊了一聲「到！」。點卯了。${X.turned[md] ? '' : '今天還要交一件白虎軍令。'}`, 'good'); wjmRoll(); UI.refresh();
   });
   if (ACT && !window.ACT_FAST) ACT.dur = tP + 500;
 }
@@ -495,10 +495,10 @@ function bhPanel(e) {
       if (o && !o.lead) {
         const face = o.op === 'catch' ? `<img src="${faceURL(DEF['bh_des' + o.at].look)}" alt="" style="width:64px;height:64px;image-rendering:pixelated;float:left;margin-right:8px;border:1px solid var(--line)">` : '';
         ord = `<div class="dt-h"><b>手上的白虎軍令：${BH_OPS[o.op][0]}</b></div><p class="note">${face}${esc(bhNote(o))}</p><div class="acts">${optHTML({ act: 'drop', label: '繳回軍令', cls: 'danger', extra: '不算數', dis: !!X.sh })}</div>`;
-      } else if (r >= 0 && !X.wban) ord = '<div class="dt-h"><b>白虎軍令</b><small>一次一件，辦完當場交差</small></div><div class="acts">' + Object.keys(BH_OPS).map(op => { const w = bhOrdWhy(op); return optHTML({ act: 'take', arg: op, label: BH_OPS[op][0], extra: w || (op === 'tax' ? '東門外站一班・聲望 +1～3' : `聲望 +${BH.OP_REP[op]}・${BH_OPS[op][1].split('。')[0]}`), dis: !!w }); }).join('') + '</div>';
+      } else if (r >= 0 && !X.wban) ord = '<div class="dt-h"><b>白虎軍令</b><small>一次一件，辦完當場交差</small></div><div class="acts">' + Object.keys(BH_OPS).map(op => { const w = bhOrdWhy(op); return optHTML({ act: 'take', arg: op, label: BH_OPS[op][0], extra: w || (op === 'tax' ? '東門外站一班・聲望 +1～3' : `聲望 +${BH.OP_REP[op]}・${BH_OPS[op][1].split('。')[0]}`) + `・${wjmMealText(op)}`, dis: !!w }); }).join('') + '</div>';
       const head = `<p class="note">${esc(DEF[e.def].n)}${e.def === 'np_zhou' ? '從公案底下抽出一本白虎軍的名冊。白虎軍在渡陰關，點卯在關樓前。' : '翻開白虎軍的名冊。'}用王法，不看善惡；正式兵只能在一邊。</p>`;
       return { title: `白虎軍<small>${esc(DEF[e.def].n)}・${esc(DEF[e.def].role)}</small>`, cls: 'wide',
-        body: `${head}<div class="stats qst">${st.map(([a, b]) => `<div><span>${a}</span><b>${esc(String(b))}</b></div>`).join('')}</div>${acts.length ? `<div class="acts">${acts.join('')}</div>` : ''}${ord}` };
+        body: `${head}<div class="stats qst">${st.map(([a, b]) => `<div><span>${a}</span><b>${esc(String(b))}</b></div>`).join('')}</div>${wjmGateHTML(mine ? r + 1 : r >= 0 ? 1 : 0, 'wl')}${acts.length ? `<div class="acts">${acts.join('')}</div>` : ''}${ord}` };
     },
     on: { join() { bhJoin(); }, enlist() { bhEnlist(); }, promote() { bhPromote(); }, renew() { milRenew(); }, discharge() { milDischarge(); }, leave() { milLeave(); }, unleave() { milUnleave(); }, swap() { milSwap(); },
       ...YT_ON, take(op) { bhTake(op); }, drop() { bhOrdDrop(); }, book() { milAuditPanel(() => bhPanel(e)); } } });
@@ -509,7 +509,7 @@ function bhPanel(e) {
   const p = HP0(), pg = p.find(x => x[0] === '破曉營與從軍');
   if (pg) pg[1] += kv([
     ['白虎軍', `${DEF.np_ding.n}（關樓）、${DEF.np_zhou.n}（灰窯鎮衙）頭上「投白虎軍」：民伕 → 營兵（聲望 10、交一件軍令）→ 伍長（25、稅卡上評）→ 什長（45、一期稅銀 300 兩）；不看善惡`],
-    ['白虎軍令', '當值日 06–08 站上關樓前隊列的空位點卯。守稅卡（東門外，過路人頭上四選）、緝私（夜裡帶兩個兵）、抓逃兵；收錢放行、剋扣都記惡；軍械坊九折起'],
+    ['白虎軍令', '當值日 06–08 站上關樓前隊列的空位點卯。守稅卡（東門外，過路人頭上四選）、緝私（夜裡帶兩個兵）、抓逃兵；收錢放行、剋扣都記惡；軍械坊九折起。' + wjmPayText],
     ['抓丁', `不是兵、在渡陰關或灰窯鎮被盤查：跟他走當民伕／${BH.BUYOUT} 兩買替／跑（算拒捕）`]]);
   return p;
 }; }
