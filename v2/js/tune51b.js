@@ -9,13 +9,17 @@ const WMF = {
   // 同時貼著你的上限，照圈（ypRing）
   CAP: [2, 3, 3, 3, 3],
   // 被圍著轉身，每隻補的那一下是平常的幾成，照圈（第三圈的怪本來就打得重）；同一隻幾手內補過就照平常的機會
-  PACK_D: [1.3, 1.3, 1.3, 1.3, .4], AGAIN: 4, BITE: VF.BITE,
+  PACK_D: [1.3, 1.3, 1.3, 1.3, .3], AGAIN: 4, BITE: VF.BITE,
   // 怪想打你的同伴時，幾成真的打他（其餘照樣找你）：你也貼著牠、牠只貼著同伴、首領；繞過他的時候幾成機會一手走兩格
   PAL: [.15, .15, .05], SLIP: 1,
   // 前排最多迎到離你幾格的怪那裡，更遠的、還沒人打過的等牠過來；怪繞過他時、已經貼上你時，他幾成的機會慢一手才跟過去
   LEAD: 2, HOLD: [1, .8],
   // 挨了箭：幾成的機會那一手竄兩格，照圈
   RUSH: [.25, .25, .4, 1, 1],
+  // 剛射完一箭就從貼身的怪旁邊退開：[補一下的機會, 傷害是平常的幾成]，照圈（原本不分，都照 VF.BITE、BITE_D；一路退不射的照舊）
+  BOW: [[.25, .5], [.25, .5], [.25, .5], [.8, .8], [.8, .8]],
+  // 「不沾水」講過之後幾分鐘內不再擋（一步 2 分；還在潑就往後延，算同一場）
+  DRY: 60,
   // 詹雲帆替你擋半下的機會（buddy.js YF_N.GUARD，原本 .25）
   GUARD: .15,
   // 本事的倍率（buddy.js YF_WHO）：前排開場那一下原本 2 倍，常常直接少一隻；後排三位原本 1.6、1.5、1.6，對首領幫得太少
@@ -50,6 +54,32 @@ VF.RING[4] = VF.RING3[4] = WMF.R4; VF.RING[3] = WMF.R3;
   return r;
 }; }
 
+// 不吃水的（水族、泡在水裡的）潑了不會濕，先水後雷是白花一手：第一次潑先講，不花符也不花一手；再丟一次就照丟（第 52 批）
+let WMF_DRY = -1;
+const wmfSaid = () => S.t < WMF_DRY && WMF_DRY - S.t <= WMF.DRY;
+const wmfDry = (e) => !!e && e.k === 'mon' && !e.dead && elImm(e, 'water');
+{ const F0 = exUse; exUse = function (id, tgt) {
+  if (ITEMS[id].ex !== 'water' || (id === 'waterskin' && (exSkin() <= 0 || elHas(P, 'fire')))) return F0.apply(this, arguments);
+  const e = tgt && !tgt.dead && isHostile(tgt) ? tgt : exFoe(id === 'waterskin' ? EX.SKIN : EX.RNG), said = wmfSaid();
+  if (!wmfDry(e)) return F0.apply(this, arguments);
+  WMF_DRY = S.t + WMF.DRY; if (said) return F0.apply(this, arguments);
+  UI.float(e.x, e.y, '不沾水', '#cfd8dc');
+  log(`${eName(e)}不沾水，潑了也不會濕${elWeak(e, 'thunder') > 1 ? '；牠怕雷，直接丟雷符' : ''}。真要潑就再丟一次。`, 'sys');
+}; }
+// 講過之後，那幾種頭上（意圖記號左邊）多一個劃掉的水滴；帶著水符時提示列也先講
+let WMF_DI = null;
+function wmfDryIcon() {
+  if (!WMF_DI) { const [c, g] = mkc(9, 9); PX(g, ['....o....', 'ro.oao...', 'rroabao..', '.orrbbao.', '.oarrbbo.', '.obbrrbo.', '.obbbrro.', '..obbbrro', '...ooo.ro'], { o: '#1c1622', a: '#a8dcff', b: '#4aa0f0', r: '#ff5a48' }, 0, 0); WMF_DI = c; }
+  return WMF_DI;
+}
+{ const F0 = foeMarks; foeMarks = function (e, sx, dy) { F0.apply(this, arguments); if (wmfDry(e) && wmfSaid()) vg.drawImage(wmfDryIcon(), sx - 5, (e.hp < e.mhp ? dy - 3 : dy) - 9); }; }
+{ const F0 = fightHint; fightHint = function () {
+  let t = F0.apply(this, arguments); if (t && isBow() && WMF.BOW[ypRing(mapId())][0] > .5) t = t.replace('貼太近，箭射不準也沒勁', '貼太近，射不準也沒勁，射完就退多半挨一下').replace('（轉身可能被補一下）', '');
+  if (!t || /^(〔|貼)/.test(t) || !countItem('ex_fu_water')) return t;
+  const e = S.ents.filter(o => !o.dead && o.k === 'mon' && o.aw && mdist(o, P) <= BOW_RANGE).sort((a, b) => mdist(a, P) - mdist(b, P))[0];
+  return wmfDry(e) ? `〔不沾水〕水符對牠沒用${elWeak(e, 'thunder') > 1 ? '，直接丟雷符' : ''}　${t.split('　')[0]}` : t;
+}; }
+
 /* ---------- 二、被圍著走開 ---------- */
 // 四面都站滿時最後貼上來的那隻退開一格（foe_ai.js wdfOver），你才有口子走：第一圈以外同時貼身的上限 4 → 3
 WDF.CAP = WMF.CAP; WDF.GAP = WMF.GAP; WDF.BACK = WMF.BACK;
@@ -59,8 +89,11 @@ WDF.CAP = WMF.CAP; WDF.GAP = WMF.GAP; WDF.BACK = WMF.BACK;
   if (S.turn - e.wmBt <= WMF.AGAIN && rnd() * VF.BITE > WMF.BITE) return;
   e.wmBt = S.turn; return F0.apply(this, arguments);
 }; }
-let WMF_AT = -1;
-{ const F0 = tryMove; tryMove = function () { const a = WMF_AT; WMF_AT = P ? K(P.x, P.y) : -1; if (S) WCN.PACK_D = WMF.PACK_D[ypRing(mapId())]; try { return F0.apply(this, arguments); } finally { WMF_AT = a; } }; }
+let WMF_AT = -1, WMF_SH = -9;
+// 上一手射了箭：弓還沒收好，這一步退開怪趕得上
+const wmfShot = () => isBow() && S.turn - WMF_SH === 1;
+{ const F0 = strike; strike = function (e, o) { if (isBow() && o && !o.elDmg) WMF_SH = S.turn; return F0.apply(this, arguments); }; }
+{ const F0 = tryMove; tryMove = function () { const a = WMF_AT; WMF_AT = P ? K(P.x, P.y) : -1; const b = VF.BITE, d = VF.BITE_D; if (S) { const r = ypRing(mapId()); WCN.PACK_D = WMF.PACK_D[r]; if (wmfShot()) [VF.BITE, VF.BITE_D] = WMF.BOW[r]; } try { return F0.apply(this, arguments); } finally { WMF_AT = a; VF.BITE = b; VF.BITE_D = d; } }; }
 { const F0 = wdfSide; wdfSide = function (e) { return WMF_AT >= 0 && WMF_AT !== K(P.x, P.y) ? false : F0.apply(this, arguments); }; }
 
 /* ---------- 三、同伴：怪不會一直咬著他不放 ---------- */

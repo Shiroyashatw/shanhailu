@@ -27,6 +27,16 @@ const on = (k) => !process.env.ONLY || process.env.ONLY.split(',').includes(k);
     { const e = put('zb_shanhui', 1, 0); set(e); e.wmFar = true; const h = P.hp; foeChase(e); ok(P.hp === h && !e.wmFar, '剛貼上就出手'); }
     // 去嚇：嚇過的貼上來第一手不出手，只有一次
     { const e = put('wolf', 1, 0); set(e); e.wmSc = 1; const h = P.hp; foeChase(e); ok(P.hp === h && !e.wmSc, '嚇過還是咬'); }
+    // 不吃水的：第一次潑只講（不花符、不花一手），再丟才照丟；吃水的照丟，不擋
+    { const e = put('zz_toad', 2, 0), w = put('wolf', 0, 2); addItem('ex_fu_water', 3); const n = () => countItem('ex_fu_water'), use = (q) => { const t = S.turn; useFu(P.inv.findIndex(i => i.id === 'ex_fu_water'), q); return S.turn - t; };
+      set(e); ok(/不沾水.*雷符/.test(fightHint()), '提示列沒講不沾水 ' + fightHint());
+      ok(use(e) === 0 && n() === 3 && S.log.some(l => /瘴蟾不沾水/.test(l.t)), '第一次潑沒擋 ' + n()); ok(use(e) === 1 && n() === 2, '第二次沒照丟 ' + n()); ok(!elHas(e, 'wet'), '瘴蟾濕了');
+      WMF_DRY = -1; set(w); ok(!/不沾水/.test(fightHint()), '狼也說不沾水'); ok(use(w) === 1 && n() === 1 && elHas(w, 'wet'), '潑狼被擋'); }
+    // 弓：剛射完就退才照 WMF.BOW；沒射、第一圈以內照舊
+    { const M = S.map, B0 = vfBite; let L = []; vfBite = () => { L.push(VF.BITE); }; P.eq.main = 'bow';
+      const go = (m, shot) => { S.map = m; L = []; for (let i = 0; i < 60 && !L.length; i++) { const e = put('wolf', 1, 0); set(e); e.sb = 0; e.bar = -999; if (shot) WMF_SH = S.turn - 1; else WMF_SH = -9; tryMove(-1, 0); } return L[0]; };
+      const a = go('fusang', 1), b = go('fusang', 0), c = go('qingqiu', 1); vfBite = B0; S.map = M; P.eq.main = null;
+      ok(a === WMF.BOW[3][0] && a > .5, '剛射完退開補的機會 ' + a); ok(b === WMF.BITE && c === WMF.BITE, '沒射的、第一圈也變重 ' + [b, c]); ok(VF.BITE === WMF.BITE, '走完沒還原'); }
     return fail;
   }); fails.push(...r); await p.close(); }
 
@@ -39,9 +49,11 @@ const on = (k) => !process.env.ONLY || process.env.ONLY.split(',').includes(k);
   if (on('伴')) { const s = await meas('d3_pals.js', { n: 14, go: [1], sc: ['劫匪2', '狼3', '豕狼', '陸吾T3', '開明獸T2'] }), W = {}; for (const l of s.split('\n').filter(l => /不帶/.test(l) && !/開明/.test(l))) for (const m of l.matchAll(/｜(\S+) \d+%\/\d+% 省(-?\d+)%/g)) (W[m[1]] = W[m[1]] || []).push(+m[2]);
     const a = Object.entries(W).filter(([k]) => !/平均/.test(k)).map(([k, v]) => [k, Math.round(avg(v))]); out.伴 = a.join(' '); ok(a.length === 12, '同伴沒量全 ' + a.length); for (const [k, v] of a) ok(v >= 10 && v <= 55, `帶${k} 省 ${v}`);
     const w = nums(s.split('\n').find(l => /開明/.test(l)) || '', /\d+%\/(\d+)% 省/g); out.開明 = w.join(); ok(w.length === 12 && Math.max(...w) <= 85, '帶一位打開明獸 ' + w); }
-  if (on('符')) { const s = await meas('d4_fu.js', { n: 24, s: ['火火', '雷雷', '水雷'] }); out.符 = s.split('\n').map(l => l.slice(0, 260)); const g = (nm, w) => nums(s, new RegExp(nm + '・' + w + '[^\\n]*?省 ?(-?\\d+)%', 'g')); const T = { 火平: g('火火', '平'), 雷平: g('雷雷', '平'), 雷怕: g('雷雷', '怕'), 水雷: g('水雷', '平') }; out.符 = T;
-    ok(Object.values(T).every(v => v.length === 3), '符沒量全 ' + s.slice(0, 400)); ok(avg(T.火平) >= 14 && avg(T.火平) <= 38, '火符平 ' + T.火平); ok(avg(T.雷平) >= 15 && avg(T.雷平) <= 45, '雷符平 ' + T.雷平); ok(avg(T.雷怕) >= 40 && avg(T.雷怕) <= 72, '雷符怕 ' + T.雷怕); ok(avg(T.水雷) > avg(T.雷平), '先水後雷要比直接丟好 ' + T.水雷); }
-  if (on('弓')) { const s = await meas('d5_bow.js', { n: 8 }), r = nums(s, /退射÷刀 ([\d.]+)/g); out.弓 = r; ok(r.length === 3 && r.every(x => x >= .5), '邊退邊射太划算 ' + r); }
+  if (on('符')) { const s = await meas('d4_fu.js', { n: 24, s: ['火火', '雷雷', '水雷'] }); out.符 = s.split('\n').map(l => l.slice(0, 260)); const g = (nm, w) => nums(s, new RegExp(nm + '・' + w + '[^\\n]*?省 ?(-?\\d+)%', 'g')); const T = { 火平: g('火火', '平'), 雷平: g('雷雷', '平'), 雷怕: g('雷雷', '怕'), 水雷: g('水雷', '平'), 水雷怕: g('水雷', '怕') }; out.符 = T;
+    ok(Object.values(T).every(v => v.length === 3), '符沒量全 ' + s.slice(0, 400)); ok(avg(T.火平) >= 14 && avg(T.火平) <= 38, '火符平 ' + T.火平); ok(avg(T.雷平) >= 15 && avg(T.雷平) <= 45, '雷符平 ' + T.雷平); ok(avg(T.雷怕) >= 40 && avg(T.雷怕) <= 72, '雷符怕 ' + T.雷怕); ok(avg(T.水雷) > avg(T.雷平), '先水後雷要比直接丟好 ' + T.水雷); ok(T.水雷怕.every(v => v >= 0), '不沾水的先水後雷還是吃虧 ' + T.水雷怕); }
+  if (on('弓')) { const s = await meas('d5_bow.js', { n: 8 }), r = nums(s, /退射÷刀 ([\d.]+)/g); out.弓 = r; ok(r.length === 3 && r.every(x => x >= .5), '邊退邊射太划算 ' + r);
+    // 射一箭退一步 ÷ 刀（各怪平均；60 場的數字 T2 .75、T3 .78，見 batch52/num_O1.md）
+    const h = s.split('\n').filter(l => /^T[23]/.test(l)).map(l => avg(nums(l, /射退 (\d+)%/g)) / avg(nums(l, /｜[^｜]*? (\d+)%\/\d+%\(/g))); out.射退 = h.map(x => x.toFixed(2)).join(); ok(h.length === 2 && h.every(x => x >= .45 && x <= 1.1), '射一箭退一步 ' + h); }
   if (on('巫')) { const s = await meas('d8_mage.js', { n: 30 }); out.巫 = s.split('\n').filter(l => /^shaman_d .*T2/.test(l)); const w = nums(out.巫[0] || '', /帶藥會招式 掉\d+%勝(\d+)%/g); ok(w.length === 1 && w[0] >= 30, '淵底巫祝 T2 ' + s); }
   if (on('嚇')) { const s = await meas('d7_scare.js', { n: 30, c: [1] }); out.嚇 = s.split('\n'); const v = nums(s, /省 ?(-?\d+)%/g); ok(v.length >= 3 && avg(v) >= 0, '去嚇反而多掉血 ' + s); }
 
