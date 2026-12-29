@@ -207,9 +207,9 @@ const SHOTS = process.env.SHOTS || '/tmp/claude-0/s/256272881378/scratchpad/ue';
     window.REVT_FORCE = { id: 'klx_pilgrim', day: 3 }; S.t += 40 * 1440; festSync(); npcSync(); T.rest();
     const pg5 = S.ents.find(e => e.def === 'klx_pg5'); ok(pg5, '第二回沒有領隊'); const c0 = P.corrupt || 0; WK_ON.klx_join.call({}, pg5); ok(T.pick('跟著走'), '跟隊沒選項'); headClose();
     ok((P.corrupt || 0) > c0 && klxRec('pg', klxPg()).join, '跟到底沒侵蝕或沒記');
-    // 不管：第三回什麼都不做，過了營裡有走散的人
+    // 不管：第三回什麼都不做，過了營裡有歇腳的人
     window.REVT_FORCE = { id: 'klx_pilgrim', day: 1 }; S.t += 40 * 1440; const s = klxPg().start; klxRec('pg', klxPg()); window.REVT_FORCE = null; S.t = (s + 4) * 1440 + 480;
-    klxEvSettle(); window.REVT_FORCE = { id: 'klx_bluebird', day: 1 }; KLXE_KEY = ''; festSync(); npcSync(); ok(klxEv().pgLost >= day() && S.ents.some(e => e.def === 'klx_lost0'), '大朝聖沒人管，營裡沒有走散的朝聖客');
+    klxEvSettle(); window.REVT_FORCE = { id: 'klx_bluebird', day: 1 }; KLXE_KEY = ''; festSync(); npcSync(); ok(klxEv().pgLost >= day() && S.ents.some(e => e.def === 'klx_lost0'), '大朝聖沒人管，營裡沒有歇腳的朝聖客');
     ok(!S.ents.some(e => /^klx_pg/.test(e.def)) && T.deco(O.KLX_PGFLAG) === 0, '大朝聖過了隊伍或幡還在');
   });
 

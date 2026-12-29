@@ -6,7 +6,7 @@
  * 青鳥銜物（兩天；三危）：三青鳥巢下掉了一件東西（玉勝）。撿起來，問營裡的書記官、觀霧的星婆、引路的霧客、百獸窟的獸欄看守它的來歷（問到兩條）；
  *   交給鴉衛卷宗（鴉衛聲望 +3、見聞）、放回青鳥供台（見聞、一根青羽）、或自己留著（值錢）。不管：兩天過了東西被雪貂叼走，那條見聞就沒了。
  * 大朝聖（四天；崑崙丘）：拜裂教的朝聖隊插著幡從朝聖路往西走，一天走一段，第四天到霧牆。插手：幫校尉在丘口前架拒馬擋住（破曉聲望）、
- *   勸隊裡三個能勸的人回頭（各有各的理由，說對了才走）、或跟著走到底（看見霧裡的東西：見聞、侵蝕 +6）。不管：之後五天營裡有兩個走散的朝聖客，霧宮那邊多了一批人。
+ *   勸隊裡三個能勸的人回頭（各有各的理由，說對了才走）、或跟著走到底（看見霧裡的東西：見聞、侵蝕 +6）。不管：之後五天營裡有兩個歇腳的朝聖客，霧宮那邊多了一批人。
  * 路遇（崑崙丘、三危的野外，每天最多一件）：霧裡有人喊你的名字、還以為仗在打的亡卒來報告、鴉衛新人弄丟卷筒、背傷兵下山的人、跟著你的小鴉、賣「不侵蝕」護符的人。
  * 存檔 S.klx.ev { rm { 起日: { g [守過的夜], out 夜裡打散幾個, seen 你那幾天進過這一區, done } }, lost [少了的人], bb { 起日: { got, clue [], done } }, pg { 起日: { talk [], block, join, done } }, pgLost 到哪天 }、S.klx.enc { d 上回的日, seen {} }。
  * 測試鉤：window.KLX_FORCE = { enc: 路遇代號, bbAns: 0–2 }。 */
@@ -65,20 +65,20 @@ function klxEvDeco() {
     const k = K(at[0], at[1]); KLXE_KS.push([k, o, OB[k]]); OB[k] = o;
   }
 }
-// 事件裡的人：朝聖隊六個、事後走散的兩個
+// 事件裡的人：朝聖隊六個、事後留在營裡歇腳的兩個
 const klxPgLook = (cloth, o) => Object.assign({ head: 'hood', hat: '#6a2a2a', hair: '#2a2420', skin: 2, body: 'robe', cloth, trim: '#c8282e', pants: '#3a2a24', hand: 'staff', back: 'bundle' }, o);
 const KLX_EVNPC = {
   klx_pg0: ['朝聖的老婦', 'timid', klxPgLook('#7a5a4a', { hair: '#c8c2b8', skin: 1 }), ['「我咳了三年，郎中都說沒救。神會救我的。」', '「到了霧牆，病就好了。」'], 0],
   klx_pg1: ['朝聖的漢子', 'hot', klxPgLook('#5a4a3a', { head: 'band', skin: 3 }), ['「家裡欠的錢，這輩子還不完了。見了神，就不用還了。」', '「別擋路。」'], 1],
-  klx_pg2: ['朝聖的少年', 'mild', klxPgLook('#6a5a6a', { head: 'short', skin: 0 }), ['「我哥去年跟隊走的，沒回來。我去找他。」', '「他說霧那邊有路。」'], 2],
+  klx_pg2: ['朝聖的少年', 'mild', klxPgLook('#6a5a6a', { head: 'short', skin: 0 }), ['「我哥去年跟隊走的。我走他走過的路。」', '「他說霧那邊有路。」'], 2],
   klx_pg3: ['朝聖客', 'quiet', klxPgLook('#5a2424', { head: 'hat', skin: 2, paint: '#c8282e' }), ['「見神。」'], -1],
   klx_pg4: ['朝聖客', 'quiet', klxPgLook('#4a2a2a', { head: 'bun', hair: '#3a2a22', skin: 1, paint: '#c8282e' }), ['「裂開的地方，神在等。」'], -1],
   klx_pg5: ['舉幡的領隊', 'alert', klxPgLook('#8a2a2a', { head: 'beard', hair: '#1a1a1a', skin: 2, paint: '#c8282e', build: 'tall' }), ['「跟著走，就看得見。」', '「霧牆會為我們開一條縫。」'], -1],
-  klx_lost0: ['走散的朝聖客', 'timid', klxPgLook('#6a4a3a', { head: 'short', skin: 2, hand: null }), ['「隊伍進了霧就沒出來……我腿軟，落在後頭。」', '「營裡給了我一碗粥。」'], -1],
-  klx_lost1: ['走散的朝聖客', 'quiet', klxPgLook('#5a4a4a', { hair: '#5a5048', skin: 1, hand: null }), ['「……我不知道該往哪裡走了。」'], -1]
+  klx_lost0: ['歇腳的朝聖客', 'timid', klxPgLook('#6a4a3a', { head: 'short', skin: 2, hand: null }), ['「我腿軟，到霧牆前就不走了。先在這裡歇歇腳。」', '「營裡給了我一碗粥。」'], -1],
+  klx_lost1: ['歇腳的朝聖客', 'quiet', klxPgLook('#5a4a4a', { hair: '#5a5048', skin: 1, hand: null }), ['「……不去了。等腿好了，就回家。」'], -1]
 };
 for (const id in KLX_EVNPC) { const [n, temper, look, lines] = KLX_EVNPC[id];
-  DEF[id] = { id, n, role: /lost/.test(id) ? '走散的' : '大朝聖', job: 'drifter', temper, lvl: 3, per: 4, look, lookAsIs: 1, pos: [0, 0], sched: [[0, 0, 0, 2]], lines, klxEv: 1 }; AFF_GIFT[id] = GIFT_JOB.drifter; }
+  DEF[id] = { id, n, role: /lost/.test(id) ? '歇腳的' : '大朝聖', job: 'drifter', temper, lvl: 3, per: 4, look, lookAsIs: 1, pos: [0, 0], sched: [[0, 0, 0, 2]], lines, klxEv: 1 }; AFF_GIFT[id] = GIFT_JOB.drifter; }
 function klxPgSpot(pg) { const r = klxRec('pg', pg), d = Math.min(pg.day, r.block ? 2 : 4); return KLXE.pgPath[d - 1]; }
 function klxEvWant(id) {
   if (mapId() !== 'kunlun') return null;
@@ -141,7 +141,7 @@ function klxGuard() {
   if (!S.ents.some(e => e.klRaid && !e.dead)) { klRaidStart(); for (let i = 0; i < 2; i++) { const e = spawnFoe(klxMist('kl_dead'), 57, 31 + i); placeNear(e, e.x, e.y); e.klRaid = 1; e.hx = 64; e.hy = 30; e.camp = 1; alertFoe(e, false); } }
   this.line = '「西門交給你。今夜的比平常兇。」'; log(`你站上了西門。血月第 ${n} 夜，霧裡的東西提早來了。`, 'bad'); UI.refresh();
 }
-// 事件過了：血月第三夜沒守，營裡少一個人；青鳥的東西沒撿，被叼走；朝聖沒插手，走散的人留在營裡
+// 事件過了：血月第三夜沒守，營裡少一個人；青鳥的東西沒撿，被叼走；朝聖沒插手，半路不走的人留在營裡歇腳
 // 少的人只會是一般的兵（沒有心事、不是要角）；而且要你在血月那幾天進過崑崙或三危、知道這件事（r.seen）才算
 const KLX_RM_WHO = ['kl_sol1', 'kl_sol3', 'kl_sol4'];
 const klxRmPool = () => KLX_RM_WHO.filter(id => DEF[id] && !HEART[id] && !(typeof KLX_TIER !== 'undefined' && KLX_TIER[id] === 'main'));
@@ -156,7 +156,7 @@ function klxEvSettle() {
     else log('血月過了。第三夜你守住了西門，營裡一個人都沒少。', 'good'); }
   for (const s in E.bb) { const r = E.bb[s]; if (r.done || d < +s + 2) continue; if (!r.got) { r.done = 'lost'; if (regionOf(mapId()) === 'kunlun') log('三危的人說，青鳥掉在巢下的那件東西，被雪貂叼走了。', 'sys'); } else if (!countItem('klx_sheng')) r.done = r.done || 'keep'; }
   for (const s in E.pg) { const r = E.pg[s]; if (r.done || d < +s + 4) continue; r.done = 1;
-    if (!r.block && !r.join && r.talk.length < 3) { E.pgLost = d + 5; if (regionOf(mapId()) === 'kunlun') log('大朝聖過了。有兩個走散的朝聖客留在破曉營裡；霧宮那邊聽說多了一批人。', 'sys'); } }
+    if (!r.block && !r.join && r.talk.length < 3) { E.pgLost = d + 5; if (regionOf(mapId()) === 'kunlun') log('大朝聖過了。有兩個朝聖客半路不走了，在破曉營裡歇腳；霧宮那邊聽說多了一批人。', 'sys'); } }
 }
 // 沒進過那一區也要算：開始時人不在，就補一筆紀錄（只看已經開始的）
 { const D0 = dawn; dawn = function () {

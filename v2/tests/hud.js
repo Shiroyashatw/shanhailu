@@ -88,6 +88,7 @@ const assert = require('assert');
   assert.deepStrictEqual(tags, [], '有牌子沒掛說明');
   const bad = [];
   for (const k of keys) {
+    if (k.startsWith('seg:')) continue;   // 縮成圖示的段（hud2.js infoIco）：提示框只放被縮掉的字，沒有影響、解除
     await p.hover(`[data-tip="${k}"]`); await p.waitForTimeout(20);
     const t = await p.evaluate(() => { const el = $('stip'); return el.style.display !== 'none' ? el.innerText : ''; });
     if (!t || t.length < 20 || !t.includes('影響') || !t.includes('解除') || /undefined|NaN|\{/.test(t)) bad.push(k + '：' + JSON.stringify(t));

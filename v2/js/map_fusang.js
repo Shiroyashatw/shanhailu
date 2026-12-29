@@ -427,7 +427,7 @@ Object.assign(ODEF[O.FSG_STRIP], {
     const st = fsgSt(), s = st.strip;
     if (s && s.x === x && s.y === y) return UI.info('你繫的布條', `第 ${s.d} 天繫的。布條已經被太陽曬淡了一點，字還看得清：\n「${s.w}」`);
     if (s) return UI.info('布條繩', '滿滿的布條，每一條上頭一句願。你自己那條繫在別根繩上。');
-    const W = ['平安回家', '找到走散的人', '今年有收成', '病快點好'];
+    const W = ['平安回家', '出門的人平安', '今年有收成', '病快點好'];
     UI.choice('布條繩', `花 ${FSGC.strip} 兩，在繩上繫一條自己的布條。寫什麼？`, W.map(w => [`「${w}」`, P.gold >= FSGC.strip ? () => { P.gold -= FSGC.strip; st.strip = { w, x, y, d: day() }; mapSet(k, O.FSG_STRIP, 1); log(`你在布條上寫了「${w}」，繫在繩上。`, 'good'); UI.refresh(); } : null]));
   },
   hint(k, x, y) { const s = S && S.fsg && S.fsg.strip; return s && s.x === x && s.y === y ? fsgHint('看', '你繫的那條') : fsgHint(s ? '看' : '繫一條布條', s ? '' : `${FSGC.strip} 兩`); }

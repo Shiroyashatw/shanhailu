@@ -6,7 +6,7 @@
  *   開山祭不排在春 5 日：廟群每個初五、十五、廿五是輪值神祭（dsx_lunzhi），一張圖一天只擺得下一個節；隔天「供完歲首的神才進山」。
  * 壞天氣：開山祭遇大雨延一天（毛民濕了難乾）；月市的攤子有棚、其餘室外的節照過（飛車競速下雨不飛是 hwx_fest.js 原本的）。
  * 做法：一支 woTurn 登記在 npcActAdd（15），woNow() 一刻只算一次，沒有節就回 null。找路每刻全圖最多一個人。
- * 存檔 S.wo（用到才建）：y 哪一年、各節做過的（換年清掉），gb 採集祝福到、rp 草繩到、yb 月市的歌友到、qg 百工頭名的折扣到、ln 坐進守夜圈的年與次數、st 節攤今天賣掉幾份。
+ * 存檔 S.wo（用到才建）：y 哪一年、各節做過的（換年清掉），gb 採集祝福到、rp 草繩到、mk 毛民的「山認得你」到（fix52.js）、yb 月市的歌友到、qg 百工頭名的折扣到、ln 坐進守夜圈的年與次數、st 節攤今天賣掉幾份。
  * 人身上的 e._wo、e._wos、e._wop 不存檔（底線開頭，serialize 會丟）。 */
 
 Object.assign(O, { WO_STALL: 9950, WO_MAT: 9951, WO_LAMP: 9952, WO_DOOR: 9953, WO_FIREPOT: 9954, WO_GADG: 9955, WO_OFFER: 9956, WO_HUT: 9957, WO_PILE: 9958, WO_ROCK: 9959, WO_PETAL: 9960 });
@@ -79,7 +79,7 @@ const WO_YF = [
 ];
 WO_YF.forEach(([n, role, skin, head, hair, cloth, lines], i) => { const [x, y] = WO_YN.find(q => q[2] === [0, 1, 2, 3, 6, 5][i]); FL_NPC['wo_yf' + i] = ['wo_yue', n, '月市・' + role, 'trader', ['frank', 'mild', 'mild', 'frank', 'stingy', 'hot'][i], [x, y < 47 ? y - 1 : y + 1], woFx('fox', { head, hair, skin, body: 'robe', cloth, trim: '#f0e0c0', fem: i === 0 || i === 2 }), lines]; });
 FL_NPC.wo_ksh = ['wo_kai', '桑阿公', '開山祭・長者', 'herb', 'mild', [42, 39], woFx('maomin', { head: 'beard', hair: '#d8d0c0', skin: 2, body: 'robe', cloth: '#6f7a4a', trim: '#c8ac74' }), ['「進山之前，先跟山說一聲。」', '「自己人，手伸出來，繩子繫緊點。」', '「外頭來的也繫，山不認人，認繩子。」']];
-FL_NPC.wo_ks1 = ['wo_kai', '盧大竹', '從扶桑坡來的', 'herb', 'frank', [45, 39], woFx('maomin', { head: 'band', hair: '#6a4a2a', skin: 3, body: 'vest', cloth: '#8a6a3a' }), ['「我們那邊的頭山小，我來看大的。」', '「你也去？跟著我，別走散。」']];
+FL_NPC.wo_ks1 = ['wo_kai', '盧大竹', '從扶桑坡來的', 'herb', 'frank', [45, 39], woFx('maomin', { head: 'band', hair: '#6a4a2a', skin: 3, body: 'vest', cloth: '#8a6a3a' }), ['「我們那邊的頭山小，我來看大的。」', '「你也去？跟著我走，路我熟。」']];
 FL_NPC.wo_ks2 = ['wo_kai', '葛滿籮', '從鎮東來的', 'herb', 'hot', [46, 39], woFx('maomin', { head: 'bun', hair: '#8a5a32', skin: 1, body: 'tunic', cloth: '#5a7a4a', fem: 1 }), ['「今年頭把刀是我的。」', '「城裡待久了，聞到這個味道才像過年。」']];
 FL_NPC.wo_fcm = ['hwx_feiche', '肱阿歪', '飛車會・落選的匠人', 'smith', 'mild', [38, 23], woFx('qigong', { head: 'band', hair: '#5a4a3a', skin: 2, body: 'apron', cloth: '#6a7a8a' }), ['「試飛的時候翅膀掉了，司令說下回再來。」', '「你也懂？那你說是不是左邊那根筋。」', '「孩子們喜歡，那就不算白做。」']];
 for (const [id, n, x, y, cloth, kin] of [['wo_fk0', '小榫', 35, 23, '#c87a3a', 1], ['wo_fk1', '小卯', 36, 24, '#5a8a9a', 1]]) FL_NPC[id] = ['hwx_feiche', n, '匠人家的孩子', 'kid', 'mild', [x, y], woFx('qigong', { head: 'short', hair: '#4a3a2e', skin: 1, body: 'tunic', cloth, kid: 1 }), ['「它還會轉！你看你看！」', '「掉翅膀的才好看，裡面全露出來了。」']];
@@ -118,7 +118,7 @@ Object.assign(ODEF[O.WO_HUT], { use() { UI.info('樹下的小棚', ODEF[O.WO_HUT
 const WO_GT = [['發條鴨', '一隻銅輪子的木鴨，上一次弦能從門口走到路對面。'], ['九葉風車', '九片葉子兩個方向轉，主人說這叫「互相讓一讓」。'], ['會走的茶壺', '壺底四隻小腳，水開了自己走過來。就是不會停。'], ['落選的飛車', '翅膀掉了一邊，螺旋葉還在慢慢轉。落選了，圍著看的孩子比哪一台都多。']];
 Object.assign(ODEF[O.WO_GADG], { use(x, y, k) { const g = WO_GT[OVAR[k] | 0]; UI.info(g[0], g[1]); }, hint(k) { return woHint('看' + WO_GT[OVAR[k] | 0][0]); } });
 // 頭把刀只算一把；採集祝福（毛民獻山貨、開山祭的草繩）一成，兩邊都有也只算一次
-{ const AS0 = affixSum; affixSum = function (k) { const v = AS0.apply(this, arguments); return k !== 'gather' || !S ? v : v + (woOn('gb') ? 10 : 0) + (countItem('wo_knife') ? 8 : 0); }; }
+{ const AS0 = affixSum; affixSum = function (k) { const v = AS0.apply(this, arguments); return k !== 'gather' || !S ? v : v + (woOn('gb') ? 10 : 0) + (woOn('mk') ? 10 : 0) + (countItem('wo_knife') ? 8 : 0); }; }
 { const M0 = miasmaTick; miasmaTick = function () {
   if (!P || !S || S.over || !woOn('rp')) return M0.apply(this, arguments);
   const z = mzSt(), p0 = z.p; M0.apply(this, arguments); if (z.p > p0) z.p = p0 + (z.p - p0) * .85;
@@ -474,7 +474,7 @@ Object.assign(ODEF[O.WO_PILE], {
     if (!woKaiHere()) return UI.info('空席子', '一張好大的草席，席縫裡還卡著葉子。'); const s = woKd(), m = woMin(), big = CUR_MAP === 'miaoqun', n = Math.min(s.got - s.give, woWildN());
     const T = big ? `頭山：全族今天第一趟採的東西都倒在這裡。${m < WO_KAI.rank ? '下午五點唱名。' : '今天已經唱過名了。'}\n你今天採了 ${s.got} 份，交了 ${s.give} 份。` : `小頭山。這邊不比多少，交了就繫草繩。\n你今天採了 ${s.got} 份，交了 ${s.give} 份。`;
     if (n <= 0 || (big && m >= WO_KAI.rank)) return UI.info('頭山', T);
-    const give = (q) => { woTake(q); s.give += q; const first = !(S.wo.rp > S.t && s.rope); s.rope = 1; woS().gb = S.wo.rp = S.t + WO_YEAR(); passTime(4, {}); log(`你把 ${q} 份山貨倒上頭山。${first ? '長者拿草繩在你手腕上繫了一圈。（往後一年採集收成 +10%、瘴氣累積少一成五）' : ''}`, 'good'); UI.refresh(); };
+    const give = (q) => { woTake(q); s.give += q; const first = !(S.wo.rp > S.t && s.rope); s.rope = 1; woS().gb = S.wo.rp = S.t + WO_YEAR(); passTime(4, {}); log(`你把 ${q} 份山貨倒上頭山。${first ? '長者拿草繩在你手腕上繫了一圈。（往後一年採集收成 +10%、瘴氣累積少一成五）' : ''}`, 'good'); if (first && xiIs('maomin')) wqKin(); UI.refresh(); };
     UI.choice('頭山', T, [[`全部倒上去（${n} 份）`, () => give(n)], ...(n > 3 ? [[`先倒 3 份`, () => give(3)]] : []), ['離開']]);
   },
   hint() { const on = S && woKaiHere(); return woHint('交山貨', on ? `採了 ${woKd().got}・交了 ${woKd().give}` : '', !on); }
@@ -517,7 +517,7 @@ Object.assign(YXX_RF, {
   wo_kaif: ['maomin', '跟族人一起搓草繩', 30, '你們坐在桑樹底下搓草繩，搓著搓著哼起同一首歌，誰也沒先開口。', '這邊人少，手更不能停。'] });
 Object.assign(SHL_LORE.CODEX, { c_wo_kai: { cat: '勢力', title: '開山祭', text: '東山的毛民冬天不進深山。開春頭一次進山以前，先在路口的山石前擺上去年最好的藥草、繭與果乾，跟山說一聲。那天採的東西不賣，全倒在大草席上，叫「頭山」，傍晚一戶一份，沒進山的老人也有。' } });
 FL_HELP2.push(['月市', '青丘堂庭村，秋 14–15 日夜 19 時到下半夜 2 時。猜面具、對歌（三句全對，一年內在青丘賣東西多一成）、租席子擺一夜攤'],
-  ['開山祭', '廢廟群與扶桑坡，春 6 日（大雨延一天）。08 時進山採集，17 時前交到頭山，前三名得頭把刀；17:30 起分山貨']);
+  ['開山祭', '廢廟群與扶桑坡，春 6 日（大雨延一天）。08 時進山採集，17 時前交到頭山，前三名得頭把刀；17:30 起分山貨。毛民交了頭山，另有 5 天採集收成再 +10%']);
 
 /* ---------- 說明頁「種族」：每族一行祭典 ---------- */
 const WO_HELP = [['human', '十二神祭（三鎮，每旬輪一位神）、開窯日（灰窯鎮，春 8）、白虎校閱（鎮西城，春 20）'], ['fox', '狐嫁女（青丘，夏 7 夜）、月市（青丘，秋 14–15 夜）'], ['kuafu', '逐日祭（寒淵與單狐，夏 20–21）、長夜火（單狐與寒淵，冬 15 夜）'], ['baimin', '乘黃祭（西北郊枯柳村，春 25–26）'],

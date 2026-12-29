@@ -159,13 +159,15 @@ function whmGather() {
     for (const s of WHM_SC) if (s.fight) for (const e of S.ents) if (childIs(e) && !e.dead && !e.follow && mdist(e, s) <= 8) e.kidHome = S.t + 60;
   }
   // 一拍只派一個人（找路最多一個）；站著做事的（作息半徑 0）不離崗
+  // 大鎮的人住得散：肯走多遠照鎮的大小（長＋寬的三分之一），至少 WATCH[1]
+  const R = (MAPS[mapId()].town || {}).rect || (mapId() === 'wild' ? TOWN : [0, 0, 0, 0]), far = Math.max(WHM.WATCH[1], Math.floor((R[2] - R[0] + R[3] - R[1]) / 3));
   for (const s of WHM_SC) {
     if (whmOut(s)) continue;
     const id = s.k + '|' + Math.floor((S.t - s.t0) / WHM.WAVE), h = strH(id), n = WHM_SN[id] || 0;
     if (n >= 3 + h % 3 || S.t < (s.no || 0) || WHM_L.filter(e => e._whW && e._whW.s.k === s.k).length >= 5) continue;
     let best = null, bs = -1;
     for (const e of WHM_L) {
-      const d = DEF[e.def], q = mdist(e, s); if (q < WHM.WATCH[0] || q > WHM.WATCH[1] || whmBusy(e) || whmRx(e) || e._whWk === id || !e._whA || !e._whA[3] || d.guard || d.shop || d.pwV || folkHobby(d) === 'loner' || (s.fight && (childIs(e) || folkTemper(d) === 'timid')) || whmSleep(d) || stirAnchor(d)) continue;
+      const d = DEF[e.def], q = mdist(e, s); if (q < WHM.WATCH[0] || q > far || whmBusy(e) || whmRx(e) || e._whWk === id || !e._whA || !e._whA[3] || d.guard || d.shop || d.pwV || folkHobby(d) === 'loner' || (s.fight && (childIs(e) || folkTemper(d) === 'timid')) || whmSleep(d) || stirAnchor(d)) continue;
       const v = (folkHobby(d) === 'crowd' ? 2 : 0) + (d.lively ? 1 : 0) + wr('whmw:' + d.id, day(), h % 9973); if (v > bs) { bs = v; best = e; }
     }
     const at = best && whmSpot(best, s); if (!at) { s.no = S.t + WHM.SOLO; continue; }

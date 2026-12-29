@@ -581,9 +581,9 @@ Object.assign(SHL_LORE.CODEX, {
   c_wn_huang: { cat: '勢力', title: '乘黃祭', text: '「白民之國……有乘黃，其狀如狐，其背上有角，乘之壽二千歲。」白民每年春天抬一頂空小轎繞村，轎裡鋪黃墊子。來不來不要緊，位子要留著。' },
   c_wn_gui: { cat: '勢力', title: '歸羽節', text: '「羽民國在其東南，其為人長頭，身生羽。」羽民的翅膀飛不過海，羽毛飛得過。每年秋天，他們在黑水渡的碼頭把寫了字的羽毛放進風裡，說風比船認得路。' }
 });
-{ const S0 = stirTags; stirTags = function () { const r = S0.apply(this, arguments), L = S && S.wn ? wnrBless() : []; return L.length ? r + `<span class="tag" style="color:#ffe08a"${tipAt('wnfx')}>節福</span>` : r; }; }
+{ const S0 = stirTags; stirTags = function () { const r = S0.apply(this, arguments), L = S ? wnrBless() : []; return L.length ? r + `<span class="tag" style="color:#ffe08a"${tipAt('wnfx')}>節福</span>` : r; }; }
 function wnrBless() {
   const z = wnrFx('z'), c = wnrFx('c'), y = wnrFx('y'), L = [], left = (r) => `還有 ${Math.ceil((r.until - S.t) / 1440)} 天`;
   if (z) L.push(`杖林・${WNR_WISH[z.k][0]}：${WNR_WISH[z.k][1]}（${left(z)}）`); if (c) L.push(`彩繩・${c.n}：親近快一點、不易受驚（${left(c)}）`); if (y) L.push(`放羽：黑水渡船資、羽民的攤便宜（${left(y)}）`); return L;
 }
-TIPS.wnfx = () => ({ t: '節福', what: '在各族祭典裡得來的，為期一年。', now: wnrBless().join('\n') });
+TIPS.wnfx = () => ({ t: '節福', what: '在各族祭典裡得來的。', now: wnrBless().join('\n') });

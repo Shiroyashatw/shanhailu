@@ -118,17 +118,20 @@ function seeTags(now) {
   const keep = TAG_KEEP.map(r => r.map(n => n * zoom)); TAG_KEEP = [];
   TAG_SHOWN = []; TAG_RECTS = []; if (!S || S.over) return;
   const placed = TAG_RECTS;
+  // 人擠的時候（V2-O2）：撞到別人的名牌先收掉身分那一行，再往下讓一次，還是疊到就不掛（近的先掛；盯著你的、面前與指著的照掛）
   for (const e of tagList()) {
     const far = !SEE_ALL && seeOpt().tag === 1 && mdist(e, P) > SEE_NEAR;
-    const t = threatOf(e), [n, sub] = tagText(e, far), col = e.yp ? YP_COL[e.yp.length] : t ? (t.lv === 'red' ? '#ff8a7a' : '#f2c94d') : e.follow ? '#8fd07f' : '#efe6cf', c = tagSpr(n, sub, col);
+    let [n, sub] = tagText(e, far); const t = threatOf(e), col = e.yp ? YP_COL[e.yp.length] : t ? (t.lv === 'red' ? '#ff8a7a' : '#f2c94d') : e.follow ? '#8fd07f' : '#efe6cf'; let c = tagSpr(n, sub, col);
     const p = rpos(e, now), cx = Math.round((p[0] * 16 + 8 - camx) * zoom), top = Math.round((p[1] * 16 + 19 - camy) * zoom);
+    if (sub && !SEE_ALL && !seeFocus(e) && placed.some(r => cx - c.width / 2 < r[0] + r[2] && r[0] < cx + c.width / 2 && top < r[1] + r[3] && r[1] < top + c.height)) { sub = ''; c = tagSpr(n, sub, col); }
     let y = top, ok = false, L = clamp(cx - c.width / 2, 2, cv.width - c.width - 2);   // 貼著畫面左右邊的：整張收進畫面，不切字（7D）
     const on = (l) => keep.find(r => l < r[0] + r[2] && r[0] < l + c.width && y < r[1] + r[3] && r[1] < y + c.height), sg = on(L);
     if (sg) { const a = [sg[0] + sg[2] + 1, sg[0] - c.width - 1].filter(l => l > 1 && l + c.width < cv.width - 1 && Math.abs(l - L) < 26 * zoom && !on(l)).sort((p, q) => Math.abs(p - L) - Math.abs(q - L)); if (a.length) L = a[0]; }
-    for (let i = 0; i < 3 && !ok; i++) {   // 撞到先放的：往下挪一格名牌，挪兩次還撞就疊在原處、畫淡一點（近的先放、畫得清楚）
+    for (let i = 0; i < (SEE_ALL ? 3 : 2) && !ok; i++) {   // 撞到先放的：往下挪一格名牌；按住 Alt 挪兩次，還撞就疊在原處、畫淡一點（近的先放、畫得清楚）
       const hit = placed.concat(keep).find(r => L < r[0] + r[2] && r[0] < L + c.width && y < r[1] + r[3] && r[1] < y + c.height);
       if (!hit) ok = true; else y = hit[1] + hit[3] + 1;
     }
+    if (!ok && !SEE_ALL && !t && !seeFocus(e)) continue;
     if (!ok && !sg) y = top;
     if (y > cv.height) continue;
     if (ok) placed.push([L, y, c.width, c.height]);
