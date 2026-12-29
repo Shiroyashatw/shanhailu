@@ -13,7 +13,7 @@ const nextStep = ([x, y, on]) => {
   for (let h = 0; h < q.length; h++) { const c = q[h], cx = c % MW, cy = (c / MW) | 0;
     for (const dd of DIRS) { const nx = cx + dd[0], ny = cy + dd[1]; if (!inb(nx, ny)) continue; const nk = K(nx, ny); if (prev[nk] !== -2) continue;
       if (nx === x && ny === y) { let k = c; if (k === s) return { dx: nx - P.x, dy: ny - P.y, last: 1 }; while (prev[k] !== s) k = prev[k]; return { dx: k % MW - P.x, dy: ((k / MW) | 0) - P.y }; }
-      if (!passable(nx, ny) || entAt(nx, ny) || (OB[nk] && !outdoors())) continue; prev[nk] = c; q.push(nk); } }   // 地城裡繞開陷阱、擺設
+      if (!passable(nx, ny) || entAt(nx, ny) || pwAt(nx, ny) || (OB[nk] && !outdoors())) continue; prev[nk] = c; q.push(nk); } }   // 地城裡繞開陷阱、擺設；流浪的貓狗不在 S.ents 裡，撞上去只會開選項、走不過去
   return { nopath: 1 };
 };
 (async () => {
@@ -91,6 +91,10 @@ const nextStep = ([x, y, on]) => {
               P.x = best[0] % MW; P.y = (best[0] / MW) | 0; }
             if (kind === 'qing') { if (id === 'hwxt') hwxSolve(5); else { if (id === 'hwxw') hwwBossWake('測試'); for (const e of S.ents.filter(e => !e.dead && e.k === 'mon' && (e.boss || D.lords.includes(e.mon)))) killEnt(e, P); } }
             UI.refresh(); festSync(); UI.refresh();
+            if (kind === 'xun' && !q.xa) {   // 冰牆裡樓梯口有時被滑冰圈住，站著不動挑不到格子；遊戲裡每走一步都重挑（festSync），往裡走就有：從最遠的地方往回試幾格
+              const sn = new Uint8Array(MW * MH), w = [K(P.x, P.y)]; sn[w[0]] = 1;
+              for (let h = 0; h < w.length; h++) for (const [dx, dy] of DIRS) { const x = w[h] % MW + dx, y = ((w[h] / MW) | 0) + dy; if (!inb(x, y) || sn[K(x, y)] || !passable(x, y)) continue; sn[K(x, y)] = 1; w.push(K(x, y)); }
+              for (let i = w.length - 1; i > 0 && !q.xa; i -= Math.max(1, w.length >> 3)) { P.x = w[i] % MW; P.y = (w[i] / MW) | 0; UI.refresh(); festSync(); UI.refresh(); } }
             if (kind === 'xun') { o.spot = q.xa && OB[K(q.xa.x, q.xa.y)] === O.YX_CACHE;
               { const seen = new Uint8Array(MW * MH), st = [K(P.x, P.y), K(land[0], land[1])]; seen[st[0]] = seen[st[1]] = 1; let hit = false;   // 從下樓落腳的地方（或站的地方）繞開陷阱、機關、滑冰走得到（2J）
                 for (let h = 0; h < st.length && !hit; h++) for (const [dx, dy] of DIRS) { const x = st[h] % MW + dx, y = ((st[h] / MW) | 0) + dy; if (q.xa && x === q.xa.x && y === q.xa.y) { hit = true; break; } if (!yxStep(x, y) || seen[K(x, y)]) continue; seen[K(x, y)] = 1; st.push(K(x, y)); }
@@ -206,7 +210,8 @@ const nextStep = ([x, y, on]) => {
   await p.screenshot({ path: `${SHOT}/mouth.png` });
   await p.keyboard.press('Digit1');
   await p.waitForFunction(() => mapId() === 'guyao1');
-  await ev(() => { S.ents = S.ents.filter(e => e.k !== 'mon'); UI.refresh(); });
+  // 怪清掉；陷阱都當作踩過了：察覺到的陷阱是擋路的東西，剛好在一格寬的通道上就繞不過去（要拆或硬闖，那是 dun 測試的事）
+  await ev(() => { S.ents = S.ents.filter(e => e.k !== 'mon'); const f = curF(), st = dst(f); dunLayout(f).traps.forEach((t, i) => { st.tr[i] = 3; }); UI.refresh(); });
   await p.waitForFunction(() => yxAll()[0].xa && OB[K(yxAll()[0].xa.x, yxAll()[0].xa.y)] === O.YX_CACHE);
   const up = await ev(() => [P.x, P.y]), xa = await ev(() => [yxAll()[0].xa.x, yxAll()[0].xa.y]);
   ok(await walk(xa), '走不到上一隊留下的記路牌');

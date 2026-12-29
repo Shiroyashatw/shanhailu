@@ -155,7 +155,7 @@ const SHOT = (process.env.LOGDIR || '/tmp') + '/v2cup_dongshan'; fs.mkdirSync(SH
   await p.keyboard.press('Escape'); await p.waitForTimeout(200);
   await p.evaluate(() => { S.cup.cur.cdsj.chk = 1; cupGo('cdsj', 0); S.t -= 20; P.x = 42; P.y = 48; S.ents = S.ents.filter(e => e.k !== 'mon'); mapTick({}); UI.refresh(); });
   await p.waitForTimeout(400); await shot('w3_sj_day');
-  w = await walk(41, 49); w = await walk(40, 50); w = await walk(38, 50); w = await walk(38, 49);
+  w = await walk(42, 49); w = await walk(41, 49); w = await walk(40, 50); w = await walk(38, 50); w = await walk(38, 49);
   await p.keyboard.press('ArrowUp'); await p.waitForTimeout(400); t = await title();
   if (!/曬經雅集・八強/.test(t)) fails.push(`實走：撞壺沒開投壺（走到 ${w}，面板：${t}）` + await p.evaluate(() => JSON.stringify([cupMin(), cupTurn(CUP.cdsj), S.cup.cur.cdsj && S.cup.cur.cdsj.off, P.x, P.y])));
   // 五支（平手就多投）：等力道條、準星走到好位置才按空白鍵

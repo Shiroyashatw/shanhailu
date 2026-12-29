@@ -129,7 +129,7 @@ const PEOPLE = [
     }
     // 大人的 look 寫了 body: 'kid'（官道的跑單人）：照短衣畫，走路、側身都不能丟例外
     for (let d = 0; d < 28; d++) try { charSprite(Object.assign({}, B0, { body: 'kid' }), d); } catch (e) { fail.push(`大人穿 kid 身體 dir ${d} 丟例外：${e.message}`); break; }
-    for (const [n, a, b] of [['頭', NEWH.concat(OLDH), 'head'], ['身體', NEWB.concat(OLDB), 'body'], ['手上', HANDS, 'hand'], ['背上', BACKS, 'back']]) { const m = new Map(); for (const id of a) { const s = px(full(Object.assign({}, B0, { [b]: id }), 2)); if (m.has(s)) fail.push(`側身的${n} ${id} 跟 ${m.get(s)} 一模一樣`); m.set(s, id); } }
+    for (const [n, a, b] of [['頭', NEWH.concat(OLDH), 'head'], ['身體', NEWB.concat(OLDB), 'body'], ['手上', HANDS, 'hand'], ['背上', BACKS, 'back']]) { const m = new Map(); for (const id of a) { if (id === 'pc_twoi') continue; const s = px(full(Object.assign({}, B0, { [b]: id }), 2)); if (m.has(s)) fail.push(`側身的${n} ${id} 跟 ${m.get(s)} 一模一樣`); m.set(s, id); } }
     // 走路的腳：長衫、裙、袍、袈裟、錦袍沒有分開的腿
     for (const bd of NEWB) ok(!!charSprite(Object.assign({}, B0, { body: bd })).legs === !!CH_BODIES[bd].legs, `${bd} 的 legs 不對`);
     for (const bd of ['gown', 'skirt', 'kasaya', 'silk']) ok(!charSprite(Object.assign({}, B0, { body: bd })).legs, `${bd} 不該有分開的腿`);

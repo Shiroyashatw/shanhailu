@@ -57,15 +57,16 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
   const w = await p.evaluate(() => {
     gotoMap('fusang', 1, 1); S.ents = S.ents.filter(e => e.k !== 'mon'); P.x = 0; P.y = 0;
     const e = S.ents.find(e => e.def === 'fsg_old'); S.t = Math.floor(S.t / 1440) * 1440 + 1440 + 4 * 60 + 50;
-    for (let i = 0; i < 12; i++) passTime(10, { safe: 1 });
-    const a = anchorOf(DEF[e.def], hour()); const far = Math.abs(e.x - a[1]) + Math.abs(e.y - a[2]);
+    // 五點是晨禮，全坡的人往神木走，住西邊的一個時辰走不到、六點折回（地圖安排的事，記在計畫裡）；這裡只看找路：六點以後有沒有一路往該去的地方走
+    let p6; for (let i = 0; i < 12; i++) { passTime(10, { safe: 1 }); if (i === 6) p6 = [e.x, e.y]; }
+    const a = anchorOf(DEF[e.def], hour()), md = (q) => Math.abs(q[0] - a[1]) + Math.abs(q[1] - a[2]), far = md([e.x, e.y]), gone = md(p6) - far;
     gotoMap('guandao', 30, 40); S.ents = S.ents.filter(e => e.k !== 'mon'); P.x = 0; P.y = 0;
     S.t = Math.floor(S.t / 1440) * 1440 + 1440 + 23 * 60;
     for (let i = 0; i < 12; i++) passTime(10, { safe: 1 });
     const awake = S.ents.filter(e => e.k === 'npc' && /^dy_v|^np_kushen/.test(e.def) && DEF[e.def].sleep && inHours(hour(), DEF[e.def].sleep) && e.st !== 's').map(e => DEF[e.def].n);   // 關下住戶（閔車轍的床跟別人登記在同一張）
-    return { far, awake };
+    return { far, gone, awake };
   });
-  ok(w.far <= 4, '扶桑的柴老漢一個時辰內走到早上的地方：還差 ' + w.far + ' 格');
+  ok(w.far <= 4 || w.gone >= 15, `扶桑的柴老漢沒卡在半路：六點後往該去的地方走了 ${w.gone} 格，還差 ${w.far} 格`);
   ok(!w.awake.length, '官道關下住戶半夜都睡了：' + w.awake.join('、'));
   // 5. 握著兵器撞到鎮上的人：頭一下只喊你收刀，再撞才算動手
   const arm = await p.evaluate(() => { gotoMap('wild', 60, 40); S.ents = S.ents.filter(e => e.k !== 'mon'); const e = S.ents.find(e => e.def === 'np_shigan'); S.t = Math.floor(S.t / 1440) * 1440 + 1440 + 600;

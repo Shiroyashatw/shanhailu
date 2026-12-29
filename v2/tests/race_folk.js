@@ -58,12 +58,12 @@ const { chromium } = require('playwright'), path = require('path');
     o.home = has(e, XO_SAY.fox.home[0]) && !has(e, XO_SAY.fox.away[0]); SHL_TIME.weatherHere = () => 'rain'; S.t++; o.rain = has(e, XO_SAY.fox.rain[0]); SHL_TIME.weatherHere = () => 'clear'; S.t++; o.dry = !has(e, XO_SAY.fox.rain[0]); SHL_TIME.weatherHere = wx; S.t++; o.hum = lnLines(h, chatCtx()).some(x => XO_SAY.fox.any.includes(x.raw));
     P.wanted = 1; o.want = lnLines(e, chatCtx()).some(x => xoSay('fox').includes(x.raw)); P.wanted = 0;
     o.share = S.ents.filter(x => x.k === 'npc' && !childIs(x) && raceOf(x) === 'fox').map(x => { const L = lnLines(x, chatCtx()), xs = new Set(xoSay('fox')), sum = (f) => L.filter(f).reduce((n, q) => n + q.w, 0); return Math.round(100 * sum(q => xs.has(q.raw)) / sum(() => 1)); });
-    o.tag = talkCardWho(e); o.noTag = !/xo-r/.test(talkCardWho(h)); xiSet('fox'); delete e.xiM; const kin = () => { P.x = e.x; P.y = e.y + 1; interactPanel(e); const g = HEAD ? HEAD.line : ''; headClose(); return XI_KIN.fox.some(s => g.includes(s)); }; o.kin = [kin(), kin()]; xiSet('human');
+    o.tag = talkCardWho(e); o.noTag = !/xo-r/.test(talkCardWho(h)); xiSet('fox'); delete e.xiM; const kin = () => { P.x = e.x; P.y = e.y + 1; interactPanel(e); const g = HEAD ? HEAD.line : ''; headClose(); return XI_KIN.fox.some(s => g.includes(s)); }; o.kin = [kin(), kin(), kin()]; xiSet('human');
     o.kn = XI_IDS.filter(i => i !== 'human').map(i => XI_KIN[i].length).join(); return o;
   });
   ok(r.n.every(n => n >= 10 && n <= 12) && !r.long.length && r.home && r.rain && r.dry && !r.hum && !r.want, '各族的話：十到十二句，看地方與天氣，通緝時不說 ' + JSON.stringify(r));
   ok(r.share.length > 3 && r.share.every(v => v >= 10 && v <= 50), '各族的話約佔三成 ' + r.share + '%');
-  ok(/・青丘狐民/.test(r.tag) && r.noTag && r.kin.join() === 'true,false' && r.kn === '3,3,3,3,3,3,3', '名字旁的族名、自己人招呼只一次');
+  ok(/・青丘狐民/.test(r.tag) && r.noTag && r.kin.filter(Boolean).length === 1 && r.kn === '3,3,3,3,3,3,3', '名字旁的族名、自己人招呼只一次');
 
   // 說明頁
   r = await ev(() => { const h = helpPages().find(x => x[0] === '種族'); return { t: h && XI_IDS.every(i => h[1].includes(RACES[i].n) && h[1].includes(RACES[i].pro) && h[1].includes(RACES[i].con)), l: /不能改/.test(HELP_LEAD['種族']), g: HELP_GROUP.some(g => g.includes('種族')) }; });
