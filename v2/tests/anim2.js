@@ -6,7 +6,8 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
   await p.addInitScript(() => { window.ACT_FAST = true; window.NO_TUT = 1; });
   const errs = [], fail = [], ok = (c, m) => { if (!c) fail.push(m); }, ev = (f, a) => p.evaluate(f, a);
   p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); }); p.on('pageerror', e => errs.push('PAGEERR ' + e.message));
-  await p.goto(url); await p.waitForFunction(() => typeof S !== 'undefined' && S && P);
+  const SEED = await require('./hold')(p);   // 定住：不然每次走的不一樣（SEED=數字 換一局）
+  await p.goto(url); await p.waitForFunction(() => typeof S !== 'undefined' && S && P); await p.clock.runFor(500);
   await ev(() => {
     window.__A = {
       go(m, h, wx) { closePanel(); headClose(); if (mapId() !== m) gotoMap(m, 5, 5); S.t = 14 * 1440 + h * 60; SHL_TIME._force({ wx: wx || 'clear' }); closePanel(); headClose(); ANIM.clear(); },
@@ -19,9 +20,13 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
 
   // 1. 坐：時候到了在椅子上才坐；飯點桌邊有東西就吃，手會動；換了時辰離開椅子就不坐；睡著的在床上不坐
   const sit = await ev(() => {
-    const r = {}; __A.go('wild', 12); const e = S.ents.find(o => o.def === 'np_zhou'), H = [7, 12, 18, 19].find(h => { S.t = 14 * 1440 + h * 60; __A.put('np_zhou', h); const q = yaSeatOf(e); return q && q.eat; }); window.__H = H; const s = yaSeat(e); r.H = H; r.at = !!s; r.eat = s && s.eat; r.move = __A.many(e);
-    e.x += 3; r.off = !!yaSeat(e); __A.put('np_zhou', H); e.st = 's'; r.sleep = !!yaSeat(e); e.st = 'n'; return r;
+    const r = {}; __A.go('wild', 12); let e = null, H = 0;
+    // 每個人幾點在哪照世界種子排（folk_day.js），不能認定是周里正：找一個這一局飯點坐在桌邊的大人。找不到不能往下走，S.t 會變成 NaN，畫風就丟 windDraw 的錯
+    for (const o of S.ents.filter(o => yaCiv(o) && !childIs(o) && DEF[o.def].sched)) { const at = [o.x, o.y], t = [7, 12, 18, 19, 31, 36, 42, 55, 60, 66].find(h => { S.t = 14 * 1440 + h * 60; __A.put(o.def, h % 24); const q = yaSeatOf(o); if (!q || !q.eat || q.stool) return 0; o.x += 3; const q3 = yaSeatOf(o); o.x -= 3; return !q3; }); if (t) { e = o; H = t; __A.put(o.def, t % 24); break; } [o.x, o.y] = at; }
+    if (!e) return { none: '灰窯沒有人坐著吃飯' }; window.__W = e.def; window.__H = H; const s = yaSeat(e); r.H = H; r.at = !!s; r.eat = s && s.eat; r.move = __A.many(e);
+    e.x += 3; r.off = !!yaSeat(e); __A.put(__W, H % 24); e.st = 's'; r.sleep = !!yaSeat(e); e.st = 'n'; return r;
   });
+  if (sit.none) { console.log('SEED=' + SEED + ' FAIL ' + sit.none); await b.close(); process.exit(1); }
   ok(sit.at && sit.eat && sit.move >= 2 && !sit.off && !sit.sleep, '坐著吃 ' + JSON.stringify(sit));
 
   // 你自己：按 R 歇過之後坐著，走開就站起來
@@ -55,7 +60,7 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     for (let i = 0; i < 400; i++) { now = T0 + i * 100; draw(now); max = Math.max(max, YA_BB.length);
       for (const q of YA_BB) { if (last.get(q.e) !== q.t0) { if (last.has(q.e) && q.t0 - last.get(q.e) < YA.BGAP) soon++; last.set(q.e, q.t0); kinds[q.k] = 1; }
         const r = q.r; if (!r) continue; seen++; for (const t of TAG_RECTS.concat(SAY_RECTS.map(v => v.map(n => n * dpr)))) if (r[0] < t[0] + t[2] && t[0] < r[0] + r[2] && r[1] < t[1] + t[3] && t[1] < r[1] + r[3]) hit++; } }
-    delete performance.now; return { max, hit, seen, soon, people: last.size, kinds: Object.keys(kinds) };
+    performance.now = pn; return { max, hit, seen, soon, people: last.size, kinds: Object.keys(kinds) };
   });
   ok(bub.max >= 1 && bub.max <= 4 && bub.seen > 20 && !bub.hit && !bub.soon, '泡泡 ' + JSON.stringify(bub));
 
@@ -79,7 +84,7 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
 
   // 7. WKL_STILL：吃、族的小動作都固定；不改存檔（連畫一百格、雨天與晴天各五十）
   const still = await ev(() => {
-    __A.go('wild', __H); const e = __A.put('np_zhou', __H); window.WKL_STILL = 1; const r = { eat: __A.many(e) };
+    __A.go('wild', __H); const e = __A.put(__W, __H % 24); window.WKL_STILL = 1; const r = { eat: __A.many(e) };
     for (const c of ['fox', 'yumin', 'qigong', 'baimin', 'maomin', 'yanhuo']) { const d = Object.values(DEF).find(q => q.race === c && q.look && !q.look.kid), q = __A.clone(e, { def: d.id, x: 60, y: 40 }); r[c] = __A.many(q, 25); }
     YA_BB = []; for (let i = 0; i < 30; i++) draw(performance.now() + i * 1000); r.bub = YA_BB.length ? 9 : 1; window.WKL_STILL = 0; return r;
   });
@@ -90,7 +95,7 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
   // 8. 一圈多花的時間：灰窯鎮、鎮西、鎮南最熱鬧處，開關輪流各跑，取第十百分位，三張平均不超過 1 毫秒
   const perf = await ev(() => {
     const out = {}; for (const m of ['wild', 'zhenxi', 'zhennan']) { __A.go(m, 12); for (let i = 0; i < 10; i++) waitTurn(); closePanel(); headClose(); const L = S.ents.filter(yaCiv); let b = L[0], bn = -1; for (const e of L) { const n = L.filter(o => mdist(o, e) < 9).length; if (n > bn) { bn = n; b = e; } } P.x = b.x; P.y = b.y + 1;
-      const f = () => { const t = performance.now(); draw(t); return performance.now() - t; }, A = [], B = []; for (let i = 0; i < 40; i++) f(); for (let i = 0; i < 800; i++) { window.YA_OFF = i & 1; (i & 1 ? B : A).push(f()); } window.YA_OFF = 0;
+      const f = () => { const t = HOLD_NOW(); draw(t); return HOLD_NOW() - t; }, A = [], B = []; for (let i = 0; i < 40; i++) f(); for (let i = 0; i < 800; i++) { window.YA_OFF = i & 1; (i & 1 ? B : A).push(f()); } window.YA_OFF = 0;
       const md = a => a.sort((x, y) => x - y)[a.length / 10 | 0];   // 取最快的一成：機器忙的時候中位數會晃
       out[m] = [+md(B).toFixed(2), +md(A).toFixed(2)]; }
     out.extra = +(['wild', 'zhenxi', 'zhennan'].reduce((s, m) => s + out[m][1] - out[m][0], 0) / 3).toFixed(2); return out;
@@ -99,6 +104,6 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
 
   ok(!errs.length, '有錯誤 ' + errs.slice(0, 3).join(' | '));
   console.log(JSON.stringify({ sit, bed, kids, bub, fight, wx, still, perf }));
-  if (fail.length) { console.log('FAIL\n' + fail.join('\n')); await b.close(); process.exit(1); }
+  if (fail.length) { console.log('SEED=' + SEED + ' FAIL\n' + fail.join('\n')); await b.close(); process.exit(1); }
   console.log('anim2 ok'); await b.close();
 })();

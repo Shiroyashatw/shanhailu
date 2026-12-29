@@ -27,7 +27,7 @@ const bar = (f, c) => `<i class="pb"><b style="width:${clamp(f * 100, 0, 100)}%$
 
 /* ---------- 背包 ---------- */
 // 有 useItem／toolUse 但不是吃的、藥、符的東西：沒寫在這裡（或 I.verb、lightLabel）背包就沒有「用」的鈕
-const USE_VERB = { nsa_mask: '戴上／摘下', nsa_fxiang: '點一支', nsa_pearl: '捏碎', fl_hunxiang: '點一支', fl_trapmap: '研讀', dsx_charm: '燒了', dsx_oldmap: '攤開', wn_caisheng: '逗牠玩', se_fflamp: '點燈／熄燈', yzu_lamp: '點燈／熄燈', gy2_wax: '上弦蠟', bs3_whistle: '吹哨', bs3_pill: '餵牠' };
+const USE_VERB = { hs_seal: '拆開', hs_goods: '拆開', hs_letter: '拆開', nsa_mask: '戴上／摘下', nsa_fxiang: '點一支', nsa_pearl: '捏碎', fl_hunxiang: '點一支', fl_trapmap: '研讀', dsx_charm: '燒了', dsx_oldmap: '攤開', wn_caisheng: '逗牠玩', se_fflamp: '點燈／熄燈', yzu_lamp: '點燈／熄燈', gy2_wax: '上弦蠟', bs3_whistle: '吹哨', bs3_pill: '餵牠' };
 function itemActs(it) {
   const I = ITEMS[it.id], a = [];
   if (it.u) a.push(['ident', '鑑定']);   // affix.js

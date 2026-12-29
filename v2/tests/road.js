@@ -9,6 +9,7 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
   const errs = [];
   p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
   p.on('pageerror', e => errs.push('PAGEERR ' + e.message));
+  const SEED = await require('./hold')(p);   // 定住：不然每次走的不一樣（SEED=數字 換一局）
   await p.goto(url); await p.waitForTimeout(500);
   const r = await p.evaluate(() => {
     closePanel(); const fail = [], out = {}, ok = (c, m) => { if (!c) fail.push(m); };
@@ -130,7 +131,7 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
   });
   console.log(JSON.stringify(r.out));
   console.log('ERRS', JSON.stringify(errs.slice(0, 5)));
-  if (r.fail.length || errs.length) { console.log('FAIL\n' + r.fail.join('\n')); process.exit(1); }
+  if (r.fail.length || errs.length) { console.log('SEED=' + SEED + ' FAIL\n' + r.fail.join('\n')); process.exit(1); }
   console.log('road ok');
   await b.close();
 })();

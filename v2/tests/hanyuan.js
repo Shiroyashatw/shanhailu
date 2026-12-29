@@ -10,12 +10,15 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
   const errs = [];
   p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
   p.on('pageerror', e => errs.push('PAGEERR ' + e.message));
+  const SEED = await require('./hold')(p);   // 定住：不然每次走的不一樣（SEED=數字 換一局）
   await p.goto(url); await p.waitForTimeout(500);
   const r = await p.evaluate(() => {
     closePanel(); const fail = [], out = {}, ok = (c, m) => { if (!c) fail.push(m); };
     const at = (hour, wx) => { P.sat = 100; P.fat = 0; P.cold = 0; P.hp = maxHp(); S.t = Math.floor(S.t / 1440) * 1440 + hour * 60; SHL_TIME._force(wx ? { wx } : {}); };
     const go = (x, y) => { P.x = x; P.y = y; P._path = null; };
     const peace = () => { for (const e of S.ents) if (e.k === 'mon') e.dead = 1; };
+    // 冰試要過兩夜：雪原上的精怪會找過來把人咬死，這裡只測冰試，走時間前先清掉
+    { const T0 = passTime; passTime = function () { if (S.hyn && S.hyn.trial && S.hyn.trial.st === 'on' && mapId() === 'hanyuan') peace(); return T0.apply(this, arguments); }; }
     const npc = (id) => S.ents.find(e => e.def === id && !e.dead);
     const take = (id) => { const n = countItem(id); if (n) takeItems(id, n); };
     const talk = (id, act) => { const e = npc(id); interactPanel(e); const f = HEAD.on[act]; ok(f, id + ' 沒有 ' + act); if (f) f.call(HEAD); const l = HEAD.line; closePanel(); return l; };
@@ -64,7 +67,8 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     for (const m of ['hyn_shuhu', 'hyn_yao', 'hyn_yuan', 'hyn_frozen', 'hyn_lord']) {
       const e = spawnFoe(m, 31, 70); ok(e && e.hp > 0 && charSprite(FOE_SPR[m]), m + ' 生不出來或沒圖'); if (!e) continue;
       alertFoe(e, false); let bad = 0;
-      for (let i = 0; i < 10; i++) { e.x = 31; e.y = 70; P.hp = maxHp(); e.hp = Math.max(e.hp, 5); playerAttack(e); foeAct(e); if (!Number.isFinite(P.hp) || !Number.isFinite(e.hp)) bad++; }
+      // 生命給足：這裡只看數字會不會壞；滿血 64 挨一記重擊 65 就倒了，S.over 以後每一項都跟著錯（原本十次敗一到三次）
+      for (let i = 0; i < 10; i++) { e.x = 31; e.y = 70; P.hp = 9999; e.hp = Math.max(e.hp, 5); playerAttack(e); foeAct(e); if (!Number.isFinite(P.hp) || !Number.isFinite(e.hp)) bad++; }
       out.fight[m] = [P.hp, e.hp]; ok(!bad, m + ' 打出 NaN ' + out.fight[m]); e.dead = 1;
     }
     P.hp = maxHp(); ok(!S.over, '打怪打死了');
@@ -163,7 +167,7 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
   console.log(JSON.stringify(r.out));
   console.log('ERRS', JSON.stringify(errs.slice(0, 8)));
   const fail = r.fail.concat(errs);
-  console.log(fail.length ? 'FAIL ' + JSON.stringify(fail, null, 1) : 'hanyuan ok');
+  console.log(fail.length ? 'SEED=' + SEED + ' FAIL ' + JSON.stringify(fail, null, 1) : 'hanyuan ok');
   await b.close();
   process.exit(fail.length ? 1 : 0);
 })();

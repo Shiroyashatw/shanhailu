@@ -12,7 +12,8 @@ const SHOT = process.env.SHOT || '/tmp/pet2'; fs.mkdirSync(SHOT, { recursive: tr
   const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1 }), errs = [];
   await p.addInitScript(() => { window.ACT_FAST = true; window.NO_TUT = 1; });
   p.on('pageerror', e => errs.push('PAGEERR ' + e.message)); p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
-  await p.goto(url); await p.waitForFunction(() => typeof S !== 'undefined' && S && S.ents);
+  const SEED = await require('./hold')(p);   // 定住：鐘停著，用 clock.runFor 讓畫面跑，機器忙不忙都一樣（SEED=數字 換一局）
+  await p.goto(url); await p.waitForFunction(() => typeof S !== 'undefined' && S && S.ents); await p.clock.runFor(500);
   const r = await p.evaluate(() => {
     const fail = [], out = {}, ok = (c, m) => { if (!c) fail.push(m); };
     closePanel(); headClose(); window.CHAT_OFF = 1; SHL_TIME.weatherHere = () => 'clear'; const NEW = ['xmya', 'xmtu', 'xmli', 'xmgui'];
@@ -65,7 +66,8 @@ const SHOT = process.env.SHOT || '/tmp/pet2'; fs.mkdirSync(SHOT, { recursive: tr
     // 油羽：淋雨不濕，跳水照濕
     { const e = put('xm_you'); delete P.el; elOn(P, 'wet', null, { rain: 1, quiet: 1 }); ok(!elHas(P, 'wet'), '油羽還是淋濕'); elOn(P, 'wet', null, { quiet: 1 }); ok(elHas(P, 'wet'), '油羽連跳水都不濕'); delete P.el; e.full = 0; elOn(P, 'wet', null, { rain: 1, quiet: 1 }); ok(elHas(P, 'wet'), '悶悶不樂油羽還有用'); delete P.el; }
     // 討喜
-    { const n = S.ents.find(q => q.k === 'npc' && !q.dead && !DEF[q.def].guard && !childIs(q)), t = () => { n.aff = 0; n.talkDay = 0; talkLine(n); return n.aff; }; const e = put('xm_tao'), a = t(); e.full = 0; const c = t(); ok(a > c, '討喜沒作用 ' + [a, c]); }
+    // 節慶、怪談那些閒話是擲骰子先說的，說了那句就還沒算「見過面」：多聊幾次到算進去為止
+    { const n = S.ents.find(q => q.k === 'npc' && !q.dead && !DEF[q.def].guard && !childIs(q)), t = () => { for (let i = 0; i < 40; i++) { n.aff = 0; n.talkDay = 0; talkLine(n); if (n.aff) break; } return n.aff; }; const e = put('xm_tao'), a = t(); e.full = 0; const c = t(); ok(a > c, '討喜沒作用 ' + [a, c]); }
     // 示警：一個敵人一天一次
     { put('xm_jing'); clearMon(); const m = mkMon('wolf', P.x + 3, P.y, 'xmt1'); m.aw = 1; S.ents.push(m); S.pw.xm = null; const n0 = S.log.length; pwStep(); const a = has(/靠近了/); const L = S.log.length; pwStep(); ok(a && S.log.length === L, '示警不對 ' + [n0, a]); m.dead = 1; }
     // 破霧：8E 的 xeSight 在就接上
@@ -141,9 +143,9 @@ const SHOT = process.env.SHOT || '/tmp/pet2'; fs.mkdirSync(SHOT, { recursive: tr
 
   // 七、真的按鍵：F 對著牠 → 吩咐 → 守著；走開；回來 F → 跟上
   await p.evaluate(() => { closePanel(); headClose(); gotoMap('wild', 50, 40); for (const e of S.ents) if (e.k === 'mon') e.dead = e.hid = 1; S.t = Math.floor(S.t / 1440) * 1440 + 600; for (let y = 12; y < MH - 12; y++) { let hit = 0; for (let x = 12; x < MW - 12 && !hit; x++) if (!inTown(x, y) && [-4, -3, -2, -1, 0, 1, 2, 3, 4].every(i => passable(x + i, y) && passable(x, y + i) && !entAt(x + i, y) && !entAt(x, y + i))) { P.x = x; P.y = y; hit = 1; } if (hit) break; } S.pw.list = S.pw.list.filter(e => e.ps === 'stray'); const e = pwAdd('xmya', { af: ['an'], xp: 40 }); pwPlace(e); P.face = [e.x - P.x, e.y - P.y]; S.gitems = []; S.jailed = 0; UI.refresh(); });
-  const key = async (k) => { await p.keyboard.press(k); await p.waitForTimeout(260); }, K7 = [];
+  const key = async (k) => { await p.keyboard.press(k); await p.clock.runFor(260); }, K7 = [];
   const st = () => p.evaluate(() => ({ head: !!HEAD, sub: HEAD ? HEAD.sub : 0, wait: pwCur().wait || 0, x: pwCur().x, y: pwCur().y, px: P.x, py: P.y, d: mdist(P, pwCur()), acts: HEAD ? headActive(headRows()).map(o => o.act) : [] }));
-  await p.waitForTimeout(300); await key('f'); let q = await st(); if (!q.head) K7.push('按 F 沒開頭上的按鈕'); await p.screenshot({ path: SHOT + '/1_ring.png' });
+  await p.clock.runFor(300); await key('f'); let q = await st(); if (!q.head) K7.push('按 F 沒開頭上的按鈕'); await p.screenshot({ path: SHOT + '/1_ring.png' });
   await key(String(q.acts.indexOf('xm_cmd') + 1)); q = await st(); if (q.sub !== 4) K7.push('數字鍵沒進吩咐 ' + JSON.stringify(q)); await p.screenshot({ path: SHOT + '/2_cmd.png' });
   await key('1'); q = await st(); if (!q.wait || q.head) K7.push('守著按不到'); const w = q;
   const dir = q.x !== q.px ? (q.x < q.px ? 'ArrowRight' : 'ArrowLeft') : q.y < q.py ? 'ArrowDown' : 'ArrowUp', back = { ArrowRight: 'ArrowLeft', ArrowLeft: 'ArrowRight', ArrowUp: 'ArrowDown', ArrowDown: 'ArrowUp' }[dir];

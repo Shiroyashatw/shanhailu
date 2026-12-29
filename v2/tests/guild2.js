@@ -9,7 +9,8 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
   const errs = [];
   p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
   p.on('pageerror', e => errs.push('PAGEERR ' + e.message));
-  await p.goto(url); await p.waitForTimeout(500);
+  const SEED = await require('./hold')(p);   // 定住：鐘停著，用 clock.runFor 讓畫面跑，機器忙不忙都一樣（SEED=數字 換一局）
+  await p.goto(url); await p.clock.runFor(500);
   const r = await p.evaluate(() => {
     const fail = [], ok = (c, m) => { if (!c) fail.push(m); };
     newGame(); closePanel(); P.gold = 5000; SHL_TIME.weatherHere = () => 'clear';
@@ -124,11 +125,11 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
   // 9. 真鍵盤：鎮北澡堂走進去撞老闆娘、入會、接差事、交差；回灰窯燒一爐（真的玩小遊戲）
   const SHOT = process.env.SHOT, shot = (n) => SHOT && p.screenshot({ path: `${SHOT}/${n}.png` });
   await p.evaluate(() => { window.ACT_FAST = false; newGame(); closePanel(); P.gold = 200; addItem('herb_zx', 6); gotoMap('zhenbei', 62, 31); S.t = 1440 * 4 + 600; S.ents = S.ents.filter(e => e.k !== 'mon'); P.x = 62; P.y = 31; P.karma = 0; });
-  const key = async (k, ms = 260) => { await p.keyboard.press(k); await p.waitForTimeout(ms); };
+  const key = async (k, ms = 260) => { await p.keyboard.press(k); await p.clock.runFor(ms); };
   const pos = () => p.evaluate(() => [P.x, P.y]);
   const walk = async (x, y) => { for (let i = 0; i < 40; i++) { const [a, c] = await pos(); if (a === x && c === y) return true; await key(a < x ? 'ArrowRight' : a > x ? 'ArrowLeft' : c < y ? 'ArrowDown' : 'ArrowUp'); } return false; };
   const press = (t) => p.evaluate((t) => { const q = [...panelEl.querySelectorAll('.opt')]; const i = q.findIndex(b => b.textContent.includes(t) && !b.disabled && !b.classList.contains('dis')); if (i < 0) return panelEl.textContent.slice(0, 300); q[i].click(); return ''; }, t);
-  await p.waitForTimeout(600); await key('ArrowUp', 500); await shot('k1_sign');
+  await p.clock.runFor(600); await key('ArrowUp', 500); await shot('k1_sign');
   if (!await walk(64, 31)) r.push('鍵盤走不到門口 ' + await pos());
   await p.evaluate(() => { const e = S.ents.find(e => e.def === 'zb_bathlady'); e.x = 64; e.y = 27; });
   for (let i = 0; i < 8 && !(await p.evaluate(() => !!HEAD)); i++) await key('ArrowUp', 350);
@@ -136,19 +137,19 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
   const gi = await p.evaluate(() => [...hmEl.querySelectorAll('.hb')].findIndex(b => b.textContent.includes('行會')));
   if (gi < 0) r.push('撞老闆娘沒有行會按鈕 ' + JSON.stringify(await pos())); else {
     await key('Digit' + (gi + 1), 400); await shot('k3_panel');
-    let w = await press('入會'); if (w) r.push('入不了會 ' + w); await p.waitForTimeout(200);
+    let w = await press('入會'); if (w) r.push('入不了會 ' + w); await p.clock.runFor(200);
     await p.evaluate(() => { for (let i = 0; i < 20 && guildOffers('xuanhu')[0].kind !== 'supply'; i++) S.t += 1440; const j = guildOffers('xuanhu')[0]; addItem(j.item, j.n); renderPanel(); });
-    w = await press('接：'); if (w) r.push('接不下 ' + w); await p.waitForTimeout(200); await shot('k4_taken');
-    w = await press('交差：'); if (w) r.push('交不了 ' + w); await p.waitForTimeout(200); await shot('k5_done');
+    w = await press('接：'); if (w) r.push('接不下 ' + w); await p.clock.runFor(200); await shot('k4_taken');
+    w = await press('交差：'); if (w) r.push('交不了 ' + w); await p.clock.runFor(200); await shot('k5_done');
     if (await p.evaluate(() => P.xzg.fam['xuanhu:bei']) !== 1) r.push('實走交差沒記');
   }
   await p.evaluate(() => { closePanel(); gotoMap('wild', 66, 40); S.t = Math.floor(S.t / 1440) * 1440 + 600; S.ents = S.ents.filter(e => e.k !== 'mon'); gd('yaobang').rank = 1; const T = GUILD.yaobang.jobs.find(j => j[1] === 'burn');
     gd('yaobang').jobs = [Object.assign({ id: 'yaobang:k', kind: 'mg', item: 'burn', n: 1, due: day() + 3, prog: 0 }, T[5], { pay: { g: 16, rep: 1 } })];
     const e = S.ents.find(e => e.def === 'np_miner'); e.x = P.x + 1; e.y = P.y; e.st = 'n'; e._path = null; guildPanel(e); });
-  await p.waitForTimeout(200); { const w = await press('幫工：'); if (w) r.push('燒窯開不了 ' + w); }
-  await p.waitForTimeout(300); await shot('k6_burn'); await key('Space', 700); await shot('k7_burn2'); await key('Space', 300);
-  await p.waitForFunction(() => gd('yaobang').jobs[0].prog === 1, null, { timeout: 15000 }).catch(() => r.push('燒窯做不完'));
-  await p.waitForTimeout(400); await shot('k8_burn3');
+  await p.clock.runFor(200); { const w = await press('幫工：'); if (w) r.push('燒窯開不了 ' + w); }
+  await p.clock.runFor(300); await shot('k6_burn'); await key('Space', 700); await shot('k7_burn2'); await key('Space', 300);
+  { let done = 0; for (let i = 0; i < 60 && !done; i++) { await p.clock.runFor(250); done = await p.evaluate(() => gd('yaobang').jobs[0].prog === 1); } if (!done) r.push('燒窯做不完'); }
+  await p.clock.runFor(400); await shot('k8_burn3');
   if (errs.length) r.push('頁面錯誤：' + errs.join(' | '));
   await b.close();
   if (r.length) { console.log('失敗：\n' + r.join('\n')); process.exit(1); }

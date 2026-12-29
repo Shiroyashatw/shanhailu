@@ -9,7 +9,8 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
   const errs = [];
   p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
   p.on('pageerror', e => errs.push('PAGEERR ' + e.message));
-  await p.goto(url); await p.waitForTimeout(500);
+  const SEED = await require('./hold')(p);   // 定住：鐘停著，用 clock.runFor 讓畫面跑，機器忙不忙都一樣（SEED=數字 換一局）
+  await p.goto(url); await p.clock.runFor(500);
   const src = require('fs').readFileSync(require('path').resolve(__dirname, '../js/guild3.js'), 'utf8');
   const r = await p.evaluate(() => {
     const fail = [], ok = (c, m) => { if (!c) fail.push(m); };
@@ -125,7 +126,7 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
   const SHOT = process.env.SHOT, shot = (n) => SHOT && p.screenshot({ path: `${SHOT}/${n}.png` });
   await p.evaluate(() => { window.ACT_FAST = false; newGame(); closePanel(); P.gold = 200; addItem('hide', 4); addItem('leather_t', 1); gotoMap('zhennan', 62, 24); S.t = 1440 * 4 + 660; S.ents = S.ents.filter(e => e.k !== 'mon'); P.x = 62; P.y = 24; P.karma = 0;
     const F0 = guildOffers; guildOffers = (f) => { const L = F0(f), T = XZ_BR.pijiang[2].jobs[3]; if (f === 'pijiang' && mapId() === 'zhennan') L[0] = Object.assign({ id: `pijiang:${day()}:nan0`, br: 'nan', kind: 'yw', item: null, n: 1, min: 0 }, T[5], { pay: { g: 34, rep: 2 } }); return L; }; });
-  const key = async (k, ms = 260) => { await p.keyboard.press(k); await p.waitForTimeout(ms); };
+  const key = async (k, ms = 260) => { await p.keyboard.press(k); await p.clock.runFor(ms); };
   const pos = () => p.evaluate(() => [P.x, P.y]);
   const walk = async (x, y) => { for (let i = 0; i < 80; i++) { const [a, c] = await pos(); if (a === x && c === y) return true; const k = await p.evaluate(([x, y]) => { const q = findPath({ k: 'npc' }, P.x, P.y, x, y, 40000); if (!q || !q.length) return ''; const s = q[q.length - 1], u = [s % MW, (s / MW) | 0]; return u[0] > P.x ? 'ArrowRight' : u[0] < P.x ? 'ArrowLeft' : u[1] > P.y ? 'ArrowDown' : 'ArrowUp'; }, [x, y]); if (!k) return false; await key(k, 200); } return false; };
   // 走到這個人旁邊（他會照作息走動，走到了再看一次）
@@ -135,13 +136,13 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
   const hb = (t) => p.evaluate((t) => [...hmEl.querySelectorAll('.hb')].findIndex(b => b.textContent.includes(t)), t);
   const press = (t) => p.evaluate((t) => { const q = [...panelEl.querySelectorAll('.opt')]; const i = q.findIndex(b => b.textContent.includes(t) && !b.disabled && !b.classList.contains('dis')); if (i < 0) return panelEl.textContent.slice(0, 300); q[i].click(); return ''; }, t);
   const step = async (t, n) => { const i = await hb(t); if (i < 0) { r.push(`${n} 沒有「${t}」 ` + JSON.stringify(await pos())); return false; } await key('Digit' + (i + 1), 450); return true; };
-  await p.waitForTimeout(600); await shot('k1_sign');
+  await p.clock.runFor(600); await shot('k1_sign');
   if (await bump('yw_meng') && (await shot('k2_head'), await step('行會', '孟銅釦'))) {
-    let w = await press('入會'); if (w) r.push('入不了會 ' + w); await p.waitForTimeout(250); w = await press('接：合做馬具'); if (w) r.push('接不下 ' + w); await p.waitForTimeout(250); await shot('k3_taken');
+    let w = await press('入會'); if (w) r.push('入不了會 ' + w); await p.clock.runFor(250); w = await press('接：合做馬具'); if (w) r.push('接不下 ' + w); await p.clock.runFor(250); await shot('k3_taken');
     await key('Escape', 300); await key('Escape', 300);
     if (await bump('xd_tong') && (await shot('k4_tong'), await step('辦差事', '秦叮噹'))) {
       await shot('k5_done'); if (await p.evaluate(() => gd('pijiang').jobs[0].prog !== 1 || countItem('leather_t'))) r.push('辦差事沒辦成'); await key('Escape', 300);
-      if (await bump('yw_meng') && await step('行會', '孟銅釦')) { w = await press('交差：'); if (w) r.push('交不了 ' + w); await p.waitForTimeout(250); await shot('k6_paid'); if (await p.evaluate(() => P.xzg.fam['pijiang:nan']) !== 1) r.push('交差沒記'); }
+      if (await bump('yw_meng') && await step('行會', '孟銅釦')) { w = await press('交差：'); if (w) r.push('交不了 ' + w); await p.clock.runFor(250); await shot('k6_paid'); if (await p.evaluate(() => P.xzg.fam['pijiang:nan']) !== 1) r.push('交差沒記'); }
     }
   }
   if (errs.length) r.push('頁面錯誤：' + errs.join(' | '));

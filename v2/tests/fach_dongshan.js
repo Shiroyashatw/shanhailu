@@ -10,6 +10,7 @@ const path = require('path');
   const errs = [];
   p.on('pageerror', e => errs.push(e.message));
   p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
+  const SEED = await require('./hold')(p);   // 定住：不然每次走的不一樣（SEED=數字 換一局）
   await p.goto('file://' + path.resolve(__dirname, '../index.html'));
   await p.waitForTimeout(500);
   const r = await p.evaluate(() => {
@@ -49,7 +50,7 @@ const path = require('path');
     const boats = (FDM_PUT.heishui || []).filter(p => p[0] === O.FDM_BOAT), lit = () => boats.map(p => variantOf(O.FDM_BOAT, p[1], p[2], K(p[1], p[2]))).join('');
     at(12); out.boat12 = lit(); at(0, 1); out.boat0 = lit(); at(0, 59); out.boat059 = lit(); at(5); out.boat5 = lit();
     ok(!/1/.test(out.boat12) && !/1/.test(out.boat5), '黑水船燈：白天也亮'); ok(out.boat0[0] === '1' && /0/.test(out.boat0), '黑水船燈：子時不是一盞一盞亮'); ok(!/0/.test(out.boat059), '黑水船燈：子時過完還有沒亮的');
-    gotoMap('sanshen', 56, 30); calm();
+    at(10, 0); gotoMap('sanshen', 56, 30); calm();   // 先調到白天再進城：清晨五點進去的話，有幾局全城都還睡著，一個人都挑不到
     const nps = S.ents.filter(e => e.k === 'npc' && DEF[e.def] && DEF[e.def].map === 'sanshen' && e.st === 'n').slice(0, 6);
     at(10, 0); const pos0 = nps.map(e => [e.x, e.y, e.tx, e.ty].join()).join(';'); for (let i = 0; i < 30; i++) nps.forEach(e => npcTurn(e));
     ok(nps.length && nps.map(e => [e.x, e.y, e.tx, e.ty].join()).join(';') === pos0, '三身整點：鎮民沒停下');
@@ -92,6 +93,6 @@ const path = require('path');
   });
   console.log(JSON.stringify(r.out));
   const bad = r.fail.concat(errs);
-  if (bad.length) { console.log('FAIL\n' + bad.join('\n')); process.exitCode = 1; } else console.log('fach_dongshan OK');
+  if (bad.length) { console.log('SEED=' + SEED + ' FAIL\n' + bad.join('\n')); process.exitCode = 1; } else console.log('fach_dongshan OK');
   await b.close();
 })();

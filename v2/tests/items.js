@@ -42,6 +42,13 @@ const { chromium } = require('playwright');
     const html = panelEl.innerHTML;
     ok(html.includes('銀兩') && !html.includes('金幣'), '面板仍寫金幣');
     ok(panelEl.querySelectorAll('img').length >= st.length, '面板缺圖');
+    // 用了會有反應的東西，背包都要有鈕（V2-O3）：真的拿一件去 useItem，不是「現在用不上」「帶在身上就有用」的都算。包囊不在十格裡，不算
+    closePanel(); headClose(); const L0 = log, no = []; let said = []; log = (t) => { said.push(t); };
+    for (const id in ITEMS) {
+      P.inv = [{ id, n: 2 }]; if (ITEMS[id].slot && !slotFor(id) || itemActs(P.inv[0]).some(([k]) => /^(use|equip|uneq)$/.test(k))) continue;
+      said = []; useItem(0); if (!said.some(t => /現在用不上|帶在身上就/.test(t))) no.push(id); closePanel(); headClose();
+    }
+    log = L0; ok(!no.length, '背包裡沒有「用」的鈕（加 USE_VERB 或 verb）：' + no);
     return { items: Object.keys(ITEMS).length, shops: Object.fromEntries(['hy_market', 'hy_apoth', 'hy_smith', 'hy_leather', 'hy_inn', 'heitan_0'].map(k => [k, SHOPS[k].stock.length])), trade: { shop: DEF[e.def].shop, id, price, sell: sp }, fail };
   });
   const si = process.argv.indexOf('--shot'), shot = si > 1 && process.argv[si + 1];

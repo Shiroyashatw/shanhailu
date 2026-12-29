@@ -10,7 +10,8 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
   const errs = [];
   p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
   p.on('pageerror', e => errs.push('PAGEERR ' + e.message));
-  await p.goto(url); await p.waitForFunction(() => typeof S !== 'undefined' && S && S.ents);
+  const SEED = await require('./hold')(p);   // 定住：不然每次走的不一樣（SEED=數字 換一局）
+  await p.goto(url); await p.waitForFunction(() => typeof S !== 'undefined' && S && S.ents); await p.clock.runFor(500);
   const r = await p.evaluate(() => {
     closePanel(); const fail = [], out = {}, ok = (c, m) => { if (!c) fail.push(m); };
     const at = (hour, d) => { S.t = (d === undefined ? Math.floor(S.t / 1440) : d) * 1440 + hour * 60; SHL_TIME._force({ wx: 'clear' }); };
@@ -79,7 +80,8 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     // 5. 騎著每步的時間減半（野外空地走 10 步；V2-PH 起走路一步 1 分、騎著半分）；動畫明顯快
     P.face = [1, 0];
     // 8B：鎮南的空地圈進窯市，從 y20 找會找到灰窯驛站旁邊（下馬會牽去驛站拴），改從官道南邊 y58 找
-    const field = (() => { for (let y = 58; y < 75; y++) for (let x = 60; x < 95; x++) { let okk = true; for (let i = 0; i <= 10; i++) if (!passable(x + i, y) || rideBlock(x + i, y) || entAt(x + i, y)) okk = false; if (okk) return [x, y]; } return null; })();
+    const findField = () => { for (let y = 58; y < 75; y++) for (let x = 60; x < 95; x++) { let okk = true; for (let i = 0; i <= 10; i++) if (!passable(x + i, y) || rideBlock(x + i, y) || entAt(x + i, y)) okk = false; if (okk) return [x, y]; } return null; };
+    let field = findField();
     ok(field, '找不到空地');
     go('wild', field[0], field[1]); P.pace = 0; M().acc = 0; t0 = S.t; for (let i = 0; i < 10; i++) tryMove(1, 0);
     const rideT = S.t - t0; ok(P.x === field[0] + 10 && rideT >= 4 && rideT <= 6, '騎著 10 步不是 5 分鐘上下（V2-PH：走路一步 1 分，騎著半分）' + rideT);
@@ -135,12 +137,13 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     window.MT_FALL = 0; mountKey(); ok(mountRiding(), '摔了上不回去'); UI.flash(P); ok(mountRiding(), 'MT_FALL 0 還摔');
     const fe = spawnFoe('wolf', P.x + 1, P.y); tryMove(1, 0); ok(!mountRiding(), '騎著撞敵人沒先下馬'); fe.dead = true; S.ents = S.ents.filter(e => e !== fe);
 
-    // 12. 野獸追不追得上：騎著跑 12 步，狼（速度 12）掉到兩格外、蠱蟲（14）跟得上；走路時狼貼著你
+    // 12. 野獸追不追得上：騎著跑 12 步，狼（速度 12）掉到兩格外、蠱蟲（14）跟得上；走路時狼貼著你（路上冒出來的劫匪會擋在中間，先拿掉）
     if (mountRiding()) mountOff();
+    field = findField();   // 過了好幾天，遊方市集可能剛好擺在原來那一排
     const chase = (mon, ride) => {
       const m0 = S.mount; S.mount = ride ? { own: 1, n: 'x', ride: 1, map: mapId(), x: 0, y: 0 } : { own: 0 };
       go('wild', field[0] + 1, field[1]); const e = spawnFoe(mon, field[0], field[1]); e.aw = 1; e.seen = S.t; e.bar = 0; const pat = FOE[mon].pat; FOE[mon].pat = ['atk'];
-      for (let i = 0; i < 9; i++) { P.hp = maxHp(); tryMove(1, 0); }
+      for (let i = 0; i < 9; i++) { S.ents = S.ents.filter(q => q === e || q.k !== 'mon'); P.hp = maxHp(); tryMove(1, 0); }
       const d = mdist(e, P); FOE[mon].pat = pat; e.dead = true; S.ents = S.ents.filter(x => x !== e); S.mount = m0; return d;
     };
     window.MT_FALL = 0;
@@ -186,13 +189,13 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
   console.log(JSON.stringify(r.out));
   // V 鍵（真按鍵）：在馬旁邊按 V 上馬、再按 V 下馬
   const k = await p.evaluate(() => { closePanel(); headClose(); const m = S.mount; if (mapId() !== m.map) gotoMap(m.map, m.x, m.y - 1); P.x = m.x; P.y = m.y - 1; if (!passable(P.x, P.y)) P.y = m.y + 1; UI.refresh(); return [P.x, P.y]; });
-  await p.keyboard.press('KeyV'); await p.waitForTimeout(50);
+  await p.keyboard.press('KeyV'); await p.clock.runFor(50);
   const k1 = await p.evaluate(() => mountRiding());
-  await p.keyboard.press('KeyV'); await p.waitForTimeout(50);
+  await p.keyboard.press('KeyV'); await p.clock.runFor(50);
   const k2 = await p.evaluate(() => mountRiding());
   if (!k1 || k2) r.fail.push('V 鍵上下馬不對 ' + [k1, k2]);
   console.log('ERRS', JSON.stringify(errs.slice(0, 5)));
-  if (r.fail.length || errs.length) { console.log('FAIL\n' + r.fail.join('\n')); await b.close(); process.exit(1); }
+  if (r.fail.length || errs.length) { console.log('SEED=' + SEED + ' FAIL\n' + r.fail.join('\n')); await b.close(); process.exit(1); }
   console.log('mount ok');
   await b.close();
 })().catch(e => { console.error(e); process.exit(1); });

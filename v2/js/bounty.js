@@ -126,17 +126,21 @@ function btDir(x, y) { const dx = x - MW / 2, dy = y - MH / 2; return Math.abs(d
 function btWhere(b) { const s = `${btMapN(b.m)}・${btDir(b.x, b.y)}`; return s.length > 7 ? s.replace('・', '') : s; }
 // 進圖（或人就在這張圖）時生出來：從人站的地方走得到、離鎮遠、不在路上、離人有一段的空地，挑離大概位置最近的
 function btSpot(b) {
-  const N = MW * MH, seen = new Uint8Array(N), q = [K(P.x, P.y)], best = [null, null], bs = [1e9, 1e9]; seen[q[0]] = 1;
+  const N = MW * MH, seen = new Uint8Array(N), q = [K(P.x, P.y)], c = []; seen[q[0]] = 1;
   const road = (x, y) => { for (let dy = -BT.road; dy <= BT.road; dy++) for (let dx = -BT.road; dx <= BT.road; dx++) if (inb(x + dx, y + dy) && ROAD[K(x + dx, y + dy)]) return 1; return 0; };
   for (let h = 0; h < q.length; h++) {
-    const c = q[h], x = c % MW, y = (c / MW) | 0;
-    if (!ROAD[c] && !exitAt(x, y) && passMon(x, y) && !entAt(x, y) && !safeAt(x, y) && btTownD(b.m, x, y) >= 4 && mdist({ x, y }, P) >= BT.far) {
-      const s = Math.abs(x - b.x) + Math.abs(y - b.y), i = s < bs[1] || s < bs[0] ? road(x, y) : 1;   // 離路遠的優先：巡路的差役不會順手把他打了
-      if (s < bs[i] && !btPlug(x, y)) { bs[i] = s; best[i] = [x, y]; }
-    }
+    const k0 = q[h], x = k0 % MW, y = (k0 / MW) | 0;
+    if (!ROAD[k0] && mdist({ x, y }, P) >= BT.far && btTownD(b.m, x, y) >= 4) c.push([Math.abs(x - b.x) + Math.abs(y - b.y), x, y]);
     for (const [dx, dy] of DIRS) { const nx = x + dx, ny = y + dy; if (!inb(nx, ny)) continue; const k = K(nx, ny); if (seen[k] || !passable(nx, ny)) continue; seen[k] = 1; q.push(k); }
   }
-  return best[0] || best[1];
+  // 從最近的看起，第一個合的就是（站不站得住、會不會堵路很貴，不必每格都問）
+  c.sort((m, n) => m[0] - n[0]); let near = null;
+  for (const [, x, y] of c) {
+    const r = road(x, y); if (r && near) continue;   // 離路遠的優先：巡路的差役不會順手把他打了
+    if (exitAt(x, y) || !passMon(x, y) || entAt(x, y) || safeAt(x, y) || inCamp(x, y) || btPlug(x, y)) continue;
+    if (!r) return [x, y]; near = [x, y];
+  }
+  return near;
 }
 // 站在死巷口會把裡面的人堵一整天：這一格一堵，旁邊剩不到 60 格可走的就不站
 function btPlug(x, y) {

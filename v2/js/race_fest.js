@@ -450,7 +450,7 @@ PRICE_MULTS.push((e) => { const y = e && e.def === 'hs2_yu' && wnrFx('y'); retur
 
 /* ---------- 踏竿會：從短棧橋尖踏上木樁，一根一根走到東邊那座 ---------- */
 let WNR_TG = null;   // { i 站在第幾根（−1 還沒上）, n 花了幾拍, st 站穩了 }
-const wnrTgP = (i, st) => clamp(.62 + dodgeChance() * .6 + profLv('shan') * .001 + (xiIs('yumin') ? .1 : 0) - [0, .08, .18][WNR_PILES[i][2]] - loadTier() * .12 + (st ? .2 : 0), .15, .98);
+const wnrTgP = (i, st) => clamp(.62 + dodgeChance() * .6 + profLv('shan') * .001 + (xiIs('yumin') ? .1 : 0) - [0, .08, .18][WNR_PILES[i][2]] - loadTier() * .12 + (st ? .26 : 0), .15, .98);
 const wnrTgScore = (i) => 11 + Math.floor(wr('wn:tgs' + i, wnrY(), 0) * 7);
 Object.assign(ODEF[O.WNR_PILE], {
   use(x, y) {

@@ -12,10 +12,11 @@ const SHOT = '/tmp/v2ha';
   const errs = [];
   p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
   p.on('pageerror', e => errs.push('PAGEERR ' + e.message));
-  await p.goto(url); await p.waitForFunction(() => typeof S !== 'undefined' && S && S.ents);
+  const SEED = await require('./hold')(p);   // 定住：不然每次走的不一樣（SEED=數字 換一局）
+  await p.goto(url); await p.waitForFunction(() => typeof S !== 'undefined' && S && S.ents); await p.clock.runFor(500);
   const shot = async (name) => { await p.evaluate(() => UI.refresh()); await p.waitForTimeout(400); await p.screenshot({ path: `${SHOT}/${name}.png` }); };
   const fail = [];
-  let STEP = 0; const ev = async (fn, arg) => { STEP++; let r; try { r = await p.evaluate(fn, arg); } catch (e) { console.log('FAIL step ' + STEP + ' ' + JSON.stringify(fail.concat(errs), null, 1), e.message.slice(0, 2500)); await b.close(); process.exit(1); } if (r && r.fail) fail.push(...r.fail); return r; };
+  let STEP = 0; const ev = async (fn, arg) => { STEP++; let r; try { r = await p.evaluate(fn, arg); } catch (e) { console.log('SEED=' + SEED + ' FAIL step ' + STEP + ' ' + JSON.stringify(fail.concat(errs), null, 1), e.message.slice(0, 2500)); await b.close(); process.exit(1); } if (r && r.fail) fail.push(...r.fail); return r; };
   await p.evaluate(() => {
     window.T = {
       fail: [], ok(c, m) { if (!c) T.fail.push(m); },
@@ -141,6 +142,7 @@ const SHOT = '/tmp/v2ha';
     T.stand(66, 31); return T.out();
   });
   await shot('ha06_wane');
+  await p.clock.runFor(3000);   // 剛看完的病人有 2.6 秒的包紮動作，演完才會收走
   // 7. 疫後：艾草；結局、名號、紀錄
   await ev(() => {
     const e = evtNow(); T.dawn(e.born + 20, 10);

@@ -62,6 +62,10 @@ const { chromium } = require('playwright'), path = require('path');
     }, [m, t]);
     ok(r.n === 1 && !r.dis0 && r.k === r.race && (r.tag || r.k === 'kuafu') && r.mins > 0 && r.mins <= 30 && (/qigong|kuafu/.test(r.k) || r.diff.some(v => v > 0)) && !r.two && r.dis && r.gone && r.clean, `${m} 參加一次有好處、第二次沒有、會退、存檔乾淨 ${JSON.stringify(r)}`);
   }
+  // 月下會：正走上前、還沒站定的主事的人，也點得到「參加」（V2-O3；原本只有站定的那幾步點得到）
+  r = await ev(() => { delete S.wkr; go('qingqiu', 0, 9); at(47, 1350); const seen = new Set(); let walk = 0, no = 0; for (let i = 0; i < 60; i++) { step(); const W = wkrTick(); if (!W.on) continue;
+    for (const e of S.ents) { const a = W.act.at.get(e.def); if (!a || a.i >= W.act.own || e.st !== 'n') continue; if (wkrPosed(e)) { seen.add(e); continue; } if (!seen.has(e) || mdist(e, { x: W.act.A.c[0], y: W.act.A.c[1] }) > 6) continue; walk++; if (!WK_TALK.flatMap(f => f(e) || []).some(x => x.act === 'wkr_join')) no++; } } return [walk, no]; });
+  ok(r[0] > 0 && r[1] === 0, '月下會：走上前的人也點得到參加 ' + r);
   r = await ev(() => { const f = () => { const o = craftOdds({ sk: 'yao', method: 'fire', input: {} }, { mut: 0 }, { rareMats: 0, pts: {}, tier: null }, null, 'cf_hp'); return o.white === undefined ? 0 : o.white; }; S.wkr = { d: 0, k: 'qigong', u: S.t + 99 }; const a = f(); S.wkr.u = 0; const b = f(); delete S.wkr; return [a, b]; });
   ok(r[0] < r[1], '試車：打造高一級的機會多一點 ' + r);
   r = await ev(() => { let w = 0, c = 0; for (let i = 0; i < 60; i++) { delete S.wkr; const a = carryCap(); wkrGain('kuafu'); if (S.wkr.u > S.t) { w++; if (carryCap() > a) c++; } } delete S.wkr; return [w, c]; });

@@ -258,7 +258,8 @@ function woTurn(e, d) {
   if (!q) { e._wo = null; return false; }
   const [x, y, o] = q; if (e.st === 's') e.st = 'n'; e._wo = o;
   if (e.x === x && e.y === y) { if (o.fx) e.fx = o.fx; e.up = o.up ? 1 : 0; if (o.line) woSay(e, o.line); return true; }
-  if (o.snap) { if (!(P.x === x && P.y === y)) { e.fx = Math.sign(x - e.x) || e.fx; e.x = x; e.y = y; e._path = null; } return true; }
+  // 排隊走的那一格剛好站著路人：跟他換位子。疊著會被 live_fix.js 的 ljUnstack 擠出隊伍
+  if (o.snap) { if (!(P.x === x && P.y === y)) { const q = entAt(x, y); if (q && q.k === 'npc' && !DEF[q.def].nsaProc) { q.x = e.x; q.y = e.y; q._path = null; } e.fx = Math.sign(x - e.x) || e.fx; e.x = x; e.y = y; e._path = null; } return true; }
   if (e._wop > S.t) return true;
   // 一刻只替一個人找路；等了五刻還輪不到（有人被擋住、每一刻都在重找）就不等了
   if (!e._path || e._pt !== K(x, y) || !e._path.length) { if (WO_PF === S.t && (e._woq = (e._woq || 0) + 1) < 5) return true; e._woq = 0; WO_PF = S.t; }

@@ -12,7 +12,8 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
   const errs = [];
   p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
   p.on('pageerror', e => errs.push('PAGEERR ' + e.message));
-  await p.goto(url); await p.waitForTimeout(500);
+  const SEED = await require('./hold')(p);   // 定住：不然每次走的不一樣（SEED=數字 換一局）
+  await p.goto(url); await p.waitForFunction(() => typeof S !== 'undefined' && S && S.ents); await p.clock.runFor(500);   // 第一格畫面才備圖
   const r = await p.evaluate(() => {
     closePanel(); const fail = [], out = {}, ok = (c, m) => { if (!c) fail.push(m); };
     const at = (hr) => { S.t = Math.floor(S.t / 1440) * 1440 + hr * 60; SHL_TIME._force({ wx: 'clear' }); };
@@ -105,7 +106,8 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     dunRecall();
 
     // 6. 熔道：入口、委託、岩漿漲落
-    at(10); heal(); gotoMap('yanzhou', 8, 43); passTime(2, {});
+    // 南山的地區事件照世界種子排：排到「火山悶響」礦上會封，礦道口就下不去。這裡固定成不相干的那件
+    window.REVT_FORCE = { id: 'nsa_ecl', day: 1 }; at(10); heal(); gotoMap('yanzhou', 8, 43); passTime(2, {});
     ok(ODEF[O.YZU_ADIT].hint(K(8, 41), 8, 41).act === '下熔道', '礦道口不能下熔道');
     ok(MAPS.yanzhou.marks.some(m => m[0] === '熔道'), '大地圖沒有熔道');
     const mh = ent('yzu_minehead'); if (mh) { const th = {}; WK_ON.nsa_qtake.call(th, mh); }
@@ -169,6 +171,6 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
   await b.close();
   console.log(JSON.stringify(r.out, null, 1));
   if (errs.length) r.fail.push('頁面錯誤：' + errs.slice(0, 5).join(' | '));
-  if (r.fail.length) { console.log('FAIL\n' + r.fail.join('\n')); process.exit(1); }
+  if (r.fail.length) { console.log('SEED=' + SEED + ' FAIL\n' + r.fail.join('\n')); process.exit(1); }
   console.log('PASS nsa');
 })();

@@ -97,7 +97,9 @@ function wikGo(e, x, y) {
   const k = K(x, y), npc = e.k === 'npc', path = npc ? '_path' : '_wp', tk = npc ? '_pt' : '_wt';
   if (!(e[path] && e[path].length && e[tk] === k)) {
     if (WIK.q === S.t || (e._wno === k && e._wnoT > S.t)) return false;
-    WIK.q = S.t; if (!npc && e._wav) FP_AVOID = e._wav; e[path] = findPath(e, e.x, e.y, x, y, MW * MH); FP_AVOID = -1; e._wav = 0; e[tk] = k;
+    // 上回被擋住：近旁的都當牆（_vis 先標成「下一次找路已走過」，同 live_fix.js ljStep）。只避那一格的話，兩隻並排睡的雞能讓狗在中間來回一整夜
+    if (!npc && e._wav) for (const q of S.ents.concat(S.pw ? S.pw.list : [])) if (q !== e && !q.dead && mdist(q, e) <= 6 && K(q.x, q.y) !== k && inb(q.x, q.y) && (!q.pw || q.m === mapId())) _vis[K(q.x, q.y)] = _stamp + 1;
+    WIK.q = S.t; e[path] = findPath(e, e.x, e.y, x, y, MW * MH); e._wav = 0; e[tk] = k;
     // 動物不開門、不出鎮：路上有這種格子就當作沒有路，六小時內不再試；流浪的把家改認在這裡
     if (!npc && e._wp && !wikLost(e) && e._wp.some(q => OB[q] === O.DOOR || (e.pw ? BIN[q] >= 0 || !wikTown(q % MW, (q / MW) | 0) : BIN[q] !== BIN[K(e.x, e.y)]))) { e._wp = null; }
     if (!e[path] || !e[path].length) {
@@ -217,7 +219,9 @@ function wikPlay(e, d, p) {
   if (it !== e) { if (!wikAway(e, it, ring)) wikStray(e, p.x, p.y, p.r); return true; }
   if (WIK.itT > S.t) return true;
   const o = ks.filter(k => k !== e).sort((a, b) => mdist(e, a) - mdist(e, b))[0];
-  if (mdist(e, o) === 1) { WIK.it = o; WIK.itT = S.t + 6; wikEm(o, '♪'); } else wikTo(e, o, near); return true;
+  if (mdist(e, o) === 1) { WIK.it = o; WIK.itT = S.t + 6; wikEm(o, '♪'); }
+  // 中間站著人，直直追不過去：先往旁邊挪，不然兩個都站著
+  else if (!wikTo(e, o, near)) wikStray(e, p.x, p.y, p.r); return true;
 }
 npcActAdd(40, wikKid);
 // 回家那一段要排在所有人前面：別項的反應、招呼、插曲、族的習慣（pri 5–30）不能把該回家的孩子留在外頭
@@ -311,7 +315,8 @@ function wikMate(e, kind) {
 function wikAim(e, kind, nat) {
   const [x, y, r] = wikHome(e), W = WIK, v = wr('ani:' + e.id, day() * 12 + (W.h >> 1), 0), nap = (nat === 'lazy' ? .5 : .2) + (kind === 'cat' && !W.dark ? .2 : 0), at = { x, y, r, m: '' };
   if (kind === 'hen' || kind === 'cow') return at;
-  if (kind === 'cat' && W.dark) { at.r = r + 6; return at; }
+  // 夜裡走遠一點：灰窯那隻住處東邊是一條一格寬的巷，圈子剛好切在巷裡，有人站在巷口牠就整夜困在三格裡
+  if (kind === 'cat' && W.dark) { at.r = r + 9; return at; }
   if (v < nap) return Object.assign(at, { m: 'lie' });
   if (v < nap + .3 && !wikIn(e)) {
     if (kind === 'cat') {
@@ -345,7 +350,10 @@ function wikBeast(e) {
   if (far > p.r + 1) { if (!wikGo(e, p.x, p.y) && e._wno === K(p.x, p.y)) wikStep(e, (x, y) => Math.abs(x - p.x) + Math.abs(y - p.y)); return true; }
   if (p.m === 'watch') { wikFace(e, p); return true; }
   if (nat === 'cling' && kind !== 'hen' && kind !== 'cow' && !W.foul && mdist(e, P) > 2 && wikSee(e, 6) && pwRnd() < .3) { wikTo(e, P, (x, y) => Math.abs(x - p.x) + Math.abs(y - p.y) <= p.r + 2); return true; }
-  if (pwRnd() < (e.pw || (kind === 'cat' && W.dark) ? .5 : nat === 'lazy' ? .15 : .3)) wikStray(e, p.x, p.y, p.r); return true;
+  if (pwRnd() < (e.pw || (kind === 'cat' && W.dark) ? .5 : nat === 'lazy' ? .15 : .3)) {
+    // 夜裡的貓撞到牆就再換兩次方向，不然在死巷底會窩一整夜
+    const x = e.x, y = e.y; for (let i = kind === 'cat' && W.dark ? 3 : 1; i-- && e.x === x && e.y === y;) wikStray(e, p.x, p.y, p.r);
+  } return true;
 }
 function wikAni(e, d) { if (wikOff() || d.stir || e.sev || e.s3Tag) { e._wz = 0; return false; } return wikBeast(e); }
 npcActAdd(40, wikAni, 1);

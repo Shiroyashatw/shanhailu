@@ -54,19 +54,23 @@ function hlBuild() {
   // 物：照材料自己的品級
   each(() => { for (const id in ITEMS) put(ITEMS[id].n, 'i', baseGrade(id)); });
   each(() => Object.values(SHL_DATA.ENEMIES).forEach(e => put(e.name, 'x')));
-  // 人：鎮民（職業、路人的稱呼不算）、接班的人、上一任、玩家
+  T.put = put; hlFolk(T); return T;
+}
+// 人：鎮民（職業、路人的稱呼不算）、接班的人、上一任、玩家。最後才登記；鎮上多了人只補這一段，不必整張詞表重收
+function hlFolk(T) {
+  const put = T.put, each = (f) => { try { f(); } catch (e) { /* 同上 */ } };
   const who = (n) => { n = String(n || ''); if (!n || /的/.test(n) || HL_ROLE.test(n)) return; put(n, 'p'); const m = n.match(/」(.+)$|・(.+)$/); if (m) put(m[1] || m[2], 'p'); };
   each(() => Object.values(DEF).forEach(d => d.pwPet || who(d.n)));
   each(() => { for (const k in S.npc.seats) { const st = S.npc.seats[k]; who(st.p && st.p.n); who(st.last && st.last.n); who(st.pv); } });
   each(() => put(P.name, 'p'));
-  return T;
 }
 const hlSig = () => { try { return [S && S.npc ? S.npc.next : 0, P ? P.name : ''].join('|'); } catch (e) { return ''; } };
 function hlTable() {
   if (document.readyState === 'loading') return null;   // 別的檔還沒載完：詞表收不齊，先不上色
   let s0; try { s0 = S; } catch (e) { s0 = null; }
   const sig = hlSig();
-  if (!HLT || HLT.S !== s0 || HLT.sig !== sig) { HLT = { t: hlBuild(), S: s0, sig }; HLC = new Map(); }
+  if (HLT && HLT.S === s0 && HLT.sig !== sig) { hlFolk(HLT.t); HLT.sig = sig; HLC = new Map(); }
+  if (!HLT || HLT.S !== s0) { HLT = { t: hlBuild(), S: s0, sig }; HLC = new Map(); }
   return HLT.t;
 }
 const hlEsc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -116,4 +120,4 @@ function hlHTML(html, lineCls) {
 }
 const hlStrip = (t) => String(t).replace(/\{[人地物勢危本=]:([^{}]+)\}/g, '$1');
 // 載入時就寫出來的日誌（開局那兩行）：全部載完再上一次色
-document.addEventListener('DOMContentLoaded', () => { try { if (S) UI.log(); } catch (e) { /* 還沒開局 */ } });
+document.addEventListener('DOMContentLoaded', () => { try { if (S) { hlTable(); UI.log(); } } catch (e) { /* 還沒開局 */ } });

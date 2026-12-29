@@ -1,0 +1,15 @@
+// 每一步主執行緒的 CPU 時間（別的程式搶走的不算）；同一個種子跑 N 頁，每一步取最小。node docs/specs/batch52/perf_step.js 專案根目錄 [N] [圖,圖]
+// 走法照 batch51/perf_idle.js：站在鎮中間一次一步，從 05:30 走一天（715 步）。鐘停住（hold.js），兩份程式同一個種子走得一樣才好比。
+// 換日拆出去的那幾格（step52.js）另外一格一格量，記成 t360+0、t360+1…
+const { chromium } = require('playwright');
+(async () => { const root = require('path').resolve(process.argv[2] || '.'), N = +(process.argv[3] || 2), only = (process.argv[4] || 'wild,guandao,zhenxi,zhennan,zhenbei,zhendong,qingqiu,hanyuan,yanzhou,heishui,xibei').split(','), b = await chromium.launch(), all = {};
+  for (let r = 0; r < N; r++) { const p = await b.newPage({ viewport: { width: 1280, height: 800 } }); await require('../../../v2/tests/hold')(p, 777); const c = await p.context().newCDPSession(p); await c.send('Performance.enable', { timeDomain: 'threadTicks' }); const at = async () => (await c.send('Performance.getMetrics')).metrics.find(m => m.name === 'TaskDuration').value * 1000;
+    await p.addInitScript(() => { window.NO_TUT = 1; window.LIVE_TEST = 1; window.WX_FORCE = { kind: 'clear', event: null }; });
+    p.on('pageerror', e => console.log('ERR', e.message)); await p.goto('file://' + root + '/v2/index.html'); await p.waitForFunction(() => typeof S !== 'undefined' && S && P);
+    for (const m of only) { await p.evaluate((m) => { LV_PAUSE = 1; window.HHstep = () => { P.hp = maxHp(); P.sat = 80; P.fat = P.cold = 0; if (PANEL) closePanel(); headClose(); S.arrest = null; P.wanted = 0; passTime(2, { safe: 1 }); npcSync(); };
+        if (mapId() !== 'wild') gotoMap('wild', GATE_X, TOWN[3] + 1); if (m !== 'wild') { const r = MAPS[m].town ? MAPS[m].town.rect : [40, 30, 60, 50]; let cx = (r[0] + r[2]) >> 1, cy = (r[1] + r[3]) >> 1; gotoMap(m, cx, cy); if (!passable(P.x, P.y, P)) { out: for (let d = 1; d < 12; d++) for (let i = -d; i <= d; i++) for (let j = -d; j <= d; j++) if (passable(cx + i, cy + j, P) && !entAt(cx + i, cy + j)) { P.x = cx + i; P.y = cy + j; break out; } } } else { P.x = 83; P.y = 40; }
+        S.t = Math.floor(S.t / 1440) * 1440 + 330; npcSync(); for (let i = 0; i < 10; i++) HHstep(); }, m);
+      const A = all[m] || (all[m] = {}); let t0 = await at(); for (let i = 0; i < 715; i++) { const t = await p.evaluate(() => { HHstep(); return S.t % 1440; }), t1 = await at(), k = i + ':' + t; A[k] = Math.min(A[k] === undefined ? 1e9 : A[k], t1 - t0); t0 = t1; if (t === 360) for (let j = 0; await p.evaluate(() => typeof WSP_Q !== 'undefined' && WSP_Q.length > 0); j++) { t0 = await at(); await p.evaluate(() => wspFlush(1)); const t2 = await at(), kk = i + ':360+' + j; A[kk] = Math.min(A[kk] === undefined ? 1e9 : A[kk], t2 - t0); t0 = await at(); } } }
+    await p.close(); }
+  for (const m in all) { const L = Object.entries(all[m]).sort((a, b) => b[1] - a[1]), v = L.map(x => x[1]); console.log(m.padEnd(9), '中位', v[v.length >> 1].toFixed(1), '第99', v[v.length / 100 | 0].toFixed(1), '最大', v[0].toFixed(1), '>16:', v.filter(x => x > 16).length, '>8:', v.filter(x => x > 8).length, L.slice(0, 7).map(([k, x]) => 't' + k.split(':')[1] + '=' + x.toFixed(1)).join(' ')); }
+  await b.close(); })();

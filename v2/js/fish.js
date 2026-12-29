@@ -89,12 +89,13 @@ function fishSpots() {
   const list = [];
   if (FISH_WATER[id] && CUR_MAP === id) {
     const cand = [];
-    for (let y = 1; y < MH - 1; y++) for (let x = 1; x < MW - 1; x++) if (fishWaterAt(x, y) && DIRS.some(([dx, dy]) => passable(x + dx, y + dy) && !fishWaterAt(x + dx, y + dy) && (!NODE_REACH || NODE_REACH[K(x + dx, y + dy)]))) cand.push([x, y, wr('fish:' + id, gday(), K(x, y))]);
+    for (let y = 1; y < MH - 1; y++) for (let x = 1; x < MW - 1; x++) if (fishWaterAt(x, y) && DIRS.some(([dx, dy]) => (!NODE_REACH || NODE_REACH[K(x + dx, y + dy)]) && !fishWaterAt(x + dx, y + dy))) cand.push([x, y, wr('fish:' + id, gday(), K(x, y))]);
     cand.sort((a, b) => a[2] - b[2]);
     const n = FISH.SPOTS[0] + Math.floor(wr('fishn:' + id, gday(), 0) * (FISH.SPOTS[1] - FISH.SPOTS[0] + 1));
     for (const [x, y] of cand) {
       if (list.length >= n) break;
       if (list.some(s => Math.abs(s.x - x) + Math.abs(s.y - y) < FISH.GAP)) continue;
+      if (!DIRS.some(([dx, dy]) => (!NODE_REACH || NODE_REACH[K(x + dx, y + dy)]) && !fishWaterAt(x + dx, y + dy) && passable(x + dx, y + dy))) continue;   // 站不站得住最後才問：passable 貴，先問會把整條河岸都問一遍
       const k = K(x, y), i = list.length;
       list.push({ k, x, y, n: FISH.PER[0] + Math.floor(wr('fishc:' + id, gday(), i) * (FISH.PER[1] - FISH.PER[0] + 1)), big: wr('fishb:' + id, gday(), i) < 0.35 });
     }
@@ -104,7 +105,7 @@ function fishSpots() {
 }
 // 深水的魚影：離岸三格，帶長竿才看得到；接在平常的幾處後面，一天最多兩處
 function fishDeep(id, list) {
-  const cand = [], shore = (x, y) => inb(x, y) && !fishWaterAt(x, y) && passable(x, y) && (!NODE_REACH || NODE_REACH[K(x, y)]);
+  const cand = [], shore = (x, y) => inb(x, y) && !fishWaterAt(x, y) && (!NODE_REACH || NODE_REACH[K(x, y)]) && passable(x, y);
   for (let y = 1; y < MH - 1; y++) for (let x = 1; x < MW - 1; x++) if (fishWaterAt(x, y) && DIRS.some(([dx, dy]) => shore(x + dx * 3, y + dy * 3) && fishWaterAt(x + dx, y + dy) && fishWaterAt(x + dx * 2, y + dy * 2))) cand.push([x, y, wr('fishd:' + id, gday(), K(x, y))]);
   cand.sort((a, b) => a[2] - b[2]);
   let n = 0;

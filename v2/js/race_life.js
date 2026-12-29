@@ -339,8 +339,10 @@ function wkrSeen(A) {
 /* ---------- 玩家參加 ---------- */
 const wkrDid = () => !!S.wkr && S.wkr.d === WKR_T.D;
 // 白民趕著牛羊走在路上也能跟（走動的人沒有姿勢，_wkg 是趕牲口的時刻）
+// 場子上換人上前的那幾步也能（到過場子、還在場子邊的人）
+const wkrThere = (e, W) => W.act.who[e.def] && e.st === 'n' && mdist(e, { x: W.act.A.c[0], y: W.act.A.c[1] }) <= 6;
 WK_TALK.push((e) => {
-  if (wkrOff() || P.wanted) return []; const W = wkrTick(), A = W.on && W.act.A, a = A && W.act.at.get(e.def); if (!a || a.i >= W.act.own || !(wkrPosed(e) || A.r === 'baimin' && e._wkg >= S.t - 2) || (A.r === 'baimin' && S.wkr && S.wkr.w)) return [];
+  if (wkrOff() || P.wanted) return []; const W = wkrTick(), A = W.on && W.act.A, a = A && W.act.at.get(e.def); if (!a || a.i >= W.act.own || !(wkrPosed(e) || wkrThere(e, W) || A.r === 'baimin' && e._wkg >= S.t - 2) || (A.r === 'baimin' && S.wkr && S.wkr.w)) return [];
   const G = WKR_G[A.r]; return [{ act: 'wkr_join', label: A.act[0], extra: wkrDid() ? '今天湊過一回了' : `${G.m ? '約 ' + G.m + ' 分' : '跟到欄邊'}・${G.t || '坐騎更親近'}`, dis: wkrDid() }];
 });
 HB.wkr_join = ['ui_explore', '湊一腳'];

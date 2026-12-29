@@ -139,10 +139,12 @@ function whmFollow(e, d) {
 /* ---------- 圍觀 ---------- */
 let WHM_SC = [], WHM_SN = {}, WHM_ST = -1;   // 現在的熱鬧、每一波去了幾個、上次看是幾點
 function whmScenes() {
-  const out = [], T = (k, t0, cast, o) => { const c = cast[0]; if (c && inTown(c.x, c.y)) out.push(Object.assign({ k, t0, x: c.x, y: c.y, cast, r: 2 }, o)); };
+  const out = [], T = (k, t0, cast, o) => { const c = cast[0], away = c && !inTown(c.x, c.y);
+    // 鎮外的不看，除了鎮上自己的事剛好出在關門外（渡陰的車隊堵關）：大人走出去看，孩子不去
+    if (c && (!away || (o && o.gate))) out.push(Object.assign({ k, t0, x: c.x, y: c.y, cast, r: 2, away }, o)); };
   for (const ev of (S.stir && S.stir.ev) || []) {
     if (stMap(ev) !== mapId() || !(STIR[ev.id].xp || WHM_SHOW.includes(ev.id))) continue;
-    T(ev.key, ev.t0, S.ents.filter(e => e.sev === ev.key && !e.dead && !e.hid && !['leave', 'crowd'].includes(e.sr)).concat((Array.isArray(STIR[ev.id].obj) ? STIR[ev.id].obj : []).map(([x, y]) => ({ x, y }))), { fight: ev.id === 'brawl' });
+    T(ev.key, ev.t0, S.ents.filter(e => e.sev === ev.key && !e.dead && !e.hid && !['leave', 'crowd'].includes(e.sr)).concat((Array.isArray(STIR[ev.id].obj) ? STIR[ev.id].obj : []).map(([x, y]) => ({ x, y }))), { fight: ev.id === 'brawl', gate: STIR[ev.id].xp });
   }
   const d0 = day() * 1440, f = tnFight(), b = tnBouts(), id = flHere();
   T('tale', d0, S.ents.filter(e => e.k === 'npc' && !e.dead && !e.sev && /說書|賣藝|雜耍/.test(DEF[e.def].role)));
@@ -167,7 +169,7 @@ function whmGather() {
     if (n >= 3 + h % 3 || S.t < (s.no || 0) || WHM_L.filter(e => e._whW && e._whW.s.k === s.k).length >= 5) continue;
     let best = null, bs = -1;
     for (const e of WHM_L) {
-      const d = DEF[e.def], q = mdist(e, s); if (q < WHM.WATCH[0] || q > far || whmBusy(e) || whmRx(e) || e._whWk === id || !e._whA || !e._whA[3] || d.guard || d.shop || d.pwV || folkHobby(d) === 'loner' || (s.fight && (childIs(e) || folkTemper(d) === 'timid')) || whmSleep(d) || stirAnchor(d)) continue;
+      const d = DEF[e.def], q = mdist(e, s); if (q < WHM.WATCH[0] || q > far || whmBusy(e) || whmRx(e) || e._whWk === id || !e._whA || !e._whA[3] || d.guard || d.shop || d.pwV || folkHobby(d) === 'loner' || ((s.fight || s.away) && childIs(e)) || (s.fight && folkTemper(d) === 'timid') || whmSleep(d) || stirAnchor(d)) continue;
       const v = (folkHobby(d) === 'crowd' ? 2 : 0) + (d.lively ? 1 : 0) + wr('whmw:' + d.id, day(), h % 9973); if (v > bs) { bs = v; best = e; }
     }
     const at = best && whmSpot(best, s); if (!at) { s.no = S.t + WHM.SOLO; continue; }

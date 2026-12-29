@@ -5,6 +5,7 @@ const { chromium } = require('playwright'); const path = require('path');
   const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 1280, height: 800 } }), errs = [];
   await p.addInitScript(() => { window.ACT_FAST = true; window.NO_TUT = 1; });
   p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
+  const SEED = await require('./hold')(p);   // 定住：鐘停著，下面用 clock.runFor 讓畫面跑，機器忙不忙走的都一樣（SEED=數字 換一局）
   await p.goto('file://' + path.resolve(__dirname, '../index.html')); await p.waitForFunction(() => typeof S !== 'undefined' && S && S.ents);
   const r = await p.evaluate(() => {
     const fail = [], ok = (c, m) => { if (!c) fail.push(m); }; headClose(); closePanel();
@@ -47,14 +48,15 @@ const { chromium } = require('playwright'); const path = require('path');
   });
   // 鍵盤：從街上走進市集、進鋪子、撞掌櫃的櫃台、買一樣賣一樣
   const st = () => p.evaluate(() => [P.x, P.y]);
-  // 這一段每一步都該走得動。逛街的人（market.js 會一直補）剛好站在路上，撞到會開對話、吃掉一步；機器忙的時候 260 毫秒也可能還沒走完。
-  // 所以每一步等到位置真的變了才按下一步；三秒沒動就把不是鋪子的人請走、關掉對話再按一次
+  // 這一段每一步都該走得動。逛街的人（market.js 會一直補）剛好站在路上，撞到會開對話、吃掉一步；
+  // 所以每一步等到位置真的變了才按下一步；一秒沒動就把不是鋪子的人請走、關掉對話再按一次
   const go = async (keys) => { for (const [k, n] of keys) for (let i = 0; i < n; i++) {
     for (let t = 0; t < 4; t++) {
       const was = await st(); await p.keyboard.press(k);
-      const moved = await p.waitForFunction(([x, y]) => P.x !== x || P.y !== y, was, { timeout: 3000 }).then(() => 1, () => 0);
-      await p.waitForTimeout(120); if (moved) break;
-      await p.evaluate(() => { S.ents = S.ents.filter(e => XBK_FOLK.includes(e.def)); headClose(); closePanel(); });
+      let moved = 0; for (let j = 0; j < 20 && !moved; j++) { await p.clock.runFor(50); moved = (await st()).join() !== was.join(); }
+      await p.clock.runFor(120); if (moved) break;
+      // 街上的貓狗在 S.pw.list，不在 S.ents：牠擋在一格寬的路上，撞到一直開牠的對話，也要請走；住在市集邊的那幾個（沒開鋪子的）也會剛好走到路上
+      await p.evaluate(() => { S.ents = S.ents.filter(e => XBK_FOLK.includes(e.def) && DEF[e.def].shop); if (S.pw) S.pw.list = []; headClose(); closePanel(); });
     }
   } };
   const L = 'ArrowLeft', R = 'ArrowRight', U = 'ArrowUp', D = 'ArrowDown';
@@ -65,12 +67,12 @@ const { chromium } = require('playwright'); const path = require('path');
     await go(keys); const got = await st(); if (got.join() !== want.join()) r.push(`${m} 鍵盤走到 ${got}，應該是 ${want}`);
     const t = await p.evaluate(([who, sell]) => { const e = S.ents.find(x => x.def === who); interactPanel(e); const o = HEAD && talkOpts(e, 0).find(q => q.act === 'trade'); if (!o || o.dis) return ['不能買賣', o]; tradePanel(e); return [document.body.innerText.includes(SHOPS[DEF[who].shop].n), canTrade(e)]; }, [who, sell]);
     if (!t[0] || t[1]) r.push(`${m} 買賣面板 ${JSON.stringify(t)}`);
-    const purse = () => p.evaluate(id => [P.gold, countItem(id)], sell), press = async (k) => { await p.keyboard.press(k); await p.waitForTimeout(150); };
+    const purse = () => p.evaluate(id => [P.gold, countItem(id)], sell), press = async (k) => { await p.keyboard.press(k); await p.clock.runFor(150); };
     const g0 = await purse(); await press('ArrowRight'); await press('Enter'); const g1 = await purse(); if (!(g1[0] < g0[0])) r.push(`${m} 買不到 ${g0} → ${g1}`);
     await press('Tab'); let g2 = g1; for (let i = 0; i < 12 && g2[1] === g1[1]; i++) { await press('ArrowRight'); await press('Enter'); g2 = await purse(); } if (!(g2[0] > g1[0] && g2[1] === g1[1] - 1)) r.push(`${m} 賣不掉 ${g1} → ${g2}`);
     await p.evaluate(() => closePanel());
   }
   await b.close();
-  if (errs.length) r.push('主控台錯誤 ' + errs.join(' | ')); if (r.length) { console.log('FAIL\n' + r.join('\n')); process.exit(1); }
+  if (errs.length) r.push('主控台錯誤 ' + errs.join(' | ')); if (r.length) { console.log('SEED=' + SEED + ' FAIL\n' + r.join('\n')); process.exit(1); }
   console.log('mk_hd OK');
 })().catch(e => { console.error(e); process.exit(1); });

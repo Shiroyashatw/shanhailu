@@ -78,7 +78,7 @@ function ljStep(S0, args, e, tx, ty, maxN) {
   } else if (!maxN || (maxN >= 3000 && !window.WD_OFF)) {
     // 記得走不到：下一個整點前不再找（城門都在整點開），也不往下叫（往下叫又會整張圖找一次）；人跟怪都一樣
     if (e._ljFar > S.t && e._ljFarK === tk) return window.WD_OFF ? S0.apply(this, args) : false;
-    const q = findPath(e, e.x, e.y, tx, ty, maxN || 3000) || (maxN ? null : findPath(e, e.x, e.y, tx, ty, MW * MH));
+    const q = findPath(e, e.x, e.y, tx, ty, maxN || MW * MH);
     if (q && q.length) { e._path = q; e._pt = tk; } else { e._ljFar = S.t + 60 - S.t % 60; e._ljFarK = tk; if (!window.WD_OFF) return false; }
   }
   return S0.apply(this, args);

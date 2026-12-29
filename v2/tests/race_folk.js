@@ -12,8 +12,8 @@ const { chromium } = require('playwright'), path = require('path');
   };
   // 全部鎮民、路人、攤主的種族表
   const table = () => {
-    for (const t of Object.keys(XO_MIX)) { for (const s of new Set(Object.values(XAM_TOWN[t].best))) for (const n of [0, 1]) xamDef(t, s + n); for (let i = 0; i < 15; i++) xamWalkDef(t, i); for (let i = 0; i < 4; i++) xamHawkDef(t, i); }
-    return Object.fromEntries(Object.keys(DEF).filter(i => DEF[i].look && raceOf(DEF[i]) !== 'human').map(i => [i, raceOf(DEF[i])]));
+    for (const t of Object.keys(XO_MIX)) { for (const s of XAM_TYPES) for (const n of [0, 1]) xamDef(t, s + n); for (let i = 0; i < 15; i++) xamWalkDef(t, i); for (let i = 0; i < 4; i++) xamHawkDef(t, i); }
+    return Object.fromEntries(Object.keys(DEF).filter(i => DEF[i].look && raceOf(DEF[i]) !== 'human').sort().map(i => [i, raceOf(DEF[i])]));   // 每一類攤主都建：只建常設的話，今天剛好擺出來的那幾個在兩局裡不一樣
   };
   const p = await open(), ev = (f, a) => p.evaluate(f, a), A = await ev(table);
   const p2 = await open(), B = await p2.evaluate(() => { newGame(); return 0; }).then(() => p2.evaluate(table)); await p2.close();

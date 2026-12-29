@@ -172,12 +172,13 @@ function xamPrice(town, id) {
 }
 const XAM_BUYS = { fish: (id) => FISH_SELL.has(id) || XAM.yu.g.includes(id) || Object.values(XAM_TOWN).some(T => (T.g.yu || []).includes(id)), meat: (id) => XAM.rou.g.includes(id) || Object.values(XAM_TOWN).some(T => (T.g.rou || []).includes(id)) || id === 'beast_meat',
   veg: (id) => XAM.cai.g.includes(id) || Object.values(XAM_TOWN).some(T => (T.g.cai || []).includes(id)), food: (id) => ITEMS[id].t === 'food', none: () => false };
+const XAM_ONLY = {};   // 每一類收哪些：第一攤開張時算一次，不必每攤把所有物品翻一遍
 function xamShop(sh, n, ids, prices, buys, own) {
   const stock = ids.map(([id, k, p]) => [id, k, p]);
   const o = { n, xam: 1, stock, daily: () => S.shops[sh] || [] };   // 貨由 xamStock 照天補，restock 不動它
   if (prices) o.prices = prices;
   if (Array.isArray(buys)) o.buys = buys;
-  else if (buys) { const f = XAM_BUYS[buys]; o.buys = 'all'; o.only = Object.keys(ITEMS).filter(id => f(id) || own.includes(id)); }   // 自己賣的那幾樣也收
+  else if (buys) { o.buys = 'all'; const f = XAM_ONLY[buys] || (XAM_ONLY[buys] = Object.keys(ITEMS).filter(XAM_BUYS[buys])); o.only = [...new Set(f.concat(own))]; }   // 自己賣的那幾樣也收
   SHOPS[sh] = o; SHOP_CASH[sh] = 80;
 }
 function xamDef(town, slot) {   // slot 'bing0'

@@ -8,11 +8,12 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
 (async () => {
   const b = await chromium.launch();
   const p = await b.newPage({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1 });
+  const seed = await require('./hold')(p);
   await p.addInitScript(() => { window.ACT_FAST = true; window.NO_TUT = 1; });
   const errs = [];
   p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
   p.on('pageerror', e => errs.push('PAGEERR ' + e.message));
-  await p.goto(url); await p.waitForTimeout(500);
+  await p.goto(url); await p.waitForFunction(() => typeof S !== 'undefined' && S && P); await p.clock.runFor(500);
   await p.evaluate(() => {
     closePanel(); window.T = { yr: 2, fail: [], ok(c, m) { if (!c) T.fail.push(m); },
       heal() { P.hp = maxHp(); P.fat = 0; P.sat = 90; P.cold = 0; S.over = 0; S.ents = S.ents.filter(e => e.k !== 'mon'); if (S.pw && S.pw.list) S.pw.list = []; },
@@ -130,5 +131,6 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     T.go('miaoqun', 5, 600, 46, 42); T.run(620); const s = serialize(); T.ok(!/"_wo/.test(s) && /"wo":\{/.test(s), '存檔欄位不對'); loadState(s); festSync(); T.ok(woS().d && flHere() === 'wo_kai' && T.n(O.WO_PILE) === 1, '讀回來不見了'); const o = JSON.parse(s); delete o.wo; loadState(JSON.stringify(o)); woS(); T.ok(S.wo.d, '舊存檔讀不進來');
   });
   if (errs.length) { console.log('FAIL 頁面錯誤', errs.slice(0, 5)); process.exitCode = 1; }
+  if (process.exitCode) console.log('SEED=' + seed);
   await b.close();
 })();

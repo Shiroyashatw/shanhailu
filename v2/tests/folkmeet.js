@@ -87,6 +87,12 @@ const assert = require('assert');
   assert.ok(c.talk >= 8 && c.stay, '聊不起來或站不住'); assert.ok(c.pair, '一搭一唱沒挑到正在聊的'); assert.ok(c.feud === 0 && c.away === 12, '有嫌隙的沒別過頭'); assert.ok(c.lone === 0 && c.moved >= 8, '孤僻的沒避開'); assert.ok(c.yl[1] >= 3 && c.yl[0] === c.yl[1], '沒有先讓玩家');
   await p.close();
 
+  /* 主事的人站在城門外（渡陰「車隊堵關」，V2-O3）：大人會出來看，孩子不去 */
+  { const p = await open(); const j = await p.evaluate(() => {
+    T.go('guandao', 6 * 1440 + 600); const ev = stirStart('xp_jam'), w = new Set(); let kid = 0; if (!ev) return null;
+    for (let i = 0; i < 90; i++) { S.ents = S.ents.filter(e => e.k !== 'mon'); T.step(); for (const e of S.ents) if (e._whW && e._whW.s.k === ev.key && e._whW.n < 0) { w.add(e.def); if (childIs(e)) kid++; } }
+    return [w.size, kid]; }); console.log('車隊堵關', JSON.stringify(j)); assert.ok(j && j[0] >= 1 && j[0] <= 5 && !j[1], '車隊堵關沒人看或有孩子 ' + j); await p.close(); }
+
   /* 怪與同伴：開關各走 60 拍，位置逐拍相同（別的鎮民不動：他們擲骰的次數本來就不同） */
   const mons = async (off) => {
     const p = await open(); const r = await p.evaluate((off) => {

@@ -204,7 +204,7 @@ AFF_GIFT.nsb_rbnpc = GIFT_JOB.drifter;
 function nsbRbGo(i) {
   const R = NSB_RB[i], s = nsbS(); s.rb[mapId()] = day();
   const old = S.ents.find(e => e.def === 'nsb_rbnpc'); if (old) S.ents.splice(S.ents.indexOf(old), 1);
-  DEF.nsb_rbnpc.n = R.who; DEF.nsb_rbnpc.look = flL(R.look); const p = freeNear(P.x - 1, P.y) || [P.x, P.y + 1]; DEF.nsb_rbnpc.pos = p;
+  DEF.nsb_rbnpc.n = R.who; DEF.nsb_rbnpc.look = flL(R.look); const p = freeNear(P.x - 1, P.y) || [P.x, P.y + 1]; DEF.nsb_rbnpc.pos = p; DEF.nsb_rbnpc.sched = [[0, p[0], p[1], 1]];
   const e = mkNpc(DEF.nsb_rbnpc); e.x = p[0]; e.y = p[1]; e._gone = S.t + 30; S.ents.push(e); UI.stopAuto();
   UI.choice(R.who, R.t, R.o.map(([l, f]) => [l, () => { f(); UI.refresh(); }]));
 }

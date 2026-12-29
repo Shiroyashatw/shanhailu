@@ -9,6 +9,7 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
   const errs = [];
   p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
   p.on('pageerror', e => errs.push('PAGEERR ' + e.message));
+  const SEED = await require('./hold')(p);   // 定住：不然每次走的不一樣（SEED=數字 換一局）
   await p.goto(url); await p.waitForFunction(() => typeof S !== 'undefined' && S && S.ents);
   const r1 = await p.evaluate(() => {
     closePanel(); const fail = [], out = {}, ok = (c, m) => { if (!c) fail.push(m); };
@@ -129,7 +130,7 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     const tw = CAMP_TOWERS[on.post]; P.x = tw[2]; P.y = tw[1]; closePanel(); headClose(); mapStepped();
     return {};
   }, r2.d);
-  await p.waitForFunction(() => S.mil.ord && S.mil.ord.fight, null, { timeout: 5000 }).catch(() => {});
+  await p.clock.runFor(3000); await p.waitForFunction(() => S.mil.ord && S.mil.ord.fight, null, { timeout: 5000 }).catch(() => {});
   const r4 = await p.evaluate(() => {
     const { ok, out } = T; const X = S.mil, o = X.ord;
     const foes = S.ents.filter(e => e._mil && !e.dead);
@@ -147,8 +148,8 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
     for (let i = 0; i < 400 && X.ord; i++) {
       cart = who('px_cart'); if (!cart) break;
       if (c.robbed && !robbed) { robbed = 1; out.robbers = S.ents.filter(e => e._mil && !e.dead).length; npcTurn(cart); ok(!who('px_cart') || who('px_cart').x === cart.x, '劫道時騾車還在走'); for (const e of S.ents.filter(e => e._mil && !e.dead)) killEnt(e, P); }
-      P.x = cart.x + 1; P.y = cart.y; if (!passable(P.x, P.y) || entAt(P.x, P.y)) { P.x = cart.x; P.y = cart.y + 1; }
-      npcTurn(cart);
+      { const at = [[1, 0], [-1, 0], [0, -1], [0, 1]].map(([x, y]) => [cart.x + x, cart.y + y]).find(([x, y]) => passable(x, y) && !entAt(x, y)); if (at) [P.x, P.y] = at; }   // 路往南走：你最後才站南邊，免得自己擋著騾車
+      npcTurn(cart); S.t += 2;   // 鐘要走：找路一刻只給一次，停在同一刻的話，被路人擋一下就再也不找了
     }
     out.convoy = { left: !!X.ord, wp: c.wp, robbed: c.robbed, robbers: out.robbers };
     ok(!X.ord && !who('px_cart') && c.robbed && out.robbers === 2, '押軍需沒送到 ' + JSON.stringify(out.convoy));
@@ -219,7 +220,7 @@ const url = 'file://' + require('path').resolve(__dirname, '../index.html');
   });
   console.log(JSON.stringify(r5.out));
   console.log('ERRS', JSON.stringify(errs.slice(0, 5)));
-  if (r5.fail.length || errs.length) { console.log('FAIL\n' + r5.fail.join('\n')); await b.close(); process.exit(1); }
+  if (r5.fail.length || errs.length) { console.log('SEED=' + SEED + ' FAIL\n' + r5.fail.join('\n')); await b.close(); process.exit(1); }
   console.log('mil ok');
   await b.close();
 })();
