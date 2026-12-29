@@ -129,7 +129,7 @@ const XU_BYE = ['我該回去了，下次換你來坐。', '坐久了，家裡�
 const XU_POOL = ['berry', 'egg', 'bread', 'yam'];
 const xuV = () => (S && S.home && S.home.v) || null;
 // 門不擋的人：正要上門的、已經在屋裡的（讓他出得來）；home.js passable 叫
-const xuPass = (e) => { const v = xuV(), s = v && v.d === e.def ? null : homeSiteAt(e.x, e.y); return !!(v && v.d === e.def) || !!(s && homeMine(s.id)); };
+const xuPass = (e) => { if (e.def && jiaPass(e)) return true; const v = xuV(), s = v && v.d === e.def ? null : homeSiteAt(e.x, e.y); return !!(v && v.d === e.def) || !!(s && homeMine(s.id)); };
 // 這處宅子說得出口的評語：[第幾句, 句子, 第幾件家具（牆地是 −1）]
 function xuSays(s) {
   const R = homeRec(s.id), L = R.f.map((f, i) => [HOME_FURN[f[0]], i, ((R.sh || {})[hmShowKey(f)] || []).length]).concat(['wl', 'fl'].map(k => [HOME_FURN[R[k]], -1, 0])).filter(x => x[0]), out = [];

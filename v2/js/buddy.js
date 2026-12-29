@@ -36,7 +36,7 @@ const yfWx = () => (outdoors() ? SHL_TIME.weatherHere(S.t) : 'clear');
 
 /* ---------- 邀請 ---------- */
 // 出不出現「同行」這一顆：名單上、本人、成年、心事了了
-const yfCan = (e) => { const W = e && e.k === 'npc' && YF_WHO[e.def]; return !!W && DEF[e.def].n === W.n && childOk(e) && !childIs(e) && heartSt(e.def) === 'done'; };
+const yfCan = (e) => { const W = e && e.k === 'npc' && YF_WHO[e.def]; return !!W && DEF[e.def].n === W.n && childOk(e) && !childIs(e) && (heartSt(e.def) === 'done' || lySpouse() === e.def); };
 // 不能去的理由（可以去回 ''）；busy 是他自己推掉，還是會答一句
 function yfWhy(e) {
   const W = YF_WHO[e.def], c = yfCur(), m = S.yf && S.yf.m && S.yf.m[e.def];
