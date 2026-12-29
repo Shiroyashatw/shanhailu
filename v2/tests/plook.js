@@ -1,5 +1,5 @@
 // V2-ZC 玩家的樣子（SPEC-V2-LOOK 第 6 節）：舊存檔的樣子＝原本的、換每一類裝備跟著變、脫掉變回來、動武在手收刀在背或腰、
-// 開局面板選了存進 P.look 且重載還在、銅鏡只改髮、連畫兩格不新建物件、白髮騎馬跪拜不丟例外。
+// 開局面板選了存進 P.look 且重載還在、銅鏡不能改男女、連畫兩格不新建物件、白髮騎馬跪拜不丟例外。
 // 用法：node v2/tests/plook.js [--shots]（--shots 另出 /tmp/claude-0/s/256272881378/scratchpad/zc/ 的截圖）
 const { chromium } = require('playwright');
 const path = require('path');
@@ -60,32 +60,35 @@ const SHOTS = process.argv.includes('--shots'), OUT = '/tmp/claude-0/s/256272881
     window.ACT_FAST = false; newGame(); delete P.look; closePanel(); helpPanel(true);
     // 先選種族（race.js；人族）
     const race = panelEl.querySelector('h2').textContent; panelEl.querySelector('[data-act="ok"]').click();
+    // 男女（pcreate.js）
+    const sex = panelEl.querySelector('h2').textContent; panelEl.querySelector('[data-arg="f"]').click(); panelEl.querySelector('[data-act="ok"]').click();
     const t = PANEL && panelEl.querySelector('h2').textContent, locked = !!(PANEL && PANEL.locked), rows = panelEl.querySelectorAll('.lkp-row').length;
     const click = (a) => panelEl.querySelector(`[data-arg="${a}"]`).click();
-    click('head:pony'); click('hair:#7a4a2a'); click('skin:2'); click('body:f:thin'); click('cloth:#8a3a34'); panelEl.querySelector('[data-act="turn"]').click();
-    panelEl.querySelector('[data-act="ok"]').click(); const next = PANEL ? panelEl.querySelector('h2').textContent : '';
+    click(panelEl.querySelector('[data-arg^="head:"]').dataset.arg); click('hair:#7a4a2a'); click('skin:2'); click('build:thin'); click('cloth:#8a3a34'); panelEl.querySelector('[data-act="turn"]').click();
+    // 樣子、名字各確定一次
+    panelEl.querySelector('[data-act="ok"]').click(); panelEl.querySelector('[data-act="ok"]').click(); const next = PANEL ? panelEl.querySelector('h2').textContent : '';
     window.ACT_FAST = true; closePanel();
     const look = JSON.stringify(P.look); loadState(serialize()); const L = plook();
-    return { race, t, locked, rows, look, again: JSON.stringify(P.look), body: L.body, build: L.build };
+    return { race, sex, t, locked, rows, look, again: JSON.stringify(P.look), body: L.body, build: L.build };
   });
-  ok(r.race === '你是哪一族' && r.t === '你的樣子' && r.locked && r.rows === 5, '開新局出現選樣子面板（5 排，要按「就這樣」）');
-  ok(r.look === '{"head":"pony","hair":"#7a4a2a","skin":2,"sex":"f","cloth":"#8a3a34","build":"thin"}' && r.again === r.look, '選的存進 P.look，重載還在：' + r.look);
+  ok(r.race === '你是哪一族' && r.sex === '你是男是女' && r.t === '你的樣子' && r.locked && r.rows >= 5, '開新局問族、男女、樣子（至少 5 排，要按「就這樣」）');
+  ok(/"hair":"#7a4a2a","skin":2,"sex":"f","cloth":"#8a3a34","build":"thin"/.test(r.look) && r.again === r.look, '選的存進 P.look，重載還在：' + r.look);
   ok(r.body === 'dress' && r.build === 'thin', '女身形、瘦');
   r = await ev(() => { newGame(); closePanel(); return { t: PANEL, look: !!P.look }; });
   ok(!r.t, '測試開局（ACT_FAST）不出面板');
 
-  // 6. 銅鏡：老窯客棧裡，只改髮式與髮色
+  // 6. 銅鏡：老窯客棧裡，族與男女以外都能改
   r = await ev(() => {
     const [x, y] = PL_MIRROR, o = OB[K(x, y)] === O.MIRROR, inn = BLD[ZN[K(x, y)]].id;
     P.x = x; P.y = y + 1; P.face = [0, -1]; interactKey();
-    const t = PANEL && panelEl.querySelector('h2').textContent, rows = panelEl.querySelectorAll('.lkp-row').length, skin = !!panelEl.querySelector('[data-arg^="skin:"]');
-    const L0 = Object.assign({}, P.look);
-    panelEl.querySelector('[data-arg="head:bun"]').click(); panelEl.querySelector('[data-arg="hair:#1e1a1e"]').click(); panelEl.querySelector('[data-act="ok"]').click();
-    return { o, inn, t, rows, skin, L0, L: P.look, pan: !!PANEL };
+    const q = (a) => panelEl.querySelector(a), t = PANEL && q('h2').textContent, no = !q('[data-act="sex"], [data-arg^="race"], [data-act="back"], #pc-name');
+    const L0 = Object.assign({}, P.look), hd = [...panelEl.querySelectorAll('[data-arg^="head:"]')].pop().dataset.arg;
+    for (const a of [hd, 'hair:#1e1a1e', 'skin:1', 'cloth:#c8a040']) q(`[data-arg="${a}"]`).click(); q('[data-act="ok"]').click();
+    return { o, inn, t, no, hd: hd.slice(5), L0, L: P.look, pan: !!PANEL };
   });
   ok(r.o && r.inn === 'hy_inn', '銅鏡在老窯客棧');
-  ok(r.t === '銅鏡' && r.rows === 2 && !r.skin && !r.pan, 'F 開銅鏡：只有髮式、髮色兩排');
-  ok(r.L.head === 'bun' && r.L.hair === '#1e1a1e' && r.L.skin === r.L0.skin && r.L.cloth === r.L0.cloth && r.L.sex === r.L0.sex, '銅鏡只改了髮');
+  ok(r.t === '銅鏡' && r.no && !r.pan, 'F 開銅鏡：沒有族、男女、名字');
+  ok(r.L.head === r.hd && r.L.hair === '#1e1a1e' && r.L.skin === 1 && r.L.cloth === '#c8a040' && r.L.sex === r.L0.sex && r.L.build === r.L0.build, '銅鏡改了髮、膚、衣，男女沒動');
 
   // 7. 白髮、騎馬、跪拜、做事動畫、倒影：不丟例外
   r = await ev(() => {
@@ -129,7 +132,7 @@ async function shots(p, ev) {
   // newgame.png
   await ev(() => { window.ACT_FAST = false; newGame(); delete P.look; closePanel(); helpPanel(true); });
   await p.waitForTimeout(300); await p.screenshot({ path: OUT + '/newgame.png' });
-  await ev(() => { panelEl.querySelector('[data-arg="head:braid"]').click(); panelEl.querySelector('[data-arg="body:f:"]').click(); panelEl.querySelector('[data-act="ok"]').click(); window.ACT_FAST = true; closePanel(); newGame(); closePanel(); UI.refresh(); });   // 選完接教學（溪口村）；截圖回灰窯鎮
+  await ev(() => { for (let i = 0; i < 4; i++) panelEl.querySelector('[data-act="ok"]').click(); window.ACT_FAST = true; closePanel(); newGame(); closePanel(); UI.refresh(); });   // 選完接教學（溪口村）；截圖回灰窯鎮
   // mirror.png：客棧裡的銅鏡，再開面板
   await ev(() => { const [x, y] = PL_MIRROR; P.x = x; P.y = y + 2; P.fx = 1; zoom = 4; resize(); });
   await p.waitForTimeout(400); await p.screenshot({ path: OUT + '/mirror_room.png' });

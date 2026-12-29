@@ -1,5 +1,5 @@
 // V2-AA 樣子收尾：交易／請教／委託面板有對方的半身像（1280×800 不捲）；生病、剛喪親的神情；
-// 玩家長兵＋盾都看得見、兵器品級色、女身形穿甲分得出（舊樣子逐像素不變由 looks.js 管）；說明頁重新開始再問樣子、死後重來不問；
+// 玩家長兵＋盾都看得見、兵器品級色、女身形穿甲分得出（舊樣子逐像素不變由 looks.js 管）；說明頁開新局再問樣子、死後重來不問；
 // 溪口客店的銅鏡（不擋門、不夾出一格寬的夾道）；開局後才加進來的人照樣推導、重載後一樣；冬天多半換皮襖；面板備註字接字色。失敗結束碼 1。
 // 用法：node v2/tests/look2.js [--shots]（--shots 另出 /tmp/claude-0/s/256272881378/scratchpad/aa/ 的截圖）
 const { chromium } = require('playwright');
@@ -72,20 +72,21 @@ const SHOTS = process.argv.includes('--shots'), OUT = '/tmp/claude-0/s/256272881
   ok(r.femL[0] === 1 && r.femL[1] === 'braid' && r.dress[0] === 'dress' && !r.dress[1], '女身形穿皮甲髮式保留；沒穿甲照舊是裙子');
   ok(!r.err, '女身形穿甲正背面、半身像畫得出來 ' + (r.err || ''));
 
-  // 4. 說明頁「重新開始」再問樣子；死後重來沿用、不問
+  // 4. 說明頁「開新局」再問樣子；死後重來沿用、不問
   r = await ev(() => {
     window.ACT_FAST = false; const out = {};
     newGame(); closePanel(); P.look = { head: 'pony', hair: '#7a4a2a', skin: 2, sex: 'f', cloth: '#8a3a34' };
     helpPanel(); const rs = () => panelEl.querySelector('[data-act="reset"]'); rs().click(); rs().click();
     // 先選種族（race.js）
     out.race = panelEl.querySelector('h2').textContent; panelEl.querySelector('[data-act="ok"]').click();
+    out.sex = panelEl.querySelector('h2').textContent; panelEl.querySelector('[data-act="ok"]').click();
     out.reset = PANEL ? panelEl.querySelector('h2').textContent : ''; out.cleared = !P.look;
     closePanel(); P.look = { head: 'pony', hair: '#7a4a2a', skin: 2, sex: 'f', cloth: '#8a3a34' }; S.t = 480;
     newGame(); save(); closePanel(); helpPanel(true);   // panel_law.js 死後的「重新開始」
     out.death = PANEL ? panelEl.querySelector('h2').textContent : ''; out.kept = P.look && P.look.head;
     window.ACT_FAST = true; closePanel(); newGame(); closePanel(); return out;
   });
-  ok(r.race === '你是哪一族' && r.reset === '你的樣子' && r.cleared, '說明頁重新開始：再問一次樣子 ' + r.reset);
+  ok(r.race === '你是哪一族' && r.sex === '你是男是女' && r.reset === '你的樣子' && r.cleared, '說明頁開新局：再問一次樣子 ' + r.reset);
   ok(r.death !== '你的樣子' && r.kept === 'pony', '死後重來：沿用舊樣子、不問（' + r.death + '）');
 
   // 5. 溪口客店的銅鏡：在客店裡、門前與櫃子不擋、屋裡沒有一格寬的夾道、F 照得到

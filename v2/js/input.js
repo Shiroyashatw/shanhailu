@@ -155,6 +155,7 @@ function start(data) {
   else if (P.law && P.law.case) UI.jail();
   else if (S.arrest) { const g = S.ents.find(e => e.id === S.arrest && !e.dead); if (g) UI.arrest(g); else S.arrest = null; }
   else if (fresh) helpPanel(true);
+  else if (!P.look && !window.ACT_FAST && !window.NO_TUT && !S.flags.pcTip) { S.flags.pcTip = 1; log('想換男女、樣子、名字：按 H，選「開新局」。', 'sys'); }
   if (bad) log(`上次的存檔讀不進來（可能是版本太舊或檔案壞了），只好重新開始。原檔另外留了一份，沒有蓋掉。`, 'bad');
   requestAnimationFrame(frame);
 }

@@ -210,8 +210,6 @@ function xiPanel(then) {
     on: { set(id) { this.id = id; }, ok() { xiSet(this.id); P.hp = maxHp(); closePanel(); then(); } }
   });
 }
-// 選樣子之前先選種族（只在真的開新局；家裡的三面鏡、銅鏡不問）
-{ const P0_ = plPanel; plPanel = function (mirror, then) { if (!mirror && !P.look && !S.turn && !window.ACT_FAST && !window.NO_TUT) return xiPanel(() => P0_(mirror, then)); return P0_(mirror, then); }; }
 
 document.head.insertAdjacentHTML('beforeend', `<style>
 .panel.xi-pan { width: min(900px, 100%); }

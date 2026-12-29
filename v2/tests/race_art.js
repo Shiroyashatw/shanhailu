@@ -37,8 +37,8 @@ const { chromium } = require('playwright'), path = require('path'), fs = require
     ok(topY(W({})) - topY(W({ race: 'kuafu' })) === 3 && topY(W(KID)) - topY(W(Object.assign({ race: 'kuafu' }, KID))) === 2, '夸父沒有高三列、孩子沒有高兩列');
     // 3. 選樣子：固定髮色一格、不可選；存下來種族還在；plook 帶種族、換種族會換圖
     P.look = { head: 'short', hair: '#5a3a28', skin: 0, sex: 'm', cloth: '#2f6f8f', race: 'yanhuo' }; const a = plook(); ok(a.race === 'yanhuo', 'plook 沒帶 race'); P.look.race = 'fox'; ok(plook().race === 'fox' && plook() !== a, '換種族沒重算'); P.look.race = 'baimin';
-    plPanel(0); const row = () => [...panelEl.querySelectorAll('.lkp-row')].find(x => x.textContent.trim() === '色').querySelectorAll('button');
-    ok(row().length === 1 && row()[0].disabled, '白民的髮色還能選'); panelEl.querySelector('[data-arg="head:braid"]').click(); panelEl.querySelector('[data-act="ok"]').click(); ok(P.look.race === 'baimin' && P.look.head === 'braid', '選完樣子種族掉了');
+    plPanel(0); const row = () => [...panelEl.querySelectorAll('.lkp-row')].find(x => /^髮色/.test(x.textContent)).querySelectorAll('button');
+    ok(row().length === 1 && row()[0].disabled, '白民的髮色還能選'); const hd = [...panelEl.querySelectorAll('[data-arg^="head:"]')].pop().dataset.arg; panelEl.querySelector(`[data-arg="${hd}"]`).click(); panelEl.querySelector('[data-act="ok"]').click(); ok(P.look.race === 'baimin' && P.look.head === hd.slice(5), '選完樣子種族掉了');
     P.look.race = 'fox'; plPanel(1); ok(row().length === PL_PICK.hair.length, '狐民的髮色該能選'); closePanel();
     // 4. 夜裡微亮
     P.look.race = 'yanhuo'; draw(performance.now()); ok(XJR_GLOW.a.length >= 1, '厭火人沒有記下微光'); P.look.race = 'human'; draw(performance.now() + 9); const g1 = XJR_GLOW.a.length; draw(performance.now() + 20); ok(XJR_GLOW.a.length === g1 && g1 === 0, '微光的清單沒清掉');

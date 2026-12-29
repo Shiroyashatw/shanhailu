@@ -108,8 +108,8 @@ const URL = 'file://' + path.resolve(__dirname, '../index.html'), SHOTS = proces
   await q.locator('.xi-c', { hasText: '厭火人' }).click(); ok((await st()).on === '厭火人', '滑鼠點卡也選得到');
   await q.waitForTimeout(300); if (SHOTS) await q.screenshot({ path: SHOTS + '/race_pick.png' });
   await q.keyboard.press('ArrowLeft'); await q.keyboard.press('ArrowRight'); await q.keyboard.press('ArrowRight'); r = await st(); ok(r.on === '羽民', '鍵盤接著選 ' + r.on);
-  await q.keyboard.press('Enter'); r = await st(); ok(r.t === '你的樣子' && r.race === 'yumin', 'Enter 選定，接著選樣子 ' + JSON.stringify(r)); if (SHOTS) await q.screenshot({ path: SHOTS + '/look_after.png' });
-  await q.keyboard.press('Digit1'); await q.waitForFunction(() => !PANEL || panelEl.querySelector('h2').textContent !== '你的樣子'); r = await st(); ok(r.look === 'yumin', '樣子帶著種族 ' + r.look);
+  await q.keyboard.press('Enter'); r = await st(); ok(r.t === '你是男是女' && r.race === 'yumin', 'Enter 選定，接著選男女 ' + JSON.stringify(r)); if (SHOTS) await q.screenshot({ path: SHOTS + '/look_after.png' });
+  for (const k of ['Digit1', 'Digit1', 'Enter']) await q.keyboard.press(k); await q.waitForFunction(() => P.look); r = await st(); ok(r.look === 'yumin', '樣子帶著種族 ' + r.look);
   await q.reload(); await q.waitForFunction(() => typeof S !== 'undefined' && S && P); r = await st(); ok(r.race === 'yumin' && r.look === 'yumin', '重新整理後種族還在 ' + JSON.stringify(r));
 
   ok(!errs.length, '沒有頁面錯誤 ' + errs.slice(0, 3).join(' | '));

@@ -3503,7 +3503,7 @@ BA、BB、BC 與第 29 批的 AB 都合併了；AC（測試穩定）還在做，
 | 代號 | 工項 | 狀態 | 說明 |
 |---|---|---|---|
 | M0 | 情緣的共用入口（主代理） | 完成 | `v2/js/love.js`（`lyIs lyRec lyPts lyHearts lyCur lyStage lySpouse lyCap lyAdd lySet lyFree lyEnt`、`LY_WHO`、`LY_HOOKS`、開關 `LY_OFF`、存檔 `S.ly`），測試 `lovecore`。 |
-| P1 | 捏人：流程與面板 | 進行中 | `docs/specs/batch52/b52_P1.md` |
+| P1 | 捏人：流程與面板 | 完成 | `v2/js/pcreate.js`（字首 `pc`），測試 `pcreate`。流程：族 → 男／女（兩張大卡，小人會走會轉身）→ 樣子（左邊大預覽可轉四面，右邊最多八排，有「隨機」）→ 名字（1–6 字、骰子，存 `P.name`）；每一步可退回。`pcCall('you'|'title'|'young'|'hero')` 給稱呼。說明頁的「重新開始」改名「開新局」，按第一下先問會蓋掉這一局。銅鏡、三面鏡開同一頁，族與男女不能改。沒有 `P.look` 的舊存檔讀檔時訊息列說一次怎麼換。`PC_ART`（P2 給）沒有的那幾排不顯示。子代理定案：名字與確認合成一頁；女的預設馬尾紫衣；預覽不穿胸甲。**沒做**：直接對玩家說的男性稱呼有 22 行（兄弟、好漢、這位爺、大哥），超過 10 處只列清單沒改——第二波另派（P3）。各族只走過人族、狐民、白民；真的輸入法沒試（只模擬注音組字）。沒對照過 GamRef。 |
 | P2 | 捏人：男女與髮型臉型的畫 | 進行中 | `docs/specs/batch52/b52_P2.md` |
 | M1 | 情緣：送禮、聊天、邀約、表白＋海內六位對象 | 進行中 | `docs/specs/batch52/b52_M1.md` |
 | M3 | 提親、訂親、成親那一天 | 進行中 | `docs/specs/batch52/b52_M3.md` |
@@ -3512,4 +3512,5 @@ BA、BB、BC 與第 29 批的 AB 都合併了；AC（測試穩定）還在做，
 | O2 | 節與介面的小補 | 進行中 | `docs/specs/batch52/b52_O2.md` |
 | O4 | 各族祭典真按鍵、舊存檔實測 | 進行中 | `docs/specs/batch52/b52_O4.md` |
 | M2 | 外族與外地的八位對象 | 等 M1 | `docs/specs/batch52/b52_M2.md` |
+| P3 | 對玩家的稱呼照男女換（22 行） | 等第一波 | P1 回報的清單：`black:152` `dsx_talk:271` `dyn:457,565` `evt_feud:319` `fac:86` `facq:153` `fest_local:94,307` `fix40:112` `game:191` `lines:555` `lrx_talk:207` `map_fusang:129` `map_guandao:66` `map_qiongqi:40,57,107,271` `nsa_evt:291` `nsb_evt:191` `stir2:240` |
 | O3 | 測試穩定第二輪、單步尖峰 | 等第一波 | `docs/specs/batch52/b52_O3.md` |

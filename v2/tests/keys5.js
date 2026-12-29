@@ -33,7 +33,9 @@ const fightNear = (p) => async () => (await p.evaluate(() => S.ents.some(e => !e
   const t0 = Date.now(); T.limit(2400); const p = await T.open({ tut: 1 });
   p.on('pageerror', e => console.log('     ' + (e.stack || e.message).split('\n').slice(0, 4).join(' ← ')));
   ok(/你是哪一族/.test(await T.title()), '開新局先選種族：' + await T.title()); await T.shot('race'); await p.keyboard.press('Enter');
+  ok(/你是男是女/.test(await T.title()), '再選男女：' + await T.title()); await p.keyboard.press('Enter');
   ok(/你的樣子/.test(await T.title()), '再選樣子：' + await T.title()); await T.shot('look'); await T.opt('就這樣');
+  ok(/你的名字/.test(await T.title()), '取名字：' + await T.title()); await T.shot('name'); await T.opt('就叫這個名字');
   // 開場：五張，空白鍵一張一張看
   ok(await p.evaluate(() => !!document.getElementById('intro')), '選完樣子播開場');
   for (let i = 0; i < 5; i++) { await p.waitForTimeout(1000); if (i === 0 || i === 3) await T.shot('intro' + (i + 1)); await p.keyboard.press('Space'); }
