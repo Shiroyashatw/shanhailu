@@ -230,7 +230,8 @@ function chMake(look, dir) {
     (rc === 'yanhuo' ? xjrFlamePX : PX)(g, head.rows, pal, 0, -head.top);
     const sway = side && fr === 5 && CA_SWAY[hid] ? -1 : 0;
     if (!kid && head.ov) { PX(g, sway ? head.ov.slice(0, 1) : head.ov, pal, 0, 9); if (sway) PX(g, head.ov.slice(1), pal, hid === 'pony' || hid === 'wild' ? 1 : sway, 10); }
-    if (look.fem && !kid && /^(helmet|cap|douli|hat)$/.test(look.head)) {   // 帽盔底下露一束馬尾（正面垂在左肩）
+    if (look.under && !kid) pcxUnder(g, look, d, pal);   // 主角戴帽時露出來的頭髮（art_pc.js）
+    else if (look.fem && !kid && /^(helmet|cap|douli|hat)$/.test(look.head)) {   // 帽盔底下露一束馬尾（正面垂在左肩）
       if (back) PX(g, CA_HBOV.pony, pal, 0, 9); else if (side) { R(g, OUT, 1, 7, 3, 6); R(g, pal.h, 2, 7, 1, 4); R(g, pal.i, 2, 8, 1, 1); R(g, pal.H, 2, 11, 1, 1); } else { R(g, OUT, 0, 6, 3, 7); R(g, pal.h, 1, 7, 1, 5); R(g, pal.H, 1, 10, 1, 2); }
     }
     if (side) caFace(g, look, head, pal);

@@ -140,7 +140,7 @@ function bstHairBack(L, k, G, P) {
     [3, 4, 5, 5, 5, 5, 5, 4, 4, 4, 3, 3, 2, 1].forEach((n, i) => { const x = 1 + (i < 2 ? 1 : 0), y = H + 4 + i; L.r(P.hr, x, y, n, 1); L.r(P.hrD, x + n - 1, y, 1, 1); if (i > 1 && i < 8) L.r(P.hrL, x + 1, y, 1, 1); }); }
   if (h === 'hood') for (let y = F; y < T + 3; y++) L.sym(P.clD, y, W);
   // 盔帽底下露一束馬尾（女身形換了甲：plook.js 的 fem），垂在左肩
-  if (k.fem && !G.kid && /^(helmet|cap|douli|hat)$/.test(h)) for (let y = G.EY; y < T + 5; y++) { L.r(P.hr, 3, y, 4, 1); L.r(P.hrL, 4, y, 1, 1); }
+  if (k.fem && !k.under && !G.kid && /^(helmet|cap|douli|hat)$/.test(h)) for (let y = G.EY; y < T + 5; y++) { L.r(P.hr, 3, y, 4, 1); L.r(P.hrL, 4, y, 1, 1); }
 }
 
 /* ---------- 身子：肩、領口、衣料 ---------- */

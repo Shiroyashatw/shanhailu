@@ -73,7 +73,8 @@ const SHOTS = process.argv.includes('--shots'), OUT = '/tmp/claude-0/s/256272881
   });
   ok(r.race === '你是哪一族' && r.sex === '你是男是女' && r.t === '你的樣子' && r.locked && r.rows >= 5, '開新局問族、男女、樣子（至少 5 排，要按「就這樣」）');
   ok(/"hair":"#7a4a2a","skin":2,"sex":"f","cloth":"#8a3a34","build":"thin"/.test(r.look) && r.again === r.look, '選的存進 P.look，重載還在：' + r.look);
-  ok(r.body === 'dress' && r.build === 'thin', '女身形、瘦');
+  // 有新衣款（art_pc.js）時身體是 pc_ 開頭的那一款；沒有就是原本的 dress
+  ok((r.body === 'dress' || /^pc_/.test(r.body)) && r.build === 'thin', '女身形、瘦 ' + r.body);
   r = await ev(() => { newGame(); closePanel(); return { t: PANEL, look: !!P.look }; });
   ok(!r.t, '測試開局（ACT_FAST）不出面板');
 
