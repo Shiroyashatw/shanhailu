@@ -66,7 +66,7 @@ function wkrTick() {
   if (A && W.act.L.length && !W.fl) {
     const w = wkrWin(A, W.M); W.w = w;
     if (w && wkrWx(A.wx, W.wx)) W.on = S.ents.some(e => e.k === 'mon' && !e.dead && isHostile(e) && Math.abs(e.x - A.c[0]) + Math.abs(e.y - A.c[1]) <= WKR.FOE) ? 0 : 1;
-    if (fresh && W.on) wkrSeat(W);
+    if (fresh && (W.on || !w && wkrWx(A.wx, W.wx))) wkrSeat(W);
     if (W.on && !P._away) wkrSeen(A);
   }
   return W;
@@ -292,9 +292,16 @@ function wkrCast(W) {
   for (const o of own.concat(gst.slice(0, g))) { const i = R.L.length; if (!R.st[i]) break; R.L.push(o.d.id); R.at.set(o.d.id, { i, n: far(o.d) }); }
   R.own = own.length; R.who = {}; if (R.L.length < (A.small ? 2 : 3)) { R.L = []; R.at.clear(); } return R;
 }
-// 你剛走進這張圖、場子已經開了：該在場的人直接在位子上（離你近的不搬）
+// 你剛走進這張圖：場子已經開了，該在場的人直接在位子上（離你近的不搬）；還沒開，照各人出門的時刻（開場前 n×2 分）擺在來的路上，
+// 不然都從平常的地方現走，開場一個多小時還湊不到人
 function wkrSeat(W) {
-  for (const id of W.act.L) { const e = S.ents.find(q => q.def === id && !q.dead), s = e && W.act.st[W.act.at.get(id).i]; if (!s || e.follow || e.down || e.st === 'f' || e.st === 'h' || wkrBusy(e, DEF[id]) || mdist(e, P) < 8 || Math.abs(s[0] - P.x) + Math.abs(s[1] - P.y) < 3 || entAt(s[0], s[1])) continue; e.x = s[0]; e.y = s[1]; e.st = 'n'; e._path = null; }
+  for (const id of W.act.L) { const e = S.ents.find(q => q.def === id && !q.dead), s = e && W.act.st[W.act.at.get(id).i]; if (!s || e.follow || e.down || e.st === 'f' || e.st === 'h' || wkrBusy(e, DEF[id]) || mdist(e, P) < 8 || Math.abs(s[0] - P.x) + Math.abs(s[1] - P.y) < 3 || entAt(s[0], s[1])) continue;
+    if (W.on) { e.x = s[0]; e.y = s[1]; } else {
+      const go = Math.floor((W.M - W.act.A.win[0]) / 2) + W.act.at.get(id).n, f = go > 0 && W.M < W.act.A.win[0] && findPath(e, e.x, e.y, s[0], s[1], 20000); if (!f || !f.length) continue;
+      // 那一格有人（幾個人走同一條路）就排在他後頭
+      const c = f.slice(Math.max(0, f.length - go)).find(k => !entAt(k % MW, (k / MW) | 0) && Math.abs(k % MW - P.x) + Math.abs(((k / MW) | 0) - P.y) >= 8); if (c === undefined) continue; e.x = c % MW; e.y = (c / MW) | 0;
+    }
+    e.st = 'n'; e._path = null; }
 }
 // 這一拍誰在中間：每 14 分輪一個；角力是兩個
 const wkrTurnNo = (W) => Math.floor((W.M - W.w[0]) / 14);
@@ -331,8 +338,9 @@ function wkrSeen(A) {
 
 /* ---------- 玩家參加 ---------- */
 const wkrDid = () => !!S.wkr && S.wkr.d === WKR_T.D;
+// 白民趕著牛羊走在路上也能跟（走動的人沒有姿勢，_wkg 是趕牲口的時刻）
 WK_TALK.push((e) => {
-  if (wkrOff() || P.wanted) return []; const W = wkrTick(), A = W.on && W.act.A, a = A && W.act.at.get(e.def); if (!a || a.i >= W.act.own || !wkrPosed(e) || (A.r === 'baimin' && S.wkr && S.wkr.w)) return [];
+  if (wkrOff() || P.wanted) return []; const W = wkrTick(), A = W.on && W.act.A, a = A && W.act.at.get(e.def); if (!a || a.i >= W.act.own || !(wkrPosed(e) || A.r === 'baimin' && e._wkg >= S.t - 2) || (A.r === 'baimin' && S.wkr && S.wkr.w)) return [];
   const G = WKR_G[A.r]; return [{ act: 'wkr_join', label: A.act[0], extra: wkrDid() ? '今天湊過一回了' : `${G.m ? '約 ' + G.m + ' 分' : '跟到欄邊'}・${G.t || '坐騎更親近'}`, dis: wkrDid() }];
 });
 HB.wkr_join = ['ui_explore', '湊一腳'];
@@ -382,7 +390,7 @@ const wkrFx = (r) => !!(S && P && S.wkr && S.wkr.k === r && S.wkr.u > S.t);
 const wkrName = (r) => Object.values(WKR_A).find(a => a.r === r).n.replace(/^迎日與|^添火與|^晾翅與|^放牧與/, '');
 TIPS.wkr = () => (S.wkr && S.wkr.u > S.t ? { t: wkrName(S.wkr.k), what: WKR_G[S.wkr.k].t || '下次馴服多容錯 1 次', now: '', left: `還有 ${Math.ceil((S.wkr.u - S.t) / 60)} 小時`, fix: '各族的活動一天湊一回；換一族的，前一樣就退。' } : null);
 { const H0 = helpPages; helpPages = function () {
-  const p = H0.apply(this, arguments), q = p.find(x => x[0] === '種族'); if (q) q[1] += kv(Object.keys(WKR_A).filter(m => !WKR_A[m].small).map(m => { const A = WKR_A[m], h = (v) => `${(v / 60 | 0) % 24} 點`; return [A.n, `${MAPS[m].n || ''}・${RACES[A.r].n}・${h(A.win[0])}起${A.win2 ? '，' + h(A.win2[0]) + '回欄' : ''}${A.wx === 'moon' ? '，月圓前後的晴夜' : A.wx === 'clear' ? '，晴天' : '，不下雨'}。`]; })); return p;
+  const p = H0.apply(this, arguments), q = p.find(x => x[0] === '種族'); if (q) q[1] += kv(Object.keys(WKR_A).filter(m => !WKR_A[m].small).map(m => { const A = WKR_A[m], h = (v) => `${(v / 60 | 0) % 24} 點${v % 60 ? ` ${v % 60} 分` : ''}`; return [A.n, `${MAPS[m].name}・${RACES[A.r].n}・${h(A.win[0])}起${A.win2 ? '，' + h(A.win2[0]) + '回欄' : ''}${A.wx === 'moon' ? '，月圓前後的晴夜' : A.wx === 'clear' ? '，晴天' : A.wx === 'snowok' ? '，下雪照常、下雨停' : '，不下雨'}。`]; })); return p;
 }; }
 
 /* ---------- 狐民做生意的愛拉著人說話；羽民走路沒聲音，擋著了自己側身讓開 ---------- */

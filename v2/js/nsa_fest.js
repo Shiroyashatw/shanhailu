@@ -163,6 +163,8 @@ function nsaHjCheck() {
   // 超前：離隊頭比隊尾近、站在隊尾前頭的路上
   const pi = R.findIndex(([x, y]) => x === P.x && y === P.y), ti = Math.max(0, L.idx - 7 * NSA_HJ.gap);
   if (pi > ti + 1 && pi <= L.idx + 3) return nsaHjOut('你走到隊伍裡頭去了。抬轎的狐腳一停，整隊都回頭看你。');
+  // 回頭的那三步不准動，落後不能在這時候算
+  if (L.look) return;
   if (Math.max(Math.abs(P.x - tx), Math.abs(P.y - ty)) > NSA_HJ.lag) { h.lag++; if (h.lag === 1) log('你落後了——跟緊隊尾（三格內）。', 'bad'); if (h.lag > NSA_HJ.lagMax) return nsaHjOut('紅燈拐過樹後就不見了。你跟丟了。', 1); }
   else h.lag = 0;
 }
@@ -244,7 +246,7 @@ function nsaZhSettle() {
   if (T0) T0(o); if (!S || P._away) return;
   const z = S.nsa && S.nsa.zh; if (!z || z.y !== nsaYear()) return;
   if (z.tu > S.t && SHL_TIME.weatherHere(S.t) === 'heavyfog') z.tu -= NSA_ZH.fog - 1;   // 灰雨：多燒一步
-  if (countItem('nsa_torch') && z.tu > 0 && z.tu <= S.t && z.tu > S.t - 3) log('火把熄了。到點著的火盆或長明火續火。', 'bad');
+  if (countItem('nsa_torch') && z.tu > 0 && z.tu <= S.t && z.tu > S.t - 2) log('火把熄了。到點著的火盆或長明火續火。', 'bad');
   if (!z.done && flIs('nsa_zhuhuo') && nsaMin() >= NSA_ZH.relay[1]) nsaZhSettle();
 }; }
 // 熄火的那半個時辰：整張圖黑下來，只剩岩漿

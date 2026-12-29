@@ -96,7 +96,7 @@ wnrP('wn_huang', 'wn_hg1', '看熱鬧的', '寒原來的', 'frank', [63, 60], wn
 [['披彩的馬', 'horse', '（牠把頭湊過來，聞了聞你的手。）'], ['披彩的牛', 's3cow', '（牛慢慢眨了一下眼。）'], ['披彩的驢', 'donkey', '（驢甩甩耳朵，鈴鐺響了。）'], ['披彩的羊', 's3sheep', '（羊毛洗得蓬蓬的，像一朵雲。）'], ['空的小轎', 'jiao', '轎子裡鋪著黃墊子，沒有人坐。白民說，那是乘黃的位子。']]
   .forEach(([n, b, t], i) => wnrP('wn_huang', 'wn_hb' + i, n, '乘黃祭', 'quiet', [69 + i * 5, 64], { spr: 's3cow' }, [t], { wnrB: b }));
 
-const WNR_YN = ['領船的羽民', '帶信的羽民', '吹笛的羽民', '曬翅的羽民', '找姊姊的', '背羽筐的', '數浪的羽民', '不走的羽民', '等船的羽民', '賣羽扇的'];
+const WNR_YN = ['領船的羽民', '帶信的羽民', '吹笛的羽民', '曬翅的羽民', '接姊姊的', '背羽筐的', '數浪的羽民', '不走的羽民', '等船的羽民', '賣羽扇的'];
 const WNR_YC = ['#6a9ac8', '#c88aa8', '#7ab89a', '#d8b06a', '#9a8ac8', '#5a8a9a', '#a8b8d8', '#b87a6a', '#8aa86a', '#d8c8e8'];
 const WNR_YL = [['「風順，一夜就到。」', '「船輕，人輕，話也輕。」', '「帶兩船羽毛，換一船鹽回去。」'], ['「三十封信。有的寄了三年。」', '「她搬家了？問問。」'], ['「笛子空的，風自己會吹。」'], ['「別擋太陽。羽要曬透。」'], ['「她在這裡住了五年。今天看到了。」'],
   ['「筐是輕的，心是重的。」'], ['「一千零四下，看見碼頭。」'], ['「我住這裡。送他們，每年送。」', '「船小了。再看一會兒。」'], ['「明年輪到我回去。明年。」'], ['「扇子扇兩下就好，多了人會飄。」']];
@@ -134,7 +134,8 @@ function wnrPlan(w) {
     const vis = wnrIds('wn_za', 0, 8).concat('wn_zg0', 'wn_zg1'), all = vis.concat(WNR_KF, 'hyn_kid');
     const sell = ['wn_za9', 95, 61, -1];
     if (k === 0 && m < 375) return { key: 'dawn', L: [['wn_za0', 101, 61, 1], sell].concat(all.slice(1).map((e, i) => [e, 100 - i % 3, 56 + ((i / 3) | 0) * 2 + (i % 3 === 1 ? 1 : 0), 1])) };
-    if (k === 0 && m >= WNR.RUN.from && m < WNR.RUN.to) {
+    // 迎完日就往起跑線走，八點長者已經站在旗下
+    if (k === 0 && m < WNR.RUN.to) {
       const st = [['wn_za0', 75, 63, 1], sell, ...WNR_WATERS.map(([x, y], i) => ['wn_za' + (5 + i), x + 1, y, -1]), ['wn_za8', 101, 59, 1]].concat(['wn_zg0', 'wn_zg1', ...WNR_KF, 'hyn_kid'].map((e, i) => [e, 80 + i * 3, i % 2 ? 67 : 63, i % 2 ? 1 : -1]));
       return { key: 'run', L: st, mv: WNR_RUNNERS.map((e, i) => { const p = wnrRunPos(i); return [e, p[0], p[1], p[2]]; }) };
     }
@@ -246,6 +247,8 @@ function wnrRunGo() {
   if (r && r.done) { e.line = '「今年跑過了。湯還有，腿歇著。」'; return; }
   if (!wnrGate('wn_zhu', 0, [WNR.RUN.from, WNR.RUN.to - 60])) { e.line = '「頭一天早上八點起跑，十點半以後不再發跑。」'; return; }
   if (mountRiding()) { e.line = '「太陽不騎馬。下來，用腳。」'; return; }
+  // 長者還在走過來的路上就報名，會被當成跳過前兩桶水
+  if (mdist(P, { x: WNR.RUN.start[0], y: WNR.RUN.start[1] }) > 5) { e.line = '「起跑在西頭紅日旗下。走，到那裡再報。」'; return; }
   wnrS().run = { y: wnrY(), on: 1, t0: S.t, leg: 0, w: [0, 0, 0], miss: 0 }; WNR_C.t = -1; headClose();
   log(`長者敲了一聲鼓，你跟四個夸父一起衝了出去。沿著冰道往東，三桶水都要停下來喝（撞上去），碰到東頭的日出石再跑回來。`, 'good'); UI.float(P.x, P.y, '跑！', '#ffd860'); UI.refresh();
 }
@@ -254,7 +257,7 @@ function wnrRunTick() {
   if (S.t - r.t0 > R.max || mountRiding() || !wnrGate('wn_zhu', 0, [0, 1440])) { r.on = 0; log(mountRiding() ? '你騎上了坐騎，這一趟不算。' : '跑道上的人都回來喝湯了，這一趟不算。長者說，還早就再跑一次。', 'sys'); return; }
   if (!r.leg) {
     WNR_WATERS.forEach(([x], i) => { if (!r.w[i] && P.x >= x + 3) { r.w[i] = -1; r.miss++; log('你跳過了水桶。喉嚨開始冒煙，腳步慢了下來。', 'bad'); } });
-    if (mdist(P, { x: R.stone[0], y: R.stone[1] }) <= 1) { r.leg = 1; WNR_WATERS.forEach((_, i) => { if (!r.w[i]) { r.w[i] = -1; r.miss++; } }); log('你一掌拍在日出石上，石頭被太陽曬得暖暖的。回頭跑！', 'good'); UI.float(P.x, P.y, '折回！', '#ffd860'); }
+    if ([0, 1].some(i => mdist(P, { x: R.stone[0] + i, y: R.stone[1] }) <= 1)) { r.leg = 1; WNR_WATERS.forEach((_, i) => { if (!r.w[i]) { r.w[i] = -1; r.miss++; } }); log('你一掌拍在日出石上，石頭被太陽曬得暖暖的。回頭跑！', 'good'); UI.float(P.x, P.y, '折回！', '#ffd860'); }
   } else if (P.x <= R.start[0] + 1 && P.y >= 62 && P.y <= 67) wnrRunEnd(r);
 }
 function wnrRunEnd(r) {
@@ -354,7 +357,9 @@ function wnrParTick(w) {
   const q = (wnrParIdx(w.m) - p.i0) / Math.max(1, len - p.i0);
   if (!p.bk && p.n > 0 && q > (p.n === 2 ? .25 : .6)) { p.bk = 1; stopHold(); UI.stopAuto(); UI.float(P.x, P.y, '不肯走', '#ffd27a'); log(`${B.n}忽然停下來，瞪著路邊不肯走。`, 'bad'); }
   if (p.bk) { if (!HEAD && !PANEL) wnrBalk(p, B); }
-  if (far > WNR.PAR.lag) { p.lag++; if (p.lag === 1) log('你離隊尾太遠了，靠回去（四格內）。', 'bad'); if (p.lag > 4) { p.st = 'out'; log('隊伍走遠了。長者遠遠朝你揮手：「明年再來。」', 'bad'); } } else p.lag = 0;
+  // 隊伍跟你一樣快，落後了要等它停下來吃草才追得上：一直跟著走（沒有越離越遠）、正在哄牲口，都不算落隊；離超過 12 格照算
+  const lose = far > 12 || !p.bk && far > (p.far || 0); p.far = far;
+  if (far > WNR.PAR.lag) { if (lose && ++p.lag === 1) log('你離隊尾太遠了，靠回去（四格內）。隊伍走一陣會停下來讓牲口吃草。', 'bad'); if (p.lag > 4) { p.st = 'out'; log('隊伍走遠了。長者遠遠朝你揮手：「明年再來。」', 'bad'); } } else p.lag = 0;
 }
 function wnrBalk(p, B) {
   const go = (ch, good) => () => { headClose(); if (!p.bk) return; const ok = wnrRoll() < ch + B.aff * .3 + (xiIs('baimin') ? .15 : 0); if (ok) { p.bk = 0; p.n--; } passTime(2, {}); if (p.st !== 'on') return; if (ok) { UI.float(P.x, P.y, '好了', '#a0e070'); log(good, 'good'); wnrBond(B, 1); } else log(`${B.n}把頭扭開了。再試試。`); UI.refresh(); };
@@ -457,7 +462,7 @@ Object.assign(ODEF[O.WNR_PILE], {
     UI.choice('踏竿會', `十根木樁，走到東邊那座棧橋。往前走一步踏一根；按空白鍵先站穩，下一步更有把握。花的步數越少名次越高。${loadTier() ? '你背得太重，會晃。' : ''}`, [['踏上去', () => { wnrTgStart(); }]]);
   }, hint() { return wnrHint('踏竿'); }
 });
-function wnrTgStart() { const r = wnrRec('tg') || wnrRec('tg', { try: 0 }); r.try++; WNR_TG = { i: -1, n: 0, st: 0 }; headClose(); log('羽民讓開了路。你對準第一根木樁。（往前走＝踏一根，空白鍵＝站穩）', 'sys'); wnrTgMove(0, 1); }
+function wnrTgStart() { const r = wnrRec('tg') || wnrRec('tg', { try: 0 }); r.try++; WNR_TG = { i: -1, n: 0, st: 1 }; headClose(); log('羽民讓開了路。你站穩了，踏上頭一根木樁。（往東走＝踏一根，空白鍵＝先站穩）', 'sys'); wnrTgMove(0, 1); }
 function wnrTgMove(dx, dy) {
   const T = WNR_TG, nx = P.x + dx, ny = P.y + dy, last = T.i === WNR_PILES.length - 1;
   if (last && nx === 76 && ny === 66) { moveEnt(P, nx, ny); WNR_TG = null; wnrTgEnd(T.n + 1); return true; }

@@ -26,6 +26,8 @@ function selfPortraitURL() { const lk = plook(); if (!PORTRAIT || PORTRAIT[0] !=
 const bar = (f, c) => `<i class="pb"><b style="width:${clamp(f * 100, 0, 100)}%${c ? ';background:' + c : ''}"></b></i>`;
 
 /* ---------- 背包 ---------- */
+// 有 useItem／toolUse 但不是吃的、藥、符的東西：沒寫在這裡（或 I.verb、lightLabel）背包就沒有「用」的鈕
+const USE_VERB = { nsa_mask: '戴上／摘下', nsa_fxiang: '點一支', nsa_pearl: '捏碎', fl_hunxiang: '點一支', fl_trapmap: '研讀', dsx_charm: '燒了', dsx_oldmap: '攤開', wn_caisheng: '逗牠玩', se_fflamp: '點燈／熄燈', yzu_lamp: '點燈／熄燈', gy2_wax: '上弦蠟', bs3_whistle: '吹哨', bs3_pill: '餵牠' };
 function itemActs(it) {
   const I = ITEMS[it.id], a = [];
   if (it.u) a.push(['ident', '鑑定']);   // affix.js
@@ -34,7 +36,7 @@ function itemActs(it) {
   if (I.t === 'scroll') a.push(['use', '研讀']);   // magic.js
   const lt = typeof lightLabel === 'function' && lightLabel(it.id); if (lt) a.push(['use', lt]);   // 提燈、火把（dun.js）
   if (I.t !== 'food' && SICK_RAW[it.id]) a.push(['use', '生吃']);   // sick.js
-  if (I.verb) a.push(['use', I.verb]); else if (I.t === 'food') a.push(['use', '吃']); else if (I.t === 'potion' || I.t === 'drug') a.push(['use', '服用']); else if (I.fu) a.push(['use', '使用']);
+  if (I.verb || USE_VERB[it.id]) a.push(['use', I.verb || USE_VERB[it.id]]); else if (I.t === 'food') a.push(['use', '吃']); else if (I.t === 'potion' || I.t === 'drug') a.push(['use', '服用']); else if (I.fu) a.push(['use', '使用']);
   if (barable(it.id)) a.push(['bar', onBar(it.id) ? '從技能列取下' : '放上技能列']);   // combat.js
   if (wjmBait(it)) a.push(['bait', '放下引牠']);
   if (I.t !== 'quest') a.push(['drop', '丟下']);
