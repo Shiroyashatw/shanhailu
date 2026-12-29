@@ -207,8 +207,8 @@ addEventListener('keydown', (ev) => {
 });
 
 /* ---------- 送禮：只有你那一邊；送過的東西右下角是對方的喜好 ---------- */
-const likeWord = (v) => (v >= 8 ? '很喜歡' : v >= 4 ? '喜歡' : '普通');
-const likeHeart = (v) => (v >= 8 ? '♥♥♥' : v >= 4 ? '♥♥' : '♥');
+const likeWord = (v) => (v < 0 ? '不喜歡' : v >= 8 ? '很喜歡' : v >= 4 ? '喜歡' : '普通');
+const likeHeart = (v) => (v < 0 ? '✕' : v >= 8 ? '♥♥♥' : v >= 4 ? '♥♥' : '♥');
 function giftPanel(e) {
   const ani = e.k === 'ani';
   openPanel({ live: 1, e, sel: null,

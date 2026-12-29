@@ -22,8 +22,8 @@ const LY_HOOKS = { stage: [], add: [] };
 
 const lyOff = () => !!window.LY_OFF;
 const lyS = () => S.ly || (S.ly = { h: {}, cur: null, st: 0, since: 0, ex: {}, cool: 0 });
-// 是不是對象：表上有、成年、還是同一個人
-const lyIs = (def) => !lyOff() && !!LY_WHO[def] && !!DEF[def] && DEF[def].n === LY_WHO[def].n && childOk(def);
+// 是不是對象：表上有、成年、還是同一個人、沒有被他斷了來往（lypX，love_play.js 在你對他動手、下藥時記的）
+const lyIs = (def) => !lyOff() && !!LY_WHO[def] && !!DEF[def] && DEF[def].n === LY_WHO[def].n && childOk(def) && !(S.ly && S.ly.h[def] && S.ly.h[def].lypX);
 // 這個人的那一筆（會建）；只想讀就用 lyPts、lyHearts
 function lyRec(def) { const h = lyS().h; return h[def] && h[def].n === LY_WHO[def].n ? h[def] : (h[def] = { n: LY_WHO[def].n, p: 0 }); }
 const lyPts = (def) => (S.ly && S.ly.h[def] && lyIs(def) && S.ly.h[def].n === LY_WHO[def].n ? S.ly.h[def].p : 0);
