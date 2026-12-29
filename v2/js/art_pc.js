@@ -17,7 +17,7 @@ const PC_ART = {
   outfit: { m: [['duan', '短打'], ['shan', '長衫'], ['jin', '勁裝']], f: [['ru', '襦裙'], ['duan', '短打'], ['jin', '勁裝']] }
 };
 const PCX_EYE = ['round', 'round', 'narrow', 'droop', 'up', 'up'], PCX_BOLD = [0, 1, 0, 0, 0, 1];
-const PCX_RED = '#e0483a', PCX_REDD = '#a82e34', PCX_REDL = '#ff8a72';
+const PCX_RED = '#e0483a', PCX_REDD = '#a82e34', PCX_REDL = '#ff8a72', PCX_BLUE = '#3f78ac';
 const pcxOn = (k) => !!k && typeof k.face === 'number';
 
 /* ---------- 髮式：f 正面、b 背面、s 側面；ov／bov／sov 垂到身上的 ---------- */
@@ -43,10 +43,23 @@ const PCX_HAIR = {
     b: ['.ohhhHo..ohhHHo.', '..oyyyooooyyYo..', '...ohiihhhhho...', '..ohiihhhhhhho..', '..ohihhhhhhhHo..', ...CA_BL],
     s: ['....oooo........', '...ohiihHo......', '...oho.hHo......', '...oHhhHHo......', '....oyyyoooo....', '...ohiihhhho....', '..ohiihhhhhho...', '..ohihhhhhhho...', '..ohhhhhhssso...', ...CA_SF], sov: ['.....oHo........', '......o.........'] }
 };
+// 種族換一個排法（plookOf 照 PCX_FIT 換，P.look 存的還是原本的代號）：狐的耳朵、羽的翅膀、奇肱的銅臂都要露出來
+//   pc_loopf、pc_twinf 髻往頭頂中間收，兩隻狐耳在外側；pc_twoi 辮子往胸前收兩格
+{ const A = PCX_HAIR.pc_loop, B = CH_HEADS.twin.f, C = PCX_HAIR.pc_two, BB = CA_HB.twin, inn = (r) => r.map(x => x.replace(/^(\.o..o)(\.{6})(o..o\.)$/, '..$1..$3..').replace('..oo........oo..', '....oo....oo....')), sd = [CA_TS, ...CA_SH, CA_SH[2], '..ohhhhhhssso...', ...CA_SF];
+  PCX_HAIR.pc_loopf = { hat: A.hat, ov: A.ov, sov: A.sov,
+    f: ['....ooo..ooo....', '...ohiHoohiHo...', '...oh.Hooh.Ho...', '...ohhHoohhHo...', '....oyYooyYo....', CA_T, ...A.f.slice(5)],
+    b: [CA_T, ...A.b.slice(2, 5), A.b[4], ...CA_BL],
+    s: ['..ooo...........', '.ohiHo..........', '.oh.Ho..........', '.ohhHo..........', '..oyYo..........', ...sd] };
+  PCX_HAIR.pc_twinf = { hat: CH_HEADS.twin.hat,
+    f: ['.....oo..oo.....', '....oihoohHo....', '....ohHoohHo....', '....oyYooyYo....', CA_T, '...ohiihhhhho...', ...B.slice(3)],
+    b: [CA_T, '...ohihHhhhho...', BB[3], ...BB.slice(3)],
+    s: ['..ooo...........', '.oihHo..........', '.ohHHo..........', '..oyYo..........', ...sd] };
+  PCX_HAIR.pc_twoi = { hat: C.hat, f: C.f.slice(0, 8).concat('..oohssssSSHoo..'), b: C.b.slice(0, 8).concat('..oohHsssSHHoo..'), s: C.s, ov: inn(C.ov), bov: inn(C.bov), sov: C.sov }; }
+const PCX_FIT = { fox: { pc_loop: 'pc_loopf', twin: 'pc_twinf', pc_two: 'pc_twoi' }, yumin: { pc_two: 'pc_twoi' }, qigong: { pc_two: 'pc_twoi' } };
 for (const id in PCX_HAIR) { const h = PCX_HAIR[id]; CH_HEADS[id] = { hat: h.hat, f: h.f, ov: h.ov }; CA_HB[id] = h.b; CA_HS[id] = h.s; if (h.bov) CA_HBOV[id] = h.bov; if (h.sov) CA_HSOV[id] = h.sov; }
 CA_SWAY.pc_half = 1;
 // 種族的耳冠火苗、頭像的眉與底型照哪個現成的頭
-const PCX_BASE = { pc_half: 'topknot', pc_crop: 'short', pc_bob: 'long', pc_two: 'braid', pc_loop: 'twin' };
+const PCX_BASE = { pc_half: 'topknot', pc_crop: 'short', pc_bob: 'long', pc_two: 'braid', pc_loop: 'twin', pc_loopf: 'twin', pc_twinf: 'twin', pc_twoi: 'braid' };
 const pcxBase = (k) => PCX_BASE[k.head] ? Object.assign({}, k, { head: PCX_BASE[k.head] }) : k;
 // 帽盔底下露出來的
 const PCX_UNDER = { pony: 'pony', long: 'long', pc_half: 'long', pc_bob: 'long', braid: 'braid', pc_two: 'pc_two', twin: 'pc_two', pc_loop: 'pc_two', bun: 'lock' };
@@ -88,6 +101,9 @@ for (const k of ['face', 'acc', 'outfit']) if (!PL_KEYS.includes(k)) PL_KEYS.pus
   if (o.acc !== 'scarf') delete o.scarf;
   for (const k of ['earring', 'mole', 'scar']) if (o.acc === k) o[k] = 1;
   if (o.head !== L.head && PCX_UNDER[L.head]) o.under = PCX_UNDER[L.head];
+  // 厭火的抹額換成藍的：紅的在火裡看不出來
+  if (o.race === 'yanhuo' && o.head === 'band') o.hat = PCX_BLUE;
+  o.head = (PCX_FIT[o.race] || {})[o.head] || o.head;
   return o;
 }; }
 
@@ -124,10 +140,13 @@ const PCX_BOW = ['.oo.oo.', 'olrorro', 'orrDrDo', 'oDDoDDo', '.oo.oo.'], PCX_BOW
   F0.apply(this, arguments); if (k.acc !== 'band' || !pcxOn(k) || XJR_HATS.test(k.head)) return;
   PX(g, d === 1 ? PCX_BOWB : PCX_BOW, { o: OUT, l: PCX_REDL, r: PCX_RED, D: PCX_REDD }, d === 1 ? 4 : d === 2 ? 1 : 9, d === 1 ? 3 : 1);
 }; }
-// 狐耳側面貼著頭頂長，不長在髻上
+// 狐耳側面貼著頭頂長，不長在髻上；羽冠往上頂兩格、髻蓋在它前面
 { const F0 = xjrTop; xjrTop = function (c) {
-  if (!PCX_BASE[c.look.head]) return F0.apply(this, arguments);
-  const h = c.head; return F0.call(this, Object.assign({}, c, { look: pcxBase(c.look), head: c.look.race === 'fox' && c.d === 2 ? { rows: h.rows.slice(h.top), top: 0 } : h })); }; }
+  const k = c.look, h = c.head, r = k.race; if (!pcxOn(k) || c.kid) return F0.apply(this, arguments);
+  const knot = r === 'yumin' && /^(pc_loop|twin)$/.test(k.head);
+  F0.call(this, Object.assign({}, c, { look: pcxBase(k), head: r === 'fox' && (c.d === 2 || /^pc_(loopf|twinf)$/.test(k.head)) ? { rows: h.rows.slice(h.top), top: 0 } : knot ? { rows: h.rows, top: h.top + 2 } : h }));
+  if (!knot) return;
+  const [H, m, l] = caTone(k.wet ? shade(k.hair, .68) : k.hair); PX(c.g, h.rows.slice(0, h.top + 2), { o: OUT, H, h: m, i: l, y: PCX_RED, Y: PCX_REDD }, 0, -h.top); }; }
 
 /* ---------- 頭像 ---------- */
 { const F0 = bstGeo; bstGeo = function (k) {
@@ -158,6 +177,15 @@ function pcxBraid(L, P, x, y, n) {
 function pcxLocks(L, G, P, y0, y1, n) {
   const W = G.W + 1; for (let y = y0; y < y1; y++) { const w = y > y1 - 2 ? n - 1 : n; L.r(P.hr, 16 - W, y, w, 1); L.r(P.hrD, 16 + W - w, y, w, 1); if (y % 5) L.r(P.hrL, 17 - W, y, 1, 1); }
 }
+// 雙環髻：xs 兩個環的左邊、w 寬；中間的洞在 bstState 挖穿（這裡先挖，外框才不會蓋住），洞邊一圈亮的，黑髮也看得出是環
+const pcxHole = (g, G, x, w) => g.clearRect(x + 2, 1, w - 4, G.HT - 1);
+function pcxLoops(L, G, P, xs, w) {
+  const H = G.HT, l = chMix(P.hrL, '#ffffff', bstLum(P.hr) < .2 ? .22 : 0);
+  for (const x of xs) { L.r(P.hr, x + 1, 0, w - 2, H + 1); L.r(P.hr, x, 1, w, H - 1); L.r(P.hrD, x + w - 1, 1, 1, H - 1); L.r(P.hrD, x + 2, H, w - 3, 1); L.r(l, x + 1, 1, 1, H - 1); L.r(l, x + 2, 0, w - 4, 1); L.r(l, x + w - 2, 1, 1, H - 1); L.r(l, x + 2, H, w - 4, 1); pcxHole(L.g, G, x, w); L.r(PCX_RED, x + (x < 16 ? w - 4 : 0), H + 1, 4, 2); L.r(PCX_REDL, x + (x < 16 ? w - 4 : 0), H + 1, 2, 1); }
+}
+{ const F0 = bstState; bstState = function (g, k, G) {
+  if (k.head === 'pc_loop') for (const x of [3, 21]) pcxHole(g, G, x, 8); else if (k.head === 'pc_loopf') for (const x of [9, 16]) pcxHole(g, G, x, 7);
+  return F0.apply(this, arguments); }; }
 const bstHead0 = bstHead;
 const PCX_BHEAD = {
   pc_half(L, k, G, P) { bstHead0(L, Object.assign({}, k, { head: 'topknot', hat: '#c2402e' }), G, P); L.mir(P.hr, 17 - G.W, G.FT + 3, 2, 3); pcxLocks(L, G, P, G.EY - 1, G.TY + 5, 3); },
@@ -172,19 +200,25 @@ const PCX_BHEAD = {
     const F = G.FT, W = G.W + 2; bstCap(L, G, P, 'jag'); L.sym(P.hr, F + 3, G.W); L.sym(P.hr, F + 4, G.W); L.r(P.hrD, 13 + G.W, F + 3, 3, 2); for (const x of [10, 14, 18]) L.r(P.hrD, x, F + 3, 1, 2); L.r(P.hrL, 8, F + 1, 9, 1); L.r(P.hrL, 9, F + 2, 4, 1);
     for (let y = F + 1; y < G.CH + 1; y++) { const n = y > G.MY + 1 ? 5 : y > G.EY + 3 ? 4 : 3; L.r(P.hr, 16 - W, y, n, 1); L.r(P.hrD, 16 + W - n, y, n, 1); L.r(P.hr, 16 + W - n, y, 1, 1); if (y > F + 2 && y < G.MY) L.r(P.hrL, 17 - W, y, 1, 1); } },
   pc_two(L, k, G, P) { bstCap(L, G, P, 'part'); L.r(P.hrD, 15, G.HT, 1, 3); },
-  pc_loop(L, k, G, P) {
+  pc_twoi(L, k, G, P) { PCX_BHEAD.pc_two(L, k, G, P); },
+  pc_loop(L, k, G, P) { bstCap(L, G, P, 'jag'); pcxLoops(L, G, P, [3, 21], 8); pcxLocks(L, G, P, G.EY, G.MY + 2, 2); },
+  pc_loopf(L, k, G, P) { bstCap(L, G, P, 'jag'); pcxLoops(L, G, P, [9, 16], 7); pcxLocks(L, G, P, G.EY, G.MY + 2, 2); },
+  pc_twinf(L, k, G, P) {
     const H = G.HT; bstCap(L, G, P, 'jag');
-    for (const x of [3, 21]) { L.r(P.hr, x + 1, 0, 6, H + 1); L.r(P.hr, x, 1, 8, H - 1); L.r(P.hrD, x + 5, 1, 3, H - 1); L.r(P.hrD, x + 2, H, 5, 1); L.r(P.hrL, x + 1, 1, 3, 1); L.g.clearRect(x + 2, 2, 4, 2); }
-    L.mir(PCX_RED, 7, H + 1, 4, 2); L.mir(PCX_REDL, 7, H + 1, 2, 1); pcxLocks(L, G, P, G.EY, G.MY + 2, 2); }
+    for (const x of [10, 16]) { L.r(P.hr, x + 1, H - 4, 4, 6); L.r(P.hr, x, H - 3, 6, 4); L.r(P.hrD, x + 4, H - 3, 2, 4); L.r(P.hrD, x + 1, H + 1, 4, 1); L.r(P.hrL, x + 1, H - 3, 2, 2); }
+    L.mir(PCX_RED, 11, H + 1, 4, 1); L.mir(PCX_REDD, 11, H + 2, 4, 1); }
 };
 bstHead = function (L, k, G, P) {
   (PCX_BHEAD[k.head] || bstHead0)(L, k, G, P);
+  if (!xjrOf(k)) pcxBow(L, k, G);
+};
+// 髮帶的結：兩片圓的、中間一個扣、兩條帶尾，貼在右上（有耳冠火苗的族等那些畫完再貼；狐、羽往下挪，不蓋耳朵與冠）
+function pcxBow(L, k, G) {
   if (k.acc !== 'band' || !pcxOn(k) || XJR_HATS.test(k.head)) return;
-  // 髮帶的結：兩片圓的、中間一個扣、兩條帶尾，貼在右上
-  const x = 19, y = G.HT, c = PCX_RED, D = PCX_REDD, B = bstLayer();
+  const r = k.race, x = r === 'fox' ? 22 : r === 'yumin' ? 21 : 19, y = G.HT + (r === 'fox' ? 9 : r === 'yumin' ? 4 : 0), c = PCX_RED, D = PCX_REDD, B = bstLayer();
   for (const a of [x, x + 6]) { B.r(c, a, y, 4, 4); B.r(D, a, y + 3, 4, 1); B.r(PCX_REDL, a + 1, y, 2, 1); }
   B.r(D, x + 4, y + 1, 2, 2); B.r(c, x + 2, y + 4, 2, 3); B.r(c, x + 6, y + 4, 2, 3); B.r(D, x + 3, y + 5, 1, 2); B.r(D, x + 7, y + 5, 1, 2); bstFlat(L.g, B);
-};
+}
 { const F0 = bstHairBack; bstHairBack = function (L, k, G, P) {
   F0(L, k.head === 'pc_half' || k.head === 'pc_bob' ? Object.assign({}, k, { head: 'long' }) : k, G, P);
   if (k.head === 'pc_bob') L.g.clearRect(0, G.CH + 1, 32, 32);
@@ -192,7 +226,7 @@ bstHead = function (L, k, G, P) {
 }; }
 { const F0 = bstFront; bstFront = function (L, k, G, P) {
   const y = G.MY - 1;
-  if (k.head === 'pc_two' || k.under === 'pc_two') { pcxBraid(L, P, 6, y, 9); pcxBraid(L, P, 26, y, 9); }
+  if (/^pc_two/.test(k.head) || k.under === 'pc_two') { pcxBraid(L, P, 6, y, 9); pcxBraid(L, P, 26, y, 9); }
   if (k.under === 'braid') pcxBraid(L, P, 25, y, 9);
   if (k.under === 'long') pcxLocks(L, G, P, G.EY + 2, G.TY + 5, 3);
   if (k.under === 'lock') pcxLocks(L, G, P, G.EY + 1, G.MY + 1, 2);
@@ -213,6 +247,11 @@ bstHead = function (L, k, G, P) {
   for (let y = T; y < 32; y++) { const n = Math.max(2, hw(y) - 7); L.r(p[1], 16 - hw(y), y, n, 1); L.r(p[0], 16 + hw(y) - n, y, n, 1); if (y > T + 1) { L.r(P.tr, 16 - hw(y) + n, y, 1, 1); L.r(P.trD, 15 + hw(y) - n, y, 1, 1); } }
   L.r(p[2], 18 - hw(T + 1), T + 1, 2, 1); belt(T + 7, '#7a5236', '#4a3028', '#a07448'); L.r(BST_GOLD, 14, T + 7, 4, 2); L.r(BST_GOLDD, 16, T + 8, 2, 1);
 }; }
-{ const F0 = xjrBustTop; xjrBustTop = function (L, k, ...a) { return F0.call(this, L, pcxBase(k), ...a); }; }
+{ const F0 = xjrBustTop; xjrBustTop = function (L, k, G, P, ...a) {
+  F0.call(this, L, pcxBase(k), G, P, ...a); if (!pcxOn(k)) return;
+  // 羽冠不蓋住環；火苗不蓋住抹額
+  if (k.race === 'yumin' && k.head === 'pc_loop') pcxLoops(L, G, P, [3, 21], 8);
+  if (k.race === 'yanhuo' && k.head === 'band') { const [d, m, l] = caTone(PCX_BLUE), W = G.W + 1; [l, m, d].forEach((c, i) => { L.sym(c, G.FT + 1 + i, W); L.r(d, 14 + W, G.FT + 1 + i, 2, 1); }); L.r(m, 9, G.FT + 1, 16, 1); }
+  pcxBow(L, k, G); }; }
 // 海捕文書上的一句樣貌：男女照選的寫
 { const F0 = lookDesc; lookDesc = function (e) { const s = F0.apply(this, arguments); return e === P && P.look && P.look.sex === 'f' ? s.replace(/漢子$/, '姑娘') : s; }; }

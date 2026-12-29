@@ -123,7 +123,7 @@ SFL.qiongqi = {
     const o = [], id = e.def, E = evS();
     if (id === 'qq3_chief') {
       o.push({ act: 'qq3_ask', label: '問窮奇', extra: '寨主的話' });
-      if (evIn() === 'qq') o.push({ act: 'qq3_join', label: '入夥', extra: '已經是寨裡的兄弟', dis: true });
+      if (evIn() === 'qq') o.push({ act: 'qq3_join', label: '入夥', extra: '已經入夥了', dis: true });
       else if (evIn()) o.push({ act: 'qq3_join', label: '入夥', extra: '你是別家的人', dis: true });
       else if (E.left.qq) o.push({ act: 'qq3_join', label: '入夥', extra: '叛過寨的不收', dis: true });
       else if (E.oath && E.oath.id === 'qq') o.push({ act: 'qq3_join', label: '交投名狀', extra: E.oath.rob ? `${EVIL.qq.oath.give.silver} 兩` : '先去劫一趟', dis: !E.oath.rob, cls: 'crime' });
