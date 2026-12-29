@@ -119,15 +119,15 @@ function hunSite(def) {
   return { at: best.at, door: dr, po };
 }
 function hunBook(e) {
-  const def = lyCur(); if (!def || lyStage(def) !== 2 || hunOn()) return; const m = hunHome(def), at = [e.x, e.y], days = [];
+  const def = lyCur(); if (!def || lyStage(def) !== 2 || hunOn()) return; const m = hunHome(def), at = [e.x, e.y], days = []; let site = null;
   for (let d = day() + HUN.PICK[0]; d <= day() + HUN.PICK[1]; d++) if (!hunFest(m, d)) days.push(d);
   if (!days.length) days.push(hunFree(m, day() + HUN.PICK[1] + 1));
   headOpen({ kind: 'obj', at, title: `${DEF[e.def].n}翻了翻日子`, text: `跟${DEF[def].n}的喜事，哪一天辦？${hunRace(def) === 'fox' ? '（狐民入夜才迎親）' : ''}`,
-    opts: days.map(d => ({ label: `${hunDate(d)}（${d - day()} 天後）`, fn: () => headOpen({ kind: 'obj', at, title: '酒席怎麼擺？', text: `${hunDate(d)}。這是辦酒席的錢，先付。`,
-      opts: HUN.FEAST.map(([n, c, g, , , ], lv) => ({ label: `${n}・${c} 兩・${g} 位客人${P.gold < c ? '（銀兩不夠）' : ''}`, dis: P.gold < c, fn: () => {
-        if (hunOn() || lyStage(def) !== 2 || P.gold < c) return; P.gold -= c; Object.assign(hunS(), { d: def, day: d, lv, map: m, st: 0, n: 0, to: [], kd: [], miss: 0 }, hunSite(def));
+    opts: days.map(d => ({ label: `${hunDate(d)}（${d - day()} 天後）`, fn: () => { const W = Object.assign({ d: def, day: d, map: m, n: 0 }, site || (site = hunSite(def))), N = HUN.FEAST.map((_, lv) => hunGuests(Object.assign({}, W, { lv })).n); headOpen({ kind: 'obj', at, title: '酒席怎麼擺？', text: `${hunDate(d)}。這是辦酒席的錢，先付。`,
+      opts: HUN.FEAST.map(([n, c], lv) => { const few = lv > 0 && N[lv] <= Math.max(...N.slice(0, lv)); return { label: `${n}・${c} 兩・${few ? '這裡湊不到這麼多人' : N[lv] + ' 位客人' + (P.gold < c ? '（銀兩不夠）' : '')}`, dis: few || P.gold < c, fn: () => {
+        if (hunOn() || lyStage(def) !== 2 || P.gold < c) return; P.gold -= c; Object.assign(hunS(), { d: def, day: d, lv, map: m, st: 0, n: 0, to: [], kd: [], miss: 0 }, site); HUN_G = { key: '' }; HUN_R = { key: '' };
         log(`日子訂在${hunDate(d)}，${n}的酒席，${c} 兩。那天${hunRace(def) === 'fox' ? '入夜（18:00）' : '早上八點'}以後，去${DEF[def].n}家門口接人。`, 'good'); save(); UI.refresh();
-      } })) }) })) });
+      } }; }) }); } })) });
 }
 
 /* ---------- 那一天：擺設 ---------- */
@@ -178,9 +178,10 @@ function hunSync() {
 
 /* ---------- 那一天：客人 ---------- */
 // 一天排一次：你的同伴、處過的夥伴先，再照對你的好感、住得離他近不近；在顧店的、差役、節裡才來的不算
-function hunGuests() {
-  const H = S.hun, key = H.day + H.map; if (HUN_G.key === key) return HUN_G;
-  const R0 = hunReach(H), [cx, cy] = H.at, bed = DEF[H.d].bed || H.door, L = [], F = HUN.FEAST[H.lv], used = new Set(), at = new Map(), noon = hunT0() + 720;
+// 給 W 就照那一場算（訂酒席時先數一數，還沒寫進 S.hun）
+function hunGuests(W) {
+  const H = W || S.hun, key = [H.day, H.map, H.lv, H.at].join(); if (HUN_G.key === key) return HUN_G;
+  const R0 = hunReach(H), [cx, cy] = H.at, bed = DEF[H.d].bed || H.door, L = [], F = HUN.FEAST[H.lv], used = new Set(), at = new Map(), noon = (H.day - 1) * 1440 + 720;
   for (const e of S.ents) {
     const d = DEF[e.def]; if (e.k !== 'npc' || e.dead || !d || e.def === H.d || e.st === 'h' || !d.bed || d.guard || d.flF || e.follow || e.hurt >= day() || (d.shop && isOpen(d.shop, noon)) || d.inn) continue;
     L.push([e.def, (S.yf && S.yf.m && S.yf.m[e.def] ? 60 : 0) + (e.aff || 0) + Math.max(0, 30 - Math.abs(d.bed[0] - bed[0]) - Math.abs(d.bed[1] - bed[1])) + strH('hun' + e.def) % 10, childIs(e)]);
@@ -193,7 +194,7 @@ function hunGuests() {
   for (let r = 2; r < 9; r++) for (let y = 1; y < 8; y++) S1.push([-r, y], [r + 1, y]);
   if (L.some(q => q[0] === host)) seat(host, [[-1, 1], [2, 1]]);
   ad.forEach(id => seat(id, S1)); kd.forEach(id => seat(id, [[-1, 3], [2, 3], [-1, 5], [2, 5]].concat(S1)));
-  return (HUN_G = { key, at, ad: [...at.keys()].filter(id => !kd.includes(id)), kd });
+  return (HUN_G = { key, n: at.size, at, ad: [...at.keys()].filter(id => !kd.includes(id)), kd });
 }
 const hunIsGuest = (e) => hunGuests().ad.includes(e.def) || (e.yf && e.def !== S.hun.d);
 const hunNeed = () => { const H = S.hun; return Math.min(HUN.FEAST[H.lv][4], new Set(hunGuests().ad.filter(id => S.ents.some(e => e.def === id && !e.dead)).concat(H.to)).size); };

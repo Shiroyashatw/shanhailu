@@ -8,6 +8,8 @@
 const LYP = {
   TALK: 8, GIFT: { love: 60, like: 30, plain: 10, hate: -20 }, KNOW: { love: 20, like: 5, plain: 1, hate: -1 }, HEART: 100, FEST: 50, BUDDY: 10,
   DATE: 40, DATE_CD: 3, DATE_MIN: 120, DATE_FAR: 18, DATE_AT: 4, TELL_CD: 7, PART: -300, IDLE: 10, IDLE_N: -5, IDLE_LO: 400, REST: 3, KNOT: 30,
+  // 交往以後，每天重複的那幾樣（說話、送禮、邀約、同行）只算四成：八顆心要再走十五天以上
+  SLOW: .4,
   // 當他的面：做了什麼扣多少；wanted 是帶著通緝去見他（一天一次）
   BAD: { steal: -50, assault: -100, rob: -100, drug_spiked: -100, kill_innocent: -200 }, STEAL_ME: -200, WANTED: -50
 };
@@ -26,6 +28,7 @@ const lypIs = (def) => lyIs(def) && !(lypHas(def) || {}).lypX;
 const lypEnt = (e) => !!e && e.k === 'npc' && lypIs(e.def);
 const lypFill = (def, k, sub) => { const v = (LY_WHO[def][k] || {})[sub]; return v || LYP_GEN[k][sub]; };
 const lypTemp = (def, L) => L[folkTemper(DEF[def])] || L.mild;
+const lypGain = (def, n) => (n > 0 && lyStage(def) === 1 ? Math.round(n * LYP.SLOW) : n);
 const lypSlot = () => { const h = hour(); return h >= 5 && h < 17 ? 'day' : h >= 17 && h < 20 ? 'dusk' : 'night'; };
 const lypOut = () => (S && S.ly && S.ly.lypOut) || null;
 const lypBadName = () => P.wanted > 0 || ['bad', 'xiong'].includes(kTier(P.karma));
@@ -36,7 +39,7 @@ LY_HOOKS.add.push((def, n, now, why) => {
   const h0 = Math.floor((now - n) / LY.HEART), h = Math.floor(now / LY.HEART), t = `${DEF[def].n} ♥${h !== h0 ? ' ' + h + ' 顆心' : n < 0 ? ' 淡了一點' : ''}`;
   if (why !== 'x' && lastLog() !== t) log(t, n > 0 ? 'good' : 'bad');
 });
-LY_HOOKS.stage.push((def, st) => { if (st === 1) log(`你跟${DEF[def].n}在一起了。`, 'good'); else if (!st) log(`你跟${DEF[def].n}分開了。`, 'sys'); });
+LY_HOOKS.stage.push((def, st, old, why) => { if (st === 1) log(`你跟${DEF[def].n}在一起了。`, 'good'); else if (!st && (old < 3 || why !== 'part')) log(`你跟${DEF[def].n}分開了。`, 'sys'); });
 // 歸零、分開、以後不再是對象
 function lypEnd(e) {
   if (!lypEnt(e)) return; const def = e.def, r = lyRec(def);
@@ -47,7 +50,10 @@ function lypEnd(e) {
 
 /* ---------- 面板：名字旁邊十格小心（好感收在滑過才開的小卡裡） ---------- */
 const lypHeartsHTML = (def) => { const h = lyHearts(def); return `<span class="hearts lyph" aria-label="情 ${h}／${LY.MAX}">${'♥'.repeat(h)}<i>${'♥'.repeat(LY.MAX - h)}</i></span>`; };
-{ const F0 = talkCardWho; talkCardWho = function (e) { const h = F0.apply(this, arguments); return lypEnt(e) ? h.replace(/<span class="hearts" aria-label="好感 [^"]*">.*?<\/i><\/span>/, lypHeartsHTML(e.def)) : h; }; }
+{ const F0 = talkCardWho; talkCardWho = function (e) { const h = F0.apply(this, arguments); return lypEnt(e) ? h.replace(/<span class="hearts" aria-label="好感 [^"]*">.*?<\/i><\/span>/, lypHeartsHTML(e.def)).replace(/<span class="fd [^"]*">[^<]*<\/span>/, '') : h; }; }
+// 對象只畫情緣那一排：小卡的五顆收掉（人情的數字與等級還在），別的面板抬頭換成十顆
+{ const F0 = favorRow; favorRow = function (e) { const h = F0.apply(this, arguments); return lypEnt(e) ? h.replace(/<span class="hearts">.*?<\/i><\/span>/, '') : h; }; }
+{ const F0 = whoHTML; whoHTML = function (e) { const h = F0.apply(this, arguments); return lypEnt(e) ? h.replace(/<span class="hearts">♥*<i>.*?<\/i><\/span>/, lypHeartsHTML(e.def)) : h; }; }
 document.head.insertAdjacentHTML('beforeend', '<style>.rg .rgs:has(.lyph) { max-width: 370px; } .rgh .lyph, .pwc .lyph { font-size: 11px; letter-spacing: 0; } .rg .hb[data-act="lyp_p0"] .lb { left: auto; right: 0; top: 48px; transform: none; } .rg .hb[data-act="lyp_p1"] .lb { left: 0; top: 48px; transform: none; }</style>');
 
 /* ---------- 說話 ---------- */
@@ -65,7 +71,7 @@ let LYP_HI = null;
 }; }
 function lypMeet(e) {
   const def = e.def, r = lyRec(def), d = day(); if (r.lypT === d) return 0;
-  r.lypT = d; lyAdd(def, P.wanted ? LYP.WANTED : LYP.TALK, 'talk');
+  r.lypT = d; lyAdd(def, lypGain(def, P.wanted ? LYP.WANTED : LYP.TALK), 'talk');
   if (heartSt(def) === 'done' && !r.lypH) { r.lypH = 1; lyAdd(def, LYP.HEART, 'heart'); }
   if (!P.wanted) for (const f of lnFests()) if (f.st === 'on' && (r.lypF || {})[f.id] !== flYear(S.t)) { (r.lypF || (r.lypF = {}))[f.id] = flYear(S.t); lyAdd(def, LYP.FEST, 'fest'); log(`${DEF[def].n}跟你一起過${f.n}。`, 'good'); }
   return 1;
@@ -116,7 +122,7 @@ const lypBorn = (def) => { const b = LY_WHO[def].born; return !!b && SHL_TIME.se
   if (!it || !lypEnt(e) || (P.inv[idx] === it && it.n === n0)) return r;
   const def = e.def, k = lypLike(def, id), R0 = lyRec(def); (e.know || (e.know = {}))[id] = LYP.KNOW[k];
   if (R0.lypG === day()) return r;
-  R0.lypG = day(); const b = lypBorn(def); lyAdd(def, LYP.GIFT[k] * (b ? 2 : 1), 'gift'); if (k === 'love') UI.emote(e, '♥');
+  R0.lypG = day(); const b = lypBorn(def); lyAdd(def, lypGain(def, LYP.GIFT[k] * (b ? 2 : 1)), 'gift'); if (k === 'love') UI.emote(e, '♥');
   log(`${DEF[def].n}：${chQuote((b && k !== 'hate' ? '你記得今天是我生辰？' : '') + lypFill(def, 'gift', k))}`, 'npc'); return r;
 }; }
 
@@ -149,7 +155,7 @@ function lypHome(e, why) {
 function lypArrive(e) {
   const o = lypOut(), def = e.def, W = LY_WHO[def], r = lyRec(def), L = W.date || [], n = r.lypC || 0; o.at = 1; UI.stopAuto();
   lypPlay(e, [chQuote(L.length ? L[n % L.length] : lypTemp(def, LYP_GEN.date))], (W.dp && W.dp[o.i]) || LYP_GEN.pick, (c) => {
-    r.lypC = n + 1; r.lypD = day(); lypHome(e); log(`跟${DEF[def].n}一起去了${lypSpots(def)[o.i][2]}。`, 'good'); lyAdd(def, LYP.DATE + c[1], 'date'); UI.emote(e, '♥');
+    r.lypC = n + 1; r.lypD = day(); lypHome(e); log(`跟${DEF[def].n}一起去了${lypSpots(def)[o.i][2]}。`, 'good'); lyAdd(def, lypGain(def, LYP.DATE + c[1]), 'date'); UI.emote(e, '♥');
   });
 }
 function lypStep() {
@@ -164,7 +170,7 @@ function lypStep() {
 // 一天一次：同行一天加一點；在一起以後太久沒說話，慢慢淡（不低於四顆心；成親以後由 wed_life.js 管）
 function lypDaily() {
   const s = lyS(), d0 = s.lypDay, d = day(), f = yfCur(), c = lyCur(); s.lypDay = d; if (!d0) return;
-  if (f && lypEnt(f) && lyRec(f.def).lypB !== d) { lyRec(f.def).lypB = d; lyAdd(f.def, LYP.BUDDY, 'buddy'); }
+  if (f && lypEnt(f) && lyRec(f.def).lypB !== d) { lyRec(f.def).lypB = d; lyAdd(f.def, lypGain(f.def, LYP.BUDDY), 'buddy'); }
   if (!c || lyStage(c) > 2) return; const r = lyRec(c), n = d - Math.max(d0, (r.lypT || s.since) + LYP.IDLE - 1);
   if (n > 0 && r.p > LYP.IDLE_LO) lyAdd(c, Math.max(LYP.IDLE_N * n, LYP.IDLE_LO - r.p), 'idle');
 }
@@ -180,7 +186,7 @@ function lypTell(e) {
   if (lypTellOk(def) && lySet(def, 1, 'tell')) { takeItems('lyp_knot', 1); UI.emote(e, '♥'); return chQuote(T.yes || LYP_GEN.yes); }
   lyRec(def).lypN = day(); return chQuote(T.no || LYP_GEN.no);
 }
-const lypInn = (e) => !!e && e.k === 'npc' && !childIs(e) && (!!DEF[e.def].inn || /inn/.test(DEF[e.def].shop || ''));
+const lypInn = (e) => !!e && e.k === 'npc' && !childIs(e) && !lyIs(e.def) && (!!DEF[e.def].inn || /inn/.test(DEF[e.def].shop || ''));
 const lypWish = () => !!S.ly && lyFree() && Object.keys(S.ly.h).some(d => lypIs(d) && lyHearts(d) >= 4);
 // 客棧老闆提起這個風俗（一次）
 function lypHint(e) {
@@ -232,9 +238,11 @@ DEED_HOOKS.push((kind, o) => {
 
 /* ---------- 在一起的人不會死、不會換掉：撐不住就回家歇幾天 ---------- */
 function lypRest(e) {
-  const d = DEF[e.def], b = d.bed || d.pos; if (lypOut() && lypOut().d === e.def) lypHome(e);
+  // 配偶搬到你家了（wed_life.js）就回你家歇
+  const d = DEF[e.def], s = lySpouse() === e.def && jiaSite(e.def), b = (s && mapId() === s.map && jiaSpot(s)) || d.bed || d.pos;
+  if (HEAD && HEAD.e === e) headClose(); if (lypOut() && lypOut().d === e.def) lypHome(e);
   Object.assign(e, { hp: e.mhp, st: 'n', anger: 0, follow: 0, dead: 0, down: null, ko: 0, _path: null, hurt: day() + LYP.REST }); e.bleed = e.poison = e.brk = 0; delete e.el;
-  placeNear(e, b[0], b[1]); log(`${d.n}撐不住，先回去歇 ${LYP.REST} 天。`, 'bad');
+  placeNear(e, b[0], b[1]); log(`${d.n}撐不住，先回去歇 ${LYP.REST} 天。`, 'bad'); UI.refresh();
 }
 const lypSafe = (e) => lypEnt(e) && !e.yf && (lyStage(e.def) > 0 || (!!lypOut() && lypOut().d === e.def));
 { const F0 = killEnt; killEnt = function (e, by) { if (by === P && lypEnt(e) && !e.yf) lypEnd(e); return lypSafe(e) ? lypRest(e) : F0.apply(this, arguments); }; }
@@ -242,6 +250,7 @@ const lypSafe = (e) => lypEnt(e) && !e.yf && (lyStage(e.def) > 0 || (!!lypOut() 
 // 四顆心起就不會自己調走、告老、病故（好不容易熟了的人不要忽然換掉）；被殺、時疫只護在一起的
 const lypKeep = (id, cause) => lypIs(id) && (lyStage(id) > 0 || (lyHearts(id) >= 4 && !['player', 'world', 'plague'].includes(cause)));
 { const F0 = seatLeave; seatLeave = function (id, why, cause) { return lypKeep(id, cause) ? undefined : F0.apply(this, arguments); }; }
+{ const F0 = tyRecFill; tyRecFill = function (id, who) { return lypKeep(who) ? seatFill(id) : F0.apply(this, arguments); }; }
 { const F0 = yhoHold; yhoHold = function (id) { return lypKeep(id) || F0.apply(this, arguments); }; }
 
 // 時疫挑死者跳過跟著你的人（evt_plague.js pgDie）：在一起的人也照那樣跳過

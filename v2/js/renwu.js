@@ -34,7 +34,7 @@ function rwCard(e, map) {
   const today = [e.talkDay === day() ? '聊過了' : '還沒聊', e.giftDay === day() ? '送過禮了' : '還沒送禮'].join('・');
   return `<div class="gbar"><div class="gb-i"><img src="${portraitURL(e, 'calm')}" alt=""></div><div class="gb-t">`
     + `<b>${esc(d.n)}${d.role ? ` <small>${esc(d.role)}</small>` : ''}</b><small>在${esc(MAPS[map].name)}</small>`
-    + `<span><span class="lkw">${'♥'.repeat(n) || '♡'}</span> ${tier}・好感 ${a}${nx ? `・${nx}` : ''}</span>`
+    + `<span>${lypEnt(e) ? lypHeartsHTML(e.def) : `<span class="lkw">${'♥'.repeat(n) || '♡'}</span>`} ${tier}・好感 ${a}${nx ? `・${nx}` : ''}</span>`
     + `<span>今天：${today}</span>`
     + `<span>喜好：${know.length ? esc(know.join('、')) : '還不知道（送過一次才知道他喜不喜歡）'}</span>`
     + `<span>心事：${esc(rwHeart(e))}</span></div></div>`;
@@ -46,7 +46,7 @@ function renwuTabHTML(pn) {
   const groups = []; for (const x of L) { const g = groups[groups.length - 1]; if (g && g.map === x.map) g.L.push(x); else groups.push({ map: x.map, L: [x] }); }
   const cell = ({ e }) => { const a = Math.round(e.aff || 0), n = rwHearts(a), mk = typeof heartMark === 'function' && heartMark(e) ? '♥' : '';
     return `<button class="gc${e.def === pn.rwSel ? ' sel' : ''}" type="button" data-act="rw" data-arg="${e.def}" aria-label="${esc(DEF[e.def].n)}"><img src="${portraitURL(e, 'calm')}" alt="">`
-      + (mk ? `<i class="mk">${mk}</i>` : '') + (a < 0 ? '<b class="br no">✕</b>' : n ? `<b class="br">${'♥'.repeat(n)}</b>` : '') + '</button>'; };
+      + (mk ? `<i class="mk">${mk}</i>` : '') + (a < 0 ? '<b class="br no">✕</b>' : n && !lypEnt(e) ? `<b class="br">${'♥'.repeat(n)}</b>` : '') + '</button>'; };
   return `<div class="rw" data-testid="renwu">${rwCard(cur.e, cur.map)}`
     + groups.map(g => `<div class="npc-h">${esc(MAPS[g.map].name)}</div><div class="grid">${g.L.map(cell).join('')}</div>`).join('') + '</div>';
 }

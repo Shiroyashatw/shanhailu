@@ -13,9 +13,7 @@ const JIA = {
   // 冷落：幾天沒說話起、每天扣多少；不到幾顆心、滿幾天提和離、前幾天先說一聲
   COLD: 14, COLD_P: -10, LOW: 4, END: 20, WARN: 10,
   // 紀念日加的情；分開扣的情；他家算哪一級舒適；沒有傷口但生命不到幾成時，照護廟哨包紮回多少（map_miaoqun.js ds_bind 也是 40）
-  YEAR_P: 30, PART: -300, LV: 1, LOW_HP: .6, HEAL: 40,
-  // 撐不住歇幾天
-  REST: 3
+  YEAR_P: 30, PART: -300, LV: 1, LOW_HP: .6, HEAL: 40
 };
 // 他沒寫 home 時的話：照性情，早上、晚上、你回來、很久沒回來各兩句
 const JIA_SAY = {
@@ -198,23 +196,7 @@ function jiaYfFix() { const def = lySpouse(), c = S.yf && S.yf.cur; for (const k
 }; }
 { const F0 = newGame; newGame = function () { const r = F0.apply(this, arguments); jiaYfFix(); return r; }; }
 
-/* ---------- 不會死：配偶、訂了親的、交往中的，撐不住就回家歇幾天 ---------- */
-function jiaDown(e) {
-  if (HEAD && HEAD.e === e) headClose(); const d = DEF[e.def], s = lySpouse() === e.def && jiaSite(e.def), b = (s && mapId() === s.map && jiaSpot(s)) || d.bed || d.pos;
-  Object.assign(e, { hp: e.mhp, st: 'n', anger: 0, down: null, ko: 0, dead: 0, bleed: 0, poison: 0, brk: 0, hurt: day() + JIA.REST, _path: null, _bed: K(b[0], b[1]) }); delete e.el;
-  if (mapId() === jiaMap(e.def)) placeNear(e, b[0], b[1]); log(`${eName(e)}撐不住，回家歇著了，要歇 ${JIA.REST} 天。`, 'bad'); UI.refresh();
-}
-const jiaMine = (e) => !!e && e.k === 'npc' && !e.yf && lyCur() === e.def;
-{ const F0 = killEnt; killEnt = function (e) { return jiaMine(e) ? jiaDown(e) : F0.apply(this, arguments); }; }
-{ const F0 = knockDown; knockDown = function (e) { return jiaMine(e) ? jiaDown(e) : F0.apply(this, arguments); }; }
-// 病故、遷走、升遷、換人都輪不到他（npcs.js、evt_plague.js 都走這裡）；有人保舉他補別的缺，也另外找人
-{ const F0 = seatLeave; seatLeave = function (id) { return id === lyCur() ? undefined : F0.apply(this, arguments); }; }
-{ const F0 = tyRecFill; tyRecFill = function (id, who) { return who === lyCur() ? seatFill(id) : F0.apply(this, arguments); }; }
-// 對他動手、下藥、威嚇：情歸零、立刻分開（love_play.js 也管；它先做了，這裡就沒事）
-function jiaHarm(e) { const def = e && e.k === 'npc' && e.def; if (!def || lySpouse() !== def) return; lyAdd(def, -LY.HEART * LY.MAX, 'harm'); lySet(def, 0, 'harm'); log(`${eName(e)}看著你，退了一步。你們之間完了。`, 'bad'); }
-{ const F0 = provoke; provoke = function (e) { const r = F0.apply(this, arguments); jiaHarm(e); return r; }; }
-{ const F0 = threaten; threaten = function (e) { const r = F0.apply(this, arguments); jiaHarm(e); return r; }; }
-{ const F0 = drugIt; drugIt = function (e, go) { const r = F0.apply(this, arguments); if (go) jiaHarm(e); return r; }; }
+// 不會死、不會換掉、對他動手就歸零：全在 love_play.js（lypRest、lypKeep、lypEnd），配偶、訂親、交往同一條規矩
 
 /* ---------- 他家也算你的家：不算擅闖、門不擋你、在那裡睡；他在家睡得更好 ---------- */
 const jiaMyZ = (z) => { const def = S && P && z >= 0 && lySpouse(); return !!def && jiaHis(def) && jiaZ(def) === z; };

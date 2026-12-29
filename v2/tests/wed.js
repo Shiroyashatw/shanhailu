@@ -83,8 +83,10 @@ const RACES = [['zd_doctor', 'human'], ['qq2_inn', 'fox'], ['hyn_hunter', 'kuafu
   await p.evaluate(() => { TW.who('fz_daughter', 1); S.ly.since = day() - 12; S.home = S.home || { s: { t: {} } }; if (!Object.keys(S.home.s || {}).length) S.home.s = { t: {} }; addItem('hun_pei', 1); TW.to(day() + 1, 600); TW.tick(3); window.ACT_FAST = false; window.KM = setInterval(() => TW.calm(), 200); });
   const bump = async (d) => T.bumpEnt(await p.evaluate((d) => S.ents.find(e => e.def === d).id, d)), hb = async (t) => { const r = await T.hb(t); await T.idle(); return r; };
   ok(await bump('fz_daughter') && (await shot('ask', 400), await hb('提親')), '真鍵盤：撞人、按提親'); ok(await p.evaluate(() => lyStage('fz_daughter')) === 2, '真鍵盤：訂親 ' + await T.lastLog()); await T.esc();
-  ok(await bump('fz_keeper') && await hb('辦喜事'), '真鍵盤：找寨主訂日子'); const pick = async (n) => { await p.waitForFunction(() => HEAD && HEAD.opts); await shot('book_' + n, 300); await p.keyboard.press(String(n)); await T.idle(); }; await pick(1); await pick(2);
-  ok(await p.evaluate(() => !!hunOn() && S.hun.lv === 1), '真鍵盤：日子與酒席 ' + await T.lastLog()); await T.esc();
+  ok(await bump('fz_keeper') && await hb('辦喜事'), '真鍵盤：找寨主訂日子'); const pick = async (n) => { await p.waitForFunction(() => HEAD && HEAD.opts); await shot('book_' + n, 300); await p.keyboard.press(String(n)); await T.idle(); }; await pick(1);
+  // 腐骨沼只湊得到兩位客人：後兩檔灰掉（V2-M5）
+  ok(await p.evaluate(() => !HEAD.opts[0].dis && HEAD.opts[1].dis && HEAD.opts[2].dis && /湊不到/.test(HEAD.opts[1].label)), '真鍵盤：湊不到人的兩檔灰掉'); await pick(1);
+  ok(await p.evaluate(() => !!hunOn() && S.hun.lv === 0), '真鍵盤：日子與酒席 ' + await T.lastLog()); await T.esc();
   await p.evaluate(() => { TW.to(S.hun.day, 450); TW.tick(20); }); const at = await p.evaluate(() => S.hun.at);
   ok(await bump('fz_daughter') && (await shot('meet', 400), await hb('迎親')), '真鍵盤：迎親'); await T.esc(); await T.walkTo([at[0], at[1] + 1]); for (let i = 0; i < 12 && !await p.evaluate(() => { const e = hunSpouse(), H = S.hun; return H.st === 2 && e.y === H.at[1] + 1 && e.x === H.at[0] + 1; }); i++) await T.press('Space');
   for (let i = 0; i < 3; i++) { await p.keyboard.press(i ? 'KeyF' : 'ArrowUp'); await T.idle(); } ok(await p.evaluate(() => S.hun.st) >= 3, '真鍵盤：行禮三次 ' + await T.lastLog());
